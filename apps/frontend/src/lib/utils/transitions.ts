@@ -24,14 +24,24 @@ export function fade(node: Element, params?: FadeParams) {
 	return fadeBase(node, { duration: FADE.in, ...params });
 }
 
-export function scale(node: Element, params?: ScaleParams) {
+type Direction = { direction?: 'in' | 'out' | 'both' };
+
+export function scale(
+	node: Element,
+	params?: ScaleParams,
+	{ direction }: Direction = {}
+): TransitionConfig {
 	const level = effectiveAnimationLevel();
 	if (level === 'off') return scaleBase(node, instant(params));
 	if (level === 'reduced') return scaleBase(node, quick({ ...params, start: 1 }));
-	return scaleBase(node, params);
+	const spring =
+		direction === 'out' ? springProgress('settle', { exit: true }) : springProgress('pop');
+	return scaleBase(node, {
+		duration: spring.duration,
+		easing: (t) => spring.at(t * spring.duration),
+		...params
+	});
 }
-
-type Direction = { direction?: 'in' | 'out' | 'both' };
 
 const DIALOG_START = 0.9;
 const dialogTriggers = new WeakMap<Element, Element>();

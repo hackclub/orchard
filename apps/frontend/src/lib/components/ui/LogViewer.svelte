@@ -766,7 +766,8 @@
 				style:top="{selAt.y}px"
 				role="toolbar"
 				aria-label="Selected lines"
-				transition:scale={{ start: 0.94 }}
+				in:scale={{ start: 0.94 }}
+				out:scale={{ start: 0.94 }}
 				onmousedown={(e) => e.preventDefault()}
 			>
 				<span class="lv-selbar-count">{selCount} {selCount === 1 ? 'line' : 'lines'}</span>

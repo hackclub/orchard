@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test';
-import { prepare, signIn, visit } from './app';
+import { deploymentPath, prepare, signIn, visit } from './app';
 import { test } from './server';
 
 const user = (id: string, firstName: string) => ({ id, firstName, email: `${id}@example.test` });
@@ -222,4 +222,32 @@ test('the new project form is out of reach while it saves and back after a failu
 	await create.click({ trial: true });
 	await create.focus();
 	await expect(create).toBeFocused();
+});
+
+test('the selected lines bar opens and closes on springs', async ({ page }) => {
+	await visit(page, `${await deploymentPath('web')}?tab=logs`);
+	const line = page.locator('.lv-line .lv-text').nth(2);
+	await expect(line).toBeVisible();
+	await page.evaluate(() => {
+		const lengths = new Set<number>();
+		Object.assign(window, { lengths });
+		const look = () => {
+			for (const motion of document.querySelector('.lv-selbar')?.getAnimations() ?? [])
+				lengths.add(Number(motion.effect!.getTiming().duration));
+			requestAnimationFrame(look);
+		};
+		look();
+	});
+	const bar = page.getByRole('toolbar', { name: 'Selected lines' });
+	await line.dblclick();
+	await expect(bar).toBeVisible();
+	await expect.poll(() => bar.evaluate((el) => el.getAnimations().length)).toBe(0);
+	await page.evaluate(() => getSelection()!.removeAllRanges());
+	await expect(bar).toHaveCount(0);
+	const lengths = await page.evaluate(() => [
+		...(window as unknown as { lengths: Set<number> }).lengths
+	]);
+	const springs = lengths.filter((length) => length > 1);
+	expect(springs.length).toBe(2);
+	expect(springs).not.toContain(400);
 });
