@@ -140,6 +140,6 @@ test('Preview and Code change places without a jump', async ({ page }) => {
       )
     ).toBe(true);
   }
-  await expect(box.locator('.source')).toBeVisible();
+  await expect(box.locator('.layer.source')).toBeVisible();
   await expect(box.locator('.sheet')).toBeHidden();
 });

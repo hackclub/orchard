@@ -76,7 +76,7 @@
   }
 
   function run(el: HTMLElement, frames: Keyframe[], exit: boolean) {
-    const mine = el.animate(frames, { ...springTiming('morph', { exit }), fill: 'both' });
+    const mine = el.animate(frames, { ...springTiming('bounce', { exit }), fill: 'both' });
     running?.cancel();
     running = mine;
     mine.finished
@@ -101,7 +101,8 @@
       running?.cancel();
       running = null;
       full = next;
-      if (el && motionLevel() === 'reduced') el.animate({ opacity: [0, 1] }, springTiming('morph'));
+      if (el && motionLevel() === 'reduced')
+        el.animate({ opacity: [0, 1] }, springTiming('bounce'));
       await tick();
       if (wanted === next && !running) animating = false;
       return;
