@@ -269,6 +269,14 @@ for (const path of pages) {
         await page.waitForTimeout(40);
       }
       await page.waitForTimeout(600);
+      await box.evaluate(async (frame) => {
+        const height = () => frame.getBoundingClientRect().height;
+        for (let still = 0, last = 0; still < 12;) {
+          await new Promise(requestAnimationFrame);
+          still = height() === last ? still + 1 : 0;
+          last = height();
+        }
+      });
       await forget(page);
       await box.locator('.tools button').last().focus();
       const scrolled = await stage.evaluateHandle((root) =>

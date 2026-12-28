@@ -498,14 +498,14 @@ test.describe('movement', () => {
     await expect(page.getByTestId('open').locator('.list > .plate')).toHaveCount(1);
   });
 
-  test('sorting moves rows to their new place', async ({ warmPage: page }) => {
+  test('sorting moves rows to their new place', async ({ slowPage: page }) => {
     await open(page, 'table');
     const tops = await page.getByTestId('sorted').evaluate(async (root) => {
       const row = root.querySelector('tbody tr')!;
       const seen = [Math.round(row.getBoundingClientRect().top)];
       const buttons = root.querySelectorAll<HTMLElement>('th button');
       buttons[0].click();
-      for (let i = 0; i < 40; i++) {
+      for (let i = 0; i < 150; i++) {
         await new Promise(requestAnimationFrame);
         seen.push(Math.round(row.getBoundingClientRect().top));
       }
@@ -533,7 +533,7 @@ test.describe('movement', () => {
     expect(nav[1]).toBe(nav.at(-1));
   });
 
-  test('sidebar rows come and go, and the marker rides along', async ({ warmPage: page }) => {
+  test('sidebar rows come and go, and the marker rides along', async ({ slowPage: page }) => {
     await open(page, 'sidebar');
     const root = page.getByTestId('changing');
     const watch = (name: string) =>
@@ -552,7 +552,7 @@ test.describe('movement', () => {
         };
         const seen = [read()];
         (button as HTMLElement).click();
-        for (let i = 0; i < 60; i++) {
+        for (let i = 0; i < 150; i++) {
           await new Promise(requestAnimationFrame);
           await new Promise((next) => setTimeout(next));
           seen.push(read());
@@ -591,7 +591,7 @@ test.describe('movement', () => {
     expect(new Set(tops).size).toBe(2);
   });
 
-  test('a status fades to its new color and word', async ({ warmPage: page }) => {
+  test('a status fades to its new color and word', async ({ slowPage: page }) => {
     await open(page, 'sidebar');
     const root = page.getByTestId('changing');
     const seen = await root
@@ -607,7 +607,7 @@ test.describe('movement', () => {
         });
         const all = [read()];
         (button as HTMLElement).click();
-        for (let i = 0; i < 30; i++) {
+        for (let i = 0; i < 100; i++) {
           await new Promise(requestAnimationFrame);
           all.push(read());
         }

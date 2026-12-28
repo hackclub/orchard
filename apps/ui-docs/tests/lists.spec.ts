@@ -18,8 +18,8 @@ const PAGES = [
 
 const route = (name: string) => `/components/lists/${name}`;
 
-const removal = (list: Locator) =>
-  list.evaluate(async (node) => {
+const removal = (list: Locator, ms = 1200) =>
+  list.evaluate(async (node, time) => {
     const rows = [...node.querySelectorAll<HTMLElement>('.row')];
     const last = rows.at(-1)!;
     const top = () => last.getBoundingClientRect().top - node.getBoundingClientRect().top;
@@ -27,14 +27,14 @@ const removal = (list: Locator) =>
     const seen = [top()];
     rows[0].querySelector('button')!.click();
     const started = performance.now();
-    while (performance.now() - started < 1200 || last.getAnimations().length) {
+    while (performance.now() - started < time) {
       await new Promise(requestAnimationFrame);
       seen.push(top());
       const { transform, translate, scale } = getComputedStyle(last);
       poses.add(`${transform} ${translate} ${scale}`);
     }
     return { seen, poses: [...poses] };
-  });
+  }, ms);
 
 test.describe('list components', () => {
   for (const [name, title] of PAGES) {
@@ -155,9 +155,9 @@ test.describe('list components', () => {
     await expect(row).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, -1)');
   });
 
-  test('removing a row moves the rows below over several frames', async ({ warmPage: page }) => {
-    await gotoDocs(page, `${route('list')}?tempo=4`);
-    const { seen } = await removal(page.getByRole('list', { name: 'Notifications' }));
+  test('removing a row moves the rows below over several frames', async ({ slowPage: page }) => {
+    await gotoDocs(page, route('list'));
+    const { seen } = await removal(page.getByRole('list', { name: 'Notifications' }), 2600);
     const [from, to] = [seen[0], seen.at(-1)!];
     expect(from - to).toBeCloseTo(48, 0);
     const between = seen.filter((at) => at < from - 1 && at > to + 1);
@@ -171,7 +171,8 @@ test.describe('list components', () => {
       row.evaluate((node) => {
         const { width, height } = node.getBoundingClientRect();
         const title = node.querySelector('.title')!.getBoundingClientRect();
-        return [width, height, title.left - node.getBoundingClientRect().left, title.height];
+        const left = title.left - node.getBoundingClientRect().left;
+        return [width, height, left, title.height].map((n) => Math.round(n * 100) / 100);
       });
     const before = await place();
     await row.hover();
@@ -192,7 +193,7 @@ test.describe('list components', () => {
     await expect(page.locator('.fan--pinned .item').first()).toHaveCSS('transform', 'none');
   });
 
-  test('a disclosure opens over several frames', async ({ warmPage: page }) => {
+  test('a disclosure opens over several frames', async ({ slowPage: page }) => {
     await gotoDocs(page, route('disclosure'));
     const summary = page.getByRole('main').getByRole('button', { name: 'Resources' });
     await summary.scrollIntoViewIfNeeded();
@@ -201,7 +202,7 @@ test.describe('list components', () => {
       const seen = [disclosure.getBoundingClientRect().height];
       node.click();
       const started = performance.now();
-      while (performance.now() - started < 1200) {
+      while (performance.now() - started < 2600) {
         await new Promise(requestAnimationFrame);
         seen.push(disclosure.getBoundingClientRect().height);
       }
