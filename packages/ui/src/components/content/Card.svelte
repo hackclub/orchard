@@ -177,9 +177,10 @@
   }
   .head {
     display: flex;
+    flex-wrap: wrap;
     align-items: flex-start;
     justify-content: space-between;
-    gap: var(--gap-card);
+    gap: var(--gap-row) var(--gap-card);
     padding: var(--section-pad) var(--section-pad) 0;
   }
   .head:is(:last-child, :has(+ .body:empty:last-child)) {
@@ -190,11 +191,11 @@
   }
   .heading {
     display: flex;
-    flex: 1;
+    flex: 1 1 min-content;
     flex-direction: column;
     gap: var(--gap-hint);
     min-width: 0;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
   .title {
     display: -webkit-box;
@@ -219,6 +220,7 @@
     height: var(--control-sm);
     gap: var(--gap-related);
     flex-shrink: 0;
+    margin-left: auto;
     margin-block: calc((var(--lh-headline) - var(--control-sm)) / 2);
   }
   .actions:has(> :global(:is(.ui-badge, .sb):only-child)) {
