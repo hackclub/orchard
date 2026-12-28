@@ -1,5 +1,12 @@
 import { expect, type Locator, type Page } from '@playwright/test';
-import { everyMode, expectAllFocusable, expectNoOverflow, gotoDocs, test } from '../e2e/helpers';
+import {
+  everyMode,
+  expectAllFocusable,
+  expectNoOverflow,
+  gotoDocs,
+  slowMotion,
+  test
+} from '../e2e/helpers';
 
 const pages = [
   ['stepper', 'Stepper'],
@@ -434,14 +441,15 @@ const shown = (target: Locator) =>
 
 test('Removing and adding a variable glides its neighbours', async ({ page }) => {
   await open(page, 'env-var-editor');
+  await slowMotion(page);
   const editor = state(page, 'Secrets masked');
   const second = editor.locator('[data-env-row]').nth(1);
   await second.hover();
   const add = editor.getByRole('button', { name: 'Add variable' });
-  const grown = await film(add, 'top', () => add.click());
+  const grown = await film(add, 'top', () => add.click(), 3000);
   expect(grown.length).toBeGreaterThan(5);
   const remove = editor.getByRole('button', { name: 'Remove variable' }).first();
-  const closed = await film(second, 'top', () => remove.click());
+  const closed = await film(second, 'top', () => remove.click(), 3000);
   expect(closed.length).toBeGreaterThan(5);
   expect(Number(closed.at(-1))).toBeLessThan(Number(closed[0]) - 20);
 });

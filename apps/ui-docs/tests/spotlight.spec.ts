@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { bothThemes, gotoDocs, test } from '../e2e/helpers';
+import { apart, placesMoved, shiftsOf, throttle, watchPlaces, watchShifts } from './shifts';
 
 const PATH = '/components/shell/project-spotlight';
 const WIDTHS = [240, 280, 319, 320, 360, 390, 479, 480, 560, 639, 640, 720, 860, 1000, 1100];
@@ -200,34 +201,87 @@ test('dots have 3:1 on the picture', bothThemes, async ({ page }) => {
   }
 });
 
-for (const width of [1440, 390])
-  test(`nothing shifts while the slides advance at ${width}`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 });
-    await page.addInitScript(() => {
-      const shifts: string[] = [];
-      Object.assign(window, { shifts });
-      new PerformanceObserver((list) => {
-        for (const entry of list.getEntries()) {
-          const { value, sources } = entry as PerformanceEntry & {
-            value: number;
-            sources: { node: Node | null; previousRect: DOMRect; currentRect: DOMRect }[];
+test('the status dot has 3:1 on any picture, in every tone', bothThemes, async ({ page }) => {
+  await open(page);
+  for (const label of ['Several projects', 'Long banner']) {
+    const card = room(page, label);
+    await card.scrollIntoViewIfNeeded();
+    const dot = card.locator('.slide--on .copy--on .status .dot').first();
+    await expect(dot).toBeVisible();
+    for (const picture of ['', 'white', 'black', 'gray', '#7a1010', '#f2af48', '#3aa460']) {
+      if (picture)
+        await card.evaluate((el, color) => {
+          el.querySelector<HTMLElement>('.stage')!.style.visibility = 'hidden';
+          el.querySelector<HTMLElement>('.shelf')!.style.background = color;
+        }, picture);
+      for (const tone of ['success', 'warning', 'error', 'info', 'progress', 'deploy', 'neutral']) {
+        await dot.evaluate((el, name) => {
+          el.className = el.className.replace(/dot--(?!live|fixed)\w+/, `dot--${name}`);
+          for (const part of el.querySelectorAll('svg')) part.remove();
+          el.classList.remove('dot--live');
+        }, tone);
+        await rest(page);
+        const box = (await dot.locator('.core').boundingBox())!;
+        const clip = { x: box.x - 4, y: box.y - 4, width: box.width + 8, height: box.height + 8 };
+        const shot = (await page.screenshot({ clip, animations: 'allow' })).toString('base64');
+        const ratio = await page.evaluate(async (data) => {
+          const image = new Image();
+          image.src = `data:image/png;base64,${data}`;
+          await image.decode();
+          const canvas = document.createElement('canvas');
+          canvas.width = image.width;
+          canvas.height = image.height;
+          const pen = canvas.getContext('2d')!;
+          pen.drawImage(image, 0, 0);
+          const at = (x: number, y: number) => {
+            const [r, g, b] = [...pen.getImageData(x, y, 1, 1).data].map((value) => {
+              const part = value / 255;
+              return part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4;
+            });
+            return 0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05;
           };
-          const nodes = sources.map(
-            ({ node, previousRect: a, currentRect: b }) =>
-              `${(node as Element | null)?.textContent?.trim()} ${[a.x, a.y, a.width, a.height].map(Math.round)} to ${[b.x, b.y, b.width, b.height].map(Math.round)}`
+          const [x, y] = [Math.floor(image.width / 2), Math.floor(image.height / 2)];
+          const own = at(x, y);
+          return Math.min(
+            ...[at(2, y), at(image.width - 3, y), at(x, 2), at(x, image.height - 3)].map(
+              (ground) => Math.max(own, ground) / Math.min(own, ground)
+            )
           );
-          shifts.push(`${value}: ${nodes.join(', ')}`);
-        }
-      }).observe({ type: 'layout-shift', buffered: true });
-    });
-    await open(page);
-    for (const label of ['Several projects', 'Extremes', 'Long banner']) {
-      const card = room(page, label);
+        }, shot);
+        expect(ratio, `${tone} on ${picture || 'its own picture'}, ${label}`).toBeGreaterThan(3);
+      }
+    }
+  }
+});
+
+const ADVANCING = ['Recent projects', 'Several projects', 'Extremes', 'Long banner', 'Bad'];
+
+test('every spotlight that advances is watched', async ({ page }) => {
+  await open(page);
+  const labels = await page
+    .locator('.spotlight-room [aria-label]:has(.slide:nth-child(2))')
+    .evaluateAll((cards) => cards.map((card) => card.getAttribute('aria-label')!));
+  expect([...new Set(labels)].sort()).toEqual([...ADVANCING].sort());
+});
+
+for (const width of [1440, 390])
+  for (const label of ADVANCING)
+    test(`nothing shifts while ${label} advances at ${width}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      test.setTimeout(60_000);
+      await throttle(page);
+      await watchShifts(page);
+      await open(page);
+      const card = room(page, label).first();
       await card.scrollIntoViewIfNeeded();
+      await card.evaluate((el) => el.setAttribute('data-advancing', ''));
+      await watchPlaces(page);
+      await apart(page, '[data-advancing]');
       const boxes = () =>
         card.evaluate((el) => {
           const top = document.querySelector('main')!.getBoundingClientRect().top;
-          const next = el.closest('figure')!.nextElementSibling ?? el.closest('figure')!;
+          const own = el.closest('figure') ?? el;
+          const next = own.nextElementSibling ?? own;
           return [el, next].map((node) => {
             const box = node.getBoundingClientRect();
             return [box.left, box.top - top, box.width, box.height];
@@ -235,24 +289,21 @@ for (const width of [1440, 390])
         });
       const first = await boxes();
       const count = await card.locator('.slide').count();
+      expect(count).toBeGreaterThan(1);
       for (let i = 1; i <= count; i++) {
         await advance(card);
         await expect(card.locator('.slide').nth(i % count)).toHaveClass(/slide--on/);
         expect(await boxes()).toEqual(first);
-        const actions = card.locator(
-          '.slide--on .copy--on :is(.open, .button), .layer--on :is(.open, .button), .pip:visible'
-        );
-        for (const action of (await actions.all()).slice(0, 3)) {
-          await action.hover({ force: true });
-          await action.focus();
+        const actions = card.locator('.slide--on .copy--on :is(a, button), .layer--on > a');
+        for (const at of [...Array(await actions.count()).keys()].slice(0, 3)) {
+          await actions.nth(at).hover({ force: true, timeout: 2000 });
+          await actions.nth(at).focus({ timeout: 2000 });
         }
         await rest(page);
         expect(await boxes()).toEqual(first);
         await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
         await page.mouse.move(0, 0);
       }
-    }
-    expect(await page.evaluate(() => (window as unknown as { shifts: string[] }).shifts)).toEqual(
-      []
-    );
-  });
+      expect(await placesMoved(page)).toEqual([]);
+      expect(await shiftsOf(page)).toEqual([]);
+    });

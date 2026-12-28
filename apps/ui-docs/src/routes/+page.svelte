@@ -71,7 +71,7 @@
         { id: 'install', label: 'Install' }
       ]}
     />
-    <div class="command" {@attach resize()}>
+    <div class="command" data-surface="card" {@attach resize()}>
       {#key start}<code>{starts[start].text}</code>{/key}
       <CopyButton text={starts[start].text} label={starts[start].copy} size="md" />
     </div>

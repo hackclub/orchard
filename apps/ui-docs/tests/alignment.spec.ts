@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test';
-import { bothWidths, test } from '../e2e/helpers';
+import { bothWidths, isNarrow, test } from '../e2e/helpers';
 import { COMPONENTS, FOUNDATIONS, PAGES, RETICLE, SCREENS, open, shards } from './pages';
 
 type Issue = { rule: string; at: string; detail: string };
@@ -9,6 +9,8 @@ type Reticle = {
   textNodes: (root: Element) => Text[];
   painted: (el: Element) => boolean;
   radiusOf: (el: Element) => number;
+  visible: (el: Element) => boolean;
+  trayRadius: (el: Element) => number | null;
 };
 declare global {
   interface Window {
@@ -65,15 +67,20 @@ test(
         .map((head) => {
           const { linesOf, textNodes } = window.reticle;
           const tile = head.querySelector('[data-tile]')!.getBoundingClientRect();
-          const title = head.querySelector('.title');
-          const state = head.querySelector('.state, .status');
+          const title = head.querySelector('.title, .name');
+          const state = [...head.querySelectorAll('.state, .status')].find(
+            (el) => getComputedStyle(el).display !== 'none'
+          );
           const box = head.getBoundingClientRect();
-          const dot = state?.querySelector('.dot')?.getBoundingClientRect();
+          const dot = (
+            state?.querySelector('.dot .gauge') ?? state?.querySelector('.dot .core')
+          )?.getBoundingClientRect();
           const first = title && textNodes(title).flatMap(linesOf)[0];
           const status = state && textNodes(state).flatMap(linesOf)[0];
           return {
             title: first,
             status,
+            under: !!state?.closest('.text'),
             dot: dot && { left: dot.left, middle: (dot.top + dot.bottom) / 2, height: dot.height },
             tile: { middle: (tile.top + tile.bottom) / 2 },
             box: { middle: (box.top + box.bottom) / 2 }
@@ -81,10 +88,12 @@ test(
         })
     );
     expect(rows.length).toBeGreaterThan(0);
-    for (const { title, status, dot, tile, box } of rows) {
+    const stacked = rows.filter(({ title, status, dot, under }) => title && status && dot && under);
+    if (isNarrow(page)) expect(stacked.length).toBeGreaterThan(0);
+    for (const { title, status, dot, tile, box, under } of rows) {
       expect(Math.abs(tile.middle - box.middle)).toBeLessThan(1);
-      if (!title || !status || !dot || status.base - title.base < 8) continue;
-      expect(Math.abs(dot.left - title.left), 'status starts on the title').toBeLessThan(2.1);
+      if (!title || !status || !dot || !under) continue;
+      expect(Math.abs(dot.left - title.left), 'status starts on the title').toBeLessThan(1);
       expect(Math.abs(dot.middle - (status.ex + status.base) / 2), 'dot on x-height').toBeLessThan(
         1
       );
@@ -95,29 +104,120 @@ test(
   }
 );
 
-test('cards share one radius', async ({ page }) => {
-  test.setTimeout(120_000);
-  const odd: string[] = [];
-  for (const path of [
-    '/components/content/card',
-    '/components/lists/item-card',
-    '/components/lists/item-group',
-    '/components/lists/widget',
-    '/components/jobs/job-card',
-    '/components/content/metric-panel'
-  ]) {
-    await measured(page, path);
-    const radii = await page.evaluate(() =>
-      [...document.querySelectorAll('main :is(.panel, .section, .card, .group, .widget, .job)')]
-        .filter((el) => window.reticle.painted(el) && el.getBoundingClientRect().height > 80)
-        .filter(
-          (el) => !el.parentElement?.closest('.panel, .section, .card, .group, .widget, .job')
-        )
-        .map((el) => Math.round(window.reticle.radiusOf(el)))
-    );
-    odd.push(...radii.filter((radius) => radius !== 24).map((radius) => `${path}: ${radius}`));
-  }
+test('a group header has the same space at both ends', bothWidths, async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await measured(page, '/components/lists/item-group');
+  await page.locator('main [data-hover-host]').evaluateAll((heads) => {
+    for (const head of heads) head.setAttribute('data-hover-host', 'pinned');
+  });
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll('main .head .fan .item')].every(
+      (item) =>
+        getComputedStyle(item).opacity === '1' && getComputedStyle(item).transform === 'none'
+    )
+  );
+  const ends = await page.locator('main .head:has([data-tile])').evaluateAll((heads) =>
+    heads
+      .filter((head) => window.reticle.visible(head))
+      .map((head) => {
+        const row = head.getBoundingClientRect();
+        const edges = (el: Element) => el.getBoundingClientRect();
+        const chevron = head.querySelector('.chevron')!;
+        const last = [...head.querySelectorAll('button:not(.toggle), a, .status')]
+          .filter((el) => edges(el).width > 0 && getComputedStyle(el).display !== 'none')
+          .sort((a, b) => edges(b).right - edges(a).right)[0];
+        const words = !!last?.matches('.status');
+        return {
+          name: head.textContent!.trim().slice(0, 24),
+          words,
+          narrow: !!last?.closest('.toggle'),
+          left: edges(words ? chevron.querySelector('svg')! : chevron).left - row.left,
+          right: last ? row.right - edges(last).right : null
+        };
+      })
+      .filter(({ narrow, right }) => right !== null && !narrow)
+  );
+  expect(ends.length).toBeGreaterThan(0);
+  const odd = ends.filter(
+    ({ left, right }) =>
+      Math.abs(left - right!) > 0.6 || Math.abs(left / 4 - Math.round(left / 4)) > 0.1
+  );
   expect(odd).toEqual([]);
+});
+
+const CARDS = [
+  '/',
+  '/components',
+  '/components/content/card',
+  '/components/data/code-block',
+  '/components/jobs/job-card',
+  '/components/lists/item-card',
+  '/components/lists/item-group',
+  '/components/lists/list',
+  '/components/lists/widget',
+  '/components/data/metric-panel',
+  '/components/navigation/table',
+  '/components/settings/dns-record',
+  '/components/shell/project-spotlight',
+  '/components/shell/setup-card',
+  '/screens/jobs',
+  '/screens/your-apps'
+];
+
+for (const [i, paths] of shards(PAGES, 6).entries())
+  test(`cards share one radius, ${i + 1} of 6 (R-CURVE-6)`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const odd: string[] = [];
+    for (const path of paths) {
+      await measured(page, path);
+      const cards = await page.evaluate(() =>
+        [...document.querySelectorAll('[data-surface="card"]')]
+          .filter((el) => window.reticle.visible(el) && window.reticle.painted(el))
+          .map((el) => {
+            const { width, height } = el.getBoundingClientRect();
+            const scale = el instanceof HTMLElement ? width / el.offsetWidth : 1;
+            return {
+              name: `${el.localName}.${el.classList[0]}`,
+              radius: window.reticle.radiusOf(el) / scale,
+              want: height / scale <= 56 ? 14 : 24,
+              tray: window.reticle.trayRadius(el)
+            };
+          })
+      );
+      if (CARDS.includes(path) && !cards.length) odd.push(`${path}: no cards`);
+      for (const { name, radius, want, tray } of cards)
+        if (Math.abs(radius - want) > 0.75 && !(tray && Math.abs(radius - tray) <= 0.75))
+          odd.push(`${path}: ${name} ${radius}, not ${want}`);
+    }
+    expect(odd).toEqual([]);
+  });
+
+test('every page that has cards is walked', () => {
+  expect(CARDS.filter((path) => !PAGES.includes(path))).toEqual([]);
+});
+
+test('the reticle opens from the top bar on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, '/components/lists/item-group');
+  const bar = page.locator('header[data-material]').first();
+  const toggle = bar.getByRole('button', { name: 'Show alignment' });
+  const boxes = await bar.locator('.tools button:visible').evaluateAll((buttons) =>
+    buttons.map((button) => {
+      const { left, right, width, height } = button.getBoundingClientRect();
+      return { left, right, size: [width, height] };
+    })
+  );
+  expect(boxes.length).toBe(3);
+  for (const { size } of boxes) expect(size).toEqual(boxes[0].size);
+  expect(boxes[1].left - boxes[0].right).toBeCloseTo(boxes[2].left - boxes[1].right, 1);
+  const title = bar.locator('.crumbs .item--last');
+  expect(await title.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+  await toggle.click();
+  await expect(page.locator('[data-reticle]')).toBeVisible();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await toggle.click();
+  await expect(page.locator('[data-reticle]')).toHaveCount(0);
 });
 
 test('the reticle is off until asked for, and measures what is under the pointer', async ({

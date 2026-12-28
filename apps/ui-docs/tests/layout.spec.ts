@@ -1,6 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 import { test } from '../e2e/helpers';
 import { COMPONENTS, PAGES, open, shards } from './pages';
+import { apart, placesMoved, shiftsOf, throttle, watchPlaces, watchShifts } from './shifts';
 
 const WIDTHS = [1440, 1024, 768, 390];
 
@@ -123,34 +124,87 @@ function collisions(page: Page) {
         found.add(`${name(a.el)} meets ${name(b.el)} by ${x.toFixed(0)}x${y.toFixed(0)}`);
       }
     }
-    for (const el of main.querySelectorAll(PARTS)) {
-      if (!shown(el)) continue;
-      const box = el.getBoundingClientRect();
-      if (box.width < 2 || box.height < 2) continue;
-      for (let up = el.parentElement; up && up !== main; up = up.parentElement) {
+    const cut = (flow: string, near: number, far: number, from: number, to: number) =>
+      /^(hidden|clip)$/.test(flow) &&
+      far > from &&
+      near < to &&
+      (near < from - 1.5 || far > to + 1.5);
+    const trimmed = (el: Element, own: Box, text: boolean) => {
+      let box = own;
+      for (let up = text ? el : el.parentElement; up && up !== main; up = up.parentElement) {
         const style = getComputedStyle(up);
         const at = up.getBoundingClientRect();
-        const cut = (flow: string, near: number, far: number, from: number, to: number) =>
-          /^(hidden|clip)$/.test(flow) &&
-          far > from &&
-          near < to &&
-          (near < from - 1.5 || far > to + 1.5);
-        if (
-          cut(style.overflowX, box.left, box.right, at.left, at.right) ||
-          cut(style.overflowY, box.top, box.bottom, at.top, at.bottom)
-        ) {
-          found.add(`${name(el)} is cut by ${name(up).split(' "')[0]}`);
-          break;
+        if (at.width <= 1 && at.height <= 1) return;
+        if (style.maskImage !== 'none' || /auto|scroll/.test(style.overflowX + style.overflowY)) {
+          box = {
+            left: Math.max(box.left, at.left),
+            top: Math.max(box.top, at.top),
+            right: Math.min(box.right, at.right),
+            bottom: Math.min(box.bottom, at.bottom)
+          };
+          if (box.right - box.left < 2 || box.bottom - box.top < 2) return;
+          continue;
         }
-        if (/auto|scroll/.test(style.overflowX + style.overflowY)) break;
+        const clamped = style.webkitLineClamp !== 'none' || style.textOverflow === 'ellipsis';
+        if (
+          (!(text && clamped) && cut(style.overflowX, box.left, box.right, at.left, at.right)) ||
+          (!(text && style.webkitLineClamp !== 'none') &&
+            cut(style.overflowY, box.top, box.bottom, at.top, at.bottom))
+        ) {
+          found.add(`${text ? 'text ' : ''}${name(el)} is cut by ${name(up).split(' "')[0]}`);
+          return;
+        }
+        if (text && clamped) return;
+      }
+    };
+    const drawn = (svg: Element): Box => {
+      const marks = [...svg.children]
+        .filter((el) => !el.matches('defs, title, style'))
+        .map((el) => el.getBoundingClientRect());
+      return {
+        left: Math.min(...marks.map(({ left }) => left)),
+        top: Math.min(...marks.map(({ top }) => top)),
+        right: Math.max(...marks.map(({ right }) => right)),
+        bottom: Math.max(...marks.map(({ bottom }) => bottom))
+      };
+    };
+    const meant = (el: Element) =>
+      !el.closest(
+        '[inert], [data-decorative], [data-overlap-ok], [popover], [aria-hidden="true"]:not(svg, img)'
+      ) && el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+    for (const el of main.querySelectorAll(
+      `${PARTS}, svg, img, [data-tile], .ui-badge, .sb, .badge`
+    )) {
+      if (el.matches('svg, img') ? !meant(el) : !shown(el)) continue;
+      const box = el.matches('svg') ? drawn(el) : el.getBoundingClientRect();
+      if (box.right - box.left >= 2 && box.bottom - box.top >= 2) trimmed(el, box, false);
+    }
+    const words = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
+    while (words.nextNode()) {
+      const node = words.currentNode as Text;
+      const el = node.parentElement!;
+      if (!node.data.trim() || el.closest('svg, option, .sr-only') || !shown(el)) continue;
+      if (el.clientWidth === 1 && el.clientHeight === 1) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const size = parseFloat(getComputedStyle(el).fontSize);
+      for (const line of range.getClientRects()) {
+        const middle = (line.top + line.bottom) / 2;
+        const box = {
+          left: line.left,
+          right: line.right,
+          top: middle - size * 0.36,
+          bottom: middle + size * 0.36
+        };
+        if (line.width > 1) trimmed(el, box, true);
       }
     }
     return [...found];
   });
 }
 
-for (const [i, paths] of shards(COMPONENTS, 6).entries())
-  test(`nothing meets or is cut on a component page, ${i + 1} of 6 (R-LAYOUT-10)`, async ({
+for (const [i, paths] of shards(COMPONENTS, 8).entries())
+  test(`nothing meets or is cut on a component page, ${i + 1} of 8 (R-LAYOUT-10)`, async ({
     page
   }) => {
     test.setTimeout(120_000);
@@ -168,63 +222,66 @@ for (const [i, paths] of shards(COMPONENTS, 6).entries())
     expect(found).toEqual([]);
   });
 
-const SLOW = {
-  offline: false,
-  latency: 120,
-  downloadThroughput: 1_250_000,
-  uploadThroughput: 250_000
-};
-
-async function watchShifts(page: Page) {
-  await page.addInitScript(() => {
-    const shifts: string[] = [];
-    Object.assign(window, { shifts });
-    new PerformanceObserver((list) => {
-      for (const entry of list.getEntries()) {
-        const { value, sources } = entry as PerformanceEntry & {
-          value: number;
-          sources: { node: Node | null; previousRect: DOMRect; currentRect: DOMRect }[];
-        };
-        const at = sources.slice(0, 2).map(({ node, previousRect: a, currentRect: b }) => {
-          const el = node instanceof Element ? node : node?.parentElement;
-          const up = el?.parentElement;
-          return `${up?.localName}.${up?.classList[0]}>${el?.localName}.${el?.classList[0]} ${[a.x, a.y, a.width, a.height].map(Math.round)} to ${[b.x, b.y, b.width, b.height].map(Math.round)}`;
-        });
-        shifts.push(`${value.toFixed(4)} ${at.join('; ')}`);
-      }
-    }).observe({ type: 'layout-shift', buffered: true });
-  });
-}
-
-const shiftsOf = (page: Page) =>
-  page.evaluate(() => (window as unknown as { shifts: string[] }).shifts);
-
 for (const width of [1440, 390])
-  for (const [i, paths] of shards(PAGES, 6).entries())
-    test(`nothing shifts while a page loads slowly at ${width}, ${i + 1} of 6 (R-LAYOUT-11)`, async ({
+  for (const [i, paths] of shards(PAGES, 8).entries())
+    test(`nothing shifts while a page loads slowly at ${width}, ${i + 1} of 8 (R-LAYOUT-11)`, async ({
       browser,
       baseURL
     }) => {
       test.setTimeout(150_000);
       const found: string[] = [];
+      const tried = new Set<string>();
       const context = await browser.newContext({ baseURL, viewport: { width, height: 900 } });
       const page = await context.newPage();
-      const link = await context.newCDPSession(page);
-      await link.send('Network.enable');
-      await link.send('Network.emulateNetworkConditions', SLOW);
-      await link.send('Emulation.setCPUThrottlingRate', { rate: 2 });
+      await throttle(page);
       await watchShifts(page);
       for (const path of paths) {
         await open(page, path);
+        await page.addStyleTag({ content: '.fill { animation-play-state: paused !important }' });
         await page.waitForTimeout(150);
-        const controls = page.locator('main :is(button, a[href], [role="tab"]):visible');
-        for (const at of [0, 3, 6]) {
-          const control = controls.nth(at);
-          if (!(await control.count())) break;
-          await control.hover({ force: true, timeout: 1000 }).catch(() => {});
-          await control.focus({ timeout: 1000 }).catch(() => {});
+        const fresh = await page.evaluate(
+          (known) => {
+            const kinds = new Set(known);
+            const added: string[] = [];
+            document
+              .querySelectorAll<HTMLElement>(
+                'main :is(button, a[href], input, select, textarea, summary, [role="tab"], [data-lift], tr, .row)'
+              )
+              .forEach((el) => {
+                const names = (at: Element | null) =>
+                  [...(at?.classList ?? [])].filter((name) => !name.startsWith('s-')).join('.');
+                const kind = `${el.localName}.${names(el)} in ${names(el.parentElement)}`;
+                if (kinds.has(kind) || el.closest('[inert]')) return;
+                if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
+                  return;
+                kinds.add(kind);
+                el.dataset.tried = String(added.push(kind) - 1);
+              });
+            return added;
+          },
+          [...tried]
+        );
+        fresh.forEach((kind) => tried.add(kind));
+        await watchPlaces(page);
+        for (const i of fresh.keys()) {
+          const own = `[data-tried="${i}"]`;
+          await page
+            .locator(own)
+            .scrollIntoViewIfNeeded({ timeout: 1000 })
+            .catch(() => {});
+          await apart(page, own);
+          await page
+            .locator(own)
+            .hover({ force: true, timeout: 1000 })
+            .catch(() => {});
+          await page.waitForTimeout(120);
+          await page
+            .locator(own)
+            .focus({ timeout: 1000 })
+            .catch(() => {});
+          await page.waitForTimeout(120);
         }
-        await page.waitForTimeout(100);
+        found.push(...(await placesMoved(page)).map((one) => `${path}: ${one}`));
         const shifts = await shiftsOf(page);
         found.push(...shifts.map((shift) => `${path}: ${shift}`));
       }

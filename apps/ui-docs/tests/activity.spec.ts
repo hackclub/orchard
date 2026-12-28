@@ -1,5 +1,13 @@
 import { expect, type Locator, type Page } from '@playwright/test';
-import { bothWidths, everyMode, expectNoOverflow, gotoDocs, slowly, test } from '../e2e/helpers';
+import {
+  bothWidths,
+  everyMode,
+  expectNoOverflow,
+  gotoDocs,
+  slowly,
+  slowMotion,
+  test
+} from '../e2e/helpers';
 
 const PAGES = [
   'notifier',
@@ -428,12 +436,12 @@ const example = (page: Page, name: string | RegExp) =>
 
 type Box = { x: number; y: number; width: number; height: number };
 
-function boxesOf(watch: string, act: Locator) {
+function boxesOf(watch: string, act: Locator, time = 900) {
   return act.evaluate(
-    (trigger, selector) =>
+    (trigger, { selector, time }) =>
       new Promise<Box[]>((done) => {
         const boxes: Box[] = [];
-        const until = performance.now() + 900;
+        const until = performance.now() + time;
         const read = () => {
           const el = document.querySelector(selector);
           if (!el) return;
@@ -458,7 +466,7 @@ function boxesOf(watch: string, act: Locator) {
         (trigger as HTMLElement).click();
         requestAnimationFrame(step);
       }),
-    watch
+    { selector: watch, time }
   );
 }
 
@@ -481,6 +489,7 @@ test('the island sheet grows out of its pill and goes back', async ({ page }) =>
 
 test('dismissing an alert closes the gap over several frames', async ({ page }) => {
   await gotoDocs(page, at('alert-stack'));
+  await slowMotion(page);
   const stack = example(page, 'Twenty, dismiss one');
   const second = stack.locator('.note').nth(1);
   const third = await stack.locator('.note').nth(2).elementHandle();
@@ -497,7 +506,11 @@ test('dismissing an alert closes the gap over several frames', async ({ page }) 
     };
     step();
   });
-  const moved = await boxesOf('[data-watched]', second.getByRole('button', { name: /^Dismiss/ }));
+  const moved = await boxesOf(
+    '[data-watched]',
+    second.getByRole('button', { name: /^Dismiss/ }),
+    4000
+  );
   expect(moved.length).toBeGreaterThan(3);
   const faded = await page.evaluate(() => (window as Window & { faded?: number[] }).faded!);
   expect(new Set(faded).size).toBeGreaterThan(1);

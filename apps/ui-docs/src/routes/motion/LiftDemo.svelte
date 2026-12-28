@@ -51,6 +51,7 @@
   <button
     type="button"
     class="card"
+    data-surface="card"
     aria-pressed={pinned}
     onclick={() => (pinned = !pinned)}
     {@attach lift('card')}

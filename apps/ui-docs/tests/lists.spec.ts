@@ -5,6 +5,7 @@ import {
   expectNoOverflow,
   gotoDocs,
   slowly,
+  slowMotion,
   test
 } from '../e2e/helpers';
 
@@ -309,6 +310,7 @@ test.describe('list components', () => {
       warmPage: page
     }) => {
       await gotoDocs(page, route('list'));
+      await slowMotion(page);
       const list = page.getByRole('list', { name: 'Notifications' });
       await list.scrollIntoViewIfNeeded();
       const poses = list.evaluate(async (node) => {

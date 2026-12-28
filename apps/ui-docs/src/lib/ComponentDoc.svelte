@@ -60,7 +60,7 @@
       </strong>
       <span>{text}</span>
     </p>
-    <div class="demo" inert>{@render demo()}</div>
+    <div class="demo" data-surface="card" inert>{@render demo()}</div>
   </div>
 {/snippet}
 
@@ -95,7 +95,7 @@
 
       {#if props.length}
         <Block title="Props">
-          <div class="card" role="region" aria-label="Props table">
+          <div class="card" data-surface="card" role="region" aria-label="Props table">
             <table class="props" class:props--defaults={defaults}>
               <thead>
                 <tr>
@@ -124,7 +124,7 @@
 
       {#if keys?.length}
         <Block title="Keyboard">
-          <div class="card">
+          <div class="card" data-surface="card">
             <table class="keys">
               <thead class="sr-only">
                 <tr><th>Key</th><th>Action</th></tr>

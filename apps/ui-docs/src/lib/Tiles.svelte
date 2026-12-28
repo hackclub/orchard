@@ -14,7 +14,7 @@
 
 <ul class="tiles" aria-labelledby={labelledby} aria-label={label} {@attach group('dim')}>
   {#each tiles as { href, title, art: Art, picture } (href)}
-    <li class="tile" {@attach lift('card')}>
+    <li class="tile" data-surface="card" {@attach lift('card')}>
       <div
         class="art"
         inert

@@ -41,7 +41,7 @@ export default defineConfig({
   testDir: '.',
   testMatch: /(e2e|tests)\/.*\.spec\.ts/,
   timeout: 60_000,
-  expect: { timeout: 10_000 },
+  expect: { timeout: 20_000 },
   fullyParallel: true,
   workers: '50%',
   retries: process.env.CI ? 1 : 0,

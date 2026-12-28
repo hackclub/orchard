@@ -44,6 +44,7 @@
         <li>
           <span
             class="shape"
+            data-reticle-skip
             style:width={rem(size)}
             style:height={rem(size)}
             style:border-radius={drawn(cornerRadius(size))}
@@ -63,6 +64,7 @@
               <li>
                 <span
                   class="shape"
+                  data-reticle-skip
                   class:plain={!squircle}
                   style:width={rem(size)}
                   style:height={rem(size)}
@@ -78,8 +80,8 @@
       {/each}
       <figure class="over">
         <span class="lens">
-          <span class="lens-shape plain"></span>
-          <span class="lens-shape"></span>
+          <span class="lens-shape plain" data-reticle-skip></span>
+          <span class="lens-shape" data-reticle-skip></span>
         </span>
         <figcaption class="label">Both, four times larger</figcaption>
       </figure>
@@ -90,7 +92,12 @@
     <ul class="nests">
       {#each nests as { name, outer, inset } (name)}
         <li>
-          <span class="shape outer" style:padding={rem(inset)} style:border-radius={drawn(outer)}>
+          <span
+            class="shape outer"
+            data-reticle-skip
+            style:padding={rem(inset)}
+            style:border-radius={drawn(outer)}
+          >
             <span class="inner" style:border-radius={drawn(innerRadius(outer, inset, 96))}></span>
           </span>
           <span class="label"

@@ -124,8 +124,10 @@
     font-weight: var(--weight-regular);
     text-align: left;
   }
-  .accent,
   .ruler {
+    display: contents;
+  }
+  .accent {
     display: none;
   }
   .search:not(.search--ready) :global(.kbds) {
@@ -150,8 +152,7 @@
     }
   }
   @media (width >= 48rem) {
-    .accent,
-    .ruler {
+    .accent {
       display: contents;
     }
   }

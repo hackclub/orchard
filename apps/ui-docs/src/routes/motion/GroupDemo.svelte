@@ -38,6 +38,7 @@
         <button
           type="button"
           class="card"
+          data-surface="card"
           aria-pressed={environment === item.id}
           disabled={item.disabled}
           onclick={() => (environment = item.id)}

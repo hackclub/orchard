@@ -1,5 +1,13 @@
 import { expect, type Locator, type Page } from '@playwright/test';
-import { bothThemes, everyMode, expectNoOverflow, gotoDocs, slowly, test } from '../e2e/helpers';
+import {
+  bothThemes,
+  everyMode,
+  expectNoOverflow,
+  gotoDocs,
+  slowly,
+  slowMotion,
+  test
+} from '../e2e/helpers';
 
 type Pose = { transform: string; scale: string; translate: string; opacity: number };
 type Sample = { at: number; value: number };
@@ -855,7 +863,8 @@ test('turning back halfway through opening an app does not jump', async ({ slowP
 });
 
 test('removing a row while it arrives does not jump', async ({ warmPage: page }) => {
-  await gotoDocs(page, '/motion?tempo=4');
+  await gotoDocs(page, '/motion');
+  await slowMotion(page);
   const list = page.locator('#lists .vars');
   await list.scrollIntoViewIfNeeded();
   const fresh = '#lists .vars > li[data-row="101"]';
@@ -920,6 +929,7 @@ test('bringing a row back while it leaves does not restart it', async ({ warmPag
 
 test('a removed row never cuts off the last row', async ({ warmPage: page }) => {
   await gotoDocs(page, '/motion');
+  await slowMotion(page);
   const list = page.locator('#lists .vars');
   await list.scrollIntoViewIfNeeded();
   const height = (await list.boundingBox())!.height;
@@ -978,7 +988,8 @@ test('removing several rows at once leaves each where it was', async ({ slowPage
 test('a row removed, put back and removed again leaves the same way', async ({
   warmPage: page
 }) => {
-  await gotoDocs(page, '/motion?tempo=4');
+  await gotoDocs(page, '/motion');
+  await slowMotion(page);
   const list = page.locator('#lists .vars');
   await list.scrollIntoViewIfNeeded();
   const port = '#lists .vars > li[data-row="3"]';
