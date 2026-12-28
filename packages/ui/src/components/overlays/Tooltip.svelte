@@ -16,11 +16,12 @@
   }: TooltipProps & { pinned?: boolean } = $props();
 
   let opened = $state(false);
+  let asked = $state(0);
 
   const tip = new Tooltip({
     open: () => opened || pinned,
     onOpenChange: (next) => (opened = next),
-    openDelay: () => nextDelay(delay),
+    openDelay: () => (asked, nextDelay(delay)),
     closeDelay: 0,
     disableHoverableContent: true,
     floatingConfig: () => ({
@@ -71,8 +72,12 @@
   });
 </script>
 
-<span class="trigger" {...tip.trigger} bind:this={host} onfocusin={handleFocusIn}
-  >{@render children()}</span
+<span
+  class="trigger"
+  {...tip.trigger}
+  bind:this={host}
+  onfocusin={handleFocusIn}
+  onpointerentercapture={() => asked++}>{@render children()}</span
 >
 <div
   class="tip ui-grow"

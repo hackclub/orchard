@@ -1495,6 +1495,57 @@ test('a new toast pushes the others along', async ({ warmPage: page }) => {
   expect(rising(path)).toBe(true);
 });
 
+test('a tooltip works out its wait again on every hover', async ({ warmPage: page }) => {
+  await gotoDocs(page, at('tooltip'));
+  await button(page, 'Redeploy').scrollIntoViewIfNeeded();
+  await page.evaluate(() => {
+    const times: Record<string, number> = {};
+    (window as Window & { e2eWaits?: typeof times }).e2eWaits = times;
+    for (const name of ['Redeploy', 'Roll back']) {
+      const host = document.querySelector(`button[aria-label="${name}"]`)!.parentElement!;
+      host.addEventListener('pointerenter', () => {
+        times[`${name} in`] = performance.now();
+        delete times[`${name} open`];
+      });
+      const tip = [...document.querySelectorAll('[role="tooltip"]')].find(
+        (el) => el.textContent?.trim() === name
+      )!;
+      new MutationObserver(() => {
+        if (!tip.hasAttribute('data-open') || times[`${name} open`]) return;
+        times[`${name} open`] = performance.now();
+      }).observe(tip, { attributes: true, attributeFilter: ['data-open'] });
+    }
+  });
+  const tip = (name: string) => page.getByRole('tooltip', { name, includeHidden: true });
+  const waited = (name: string) =>
+    page.evaluate((name) => {
+      const times = (window as Window & { e2eWaits?: Record<string, number> }).e2eWaits!;
+      return times[`${name} open`] - times[`${name} in`];
+    }, name);
+  const rest = async () => {
+    await page.mouse.move(4, 4);
+    await expect(tip('Redeploy')).not.toHaveAttribute('data-open', '');
+    await expect(tip('Roll back')).not.toHaveAttribute('data-open', '');
+    await page.waitForTimeout(450);
+  };
+
+  await button(page, 'Redeploy').hover();
+  await expect(tip('Redeploy')).toHaveAttribute('data-open', '');
+  expect(await waited('Redeploy')).toBeGreaterThanOrEqual(480);
+  await button(page, 'Roll back').hover();
+  await expect(tip('Roll back')).toHaveAttribute('data-open', '');
+  expect(await waited('Roll back')).toBeLessThan(150);
+
+  await rest();
+  await button(page, 'Roll back').hover();
+  await expect(tip('Roll back')).toHaveAttribute('data-open', '');
+  expect(await waited('Roll back')).toBeGreaterThanOrEqual(480);
+  await button(page, 'Redeploy').hover();
+  await expect(tip('Redeploy')).toHaveAttribute('data-open', '');
+  expect(await waited('Redeploy')).toBeLessThan(150);
+  await rest();
+});
+
 test('the first tooltip waits and the next one in the group shows at once', async ({
   warmPage: page
 }) => {
