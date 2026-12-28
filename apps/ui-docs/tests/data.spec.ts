@@ -309,8 +309,11 @@ function legendMotion(chart: Locator) {
     for (;;) {
       await new Promise(requestAnimationFrame);
       if (!entry.isConnected) return { faded: faded.size, scaled: scaled.size };
-      faded.add(getComputedStyle(entry).opacity);
-      scaled.add(getComputedStyle(entry).scale);
+      for (const one of entry.getAnimations())
+        for (const frame of (one.effect as KeyframeEffect).getKeyframes()) {
+          faded.add(String(frame.opacity));
+          scaled.add(String(frame.scale));
+        }
     }
   });
 }

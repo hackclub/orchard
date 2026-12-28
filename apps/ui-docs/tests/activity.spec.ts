@@ -584,7 +584,9 @@ function dismissOne(box: Locator) {
     const note = <T>(list: T[], value: T) => list.at(-1) !== value && list.push(value);
     const read = () => {
       const top = sheet.getBoundingClientRect().top;
-      if (gone.isConnected) note(seen.faded, getComputedStyle(gone).opacity);
+      for (const one of gone.getAnimations())
+        for (const frame of (one.effect as KeyframeEffect).getKeyframes())
+          if (frame.opacity !== undefined) note(seen.faded, String(frame.opacity));
       note(seen.next, Math.round(next.getBoundingClientRect().top - top));
       note(seen.recent, Math.round(recent.getBoundingClientRect().top - top));
       const { height, bottom } = sheet.getBoundingClientRect();
