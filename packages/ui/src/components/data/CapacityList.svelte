@@ -2,11 +2,8 @@
   import { tip } from '../overlays/tip.svelte';
   import { TriangleAlert } from 'lucide-svelte';
   import { reflow } from '../../motion/index';
-  import NumberRoll from '../content/NumberRoll.svelte';
-  import ProgressTrack from '../content/ProgressTrack.svelte';
-  import { fade } from '../content/flow';
-  import { swap } from '../content/swap.svelte';
-  import { capacityText, capacityTone, capacityWord } from './capacity';
+  import { capacityTone } from './capacity';
+  import Meter from '../content/Meter.svelte';
   import { arriveRow, departRow } from './list-motion';
   import type { CapacityListProps } from './types';
 
@@ -24,7 +21,7 @@
   const rows = $derived(
     items.map((item) => {
       if (item.value === null || !item.max)
-        return { ...item, ratio: null, tone: 'neutral' as const, amount: missing, spoken: missing };
+        return { ...item, ratio: null, tone: 'neutral' as const, text: missing };
       const ratio = item.value / item.max;
       const show = item.format ?? format;
       const [used, max] = [show(item.value), show(item.max)];
@@ -39,42 +36,30 @@
   );
 </script>
 
-<ul class="capacity {className}" aria-label={label} {@attach reflow()}>
-  {#each rows as row (row.id)}
-    <li class="item item--{row.tone}" in:arriveRow out:departRow>
-      <span class="head">
-        <span
-          class="name"
-          data-allow-clip
-          {@attach tip(
-            (el) =>
-              el.scrollWidth > el.clientWidth + 1 &&
-              (row.detail ? `${row.label}, ${row.detail}` : row.label)
-          )}
+<div class="capacity {className}">
+  <ul class="rows" aria-label={label} {@attach reflow()}>
+    {#each rows as row (row.id)}
+      <li class="item item--{row.tone}" in:arriveRow out:departRow>
+        <span class="name" data-allow-clip title={row.label}
           >{row.label}{#if row.detail}<span class="detail">{row.detail}</span>{/if}</span
         >
-        <span class="amount" {@attach tip(() => row.spoken)} {@attach swap(() => row.amount)}
-          >{row.amount}</span
+        <span class="value"
+          >{#if row.tone !== 'neutral'}<TriangleAlert
+              size={14}
+              aria-label={(row.ratio ?? 0) > 1
+                ? 'Over the limit'
+                : row.tone === 'error'
+                  ? 'Almost full'
+                  : 'Filling up'}
+            />{/if}{row.text}</span
         >
-        {#if row.ratio !== null}
-          <span class="share">
-            {#if row.tone !== 'neutral'}
-              <span class="alarm" in:fade out:fade
-                ><TriangleAlert size={14} aria-label={capacityWord(row.ratio, row.tone)} /></span
-              >
-            {/if}
-            <NumberRoll value="{Math.round(row.ratio * 100)}%" />
-          </span>
-        {/if}
-      </span>
-      <ProgressTrack
-        value={row.ratio ?? 0}
-        tone={row.tone === 'neutral' ? 'success' : row.tone}
-        marker={row.ratio === null ? undefined : marker}
-      />
-    </li>
-  {/each}
-</ul>
+        <span class="use"
+          ><Meter value={row.ratio} missing={row.ratio === null} tone={row.tone} /></span
+        >
+      </li>
+    {/each}
+  </ul>
+</div>
 
 <style>
   .capacity {
@@ -84,6 +69,11 @@
     gap: var(--space-4);
     width: 100%;
     min-width: 0;
+  }
+  .rows {
+    display: grid;
+    position: relative;
+    gap: var(--space-4);
     margin: 0;
     padding: 0;
     font-size: var(--text-callout);
@@ -91,26 +81,21 @@
     list-style: none;
   }
   .item {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--gap-label);
+    --value: var(--text-muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap-label) var(--gap-row);
+    align-items: center;
     min-width: 0;
   }
   .item--warning {
-    --alarm: var(--progress-warning);
+    --value: var(--status-warning);
   }
   .item--error {
-    --alarm: var(--progress-error);
-  }
-  .head {
-    position: relative;
-    display: flex;
-    align-items: baseline;
-    gap: var(--gap-row);
-    min-width: 0;
+    --value: var(--status-error);
   }
   .name {
-    flex: 1;
+    flex: 1 1 6rem;
     min-width: 0;
     overflow-x: clip;
     color: var(--text-default);
@@ -124,27 +109,15 @@
     font-size: var(--text-caption);
     font-weight: var(--weight-regular);
   }
-  .amount {
-    flex-shrink: 0;
-    color: var(--text-muted);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-    --rond: var(--rond-data);
+  .use {
+    flex-basis: 100%;
   }
-  .share {
+  .value {
     display: flex;
-    flex-shrink: 0;
-    align-items: baseline;
-    justify-content: flex-end;
+    align-items: center;
     gap: var(--space-1);
-    min-width: 3.75rem;
-    color: var(--text-default);
-    font-weight: var(--weight-semibold);
-  }
-  .alarm {
-    display: flex;
-    align-self: center;
-    color: var(--alarm);
+    color: var(--value);
     transition: color var(--fade-color) var(--curve-out);
+    white-space: nowrap;
   }
 </style>

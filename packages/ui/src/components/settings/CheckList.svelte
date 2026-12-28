@@ -1,5 +1,6 @@
 <script lang="ts">
   import { arrive, depart, lift, reflow, resize } from '../../motion/index';
+  import Meter from '../content/Meter.svelte';
   import StatusDot from '../content/StatusDot.svelte';
   import ProgressTrack from '../content/ProgressTrack.svelte';
   import { swap } from './motion.svelte';
@@ -11,6 +12,8 @@
 
   const toneOf = (kind: StatusKind) => (kind === 'warning' || kind === 'error' ? kind : 'neutral');
   const metered = $derived(items.some((i) => i.ratio != null));
+
+  const toneOf = (kind: string) => (kind === 'warning' || kind === 'error' ? kind : 'neutral');
 </script>
 
 <ul
@@ -21,7 +24,6 @@
   {@attach resize()}
 >
   {#each items as item (item.id)}
-    {@const ratio = item.ratio == null ? null : Math.min(1, Math.max(0, item.ratio))}
     <li class="check check--{item.meta.kind}" in:arrive out:depart>
       <svelte:element
         this={item.href ? 'a' : 'div'}
@@ -39,8 +41,13 @@
         </span>
         {#if metered}
           {#if item.ratio !== undefined}
-            <span class="meter" aria-hidden="true">
-              <ProgressTrack value={ratio ?? 0} tone={toneOf(item.meta.kind)} />
+            <span class="use">
+              <Meter
+                value={item.ratio}
+                missing={item.ratio === null}
+                size="sm"
+                tone={toneOf(item.meta.kind)}
+              />
             </span>
           {/if}
         {/if}
@@ -128,7 +135,7 @@
     .checks--metered .row {
       grid-template-columns: 1rem minmax(0, 1fr) auto;
     }
-    .checks--metered .meter {
+    .use {
       display: none;
     }
     .text--wide {

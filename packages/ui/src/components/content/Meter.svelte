@@ -101,13 +101,14 @@
   >
     <span
       class="rest"
+      class:rest--missing={missing && ratio === null}
       style:--ratio={ratio ?? 0}
       style:--gap="{ratio ? GAP : 0}px"
       data-meter="track"
     ></span>
-    {#if ratio === null}
+    {#if ratio === null && !missing}
       <span class="sweep" data-motion="progress" data-meter="sweep" in:fade out:fade></span>
-    {:else}
+    {:else if ratio !== null}
       <span class="fill" style:--ratio={ratio} data-meter="fill" in:fade out:fade>
         {#if working}<span class="sheen" data-meter="sheen" out:fade></span>{/if}
       </span>
@@ -156,6 +157,9 @@
     clip-path: inset(0 0 0 calc(var(--ratio) * (100% + var(--gap)) + var(--gap)) round 999px);
     transition: clip-path calc(var(--spring-glide-duration) * var(--motion-move))
       var(--spring-glide);
+  }
+  .rest--missing {
+    background: repeating-linear-gradient(90deg, var(--meter-track) 0 4px, transparent 4px 8px);
   }
   .fill {
     position: absolute;
