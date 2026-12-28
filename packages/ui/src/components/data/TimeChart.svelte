@@ -29,6 +29,7 @@
   import { chartAxis } from './chart-axis.svelte';
   import {
     aligned,
+    unseen,
     colored,
     compareName,
     compareOffset,
@@ -180,12 +181,10 @@
   const front = $derived(series.some((item) => item.id === emphasis) ? emphasis : null);
   const alone = $derived(series.some((item) => item.id === isolated) ? isolated : null);
   const away = $derived(
-    new Set(
-      alone !== null
-        ? series.filter((item) => item.id !== alone).map((item) => item.id)
-        : series.every((item) => hidden.includes(item.id))
-          ? []
-          : hidden
+    unseen(
+      series.map((item) => item.id),
+      alone,
+      hidden
     )
   );
 
@@ -278,8 +277,9 @@
   const top = $derived.by(() => {
     let most = 0;
     if (stacked)
-      for (const layer of layers)
-        for (const p of layer) if (p.x >= from && p.x <= to) most = Math.max(most, p.high);
+      for (const [index, layer] of layers.entries())
+        for (const p of away.has(series[index].id) ? [] : layer)
+          if (p.x >= from && p.x <= to) most = Math.max(most, p.high);
     if (!stacked)
       for (const item of seen)
         for (const { y } of within(item.points, from, to)) if (y !== null && y > most) most = y;

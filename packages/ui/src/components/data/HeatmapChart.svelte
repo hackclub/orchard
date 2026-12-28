@@ -314,11 +314,13 @@
   function reach(spot: { x: number; y: number }) {
     if (origin) {
       corner = spot;
-      if (!selecting && link)
+      if (!selecting && link) {
+        link.measurer = null;
         link.measured = {
           from: Math.min(timeAt(origin.x), timeAt(spot.x)),
           to: Math.max(timeAt(origin.x), timeAt(spot.x))
         };
+      }
     }
   }
 

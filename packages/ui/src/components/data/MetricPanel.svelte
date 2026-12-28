@@ -49,6 +49,7 @@
     topSeries,
     toCsv,
     totalled,
+    unseen,
     within
   } from './chart-data';
   import { chartImage } from './chart-image';
@@ -193,7 +194,7 @@
   const limit = $derived(most ?? (tag ? SPLIT_MOST : undefined));
   const ranked = $derived.by(() => {
     const parts = tag ? splitBy(source.series, tag, adds) : source.series;
-    return limit ? topSeries(parts, limit, { how: adds }) : parts;
+    return limit ? topSeries(parts, limit, { how: adds, from, to }) : parts;
   });
   const shares = $derived(share && ranked.length > 1);
   const series = $derived(shares ? shareOf(ranked) : ranked);
@@ -359,12 +360,15 @@
     draft = null;
   }
 
-  const picture = (host: HTMLElement) =>
-    chartImage({
+  function picture(host: HTMLElement) {
+    const away = unseen(
+      painted.map((item) => item.id),
+      isolated,
+      hidden
+    );
+    return chartImage({
       title,
-      series: painted.filter((item) =>
-        isolated ? item.id === isolated : !hidden.includes(item.id)
-      ),
+      series: painted.filter((item) => !away.has(item.id)),
       from,
       to,
       format,
@@ -373,6 +377,7 @@
       integer: sum,
       host
     });
+  }
 
   async function take(kind: MetricExport) {
     if (kind === 'csv') {

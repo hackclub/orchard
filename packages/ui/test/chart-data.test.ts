@@ -21,6 +21,7 @@ import {
   thin,
   toCsv,
   topSeries,
+  unseen,
   totalled,
   unusual,
   within
@@ -107,6 +108,23 @@ describe('breakdown', () => {
     expect(top.map(({ label, id }) => label ?? id)).toEqual(['a', 'Other (2)']);
     expect(top[1].points.map(({ y }) => y)).toEqual([3, 1]);
     expect(topSeries(routes, 3)).toBe(routes);
+  });
+
+  it('ranks by what is in range', () => {
+    const series = [
+      { id: 'before', points: line([900, 1, 1]) },
+      { id: 'now', points: line([0, 50, 50]) }
+    ];
+    expect(topSeries(series, 1)[0].id).toBe('before');
+    expect(topSeries(series, 1, { from: 60_000, to: 120_000 })[0].id).toBe('now');
+  });
+
+  it('draws every series when all are switched off', () => {
+    const ids = ['a', 'b'];
+    expect([...unseen(ids, null, ['a'])]).toEqual(['a']);
+    expect([...unseen(ids, null, ['a', 'b'])]).toEqual([]);
+    expect([...unseen(ids, 'a', ['a', 'b'])]).toEqual(['b']);
+    expect([...unseen(ids, 'gone', ['b'])]).toEqual(['b']);
   });
 
   it('shares add up to a hundred', () => {

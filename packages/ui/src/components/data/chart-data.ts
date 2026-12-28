@@ -392,10 +392,17 @@ export const fileName = (title: string) =>
 export function topSeries(
   series: readonly ChartSeries[],
   most: number,
-  { how = 'sum', name = 'Other' }: { how?: 'sum' | 'avg'; name?: string } = {}
+  {
+    how = 'sum',
+    name = 'Other',
+    from = -Infinity,
+    to = Infinity
+  }: { how?: 'sum' | 'avg'; name?: string; from?: number; to?: number } = {}
 ): readonly ChartSeries[] {
   if (series.length <= most) return series;
-  const size = new Map(series.map((item) => [item, aggregate(item.points, how) ?? 0]));
+  const size = new Map(
+    series.map((item) => [item, aggregate(within(item.points, from, to), how) ?? 0])
+  );
   const ranked = [...series].sort((a, b) => size.get(b)! - size.get(a)!);
   const rest = ranked.slice(most);
   return [
@@ -407,6 +414,16 @@ export function topSeries(
       points: totalled(rest, how)
     }
   ];
+}
+
+export function unseen(
+  ids: readonly string[],
+  isolated: string | null,
+  hidden: readonly string[]
+): ReadonlySet<string> {
+  if (isolated !== null && ids.includes(isolated))
+    return new Set(ids.filter((id) => id !== isolated));
+  return new Set(ids.every((id) => hidden.includes(id)) ? [] : hidden);
 }
 
 export function tagsOf(series: readonly ChartSeries[]): string[] {
