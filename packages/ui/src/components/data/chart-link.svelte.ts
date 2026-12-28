@@ -183,6 +183,10 @@ export class ChartLink {
     return this.#base.live?.() ?? false;
   }
 
+  get reading() {
+    return this.live && !!this.zoom;
+  }
+
   get paused() {
     return this.#base.paused?.() ?? false;
   }
@@ -235,18 +239,22 @@ export const chartsHeld = () => getContext<boolean | undefined>(HELD) ?? false;
 export class Hold<T> {
   #paused: () => boolean;
   #now: () => T;
+  #extend?: (kept: T, now: T) => T;
   #kept: { value: T } | null = null;
   current = $derived.by(() => {
     if (!this.#paused()) {
       this.#kept = null;
       return this.#now();
     }
-    return (this.#kept ??= { value: this.#now() }).value;
+    if (!this.#kept) this.#kept = { value: this.#now() };
+    else if (this.#extend) this.#kept = { value: this.#extend(this.#kept.value, this.#now()) };
+    return this.#kept.value;
   });
 
-  constructor(paused: () => boolean, now: () => T) {
+  constructor(paused: () => boolean, now: () => T, extend?: (kept: T, now: T) => T) {
     this.#paused = paused;
     this.#now = now;
+    this.#extend = extend;
   }
 }
 

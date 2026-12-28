@@ -1,7 +1,7 @@
 <script lang="ts">
   import { chartTime, timeTicks } from './chart';
   import { chartAxis } from './chart-axis.svelte';
-  import { firstAt, named, quantileOf } from './chart-data';
+  import { firstAt, keptEvents, named, quantileOf } from './chart-data';
   import { chartLink, Hold } from './chart-link.svelte';
   import { appear, ChartMotion, Follower, vanish, type Frame } from './chart-motion.svelte';
   import { fitCanvas, inkOf, lookNow, watchLooks } from './chart-paint.svelte';
@@ -23,7 +23,7 @@
     quantiles = [0.5, 0.95],
     selection = $bindable(null),
     onselect = undefined,
-    events = [],
+    events: marked = [],
     bounds: edges = undefined,
     step: wide = undefined,
     status: told = 'ready',
@@ -60,7 +60,16 @@
     () => link?.paused ?? false,
     () => given
   );
-  const cells = $derived(hold.current);
+  const drawing = new Hold(
+    () => link?.reading ?? false,
+    () => ({ cells: hold.current, events: marked }),
+    (kept, now) => ({
+      cells: kept.cells.length ? kept.cells : now.cells,
+      events: keptEvents(kept.events, now.events)
+    })
+  );
+  const cells = $derived(drawing.current.cells);
+  const events = $derived(drawing.current.events);
   const status = $derived(told === 'ready' && link?.reconnecting ? 'reconnecting' : told);
   const at = $derived(link ? link.hover : (hover ?? own));
 
@@ -80,19 +89,22 @@
         marks: quantiles.map((share) => quantileOf(inside, share))
       }));
   });
-  const step = $derived.by(() => {
+  const stepOf = (times: readonly number[]) => {
     if (wide) return wide;
     let least = Infinity;
-    for (let i = 1; i < columns.length; i += 1)
-      least = Math.min(least, columns[i].x - columns[i - 1].x);
+    for (let i = 1; i < times.length; i += 1) least = Math.min(least, times[i] - times[i - 1]);
     return Number.isFinite(least) ? least : 60_000;
-  });
+  };
+  const step = $derived(stepOf(columns.map(({ x }) => x)));
+  const latest = $derived([...new Set(hold.current.map(({ x }) => x))].sort((a, b) => a - b));
   const spans = $derived.by(() => {
-    const from = start ?? columns[0]?.x;
-    const to = end ?? (columns.length ? columns[columns.length - 1].x + step : undefined);
+    const from = start ?? latest[0];
+    const to = end ?? (latest.length ? latest[latest.length - 1] + stepOf(latest) : undefined);
     return from === undefined || to === undefined ? null : { from, to };
   });
-  $effect.pre(() => link?.join(() => ({ range: spans, step: columns.length > 1 ? step : 0 })));
+  $effect.pre(() =>
+    link?.join(() => ({ range: spans, step: latest.length > 1 ? stepOf(latest) : 0 }))
+  );
   const whole = $derived(link?.whole ?? spans ?? { from: start ?? 0, to: end ?? 1 });
   const from = $derived(link?.zoom?.from ?? whole.from);
   const to = $derived(link?.zoom?.to ?? whole.to);

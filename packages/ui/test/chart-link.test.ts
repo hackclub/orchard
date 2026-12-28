@@ -89,6 +89,18 @@ describe('chart link', () => {
       }
   });
 
+  it('holds what is shown only while live and zoomed', () => {
+    const { link, pick } = hosted(day, { live: true });
+    expect(link.reading).toBe(false);
+    link.zoomTo(2 * HOUR, 8 * HOUR);
+    expect(link.reading).toBe(true);
+    pick({ from: 23 * HOUR, to: 24 * HOUR });
+    expect(link.reading).toBe(false);
+    const still = hosted(day);
+    still.link.zoomTo(2 * HOUR, 8 * HOUR);
+    expect(still.link.reading).toBe(false);
+  });
+
   it('knows the time its charts cover together', () => {
     const link = new ChartLink({});
     expect(link.extent).toBeNull();

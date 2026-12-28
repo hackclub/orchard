@@ -45,6 +45,8 @@
     spanText,
     thin,
     totalled,
+    keptDrawn,
+    type Drawn,
     extentOf,
     unusual,
     within
@@ -68,15 +70,15 @@
     emphasis = $bindable(null),
     isolated = $bindable(null),
     hidden = $bindable([]),
-    events = [],
+    events: marked = [],
     findings = [],
     thresholds = [],
     bands = [],
-    expected = [],
+    expected: usually = [],
     notes = [],
     onnote = undefined,
     placing = false,
-    compare: against = undefined,
+    compare: compared = undefined,
     peaks = 0,
     integer = false,
     sparse = false,
@@ -149,10 +151,23 @@
           return { range, step: range ? stepOf(series, range.to - range.from, sparse) : 0 };
         })
   );
+  const drawing = new Hold<Drawn>(
+    () => keeps && following && !!link.zoom && !outside,
+    () => ({
+      series: source.current.series,
+      events: marked,
+      expected: usually,
+      against: compared
+    }),
+    keptDrawn
+  );
+  const events = $derived(drawing.current.events);
+  const expected = $derived(drawing.current.expected);
+  const against = $derived(drawing.current.against);
   const colors = new Map<string, string>();
   const stacked = $derived(display === 'stacked' || display === 'stackedAreas');
   const series = $derived(
-    colored(stacked ? aligned(source.current.series) : source.current.series, colors)
+    colored(stacked ? aligned(drawing.current.series) : drawing.current.series, colors)
   );
   const whole = $derived(
     group?.whole ?? source.current.range ?? { from: start ?? 0, to: end ?? 1 }

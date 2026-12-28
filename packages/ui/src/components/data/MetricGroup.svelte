@@ -1,6 +1,6 @@
 <script lang="ts">
   import ChartBar from './ChartBar.svelte';
-  import { CHART_RANGES } from './chart-data';
+  import { CHART_RANGES, keptEvents } from './chart-data';
   import { provideChartAxis } from './chart-axis.svelte';
   import { Hold, provideChartLink } from './chart-link.svelte';
   import type { ChartLink } from './chart-link.svelte';
@@ -40,7 +40,7 @@
 
   const link: ChartLink = provideChartLink({
     range: () => whole,
-    events: () => events,
+    events: () => marked.current,
     compare: () => compare,
     oncompare: (id) => (compare = id),
     live: () => live,
@@ -50,6 +50,11 @@
     onzoom: (a, b) => onzoom?.(a, b)
   });
   provideChartAxis();
+  const marked = new Hold(
+    () => link.reading,
+    () => events,
+    keptEvents
+  );
 
   function pick(a: number, b: number, id: string | null) {
     paused = false;

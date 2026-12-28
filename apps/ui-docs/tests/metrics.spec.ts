@@ -373,6 +373,38 @@ test('a live panel keeps its zoom while time moves on', async ({ page }) => {
   await expect.poll(start).toBeGreaterThan(first + 4000);
 });
 
+test('a zoomed live group keeps what it showed until reset', everyMode, async ({ page }) => {
+  await gotoDocs(page, '/components/metrics/metric-group');
+  const group = page.locator('section.group[aria-label="Live"]');
+  const plot = group.getByRole('slider', { name: 'Time on CPU' });
+  await drag(page, plot, 0.02, 0.12);
+  await page.mouse.move(0, 0);
+  await expect(group.getByRole('button', { name: 'Reset zoom' })).toBeEnabled();
+  await page.waitForTimeout(1000);
+  const end = Number(await plot.getAttribute('aria-valuemax'));
+  const read = () =>
+    group.evaluate((el) => ({
+      lines: [...el.querySelectorAll('.plot path[d]')].map((path) => path.getAttribute('d')),
+      cells: el.querySelector('canvas')!.toDataURL(),
+      stat: el.querySelector('.stat')!.textContent,
+      drawn: el.querySelector('.stat .chart path[d]')!.getAttribute('d')
+    }));
+  const before = await read();
+  expect(before.lines.length).toBeGreaterThan(2);
+  expect(before.stat).toMatch(/\d/);
+  await page.waitForTimeout(18_000);
+  expect(await read()).toEqual(before);
+  await group.getByRole('button', { name: 'Reset zoom' }).click();
+  await page.mouse.move(0, 0);
+  await expect
+    .poll(async () => Number(await plot.getAttribute('aria-valuemin')))
+    .toBeGreaterThan(end);
+  const live = await read();
+  await expect.poll(async () => (await read()).lines).not.toEqual(live.lines);
+  await expect.poll(async () => (await read()).cells).not.toBe(before.cells);
+  await expect.poll(async () => (await read()).drawn).not.toBe(live.drawn);
+});
+
 test('a stat over a gap says there is no value', async ({ page }) => {
   await gotoDocs(page, '/components/metrics/metric-group');
   const group = page.locator('section.group[aria-label="Checkout service"]');

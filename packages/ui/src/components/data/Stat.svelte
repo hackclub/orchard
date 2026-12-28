@@ -6,7 +6,8 @@
     aggregate as aggregated,
     aggregateLabel,
     covered,
-    within
+    within,
+    withOlder
   } from './chart-data';
   import { SERIES_COLORS, stepOf, valueAt } from './chart';
   import { chartLink, Hold } from './chart-link.svelte';
@@ -39,8 +40,16 @@
     () => ({ points: given, previous: earlier })
   );
   const zoom = $derived(link?.zoom);
-  const all = $derived(source.current.points);
-  const earlierAll = $derived(source.current.previous);
+  const drawing = new Hold(
+    () => link?.reading ?? false,
+    () => source.current,
+    (kept, now) => ({
+      points: withOlder(kept.points, now.points),
+      previous: now.previous && withOlder(kept.previous ?? [], now.previous)
+    })
+  );
+  const all = $derived(drawing.current.points);
+  const earlierAll = $derived(drawing.current.previous);
   const offset = $derived(all.length && earlierAll?.length ? all[0].x - earlierAll[0].x : 0);
   const points = $derived(zoom ? within(all, zoom.from, zoom.to) : all);
   const previous = $derived(

@@ -73,7 +73,7 @@
       name: 'live',
       type: 'boolean',
       default: 'false',
-      description: 'New points slide in, and people can pause.'
+      description: 'New points slide in. Pausing or zooming holds what is shown.'
     },
     {
       name: 'paused',

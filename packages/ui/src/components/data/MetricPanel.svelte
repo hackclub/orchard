@@ -48,6 +48,8 @@
     tagsOf,
     topSeries,
     toCsv,
+    keptDrawn,
+    type Drawn,
     covered,
     extentOf,
     totalled,
@@ -100,14 +102,14 @@
     zeroIsData = false,
     seriesCount = 0,
     empty = 'No data in this range',
-    events = [],
+    events: marked = [],
     findings = [],
     thresholds = [],
     bands = [],
-    expected = [],
+    expected: usually = [],
     notes = [],
     onnote = undefined,
-    compare: against = undefined,
+    compare: comparison = undefined,
     peaks = 0,
     sparse = false,
     zoomable = undefined,
@@ -170,6 +172,15 @@
       onzoom: (a, b) => onzoom?.(a, b)
     });
 
+  const reading = new Hold<Drawn>(
+    () => zooms && link.reading,
+    () => ({ series: source.series, events: marked, expected: usually, against: comparison }),
+    keptDrawn
+  );
+  const events = $derived(reading.current.events);
+  const expected = $derived(reading.current.expected);
+  const against = $derived(reading.current.against);
+
   $effect.pre(() =>
     link.join(() => {
       const { series, range } = source;
@@ -186,11 +197,11 @@
     combine ?? (sum || mode === 'stacked' || mode === 'stackedAreas' ? 'sum' : 'avg')
   );
 
-  const splits = $derived(tagsOf(source.series));
+  const splits = $derived(tagsOf(reading.current.series));
   const tag = $derived(split && splits.includes(split) ? split : null);
   const limit = $derived(most ?? (tag ? SPLIT_MOST : undefined));
   const ranked = $derived.by(() => {
-    const parts = tag ? splitBy(source.series, tag, adds) : source.series;
+    const parts = tag ? splitBy(reading.current.series, tag, adds) : reading.current.series;
     return limit ? topSeries(parts, limit, { how: adds, from, to }) : parts;
   });
   const shares = $derived(share && ranked.filter((item) => !item.projected).length > 1);
@@ -215,7 +226,7 @@
   const options = $derived(MODES.filter((item) => modes.includes(item.value as MetricPanelMode)));
   const step = $derived(stepOf(series, to - from, sparse));
   const filled = $derived(
-    source.series.some((item) =>
+    reading.current.series.some((item) =>
       item.points.some((point) => point.y !== null && (zeroIsData || point.y !== 0))
     )
   );
@@ -246,7 +257,7 @@
     const { offset, series: other } = compared;
     if (!other && !tag && !limit && !shares) return compared;
     const room = { from: from - offset - step, to: to - offset + step };
-    const parts = (other ?? source.series).map((item) => ({
+    const parts = (other ?? reading.current.series).map((item) => ({
       ...item,
       points: within(item.points, room.from, room.to)
     }));
@@ -272,7 +283,7 @@
       dashed: !!item.dashed
     }));
   });
-  const real = $derived(source.series.filter((item) => !item.projected));
+  const real = $derived(reading.current.series.filter((item) => !item.projected));
   const total = $derived(totalled(real, adds));
   const how = $derived(aggregate ?? (sum ? 'sum' : 'avg'));
   const each = $derived(shares && (how === 'sum' || how === 'rate') ? 'avg' : how);

@@ -14,6 +14,7 @@ import {
   fileName,
   heatCells,
   lttb,
+  keptDrawn,
   layersOf,
   measureOf,
   named,
@@ -207,6 +208,35 @@ describe('breakdown', () => {
   it('shares add up to a hundred', () => {
     const sums = totalled(shareOf(routes));
     expect(sums.map(({ y }) => Math.round(y!))).toEqual([100, 100]);
+  });
+});
+
+describe('a view held while zoomed', () => {
+  const drawn = (series: ChartSeries[], events: { t: number; label: string }[] = []) => ({
+    series,
+    events,
+    expected: [],
+    against: null
+  });
+
+  it('keeps points that left the live range and takes in older ones', () => {
+    const all = line([1, 2, 3, 4, 5, 6]);
+    const kept = drawn([{ id: 'web', points: all.slice(2, 4) }]);
+    const later = keptDrawn(kept, drawn([{ id: 'web', points: all.slice(4) }]));
+    expect(later.series[0].points).toEqual(all.slice(2, 4));
+    const longer = keptDrawn(later, drawn([{ id: 'web', points: all }]));
+    expect(longer.series[0].points).toEqual(all.slice(0, 4));
+  });
+
+  it('keeps series and events that are gone and adds ones that arrive', () => {
+    const kept = drawn([{ id: 'web', points: line([1]) }], [{ t: 0, label: 'Deploy' }]);
+    const next = keptDrawn(
+      kept,
+      drawn([{ id: 'worker', points: line([2]) }], [{ t: 9, label: 'Restart' }])
+    );
+    expect(next.series.map(({ id }) => id)).toEqual(['web', 'worker']);
+    expect(next.events.map(({ label }) => label)).toEqual(['Deploy', 'Restart']);
+    expect(keptDrawn(drawn([]), kept).series).toEqual(kept.series);
   });
 });
 

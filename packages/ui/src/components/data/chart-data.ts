@@ -9,8 +9,10 @@ import {
 } from './chart';
 import type {
   ChartAggregate,
-  ChartExpected,
   ChartPoint,
+  ChartCompare,
+  ChartEvent,
+  ChartExpected,
   ChartRange,
   ChartRangeOption,
   ChartSeries,
@@ -503,6 +505,60 @@ export function shareOf(given: readonly ChartSeries[]): readonly ChartSeries[] {
       return { x, y: y === null || !total ? null : (y / total) * 100 };
     })
   }));
+}
+
+export function withOlder<P extends { x: number }>(kept: readonly P[], now: readonly P[]) {
+  if (!kept.length) return now;
+  const end = firstAt(now, kept[0].x);
+  return end ? [...now.slice(0, end), ...kept] : kept;
+}
+
+function joined<T>(
+  kept: readonly T[],
+  now: readonly T[],
+  name: (item: T) => string,
+  merge: (kept: T, now: T) => T = (item) => item
+): readonly T[] {
+  const latest = new Map(now.map((item) => [name(item), item]));
+  const known = new Set(kept.map(name));
+  return [
+    ...kept.map((item) => {
+      const next = latest.get(name(item));
+      return next ? merge(item, next) : item;
+    }),
+    ...now.filter((item) => !known.has(name(item)))
+  ];
+}
+
+const pointed = <P extends { x: number }, T extends { points: readonly P[] }>(kept: T, now: T) => ({
+  ...now,
+  points: withOlder(kept.points, now.points)
+});
+
+export type Drawn = {
+  series: readonly ChartSeries[];
+  events: readonly ChartEvent[];
+  expected: readonly ChartExpected[];
+  against: ChartCompare | null | undefined;
+};
+
+export const keptEvents = (kept: readonly ChartEvent[], now: readonly ChartEvent[]) =>
+  joined(kept, now, (event) => `${event.t} ${event.label}`);
+
+const keptSeries = (kept: readonly ChartSeries[], now: readonly ChartSeries[]) =>
+  joined(kept, now, (item) => item.id, pointed);
+
+export function keptDrawn(kept: Drawn, now: Drawn): Drawn {
+  const { against } = now;
+  return {
+    series: keptSeries(kept.series, now.series),
+    events: keptEvents(kept.events, now.events),
+    expected: joined(kept.expected, now.expected, (item) => item.seriesId, pointed),
+    against:
+      against?.series && kept.against?.series && kept.against.offset === against.offset
+        ? { ...against, series: keptSeries(kept.against.series, against.series) }
+        : against
+  };
 }
 
 export function shifted(points: readonly ChartPoint[], by: number): ChartPoint[] {
