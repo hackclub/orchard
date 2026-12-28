@@ -254,6 +254,7 @@ Everything is a named import from `@orchardlabs/ui`. `value`, `checked` and `ope
 | `Avatar`                   | `user` with `name`, `email`, `imageUrl`; `size`                                                                                                                                                                                                                                              |
 | `Metric`                   | **`label`**, **`value`**, `unit`, `detail`, `tone`                                                                                                                                                                                                                                           |
 | `Progress`                 | `value` (null while unknown), `max`, `label`, `detail`, `tone`, `working`. Neutral unless told otherwise. Red is only for failed or over the limit. `working` runs a light over the bar.                                                                                                     |
+| `Meter`                    | `value` from 0 to 1 (null while unknown), `size`, `tone`, `shape` bar or ring. Only the drawing, hidden from screen readers: wrap it in a `role="meter"` with a name and values, or use `Progress`. `--meter-track` and `--meter-fill` recolor it over art.                                  |
 
 **Charts and code**
 

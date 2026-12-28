@@ -2,7 +2,7 @@
   import { ChevronLeft, ChevronRight } from 'lucide-svelte';
   import { arrive, depart, lift, reflow, shared } from '../../motion/index';
   import { partKey } from '../navigation/part';
-  import ProgressTrack from '../content/ProgressTrack.svelte';
+  import Meter from '../content/Meter.svelte';
   import Button from '../forms/Button.svelte';
   import SectionTitle from '../lists/SectionTitle.svelte';
   import { motionLevel } from '../overlays/motion.svelte';
@@ -192,8 +192,8 @@
                   ><AppIcon name={item.title} kind={item.kind} icon={item.icon} size="lg" /></span
                 >
                 {#if live}
-                  <span class="bar" aria-hidden="true"
-                    ><ProgressTrack value={item.progress ?? 0} working /></span
+                  <span class="bar"
+                    ><Meter size="sm" value={percent(item.progress ?? 0) / 100} /></span
                   >
                 {/if}
               </span>
@@ -432,11 +432,14 @@
     left: var(--space-3);
   }
   .art--media .bar {
-    --progress-track: var(--on-media-track);
-    --progress-edge: var(--on-media-track-edge);
-    --progress-neutral: var(--on-media);
-    --track-height: var(--space-1);
-    --progress-ground: var(--on-media-track-edge);
+    --meter-track: color-mix(in oklab, var(--on-media) 40%, transparent);
+    --meter-fill: var(--on-media);
+  }
+  @media (forced-colors: active) {
+    .art--media .bar {
+      --meter-track: Canvas;
+      --meter-fill: CanvasText;
+    }
   }
 
   .caption {

@@ -9,6 +9,7 @@ export { default as Skeleton } from './Skeleton.svelte';
 export { default as Spinner } from './Spinner.svelte';
 export { default as Avatar } from './Avatar.svelte';
 export { default as Metric } from './Metric.svelte';
+export { default as Meter } from './Meter.svelte';
 export { default as Progress } from './Progress.svelte';
 export { default as ProgressTrack } from './ProgressTrack.svelte';
 export { default as NumberRoll } from './NumberRoll.svelte';
