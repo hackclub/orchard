@@ -66,6 +66,7 @@
         class="ui-inset"
         aria-label="Clear search"
         onclick={clear}
+        data-lift="control"
         {@attach lift('control')}
       >
         <X size={16} strokeWidth={1.75} />

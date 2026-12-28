@@ -34,6 +34,12 @@
       ? { role: 'group', 'aria-labelledby': field.labelId, 'aria-describedby': field.describedby }
       : {}
   );
+
+  function announce({ currentTarget: message }: Event & { currentTarget: HTMLElement }) {
+    if (message.classList.contains('msg--error') && !message.inert)
+      message.setAttribute('role', 'alert');
+    else message.removeAttribute('role');
+  }
 </script>
 
 {#snippet name()}
@@ -63,7 +69,8 @@
           role={error ? 'alert' : undefined}
           in:relay
           out:relay
-          onoutrostart={(e) => e.currentTarget.removeAttribute('role')}
+          onintrostart={announce}
+          onoutrostart={announce}
         >
           {#if error}{error}{:else if typeof hint === 'string'}{hint}{:else}{@render hint?.()}{/if}
         </p>

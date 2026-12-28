@@ -85,6 +85,7 @@
         class:opt--off={off}
         class:opt--on={value === opt.value}
         for={id}
+        data-lift={card ? 'control' : undefined}
         {@attach card ? lift('control') : undefined}
         {@attach card ? press('tint') : undefined}
       >

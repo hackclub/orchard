@@ -373,6 +373,7 @@
     onkeydown={onTriggerKey}
     onpointerenter={() => onIntent?.()}
     onfocus={() => onIntent?.()}
+    data-lift="control"
     {@attach raise('control')}
   >
     <span class="skin skin--surface" aria-hidden="true" style:opacity={drawn ? 1 : 0}></span>

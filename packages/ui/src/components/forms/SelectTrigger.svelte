@@ -43,6 +43,11 @@
   let trigger = $state<HTMLButtonElement | null>(null);
   const clearable = $derived(!!onclear && !!value && !disabled);
 
+  function name({ currentTarget: word }: Event & { currentTarget: HTMLElement }) {
+    if (word.inert) word.removeAttribute('id');
+    else word.id = `${uid}-value`;
+  }
+
   function clear() {
     onclear?.();
     trigger?.focus();
@@ -74,7 +79,9 @@
         ? ids(rest['aria-labelledby'])
         : ids(field.labelId, prefix && `${uid}-prefix`, `${uid}-value`)}
       aria-describedby={ids(rest['aria-describedby'], field.describedby, tipId)}
+      data-lift="control"
       {@attach lift('control')}
+      data-press="tint"
       {@attach press('tint')}
     >
       {#if leading}<span class="leading">{@render leading()}</span>{/if}
@@ -94,8 +101,8 @@
               id="{uid}-value"
               in:swap
               out:swap
-              onoutrostart={(e) => e.currentTarget.removeAttribute('id')}
-              >{value || placeholder}</span
+              onintrostart={name}
+              onoutrostart={name}>{value || placeholder}</span
             >
           {/key}
         {/if}
@@ -115,6 +122,7 @@
           class="ui-inset"
           aria-label="Clear"
           onclick={clear}
+          data-lift="control"
           {@attach lift('control')}><Glyph name="cross" size={16} /></button
         >
       </span>

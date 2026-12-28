@@ -400,6 +400,13 @@ describe('first paint', () => {
     expect(html(Checkbox, {})).not.toContain('native--mixed');
   });
 
+  it.each([Button, IconButton, Switch, SelectTrigger])(
+    'is ready to lift, so nothing moves when the script starts',
+    (control) => {
+      expect(html(control, { label: 'Refresh', icon: Icon })).toContain('data-lift="control"');
+    }
+  );
+
   it('Field shows one message, and only an error is announced', () => {
     const slot = text('control');
     const hint = html(Field, { label: 'Name', hint: 'Part of the address', children: slot });

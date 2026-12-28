@@ -40,6 +40,7 @@
     aria-describedby={ids(describedby, field.describedby, tipId)}
     {disabled}
     onclick={toggle}
+    data-lift="control"
     {@attach lift('control')}
   >
     <span class="hit" aria-hidden="true"></span>

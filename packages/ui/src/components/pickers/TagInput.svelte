@@ -113,6 +113,7 @@
           class="tag-remove"
           aria-label="Remove {value}"
           onclick={() => remove(value)}
+          data-press="control"
           {@attach press('control')}><X size={16} strokeWidth={1.75} aria-hidden="true" /></button
         >
       {/if}

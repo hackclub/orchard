@@ -83,6 +83,7 @@
       class:button--icon={iconOnly}
       class:button--lead={!!(icon || leading)}
       class:button--trail={!!iconRight || (!!shortcut && !tooltip)}
+      data-lift="control"
       {@attach lift('control')}
       {@attach opens ? press('tint') : undefined}
       aria-label={label}
@@ -96,6 +97,7 @@
       class:button--icon={iconOnly}
       class:button--lead={!!(icon || leading)}
       class:button--trail={!!iconRight || (!!shortcut && !tooltip)}
+      data-lift="control"
       {@attach lift('control')}
       {@attach opens ? press('tint') : undefined}
       class:button--loading={loading}
@@ -175,11 +177,19 @@
     --hang: calc((var(--ctl-icon) - var(--ctl-h)) / 2);
   }
   .button--icon.button--ghost:first-child:not(:only-child),
-  :global(.anchor:first-child:not(:has(+ .tip:last-child)) > .button--icon.button--ghost) {
+  :global(
+    .anchor:first-child:not(:has(+ .tip:last-child))
+      > .button--icon.button--ghost:not(.toolbar *, [role='toolbar'] *)
+  ) {
+    max-width: none;
     margin-inline-start: var(--hang);
   }
   .button--icon.button--ghost:last-child:not(:only-child),
-  :global(.anchor:not(:first-child):has(+ .tip:last-child) > .button--icon.button--ghost) {
+  :global(
+    .anchor:not(:first-child):has(+ .tip:last-child)
+      > .button--icon.button--ghost:not(.toolbar *, [role='toolbar'] *)
+  ) {
+    max-width: none;
     margin-inline-end: var(--hang);
   }
   .glyph,

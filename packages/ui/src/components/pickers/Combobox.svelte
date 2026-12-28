@@ -140,6 +140,7 @@
         class="ui-inset"
         aria-label="Clear"
         onclick={() => onclear?.()}
+        data-lift="control"
         {@attach lift('control')}
       >
         <X size={16} strokeWidth={1.75} />
@@ -154,6 +155,7 @@
         tabindex="-1"
         aria-label="Show options"
         {disabled}
+        data-lift="control"
         {@attach lift('control')}
       >
         <ChevronsUpDown size={16} strokeWidth={1.75} />

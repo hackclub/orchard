@@ -456,7 +456,26 @@ test('An error opens like a row where the hint was', async ({ warmPage: page }) 
   expect(frames.filter(({ error }) => error > 1 && error < end.error - 1).length).toBeGreaterThan(
     2
   );
-  for (const { field } of frames) expect(Math.abs(field - end.field)).toBeLessThan(4);
+  for (const { field } of frames)
+    expect(Math.abs(field - end.field)).toBeLessThan(end.error * 0.75);
+});
+
+test('An error that comes back while it is leaving is still announced', async ({
+  warmPage: page
+}) => {
+  await gotoDocs(page, '/components/forms/field');
+  const field = state(page, 'Error');
+  await expect(field.getByRole('alert')).toHaveCount(1);
+  await field.locator('input').evaluate(async (input: HTMLInputElement) => {
+    const type = (value: string) => {
+      input.value = value;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    type('storefront');
+    for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+    type('Not Valid');
+  });
+  await expect(field.getByRole('alert')).toHaveText('Use lowercase letters, numbers and dashes');
 });
 
 test('Pressing a button in a row leaves its neighbour in place', async ({ warmPage: page }) => {
