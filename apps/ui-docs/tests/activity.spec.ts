@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
-import { everyMode, expectNoOverflow, gotoDocs, slowly, test } from '../e2e/helpers';
+import { bothWidths, everyMode, expectNoOverflow, gotoDocs, slowly, test } from '../e2e/helpers';
 
 const PAGES = [
   'notifier',
@@ -874,4 +874,114 @@ test('turning an opening island back halfway never flashes its details', async (
   );
   expect(jumps).toHaveLength(2);
   for (const jump of jumps) expect(jump).toBeLessThan(0.05);
+});
+
+test(
+  'an open island keeps its state centred on the ring, from the first second',
+  bothWidths,
+  async ({ page }) => {
+    await page.clock.install();
+    await gotoDocs(page, at('live-island'));
+    await page.clock.pauseAt(Date.now() + 60_000);
+    const sheet = page.locator('.sheet--live');
+    const measure = async (sheet: Locator) => {
+      await page.waitForTimeout(600);
+      return sheet.locator('.sheet-state').evaluate((state) => {
+        const line = state.querySelector('.line:not([inert])')!;
+        const words = line.getBoundingClientRect();
+        const ring = state.querySelector('.meter')!.getBoundingClientRect();
+        return {
+          text: line.textContent,
+          clock: state.querySelector('.sheet-clock .text')?.textContent,
+          top: words.top,
+          off: Math.abs(words.top + words.height / 2 - (ring.top + ring.height / 2))
+        };
+      });
+    };
+
+    const blog = sheet.filter({ hasText: 'Blog' });
+    await button(page, 'Replay motion').first().click();
+    await page.clock.runFor(100);
+    const first = await measure(blog);
+    expect(first).toMatchObject({ text: 'Queued', clock: '0s' });
+    expect(first.off).toBeLessThan(1);
+    await page.clock.runFor(1000);
+    const second = await measure(blog);
+    expect(second).toMatchObject({ text: 'Queued', clock: '1s' });
+    expect(second.off).toBeLessThan(1);
+    expect(second.top).toBeCloseTo(first.top, 1);
+
+    for (const text of ['Building', 'Done', 'Failed']) {
+      for (let i = 0; i < 40; i++) {
+        if ((await blog.locator('.sheet-state .line:not([inert])').textContent()) === text) break;
+        await page.clock.runFor(400);
+      }
+      const seen = await measure(blog);
+      expect(seen.text).toBe(text);
+      expect(seen.off, text).toBeLessThan(1);
+    }
+
+    const untimed = await measure(sheet.filter({ hasText: 'Import' }));
+    expect(untimed.clock).toBeUndefined();
+    expect(untimed.off).toBeLessThan(1);
+  }
+);
+
+test('sixteen deploys fan out within 150 ms of each other', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.addInitScript(() => {
+    const waits = new Map<Element, number>();
+    Object.assign(window, { waits });
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (frames, options) {
+      if (
+        this.matches('.island:not(.island--inline) .cards > li') &&
+        typeof options === 'object' &&
+        !waits.has(this)
+      )
+        waits.set(this, Number(options.duration));
+      return animate.call(this, frames, options);
+    };
+  });
+  await openMany(page);
+  const waits = await page.evaluate(() => [
+    ...((window as any).waits as Map<Element, number>).values()
+  ]);
+  expect(waits).toEqual([0, 30, 60, 90, 120, ...Array(10).fill(150)]);
+});
+
+test.describe('on touch', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  test('the second island is 44px to the finger, clear of the first', async ({ page }) => {
+    await gotoDocs(page, at('live-island'));
+    await button(page, 'Play three deploys').click();
+    const island = page.locator('.island:not(.island--inline)');
+    await expect(island.locator('.hit--bud')).toBeVisible();
+    await page.waitForTimeout(600);
+    const { bud, main, hits } = await island.evaluate((island) => {
+      const area = (selector: string) => {
+        const el = island.querySelector(selector)!;
+        const box = el.getBoundingClientRect();
+        const grown = getComputedStyle(el, '::after');
+        return {
+          left: box.left + parseFloat(grown.left),
+          right: box.right - parseFloat(grown.right),
+          top: box.top + parseFloat(grown.top),
+          bottom: box.bottom - parseFloat(grown.bottom)
+        };
+      };
+      const bud = area('.hit--bud');
+      const main = area('.hit--main');
+      const y = (bud.top + bud.bottom) / 2;
+      const hits = [bud.left + 1, bud.right - 1].map((x) =>
+        document.elementFromPoint(x, y)?.classList.contains('hit--bud')
+      );
+      return { bud, main, hits };
+    });
+    expect(bud.right - bud.left).toBeGreaterThanOrEqual(44);
+    expect(bud.bottom - bud.top).toBeGreaterThanOrEqual(44);
+    expect(bud.left).toBeGreaterThanOrEqual(main.right);
+    expect(hits).toEqual([true, true]);
+  });
 });

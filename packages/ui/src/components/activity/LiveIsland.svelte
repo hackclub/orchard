@@ -2,8 +2,16 @@
   import { tip } from '../overlays/tip.svelte';
   import { onMount, tick, untrack } from 'svelte';
   import type { TransitionConfig } from 'svelte/transition';
-  import { arrive, depart, morph, press, reflow, springProgress } from '../../motion/index';
-  import { EASE, FADE, MORPH_BLUR, tempo, type SpringName } from '../../tokens/springs';
+  import {
+    arrive,
+    depart,
+    morph,
+    press,
+    reflow,
+    springProgress,
+    staggerDelay
+  } from '../../motion/index';
+  import { EASE, FADE, MORPH_BLUR, STAGGER, tempo, type SpringName } from '../../tokens/springs';
   import { Spring, motionLevel, shake, springTiming } from '../overlays/motion.svelte';
   import ActivityMark from './ActivityMark.svelte';
   import ActivityMeter from './ActivityMeter.svelte';
@@ -11,7 +19,7 @@
   import NumberRoll from '../content/NumberRoll.svelte';
   import PhaseBar from './PhaseBar.svelte';
   import { islandRoom } from './motion.svelte';
-  import { LABELS, announcements, clock, elapsed, headline, stateOf } from './phase';
+  import { LABELS, announcements, clock, elapsed, headline, stateOf, timed } from './phase';
   import { renewed } from '../../motion/renewed';
   import type { LiveActivity, LiveIslandProps } from './types';
 
@@ -326,13 +334,13 @@
         css: (t) => `opacity: ${leaving ? seen * t : seen + (1 - seen) * t}`
       };
     }
-    const far = -(index + 1) * (STACK_H + STACK_GAP) * 0.6;
+    const far = -(Math.min(index, STAGGER.cap) + 1) * (STACK_H + STACK_GAP) * 0.6;
     const now = 1 - new DOMMatrix(style.transform).m42 / far;
     const start = leaving || back ? now : 0;
     node.dataset.fanned = '';
     const { duration, at } = springProgress('bounce', { exit: leaving });
     return {
-      delay: leaving || back ? 0 : index * 30 * tempo(),
+      delay: leaving || back ? 0 : staggerDelay(index) * tempo(),
       duration,
       css: (t) => {
         const k = leaving
@@ -516,7 +524,6 @@
 
         {#if shownFocused && (open || grow.current > 0.02)}
           {@const f = shownFocused}
-          {@const total = elapsed(f, now)}
           <div
             class="sheet"
             class:sheet--live={open}
@@ -542,7 +549,9 @@
                 <span class="line" {@attach morph(() => stateOf(f, labels), { size: true })}
                   >{stateOf(f, labels)}</span
                 >
-                {#if total}<span class="sheet-clock"><NumberRoll value={clock(total)} /></span>{/if}
+                {#if timed(f)}<span class="sheet-clock"
+                    ><NumberRoll value={clock(elapsed(f, now))} /></span
+                  >{/if}
                 <ActivityMeter value={f.progress} tone={f.tone} status={f.status} />
               </span>
             </div>
@@ -880,13 +889,10 @@
   .sheet-state {
     display: flex;
     flex-shrink: 0;
-    align-items: baseline;
+    align-items: center;
     gap: 0.375rem;
     color: var(--island-muted);
     font-size: var(--text-callout);
-  }
-  .sheet-state > :global(.meter) {
-    align-self: center;
   }
   .sheet-state--success {
     color: var(--island-ok);
@@ -896,6 +902,7 @@
     font-weight: var(--weight-semibold);
   }
   .sheet-clock {
+    text-box: trim-both cap alphabetic;
     color: var(--island-muted);
     font-variant-numeric: tabular-nums;
     --rond: var(--rond-data);
@@ -1029,6 +1036,9 @@
       content: '';
       position: absolute;
       inset: -0.375rem 0;
+    }
+    .hit--bud::after {
+      inset-inline: -0.25rem;
     }
   }
 </style>

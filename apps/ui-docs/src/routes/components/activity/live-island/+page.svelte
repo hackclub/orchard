@@ -2,7 +2,7 @@
   import { onDestroy } from 'svelte';
   import { Button, LiveIsland } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
-  import { building, deployed, failed, long, pushing, queued } from '../demo';
+  import { building, deployed, failed, long, pushing, queued, untimed } from '../demo';
   import { Play } from '../play.svelte';
 
   const play = new Play();
@@ -77,6 +77,7 @@
     <State label="Long text"><LiveIsland inline activities={[long]} /></State>
     <State label="Open"><LiveIsland inline open activities={[building]} /></State>
     <State label="Open, failed"><LiveIsland inline open activities={[failed]} /></State>
+    <State label="Open, no clock"><LiveIsland inline open activities={[untimed]} /></State>
     <State label="Open, several"
       ><LiveIsland inline open activities={[building, queued, pushing]} /></State
     >
