@@ -185,13 +185,14 @@ async function collect(page: Page, scope: string, state: string) {
         const style = getComputedStyle(el);
         const fixed = style.position === 'fixed' || [...top].includes(el);
         let box = windowOf(fixed ? holder(el) : el.parentElement);
-        if (/hidden|clip|auto|scroll/.test(style.overflow)) {
+        const [wide, high] = [style.overflowX, style.overflowY].map((flow) => flow !== 'visible');
+        if (wide || high) {
           const rect = el.getBoundingClientRect();
           box = {
-            left: Math.max(box.left, rect.left),
-            top: Math.max(box.top, rect.top),
-            right: Math.min(box.right, rect.right),
-            bottom: Math.min(box.bottom, rect.bottom)
+            left: wide ? Math.max(box.left, rect.left) : box.left,
+            top: high ? Math.max(box.top, rect.top) : box.top,
+            right: wide ? Math.min(box.right, rect.right) : box.right,
+            bottom: high ? Math.min(box.bottom, rect.bottom) : box.bottom
           };
         }
         seen.set(el, box);
@@ -943,10 +944,69 @@ export const freeze = (page: Page) =>
     for (let id = Number(setTimeout(() => {})); id > 0; id--) clearTimeout(id);
   });
 
-export async function fit(page: Page, width: number, tallest = 9000) {
-  await page.setViewportSize({ width, height: 900 });
-  const height = await page.evaluate(() => document.documentElement.scrollHeight);
-  if (height > 900) await page.setViewportSize({ width, height: Math.min(height, tallest) });
+export const SCROLLERS = [
+  '[role=log]',
+  '[role=listbox]',
+  '[role=region][tabindex="0"]',
+  'textarea',
+  '.frame--scroll',
+  '.section--scrolls',
+  '.section--fill > .body',
+  '.widget--fill > .fill',
+  '.bar--drawer > .list'
+].join(',');
+const TALLEST = 9000;
+const OVERLAP = 600;
+
+const overflows = (page: Page, within: string) =>
+  page.evaluate(
+    ({ within, scrollers }) =>
+      [...document.querySelectorAll<HTMLElement>(`${within}, ${within} *`)]
+        .filter(
+          (el) =>
+            !el.matches(scrollers) &&
+            !el.closest('[inert]') &&
+            el.scrollHeight > el.clientHeight + 1 &&
+            /auto|scroll/.test(getComputedStyle(el).overflowY) &&
+            el.checkVisibility({ visibilityProperty: true })
+        )
+        .map((el) => ({
+          name: `${el.tagName.toLowerCase()}.${el.classList[0] ?? ''}`,
+          hidden: el.scrollHeight - el.clientHeight
+        })),
+    { within, scrollers: SCROLLERS }
+  );
+
+export async function fit(page: Page, width: number, within = 'main') {
+  let height = 900;
+  await page.setViewportSize({ width, height });
+  for (let calm = 0; calm < 3 && height < TALLEST;) {
+    await page.evaluate(async () => {
+      for (let i = 0; i < 6; i++) await new Promise(requestAnimationFrame);
+    });
+    const whole = await page.evaluate(() => document.documentElement.scrollHeight);
+    const inner = (await overflows(page, within)).map(({ hidden }) => hidden);
+    const more = Math.max(whole - height, ...inner);
+    calm = more < 1 ? calm + 1 : 0;
+    if (calm) continue;
+    height = Math.min(height + more, TALLEST);
+    await page.setViewportSize({ width, height });
+  }
+}
+
+export const unreached = async (page: Page, within = 'main') =>
+  (await overflows(page, within)).map(({ name, hidden }) => `${name} hides ${hidden}px`);
+
+export async function eachSlice(page: Page, run: () => Promise<void>) {
+  for (let top = 0, more = true; more;) {
+    more = await page.evaluate((top) => {
+      scrollTo(0, top);
+      return top + innerHeight < document.documentElement.scrollHeight;
+    }, top);
+    await run();
+    top += page.viewportSize()!.height - OVERLAP;
+  }
+  await page.evaluate(() => scrollTo(0, 0));
 }
 
 export async function spread(page: Page, source: string) {

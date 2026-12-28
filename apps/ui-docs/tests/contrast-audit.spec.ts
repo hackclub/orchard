@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { expect, type CDPSession, type Page } from '@playwright/test';
 import {
   crowd,
+  eachSlice,
   fails,
   fit,
   freeze,
@@ -19,6 +20,7 @@ import {
   spread,
   still,
   told,
+  unreached,
   THEMES,
   type Finding,
   type State
@@ -38,6 +40,21 @@ const pages = readdirSync(routes, { recursive: true, encoding: 'utf8' })
   .filter((path) => !path.includes('['))
   .sort();
 
+const SHEET = '[data-audit-sheet]';
+const VIEWS = ['Loading', 'Empty', 'Error'];
+const WORDLESS = [
+  'content/skeleton',
+  'jobs/pipeline-art',
+  'jobs/run-history-strip',
+  'jobs/step-dots',
+  'overlays/tooltip',
+  'settings/color-picker',
+  'settings/swatch-picker',
+  'shell/git-host-mark',
+  'shell/remote-img'
+].map((name) => `/components/${name}`);
+
+const bodyOf = (path: string) => (path.startsWith('/screens/') ? '[data-screen]' : 'main');
 const titled = (path: string) => (path === '/' ? 'introduction' : path.slice(1));
 
 function check(name: string, found: Finding[], stuck: string[] = []) {
@@ -88,7 +105,7 @@ const overlays = (
   openEach(page, cdp, {
     component: titled(path),
     dark,
-    within: 'main',
+    within: bodyOf(path),
     every: path.startsWith('/components/overlays/'),
     previewed: '.sheet, figure, [data-scheme]',
     ready,
@@ -106,7 +123,13 @@ test.describe('contrast', () => {
       <p style="color:#777">nearly</p>
       <p style="color:#777"><span data-audit-sample>sample</span> <span>beside</span></p>
       <p style="color:#767676">enough</p>
+      <div style="position:relative;color:#777">
+        <span style="margin-left:60px">clear</span>
+        <span style="position:absolute;left:0">under</span>
+        <span><i data-edge-fade="left" style="position:absolute;inset:0 auto 0 0;width:50px;background:#fff"></i></span>
+      </div>
       <p style="background:#222;color:#333">buried</p>
+      <p style="color:#777;overflow-x:clip;text-box:trim-both cap alphabetic">trimmed</p>
       <button disabled style="color:#fff;background:#fff;border:0">gone</button>
       <svg width="20" height="20" stroke="#fff"><path d="M2 2 18 18" /></svg>
       <input type="checkbox" style="appearance:none;width:20px;height:20px;border:1px solid #ddd">
@@ -119,8 +142,10 @@ test.describe('contrast', () => {
       'icon icon',
       'text "beside"',
       'text "buried"',
+      'text "clear"',
       'text "gone"',
       'text "nearly"',
+      'text "trimmed"',
       'text "vanished"'
     ]);
     expect(found.filter(({ what }) => what.startsWith('"sample"'))).toEqual([]);
@@ -183,6 +208,34 @@ test.describe('contrast', () => {
     }
   });
 
+  for (const dark of [false, true]) {
+    const [around, area] = dark ? ['dark', 'light'] : ['light', 'dark'];
+    test(`a tip opened in a ${area} area of a ${around} page is ${area}`, async ({ page }) => {
+      const cdp = await openAudit(page);
+      await show(page, '/components/activity/avatar-stack', dark);
+      const areas = page.locator('main :is(.sheet--stage, figure)').filter({
+        has: page.locator('[data-tip]')
+      });
+      await areas.first().evaluate((el, area) => (el.dataset.scheme = area), area);
+      const bubble = page.locator('.tip[role=tooltip]:popover-open');
+      await areas.first().locator('[data-tip]').first().hover();
+      await expect(bubble).toHaveAttribute('data-scheme', area);
+      await still(page);
+      const found = await scan(page, cdp, {
+        component: 'tip',
+        scope: '.tip:popover-open',
+        theme: THEMES[Number(dark)],
+        state: 'open'
+      });
+      expect(found.length).toBeGreaterThan(0);
+      expect(found.every(({ ground }) => pale(ground) === dark)).toBe(true);
+      expect(found.filter(fails).map(told)).toEqual([]);
+      await areas.nth(1).locator('[data-tip]').first().hover();
+      await expect(bubble).toBeVisible();
+      await expect(bubble).not.toHaveAttribute('data-scheme', /.*/);
+    });
+  }
+
   for (const high of [false, true]) {
     test(`a select opened in the light setup of a dark app is readable${high ? ', high contrast' : ''}`, async ({
       page
@@ -196,6 +249,19 @@ test.describe('contrast', () => {
           await page.locator('[data-screen] .step button:visible').first().click({ timeout: 500 });
         await expect(provider).toBeVisible({ timeout: 700 });
       }).toPass({ timeout: 20_000 });
+      await freeze(page);
+      await fit(page, WIDTH, '[data-screen]');
+      await still(page);
+      expect(await unreached(page, '[data-screen]')).toEqual([]);
+      const step = await scanEach(page, cdp, {
+        component: 'setup',
+        scope: '[data-screen]',
+        themes: [theme],
+        states: STATES
+      });
+      expect(step.length).toBeGreaterThan(20);
+      expect(step.filter(fails).map(told)).toEqual([]);
+      await page.setViewportSize({ width: WIDTH, height: HEIGHT });
       await still(page);
       await paint(page, theme);
       await provider.focus();
@@ -220,27 +286,48 @@ test.describe('contrast', () => {
     const component = titled(path);
 
     test(component, async ({ page }) => {
-      test.slow();
+      test.setTimeout(path === '/components' ? 480_000 : 180_000);
       const cdp = await openAudit(page);
+      const found: Finding[] = [];
+      const missed: string[] = [];
+      const cover = async (scope: string, run: () => Promise<Finding[]>) => {
+        await fit(page, WIDTH, scope);
+        await still(page);
+        missed.push(...(await unreached(page, scope)).map((part) => `${component}: ${part}`));
+        const before = found.length;
+        await eachSlice(page, async () => {
+          found.push(...(await run()));
+        });
+        const empty = scope === SHEET && WORDLESS.includes(path);
+        if ((found.length === before) !== empty)
+          missed.push(`${component}: ${empty ? 'words' : 'nothing'} measured in ${scope}`);
+      };
       await show(page, path, false);
       await freeze(page);
-      if (!path.startsWith('/screens/')) await fit(page, WIDTH);
-      await still(page);
-      const found = await scanEach(page, cdp, {
-        component,
-        scope: 'main',
-        themes: THEMES,
-        states: STATES
-      });
+      const body = bodyOf(path);
+      await cover(body, () =>
+        scanEach(page, cdp, { component, scope: body, themes: THEMES, states: STATES })
+      );
+      if (path.startsWith('/screens/'))
+        for (const view of VIEWS) {
+          await page.getByRole('radio', { name: view, exact: true }).click();
+          await cover(body, () =>
+            scanEach(page, cdp, {
+              component: `${component}, ${view.toLowerCase()}`,
+              scope: body,
+              themes: THEMES,
+              states: ['rest']
+            })
+          );
+        }
       if (path.startsWith('/components/') && path !== OWN_GROUND)
         for (const theme of THEMES.filter(({ high }) => !high)) {
           await paint(page, theme);
           if (!(await spread(page, 'main .sheet--stage'))) break;
-          await still(page);
-          found.push(...(await scan(page, cdp, { component, scope: '[data-audit-sheet]', theme })));
+          await cover(SHEET, () => scan(page, cdp, { component, scope: SHEET, theme }));
           await gather(page);
         }
-      check(component, found);
+      check(component, found, missed);
     });
 
     if (!/^\/(components|screens)\//.test(path)) continue;

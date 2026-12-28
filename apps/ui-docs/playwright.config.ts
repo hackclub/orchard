@@ -5,7 +5,11 @@ const port = Number(process.env.UI_DOCS_PORT ?? 5180);
 const channel = process.env.PW_CHROMIUM_CHANNEL;
 const executablePath = process.env.PW_CHROMIUM_PATH;
 
-const contrast = process.argv.some((arg) => arg.includes('contrast'));
+const audit = process.argv
+  .slice(2)
+  .some((arg) => /(^|\/)contrast-audit\.spec(\.ts)?(:\d+)*$/.test(arg));
+
+const skipped = audit ? [] : ['tests/contrast-audit.spec.ts'];
 
 const viewports = {
   narrow: { width: 375, height: 812 },
@@ -42,7 +46,7 @@ const modes = (['narrow', 'wide'] as const).flatMap((size) =>
 export default defineConfig({
   testDir: '.',
   testMatch: /(e2e|tests)\/.*\.spec\.ts/,
-  testIgnore: contrast ? [] : 'tests/contrast-audit.spec.ts',
+  testIgnore: skipped,
   timeout: 60_000,
   expect: { timeout: 20_000 },
   fullyParallel: true,
@@ -57,7 +61,7 @@ export default defineConfig({
   projects: modes.flatMap((mode) =>
     mode.name === 'wide-light'
       ? [
-          { ...mode, testIgnore: sweeps },
+          { ...mode, testIgnore: [sweeps, ...skipped] },
           { ...mode, name: 'wide-light-sweeps', testMatch: sweeps, dependencies: ['wide-light'] }
         ]
       : [mode]
