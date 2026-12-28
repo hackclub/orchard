@@ -132,7 +132,13 @@ test('Preview and Code change places without a jump', async ({ page }) => {
   const kept = await view.evaluateHandle((el) => [...el.children]);
   for (const name of [/^Show code/, /^Show preview/, /^Show code/]) {
     inPlace(await watch(view, () => box.getByRole('button', { name }).click(), 700));
-    expect(await view.evaluate((el, kept) => kept.every((one, i) => one === el.children[i]), kept));
+    expect(
+      await view.evaluate(
+        (el, kept) =>
+          el.children.length === kept.length && kept.every((one, i) => one === el.children[i]),
+        kept
+      )
+    ).toBe(true);
   }
   await expect(box.locator('.source')).toBeVisible();
   await expect(box.locator('.sheet')).toBeHidden();

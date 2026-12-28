@@ -14,6 +14,7 @@ test.describe.configure({ mode: 'parallel' });
 type Pose = Record<string, string>;
 
 const TIMER = 5000;
+const IDLE = 1000;
 const STILL = 0.001;
 const FRAME = 50;
 
@@ -201,6 +202,32 @@ const poses = (page: Page) =>
       .map(read);
   }, TIMER);
 
+async function timed(page: Page) {
+  await page.addInitScript(
+    ({ timer, idle }) => {
+      const late = async () => {
+        await new Promise(requestAnimationFrame);
+        const stage = document.querySelector('.sheet--stage')!;
+        return stage.getAnimations({ subtree: true }).flatMap(({ effect, currentTime }) => {
+          if (!(effect instanceof KeyframeEffect)) return [];
+          const { iterations, duration, endTime } = effect.getComputedTiming();
+          if (iterations === Infinity || Number(duration) > timer) return [];
+          const left = Math.round(Number(endTime) - Number(currentTime ?? 0));
+          if (left <= idle) return [];
+          const names = Object.keys(effect.getKeyframes()[0] ?? {});
+          return [`${effect.target?.getAttribute('class')} ${names.join()} ${left}ms`];
+        });
+      };
+      Object.assign(window, { e2eLate: late });
+    },
+    { timer: TIMER, idle: IDLE }
+  );
+}
+
+type Timed = { e2eLate: () => Promise<string[]> };
+
+const late = (page: Page) => page.evaluate(() => (window as unknown as Timed).e2eLate());
+
 async function atRest(page: Page, before: Pose[]) {
   await expect.poll(() => unsettled(page), { timeout: 3000 }).toEqual([]);
   await expect.poll(() => poses(page), { timeout: 2000 }).toEqual(before);
@@ -233,6 +260,7 @@ for (const path of pages) {
 
   test(`${name} comes to rest where it started after being hurried`, async ({ page }) => {
     await shiftsOf(page);
+    await timed(page);
     await gotoDocs(page, href);
     const stage = page.locator('.sheet--stage').first();
     await stage.scrollIntoViewIfNeeded();
@@ -262,7 +290,9 @@ for (const path of pages) {
     await preview.click();
     await page.setViewportSize(size);
     await page.mouse.move(1, 1);
+    expect(await late(page)).toEqual([]);
     await atRest(page, before);
+    let left: string[] = [];
     const hurry = async () => {
       for (const button of [code, preview, code, preview]) {
         await button.click();
@@ -308,7 +338,8 @@ for (const path of pages) {
         await page.mouse.up();
         await page.mouse.move(1, 1);
       }
-      await stage.evaluate(async (root) => {
+      left = await stage.evaluate(async (root) => {
+        const { e2eLate } = window as unknown as Timed;
         const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
         const usable = (el: HTMLElement) =>
           !el.closest('[inert], [aria-hidden="true"]') &&
@@ -345,15 +376,19 @@ for (const path of pages) {
         }
         for (const el of chosen)
           if (!el.matches('[aria-selected="true"], [aria-checked="true"]')) el.click();
+        const left = await e2eLate();
         await wait(200);
         document.activeElement?.dispatchEvent(
           new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
         );
+        left.push(...(await e2eLate()));
         await wait(200);
         if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+        return [...left, ...(await e2eLate())];
       });
     };
     await busy(page, hurry);
+    expect(left).toEqual([]);
     await atRest(page, before);
     expect((await seen(page)).shifts).toBeLessThan(STILL);
   });
