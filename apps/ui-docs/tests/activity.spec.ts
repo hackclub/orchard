@@ -361,3 +361,133 @@ test('toasts past the third wait their turn', async ({ page }) => {
     await expect(toasts).toHaveCount(left);
   }
 });
+
+const example = (page: Page, name: string | RegExp) =>
+  page.locator('figure').filter({ has: page.locator('figcaption', { hasText: name }) });
+
+type Box = { x: number; y: number; width: number; height: number };
+
+function boxesOf(watch: string, act: Locator) {
+  return act.evaluate(
+    (trigger, selector) =>
+      new Promise<Box[]>((done) => {
+        const boxes: Box[] = [];
+        const until = performance.now() + 900;
+        const read = () => {
+          const el = document.querySelector(selector);
+          if (!el) return;
+          const { x, y, width, height } = el.getBoundingClientRect();
+          const before = boxes.at(-1);
+          const same = before && [
+            x - before.x,
+            y - before.y,
+            width - before.width,
+            height - before.height
+          ];
+          if (!same || same.some((by) => Math.abs(by) > 0.1)) boxes.push({ x, y, width, height });
+        };
+        const grown = new MutationObserver(read);
+        const step = () => {
+          read();
+          if (performance.now() < until) return requestAnimationFrame(step);
+          grown.disconnect();
+          done(boxes);
+        };
+        grown.observe(document.body, { childList: true, subtree: true });
+        (trigger as HTMLElement).click();
+        requestAnimationFrame(step);
+      }),
+    watch
+  );
+}
+
+test('the island sheet grows out of its pill and goes back', async ({ page }) => {
+  await gotoDocs(page, at('island-sheet'));
+  const pill = button(page, 'web-1, ready');
+  await pill.scrollIntoViewIfNeeded();
+  const from = (await pill.boundingBox())!;
+  const live = '[aria-expanded] ~ [role="dialog"] .shell';
+  const grown = await boxesOf(live, pill);
+  for (const side of ['x', 'y', 'width', 'height'] as const)
+    expect(Math.abs(grown[0][side] - from[side])).toBeLessThan(2);
+  expect(grown.length).toBeGreaterThan(3);
+  expect(grown.at(-1)!.height).toBeGreaterThan(from.height * 3);
+  const close = page
+    .locator('[aria-expanded] ~ [role="dialog"]')
+    .getByRole('button', { name: /close/i });
+  const shrunk = await boxesOf(live, close);
+  expect(shrunk.at(-1)!.height).toBeLessThan(from.height * 2);
+  await expect(page.locator(live)).toHaveCount(0);
+});
+
+test('dismissing an alert closes the gap over several frames', async ({ page }) => {
+  await gotoDocs(page, at('alert-stack'));
+  const stack = example(page, 'Twenty, dismiss one');
+  const second = stack.locator('.note').nth(1);
+  const third = await stack.locator('.note').nth(2).elementHandle();
+  const top = (await second.boundingBox())!.y;
+  await third!.evaluate((el) => el.setAttribute('data-watched', ''));
+  const moved = await boxesOf('[data-watched]', second.getByRole('button', { name: /^Dismiss/ }));
+  expect(moved.length).toBeGreaterThan(3);
+  const now = (await stack.locator('[data-watched]').boundingBox())!.y;
+  const first = (await stack.locator('.note').first().boundingBox())!.y;
+  expect(moved[0].y - moved.at(-1)!.y).toBeGreaterThan(40);
+  expect(now - first).toBeGreaterThan(40);
+  expect(Math.abs(top - now)).toBeLessThan(120);
+});
+
+test('avatars make room for the one under the pointer', async ({ page }) => {
+  await gotoDocs(page, at('avatar-stack'));
+  const slots = example(page, 'Limit of 6').locator('.slot');
+  await slots.nth(2).hover();
+  await expect(slots.nth(2)).toHaveCSS('translate', '0px -4px');
+  await expect(slots.nth(3)).toHaveCSS('translate', '4px');
+  await expect(slots.nth(1)).toHaveCSS('translate', '-4px');
+});
+
+test('corners inside an alert follow its own', async ({ page }) => {
+  await gotoDocs(page, at('alert-stack'));
+  const corners = await example(page, 'Several, spread').evaluate((stack) => {
+    const radius = (el: Element) => {
+      const style = getComputedStyle(el);
+      const scale = Number(style.getPropertyValue('--corner-scale')) || 1;
+      return parseFloat(style.borderTopLeftRadius) / scale;
+    };
+    const note = stack.querySelector('.note')!;
+    const counts = stack.querySelector('.counts')!;
+    return {
+      outer: radius(note),
+      inner: radius(counts),
+      gap: note.getBoundingClientRect().right - counts.getBoundingClientRect().right
+    };
+  });
+  expect(corners.gap).toBeCloseTo(8, 0);
+  expect(corners.inner).toBeCloseTo(corners.outer - corners.gap, 0);
+});
+
+test('a focused problem gets a ring and rises', async ({ page }) => {
+  await gotoDocs(page, at('needs-attention'));
+  const row = example(page, 'Several').locator('a').first();
+  await row.focus();
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  await expect(row).toBeFocused();
+  await expect(row).toHaveCSS('outline-style', 'solid');
+  await expect(row).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, -1)');
+});
+
+test('with reduced motion the sheet and alerts stay in place', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await gotoDocs(page, at('island-sheet'));
+  const live = '[aria-expanded] ~ [role="dialog"] .shell';
+  expect(await boxesOf(live, button(page, 'web-1, ready'))).toHaveLength(1);
+  await gotoDocs(page, at('alert-stack'));
+  const stack = example(page, 'Twenty, dismiss one');
+  const third = stack.locator('.note').nth(2);
+  await third.evaluate((el) => el.setAttribute('data-watched', ''));
+  const dismiss = stack
+    .locator('.note')
+    .nth(1)
+    .getByRole('button', { name: /^Dismiss/ });
+  expect((await boxesOf('[data-watched]', dismiss)).length).toBeLessThanOrEqual(2);
+});
