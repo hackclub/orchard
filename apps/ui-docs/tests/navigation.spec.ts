@@ -489,7 +489,9 @@ async function follow(page: Page, moving: string, pick: string, within: string, 
       const read = () => {
         const box = el.getBoundingClientRect();
         const from = root.getBoundingClientRect();
-        return [box.left - from.left, box.top - from.top, box.width].map(Math.round).join(' ');
+        return [box.left - from.left, box.top - from.top, box.width, box.height]
+          .map(Math.round)
+          .join(' ');
       };
       for (let i = 0, was = ''; i < 5; i++) {
         await new Promise(requestAnimationFrame);
@@ -512,11 +514,11 @@ test.describe('movement', () => {
   test('the tab highlight travels and stretches on the way', async ({ warmPage: page }) => {
     await open(page, 'tabs');
     const list = '[role=tablist][aria-label="People"]';
-    await slowMotion(page);
     const seen = await follow(page, '.ink', '[role=tab]:last-of-type', list);
     expect(new Set(seen).size).toBeGreaterThan(5);
-    const widths = seen.map((one) => Number(one.split(' ')[2]));
-    expect(Math.max(...widths)).toBeGreaterThan(Math.max(widths[0], widths.at(-1)!));
+    const heights = seen.map((one) => Number(one.split(' ')[3]));
+    expect(heights[0]).toBe(heights.at(-1));
+    expect(Math.min(...heights)).toBeLessThan(heights[0]);
   });
 
   test('one marker travels between the places in a sidebar', async ({ warmPage: page }) => {
