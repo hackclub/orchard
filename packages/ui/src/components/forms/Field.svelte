@@ -142,12 +142,16 @@
     color: var(--text-default);
   }
   .slot {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
     min-width: 0;
   }
   .field:not(.field--row) > .slot {
     margin-top: calc(var(--gap-hint) - var(--gap-label));
   }
   .msg {
+    grid-area: 1 / 1;
     font-size: var(--text-caption);
     line-height: var(--lh-caption);
     color: var(--text-muted);

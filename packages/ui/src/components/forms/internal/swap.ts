@@ -19,19 +19,33 @@ export function swap(
   };
 }
 
+function yieldRow(node: HTMLElement): TransitionConfig {
+  const next = [...(node.parentElement?.children ?? [])].find(
+    (other): other is HTMLElement => other instanceof HTMLElement && !other.inert
+  );
+  const height = Math.max(node.offsetHeight, node.scrollHeight);
+  const hidden = height - node.offsetHeight;
+  const goal = Math.min(height, next?.offsetHeight ?? 0);
+  const { duration, at } = springProgress('glide', { distance: height });
+  const fade = FADE.out * tempo();
+  return {
+    duration,
+    css: (t) => {
+      const spent = (1 - t) * duration;
+      const shown = height + (goal - height) * Math.min(1, at(spent));
+      return `overflow: hidden; height: ${shown}px; clip-path: inset(0 0 ${hidden}px); opacity: ${Math.max(0, 1 - spent / fade)}`;
+    }
+  };
+}
+
 export function relay(
   node: HTMLElement,
   _params?: undefined,
   options: Direction = {}
-): TransitionConfig {
-  if (options.direction !== 'out' || motionLevel() !== 'full')
-    return reveal(node, undefined, options);
-  const height = node.offsetHeight;
-  const { duration, at } = springProgress('glide', { distance: height });
-  return {
-    duration,
-    css: (t) => `overflow: hidden; height: ${Math.max(0, height * (1 - at((1 - t) * duration)))}px`
-  };
+): TransitionConfig | (() => TransitionConfig) {
+  if (motionLevel() !== 'full') return swap(node, undefined, options);
+  if (options.direction !== 'out') return reveal(node, undefined, options);
+  return () => yieldRow(node);
 }
 
 export function collapse(
