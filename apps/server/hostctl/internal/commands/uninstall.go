@@ -94,6 +94,7 @@ func uninstallWarning(h hostLayout) string {
 	b.WriteString("  k3s, and every app, database and volume on it\n")
 	fmt.Fprintf(&b, "  %s, including the values file with your secrets\n", h.StateDir)
 	fmt.Fprintf(&b, "  %s and %s\n", updateTimerUnit, updateServiceUnit)
+	fmt.Fprintf(&b, "  %s and %s\n", trimTimerUnit, trimServiceUnit)
 	fmt.Fprintf(&b, "  orchardctl, its orchard-* links and orchard-sync-commands in %s\n", h.Bin)
 	fmt.Fprintf(&b, "  helm and yq in %s\n", h.SystemBin)
 	for _, path := range append(append([]string{}, h.Rancher...), h.Runtime...) {
@@ -137,30 +138,42 @@ func runUninstall(c *cli.Context, h hostLayout, run func(string, ...string) erro
 }
 
 func removeUpdateTimer(c *cli.Context, h hostLayout, run func(string, ...string) error) {
-	timer := filepath.Join(h.SystemdDir, updateTimerUnit)
-	service := filepath.Join(h.SystemdDir, updateServiceUnit)
-	if !pathExists(timer) && !pathExists(service) {
+	removed := false
+	for _, units := range [][2]string{{updateTimerUnit, updateServiceUnit}, {trimTimerUnit, trimServiceUnit}} {
+		if removeTimer(c, h, run, units[0], units[1]) {
+			removed = true
+		}
+	}
+	if !removed {
 		return
+	}
+	if err := run("systemctl", "daemon-reload"); err != nil {
+		c.Warnf("couldn't reload systemd: %v\n", err)
+	}
+}
+
+func removeTimer(c *cli.Context, h hostLayout, run func(string, ...string) error, timerUnit, serviceUnit string) bool {
+	timer := filepath.Join(h.SystemdDir, timerUnit)
+	service := filepath.Join(h.SystemdDir, serviceUnit)
+	if !pathExists(timer) && !pathExists(service) {
+		return false
 	}
 
 	if pathExists(timer) {
-		if err := run("systemctl", "disable", "--now", updateTimerUnit); err != nil {
-			c.Warnf("couldn't disable %s: %v\n", updateTimerUnit, err)
+		if err := run("systemctl", "disable", "--now", timerUnit); err != nil {
+			c.Warnf("couldn't disable %s: %v\n", timerUnit, err)
 		}
 	}
 	if pathExists(service) {
-		if err := run("systemctl", "stop", updateServiceUnit); err != nil {
-			c.Warnf("couldn't stop %s: %v\n", updateServiceUnit, err)
+		if err := run("systemctl", "stop", serviceUnit); err != nil {
+			c.Warnf("couldn't stop %s: %v\n", serviceUnit, err)
 		}
 	}
 
 	removeLeftover(c, timer)
 	removeLeftover(c, service)
-	removeLeftover(c, filepath.Join(h.SystemdDir, "timers.target.wants", updateTimerUnit))
-
-	if err := run("systemctl", "daemon-reload"); err != nil {
-		c.Warnf("couldn't reload systemd: %v\n", err)
-	}
+	removeLeftover(c, filepath.Join(h.SystemdDir, "timers.target.wants", timerUnit))
+	return true
 }
 
 func (h hostLayout) leftovers() []string {

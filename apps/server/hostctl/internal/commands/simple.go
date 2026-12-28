@@ -202,6 +202,7 @@ ORCHARD_ADDON_UPDATES=off in /etc/orchard/env.
 				return err
 			}
 			liveImageGCHost(c).ensureDefaults(c)
+			liveImageGCHost(c).ensureTrimSchedule(c)
 			allowRootlessBuilds(c, usernsProcPath, usernsSysctlConf, c.Run)
 			allowContainerSignals(c, apparmorStackingProc, apparmorDir, c.Run)
 			if err := migrateValues(c); err != nil {

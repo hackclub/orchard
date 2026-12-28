@@ -315,3 +315,22 @@ func TestImageGCStatusReadsWithoutWriting(t *testing.T) {
 		t.Fatal("an unknown action was accepted")
 	}
 }
+
+func TestTrimKeepsNewestBuildsAndAnythingInUse(t *testing.T) {
+	repo := "registry.orchard.local/orchard/app"
+	images := []criImage{
+		{ID: "a", RepoTags: []string{repo + ":v20261210T10000-aaaaaaaaaaaa"}},
+		{ID: "b", RepoTags: []string{repo + ":v20261211T10000-bbbbbbbbbbbb"}},
+		{ID: "c", RepoTags: []string{repo + ":v20261212T10000-cccccccccccc"}},
+		{ID: "d", RepoTags: []string{repo + ":v20261213T10000-dddddddddddd"}},
+		{ID: "e", RepoTags: []string{repo + ":v20261214T10000-eeeeeeeeeeee"}},
+		{ID: "f", RepoTags: []string{"registry.orchard.local/orchard/other:v20261201T10000-ffffffffffff"}},
+		{ID: "g", RepoTags: []string{"ghcr.io/hackclub/orchard/server:2.104.0"}},
+		{ID: "h", RepoTags: []string{repo + ":v20261209T10000-111111111111", repo + ":latest"}},
+		{ID: "i"},
+	}
+	old := oldBuilds(images, map[string]bool{"a": true}, 3)
+	if len(old) != 1 || old[0].ID != "b" {
+		t.Fatalf("removed %v, want only b", old)
+	}
+}
