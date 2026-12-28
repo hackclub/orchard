@@ -40,6 +40,50 @@ const seen = (page: Page) =>
 	page.evaluate(() => (window as unknown as { seen: Seen[] }).seen) as Promise<Seen[]>;
 
 const SLOW = 5;
+const STEP = 1000 / 60 / SLOW;
+
+const measureEachStep = (page: Page, selector: string) =>
+	page.evaluate(
+		({ selector, step }) => {
+			const heights: number[] = [];
+			const held = new Set<Animation>();
+			Object.assign(window, { heights });
+			const animate = Element.prototype.animate;
+			Element.prototype.animate = function (...args) {
+				const motion = animate.apply(this, args);
+				if (this.closest(selector) && Number(motion.effect!.getComputedTiming().endTime) > 0) {
+					motion.pause();
+					held.add(motion);
+				}
+				return motion;
+			};
+			const measure = () => {
+				const el = document.querySelector(selector);
+				if (el) heights.push(el.getBoundingClientRect().height);
+			};
+			const look = () => {
+				measure();
+				for (const motion of held) {
+					held.delete(motion);
+					const end = Number(motion.effect!.getComputedTiming().endTime);
+					for (let at = 0; at < end; at += step) {
+						motion.currentTime = at;
+						measure();
+					}
+					motion.finish();
+				}
+				requestAnimationFrame(look);
+			};
+			look();
+		},
+		{ selector, step: STEP }
+	);
+
+const takeHeights = (page: Page) =>
+	page.evaluate(async () => {
+		await new Promise(requestAnimationFrame);
+		return (window as unknown as { heights: number[] }).heights.splice(0);
+	});
 
 test.beforeEach(async ({ page }) => {
 	await signIn();
@@ -164,7 +208,7 @@ test('the buttons under the namespace preview move without a jump', async ({ pag
 	const settled = () =>
 		expect.poll(() => form.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
 	const moves = async () => {
-		const heights = (await seen(page)).map(({ height }) => height);
+		const heights = await takeHeights(page);
 		return heights
 			.slice(1)
 			.map((height, i) => Math.abs(height - heights[i]))
@@ -175,13 +219,12 @@ test('the buttons under the namespace preview move without a jump', async ({ pag
 		expect(steps[0]).toBeLessThan(16);
 		expect(steps.at(-1)).toBeLessThan(16);
 	};
-	await watch(page, '.np-fields');
+	await measureEachStep(page, '.np-fields');
 	await page.locator('#name').fill('S');
 	await expect(page.getByText('Namespace preview')).toBeVisible();
 	await settled();
 	smooth(await moves());
 
-	await page.evaluate(() => (window as unknown as { seen: Seen[] }).seen.splice(0));
 	await page.locator('#slug').fill('');
 	await expect(page.getByText('Namespace preview')).toHaveCount(0);
 	await settled();
