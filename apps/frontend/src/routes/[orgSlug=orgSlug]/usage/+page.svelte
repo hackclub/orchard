@@ -1266,7 +1266,7 @@
 		gap: var(--space-5);
 		max-width: 100rem;
 		margin: 0 auto;
-		padding: var(--card-pad-lg);
+		padding: var(--space-6) var(--page-gutter);
 	}
 	.usage-bar {
 		display: flex;

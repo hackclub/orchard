@@ -245,7 +245,9 @@
 						{/if}
 						{#if summary}
 							<span class="health" title={channel.lastDelivery?.error || undefined}
-								>· <StatusDot meta={statusMeta(HEALTH_KIND[tone], summary)} />{summary}</span
+								>· <StatusDot meta={statusMeta(HEALTH_KIND[tone], summary)} /><span
+									class="health-text">{summary}</span
+								></span
 							>
 						{/if}
 					{/snippet}
@@ -473,7 +475,13 @@
 	}
 	.health {
 		display: inline-flex;
+		min-width: 0;
 		align-items: center;
 		gap: var(--gap-related);
+	}
+	.health-text {
+		min-width: 0;
+		overflow-x: clip;
+		text-overflow: ellipsis;
 	}
 </style>

@@ -489,7 +489,7 @@
 		gap: var(--space-5);
 		max-width: var(--page-wide);
 		margin: 0 auto;
-		padding: var(--card-pad-lg);
+		padding: var(--space-6) var(--page-gutter);
 	}
 	.ti-body {
 		display: grid;

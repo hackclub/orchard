@@ -339,7 +339,8 @@
 		height: 1.5rem;
 	}
 	.sp-bar {
-		border-radius: var(--radius-pill);
+		border-radius: calc(var(--radius-floor) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background: var(--status-success);
 		opacity: 0.85;
 	}

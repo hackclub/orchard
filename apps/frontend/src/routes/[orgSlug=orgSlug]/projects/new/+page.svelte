@@ -279,7 +279,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		padding: var(--space-12) var(--space-10);
+		padding: var(--space-12) var(--page-gutter);
 		overflow: hidden;
 	}
 

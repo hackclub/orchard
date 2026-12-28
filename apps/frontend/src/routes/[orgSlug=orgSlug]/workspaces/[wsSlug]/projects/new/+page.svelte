@@ -222,7 +222,7 @@
 </script>
 
 <div class="relative min-h-full">
-	<div class="p-6">
+	<div class="px-(--page-gutter) py-6">
 		<button
 			onclick={() => window.history.back()}
 			class="mb-6 inline-flex items-center gap-2 text-sm cursor-pointer"

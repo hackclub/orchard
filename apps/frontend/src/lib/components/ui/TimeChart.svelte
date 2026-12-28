@@ -871,10 +871,10 @@
 	}
 	.tip-swatch--event {
 		rotate: 45deg;
-		border-radius: var(--radius-pill);
+		border-radius: 0;
 	}
 	.tip-swatch--band {
-		border-radius: var(--radius-pill);
+		border-radius: 0;
 	}
 	.tip-swatch--error {
 		background: var(--status-error-solid);

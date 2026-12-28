@@ -432,7 +432,7 @@
 	.cs-page {
 		max-width: 44rem;
 		margin: 0 auto;
-		padding: var(--space-6) var(--space-10) var(--space-12);
+		padding: var(--space-6) var(--page-gutter) var(--space-12);
 	}
 
 	.cs-hero {

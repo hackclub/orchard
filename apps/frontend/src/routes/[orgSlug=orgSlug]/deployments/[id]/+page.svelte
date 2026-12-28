@@ -3023,7 +3023,7 @@
 {#if $page.url.searchParams.has('guides')}<GoldenReticle />{/if}
 
 <div
-	class="deployment-page dep-shell p-6 max-w-400 mx-auto"
+	class="deployment-page dep-shell py-6 max-w-400 mx-auto"
 	class:dep-shell--fit={tabs.value === 'overview' && !!deployment}
 >
 	{#if deployment?.project?.slug}

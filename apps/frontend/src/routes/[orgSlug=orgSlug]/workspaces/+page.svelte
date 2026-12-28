@@ -284,7 +284,7 @@
 	.pg {
 		max-width: 52rem;
 		margin: 0 auto;
-		padding: var(--space-10) var(--space-10) var(--space-16);
+		padding: var(--space-10) var(--page-gutter) var(--space-16);
 	}
 	.pg-head {
 		display: flex;

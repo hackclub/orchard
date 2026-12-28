@@ -942,7 +942,7 @@ resources:
 	.nt-page {
 		max-width: 48rem;
 		margin: 0 auto;
-		padding: var(--space-10) var(--space-10) var(--space-16);
+		padding: var(--space-10) var(--page-gutter) var(--space-16);
 	}
 
 	.nt-header {
@@ -1348,9 +1348,6 @@ resources:
 	}
 
 	@media (max-width: 640px) {
-		.nt-page {
-			padding-inline: var(--space-4);
-		}
 		.nt-grid-2,
 		.nt-grid-3 {
 			grid-template-columns: minmax(0, 1fr);

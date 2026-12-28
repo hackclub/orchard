@@ -1,7 +1,7 @@
 .jobs-page {
 	max-width: 62rem;
 	margin: 0 auto;
-	padding: var(--space-8) var(--space-6) var(--space-16);
+	padding: var(--space-8) var(--page-gutter) var(--space-16);
 }
 
 .jobs-page-header {

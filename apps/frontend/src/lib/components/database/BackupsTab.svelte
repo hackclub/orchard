@@ -859,7 +859,7 @@
 										<span class:failed={c.status === 'failed'}>{meta.label}</span>
 									{/if}
 									<span class="sep" aria-hidden="true">·</span>
-									<span>{formatWhen(c.createdAt)}</span>
+									<span class="when">{formatWhen(c.createdAt)}</span>
 									{#if checkpointDetail(c)}
 										<span class="sep" aria-hidden="true">·</span>
 										<span class="slug" title={c.detail}>{checkpointDetail(c)}</span>
@@ -928,7 +928,7 @@
 											<span>{meta.label}</span>
 										{/if}
 										<span class="sep" aria-hidden="true">·</span>
-										<span>{formatWhen(backup.completedAt ?? backup.createdAt)}</span>
+										<span class="when">{formatWhen(backup.completedAt ?? backup.createdAt)}</span>
 										{#if size}
 											<span class="sep" aria-hidden="true">·</span>
 											<span>{formatBytes(size)}</span>
@@ -1157,6 +1157,7 @@
 	}
 	.kind {
 		display: inline-flex;
+		flex-shrink: 0;
 		align-items: center;
 		gap: var(--space-1);
 	}
@@ -1255,6 +1256,7 @@
 		font-weight: var(--weight-semibold);
 		color: var(--status-error);
 	}
+	.when,
 	.error,
 	.slug {
 		min-width: 0;

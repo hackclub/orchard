@@ -139,6 +139,7 @@
 }
 
 .deployment-page {
+	padding-inline: var(--page-gutter);
 	color: var(--text-default);
 }
 
@@ -708,16 +709,6 @@ a.dep-meta-lead-link:hover {
 	font-size: var(--text-micro);
 	line-height: 1.5;
 	font-weight: 600;
-}
-
-@keyframes console-tail-pulse {
-	0%,
-	100% {
-		opacity: 1;
-	}
-	50% {
-		opacity: 0.35;
-	}
 }
 
 .console-line {
@@ -1323,16 +1314,6 @@ a.dep-meta-lead-link:hover {
 	align-items: center;
 	gap: var(--gap-related);
 	min-width: 0;
-}
-
-@keyframes dep-pulse {
-	0%,
-	100% {
-		opacity: 1;
-	}
-	50% {
-		opacity: 0.4;
-	}
 }
 
 .dep-status-label {

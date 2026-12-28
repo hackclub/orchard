@@ -669,7 +669,7 @@
 	.pj-page {
 		max-width: 52rem;
 		margin: 0 auto;
-		padding: var(--space-10) var(--space-10) var(--space-12);
+		padding: var(--space-10) var(--page-gutter) var(--space-12);
 	}
 
 	.pj-loading {

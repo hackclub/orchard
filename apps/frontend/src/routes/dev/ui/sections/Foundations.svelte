@@ -115,7 +115,8 @@
 		background: var(--bg-surface);
 	}
 	.space {
-		border-radius: var(--radius-pill);
+		border-radius: calc(var(--radius-floor) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background: var(--accent-5);
 	}
 </style>
