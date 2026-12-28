@@ -4,22 +4,18 @@
 
   let { turn }: { turn: number } = $props();
 
-  let stage = $state<HTMLElement>();
+  let pinned = $state(true);
 
   $effect(() => {
-    const trigger = stage?.querySelector('.trigger');
-    if (!turn || !trigger) return;
-    trigger.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
-    const timer = setTimeout(
-      () => trigger.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' })),
-      1600
-    );
+    if (!turn) return;
+    pinned = false;
+    const timer = setTimeout(() => (pinned = true), 500);
     return () => clearTimeout(timer);
   });
 </script>
 
-<div bind:this={stage}>
-  <Tooltip text="Switch branch" shortcut="mod+b" delay={0}>
+<div class="flex pb-8">
+  <Tooltip text="Switch branch" shortcut="mod+b" placement="bottom-start" {pinned}>
     <Button icon={GitBranch}>main</Button>
   </Tooltip>
 </div>

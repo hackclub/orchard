@@ -135,6 +135,23 @@ test('the island cycles by itself, and pauses', async ({ page }) => {
   await expect(stage.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
 });
 
+test('the tooltip example starts and ends open however often Replay is pressed', async ({
+  page
+}) => {
+  await gotoDocs(page, '/components/overlays/tooltip');
+  const tip = page.getByRole('tooltip', { name: 'Switch branch', includeHidden: true });
+  const again = page.getByRole('button', { name: 'Replay', exact: true });
+  await expect(tip).toHaveAttribute('data-open', '');
+  await again.click();
+  await expect(tip).not.toHaveAttribute('data-open', '');
+  await expect(tip).toHaveAttribute('data-open', '');
+  await again.click({ clickCount: 5, delay: 40 });
+  await expect(tip).not.toHaveAttribute('data-open', '');
+  await expect(tip).toHaveAttribute('data-open', '');
+  await page.waitForTimeout(800);
+  await expect(tip).toBeVisible();
+});
+
 test('the motion control sets the same classes as Orchard', bothWidths, async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await gotoDocs(page, '/components/content/progress');

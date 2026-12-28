@@ -2084,7 +2084,9 @@ test('the tooltip page shows one tooltip open at rest', everyMode, async ({ warm
     .getByRole('button', { name: /^Show code/ })
     .first()
     .boundingBox())!;
-  expect(tip.y + tip.height).toBeLessThan(code.y);
+  const frame = (await page.locator('.frame-box').first().boundingBox())!;
+  expect(tip.y).toBeGreaterThan(code.y + code.height);
+  expect(tip.y + tip.height).toBeLessThan(frame.y + frame.height);
   await page.mouse.move(host.x + 4, host.y + 4);
   await page.mouse.move(2, 400);
   await expect(open).toHaveCount(1);
