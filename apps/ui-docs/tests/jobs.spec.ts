@@ -351,8 +351,17 @@ test('touch targets reach 44px and the job card fits a phone', async ({ browser,
   for (const [i, box] of sizes.lefts.entries())
     if (i) expect(box.left - sizes.lefts[i - 1].right).toBeGreaterThanOrEqual(12);
   const more = page.getByRole('button', { name: 'Advanced' }).first();
-  await more.scrollIntoViewIfNeeded();
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every(
+        (one) =>
+          one.effect?.getComputedTiming().endTime === Infinity ||
+          (!one.pending && one.playState !== 'running')
+      )
+  );
   const hit = await more.evaluate((el) => {
+    el.scrollIntoView({ block: 'center', behavior: 'instant' });
     const { left, top, bottom } = el.getBoundingClientRect();
     const middle = (top + bottom) / 2;
     return [middle - 21, middle + 21].map(

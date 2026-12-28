@@ -893,6 +893,7 @@ test('Select keeps a highlight that exists as its options shrink', async ({ warm
     el.append(new Option('North wing', 'north'), new Option('Attic', 'attic'))
   );
   await select.click();
+  await expect(page.getByRole('listbox')).toBeFocused();
   await page.keyboard.press('End');
   await page.keyboard.press('ArrowUp');
   await expect.poll(() => lit(page)).toBe('North wing');

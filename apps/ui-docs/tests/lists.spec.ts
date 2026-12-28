@@ -27,7 +27,7 @@ const removal = (list: Locator) =>
     const seen = [top()];
     rows[0].querySelector('button')!.click();
     const started = performance.now();
-    while (performance.now() - started < 1200) {
+    while (performance.now() - started < 1200 || last.getAnimations().length) {
       await new Promise(requestAnimationFrame);
       seen.push(top());
       const { transform, translate, scale } = getComputedStyle(last);
@@ -150,7 +150,7 @@ test.describe('list components', () => {
   });
 
   test('removing a row moves the rows below over several frames', async ({ warmPage: page }) => {
-    await gotoDocs(page, route('list'));
+    await gotoDocs(page, `${route('list')}?tempo=4`);
     const { seen } = await removal(page.getByRole('list', { name: 'Notifications' }));
     const [from, to] = [seen[0], seen.at(-1)!];
     expect(from - to).toBeCloseTo(48, 0);

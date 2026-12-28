@@ -1,12 +1,12 @@
 <script lang="ts">
   import '../app.css';
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { MediaQuery } from 'svelte/reactivity';
   import { page } from '$app/state';
   import { afterNavigate, goto, onNavigate } from '$app/navigation';
   import { carryShared } from '@orchardlabs/ui';
   import { motionLevel } from '@orchardlabs/ui/motion';
-  import { EASE, FADE, tempo } from '@orchardlabs/ui/tokens/springs';
+  import { EASE, FADE, TEMPO, setTempo, tempo } from '@orchardlabs/ui/tokens/springs';
   import DocsBar from '$lib/DocsBar.svelte';
   import DocsNav from '$lib/DocsNav.svelte';
   import NavSheet from '$lib/NavSheet.svelte';
@@ -20,8 +20,17 @@
   let navOpen = $state(false);
   let searchOpen = $state(false);
 
+  const path = $derived(page.url.pathname);
   const screen = $derived(page.url.pathname.startsWith('/screens/'));
   const sheet = $derived(screen ? cramped.current : compact.current);
+
+  $effect(() => {
+    void path;
+    const slow = untrack(() => Number(page.url.searchParams.get('tempo')));
+    if (!(slow > 0)) return;
+    setTempo(slow);
+    return () => setTempo(TEMPO);
+  });
 
   onMount(() => {
     theme.init();

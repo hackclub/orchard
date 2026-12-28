@@ -158,7 +158,7 @@ async function widths(page: Page, frames: number) {
     const content = frame.querySelector<HTMLElement>('.content')!;
     frame.querySelector<HTMLElement>('.fold')!.click();
     const seen: number[][] = [];
-    for (let i = 0; i < count; i++) {
+    for (let i = 0; i < count || side.getAnimations().length; i++) {
       await new Promise(requestAnimationFrame);
       seen.push([side.offsetWidth, content.offsetLeft]);
     }
@@ -167,7 +167,7 @@ async function widths(page: Page, frames: number) {
 }
 
 test('folding the sidebar takes the page with it, frame by frame', async ({ warmPage: page }) => {
-  await open(page, 'app-frame');
+  await open(page, 'app-frame?tempo=4');
   const seen = await widths(page, 60);
   expect(seen.at(-1)).toEqual([52, 52]);
   for (const [side, content] of seen) expect(Math.abs(side - content)).toBeLessThanOrEqual(1);
@@ -361,7 +361,7 @@ test('a setup step only fades with reduced motion', async ({ page }) => {
 });
 
 test('shelf tiles move to their new place', async ({ warmPage: page }) => {
-  await open(page, 'shelf');
+  await open(page, 'shelf?tempo=4');
   const lefts = await page
     .getByRole('button', { name: 'Move the first to the end' })
     .evaluate(async (button) => {

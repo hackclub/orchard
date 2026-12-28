@@ -709,7 +709,7 @@ test(
 );
 
 test('turning back halfway through opening an app does not jump', async ({ warmPage: page }) => {
-  await gotoDocs(page, '/motion');
+  await gotoDocs(page, '/motion?tempo=4');
   const row = page.locator('#shared .app').nth(2);
   await row.scrollIntoViewIfNeeded();
   const part = '#shared [data-shared="app-icon-mailer"]';
@@ -720,7 +720,7 @@ test('turning back halfway through opening an app does not jump', async ({ warmP
   await expect(page.locator('#shared .detail')).toBeVisible();
   await expect
     .poll(async () => (await page.locator(part).boundingBox())!.width, { intervals: [5] })
-    .toBeGreaterThan(40);
+    .toBeGreaterThan(48);
   await page.evaluate(() => history.back());
   await expect(page.locator('#shared .app')).toHaveCount(3);
   await expect.poll(async () => (await page.locator(part).boundingBox())!.width).toBeCloseTo(32, 0);
