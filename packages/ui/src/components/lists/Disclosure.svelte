@@ -78,7 +78,7 @@
     overflow-wrap: anywhere;
   }
   .note {
-    min-width: 0;
+    flex-shrink: 0;
     max-width: 50%;
     overflow-x: clip;
     text-overflow: ellipsis;

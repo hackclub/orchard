@@ -206,6 +206,16 @@ test.describe('list components', () => {
     expect(new Set(heights.filter((at) => at > from + 1 && at < to - 1)).size).toBeGreaterThan(3);
   });
 
+  test(
+    'a disclosure note stays whole beside a long title',
+    everyMode,
+    async ({ warmPage: page }) => {
+      await gotoDocs(page, route('disclosure'));
+      const note = page.getByRole('main').getByText('128 set', { exact: true });
+      expect(await note.evaluate((node) => node.scrollWidth - node.clientWidth)).toBe(0);
+    }
+  );
+
   test('rows only fade with reduced motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await gotoDocs(page, route('list'));
