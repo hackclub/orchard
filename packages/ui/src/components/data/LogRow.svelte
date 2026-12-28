@@ -66,9 +66,9 @@
   .line {
     display: flex;
     align-items: baseline;
-    gap: 0.75rem;
+    gap: var(--space-3);
     min-height: var(--log-row);
-    padding: 0 1.5rem 0 0.75rem;
+    padding: 0 var(--space-6) 0 var(--space-3);
   }
   :global(.log:not(.log--framed)) .line {
     padding-left: 0;
@@ -149,8 +149,7 @@
     background: color-mix(in oklab, var(--console-strong) 24%, transparent);
   }
   .mark {
-    border-radius: calc(var(--radius-floor) / 2 * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: 2px;
     background: color-mix(in oklab, var(--amber-7) 45%, transparent);
     color: inherit;
   }
@@ -180,7 +179,7 @@
       display: none;
     }
     .line {
-      gap: 0.5rem;
+      gap: var(--space-2);
     }
   }
 </style>

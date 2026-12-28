@@ -24,6 +24,7 @@
   import LogFilterBar from './LogFilterBar.svelte';
   import LogMarks from './LogMarks.svelte';
   import LogRow from './LogRow.svelte';
+  import { appear, vanish } from './chart-motion.svelte';
   import { pop } from './motion';
   import type { LogFilters, LogViewerProps } from './types';
 
@@ -56,6 +57,7 @@
   let current = $state<string | number | null>(null);
   let unseen = $state(false);
   let gutter = $state(0);
+  let barHeight = $state(0);
   let timer: ReturnType<typeof setTimeout> | undefined;
   let asked = false;
   let count = -1;
@@ -105,6 +107,12 @@
     timer = setTimeout(() => onfilter({ ...NO_FILTERS, ...filters }), 300);
   }
 
+  const over = $derived(toolbar && framed);
+
+  $effect.pre(() => {
+    view.inset = over ? barHeight : 0;
+  });
+
   $effect(() => () => clearTimeout(timer));
 
   $effect(() => {
@@ -137,7 +145,8 @@
 
   function showLatest() {
     selection.clear();
-    following = true;
+    unseen = false;
+    view.latest();
   }
 
   function goTo(index: number) {
@@ -148,7 +157,7 @@
   function nextError(by: 1 | -1) {
     const at = current === null ? undefined : view.positions.get(current);
     const size = visible.length;
-    const top = view.indexAt(view.top - view.head);
+    const top = view.indexAt(view.top + view.inset - view.head);
     let index = at ?? (by === 1 ? top - 1 : top);
     for (let i = 0; i < size; i++) {
       index = (index + by + size) % size;
@@ -202,11 +211,16 @@
   class:log--nowrap={!wrap}
   class:log--dragging={selection.dragging}
   style:height
+  style:--log-bar="{over ? barHeight : 0}px"
   {@attach keys}
 >
   <span class="probe" aria-hidden="true" {@attach view.probe}>0000000000</span>
   {#if toolbar}
-    <div class="toolbar">
+    <div
+      class="toolbar"
+      data-material={framed ? 'regular' : undefined}
+      bind:offsetHeight={barHeight}
+    >
       <LogFilterBar
         bind:field
         filters={applied}
@@ -261,6 +275,7 @@
         aria-label={label}
         onscroll={scrolled}
         onwheel={view.onwheel}
+        onpointerdown={view.halt}
         {@attach focusable}
         {@attach selection.press}
         {@attach (el) => {
@@ -311,6 +326,7 @@
         {#if selection.count && !selection.dragging}
           <div
             class="island"
+            data-material="regular"
             role="toolbar"
             tabindex="-1"
             aria-label="Selected lines"
@@ -331,7 +347,7 @@
             >
           </div>
         {:else if unseen}
-          <div class="island island--single" transition:pop>
+          <div class="island island--single" data-material="regular" transition:pop>
             <Button variant="ghost" size="sm" icon={ArrowDown} onclick={showLatest}
               >New lines</Button
             >
@@ -340,7 +356,9 @@
       </div>
     </div>
     {#if error}
-      <p class="problem" role="alert"><TriangleAlert size={14} aria-hidden="true" />{error}</p>
+      <p class="problem" role="alert" in:appear out:vanish>
+        <TriangleAlert size={14} aria-hidden="true" />{error}
+      </p>
     {/if}
   {:else}
     <div class="blank">
@@ -415,17 +433,25 @@
     flex-shrink: 0;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.25rem 0.5rem;
-    padding-bottom: 0.5rem;
+    gap: var(--space-1) var(--gap-control);
+    padding-bottom: var(--space-2);
   }
   .log--framed .toolbar {
-    padding: 0.25rem;
-    border-bottom: 1px solid var(--console-edge);
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 1;
+    padding: var(--space-1);
+    border-width: 0 0 1px;
+    border-radius: var(--log-r) var(--log-r) 0 0;
+    corner-shape: var(--corner);
+    --text-default: var(--material-text);
+    --text-muted: var(--material-text-muted);
+    --radius-control: calc(var(--radius-card) - var(--space-1));
   }
   .actions {
     display: flex;
     align-items: center;
-    gap: 0.25rem;
+    gap: var(--space-1);
     margin-left: auto;
   }
   .actions :global(.log-on) {
@@ -447,8 +473,9 @@
   }
   .scroll {
     height: 100%;
-    padding-bottom: 0.375rem;
+    padding-bottom: var(--space-2);
     overflow: auto;
+    scroll-padding-top: var(--log-bar);
     overflow-anchor: none;
     overscroll-behavior: contain;
     border-radius: 0 0 var(--log-r) var(--log-r);
@@ -466,7 +493,7 @@
     transition-property: none;
   }
   .head {
-    padding-top: 0.375rem;
+    padding-top: calc(var(--log-bar) + var(--space-2));
   }
   .body {
     position: relative;
@@ -485,43 +512,44 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
-    padding: 0.5rem 0.75rem;
+    gap: var(--gap-related);
+    padding: var(--space-2) var(--space-3);
     color: var(--text-muted);
     font-size: var(--text-caption);
     line-height: var(--lh-caption);
   }
   .float {
     position: absolute;
-    right: 1rem;
-    bottom: 0.75rem;
-    left: 1rem;
+    right: var(--space-4);
+    bottom: var(--space-3);
+    left: var(--space-4);
     display: grid;
     justify-items: center;
     pointer-events: none;
   }
   .island {
     --island-r: var(--radius-control-lg);
-    --island-gap: 0.25rem;
+    --island-gap: var(--space-1);
     --radius-control-sm: calc(var(--island-r) - var(--island-gap));
     position: relative;
     display: flex;
     grid-area: 1 / 1;
     align-items: center;
-    gap: 0.25rem;
-    padding: var(--island-gap) var(--island-gap) var(--island-gap) 0.75rem;
+    gap: var(--space-1);
+    padding: var(--island-gap) var(--island-gap) var(--island-gap) var(--space-3);
     border-radius: calc(var(--island-r) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--bg-raised);
     box-shadow: var(--shadow-floating);
+    --text-default: var(--material-text);
+    --text-muted: var(--material-text-muted);
     pointer-events: auto;
   }
   .island--single {
     padding-left: var(--island-gap);
   }
   .picked {
-    padding-right: 0.25rem;
-    color: var(--text-muted);
+    padding-right: var(--space-1);
+    color: var(--material-text-muted);
     font-variant-numeric: tabular-nums;
     --rond: var(--rond-data);
     white-space: nowrap;
@@ -530,9 +558,9 @@
     display: flex;
     flex-shrink: 0;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--gap-related);
     margin: 0;
-    padding: 0.5rem 0.75rem;
+    padding: var(--space-2) var(--space-3);
     border-top: 1px solid var(--console-edge);
     color: var(--status-error);
     overflow-wrap: anywhere;
@@ -545,6 +573,7 @@
     flex: 1;
     place-items: center;
     min-height: 0;
+    padding-top: var(--log-bar);
     overflow: auto;
   }
   .blank .problem {
@@ -554,7 +583,7 @@
     .caption {
       flex-basis: 100%;
       order: 1;
-      padding-left: 0.5rem;
+      padding-left: var(--space-2);
     }
   }
 </style>

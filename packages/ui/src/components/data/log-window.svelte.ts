@@ -1,4 +1,6 @@
 import { untrack } from 'svelte';
+import { motionLevel, springProgress } from '../../motion/index';
+import { tempo } from '../../tokens/springs';
 import { stripAnsi } from './log';
 import type { LogLine } from './types';
 
@@ -11,6 +13,7 @@ export class LogWindow {
   viewport = $state(0);
   top = $state(0);
   head = $state(0);
+  inset = $state(0);
   rowHeight = $state(18);
   charWidth = $state(7.2);
   textLeft = $state(0);
@@ -24,6 +27,7 @@ export class LogWindow {
   #anchor: { id: LogLine['id']; delta: number } | null = null;
   #last = 0;
   #height = 0;
+  #glide = 0;
 
   constructor(options: {
     lines: () => readonly LogLine[];
@@ -48,6 +52,8 @@ export class LogWindow {
       void this.#following.get();
       untrack(() => this.#restore());
     });
+
+    $effect(() => () => cancelAnimationFrame(this.#glide));
   }
 
   offsets = $derived.by(() => {
@@ -97,6 +103,10 @@ export class LogWindow {
     const el = this.scroller;
     if (!el) return;
     const top = el.scrollTop;
+    if (this.#glide) {
+      this.#last = this.top = top;
+      return;
+    }
     const left = el.scrollHeight - top - el.clientHeight;
     if (left <= 1 || (left <= NEAR_END && top >= this.#last)) this.#following.set(true);
     else if (top < this.#last - 1 && el.scrollHeight === this.#height) this.#following.set(false);
@@ -107,6 +117,7 @@ export class LogWindow {
   };
 
   onwheel = (event: WheelEvent) => {
+    this.halt();
     if (event.deltaY < 0 && this.top > 0) this.#following.set(false);
   };
 
@@ -125,9 +136,53 @@ export class LogWindow {
     this.top = el.scrollTop;
   }
 
-  #restore() {
+  halt = () => {
+    if (!this.#glide) return;
+    cancelAnimationFrame(this.#glide);
+    this.#glide = 0;
+    this.#height = this.scroller?.scrollHeight ?? 0;
+    this.#remember();
+  };
+
+  #glideTo(target: () => number, done: () => void) {
     const el = this.scroller;
     if (!el) return;
+    cancelAnimationFrame(this.#glide);
+    this.#glide = 0;
+    if (motionLevel() !== 'full') return done();
+    const far = el.clientHeight;
+    const end = target();
+    const from = Math.min(Math.max(el.scrollTop, end - far), end + far);
+    if (Math.abs(end - from) < 1) return done();
+    const { duration, at } = springProgress('glide', { distance: Math.abs(end - from) });
+    const total = duration * tempo();
+    this.#move(from);
+    let began = 0;
+    const step = (now: number) => {
+      began ||= now - 1000 / 60;
+      const spent = now - began;
+      if (spent >= total) {
+        this.#glide = 0;
+        return done();
+      }
+      this.#move(from + (target() - from) * at((spent / total) * duration));
+      this.#glide = requestAnimationFrame(step);
+    };
+    this.#glide = requestAnimationFrame(step);
+  }
+
+  latest() {
+    const el = this.scroller;
+    if (!el) return this.#following.set(true);
+    this.#glideTo(
+      () => el.scrollHeight - el.clientHeight,
+      () => this.#following.set(true)
+    );
+  }
+
+  #restore() {
+    const el = this.scroller;
+    if (!el || this.#glide) return;
     if (this.#following.get()) return this.#move(el.scrollHeight - el.clientHeight);
     const index = this.#anchor && this.positions.get(this.#anchor.id);
     if (index == null) return;
@@ -139,15 +194,27 @@ export class LogWindow {
     if (!el) return;
     const from = this.head + this.offsets[index];
     const height = this.offsets[index + 1] - this.offsets[index];
-    let top = from - (el.clientHeight - height) / 2;
+    const seen = el.clientHeight - this.inset;
+    let top = from - this.inset - (seen - height) / 2;
     if (block === 'nearest') {
-      if (from < this.top) top = from;
+      if (from < this.top + this.inset) top = from - this.inset;
       else if (from + height > this.top + el.clientHeight) top = from + height - el.clientHeight;
       else return;
     }
     this.#following.set(false);
-    this.#move(top);
-    this.#remember();
+    if (block === 'nearest') {
+      this.#move(top);
+      this.#remember();
+      return;
+    }
+    const end = Math.min(Math.max(0, top), el.scrollHeight - el.clientHeight);
+    this.#glideTo(
+      () => end,
+      () => {
+        this.#move(end);
+        this.#remember();
+      }
+    );
   }
 
   measure(rows: HTMLElement) {

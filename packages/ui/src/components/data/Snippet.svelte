@@ -26,12 +26,13 @@
 <style>
   .snippet {
     --snippet-r: var(--radius-control);
-    --snippet-gap: 0.125rem;
+    --snippet-gap: 2px;
+    --radius-control-sm: calc(var(--snippet-r) - var(--snippet-gap));
     display: flex;
     align-items: flex-start;
     width: 100%;
     min-width: 0;
-    padding: var(--snippet-gap) var(--snippet-gap) var(--snippet-gap) 0.75rem;
+    padding: var(--snippet-gap) var(--snippet-gap) var(--snippet-gap) var(--space-3);
     border-radius: calc(var(--snippet-r) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--console-bg);
@@ -40,7 +41,7 @@
   .scroll {
     flex: 1;
     min-width: 0;
-    padding: 0.25rem 0;
+    padding: var(--space-1) 0;
     overflow-x: auto;
     mask-image: linear-gradient(to right, black calc(100% - 1.5rem), transparent);
     scrollbar-width: none;
@@ -54,10 +55,10 @@
   }
   .command {
     display: flex;
-    gap: 0.625rem;
+    gap: var(--gap-related);
     width: max-content;
     min-width: 100%;
-    padding-right: 1.5rem;
+    padding-right: var(--space-6);
     color: var(--console-text);
     font-family: var(--font-mono);
     font-size: var(--text-caption);
@@ -70,7 +71,7 @@
   }
   .snippet--wrap .command {
     width: auto;
-    padding-right: 0.5rem;
+    padding-right: var(--space-2);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }

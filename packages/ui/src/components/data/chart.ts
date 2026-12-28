@@ -10,16 +10,20 @@ const TONES: Record<ChartTone, string> = {
   faint: 'var(--neutral-6)'
 };
 
-export const SERIES_COLORS = ['var(--blue-7)', 'var(--neutral-10)', 'var(--hue-pink)'] as const;
+export const SERIES_COLORS = [
+  'light-dark(#1f6fd0, #3e8dec)',
+  'light-dark(#c95a10, #e0702a)',
+  'light-dark(#0f8a78, #12a890)',
+  'light-dark(#8a5ad8, #9d7bea)',
+  'light-dark(#b07d00, #c98f1a)',
+  'light-dark(#c93d78, #e05590)'
+] as const;
+
+export const OTHER_COLOR = 'light-dark(#504647, #b8abab)';
 
 export function seriesColor(series: ChartSeries, index = 0): string {
   if (series.color) return series.color;
-  return series.tone ? TONES[series.tone] : SERIES_COLORS[index % SERIES_COLORS.length];
-}
-
-export function seriesDashed(series: ChartSeries, index = 0): boolean {
-  if (series.dashed !== undefined || series.color || series.tone) return !!series.dashed;
-  return Math.floor(index / SERIES_COLORS.length) % 2 === 1;
+  return series.tone ? TONES[series.tone] : (SERIES_COLORS[index] ?? OTHER_COLOR);
 }
 
 export function nearestPoint(points: readonly ChartPoint[], t: number): ChartPoint | null {
@@ -274,4 +278,32 @@ export function peaksOf(points: Spot[], values: number[], count: number, apart: 
     if (picked.every((other) => Math.abs(points[other][0] - points[i][0]) >= apart)) picked.push(i);
   }
   return picked;
+}
+
+export function barPath(x: number, y: number, width: number, height: number, round: number) {
+  const r = Math.max(0, Math.min(round, width / 2, height));
+  const right = x + width;
+  const foot = y + height;
+  return `M${x},${foot}V${y + r}Q${x},${y} ${x + r},${y}H${right - r}Q${right},${y} ${right},${y + r}V${foot}Z`;
+}
+
+export function heightAt(
+  points: readonly { x: number; y: number | null; high: number }[],
+  t: number
+): number | null {
+  if (!points.length) return null;
+  let low = 0;
+  let high = points.length - 1;
+  while (low < high) {
+    const middle = (low + high) >>> 1;
+    if (points[middle].x < t) low = middle + 1;
+    else high = middle;
+  }
+  const b = points[low];
+  const a = points[Math.max(0, low - 1)];
+  if (b.y === null || a.y === null || b.x <= a.x || t >= b.x || t <= a.x) {
+    const near = Math.abs(a.x - t) < Math.abs(b.x - t) ? a : b;
+    return near.y === null ? null : near.high;
+  }
+  return a.high + (b.high - a.high) * ((t - a.x) / (b.x - a.x));
 }

@@ -14,6 +14,7 @@
 
 <script lang="ts">
   import { Search, TriangleAlert } from 'lucide-svelte';
+  import { lift } from '../../motion/index';
   import Input from '../forms/Input.svelte';
 
   let {
@@ -35,9 +36,17 @@
   const FILTER_AT = 6;
 
   let query = $state('');
+  let pinned = $state<string | null>(null);
 
   const needle = $derived(query.trim().toLowerCase());
   const shown = $derived(rows.filter((row) => row.label.toLowerCase().includes(needle)));
+  const back = () => (emphasis = shown.some((row) => row.id === pinned) ? pinned : null);
+
+  function pin(id: string) {
+    pinned = pinned === id ? null : id;
+    emphasis = pinned ?? id;
+  }
+
   const cell = (value: number | null) => (value === null ? '–' : format(value));
 </script>
 
@@ -60,16 +69,28 @@
         {#each shown as row (row.id)}
           <tr
             class="row"
-            class:row--on={emphasis === row.id}
+            class:row--dim={emphasis !== null && emphasis !== row.id}
+            data-series={row.id}
             onpointerenter={() => (emphasis = row.id)}
-            onpointerleave={() => (emphasis = null)}
+            onpointerleave={back}
           >
             <th scope="row" class="name">
-              <span class="who" title={row.label}>
+              <button
+                type="button"
+                class="who"
+                title={row.label}
+                aria-pressed={pinned === row.id}
+                onfocus={(event) => {
+                  if (event.currentTarget.matches(':focus-visible')) emphasis = row.id;
+                }}
+                onblur={back}
+                onclick={() => pin(row.id)}
+                {@attach lift('control')}
+              >
                 <span class="swatch" class:swatch--dashed={row.dashed} style:--series={row.color}
                 ></span>
-                <span class="text" data-allow-clip title={row.label}>{row.label}</span>
-              </span>
+                <span class="text" data-allow-clip>{row.label}</span>
+              </button>
               {#if row.finding}
                 <span class="finding"
                   ><TriangleAlert size={12} aria-hidden="true" />{row.finding}</span
@@ -94,8 +115,17 @@
     container: series / inline-size;
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: var(--gap-related);
     min-width: 0;
+    --dim: 0.3;
+  }
+  :global(html.contrast-high) .series {
+    --dim: 1;
+  }
+  @media (prefers-contrast: more) {
+    .series {
+      --dim: 1;
+    }
   }
   .grid-table {
     width: 100%;
@@ -111,16 +141,19 @@
   }
   th,
   td {
-    padding: 0.375rem 0 0.375rem 1rem;
+    padding: var(--space-1) 0 var(--space-1) var(--space-4);
     border-top: 1px solid var(--border-default);
+    line-height: 1.5rem;
     vertical-align: top;
   }
   thead th {
     border-top: 0;
   }
-  .row:hover > *,
-  .row--on > * {
-    background: var(--bg-hover);
+  .row {
+    transition: opacity var(--fade-color) var(--curve-out);
+  }
+  .row--dim {
+    opacity: var(--dim);
   }
   .name {
     width: 100%;
@@ -131,8 +164,22 @@
   .who {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--gap-control);
+    max-width: calc(100% + 0.375rem);
+    height: 1.5rem;
+    margin-left: -0.375rem;
+    padding: 0 0.375rem;
+    border: 0;
+    border-radius: calc(var(--radius-mark) * var(--corner-scale));
+    corner-shape: var(--corner);
+    background: none;
     color: var(--text-default);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+  .who[aria-pressed='true'] {
+    background: var(--float-hover);
   }
   .text {
     min-width: 0;
@@ -143,17 +190,19 @@
   .swatch {
     flex-shrink: 0;
     width: 0.75rem;
-    border-top: 2px solid var(--series);
+    height: 2px;
+    border-radius: 1px;
+    background: var(--series);
   }
   .swatch--dashed {
-    border-top-style: dashed;
+    background: repeating-linear-gradient(90deg, var(--series) 0 4px, transparent 4px 6px);
   }
   .finding {
     display: flex;
     align-items: center;
-    gap: 0.25rem;
-    margin-top: 0.125rem;
-    padding-left: 1.25rem;
+    gap: var(--gap-hint);
+    padding-left: calc(0.75rem + var(--gap-control));
+    line-height: var(--lh-caption);
     color: var(--status-warning);
   }
   .num {
@@ -181,7 +230,7 @@
     }
     .num {
       min-width: 0;
-      padding-left: 0.75rem;
+      padding-left: var(--space-3);
     }
   }
 </style>

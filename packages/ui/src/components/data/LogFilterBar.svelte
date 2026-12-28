@@ -5,6 +5,7 @@
   import Input from '../forms/Input.svelte';
   import SegmentedControl from '../forms/SegmentedControl.svelte';
   import Select from '../forms/Select.svelte';
+  import { arrive, depart, press, reflow, reveal } from '../../motion/index';
   import Popover from '../overlays/Popover.svelte';
   import { fromLocalInput, isFiltering, NO_FILTERS, rangeLabel, RANGES, toLocalInput } from './log';
   import type { LogFilters, LogRange } from './types';
@@ -82,7 +83,14 @@
   >
   <Popover placement="bottom-end" label="Filters">
     {#snippet trigger(attrs)}
-      <button {...attrs} type="button" class="more" aria-label="Filters" title="Filters">
+      <button
+        {...attrs}
+        type="button"
+        class="more"
+        aria-label="Filters"
+        title="Filters"
+        {@attach press('tint')}
+      >
         <SlidersHorizontal size={14} aria-hidden="true" />
       </button>
     {/snippet}
@@ -148,12 +156,16 @@
   </Popover>
 </div>
 {#if chips.length}
-  <div class="chips">
+  <div class="chips" transition:reveal {@attach reflow()}>
     {#each chips as chip (chip.id)}
       <button
         type="button"
         class="chip"
         aria-label="Remove filter {chip.label}"
+        title="Remove filter {chip.label}"
+        in:arrive
+        out:depart
+        {@attach press('control')}
         onclick={() => {
           change(chip.clear);
           field?.focus();
@@ -169,15 +181,15 @@
 <style>
   .bar {
     --bar-r: var(--radius-control);
-    --bar-gap: 0.25rem;
+    --bar-gap: var(--space-1);
     display: flex;
     flex: 1 1 0;
     align-items: center;
-    gap: 0.375rem;
+    gap: var(--gap-control-sm);
     min-width: 0;
     max-width: 36rem;
     height: 2rem;
-    padding: 0 var(--bar-gap) 0 0.5rem;
+    padding: 0 var(--bar-gap) 0 var(--space-2);
     border-radius: calc(var(--bar-r) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--console-quiet);
@@ -185,16 +197,18 @@
     font-size: var(--text-callout);
   }
   .bar:focus-within:has(.query:focus) {
-    box-shadow: inset 0 0 0 1px var(--accent-solid);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: calc(var(--focus-ring-width) * -1);
   }
   .chips {
     --bar-r: var(--radius-control);
-    --bar-gap: 0.25rem;
+    --bar-gap: var(--space-1);
+    position: relative;
     display: flex;
     flex: 1 0 100%;
     flex-wrap: wrap;
     order: 1;
-    gap: 0.25rem;
+    gap: var(--space-1);
     min-width: 0;
   }
   .glyph {
@@ -229,13 +243,15 @@
     corner-shape: var(--corner);
     color: var(--text-default);
     cursor: pointer;
+    --motion-also:
+      background-color var(--fade-color) var(--curve-out), color var(--fade-color) var(--curve-out);
   }
   .chip {
     display: inline-flex;
     align-items: center;
-    gap: 0.25rem;
+    gap: var(--space-1);
     max-width: 100%;
-    padding: 0 0.375rem 0 0.5rem;
+    padding: 0 0.375rem 0 var(--space-2);
     background: var(--console-hover);
     font-size: var(--text-caption);
   }
@@ -263,7 +279,7 @@
   .chip:focus-visible,
   .more:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: 0;
+    outline-offset: var(--focus-ring-offset);
   }
   @media (pointer: coarse) {
     .chip::after,
@@ -288,7 +304,7 @@
   .panel {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: var(--gap-field);
     width: 16rem;
   }
 </style>

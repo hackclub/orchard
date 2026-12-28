@@ -1,11 +1,12 @@
 <script lang="ts">
   import { runsOf } from './chart';
+  import { appear, ChartMotion, Follower, vanish, type Frame } from './chart-motion.svelte';
   import type { SparklineProps } from './types';
 
   let {
     values,
     tone = 'neutral',
-    height = 32,
+    height = 24,
     label = undefined,
     interactive = false,
     format = String,
@@ -19,21 +20,41 @@
 
   let index = $state<number | null>(null);
 
+  let start = 0;
+  let before: readonly (number | null)[] = [];
+
   const last = $derived(values.length - 1);
-  const spots = $derived.by(() => {
+  const frame = $derived.by((): Frame => {
     const known = values.filter((value) => value !== null);
     const min = Math.min(...known);
-    const span = Math.max(...known) - min;
-    return values.map((value, i) => ({
-      x: last > 0 ? (i / last) * W : W / 2,
-      y:
-        value === null
-          ? null
-          : span
-            ? H - PAD - ((value - min) / span) * (H - PAD * 2)
-            : value
-              ? H / 2
-              : H - PAD
+    const range = Math.max(...known) - min;
+    if (values !== before) {
+      start += shifted(before, values);
+      before = values;
+    }
+    const from = start;
+    return {
+      from,
+      to: from + Math.max(1, last),
+      max: 1,
+      step: 1,
+      layers: [
+        {
+          id: 'values',
+          points: values.map((value, i) => {
+            const high = value === null ? 0 : range ? (value - min) / range : value ? 0.5 : 0;
+            return { x: from + i, y: value, low: 0, high };
+          })
+        }
+      ]
+    };
+  });
+  const motion = new ChartMotion(() => frame);
+  const spots = $derived.by(() => {
+    const { from, to, layers } = motion.view;
+    return layers[0].points.map((point) => ({
+      x: last > 0 ? ((point.x - from) / Math.max(1e-6, to - from)) * W : W / 2,
+      y: point.y === null ? null : H - PAD - point.high * (H - PAD * 2)
     }));
   });
   const runs = $derived(runsOf(spots, Infinity));
@@ -56,7 +77,22 @@
       .join('')
   );
   const spot = $derived(index === null ? null : spots[index]);
+  const follower = new Follower(() => spot?.x ?? null);
+  const at = $derived(spot === null ? null : (follower.current ?? spot.x));
+  const knob = $derived.by(() => {
+    if (at === null || !spot || spot.y === null) return null;
+    const next = spots.findIndex((item) => item.x >= at);
+    const b = spots[next];
+    const a = spots[Math.max(0, next - 1)];
+    if (!b || a.y === null || b.y === null) return spot.y;
+    return b.x === a.x ? b.y : a.y + (b.y - a.y) * ((at - a.x) / (b.x - a.x));
+  });
   const value = $derived(values[index ?? last]);
+
+  function shifted(old: readonly (number | null)[], next: readonly (number | null)[]) {
+    if (old.length < 3 || old.length !== next.length) return 0;
+    return old.slice(1).every((value, i) => value === next[i]) && old[0] !== next[0] ? 1 : 0;
+  }
 
   function pick(next: number | null) {
     if (next === index) return;
@@ -91,12 +127,14 @@
     <path class="area" d={area} />
     <path class="line" d={line} />
   </svg>
-  {#if spot}
-    <span class="rest" style:left="{spot.x}%"></span>
-    <span class="cross" style:left="{spot.x}%"></span>
-    {#if spot.y !== null}
-      <span class="knob" style:left="{spot.x}%" style:top="{(spot.y / H) * 100}%"></span>
-    {/if}
+  {#if at !== null}
+    <span class="pick" in:appear out:vanish>
+      <span class="rest" style:left="{at}%"></span>
+      <span class="cross" style:left="{at}%"></span>
+      {#if knob !== null}
+        <span class="knob" style:left="{at}%" style:top="{(knob / H) * 100}%"></span>
+      {/if}
+    </span>
   {/if}
 {/snippet}
 
@@ -169,15 +207,20 @@
   }
   .area {
     fill: var(--spark);
-    opacity: 0.12;
+    opacity: 0.1;
   }
   .line {
     fill: none;
     stroke: var(--spark);
-    stroke-width: 1.75;
+    stroke-width: 2;
     stroke-linejoin: round;
     stroke-linecap: round;
     vector-effect: non-scaling-stroke;
+  }
+  .pick {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
   }
   .rest {
     position: absolute;

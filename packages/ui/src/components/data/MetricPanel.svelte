@@ -10,15 +10,8 @@
   } from 'lucide-svelte';
   import Card from '../content/Card.svelte';
   import SegmentedControl from '../forms/SegmentedControl.svelte';
-  import {
-    chartTime,
-    isDaily,
-    seriesColor,
-    seriesDashed,
-    seriesStats,
-    stepOf,
-    valueAt
-  } from './chart';
+  import { chartTime, isDaily, seriesColor, seriesStats, stepOf, valueAt } from './chart';
+  import { appear, vanish } from './chart-motion.svelte';
   import SeriesTable, { type SeriesRow } from './SeriesTable.svelte';
   import TimeChart from './TimeChart.svelte';
   import TopList from './TopList.svelte';
@@ -35,7 +28,7 @@
     modes = ['lines', 'areas', 'bars', 'top'],
     headline = undefined,
     hover = $bindable(null),
-    height = 168,
+    height = 160,
     table = true,
     sum = false,
     zeroIsData = false,
@@ -73,7 +66,7 @@
     series.map((item, index) => ({
       ...item,
       color: seriesColor(item, index),
-      dashed: seriesDashed(item, index)
+      dashed: !!item.dashed
     }))
   );
   const rows = $derived<SeriesRow[]>(
@@ -122,9 +115,9 @@
     {/if}
   {/snippet}
   <div class="stack">
-    <div class="view">
+    <div class="view" style:min-height="{height}px">
       {#if mode === 'top'}
-        <div class="ranked" style:height="{height}px">
+        <div class="ranked" style:height="{height}px" in:appear>
           <TopList
             label="{title}, {avgLabel.toLowerCase()}"
             items={rows.map((row) => ({
@@ -158,7 +151,7 @@
           {sparse}
           {onzoom}
         />
-        {#if !filled}<p class="empty">{empty}</p>{/if}
+        {#if !filled}<p class="empty" in:appear out:vanish>{empty}</p>{/if}
       {/if}
     </div>
     {#if table && filled && mode !== 'top'}
@@ -179,7 +172,7 @@
   .stack {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: var(--gap-row);
     min-width: 0;
   }
   .view {
@@ -192,7 +185,7 @@
   }
   .empty {
     position: absolute;
-    inset: 0 0 1.5rem;
+    inset: 0 0 var(--space-6);
     display: grid;
     place-items: center;
     margin: 0;
@@ -203,8 +196,9 @@
   .headline {
     display: inline-flex;
     align-items: center;
-    gap: 0.25rem;
+    gap: var(--gap-hint);
     color: var(--text-default);
+    transition: color var(--fade-color) var(--curve-out);
     font-size: var(--text-callout);
     font-variant-numeric: tabular-nums;
     --rond: var(--rond-data);

@@ -54,7 +54,9 @@
 
 <style>
   .code {
+    --code-gap: 0.375rem;
     --code-r: calc(var(--radius-card) * var(--corner-scale));
+    --radius-control-sm: calc(var(--radius-card) - var(--code-gap));
     position: relative;
     width: 100%;
     min-width: 0;
@@ -87,9 +89,10 @@
   .head {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    height: 2.5rem;
-    padding: 0 0.375rem 0 0.875rem;
+    gap: var(--gap-related);
+    height: calc(var(--control-sm) + var(--code-gap) * 2);
+    padding: 0 var(--code-gap) 0 var(--card-pad);
+    box-sizing: content-box;
     border-bottom: 1px solid var(--console-edge);
     font-size: var(--text-callout);
     line-height: var(--lh-callout);
@@ -114,8 +117,8 @@
   }
   .copy--float {
     position: absolute;
-    top: 0.375rem;
-    right: 0.375rem;
+    top: var(--code-gap);
+    right: var(--code-gap);
     z-index: 1;
     border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
     corner-shape: var(--corner);
@@ -124,7 +127,7 @@
   @media (hover: hover) {
     .copy--float {
       opacity: 0;
-      transition: opacity var(--dur-fast) ease;
+      transition: opacity var(--fade-color) var(--curve-out);
     }
     .code:hover .copy--float,
     .copy--float:has(:global(:focus-visible)) {
@@ -151,7 +154,7 @@
   }
   .pre {
     margin: 0;
-    padding: 0.75rem 0;
+    padding: var(--space-3) 0;
     color: var(--console-text);
     font-family: var(--font-mono);
     font-size: var(--text-caption);
@@ -169,7 +172,8 @@
   }
   .line {
     display: flex;
-    padding: 0 0.875rem;
+    padding: 0 var(--card-pad);
+    transition: background-color var(--fade-color) var(--curve-out);
   }
   .line--marked {
     background: var(--console-hover);
@@ -178,7 +182,7 @@
   .number {
     flex-shrink: 0;
     width: var(--gutter);
-    margin-right: 1.25rem;
+    margin-right: var(--space-4);
     color: var(--console-faint);
     text-align: right;
     user-select: none;
