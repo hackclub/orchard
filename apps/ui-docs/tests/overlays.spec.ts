@@ -1689,6 +1689,26 @@ test('the page takes clicks again the moment a dialog starts to close', async ({
   await expect(next).toHaveAttribute('data-open', '');
 });
 
+test('the second click of a double click never lands behind a closing dialog', async ({
+  warmPage: page
+}) => {
+  await gotoDocs(page, at('dialog'));
+  await button(page, 'Rename project').click();
+  const dialog = page.locator('dialog.ui-modal');
+  await expect(dialog).toHaveAttribute('data-open', '');
+  await expect.poll(() => moving(dialog)).toBe(0);
+  await page.evaluate(() => {
+    const seen: number[] = [];
+    (window as { e2eClicks?: number[] }).e2eClicks = seen;
+    document.addEventListener('click', (event) => seen.push(event.detail));
+  });
+  await dialog.getByRole('button', { name: 'Cancel' }).dblclick();
+  await expect(dialog).toHaveCount(0);
+  expect(await page.evaluate(() => (window as { e2eClicks?: number[] }).e2eClicks)).toEqual([1]);
+  await button(page, 'Restart service').click();
+  await expect(page.getByRole('dialog', { name: 'Restart worker' })).toBeVisible();
+});
+
 test('a click outside closes a dialog, a sheet and a popover', async ({ warmPage: page }) => {
   for (const [path, opener, selector] of [
     ['dialog', 'Rename project', 'dialog.ui-modal'],

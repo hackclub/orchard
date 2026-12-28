@@ -52,6 +52,18 @@ function reachButtons(el: HTMLElement) {
   };
 }
 
+const REPEAT_CLICK = 500;
+
+function dropRepeatClicks() {
+  const drop = (event: MouseEvent) => {
+    if (event.detail < 2) return;
+    event.preventDefault();
+    event.stopPropagation();
+  };
+  window.addEventListener('click', drop, true);
+  setTimeout(() => window.removeEventListener('click', drop, true), REPEAT_CLICK);
+}
+
 export function modalLayer(opts: {
   open: () => boolean;
   onClosed: () => void;
@@ -102,6 +114,7 @@ export function modalLayer(opts: {
         el.inert = true;
         el.setAttribute('aria-hidden', 'true');
         if (el.open) el.close();
+        dropRepeatClicks();
         restoreFocus(opener);
       });
     });
