@@ -22,6 +22,11 @@
     Trash2
   } from 'lucide-svelte';
 
+  const deployments = Array.from(
+    { length: 60 },
+    (_, i) => `storefront-${String(60 - i).padStart(2, '0')}`
+  );
+
   const regions = [
     'Amsterdam',
     'Bangalore',
@@ -138,7 +143,7 @@
   <StateGrid columns={1}>
     <State label="Glass, over content">
       <Backdrop>
-        <div class="ui-menu glass-menu" data-open inert>
+        <div class="ui-menu glass-menu" data-material="regular" data-open inert>
           <MenuItem icon={Pencil} shortcut="mod+e">Edit</MenuItem>
           <MenuItem icon={Copy} shortcut="mod+d">Duplicate</MenuItem>
           <MenuItem icon={RotateCcw}>Restart</MenuItem>
@@ -210,6 +215,29 @@
         {/snippet}
         {#each regions as name (name)}
           <MenuItem checked={region === name} onclick={() => (region = name)}>{name}</MenuItem>
+        {/each}
+      </Menu>
+    </State>
+
+    <State label="Rows with and without an icon share a column">
+      <Menu label="Project" placement="bottom-start">
+        {#snippet trigger(attrs)}
+          <Button {...attrs} iconRight={ChevronDown}>Mixed</Button>
+        {/snippet}
+        <MenuItem icon={Pencil} shortcut="mod+e">Rename</MenuItem>
+        <MenuItem shortcut="mod+shift+m">Move to another workspace</MenuItem>
+        <MenuItem icon={Copy}>Duplicate</MenuItem>
+        <MenuItem>Archive</MenuItem>
+      </Menu>
+    </State>
+
+    <State label="Sixty rows scroll">
+      <Menu label="Deployments" placement="bottom-start">
+        {#snippet trigger(attrs)}
+          <Button {...attrs} iconRight={ChevronDown}>Deployments</Button>
+        {/snippet}
+        {#each deployments as name (name)}
+          <MenuItem>{name}</MenuItem>
         {/each}
       </Menu>
     </State>

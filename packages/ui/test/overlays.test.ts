@@ -15,6 +15,12 @@ import {
   createToastStore
 } from '../src/components/overlays/toast';
 import { createTouchOrder, stackToasts } from '../src/components/overlays/stack';
+import { THROW_SHARE, THROW_SPEED, dragCloses } from '../src/components/overlays/drag';
+import { recentOpener, sameOrigin } from '../src/components/overlays/motion.svelte';
+import { TIP_DELAY, TIP_WARM, tipDelay } from '../src/components/overlays/tips';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { parseRules, readToken, scopeVars } from './css';
 
 describe('toast store', () => {
   beforeEach(() => {
@@ -353,5 +359,152 @@ describe('shortcuts', () => {
     expect(shortcutCaps('g h', false)).toEqual(['G', 'H']);
     expect(shortcutCaps('+', false)).toEqual(['+']);
     expect(shortcutCaps('F2', false)).toEqual(['F2']);
+  });
+});
+
+describe('what an overlay grows from', () => {
+  const el = {} as Element;
+
+  it('uses the control that was just clicked', () => {
+    expect(recentOpener({ el, at: 1000 }, 1000, 1000)).toBe(el);
+    expect(recentOpener({ el, at: 1000 }, 2000, 1000)).toBe(el);
+  });
+
+  it('forgets a click that is too old to have opened it', () => {
+    expect(recentOpener({ el, at: 1000 }, 2001, 1000)).toBeNull();
+  });
+
+  it('has no origin after a shortcut or when the host turns it off', () => {
+    expect(recentOpener(null, 1000, 1000)).toBeNull();
+    expect(recentOpener({ el, at: 1000 }, 1000, 0)).toBeNull();
+  });
+});
+
+describe('dragging a sheet shut', () => {
+  it('closes past two fifths of its height', () => {
+    expect(THROW_SHARE).toBe(0.4);
+    expect(dragCloses(159, 400, 0)).toBe(false);
+    expect(dragCloses(160, 400, 0)).toBe(true);
+  });
+
+  it('closes on a flick down however short', () => {
+    expect(THROW_SPEED).toBe(500);
+    expect(dragCloses(4, 400, 499)).toBe(false);
+    expect(dragCloses(4, 400, 500)).toBe(true);
+  });
+
+  it('stays open on a flick back up however far it was pulled', () => {
+    expect(dragCloses(390, 400, -500)).toBe(false);
+  });
+
+  it('never closes a sheet with no height', () => {
+    expect(dragCloses(10, 0, 0)).toBe(false);
+  });
+});
+
+describe('tooltips in a group', () => {
+  it('waits half a second for the first', () => {
+    expect(TIP_DELAY).toBe(500);
+    expect(tipDelay(TIP_DELAY, 5000, Number.NEGATIVE_INFINITY, false)).toBe(500);
+  });
+
+  it('shows the next at once while one is open or just closed', () => {
+    expect(TIP_WARM).toBe(300);
+    expect(tipDelay(TIP_DELAY, 5000, Number.NEGATIVE_INFINITY, true)).toBe(0);
+    expect(tipDelay(TIP_DELAY, 5300, 5000, false)).toBe(0);
+  });
+
+  it('waits again once the pointer has been away', () => {
+    expect(tipDelay(TIP_DELAY, 5301, 5000, false)).toBe(500);
+    expect(tipDelay(120, 5301, 5000, false)).toBe(120);
+  });
+});
+
+describe('overlay styles', () => {
+  const folder = join(import.meta.dirname, '..', 'src', 'components', 'overlays');
+  const sheet = readFileSync(join(folder, 'overlays.css'), 'utf8');
+  const components = readdirSync(folder)
+    .filter((name) => name.endsWith('.svelte'))
+    .map((name) => ({ name, source: readFileSync(join(folder, name), 'utf8') }));
+  const styleOf = (source: string) =>
+    source.includes('<style>')
+      ? source.slice(source.indexOf('<style>') + 7, source.lastIndexOf('</style>'))
+      : '';
+  const block = (selector: string) => {
+    const at = sheet.indexOf(`\n${selector} {\n`);
+    return at < 0 ? '' : sheet.slice(at, sheet.indexOf('}', at)).replace(/\s+/g, ' ');
+  };
+  const px = (value: string) => parseFloat(value) * (value.endsWith('rem') ? 16 : 1);
+
+  it('keeps a closing layer painted until its exit ends', () => {
+    for (const selector of ['.ui-grow', '.ui-grow[data-open]']) {
+      const rule =
+        selector === '.ui-grow' ? `${sheet.slice(0, sheet.indexOf('}'))}` : block(selector);
+      const transition = rule.replace(/\s+/g, ' ');
+      expect(transition).toContain('scale var(--_grow-time) var(--_grow-curve)');
+      expect(transition).toContain('display var(--_grow-time) allow-discrete');
+      expect(transition).toContain('overlay var(--_grow-time) allow-discrete');
+    }
+    expect(sheet.slice(0, sheet.indexOf('}'))).toContain('opacity var(--fade-out)');
+    expect(block('.ui-grow[data-open]')).toContain('opacity var(--fade-in)');
+  });
+
+  it('rounds a row by the menu corner less its padding', () => {
+    const tokens = scopeVars(parseRules(readToken('semantic.css')), ':root');
+    expect(px(tokens['--radius-panel'])).toBe(18);
+    expect(px(tokens['--float-pad'])).toBe(6);
+    expect(tokens['--float-r']).toBe('calc(var(--radius-panel) * var(--corner-scale))');
+    expect(tokens['--float-item-r']).toBe(
+      'calc((var(--radius-panel) - var(--float-pad)) * var(--corner-scale))'
+    );
+    for (const selector of ['.ui-menu-item', '.ui-dropdown-option:focus-visible'])
+      expect(block(selector)).toContain('border-radius: var(--float-item-r);');
+    const panel = sheet.slice(sheet.indexOf('.ui-menu,\n.ui-popover {'));
+    const rule = panel.slice(0, panel.indexOf('}'));
+    expect(rule).toContain('border-radius: var(--float-r);');
+    expect(rule).toContain('padding: var(--float-pad);');
+    expect(rule).toContain('corner-shape: var(--corner);');
+  });
+
+  it('spaces everything from the named gaps', () => {
+    const loose: string[] = [];
+    const check = (where: string, css: string) => {
+      for (const [, name, value] of css.matchAll(/(?:^|[\s;{])((?:row-|column-)?gap):\s*([^;]+);/g))
+        if (!/^(0|var\(--(gap|space|float)-[a-z0-9-]+\))$/.test(value.trim()))
+          loose.push(`${where} ${name}: ${value.trim()}`);
+    };
+    check('overlays.css', sheet);
+    for (const { name, source } of components) check(name, styleOf(source));
+    expect(loose).toEqual([]);
+  });
+
+  it('draws every panel on a material and never a flat fill', () => {
+    for (const selector of ['.ui-modal', '.ui-menu-item'])
+      expect(block(selector)).not.toMatch(/background(-color)?: var\(--bg-/);
+    for (const [name, material] of [
+      ['Dialog.svelte', 'thick'],
+      ['Sheet.svelte', 'thick'],
+      ['Menu.svelte', 'regular'],
+      ['Popover.svelte', 'regular'],
+      ['Tooltip.svelte', 'regular'],
+      ['CommandPalette.svelte', 'regular'],
+      ['ToastItem.svelte', 'regular']
+    ]) {
+      const found = components.find((component) => component.name === name);
+      expect(found?.source, name).toContain(`data-material="${material}"`);
+    }
+  });
+});
+
+describe('sameOrigin', () => {
+  it('treats a rounding flip as the same point', () => {
+    expect(sameOrigin('31.2px 0px', '31.3px 0px')).toBe(true);
+    expect(sameOrigin('31.3px 0px', '31.2px 0.1px')).toBe(true);
+  });
+
+  it('lets a real move through', () => {
+    expect(sameOrigin('31.2px 0px', '31.5px 0px')).toBe(false);
+    expect(sameOrigin('31.2px 0px', '31.2px 12px')).toBe(false);
+    expect(sameOrigin('', '31.2px 0px')).toBe(false);
   });
 });

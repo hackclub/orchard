@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Button, IconButton, Tooltip } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
-  import { Copy, RotateCcw, Search, Trash2 } from 'lucide-svelte';
+  import { Copy, History, RotateCcw, ScrollText, Search, Trash2, Upload } from 'lucide-svelte';
 
   const props = [
     { name: 'text', type: 'string', description: 'What it says. Keep it to a few words.' },
@@ -19,8 +19,9 @@
     {
       name: 'delay',
       type: 'number',
-      default: '450',
-      description: 'Milliseconds of hover before it shows. Focus shows it at once.'
+      default: '500',
+      description:
+        'Milliseconds of hover before it shows. Focus shows it at once, and so does moving on from another tooltip.'
     },
     { name: 'children', type: 'Snippet', description: 'The control it describes.' }
   ];
@@ -53,6 +54,19 @@
         <Button aria-label="Restart" icon={RotateCcw} />
       </Tooltip>
     </State>
+    <State label="In a row, the next one shows at once">
+      <div class="flex gap-[var(--gap-related)]">
+        <Tooltip text="Redeploy">
+          <Button aria-label="Redeploy" icon={Upload} />
+        </Tooltip>
+        <Tooltip text="Roll back">
+          <Button aria-label="Roll back" icon={History} />
+        </Tooltip>
+        <Tooltip text="View logs" shortcut="mod+l">
+          <Button aria-label="View logs" icon={ScrollText} />
+        </Tooltip>
+      </div>
+    </State>
     <State label="Long text wraps">
       <Tooltip text="Turns on again when the build that is running now has finished">
         <Button>Why is this off?</Button>
@@ -62,13 +76,21 @@
 
   {#snippet good()}
     <div class="grid justify-items-center gap-2">
-      <p class="rounded-control bg-fg px-2 py-1.5 text-callout text-[var(--bg-app)]">Copy link</p>
+      <p
+        class="m-0 rounded-[var(--radius-control-sm)] px-2 py-1 text-caption font-medium shadow-[var(--shadow-floating)]"
+        data-material="regular"
+      >
+        Copy link
+      </p>
       <IconButton variant="secondary" icon={Copy} label="Copy link" />
     </div>
   {/snippet}
   {#snippet bad()}
     <div class="grid justify-items-center gap-2">
-      <p class="max-w-56 rounded-control bg-fg px-2 py-1.5 text-callout text-[var(--bg-app)]">
+      <p
+        class="m-0 max-w-56 rounded-[var(--radius-control-sm)] px-2 py-1 text-caption font-medium shadow-[var(--shadow-floating)]"
+        data-material="regular"
+      >
         Deleting removes every backup and stops the site for good
       </p>
       <IconButton variant="secondary" icon={Trash2} label="Delete" />

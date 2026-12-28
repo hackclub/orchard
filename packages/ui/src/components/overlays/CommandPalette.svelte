@@ -14,7 +14,7 @@
   import Button from '../forms/Button.svelte';
   import { isTextField, matchesShortcut, parseShortcut, shortcutCaps, typesText } from './keys';
   import { modalKeys, modalLayer } from './modal.svelte';
-  import { morphHeight } from './motion.svelte';
+  import { morphHeight, openedFrom } from './motion.svelte';
   import {
     RECENT_KEPT,
     countLabel,
@@ -58,11 +58,15 @@
   let scroller = $state<HTMLElement | null>(null);
   let rendered = $state(false);
   let picked = $state<string | null>(null);
-  let pill = $state({ y: 0, h: 0, glide: false });
+  let pill = $state({ y: 0, h: 0 });
   let edges = $state({ top: false, bottom: false });
   let copied = $state(false);
   let recent = $state<string[]>([]);
   let copyTimer: ReturnType<typeof setTimeout> | undefined;
+  let filterTimer: ReturnType<typeof setTimeout> | undefined;
+  let filtering = false;
+  let lastQuery = '';
+  const FILTER_REST = 300;
 
   const results = $derived(
     searchPalette({
@@ -108,8 +112,23 @@
   const pictured = (row: PaletteRow) => !!(row.image || row.icon || row.kind);
   const optionId = (row: PaletteRow) => `${uid}-${row.key}`;
 
+  let leftWith: string | null = null;
+
   $effect(() => {
-    if (open) rendered = true;
+    const showing = open;
+    untrack(() => {
+      if (!showing) {
+        leftWith = rendered ? query : null;
+        return;
+      }
+      if (rendered && leftWith !== null && query === leftWith) {
+        query = '';
+        picked = null;
+        copied = false;
+      }
+      leftWith = null;
+      rendered = true;
+    });
   });
 
   $effect(() => {
@@ -143,15 +162,28 @@
     return () => clearTimeout(handle);
   });
 
-  $effect(() => () => clearTimeout(copyTimer));
+  $effect(() => () => {
+    clearTimeout(copyTimer);
+    clearTimeout(filterTimer);
+  });
+
+  function rested() {
+    if (loading) filterTimer = setTimeout(rested, FILTER_REST);
+    else filtering = false;
+  }
 
   $effect(() => {
-    void query;
+    const typed = query;
     untrack(() => {
       picked = null;
       copied = false;
-      pill.glide = false;
       scroller?.scrollTo({ top: 0 });
+      if (typed === lastQuery) return;
+      lastQuery = typed;
+      if (!rendered) return;
+      filtering = true;
+      clearTimeout(filterTimer);
+      filterTimer = setTimeout(rested, FILTER_REST);
     });
   });
 
@@ -176,11 +208,7 @@
 
   function place() {
     const el = current ? document.getElementById(optionId(current)) : null;
-    pill = {
-      y: el?.offsetTop ?? 0,
-      h: el?.offsetHeight ?? 0,
-      glide: pill.glide && pill.h > 0
-    };
+    pill = { y: el?.offsetTop ?? 0, h: el?.offsetHeight ?? 0 };
   }
 
   function syncEdges() {
@@ -200,6 +228,8 @@
 
   function closed() {
     rendered = false;
+    filtering = false;
+    clearTimeout(filterTimer);
     query = '';
     picked = null;
     copied = false;
@@ -272,7 +302,6 @@
 
   function move(step: 1 | -1) {
     if (rows.length === 0) return;
-    pill.glide = true;
     picked = rows[(active + step + rows.length) % rows.length].key;
     requestAnimationFrame(() => {
       if (!current) return;
@@ -347,8 +376,9 @@
   <dialog
     bind:this={dialogEl}
     tabindex="-1"
-    class="palette"
+    class="palette ui-layer ui-grow"
     class:palette--closing={!open}
+    data-material="regular"
     aria-label={label}
     onclick={(e) => {
       if (e.target === dialogEl) close();
@@ -358,18 +388,16 @@
       e.preventDefault();
       escape();
     }}
-    onclose={() => {
-      close();
-      closed();
+    onclose={(e) => {
+      if (e.target === dialogEl && !dialogEl?.open) close();
     }}
     {@attach modalLayer({
-      closing: () => !open,
+      open: () => open,
       onClosed: closed,
       land: () => input?.focus({ preventScroll: true }),
-      from: () => ({ opacity: 0, scale: 0.97, y: -6 }),
-      enter: 'snappy',
-      leave: 'snappy',
-      opener: () => origin?.()
+      kind: 'popover',
+      opener: () => origin?.(),
+      origin: () => (openedFrom() ? (origin?.() ?? null) : null)
     })}
   >
     <div class="bar">
@@ -395,7 +423,15 @@
       {#if loading}<span class="busy"><Spinner size={14} /></span>{/if}
     </div>
 
-    <div class="morph" {@attach morphHeight}>
+    <div
+      class="morph"
+      {@attach (el) =>
+        morphHeight(
+          el,
+          () => 'glide',
+          () => filtering
+        )}
+    >
       <div class="body">
         <div
           class="well"
@@ -414,10 +450,9 @@
             {#if current}
               <span
                 class="pill"
-                class:pill--glide={pill.glide}
                 role="presentation"
                 style:height="{pill.h}px"
-                style:transform="translateY({pill.y}px)"
+                style:top="{pill.y}px"
               ></span>
             {/if}
             {#if waiting}
@@ -487,13 +522,11 @@
   <div
     id={optionId(row)}
     class="option"
-    class:option--flush={!led}
     role="option"
     tabindex="-1"
     aria-selected={row === current}
     onpointermove={() => {
       if (row === current) return;
-      pill.glide = true;
       picked = row.key;
     }}
     onmousedown={(e) => e.preventDefault()}
@@ -551,55 +584,44 @@
 
 <style>
   .palette {
-    --top: clamp(1rem, 14vh, 9rem);
-    --inset: 0.375rem;
+    --top: clamp(var(--space-4), 14vh, 9rem);
+    --inset: var(--float-pad);
     --inner: calc((var(--radius-panel) - var(--inset)) * var(--corner-scale));
     position: fixed;
-    inset: var(--top) 1rem auto;
+    inset: calc(var(--vv-top, 0px) + var(--top)) var(--space-4) auto;
     width: auto;
     max-width: 38rem;
     max-height: none;
     margin: 0 auto;
     padding: 0;
     overflow: hidden;
-    border: none;
     border-radius: calc(var(--radius-panel) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--neutral-raised);
-    box-shadow:
-      inset 0 0.5px 0 color-mix(in oklab, var(--on-solid) 14%, transparent),
-      var(--shadow-overlay);
-    color: var(--text-default);
-    transform-origin: 50% 1.625rem;
+    box-shadow: var(--shadow-overlay);
+  }
+  .palette:not([open], [data-open]) {
+    display: none;
+  }
+  .palette[data-over] {
+    background-color: var(--bg-raised);
+    backdrop-filter: none;
+  }
+  @media (width < 48rem) {
+    .palette {
+      --top: var(--space-4);
+    }
   }
   .palette:focus {
     outline: none;
-  }
-  .palette::backdrop {
-    background: color-mix(in oklab, black 22%, transparent);
-    opacity: 1;
-    transition: opacity var(--fade-long) var(--curve-out);
-  }
-  :global(:root.dark) .palette::backdrop {
-    background: color-mix(in oklab, black 45%, transparent);
-  }
-  @starting-style {
-    .palette[open]::backdrop {
-      opacity: 0;
-    }
-  }
-  .palette--closing::backdrop {
-    opacity: 0;
-    transition: opacity var(--fade-out) var(--curve-in);
   }
 
   .bar {
     display: flex;
     align-items: center;
-    gap: 0.625rem;
-    height: 3.25rem;
-    padding: 0 1rem 0 0.8125rem;
-    color: var(--text-muted);
+    gap: var(--gap-row);
+    height: var(--space-12);
+    padding: 0 var(--space-4);
+    color: var(--material-text-muted);
   }
   .field {
     flex: 1;
@@ -609,14 +631,14 @@
     border: none;
     outline: none;
     background: none;
-    color: var(--text-default);
+    color: var(--material-text);
     font: inherit;
     font-variation-settings: 'ROND' var(--rond);
     font-size: var(--text-headline);
     appearance: none;
   }
   .field::placeholder {
-    color: var(--text-muted);
+    color: var(--material-text-muted);
   }
   @media (pointer: coarse) {
     .field {
@@ -627,9 +649,9 @@
     display: flex;
     flex-shrink: 0;
     align-items: center;
-    height: 1.375rem;
-    padding: 0 0.5rem;
-    border-radius: calc(var(--radius-xs) * var(--corner-scale));
+    height: var(--space-5);
+    padding: 0 var(--space-2);
+    border-radius: calc(var(--radius-mark) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--float-hover);
     font-size: var(--text-caption);
@@ -643,39 +665,33 @@
   }
   .body {
     display: flow-root;
-    border-top: 0.5px solid var(--rule);
+    border-top: 1px solid color-mix(in oklab, var(--ink) 10%, transparent);
   }
   .well {
     position: relative;
   }
-  .well::before,
-  .well::after {
-    content: '';
-    position: absolute;
-    right: 0;
-    left: 0;
-    z-index: 2;
-    height: 1.25rem;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity var(--fade-in) var(--curve-out);
+  .well[data-fade-top] {
+    --fade-top: var(--space-4);
   }
-  .well::before {
-    top: 0;
-    background: linear-gradient(var(--neutral-raised), transparent);
-  }
-  .well::after {
-    bottom: 0;
-    background: linear-gradient(transparent, var(--neutral-raised));
-  }
-  .well[data-fade-top]::before,
-  .well[data-fade-bottom]::after {
-    opacity: 1;
+  .well[data-fade-bottom] {
+    --fade-bottom: var(--space-4);
   }
   .scroller {
     position: relative;
-    max-height: min(24rem, calc(100dvh - var(--top) - 7rem));
+    max-height: min(
+      24rem,
+      calc(
+        var(--vv-height, 100dvh) - var(--top) - var(--space-4) - var(--space-12) - var(--space-10)
+      )
+    );
     padding: var(--inset);
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      black var(--fade-top, 0px),
+      black calc(100% - var(--fade-bottom, 0px)),
+      transparent
+    );
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: none;
@@ -693,36 +709,30 @@
     background: var(--float-hover);
     pointer-events: none;
   }
-  .pill--glide {
-    transition: transform var(--spring-snap-duration) var(--spring-snap);
-  }
 
   .heading {
-    padding: 0.75rem 0.5rem 0.375rem;
-    color: var(--text-muted);
+    padding: var(--space-3) var(--float-item-px) var(--space-2);
+    color: var(--material-text-muted);
     font-size: var(--text-caption);
     line-height: var(--lh-caption);
     font-weight: var(--weight-medium);
     user-select: none;
   }
   .set:first-of-type .heading {
-    padding-top: 0.5rem;
+    padding-top: var(--space-2);
   }
   .option {
     position: relative;
     display: flex;
     align-items: center;
-    gap: 0.625rem;
-    height: 2.375rem;
-    padding: 0 0.625rem 0 0.4375rem;
+    gap: var(--gap-row);
+    height: var(--float-item-h);
+    padding: 0 var(--float-item-px);
     border-radius: var(--inner);
     corner-shape: var(--corner);
     font-size: var(--text-body);
     cursor: pointer;
     user-select: none;
-  }
-  .option--flush {
-    padding-left: 0.5rem;
   }
   .option:active {
     background: var(--float-press);
@@ -732,14 +742,13 @@
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    width: 1.5rem;
-    height: 1.5rem;
-    color: var(--text-muted);
+    width: var(--space-6);
+    height: var(--space-6);
+    color: var(--material-text-muted);
   }
   .owner {
     display: flex;
     flex-shrink: 0;
-    margin-right: -0.25rem;
   }
   .answer {
     font-size: var(--text-title-3);
@@ -762,7 +771,7 @@
   .detail {
     flex: 1 1 0;
     min-width: 0;
-    color: var(--text-muted);
+    color: var(--material-text-muted);
     font-size: var(--text-callout);
   }
   .hit {
@@ -774,25 +783,25 @@
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;
-    gap: 0.375rem;
+    gap: var(--gap-control-sm);
     margin-left: auto;
   }
   .state {
-    color: var(--text-muted);
+    color: var(--material-text-muted);
     font-size: var(--text-caption);
   }
   .none {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+    gap: var(--gap-hint);
     margin: 0;
-    padding: 0.875rem 0.5rem;
+    padding: var(--space-3) var(--float-item-px);
     font-size: var(--text-body);
     line-height: var(--lh-body);
     overflow-wrap: anywhere;
   }
   .none-hint {
-    color: var(--text-muted);
+    color: var(--material-text-muted);
     font-size: var(--text-callout);
     line-height: var(--lh-callout);
   }
@@ -801,16 +810,15 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem;
-    padding: 0.5rem 0.5rem 0.5rem 0.875rem;
-    border-top: 0.5px solid var(--rule);
-    color: var(--text-default);
+    gap: var(--gap-row);
+    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+    border-top: 1px solid color-mix(in oklab, var(--ink) 10%, transparent);
     font-size: var(--text-callout);
     line-height: var(--lh-callout);
   }
   .failure--alone {
     border-top: 0;
-    padding-block: 0.375rem 0.875rem;
+    padding-block: var(--space-2) var(--space-3);
     font-size: var(--text-body);
     line-height: var(--lh-body);
   }
@@ -826,31 +834,32 @@
   .ghost {
     display: flex;
     align-items: center;
-    gap: 0.625rem;
-    height: 2.375rem;
-    padding: 0 0.4375rem;
+    gap: var(--gap-row);
+    height: var(--float-item-h);
+    padding: 0 var(--float-item-px);
   }
   .bone {
     height: 0.625rem;
-    border-radius: var(--radius-xs);
-    background: color-mix(in oklab, var(--neutral-10) 8%, transparent);
+    border-radius: calc(var(--radius-mark-sm) * var(--corner-scale));
+    corner-shape: var(--corner);
+    background: color-mix(in oklab, var(--ink) calc(var(--wash-hover) * 100%), transparent);
   }
   .bone--icon {
     flex-shrink: 0;
-    width: 1.25rem;
-    height: 1.25rem;
-    margin-inline: 0.125rem;
+    width: var(--space-5);
+    height: var(--space-5);
+    margin-inline: calc(var(--space-1) * 0.5);
   }
 
   .foot {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
-    height: 2.5rem;
-    padding: 0 0.75rem 0 0.875rem;
-    border-top: 0.5px solid var(--rule);
-    color: var(--text-muted);
+    gap: var(--space-4);
+    height: var(--space-10);
+    padding: 0 var(--space-4);
+    border-top: 1px solid color-mix(in oklab, var(--ink) 10%, transparent);
+    color: var(--material-text-muted);
     font-size: var(--text-caption);
   }
   .count {
@@ -866,10 +875,10 @@
     white-space: nowrap;
   }
   .hints {
-    gap: 0.875rem;
+    gap: var(--space-3);
   }
   .hint {
-    gap: 0.375rem;
+    gap: var(--gap-control-sm);
   }
   @media (max-width: 480px) {
     .hint--wide {

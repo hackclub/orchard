@@ -23,7 +23,8 @@
       name: 'placement',
       type: 'Placement',
       default: 'bottom-start',
-      description: 'Preferred side and alignment. It flips when there is no room.'
+      description:
+        'Preferred side and alignment. It flips when there is no room, and a phone docks it to the bottom.'
     },
     { name: 'sameWidth', type: 'boolean', default: 'false', description: 'Match the trigger.' }
   ];

@@ -1,50 +1,118 @@
 import { untrack } from 'svelte';
-import type { SpringName } from '../../tokens/springs';
+import type { GrowEdge, GrowKind } from '../../motion/grow.svelte';
 import { hasOpenFloat, openerOf, restoreFocus, trapTab } from './focus';
-import { layerMotion, type Pose } from './motion.svelte';
+import { layerMotion, openedFrom } from './motion.svelte';
 import { scrollKeys } from './scroll';
 
-const layers = new WeakMap<Element, { closing: () => boolean; opener: HTMLElement | null }>();
+const CRAMPED = 96;
 
-function currentOpener() {
-  const opener = openerOf(document.activeElement);
-  const host = opener?.closest('dialog');
-  const layer = host ? layers.get(host) : undefined;
-  return layer?.closing() ? layer.opener : opener;
+function fitScreen(el: HTMLElement) {
+  const screen = window.visualViewport;
+  if (!screen) return () => {};
+  const fit = () => {
+    const below = window.innerHeight - screen.offsetTop - screen.height;
+    el.style.setProperty('--vv-height', `${screen.height}px`);
+    el.style.setProperty('--vv-top', `${Math.max(0, screen.offsetTop)}px`);
+    el.style.setProperty('--vv-bottom', `${Math.max(0, below)}px`);
+  };
+  fit();
+  screen.addEventListener('resize', fit);
+  screen.addEventListener('scroll', fit);
+  return () => {
+    screen.removeEventListener('resize', fit);
+    screen.removeEventListener('scroll', fit);
+  };
+}
+
+function reachButtons(el: HTMLElement) {
+  const body = bodyOf(el);
+  if (!body) return () => {};
+  const parts = () => [...(body.parentElement?.children ?? [])] as HTMLElement[];
+  let frame = 0;
+  const measure = () => {
+    const limit = parseFloat(getComputedStyle(el).maxHeight);
+    if (!Number.isFinite(limit)) return;
+    let fixed = 0;
+    for (const part of parts()) if (part !== body) fixed += part.offsetHeight;
+    el.toggleAttribute('data-cramped', limit - fixed < CRAMPED);
+  };
+  const check = () => {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(measure);
+  };
+  const sized = new ResizeObserver(check);
+  sized.observe(el);
+  for (const part of parts()) if (part !== body) sized.observe(part);
+  window.addEventListener('resize', check);
+  measure();
+  return () => {
+    cancelAnimationFrame(frame);
+    sized.disconnect();
+    window.removeEventListener('resize', check);
+  };
 }
 
 export function modalLayer(opts: {
-  closing: () => boolean;
+  open: () => boolean;
   onClosed: () => void;
   land: (el: HTMLDialogElement) => void;
-  from: (el: HTMLDialogElement) => Pose;
-  enter: SpringName;
-  leave: SpringName;
+  kind?: GrowKind;
+  edge?: () => GrowEdge | undefined;
   opener?: () => Element | null | undefined;
+  origin?: () => Element | null | undefined;
 }) {
   return (node: Element) => {
     const el = node as HTMLDialogElement;
-    return untrack(() => {
-      const opener = currentOpener() ?? openerOf(opts.opener?.() ?? null);
-      layers.set(el, { closing: opts.closing, opener });
+    let opener: HTMLElement | null = null;
+    let from: Element | null = null;
+
+    const show = () => {
+      opener = openerOf(document.activeElement) ?? openerOf(opts.opener?.() ?? null);
+      from = opts.origin?.() ?? openedFrom();
+      el.toggleAttribute('data-over', document.querySelector('dialog:modal') !== null);
+      el.inert = false;
+      el.removeAttribute('aria-hidden');
       if (!el.open) el.showModal();
       opts.land(el);
-      const stop = layerMotion({
-        closing: opts.closing,
-        enter: opts.enter,
-        leave: opts.leave,
-        from: () => opts.from(el),
-        onClosed: () => {
-          el.close();
-          restoreFocus(opener);
-          opts.onClosed();
+    };
+
+    let shown = true;
+
+    const stop = layerMotion({
+      open: opts.open,
+      kind: opts.kind ?? 'dialog',
+      edge: opts.edge,
+      trigger: () => from,
+      onClosed: opts.onClosed
+    })(el);
+
+    untrack(show);
+    const unfit = fitScreen(el);
+    const unreach = reachButtons(el);
+
+    $effect(() => {
+      const open = opts.open();
+      if (open === shown) return;
+      shown = open;
+      untrack(() => {
+        if (open) {
+          show();
+          return;
         }
-      })(el);
-      return () => {
-        stop();
-        queueMicrotask(() => restoreFocus(opener));
-      };
+        el.inert = true;
+        el.setAttribute('aria-hidden', 'true');
+        if (el.open) el.close();
+        restoreFocus(opener);
+      });
     });
+
+    return () => {
+      stop();
+      unfit();
+      unreach();
+      const last = opener;
+      queueMicrotask(() => restoreFocus(last));
+    };
   };
 }
 

@@ -2,6 +2,7 @@ import { untrack } from 'svelte';
 import { cubicInOut } from 'svelte/easing';
 import type { TransitionConfig } from 'svelte/transition';
 import { motionLevel as pageLevel, pace, springProgress, type MotionLevel } from '../../motion';
+import { grow, type GrowEdge, type GrowKind } from '../../motion/grow.svelte';
 import {
   EASE,
   REDUCED,
@@ -18,6 +19,7 @@ export type { MotionLevel };
 export interface OverlaySettings {
   motionLevel?: () => MotionLevel;
   holdBackground?: (held: boolean) => void;
+  triggerWindow?: number;
 }
 
 export interface Pose {
@@ -54,7 +56,8 @@ function pageHold(on: boolean) {
 
 const settings: Required<OverlaySettings> = {
   motionLevel: pageLevel,
-  holdBackground: pageHold
+  holdBackground: pageHold,
+  triggerWindow: 1000
 };
 
 export function configureOverlays(next: OverlaySettings) {
@@ -122,151 +125,157 @@ export function settle(el: Element, animation: Animation) {
   return true;
 }
 
-function afterwards(el: Element, animation: Animation, done: () => void) {
-  animation.finished
-    .then(() => {
-      if (running.get(el) === animation) done();
-    })
-    .catch(() => {});
+const INTERACTIVE = 'a[href], button, summary, [role="button"], [role="menuitem"], [role="option"]';
+
+type Activation = { el: Element; at: number };
+
+let activation: Activation | null = null;
+let watching = false;
+
+export function recentOpener(last: Activation | null, now: number, within: number): Element | null {
+  if (!last || within <= 0) return null;
+  return now - last.at <= within ? last.el : null;
 }
 
-function restingRect(el: HTMLElement) {
-  const effect = running.get(el)?.effect;
-  if (!(effect instanceof KeyframeEffect)) return el.getBoundingClientRect();
-  effect.target = null;
-  const rect = el.getBoundingClientRect();
-  effect.target = el;
-  return rect;
+function watchOpeners() {
+  if (watching || typeof document === 'undefined') return;
+  watching = true;
+  document.addEventListener(
+    'click',
+    (event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      const el = target?.closest(INTERACTIVE) ?? null;
+      activation = el ? { el, at: performance.now() } : null;
+    },
+    true
+  );
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      const plain = !event.metaKey && !event.ctrlKey && !event.altKey;
+      if (plain && (event.key === 'Enter' || event.key === ' ')) return;
+      activation = null;
+    },
+    true
+  );
 }
 
-function pinInPlace(el: HTMLElement, rect: DOMRect | null) {
-  if (!rect || rect.width === 0) return null;
-  el.style.setProperty('--pin-left', '0px');
-  el.style.setProperty('--pin-top', '0px');
-  el.style.setProperty('--pin-width', `${rect.width}px`);
-  el.classList.add('motion-pinned');
-  const origin = restingRect(el);
-  el.style.setProperty('--pin-left', `${rect.left - origin.left}px`);
-  el.style.setProperty('--pin-top', `${rect.top - origin.top}px`);
-  return () => {
-    el.classList.remove('motion-pinned');
-    el.style.removeProperty('--pin-left');
-    el.style.removeProperty('--pin-top');
-    el.style.removeProperty('--pin-width');
-  };
+watchOpeners();
+
+function anchorOf(el: Element | null): Element | null {
+  let from = el;
+  for (let hop = 0; from && hop < 8; hop++) {
+    const float: Element | null = from.closest('[popover]');
+    if (!float?.id) break;
+    const trigger = document.querySelector(`[popovertarget="${CSS.escape(float.id)}"]`);
+    if (!trigger || trigger === from) break;
+    from = trigger;
+  }
+  return from;
 }
 
-export function floatMotion(isOpen: () => boolean) {
-  return (el: HTMLElement) => {
-    let rect: DOMRect | null = null;
-    let display = 'flex';
-    let was = untrack(isOpen);
-    let exiting = false;
-    let unpin: (() => void) | null = null;
+export function openedFrom(): Element | null {
+  return anchorOf(recentOpener(activation, performance.now(), settings.triggerWindow));
+}
 
-    const away = (): Pose => {
-      const side = el.dataset.side;
-      const drift = side === 'top' || side === 'left' ? DRIFT : -DRIFT;
-      return side === 'left' || side === 'right'
-        ? { opacity: 0, scale: 0.96, x: drift }
-        : { opacity: 0, scale: 0.96, y: drift };
-    };
-    const release = () => {
-      exiting = false;
-      unpin?.();
-      unpin = null;
-    };
-    const pin = () => {
-      if (exiting && !unpin && !el.matches(':popover-open')) unpin = pinInPlace(el, rect);
-    };
-    const track = () => {
-      if (!was || exiting) return;
-      const next = restingRect(el);
-      if (next.width === 0) return;
-      rect = next;
-      display = getComputedStyle(el).display;
-    };
-    const placed = new MutationObserver(track);
-    placed.observe(el, { attributes: true, attributeFilter: ['style'] });
-    const onleave = (event: Event) => {
-      if ((event as ToggleEvent).newState !== 'closed') return;
-      rect ??= restingRect(el);
-      queueMicrotask(pin);
-    };
-    el.addEventListener('beforetoggle', onleave);
+export function holdPage(held: () => boolean) {
+  $effect(() => {
+    if (!held()) return;
+    settings.holdBackground(true);
+    return () => settings.holdBackground(false);
+  });
+}
 
-    $effect(() => {
-      if (!isOpen()) return;
-      settings.holdBackground(true);
-      return () => settings.holdBackground(false);
-    });
+const ORIGIN_SLACK = 0.25;
 
-    $effect(() => {
-      const open = isOpen();
-      if (open === was) return;
-      was = open;
-      release();
-      if (open) {
-        rect = null;
-        const fresh = !running.has(el);
-        el.style.display = '';
-        const enter = moveTo(el, { opacity: 1 }, 'snappy', fresh ? { from: away() } : {});
-        afterwards(el, enter, () => settle(el, enter));
-        return;
+export function sameOrigin(a: string, b: string) {
+  const one = a.split(' ').map(parseFloat);
+  const two = b.split(' ').map(parseFloat);
+  if (one.length !== two.length || !one.length) return false;
+  return one.every((n, i) => Math.abs(n - two[i]!) < ORIGIN_SLACK);
+}
+
+function steadyOrigin(el: HTMLElement) {
+  const style = el.style;
+  try {
+    Object.defineProperty(style, 'transformOrigin', {
+      configurable: true,
+      get: () => style.getPropertyValue('transform-origin'),
+      set: (next: string) => {
+        if (sameOrigin(style.getPropertyValue('transform-origin'), next)) return;
+        style.setProperty('transform-origin', next);
       }
-      el.style.display = display;
-      exiting = true;
-      pin();
-      const exit = moveTo(el, away(), 'snappy');
-      afterwards(el, exit, () => {
-        release();
-        el.style.display = '';
-        settle(el, exit);
-      });
     });
+  } catch {
+    return;
+  }
+}
 
+function startAt(el: HTMLElement, edge?: () => GrowEdge | undefined) {
+  steadyOrigin(el);
+  const from = untrack(() => edge?.());
+  if (from) el.dataset.growEdge = from;
+}
+
+export function floatMotion(
+  isOpen: () => boolean,
+  opts: {
+    kind?: GrowKind;
+    trigger?: () => Element | null | undefined;
+    edge?: () => GrowEdge | undefined;
+  } = {}
+) {
+  return (el: HTMLElement) => {
+    el.classList.add('ui-grow');
+    const invoker = () =>
+      opts.trigger?.() ??
+      (el.id ? document.querySelector(`[popovertarget="${CSS.escape(el.id)}"]`) : null) ??
+      (el.id ? document.querySelector(`[aria-controls="${CSS.escape(el.id)}"]`) : null);
+    startAt(el, opts.edge);
+    if (opts.kind !== 'tooltip') holdPage(isOpen);
+    const stop = grow({
+      open: isOpen,
+      trigger: invoker,
+      kind: opts.kind ?? 'menu',
+      edge: opts.edge
+    })(el);
     return () => {
-      placed.disconnect();
-      el.removeEventListener('beforetoggle', onleave);
-      running.get(el)?.cancel();
+      stop();
+      el.classList.remove('ui-grow');
     };
   };
 }
 
 export function layerMotion(opts: {
-  closing: () => boolean;
+  open: () => boolean;
   onClosed: () => void;
-  from: () => Pose;
-  enter: SpringName;
-  leave: SpringName;
+  kind: GrowKind;
+  trigger?: () => Element | null | undefined;
+  edge?: () => GrowEdge | undefined;
 }) {
   return (el: HTMLElement) => {
-    const from = untrack(opts.from);
-    const distance = Math.abs(from.x ?? 0) + Math.abs(from.y ?? 0);
-    const enter = moveTo(el, { opacity: 1 }, opts.enter, { from, distance });
-    afterwards(el, enter, () => settle(el, enter));
-    let was = false;
-    $effect(() => {
-      const closing = opts.closing();
-      if (closing === was) return;
-      was = closing;
-      if (closing) {
-        const exit = moveTo(el, untrack(opts.from), opts.leave, { exit: true, distance });
-        afterwards(el, exit, opts.onClosed);
-        return;
-      }
-      const back = moveTo(el, { opacity: 1 }, opts.enter);
-      afterwards(el, back, () => settle(el, back));
-    });
-    $effect(() => {
-      settings.holdBackground(true);
-      return () => settings.holdBackground(false);
-    });
-    return () => running.get(el)?.cancel();
+    el.classList.add('ui-grow');
+    startAt(el, opts.edge);
+    holdPage(() => true);
+    const stop = grow({
+      open: opts.open,
+      trigger: opts.trigger,
+      kind: opts.kind,
+      edge: opts.edge,
+      onclosed: opts.onClosed
+    })(el);
+    return () => {
+      stop();
+      el.classList.remove('ui-grow');
+    };
   };
 }
 
-export function morphHeight(outer: HTMLElement, curve: () => SpringName = () => 'glide') {
+export function morphHeight(
+  outer: HTMLElement,
+  curve: () => SpringName = () => 'glide',
+  instant: () => boolean = () => false
+) {
   const inner = outer.firstElementChild as HTMLElement | null;
   if (!inner) return;
   let last = inner.offsetHeight;
@@ -274,12 +283,16 @@ export function morphHeight(outer: HTMLElement, curve: () => SpringName = () => 
   const observer = new ResizeObserver(() => {
     const next = inner.offsetHeight;
     if (next === last) return;
+    if (last === 0 && !current) {
+      last = next;
+      return;
+    }
     const from = current ? outer.getBoundingClientRect().height : last;
     last = next;
     current?.cancel();
     current = null;
     delete outer.dataset.morphing;
-    if (motionLevel() !== 'full') return;
+    if (motionLevel() !== 'full' || instant()) return;
     outer.dataset.morphing = '';
     const mine = outer.animate(
       [{ height: `${from}px` }, { height: `${next}px` }],

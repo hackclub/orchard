@@ -154,6 +154,24 @@
         }}>Show five</Button
       >
     </State>
+    <State label="Ten at once">
+      <Button
+        onclick={() => {
+          for (let i = 1; i <= 10; i++)
+            toasts.add({ color: 'error', title: `Build ${i} failed: out of memory` });
+        }}>Show ten</Button
+      >
+    </State>
+    <State label="A long title is cut short">
+      <Button
+        onclick={() =>
+          toasts.add({
+            color: 'warning',
+            title:
+              'The certificate for billing.internal.storefront.example.com expires in three days and could not be renewed'
+          })}>Show a long one</Button
+      >
+    </State>
     <State label="Dismisses every toast">
       <Button onclick={() => toasts.clear()}>Clear all</Button>
     </State>

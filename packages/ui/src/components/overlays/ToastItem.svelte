@@ -1,4 +1,5 @@
 <script lang="ts">
+  import './overlays.css';
   import { onMount, untrack } from 'svelte';
   import { FADE, tempo } from '../../tokens/springs';
   import type { ToastColor } from '../../contracts';
@@ -316,6 +317,15 @@
     class:drag--live={dragging}
     style:transform="translateY({drag}px)"
   >
+    {#if single}
+      <div
+        class="plate ui-plate"
+        data-material="regular"
+        style:left="{shapeX}px"
+        style:width="{shapeW}px"
+        style:border-radius="{shapeR}px"
+      ></div>
+    {/if}
     <div class="canvas" data-edge={expand}>
       <svg {width} height={svgH} viewBox="0 0 {width} {svgH}" aria-hidden="true">
         {#snippet shapes()}
@@ -366,9 +376,7 @@
             <feComposite in="SourceGraphic" in2="goo" operator="atop" />
           </filter>
         </defs>
-        {#if single}
-          <rect class="shape" x={shapeX} y="0" width={shapeW} {height} rx={shapeR} />
-        {:else if hasMore && p > 0.01}
+        {#if !single && hasMore && p > 0.01}
           <clipPath id="seam-{uid}">
             {#each seams as z, i (i)}<rect x={z.x} y={z.y} width={z.w} height={z.h} />{/each}
           </clipPath>
@@ -457,7 +465,7 @@
     {#if layer.color === 'loading'}
       <Spinner size={14} />
     {:else}
-      <Glyph name={ICONS[layer.color]} size={14} weight={2.5} />
+      <Glyph name={ICONS[layer.color]} size={16} weight={2} />
     {/if}
   </span>
   <span class="label" data-tone={layer.color} title={layer.title}>{layer.title}</span>
@@ -473,7 +481,8 @@
     touch-action: none;
     outline: none;
     opacity: 0;
-    transform: translateY(calc(var(--place) - 6px * var(--away))) scale(0.95);
+    translate: 0 calc(var(--place) - var(--space-4) * var(--away) * var(--motion-move));
+    scale: calc(1 - (1 - var(--grow-start)) * var(--motion-move));
   }
   .toast[data-edge='top'] {
     --away: -1;
@@ -494,37 +503,32 @@
   }
   .toast[data-ready] {
     opacity: 1;
-    transform: translateY(var(--place));
+    translate: 0 var(--place);
+    scale: 1;
     transition:
-      transform var(--spring-morph-duration) var(--spring-morph),
-      opacity var(--fade-long) var(--curve-out);
+      translate calc(var(--spring-morph-duration) * var(--motion-move)) var(--spring-morph),
+      scale calc(var(--spring-morph-duration) * var(--motion-move)) var(--spring-morph),
+      opacity var(--fade-in) var(--curve-out);
   }
   .toast[data-ready][data-tucked],
   .toast[data-ready][data-exiting] {
     opacity: 0;
-    transform: translateY(calc(var(--place) - 6px * var(--away))) scale(0.95);
+    translate: 0 calc(var(--place) - var(--space-4) * var(--away) * var(--motion-move));
+    scale: calc(1 - (1 - var(--grow-start)) * var(--motion-move));
     pointer-events: none;
     transition:
-      transform var(--spring-settle-duration) var(--spring-settle),
+      translate calc(var(--spring-morph-exit-duration) * var(--motion-move))
+        var(--spring-morph-exit),
+      scale calc(var(--spring-morph-exit-duration) * var(--motion-move)) var(--spring-morph-exit),
       opacity var(--fade-out) var(--curve-in);
-  }
-  :global(html.motion-reduce) .toast.toast {
-    transform: translateY(var(--place));
-    transition-property: opacity;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    :global(html:not(.motion-full)) .toast.toast {
-      transform: translateY(var(--place));
-      transition-property: opacity;
-    }
   }
   .toast[data-held]:not([data-tucked], [data-exiting])::before {
     content: '';
     position: absolute;
-    inset: 0 0 -0.75rem;
+    inset: 0 0 calc(var(--space-3) * -1);
   }
   .toast[data-held][data-edge='top']:not([data-tucked], [data-exiting])::before {
-    inset: -0.75rem 0 0;
+    inset: calc(var(--space-3) * -1) 0 0;
   }
 
   .drag {
@@ -536,6 +540,21 @@
     transition: none;
   }
 
+  .plate {
+    position: absolute;
+    top: 0;
+    height: var(--h);
+    box-shadow: var(--shadow-floating);
+    pointer-events: none;
+  }
+  .toast:focus-visible .plate {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+  .toast[data-look='capsule'],
+  .toast[data-look='light'] {
+    --toast-muted: color-mix(in oklab, var(--text-muted) 50%, var(--text-default));
+  }
   .canvas {
     position: absolute;
     right: 0;
@@ -587,7 +606,7 @@
   .layer {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--gap-control);
     white-space: nowrap;
   }
   .layer--current {
@@ -618,11 +637,9 @@
     display: grid;
     place-items: center;
     flex-shrink: 0;
-    width: 1.5rem;
-    height: 1.5rem;
-    border-radius: 50%;
-    color: var(--tone-on);
-    background: var(--tone);
+    width: var(--space-6);
+    height: var(--space-6);
+    color: var(--tone);
   }
   .label {
     max-width: calc(var(--w) - 1.5rem - 0.5rem - 22px - var(--trailing));
@@ -638,24 +655,19 @@
     transform: translateY(-0.5px);
   }
   [data-tone='success'] {
-    --tone: var(--toast-success);
-    --tone-on: var(--toast-success-on);
+    --tone: var(--status-success);
   }
   [data-tone='error'] {
-    --tone: var(--toast-error);
-    --tone-on: var(--toast-error-on);
+    --tone: var(--status-error);
   }
   [data-tone='warning'] {
-    --tone: var(--toast-warning);
-    --tone-on: var(--toast-warning-on);
+    --tone: var(--status-warning);
   }
   [data-tone='info'] {
-    --tone: var(--toast-info);
-    --tone-on: var(--toast-info-on);
+    --tone: var(--status-info);
   }
   [data-tone='loading'] {
-    --tone: var(--toast-loading);
-    --tone-on: var(--toast-loading-on);
+    --tone: var(--toast-ink);
   }
 
   .close {
@@ -663,17 +675,23 @@
     z-index: 3;
     display: grid;
     place-items: center;
-    width: 1.5rem;
-    height: 1.5rem;
-    margin-block: 8px;
+    width: var(--space-6);
+    height: var(--space-6);
+    margin-block: var(--space-2);
     border: none;
     border-radius: var(--radius-pill);
     background: transparent;
     color: var(--toast-muted);
     cursor: pointer;
     transition:
-      background-color var(--dur-fast) ease,
-      color var(--dur-fast) ease;
+      background-color var(--fade-color) var(--curve-out),
+      color var(--fade-color) var(--curve-out),
+      scale var(--spring-press-duration) var(--spring-press);
+  }
+  .close:active,
+  .action:active {
+    background: var(--float-press);
+    scale: calc(1 - 0.04 * var(--motion-move));
   }
   .close[data-edge='top'] {
     bottom: 0;
@@ -683,14 +701,16 @@
     top: 0;
     bottom: auto;
   }
-  .close:hover {
-    background: color-mix(in oklab, var(--toast-ink) 14%, transparent);
-    color: var(--toast-ink);
+  @media (hover: hover) {
+    .close:hover {
+      background: var(--float-hover);
+      color: var(--toast-ink);
+    }
   }
   .close:focus-visible,
   .action:focus-visible {
-    outline: 2px solid var(--toast-ink);
-    outline-offset: 1px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: 0;
   }
 
   .content {
@@ -729,16 +749,16 @@
     top: 38px;
   }
   .content--single .description {
-    gap: 0.5rem;
-    padding: 0 var(--text-end) 0.75rem var(--text-x);
+    gap: var(--space-2);
+    padding: 0 var(--text-end) var(--space-3) var(--text-x);
     font-size: var(--text-callout);
-    line-height: 1.125rem;
+    line-height: var(--lh-callout);
   }
   .description {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
-    padding: 1rem;
+    gap: var(--space-3);
+    padding: var(--space-4);
     font-size: var(--text-body);
     line-height: var(--lh-body);
     color: var(--toast-muted);
@@ -748,23 +768,28 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 1.75rem;
-    padding: 0 0.625rem;
+    height: var(--control-sm);
+    padding: 0 var(--space-2);
     border: none;
-    border-radius: var(--radius-pill);
-    background: color-mix(in oklab, var(--tone) 28%, transparent);
+    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+    corner-shape: var(--corner);
+    background: var(--float-hover);
     color: var(--toast-ink);
     font: inherit;
     font-variation-settings: 'ROND' var(--rond);
     font-size: var(--text-caption);
     font-weight: var(--weight-medium);
     cursor: pointer;
-    transition: background-color var(--dur-fast) ease;
+    transition:
+      background-color var(--fade-color) var(--curve-out),
+      scale var(--spring-press-duration) var(--spring-press);
   }
   .content--single .action:first-child {
-    margin-top: 0.25rem;
+    margin-top: var(--space-1);
   }
-  .action:hover {
-    background: color-mix(in oklab, var(--tone) 40%, transparent);
+  @media (hover: hover) {
+    .action:hover {
+      background: var(--float-press);
+    }
   }
 </style>

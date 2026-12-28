@@ -134,16 +134,8 @@
     if (root.contains(active) && active !== root) root.focus({ preventScroll: true });
   }
 
-  const origin = $derived(
-    `${placement.startsWith('top') ? 'bottom' : 'top'} ${placement.endsWith('end') ? 'right' : 'left'}`
-  );
-
   const style = $derived(
-    [
-      popover.content.style,
-      `transform-origin: ${origin}`,
-      width ? `width: ${width}px; min-width: 0` : ''
-    ]
+    [popover.content.style, width ? `width: ${width}px; min-width: 0` : '']
       .filter(Boolean)
       .join('; ')
   );
@@ -155,7 +147,7 @@
   {...popover.content}
   {@attach lock.attach}
   {style}
-  class="ui-menu ui-menu--{size}{sameWidth && !width ? ' ui-popover--match' : ''}{className
+  class="ui-menu ui-grow ui-menu--{size}{sameWidth && !width ? ' ui-popover--match' : ''}{className
     ? ` ${className}`
     : ''}"
   role="menu"
@@ -165,7 +157,8 @@
   {onkeydown}
   {onpointermove}
   {onpointerleave}
-  {@attach floatMotion(() => open)}
+  data-material="regular"
+  {@attach floatMotion(() => open, { kind: 'menu', trigger: () => popover.triggerEl })}
 >
   <div class="ui-float-body" role="none">
     {#if open || opened}

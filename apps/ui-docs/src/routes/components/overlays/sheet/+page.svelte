@@ -27,9 +27,14 @@
       name: 'side',
       type: "'right' | 'left' | 'bottom'",
       default: 'right',
-      description: 'Edge it slides in from.'
+      description: 'Edge it sits on. A phone always brings it up from the bottom.'
     },
-    { name: 'size', type: "'sm' | 'md' | 'lg'", default: 'md', description: 'Width at the sides.' },
+    {
+      name: 'size',
+      type: "'sm' | 'md' | 'lg'",
+      default: 'md',
+      description: 'Width at the sides: 384, 480 or 576.'
+    },
     {
       name: 'dismissable',
       type: 'boolean',

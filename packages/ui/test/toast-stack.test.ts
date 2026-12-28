@@ -43,6 +43,27 @@ describe('toast stack', () => {
     expect(places.get('a')).toEqual({ offset: step * 2, tucked: false });
   });
 
+  it('lets the others close the gap when the middle of three leaves', () => {
+    const before = ['a', 'b', 'c'].map((id) => toast(id));
+    const order = createTouchOrder();
+    const resting = stackToasts(before, order(before), unmeasured);
+    expect(['a', 'b', 'c'].map((id) => resting.get(id)?.offset)).toEqual([step * 2, step, 0]);
+    const after = before.map((item) => ({ ...item, exiting: item.id === 'b' }));
+    const places = stackToasts(after, order(after), unmeasured);
+    expect(places.get('c')).toEqual({ offset: 0, tucked: false });
+    expect(places.get('b')).toEqual({ offset: step, tucked: false });
+    expect(places.get('a')).toEqual({ offset: step, tucked: false });
+  });
+
+  it('shows three of ten and tucks the rest behind the last one', () => {
+    const list = Array.from({ length: 10 }, (_, i) => toast(`t${i}`));
+    const places = stackToasts(list, createTouchOrder()(list), unmeasured);
+    const shown = list.filter(({ id }) => !places.get(id)?.tucked).map(({ id }) => id);
+    expect(shown).toEqual(['t7', 't8', 't9']);
+    for (const { id } of list.slice(0, 7))
+      expect(places.get(id)).toEqual({ offset: step * 2, tucked: true });
+  });
+
   it('brings a tucked toast back when its text changes', () => {
     const order = createTouchOrder();
     const list = ['a', 'b', 'c', 'd'].map((id) => toast(id));

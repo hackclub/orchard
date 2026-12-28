@@ -1,5 +1,13 @@
 <script lang="ts">
-  import { Button, ConfirmDialog, Dialog, DialogIntro, Field, Input } from '@orchardlabs/ui';
+  import {
+    Button,
+    ConfirmDialog,
+    Dialog,
+    DialogIntro,
+    Dropdown,
+    Field,
+    Input
+  } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
   import Panel from '$lib/Panel.svelte';
   import { CircleCheck } from 'lucide-svelte';
@@ -13,6 +21,22 @@
   let typed = $state(false);
   let caution = $state(false);
   let outcome = $state('');
+  let domain = $state(false);
+  let step = $state<'name' | 'records'>('name');
+  let invite = $state(false);
+  let role = $state('member');
+
+  const roles = [
+    { value: 'owner', label: 'Owner', description: 'Billing, members and every project' },
+    { value: 'member', label: 'Member', description: 'Deploys and changes settings' },
+    { value: 'viewer', label: 'Viewer', description: 'Reads logs and metrics' }
+  ];
+
+  const records = [
+    { type: 'A', name: '@', value: '203.0.113.42' },
+    { type: 'CNAME', name: 'www', value: 'riverside.orchard.example' },
+    { type: 'TXT', name: '_verify', value: 'orchard-site=7f3k9d' }
+  ];
 
   const settings = [
     'Build command',
@@ -42,7 +66,7 @@
       name: 'size',
       type: "'sm' | 'md' | 'lg' | 'xl'",
       default: "'md'",
-      description: 'Widest it gets. It always fits the screen.'
+      description: 'Widest it gets: 400, 560, 640 or 896. A phone leaves 16 on each side instead.'
     },
     {
       name: 'dismissable',
@@ -109,6 +133,17 @@
     </State>
     <State label="Confirm without danger">
       <Button onclick={() => (caution = true)}>Restart service</Button>
+    </State>
+    <State label="Two steps, resizes between them">
+      <Button
+        onclick={() => {
+          step = 'name';
+          domain = true;
+        }}>Add domain</Button
+      >
+    </State>
+    <State label="A list opened from it is solid">
+      <Button onclick={() => (invite = true)}>Invite member</Button>
     </State>
   </StateGrid>
   <p class="text-callout text-muted" class:sr-only={!outcome} role="status">{outcome}</p>
@@ -214,3 +249,48 @@
   }}
   oncancel={() => (outcome = 'Nothing was restarted')}
 />
+
+<Dialog
+  bind:open={domain}
+  title="Add a domain"
+  description={step === 'name' ? 'Use an address you own.' : 'Add these where you bought it.'}
+  size="sm"
+>
+  {#if step === 'name'}
+    <Field label="Domain"><Input value="shop.example.com" /></Field>
+  {:else}
+    <dl class="m-0 grid gap-[var(--gap-group)]">
+      {#each records as record (record.type)}
+        <div class="grid gap-[var(--gap-hint)]">
+          <dt class="text-callout text-muted">{record.type} {record.name}</dt>
+          <dd class="m-0 truncate font-mono text-body text-fg">{record.value}</dd>
+        </div>
+      {/each}
+    </dl>
+  {/if}
+  {#snippet footer()}
+    {#if step === 'name'}
+      <Button onclick={() => (domain = false)}>Cancel</Button>
+      <Button variant="primary" onclick={() => (step = 'records')}>Next</Button>
+    {:else}
+      <Button onclick={() => (step = 'name')}>Back</Button>
+      <Button variant="primary" onclick={() => (domain = false)}>Check records</Button>
+    {/if}
+  {/snippet}
+</Dialog>
+
+<Dialog
+  bind:open={invite}
+  title="Invite a member"
+  description="They get an email with a link."
+  size="sm"
+>
+  <div class="grid gap-[var(--gap-group)]">
+    <Field label="Email"><Input type="email" value="ada@example.com" /></Field>
+    <Dropdown list="control" bind:value={role} options={roles} ariaLabel="Role" />
+  </div>
+  {#snippet footer()}
+    <Button onclick={() => (invite = false)}>Cancel</Button>
+    <Button variant="primary" onclick={() => (invite = false)}>Send invite</Button>
+  {/snippet}
+</Dialog>
