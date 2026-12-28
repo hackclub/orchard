@@ -241,7 +241,7 @@ describe('color rules', () => {
     ).toEqual([]);
   });
 
-  it('R-COLOR-10: control edges and selected rings have 3:1 on every ground', () => {
+  it('R-COLOR-12: control edges and selected rings have 3:1 on every ground', () => {
     expect(
       SCHEMES.flatMap((scheme) => low(['--control-edge'], GROUNDS, 3, vars(scheme), scheme))
     ).toEqual([]);

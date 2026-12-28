@@ -667,7 +667,7 @@ test('dots on the sidebar use the text tone, mixed under the pointer', async ({
       return getComputedStyle(probe).backgroundColor;
     };
     const mix = (share: number) =>
-      paint(`color-mix(in oklab, var(--status-success), var(--text-default) ${share}%)`);
+      paint(`color-mix(in oklab, var(--status-success-mark), var(--text-default) ${share}%)`);
     const all = { rest: mix(0), hovered: mix(50) };
     probe.remove();
     return all;

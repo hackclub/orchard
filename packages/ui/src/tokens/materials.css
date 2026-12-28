@@ -172,8 +172,8 @@ html:root.contrast-high [data-scheme] {
   --status-neutral: var(--material-soft-neutral);
   --status-progress: var(--material-soft-progress);
   --status-deploy: var(--material-soft-deploy);
-  --status-warning-solid: var(--material-soft-warning);
-  --status-progress-solid: var(--material-soft-progress);
+  --status-warning-solid: var(--status-warning-mark);
+  --status-progress-solid: var(--status-progress-mark);
 }
 
 [data-material='thick'] {
@@ -201,8 +201,8 @@ html:root.contrast-high [data-scheme] {
   --status-neutral: var(--material-soft-neutral);
   --status-progress: var(--material-soft-progress);
   --status-deploy: var(--material-soft-deploy);
-  --status-warning-solid: var(--material-soft-warning);
-  --status-progress-solid: var(--material-soft-progress);
+  --status-warning-solid: var(--status-warning-mark);
+  --status-progress-solid: var(--status-progress-mark);
 }
 
 [data-material] {

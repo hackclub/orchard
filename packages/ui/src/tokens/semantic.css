@@ -179,6 +179,13 @@
   --status-neutral: var(--neutral-9);
   --status-progress: var(--amber-9);
 
+  --status-success-mark: var(--status-success);
+  --status-warning-mark: var(--status-warning);
+  --status-error-mark: var(--status-error);
+  --status-info-mark: var(--status-info);
+  --status-neutral-mark: var(--status-neutral);
+  --status-progress-mark: var(--status-progress);
+
   --status-success-solid: var(--green-7);
   --status-warning-solid: color-mix(in oklab, var(--amber-9) 68%, var(--amber-7));
   --status-error-solid: var(--red-7);

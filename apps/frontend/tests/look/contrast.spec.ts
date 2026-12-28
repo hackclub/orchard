@@ -9,6 +9,7 @@ import {
 	openEach,
 	OVERLAYS,
 	paint,
+	pale,
 	scan,
 	still,
 	THEMES,
@@ -138,7 +139,9 @@ test.describe('contrast', () => {
 				theme,
 				state: 'open'
 			});
-			expect(found.filter(({ kind }) => kind === 'text').length).toBeGreaterThan(2);
+			const rows = found.filter(({ kind }) => kind === 'text');
+			expect(rows.length).toBeGreaterThan(2);
+			expect(rows.filter(({ ground }) => !pale(ground)).map(told)).toEqual([]);
 			expect(found.filter(fails).map(told)).toEqual([]);
 		});
 	}

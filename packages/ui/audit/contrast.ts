@@ -857,6 +857,9 @@ export const fails = ({ short, kind, disabled }: Finding) =>
 export const told = ({ ratio, need, kind, theme, state, what, color, ground, at }: Finding) =>
   `${ratio}:1 of ${need}:1, ${kind}, ${theme}, ${state}: ${what} ${color} on ${ground} at ${at}`;
 
+export const pale = (hex: string) =>
+  [1, 3, 5].every((at) => parseInt(hex.slice(at, at + 2), 16) > 128);
+
 export const freeze = (page: Page) =>
   page.evaluate(() => {
     for (let id = Number(setTimeout(() => {})); id > 0; id--) clearTimeout(id);

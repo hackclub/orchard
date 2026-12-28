@@ -13,6 +13,7 @@ import {
   openEach,
   OVERLAYS,
   paint,
+  pale,
   scan,
   spread,
   still,
@@ -200,7 +201,9 @@ test.describe('contrast', () => {
         found.push(...(await scan(page, cdp, opened)));
       }
       expect(found.filter(({ what }) => what.includes('Hetzner')).length).toBeGreaterThan(0);
-      expect(found.filter(({ kind }) => kind === 'text').length).toBeGreaterThanOrEqual(5);
+      const rows = found.filter(({ kind }) => kind === 'text');
+      expect(rows.length).toBeGreaterThanOrEqual(5);
+      expect(rows.filter(({ ground }) => !pale(ground)).map(told)).toEqual([]);
       expect(found.filter(fails).map(told)).toEqual([]);
     });
   }
