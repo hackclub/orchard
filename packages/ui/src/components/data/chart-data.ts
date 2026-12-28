@@ -1,0 +1,514 @@
+import { chartTime, nearestPoint, OTHER_COLOR, runsOf, type Spot } from './chart';
+import type {
+  ChartAggregate,
+  ChartExpected,
+  ChartPoint,
+  ChartRangeOption,
+  ChartSeries,
+  HeatmapCell
+} from './types';
+
+const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
+
+export const CHART_RANGES: readonly ChartRangeOption[] = [
+  { value: '1h', label: '1h', name: 'Last hour', span: HOUR },
+  { value: '6h', label: '6h', name: 'Last 6 hours', span: 6 * HOUR },
+  { value: '24h', label: '24h', name: 'Last 24 hours', span: DAY },
+  { value: '7d', label: '7d', name: 'Last 7 days', span: 7 * DAY },
+  { value: '30d', label: '30d', name: 'Last 30 days', span: 30 * DAY }
+];
+
+export const COMPARE_OPTIONS = [
+  { value: 'previous', label: 'Previous period', short: 'previous period' },
+  { value: 'day', label: 'Day before', short: 'day before' },
+  { value: 'week', label: 'Week before', short: 'week before' },
+  { value: 'month', label: '4 weeks before', short: '4 weeks before' }
+] as const;
+
+export type CompareId = (typeof COMPARE_OPTIONS)[number]['value'];
+
+export function compareOffset(id: string, span: number): number {
+  if (id === 'day') return DAY;
+  if (id === 'week') return 7 * DAY;
+  if (id === 'month') return 28 * DAY;
+  return span;
+}
+
+export const compareName = (id: string) =>
+  COMPARE_OPTIONS.find((option) => option.value === id)?.short ?? 'before';
+
+export function firstAt(points: readonly { x: number }[], t: number): number {
+  let low = 0;
+  let high = points.length;
+  while (low < high) {
+    const middle = (low + high) >>> 1;
+    if (points[middle].x < t) low = middle + 1;
+    else high = middle;
+  }
+  return low;
+}
+
+export function within(
+  points: readonly ChartPoint[],
+  from: number,
+  to: number,
+  beside = 0
+): readonly ChartPoint[] {
+  const start = Math.max(0, firstAt(points, from) - beside);
+  let end = firstAt(points, to);
+  while (end < points.length && points[end].x <= to) end += 1;
+  end = Math.min(points.length, end + beside);
+  return start === 0 && end === points.length ? points : points.slice(start, end);
+}
+
+export function lttb(points: readonly ChartPoint[], target: number): readonly ChartPoint[] {
+  const n = points.length;
+  if (target >= n || n < 3) return points;
+  if (target < 3) return [points[0], points[n - 1]];
+  const kept: ChartPoint[] = [points[0]];
+  const every = (n - 2) / (target - 2);
+  let highest = 0;
+  let lowest = 0;
+  for (let i = 1; i < n; i += 1) {
+    if (points[i].y! > points[highest].y!) highest = i;
+    if (points[i].y! < points[lowest].y!) lowest = i;
+  }
+  let a = 0;
+  for (let bucket = 0; bucket < target - 2; bucket += 1) {
+    const start = Math.floor(bucket * every) + 1;
+    const end = Math.floor((bucket + 1) * every) + 1;
+    const after = Math.min(n, Math.floor((bucket + 2) * every) + 1);
+    let sumX = 0;
+    let sumY = 0;
+    for (let i = end; i < after; i += 1) {
+      sumX += points[i].x;
+      sumY += points[i].y!;
+    }
+    const count = Math.max(1, after - end);
+    const nextX = after > end ? sumX / count : points[n - 1].x;
+    const nextY = after > end ? sumY / count : points[n - 1].y!;
+    const { x: ax, y: ay } = points[a];
+    let best = start;
+    let most = -1;
+    for (let i = start; i < end; i += 1) {
+      const area = Math.abs(
+        (ax - nextX) * (points[i].y! - ay!) - (ax - points[i].x) * (nextY - ay!)
+      );
+      if (area > most) {
+        most = area;
+        best = i;
+      }
+    }
+    if (highest >= start && highest < end) best = highest;
+    if (lowest >= start && lowest < end) {
+      if (best === highest && lowest !== highest) {
+        kept.push(points[Math.min(highest, lowest)]);
+        best = Math.max(highest, lowest);
+      } else best = lowest;
+    }
+    kept.push(points[best]);
+    a = best;
+  }
+  kept.push(points[n - 1]);
+  return kept;
+}
+
+export function thin(
+  points: readonly ChartPoint[],
+  target: number,
+  widest: number
+): readonly ChartPoint[] {
+  const runs = runsOf(points, widest);
+  if (points.length <= target && runs.length < 2) return points;
+  const total = runs.reduce((sum, run) => sum + run.length, 0);
+  const out: ChartPoint[] = [];
+  for (const [i, run] of runs.entries()) {
+    if (i > 0) {
+      const before = runs[i - 1][runs[i - 1].length - 1].x;
+      out.push({ x: (before + run[0].x) / 2, y: null });
+    }
+    const share = Math.max(3, Math.round((run.length / Math.max(1, total)) * target));
+    for (const point of lttb(run, share)) out.push(point);
+  }
+  return out;
+}
+
+export function prepared(
+  points: readonly ChartPoint[],
+  { from, to }: { from: number; to: number },
+  target: number,
+  widest: number
+): readonly ChartPoint[] {
+  const start = Math.max(0, firstAt(points, from) - 1);
+  const end = Math.min(points.length, firstAt(points, to) + 2);
+  const beside = Math.max(24, Math.round(target / 4));
+  return [
+    ...thin(points.slice(0, start), beside, widest),
+    ...thin(points.slice(start, end), target, widest),
+    ...thin(points.slice(end), beside, widest)
+  ];
+}
+
+export function coverOf(points: readonly ChartPoint[], widest: number): Spot[] {
+  const spans: Spot[] = [];
+  let start: number | null = null;
+  let last = 0;
+  for (const { x, y } of points) {
+    if (start !== null && (y === null || x - last > widest)) {
+      spans.push([start, last]);
+      start = null;
+    }
+    if (y === null) continue;
+    start ??= x;
+    last = x;
+  }
+  if (start !== null) spans.push([start, last]);
+  return spans;
+}
+
+export const AGGREGATES: readonly { value: ChartAggregate; label: string }[] = [
+  { value: 'avg', label: 'Average' },
+  { value: 'p50', label: 'p50' },
+  { value: 'p95', label: 'p95' },
+  { value: 'p99', label: 'p99' },
+  { value: 'max', label: 'Max' },
+  { value: 'min', label: 'Min' },
+  { value: 'sum', label: 'Total' },
+  { value: 'rate', label: 'Per second' },
+  { value: 'last', label: 'Latest' }
+];
+
+export const aggregateLabel = (value: ChartAggregate) =>
+  AGGREGATES.find((item) => item.value === value)?.label ?? value;
+
+export function quantile(sorted: readonly number[], share: number): number {
+  const at = (sorted.length - 1) * share;
+  const low = Math.floor(at);
+  const high = Math.ceil(at);
+  return sorted[low] + (sorted[high] - sorted[low]) * (at - low);
+}
+
+export function aggregate(
+  points: readonly ChartPoint[],
+  how: ChartAggregate,
+  span = 0
+): number | null {
+  const values: number[] = [];
+  for (const { y } of points) if (y !== null) values.push(y);
+  if (!values.length) return null;
+  if (how === 'last') return values[values.length - 1];
+  if (how === 'max') return values.reduce((a, b) => Math.max(a, b));
+  if (how === 'min') return values.reduce((a, b) => Math.min(a, b));
+  if (how === 'p50' || how === 'p95' || how === 'p99')
+    return quantile(
+      values.sort((a, b) => a - b),
+      Number(how.slice(1)) / 100
+    );
+  const sum = values.reduce((a, b) => a + b, 0);
+  if (how === 'sum') return sum;
+  if (how === 'rate') return span > 0 ? sum / (span / 1000) : null;
+  return sum / values.length;
+}
+
+export function totalled(series: readonly ChartSeries[], how: 'sum' | 'avg' = 'sum'): ChartPoint[] {
+  if (series.length === 1) return [...series[0].points];
+  const sums = new Map<number, { sum: number; count: number }>();
+  for (const item of series)
+    for (const { x, y } of item.points) {
+      const at = sums.get(x) ?? { sum: 0, count: 0 };
+      if (y !== null) {
+        at.sum += y;
+        at.count += 1;
+      }
+      sums.set(x, at);
+    }
+  return [...sums]
+    .sort((a, b) => a[0] - b[0])
+    .map(([x, { sum, count }]) => ({
+      x,
+      y: count ? (how === 'sum' ? sum : sum / count) : null
+    }));
+}
+
+export function topSeries(
+  series: readonly ChartSeries[],
+  most: number,
+  { how = 'sum', name = 'Other' }: { how?: 'sum' | 'avg'; name?: string } = {}
+): readonly ChartSeries[] {
+  if (series.length <= most) return series;
+  const size = new Map(series.map((item) => [item, aggregate(item.points, how) ?? 0]));
+  const ranked = [...series].sort((a, b) => size.get(b)! - size.get(a)!);
+  const rest = ranked.slice(most);
+  return [
+    ...ranked.slice(0, most),
+    {
+      id: 'other',
+      label: `${name} (${rest.length})`,
+      color: OTHER_COLOR,
+      points: totalled(rest, how)
+    }
+  ];
+}
+
+export function tagsOf(series: readonly ChartSeries[]): string[] {
+  const names = new Set<string>();
+  for (const item of series) for (const name of Object.keys(item.tags ?? {})) names.add(name);
+  return [...names];
+}
+
+export function splitBy(
+  series: readonly ChartSeries[],
+  tag: string,
+  how: 'sum' | 'avg' = 'sum'
+): readonly ChartSeries[] {
+  const groups = new Map<string, ChartSeries[]>();
+  for (const item of series) {
+    const value = item.tags?.[tag] ?? 'none';
+    groups.set(value, [...(groups.get(value) ?? []), item]);
+  }
+  return [...groups].map(([value, items]) => ({
+    id: `${tag}:${value}`,
+    label: value,
+    points: totalled(items, how)
+  }));
+}
+
+export function shareOf(series: readonly ChartSeries[]): readonly ChartSeries[] {
+  const totals = new Map(totalled(series).map(({ x, y }) => [x, y]));
+  return series.map((item) => ({
+    ...item,
+    points: item.points.map(({ x, y }) => {
+      const total = totals.get(x);
+      return { x, y: y === null || !total ? null : (y / total) * 100 };
+    })
+  }));
+}
+
+export function shifted(points: readonly ChartPoint[], by: number): ChartPoint[] {
+  return points.map(({ x, y }) => ({ x: x + by, y }));
+}
+
+export type Delta = {
+  change: number;
+  share: number | null;
+  direction: 'up' | 'down' | 'flat';
+};
+
+export function deltaOf(now: number | null, before: number | null): Delta | null {
+  if (now === null || before === null) return null;
+  const change = now - before;
+  const share = before === 0 ? null : change / Math.abs(before);
+  const flat = share === null ? change === 0 : Math.abs(share) < 0.0005;
+  return { change, share, direction: flat ? 'flat' : change > 0 ? 'up' : 'down' };
+}
+
+export function shareText(share: number): string {
+  const percent = Math.abs(share * 100);
+  if (percent >= 1000) return `${Math.round(percent / 100)}×`;
+  return `${percent >= 100 ? Math.round(percent) : percent.toFixed(1)}%`;
+}
+
+export function deltaText(delta: Delta, format: (value: number) => string): string {
+  if (delta.direction === 'flat') return '0%';
+  const sign = delta.direction === 'up' ? '+' : '−';
+  return `${sign}${delta.share === null ? format(Math.abs(delta.change)) : shareText(delta.share)}`;
+}
+
+export function spanText(ms: number): string {
+  const units = [
+    [DAY, 'd'],
+    [HOUR, 'h'],
+    [MINUTE, 'min'],
+    [1000, 's']
+  ] as const;
+  const at = units.findIndex(([size]) => ms >= size);
+  if (at < 0) return `${Math.round(ms)} ms`;
+  const [size, name] = units[at];
+  const next = units[at + 1];
+  const whole = Math.floor(ms / size);
+  const rest = next ? Math.round((ms - whole * size) / next[0]) : 0;
+  if (next && rest * next[0] >= size) return `${whole + 1} ${name}`;
+  return rest && whole < 10 ? `${whole} ${name} ${rest} ${next[1]}` : `${whole} ${name}`;
+}
+
+export function expectedRange(
+  item: ChartSeries,
+  { season, width = 3, label = 'Expected' }: { season: number; width?: number; label?: string }
+): ChartExpected {
+  const { points } = item;
+  const values = points.flatMap(({ y }) => (y === null ? [] : [y]));
+  const middle = values.length
+    ? quantile(
+        [...values].sort((a, b) => a - b),
+        0.5
+      )
+    : 0;
+  const step =
+    points.length > 1 ? (points[points.length - 1].x - points[0].x) / (points.length - 1) : 1;
+  const repeats = points.length > 1 && points[points.length - 1].x - points[0].x >= season * 2;
+  const bucket = (x: number) => Math.round((((x % season) + season) % season) / step);
+  const near = new Map<number, number[]>();
+  for (const { x, y } of points)
+    if (y !== null) {
+      const key = bucket(x);
+      near.set(key, [...(near.get(key) ?? []), y]);
+    }
+  const typical = (x: number) => {
+    if (!repeats) return middle;
+    const key = bucket(x);
+    const seen = [-2, -1, 0, 1, 2].flatMap((by) => near.get(key + by) ?? []);
+    return seen.length
+      ? quantile(
+          seen.sort((a, b) => a - b),
+          0.5
+        )
+      : middle;
+  };
+  const off = points
+    .flatMap(({ x, y }) => (y === null ? [] : [Math.abs(y - typical(x))]))
+    .sort((a, b) => a - b);
+  const spread = (off.length ? quantile(off, 0.5) : 0) * 1.4826 * width;
+  return {
+    seriesId: item.id,
+    label,
+    points: points.map(({ x }) => {
+      const mid = typical(x);
+      return { x, low: Math.max(0, mid - spread), high: mid + spread };
+    })
+  };
+}
+
+export function expectedAt(expected: ChartExpected, t: number) {
+  const { points } = expected;
+  if (!points.length || t < points[0].x || t > points[points.length - 1].x) return null;
+  const at = Math.min(points.length - 1, firstAt(points, t));
+  const b = points[at];
+  const a = points[Math.max(0, at - 1)];
+  if (b.x <= a.x || t >= b.x) return { low: b.low, high: b.high };
+  const share = (t - a.x) / (b.x - a.x);
+  return { low: a.low + (b.low - a.low) * share, high: a.high + (b.high - a.high) * share };
+}
+
+export function unusual(points: readonly ChartPoint[], expected: ChartExpected): ChartPoint[] {
+  return points.map(({ x, y }) => {
+    const range = y === null ? null : expectedAt(expected, x);
+    return { x, y: range && y !== null && (y < range.low || y > range.high) ? y : null };
+  });
+}
+
+export function heatCells(
+  samples: readonly { x: number; y: number }[],
+  {
+    from,
+    to,
+    columns,
+    bounds
+  }: { from: number; to: number; columns: number; bounds: readonly number[] }
+): HeatmapCell[] {
+  const width = (to - from) / columns;
+  const counts = new Map<number, number>();
+  const rows = bounds.length - 1;
+  for (const { x, y } of samples) {
+    if (x < from || x >= to || y < bounds[0]) continue;
+    const column = Math.min(columns - 1, Math.floor((x - from) / width));
+    let row = 0;
+    while (row < rows - 1 && y >= bounds[row + 1]) row += 1;
+    const key = column * rows + row;
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  return [...counts].map(([key, count]) => {
+    const row = key % rows;
+    return {
+      x: from + ((key - row) / rows) * width,
+      low: bounds[row],
+      high: bounds[row + 1],
+      count
+    };
+  });
+}
+
+export function quantileOf(
+  cells: readonly { low: number; high: number; count: number }[],
+  share: number
+): number | null {
+  const sorted = cells.filter((cell) => cell.count > 0).sort((a, b) => a.low - b.low);
+  const total = sorted.reduce((sum, cell) => sum + cell.count, 0);
+  if (!total) return null;
+  let left = total * share;
+  for (const cell of sorted) {
+    if (left <= cell.count) return cell.low + (cell.high - cell.low) * (left / cell.count);
+    left -= cell.count;
+  }
+  return sorted[sorted.length - 1].high;
+}
+
+function trendOf(points: readonly ChartPoint[]): Delta | null {
+  const known = points.filter(({ y }) => y !== null);
+  if (known.length < 8) return null;
+  const part = Math.max(1, Math.floor(known.length / 4));
+  return deltaOf(aggregate(known.slice(-part), 'avg'), aggregate(known.slice(0, part), 'avg'));
+}
+
+export function describe(
+  series: readonly ChartSeries[],
+  from: number,
+  to: number,
+  format: (value: number) => string,
+  most = 6
+): string {
+  const time = (t: number) => chartTime(t, to - from);
+  const range = `${time(from)} to ${time(to)}`;
+  const parts = series.slice(0, most).flatMap((item) => {
+    const points = within(item.points, from, to).filter(({ y }) => y !== null);
+    if (!points.length) return [`${item.label ?? item.id}: no data`];
+    const low = points.reduce((a, b) => (b.y! < a.y! ? b : a));
+    const high = points.reduce((a, b) => (b.y! > a.y! ? b : a));
+    const trend = trendOf(points);
+    const way =
+      !trend || trend.direction === 'flat' || (trend.share !== null && Math.abs(trend.share) < 0.02)
+        ? 'steady'
+        : `${trend.direction === 'up' ? 'rising' : 'falling'}${trend.share === null ? '' : ` ${shareText(trend.share)}`}`;
+    return [
+      `${item.label ?? item.id}: ${way}, latest ${format(points[points.length - 1].y!)}, lowest ${format(low.y!)} at ${time(low.x)}, highest ${format(high.y!)} at ${time(high.x)}`
+    ];
+  });
+  const left = series.length - most;
+  return [range, ...parts, ...(left > 0 ? [`and ${left} more`] : [])].join('. ');
+}
+
+export type DataRow = { x: number; values: (number | null)[] };
+
+export function rowsOf(series: readonly ChartSeries[], from: number, to: number): DataRow[] {
+  const rows = new Map<number, (number | null)[]>();
+  series.forEach((item, at) => {
+    for (const { x, y } of within(item.points, from, to)) {
+      let row = rows.get(x);
+      if (!row) rows.set(x, (row = series.map(() => null)));
+      row[at] = y;
+    }
+  });
+  return [...rows].sort((a, b) => a[0] - b[0]).map(([x, values]) => ({ x, values }));
+}
+
+const quoted = (text: string) => {
+  const safe = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
+  return /[",\n\r]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
+};
+
+export function toCsv(series: readonly ChartSeries[], from: number, to: number): string {
+  const head = ['time', ...series.map((item) => quoted(item.label ?? item.id))].join(',');
+  const rows = rowsOf(series, from, to).map(({ x, values }) =>
+    [new Date(x).toISOString(), ...values.map((value) => value ?? '')].join(',')
+  );
+  return [head, ...rows].join('\n');
+}
+
+export function measureOf(points: readonly ChartPoint[], from: number, to: number) {
+  const inside = within(points, from, to).filter(({ y }) => y !== null);
+  const start = inside[0] ?? nearestPoint(points, from);
+  const end = inside[inside.length - 1] ?? nearestPoint(points, to);
+  if (!start || !end) return null;
+  return { start: start.y, end: end.y, delta: deltaOf(end.y, start.y) };
+}

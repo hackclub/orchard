@@ -85,16 +85,23 @@ export function chartTime(t: number, span: number, seconds = false, daily = fals
   return `${date.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })} ${time}`;
 }
 
+const STEP_SAMPLES = 500;
+
 export function stepOf(series: readonly ChartSeries[], span: number, sparse: boolean): number {
   const points = series.find((item) => item.points.length > 1)?.points;
   if (sparse || !points) return span / (sparse ? 40 : 60);
-  const gaps = points.slice(1).map((point, i) => point.x - points[i].x);
+  const every = Math.max(1, Math.floor((points.length - 1) / STEP_SAMPLES));
+  const gaps: number[] = [];
+  for (let i = 1; i < points.length; i += every) gaps.push(points[i].x - points[i - 1].x);
   return gaps.sort((a, b) => a - b)[gaps.length >> 1] || span / 60;
 }
 
 export function isDaily(series: readonly ChartSeries[]): boolean {
-  const points = series.flatMap((item) => item.points);
-  return points.length > 1 && points.every(({ x }) => x === new Date(x).setHours(0, 0, 0, 0));
+  const count = series.reduce((sum, item) => sum + item.points.length, 0);
+  return (
+    count > 1 &&
+    series.every((item) => item.points.every(({ x }) => x === new Date(x).setHours(0, 0, 0, 0)))
+  );
 }
 
 function niceStep(raw: number) {
@@ -138,7 +145,8 @@ function monthTicks(from: number, to: number, width: number, target: number) {
     const t = date.getTime();
     if (t > to) return ticks;
     const x = ((t - from) / span) * width;
-    if (x < 18 || x > width - 18) continue;
+    const edge = every < 60_000 ? 26 : 18;
+    if (x < edge || x > width - edge) continue;
     const text = date.toLocaleDateString(undefined, {
       month: 'short',
       year: date.getMonth() === 0 ? 'numeric' : undefined
@@ -178,7 +186,8 @@ export function timeTicks(from: number, to: number, width: number, daily = false
   const ticks: { t: number; x: number; text: string }[] = [];
   for (const t of times) {
     const x = ((t - from) / span) * width;
-    if (x < 18 || x > width - 18) continue;
+    const edge = every < 60_000 ? 26 : 18;
+    if (x < edge || x > width - edge) continue;
     const date = new Date(t);
     const midnight = date.getHours() === 0 && date.getMinutes() === 0;
     const text =
@@ -192,6 +201,7 @@ export function timeTicks(from: number, to: number, width: number, daily = false
         : date.toLocaleTimeString(undefined, {
             hour: '2-digit',
             minute: '2-digit',
+            second: every < 60_000 ? '2-digit' : undefined,
             hourCycle: 'h23'
           });
     ticks.push({ t, x, text });
@@ -254,6 +264,16 @@ export function curve(points: Spot[]): string {
     d += `C${x0 + third},${y0 + tangent[i] * third} ${x1 - third},${y1 - tangent[i + 1] * third} ${x1},${y1}`;
   }
   return d;
+}
+
+export function straight(points: Spot[]): string {
+  let d = '';
+  for (const [x, y] of points) d += `${d ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`;
+  return d;
+}
+
+export function straightBetween(top: Spot[], base: Spot[]): string {
+  return top.length > 1 ? `${straight(top)}L${straight([...base].reverse()).slice(1)}Z` : '';
 }
 
 export function areaBetween(top: Spot[], base: Spot[]): string {
