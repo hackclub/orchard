@@ -26,10 +26,10 @@ export function resizeFrames(from: Size, to: Size, axis: ResizeAxis, level: Moti
   };
 }
 
-type Nodes = Iterable<{ dataset?: DOMStringMap }>;
+type Nodes = Iterable<object>;
 
 const counted = (nodes: Nodes) =>
-  [...nodes].some((node) => !node.dataset || !('morphOld' in node.dataset));
+  [...nodes].some((node) => !('dataset' in node && 'morphOld' in Object(node.dataset)));
 
 export function childCause(record: { addedNodes: Nodes; removedNodes: Nodes }) {
   return { added: counted(record.addedNodes), removed: counted(record.removedNodes) };
