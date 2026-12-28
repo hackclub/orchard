@@ -458,6 +458,26 @@ The tint is `--neutral-raised`. Tint strengths are the lowest that keep 4.5:1 ov
 | R-GROUPED-9  | Danger is its own last group                       | One row, "Delete app", in error text                                                                |
 | R-GROUPED-10 | Below 768 px the group keeps its inset and stacks  | 16 px gutter. A field goes under its label, a switch stays on the right                             |
 
+## Code and logs
+
+| Id       | Rule                                              | Number or example                                                                                                                  |
+| -------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| R-CODE-1 | Two hues, and the rest is text color              | Blue for keywords, keys and tags, green for strings, numbers and literals. Each is 80% status color and 20% `--console-text`       |
+| R-CODE-2 | Every syntax color is readable on every line tint | 4.5:1 at least, on the code background and on all 5 tints, in light, dark and high contrast. Tested in `contrast.test.ts`          |
+| R-CODE-3 | Code is one size everywhere                       | 13/20 in JetBrains Mono, `--code-size` and `--code-line`, in code blocks and in logs                                               |
+| R-CODE-4 | The header is a tint with no divider              | 36 high: a 28 px button with 4 px around it. Background `--console-quiet`, ink at 4%                                               |
+| R-CODE-5 | The title and the code start on one line          | The ink of the file icon is within 1 px of the first character                                                                     |
+| R-CODE-6 | An edge fades only when there is more past it     | 32 px on the sides, 16 px at the top and bottom. Code that fits has no fade                                                        |
+| R-CODE-7 | A marked line is blue, never the accent           | Marked `--status-info` at 9%, added green at 10%, removed red at 9%, each with a 2 px edge. Added and removed also have a + or a − |
+| R-LOG-1  | Console, log viewer and step logs are one design  | One bar, one row and one background. A test compares their sizes on the Logs page                                                  |
+| R-LOG-2  | One bar with controls of one height               | 44 high: 28 px controls, 8 px inset, 4 px between buttons. Control radius is the panel radius less the inset, 18 - 8 = 10          |
+| R-LOG-3  | What does not fit goes in the More menu           | At 390 wide: the field, filters, More and expand stay                                                                              |
+| R-LOG-4  | Lines scroll under the bar                        | The bar is the regular material, R-MATERIAL-2. Its 1 px edge fades in over 110 ms after 1 px of scroll                             |
+| R-LOG-5  | A log rests on a whole line                       | While it follows the end, no line crosses the bottom edge of the bar. The rest of the height, 0 to 19 px, goes below the last line |
+| R-LOG-6  | Columns keep their order and width                | Number, time, level, source, text, 12 px apart. The time is 8 characters and the level badge 32 px, also when a line has no level  |
+| R-LOG-7  | A long line wraps under its own text              | It breaks at a space or after / , ; and a value keeps its unit: `30 s` never splits                                                |
+| R-LOG-8  | Pills over the lines share one stack              | Selected lines above, the notice below, 8 px apart and 12 px from the bottom                                                       |
+
 ## Charts
 
 | Id         | Rule                                     | Number or example                                                                                                                                                              |

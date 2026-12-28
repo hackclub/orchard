@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { LogViewer } from '@orchardlabs/ui';
+  import { Button, Dialog, LogViewer } from '@orchardlabs/ui';
   import type { LogLine } from '@orchardlabs/ui/components/data/types.ts';
   import { onMount } from 'svelte';
   import { ComponentDoc, State, StateGrid } from '$lib';
@@ -7,6 +7,7 @@
   import { makeLogs, NOW } from '../samples';
 
   let apple = $state(false);
+  let open = $state(false);
   const mod = (key: string) => (apple ? `⌘${key}` : `Ctrl ${key}`);
 
   onMount(() => {
@@ -112,6 +113,11 @@
       type: 'string',
       default: "'Source'",
       description: 'What a source is here, such as Pod or Step.'
+    },
+    {
+      name: 'formatTime',
+      type: '(time: number) => string',
+      description: 'Writes the time of a line, for example in UTC. Without it, local HH:MM:SS.'
     },
     {
       name: 'notice',
@@ -240,6 +246,12 @@
     </State>
     <State align="fill" label="No match">
       <LogViewer lines={few} filters={{ query: 'refund' }} height="14rem" />
+    </State>
+    <State label="In a dialog">
+      <Button onclick={() => (open = true)}>Show request logs</Button>
+      <Dialog bind:open title="Request logs" size="lg">
+        <LogViewer lines={few} height="16rem" />
+      </Dialog>
     </State>
     <State align="fill" label="Empty"><LogViewer lines={[]} height="14rem" /></State>
     <State align="fill" label="Loading">

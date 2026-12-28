@@ -11,6 +11,9 @@
     current,
     times,
     precise,
+    formatTime,
+    formatText,
+    stampWidth,
     numbers,
     sources
   }: {
@@ -21,11 +24,18 @@
     current: boolean;
     times: boolean;
     precise: boolean;
+    formatTime: ((time: number) => string) | undefined;
+    formatText: ((text: string) => string) | undefined;
+    stampWidth: number;
     numbers: number;
     sources: number;
   } = $props();
 
+  const LONG_STAMP = 12;
+
+  const iso = $derived(line.time == null ? undefined : new Date(line.time).toISOString());
   const level = $derived(lineLevel(line));
+  const shown = $derived(formatText ? formatText(line.text) : line.text);
 </script>
 
 {#snippet words(text: string)}{#each pieces(text) as piece, i (i)}{#if piece.after}<wbr
@@ -45,10 +55,16 @@
   {#if times}
     <span
       class="time"
-      class:time--precise={precise}
+      class:time--long={stampWidth > LONG_STAMP}
+      style:width="{stampWidth}ch"
       data-gutter
-      {@attach tip(() => (line.time == null ? undefined : new Date(line.time).toISOString()))}
-      >{line.time == null ? '' : clock(line.time, precise)}</span
+      data-ts={formatTime ? iso : undefined}
+      {@attach tip(() => (formatTime ? undefined : iso))}
+      >{line.time == null
+        ? ''
+        : formatTime
+          ? formatTime(line.time)
+          : clock(line.time, precise)}</span
     >
   {/if}
   <span class="level" data-gutter
@@ -60,11 +76,20 @@
     >
   {/if}
   <span class="text" data-text
-    >{#each segments(line.text, match) as part, i (i)}{#if part.match}<mark class="mark"
+    >{#each segments(shown, match) as part, i (i)}{#if part.match}<mark class="mark"
           >{@render words(part.text)}</mark
-        >{:else if part.tone || part.bold}<span
+        >{:else if part.href}<a
+          class="link"
+          href={part.href}
+          target="_blank"
+          rel="noopener noreferrer">{@render words(part.text)}</a
+        >{:else if part.tone || part.color || part.fill || part.bold || part.italic || part.underline}<span
           class="tone tone--{part.tone ?? 'plain'}"
-          class:tone--bold={part.bold}>{@render words(part.text)}</span
+          class:tone--bold={part.bold}
+          class:tone--italic={part.italic}
+          class:tone--underline={part.underline}
+          style:color={part.color}
+          style:background={part.fill}>{@render words(part.text)}</span
         >{:else}{@render words(part.text)}{/if}{/each}</span
   >
 </div>
@@ -90,10 +115,10 @@
     background: var(--tint-error);
   }
   .line[data-level='warn']:hover {
-    background: color-mix(in oklab, var(--amber-7) 12%, transparent);
+    background: var(--tint-warn-hover);
   }
   .line[data-level='error']:hover {
-    background: color-mix(in oklab, var(--red-7) 13%, transparent);
+    background: var(--tint-error-hover);
   }
   .line--current {
     box-shadow: inset 2px 0 0 var(--red-7);
@@ -102,7 +127,7 @@
     box-shadow: inset 2px 0 0 var(--amber-7);
   }
   .line.line--selected {
-    background: color-mix(in oklab, var(--console-strong) 14%, transparent);
+    background: var(--tint-selected);
   }
   .number,
   .time,
@@ -116,11 +141,8 @@
     text-align: right;
   }
   .time {
-    width: 8ch;
     font-variant-numeric: tabular-nums;
-  }
-  .time--precise {
-    width: 12ch;
+    white-space: nowrap;
   }
   .level {
     width: 2rem;
@@ -180,22 +202,33 @@
     color: inherit;
   }
   .tone--red {
-    color: var(--status-error);
+    color: var(--ansi-red);
   }
   .tone--green {
-    color: var(--status-success);
+    color: var(--ansi-green);
   }
   .tone--amber {
-    color: var(--status-warning);
+    color: var(--ansi-amber);
   }
   .tone--blue {
-    color: var(--status-info);
+    color: var(--ansi-blue);
   }
   .tone--violet {
-    color: var(--status-deploy);
+    color: var(--ansi-violet);
   }
   .tone--dim {
     color: var(--console-dim);
+  }
+  .tone--italic {
+    font-style: italic;
+  }
+  .tone--underline,
+  .link {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .link {
+    color: var(--ansi-blue);
   }
   .tone--bold {
     font-weight: var(--weight-semibold);
@@ -206,6 +239,13 @@
     }
     .line {
       gap: var(--space-2);
+    }
+    .line:has(.time--long) {
+      flex-wrap: wrap;
+      row-gap: 0;
+    }
+    .time--long {
+      flex-basis: 100%;
     }
   }
 </style>

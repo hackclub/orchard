@@ -94,6 +94,7 @@ export interface StepLogsProps {
   onrefresh?: () => void;
   height?: string;
   filename?: string;
+  formatTime?: (time: number) => string;
   expanded?: boolean;
   children?: Snippet;
 }

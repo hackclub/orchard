@@ -1,3 +1,5 @@
+import { tokenize, type SyntaxLanguage, type Token } from './syntax';
+
 export type DiffKind = 'added' | 'removed' | 'same' | 'meta';
 
 export interface DiffLine {
@@ -35,4 +37,27 @@ export function parseDiff(code: string): DiffLine[] {
     before++;
     return { kind: 'same', text: text.replace(/^ /, ''), number: after++ };
   });
+}
+
+export function tokenizeDiff(
+  changes: readonly DiffLine[],
+  syntax: SyntaxLanguage | null
+): Token[][] {
+  const out: Token[][] = changes.map(({ text }) => [{ kind: null, text }]);
+  let hunk: number[] = [];
+  const flush = () => {
+    for (const side of ['removed', 'added'] as const) {
+      const at = hunk.filter((i) => changes[i].kind === side || changes[i].kind === 'same');
+      if (!at.length) continue;
+      const lines = tokenize(at.map((i) => changes[i].text).join('\n'), syntax);
+      at.forEach((i, k) => (out[i] = lines[k] ?? []));
+    }
+    hunk = [];
+  };
+  changes.forEach(({ kind }, i) => {
+    if (kind === 'meta') flush();
+    else hunk.push(i);
+  });
+  flush();
+  return out;
 }

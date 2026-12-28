@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { parseDiff } from '../src/components/data/diff';
+import { ansiParts, stripAnsi } from '../src/components/data/ansi';
+import { parseDiff, tokenizeDiff } from '../src/components/data/diff';
 import { actionWidth, fitActions } from '../src/components/data/log-fit';
 import { lineLevel, parseLogs, pieces, plainText } from '../src/components/data/log';
 import { tokenize } from '../src/components/data/syntax';
@@ -26,7 +27,66 @@ describe('diffs', () => {
   });
 });
 
+describe('diff colors', () => {
+  const kinds = (code: string) =>
+    tokenizeDiff(parseDiff(code), 'typescript').map((line) => line.map(({ kind }) => kind));
+
+  it('reads each side on its own, one hunk at a time', () => {
+    const lines = kinds(
+      '@@ -1,2 +1,2 @@ a /* b\n-/* old\n+const a = 1;\n const b = 2;\n@@ -9 +9 @@\n const c = 3;'
+    );
+    expect(lines[1]).toEqual(['comment']);
+    for (const at of [2, 3, 5]) expect(lines[at]).toContain('keyword');
+    expect(lines[0]).toEqual([null]);
+  });
+});
+
+describe('terminal colors', () => {
+  const esc = String.fromCharCode(27);
+
+  it('reads the 256 and the full color forms', () => {
+    const [orange, exact, red] = ansiParts(
+      `${esc}[38;5;208morange${esc}[1;38;2;10;200;30mexact${esc}[0;38;5;1mred`
+    );
+    expect(orange).toEqual({ text: 'orange', color: 'rgb(255, 135, 0)' });
+    expect(exact).toEqual({ text: 'exact', color: 'rgb(10, 200, 30)', bold: true });
+    expect(red).toEqual({ text: 'red', tone: 'red' });
+  });
+
+  it('does not read past a broken color', () => {
+    expect(ansiParts(`${esc}[38;5mtext`)).toEqual([{ text: 'text' }]);
+    expect(ansiParts(`${esc}[38;2;;;mtext`)).toEqual([{ text: 'text' }]);
+  });
+
+  it('keeps a color open over the next lines until it is reset', () => {
+    const lines = parseLogs(`${esc}[31mone\ntwo${esc}[0m\nthree`);
+    const tones = lines.map(({ text }) => ansiParts(text)[0].tone);
+    expect(tones).toEqual(['red', 'red', undefined]);
+    expect(plainText(lines)).toBe('one\ntwo\nthree');
+  });
+
+  it('reads the time of a line that goes on with a color', () => {
+    const [line] = parseLogs(`2026-01-15T00:00:02.015Z ${esc}[43m WARN ${esc}[0m big chunk`);
+    expect(line.time).toBe(Date.parse('2026-01-15T00:00:02.015Z'));
+    expect(plainText([line])).toBe('2026-01-15T00:00:02.015Z  WARN  big chunk');
+  });
+
+  it('shows a link as its text, and only links to the web', () => {
+    const link = (href: string) => `${esc}]8;;${href}${esc}\\docs${esc}]8;;${esc}\\ end`;
+    expect(stripAnsi(link('https://example.com'))).toBe('docs end');
+    expect(ansiParts(link('https://example.com'))[0].href).toBe('https://example.com');
+    expect(ansiParts(link('javascript:alert(1)'))[0].href).toBeUndefined();
+  });
+});
+
 describe('log lines', () => {
+  it('splits a huge line of numbers or commas quickly', () => {
+    const long = `[${'1,2,3,'.repeat(40_000)}]${',;'.repeat(20_000)}`;
+    const from = performance.now();
+    expect(pieces(long).length).toBeGreaterThan(0);
+    expect(performance.now() - from).toBeLessThan(500);
+  });
+
   it.each([
     'Retrying in 30 s, attempt 2 of 5',
     'at onTimeout (node:internal/tls/wrap:1021:14)',

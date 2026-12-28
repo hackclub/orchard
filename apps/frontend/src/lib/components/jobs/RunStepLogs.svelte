@@ -2,6 +2,8 @@
 	import { onDestroy } from 'svelte';
 	import { StepLogs } from '@orchardlabs/ui';
 	import { apiFetch } from '$lib/stores';
+	import { logDisplaySignature } from '$lib/stores/log-display.svelte';
+	import { formatLogText, formatLogTime } from '$lib/utils/format';
 
 	let {
 		runId,
@@ -35,6 +37,12 @@
 		}
 	}
 
+	const output = $derived(formatLogText(logs));
+	const formatTime = $derived.by(() => {
+		logDisplaySignature();
+		return (time: number) => formatLogTime(time);
+	});
+
 	let wasRunning = false;
 	$effect(() => {
 		if (!loaded && !loading) fetchLogs().catch(() => {});
@@ -56,7 +64,8 @@
 </script>
 
 <StepLogs
-	text={loaded ? logs : null}
+	text={loaded ? output : null}
+	{formatTime}
 	{running}
 	{truncated}
 	{loading}

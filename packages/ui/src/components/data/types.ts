@@ -30,6 +30,7 @@ export interface LogViewerProps {
   toolbar?: boolean;
   framed?: boolean;
   precise?: boolean;
+  formatTime?: (time: number) => string;
   wrap?: boolean;
   following?: boolean;
   filters?: Partial<LogFilters>;

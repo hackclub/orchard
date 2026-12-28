@@ -9,6 +9,23 @@
   );
   const more = () => (count += 1);
 
+  const ESC = String.fromCharCode(27);
+  const COLORS = [
+    `2026-01-14T23:58:07.120Z ${ESC}[38;5;208mvite${ESC}[0m building for production`,
+    `2026-01-14T23:58:09.480Z ${ESC}[1;38;2;46;160;67m\u2713${ESC}[0m 1,204 modules transformed`,
+    `2026-01-15T00:00:02.015Z ${ESC}[43m WARN ${ESC}[0m ${ESC}[33mone chunk is over 500 kB`,
+    `2026-01-15T00:00:02.016Z split it with a dynamic import${ESC}[0m`
+  ].join('\n');
+  const shape = new Intl.DateTimeFormat('en-GB', {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    timeZone: 'UTC'
+  });
+  const utc = (time: number) => `${shape.format(time)} UTC`;
+
   const props = [
     {
       name: 'text',
@@ -40,6 +57,11 @@
       description: 'Name of the download, without .log.'
     },
     {
+      name: 'formatTime',
+      type: '(time: number) => string',
+      description: 'Writes the time of a line, for example in UTC. Without it, local HH:MM:SS.'
+    },
+    {
       name: 'expanded',
       type: 'boolean',
       default: 'false',
@@ -69,6 +91,9 @@
     <State label="No output" align="fill"><StepLogs text="" /></State>
     <State label="Long text" align="fill"
       ><StepLogs truncated text={`${LOGS}\nhttps://example.com/${'segment/'.repeat(24)}`} /></State
+    >
+    <State label="Times in UTC, 256 colors" align="fill"
+      ><StepLogs text={COLORS} formatTime={utc} /></State
     >
   </StateGrid>
 

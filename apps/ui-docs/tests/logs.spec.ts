@@ -116,6 +116,69 @@ test('Escape closes an open menu before the log', async ({ page }) => {
   await expect(log.getByRole('button', { name: /^Expand/ })).toBeVisible();
 });
 
+test('Escape closes the log before the dialog it is in', async ({ page }) => {
+  await gotoDocs(page, '/components/data/log-viewer');
+  await page.getByRole('button', { name: 'Show request logs' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Request logs' });
+  await dialog.getByRole('button', { name: 'Expand logs' }).click();
+  const collapse = dialog.getByRole('button', { name: 'Collapse logs' });
+  await expect(collapse).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog.getByRole('button', { name: 'Expand logs' })).toBeVisible();
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+});
+
+test('Escape closes a log with no matching lines', async ({ page }) => {
+  await gotoDocs(page, '/logs');
+  const log = surface(page, 'Log viewer');
+  await log.getByRole('button', { name: /^Expand/ }).click();
+  await log.getByRole('textbox', { name: 'Filter logs' }).fill('nothing here');
+  await log.getByRole('button', { name: 'Clear filters' }).focus();
+  await page.keyboard.press('Escape');
+  await expect(log.getByRole('button', { name: /^Expand/ })).toBeVisible();
+});
+
+test('no line is cut by the bar when a log opens at its end', everyMode, async ({ page }) => {
+  await gotoDocs(page, '/logs');
+  for (const name of FAMILY) {
+    const log = surface(page, name);
+    await expect.poll(() => gapToEnd(log.getByRole('log'))).toBeLessThan(2);
+    const cut = () =>
+      log.evaluate((box) => {
+        const edge = box.querySelector('.bar')!.getBoundingClientRect().bottom;
+        return [...box.querySelectorAll('[data-index] [data-text]')].flatMap((el) => {
+          const { top, height } = el.closest('[data-index]')!.getBoundingClientRect();
+          const rows = Math.round(height / 20);
+          return Array.from({ length: rows }, (_, i) => top + i * 20).filter(
+            (line) => line < edge - 0.5 && line + 20 > edge + 0.5
+          );
+        });
+      });
+    await expect.poll(cut, { message: name }).toEqual([]);
+  }
+});
+
+test('the paused pill and the selected lines never overlap', everyMode, async ({ page }) => {
+  await gotoDocs(page, '/screens/logs');
+  await page.getByRole('button', { name: 'Pause logs' }).click();
+  const log = page.locator('.surface').filter({ has: page.getByRole('log') });
+  const pill = log.getByRole('status').filter({ hasText: 'Resume' });
+  await expect(pill).toBeVisible();
+  await log.locator('[data-gutter]:visible').nth(3).click();
+  const picked = log.getByRole('toolbar', { name: 'Selected lines' });
+  await expect(picked).toBeVisible();
+  const apart = async () => {
+    const [a, b] = [(await picked.boundingBox())!, (await pill.boundingBox())!];
+    return a.y + a.height <= b.y || b.y + b.height <= a.y;
+  };
+  await expect.poll(apart).toBe(true);
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await picked.getByRole('button', { name: 'Copy' }).click();
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).not.toBe('');
+});
+
 test('actions that do not fit are in the More menu', bothWidths, async ({ page }) => {
   await gotoDocs(page, '/logs');
   for (const name of FAMILY) {

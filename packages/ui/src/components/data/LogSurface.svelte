@@ -60,6 +60,7 @@
 
   $effect.pre(() => {
     host.element = element;
+    host.notice = notice;
   });
 
   function placedAt(rect: DOMRect): Keyframe {
@@ -131,15 +132,27 @@
     if (event.key === 'Escape') floating = !!element && hasOpenFloat(element);
   }
 
+  function collapses(event: KeyboardEvent) {
+    return expanded && !onexpand && event.key === 'Escape' && !floating;
+  }
+
+  function outside(event: KeyboardEvent) {
+    const target = event.target as Element;
+    before(event);
+    if (!collapses(event) || element?.contains(target) || !target.contains(element)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    expanded = false;
+  }
+
   function keydown(event: KeyboardEvent) {
-    if (!expanded || onexpand || event.key !== 'Escape' || floating) return;
-    const target = event.target as HTMLElement;
-    if (target === document.body || element?.contains(target.closest('.bar, [role="log"]')))
-      expanded = false;
+    if (!collapses(event) || event.defaultPrevented) return;
+    event.preventDefault();
+    expanded = false;
   }
 </script>
 
-<svelte:window onkeydowncapture={before} onkeydown={keydown} />
+<svelte:window onkeydowncapture={outside} />
 
 {#if full}
   <div
@@ -150,8 +163,10 @@
     aria-hidden="true"
   ></div>
 {/if}
+<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <div
   bind:this={element}
+  onkeydown={keydown}
   role={region ? 'region' : 'group'}
   aria-label={label}
   class="surface {className}"
@@ -176,7 +191,9 @@
   {/if}
   <div class="stage">
     {@render children()}
-    {#if notice}<div class="notice" role="status" transition:pop>{@render notice()}</div>{/if}
+    {#if notice && !host.viewed}<div class="notice" role="status" transition:pop>
+        {@render notice()}
+      </div>{/if}
   </div>
 </div>
 
@@ -216,6 +233,9 @@
     inset: 0;
     z-index: var(--z-modal);
     border-radius: 0;
+  }
+  .surface--full > :global(*) {
+    --log-r: 0px;
   }
   .holder {
     flex-shrink: 0;

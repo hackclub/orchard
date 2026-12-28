@@ -499,7 +499,7 @@
 			color-mix(in srgb, var(--accent) calc(var(--console-flash) * 70%), transparent);
 		outline-offset: 3px;
 	}
-	.main > :global(.console-panel:not(.console--full)) {
+	.main > :global(.console-panel:not(.surface--full)) {
 		border-color: color-mix(in srgb, var(--border-default) 50%, transparent);
 	}
 	.side {
@@ -544,7 +544,7 @@
 			grid-template-columns: minmax(0, 1fr);
 			height: auto;
 		}
-		.main > :global(.console-panel:not(.console--full)) {
+		.main > :global(.console-panel:not(.surface--full)) {
 			flex: none;
 			height: 32rem !important;
 		}

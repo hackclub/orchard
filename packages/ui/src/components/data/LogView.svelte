@@ -32,6 +32,8 @@
     label = 'Logs',
     toolbar = true,
     precise = false,
+    formatTime = undefined,
+    notice = undefined,
     wrap = $bindable(true),
     following = $bindable(true),
     filters = $bindable({}),
@@ -98,6 +100,13 @@
       ? Math.min(16, Math.max(...facts.sources.map((source) => source.length)))
       : 0
   );
+  const stampWidth = $derived.by(() => {
+    if (!formatTime) return precise ? 12 : 8;
+    let most = 0;
+    for (const { time } of lines) if (time != null) most = Math.max(most, formatTime(time).length);
+    return most;
+  });
+  const pill = $derived(notice ?? host?.notice);
   const longest = $derived(
     wrap ? 0 : visible.reduce((most, line) => Math.max(most, stripAnsi(line.text).length), 0)
   );
@@ -184,6 +193,12 @@
     return () => {
       if (host.panel === panel) host.panel = null;
     };
+  });
+
+  $effect.pre(() => {
+    if (!host) return;
+    host.viewed = true;
+    return () => (host.viewed = false);
   });
 
   $effect.pre(() => {
@@ -300,6 +315,7 @@
         bind:this={view.scroller}
         bind:clientHeight={view.viewport}
         class="scroll"
+        style:padding-bottom="{view.foot}px"
         role="log"
         aria-live="off"
         aria-label={label}
@@ -344,6 +360,8 @@
                 current={line.id === current}
                 times={facts.times}
                 {precise}
+                {formatTime}
+                {stampWidth}
                 numbers={facts.numbers}
                 sources={sourceWidth}
               />
@@ -353,38 +371,6 @@
       </div>
       {#if !wrap}<EdgeFade {edges} />{/if}
       <LogMarks lines={visible} {view} right={gutter} go={goTo} />
-      <div class="float">
-        {#if selection.count && !selection.dragging}
-          <div
-            class="island"
-            data-material="regular"
-            role="toolbar"
-            tabindex="-1"
-            aria-label="Selected lines"
-            transition:pop
-            onmousedown={(event) => event.preventDefault()}
-          >
-            <span class="picked"
-              >{selection.count.toLocaleString()} {selection.count === 1 ? 'line' : 'lines'}</span
-            >
-            <CopyButton caption="Copy" text={() => plainText(selection.lines)} />
-            <Button
-              variant="ghost"
-              size="sm"
-              icon={Download}
-              onclick={() =>
-                saveText(plainText(selection.lines), `${filename}-${selection.count}-lines.log`)}
-              >Download</Button
-            >
-          </div>
-        {:else if unseen}
-          <div class="island island--single" data-material="regular" transition:pop>
-            <Button variant="ghost" size="sm" icon={ArrowDown} onclick={showLatest}
-              >New lines</Button
-            >
-          </div>
-        {/if}
-      </div>
     </div>
     {#if error}
       <p class="problem" role="alert" in:appear out:vanish>
@@ -412,6 +398,39 @@
       {/if}
     </div>
   {/if}
+  <div class="float">
+    {#if visible.length && selection.count && !selection.dragging}
+      <div
+        class="island"
+        data-material="regular"
+        role="toolbar"
+        tabindex="-1"
+        aria-label="Selected lines"
+        transition:pop
+        onmousedown={(event) => event.preventDefault()}
+      >
+        <span class="picked"
+          >{selection.count.toLocaleString()} {selection.count === 1 ? 'line' : 'lines'}</span
+        >
+        <CopyButton caption="Copy" text={() => plainText(selection.lines)} />
+        <Button
+          variant="ghost"
+          size="sm"
+          icon={Download}
+          onclick={() =>
+            saveText(plainText(selection.lines), `${filename}-${selection.count}-lines.log`)}
+          >Download</Button
+        >
+      </div>
+    {:else if visible.length && unseen}
+      <div class="island island--single" data-material="regular" transition:pop>
+        <Button variant="ghost" size="sm" icon={ArrowDown} onclick={showLatest}>New lines</Button>
+      </div>
+    {/if}
+    {#if pill}<div class="island island--notice notice" role="status" transition:pop>
+        {@render pill()}
+      </div>{/if}
+  </div>
 </div>
 
 <style>
@@ -451,18 +470,12 @@
   .scroll {
     flex: 1 1 auto;
     min-height: 0;
-    padding-bottom: var(--space-2);
     overflow: auto;
     scroll-padding-top: var(--log-bar);
     overflow-anchor: none;
     overscroll-behavior: contain;
     border-radius: var(--log-r);
     corner-shape: var(--corner);
-    mask-image: linear-gradient(
-      to bottom,
-      transparent var(--log-bar),
-      black calc(var(--log-bar) + var(--space-2))
-    );
     scrollbar-width: thin;
     scrollbar-color: color-mix(in oklab, var(--console-strong) 22%, transparent) transparent;
   }
@@ -506,8 +519,11 @@
     right: var(--space-4);
     bottom: var(--space-3);
     left: var(--space-4);
-    display: grid;
-    justify-items: center;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
     pointer-events: none;
   }
   .island {
@@ -516,7 +532,6 @@
     --radius-control-sm: calc(var(--island-r) - var(--island-gap));
     position: relative;
     display: flex;
-    grid-area: 1 / 1;
     align-items: center;
     gap: var(--space-1);
     padding: var(--island-gap) var(--island-gap) var(--island-gap) var(--space-3);
@@ -529,6 +544,15 @@
   }
   .island--single {
     padding-left: var(--island-gap);
+  }
+  .island--notice {
+    max-width: 100%;
+    box-sizing: border-box;
+    background: var(--bg-surface);
+    color: var(--text-default);
+    font-size: var(--text-footnote);
+    font-weight: var(--weight-medium);
+    white-space: nowrap;
   }
   .picked {
     padding-right: var(--space-1);

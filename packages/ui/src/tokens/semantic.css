@@ -421,7 +421,7 @@
   --syntax-comment: var(--console-dim);
   --syntax-punct: var(--console-dim);
 
-  --tint-marked: color-mix(in oklab, var(--accent-solid) 8%, transparent);
+  --tint-marked: color-mix(in oklab, var(--status-info) 9%, transparent);
   --tint-added: color-mix(in oklab, var(--green-7) 10%, transparent);
   --tint-removed: color-mix(in oklab, var(--red-7) 9%, transparent);
   --tint-warn: color-mix(in oklab, var(--amber-7) 7%, transparent);

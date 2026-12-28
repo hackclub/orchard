@@ -15,7 +15,6 @@ export class LogWindow {
   top = $state(0);
   head = $state(0);
   inset = $state(0);
-  readonly foot = FOOT;
   rowHeight = $state(20);
   charWidth = $state(7.8);
   textLeft = $state(0);
@@ -51,6 +50,7 @@ export class LogWindow {
       void this.offsets;
       void this.head;
       void this.viewport;
+      void this.foot;
       void this.#following.get();
       untrack(() => this.#restore());
     });
@@ -76,6 +76,11 @@ export class LogWindow {
       this.indexAt(this.top - this.head + this.viewport) + OVERSCAN + 1
     )
   );
+  foot = $derived.by(() => {
+    const seen = this.viewport - this.inset - FOOT;
+    if (seen <= 0 || this.head + this.total + FOOT <= this.viewport) return FOOT;
+    return FOOT + (seen % this.rowHeight);
+  });
   before = $derived(this.offsets[this.start]);
 
   #estimate(text: string) {

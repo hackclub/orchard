@@ -1,4 +1,5 @@
 import { getContext, setContext } from 'svelte';
+import type { Snippet } from 'svelte';
 import type { LogAction, LogFilters } from './types';
 
 const KEY = Symbol('log-host');
@@ -23,6 +24,8 @@ export class LogHost {
   panel = $state.raw<LogPanel | null>(null);
   bar = $state(BAR_HEIGHT);
   scrolled = $state(false);
+  viewed = $state(false);
+  notice = $state.raw<Snippet>();
   covers: () => boolean;
 
   constructor(covers: () => boolean) {
