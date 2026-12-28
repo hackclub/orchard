@@ -982,6 +982,13 @@
   --arrive-lag: calc(50ms * var(--tempo));
 }
 
+[data-scheme] {
+  --lift-shadow-control: var(--shadow-raised);
+  --lift-shadow-row: none;
+  --lift-shadow-tile: var(--shadow-lifted);
+  --lift-shadow-card: var(--shadow-lifted);
+}
+
 html.motion-reduce {
   --fade-in: 90ms;
   --fade-out: 90ms;

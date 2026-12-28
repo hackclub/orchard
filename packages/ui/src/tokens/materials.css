@@ -150,6 +150,7 @@ html:root.contrast-high [data-scheme] {
   --status-progress: var(--material-thin-text);
   --status-deploy: var(--material-thin-text);
   --line-strength: 40%;
+  --bar-strength: 12%;
   --status-warning-solid: var(--material-soft-warning);
   --status-progress-solid: var(--material-soft-progress);
 }
@@ -163,6 +164,7 @@ html:root.contrast-high [data-scheme] {
   --text-muted: var(--material-regular-text-muted);
   --text-faint: var(--material-regular-text-muted);
   --text-link: var(--material-soft-link);
+  --line-strength: 88%;
   --status-success: var(--material-soft-success);
   --status-warning: var(--material-soft-warning);
   --status-error: var(--material-soft-error);
@@ -191,6 +193,7 @@ html:root.contrast-high [data-scheme] {
   --text-muted: var(--material-chrome-text-muted);
   --text-faint: var(--material-chrome-text-muted);
   --text-link: var(--material-soft-link);
+  --line-strength: 88%;
   --status-success: var(--material-soft-success);
   --status-warning: var(--material-soft-warning);
   --status-error: var(--material-soft-error);

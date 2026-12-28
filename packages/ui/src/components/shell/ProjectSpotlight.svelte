@@ -613,6 +613,8 @@
     text-shadow: var(--on-media-shadow);
   }
   .status {
+    --status-warning-solid: var(--on-media-warning);
+    --status-progress-solid: var(--on-media-warning);
     display: flex;
     gap: var(--space-2);
     color: var(--on-media-muted);

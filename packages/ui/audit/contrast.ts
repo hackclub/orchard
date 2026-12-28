@@ -73,7 +73,7 @@ const STATES = {
 };
 export type State = keyof typeof STATES;
 
-const SKIP = '[inert][aria-hidden=true], [data-audit-crowd]';
+const SKIP = '[data-audit-inert][aria-hidden=true], [data-audit-crowd]';
 
 type Shape = {
   kind: Kind;
@@ -84,9 +84,16 @@ type Shape = {
   points?: number[][][];
 };
 
+export const OVERLAYS =
+  ':is(:popover-open, dialog[open], [data-floating], [role=menu]:not([inert], [popover], [popover] *)):not([data-audit-standing])';
+export const FLOATS = ':is(:popover-open, dialog[open]):not([data-audit-standing])';
+const CHOICES = ':is([role^=menuitem], [role=option])';
+const OPENERS = '[aria-haspopup], [role=combobox]';
+
 const STYLE = `
 *, *::before, *::after { transition: none !important; caret-color: transparent !important; }
 html { scroll-behavior: auto !important; }
+html[data-audit='find'] :not([data-audit-crowd]) { pointer-events: auto !important; }
 html[data-audit] :is(*, *::placeholder, *::before, *::after) {
   text-shadow: none !important;
 }
@@ -94,7 +101,7 @@ html[data-audit='ground'] :is(*, *::placeholder, *::before, *::after) {
   -webkit-text-fill-color: transparent !important;
   text-decoration-color: transparent !important;
 }
-html[data-audit='ground'] svg:not([data-audit-keep]) { opacity: 0 !important; }
+html[data-audit='ground'] svg:not(:has(filter)) { opacity: 0 !important; }
 html[data-audit='marks'] :is(*, *::placeholder) {
   -webkit-text-stroke: 2px currentcolor !important;
   paint-order: stroke fill;
@@ -105,8 +112,19 @@ html[data-audit='marks'] svg[data-audit-icon] :is(path, line, polyline, polygon,
 `;
 
 export async function still(page: Page) {
-  await page.addStyleTag({ content: STYLE });
-  await page.evaluate(async () => {
+  await page.evaluate(async (css) => {
+    if (!document.querySelector('style[data-audit-style]')) {
+      const style = document.createElement('style');
+      style.dataset.auditStyle = '';
+      style.textContent = css;
+      document.head.append(style);
+    }
+    const places = () =>
+      [...document.querySelectorAll(':popover-open, dialog[open]')]
+        .map((el) => Object.values(el.getBoundingClientRect().toJSON()).join())
+        .concat(String(scrollY))
+        .join(' ');
+    let last = places();
     for (let calm = 0, turn = 0; calm < 4 && turn < 40; turn++) {
       const moving = document.getAnimations().filter((motion) => motion.playState === 'running');
       for (const motion of moving) {
@@ -114,10 +132,12 @@ export async function still(page: Page) {
         if (typeof end === 'number' && Number.isFinite(end)) motion.finish();
         else motion.pause();
       }
-      calm = moving.length ? 0 : calm + 1;
+      const now = places();
+      calm = moving.length || now !== last ? 0 : calm + 1;
+      last = now;
       await new Promise((next) => setTimeout(next, 25));
     }
-  });
+  }, STYLE);
 }
 
 export async function paint(page: Page, theme: Theme) {
@@ -132,9 +152,15 @@ export async function paint(page: Page, theme: Theme) {
 async function collect(page: Page, scope: string, state: string) {
   return page.evaluate(
     ({ scope, controls, focused, moving, skip }) => {
+      document.documentElement.dataset.audit = 'find';
+      const asleep = [...document.querySelectorAll<HTMLElement>('[inert]')];
+      for (const el of asleep) {
+        el.dataset.auditInert = '';
+        el.inert = false;
+      }
       const live = controls
         .split(',')
-        .map((control) => `:is(${control}):not([inert] *)`)
+        .map((control) => `:is(${control}):not([data-audit-inert] *)`)
         .join(',');
       const roots = [...document.querySelectorAll<HTMLElement>(scope)];
       const shapes: Shape[] = [];
@@ -142,13 +168,23 @@ async function collect(page: Page, scope: string, state: string) {
       const everything = { left: 0, top: 0, right: innerWidth, bottom: innerHeight };
       const top = document.querySelectorAll(':popover-open, dialog[open]');
 
+      const holder = (el: Element): Element | null => {
+        if ([...top].includes(el)) return null;
+        for (let up = el.parentElement; up; up = up.parentElement) {
+          const { transform, filter, backdropFilter, contain, containerType } =
+            getComputedStyle(up);
+          if ([transform, filter, backdropFilter].some((value) => value !== 'none')) return up;
+          if (/paint|layout|strict|content/.test(contain) || containerType !== 'normal') return up;
+        }
+        return null;
+      };
       const windowOf = (el: Element | null): typeof everything => {
         if (!el || el === document.documentElement) return everything;
         const known = seen.get(el);
         if (known) return known;
         const style = getComputedStyle(el);
         const fixed = style.position === 'fixed' || [...top].includes(el);
-        let box = fixed ? everything : windowOf(el.parentElement);
+        let box = windowOf(fixed ? holder(el) : el.parentElement);
         if (/hidden|clip|auto|scroll/.test(style.overflow)) {
           const rect = el.getBoundingClientRect();
           box = {
@@ -184,7 +220,8 @@ async function collect(page: Page, scope: string, state: string) {
           for (const over of at) {
             if (over === el || el.contains(over) || over.contains(el)) return false;
             const style = getComputedStyle(over);
-            if (!/rgba\(.*, 0\)|transparent/.test(style.backgroundColor)) return true;
+            if (/rgba\(.*, 0\)|transparent/.test(style.backgroundColor)) continue;
+            if (strength(over) > 0.5) return true;
           }
           return false;
         });
@@ -294,6 +331,14 @@ async function collect(page: Page, scope: string, state: string) {
       };
 
       const pen = new OffscreenCanvas(1, 1).getContext('2d')!;
+      const inked = (text: string, style: CSSStyleDeclaration) => {
+        if (!/^[^\u0000-\u024f]{1,3}$/.test(text)) return true;
+        pen.canvas.width = pen.canvas.height = 48;
+        pen.font = `${style.fontWeight} 24px ${style.fontFamily}`;
+        pen.fillText(text, 8, 32);
+        const drawn = pen.getImageData(0, 0, 48, 48).data.some((value) => value > 0);
+        return drawn;
+      };
       const shrunk = (el: HTMLElement) => el.getBoundingClientRect().width < el.offsetWidth * 0.9;
 
       for (const root of roots) {
@@ -303,14 +348,16 @@ async function collect(page: Page, scope: string, state: string) {
           const el = node.parentElement;
           if (!text || !el || /^(SCRIPT|STYLE|OPTION|TITLE|NOSCRIPT)$/i.test(el.tagName)) continue;
           if (el.closest('svg') || !shown(el)) continue;
+          if (!inked(text, getComputedStyle(el))) continue;
           const range = document.createRange();
           range.selectNodeContents(node);
-          add(
-            el,
-            sized(getComputedStyle(el)),
-            `"${text.slice(0, 40)}"`,
-            clip(el, range.getClientRects())
+          const lines = [...range.getClientRects()].flatMap((line) =>
+            clip(el, [line]).filter(
+              ([left, top, right, bottom]) =>
+                bottom - top >= line.height * 0.7 && right - left >= Math.min(line.width * 0.5, 16)
+            )
           );
+          add(el, sized(getComputedStyle(el)), `"${text.slice(0, 40)}"`, lines);
         }
         for (const el of root.querySelectorAll<HTMLInputElement>('input, textarea')) {
           if (!shown(el) || /checkbox|radio|range|color|file|hidden/.test(el.type)) continue;
@@ -319,9 +366,23 @@ async function collect(page: Page, scope: string, state: string) {
           const style = getComputedStyle(el);
           pen.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
           const { left, top, width, height } = el.getBoundingClientRect();
-          const start = left + parseFloat(style.paddingLeft);
-          const wide = Math.min(pen.measureText(text).width, left + width - start);
-          const [box] = clip(el, [new DOMRect(start, top + height / 4, wide, height / 2)]);
+          const inner = width - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+          const wide = Math.min(pen.measureText(text.split('\n')[0]).width, inner);
+          const spare = /right|end/.test(style.textAlign)
+            ? inner - wide
+            : style.textAlign === 'center'
+              ? (inner - wide) / 2
+              : 0;
+          const start = left + parseFloat(style.paddingLeft) + spare;
+          const line = el.matches('textarea')
+            ? new DOMRect(
+                start,
+                top + parseFloat(style.paddingTop),
+                wide,
+                parseFloat(style.lineHeight) || 16
+              )
+            : new DOMRect(start, top + height / 4, wide, height / 2);
+          const [box] = clip(el, [line]);
           if (box) add(el, sized(getComputedStyle(el)), `"${text.slice(0, 40)}"`, [box]);
         }
         for (const el of root.querySelectorAll<HTMLElement>(
@@ -423,7 +484,11 @@ async function collect(page: Page, scope: string, state: string) {
           );
           if (!el.textContent?.trim() && own > its * 1.4) continue;
           if (icons(el) !== icons(peer) || Math.abs(weight(el) - weight(peer)) >= 100) continue;
-          const [box, other] = [el, peer].map((one) => {
+          const row = el.closest('[class*="--selected"]');
+          const family = row?.classList[0] ?? '';
+          const twin = family ? peer.closest(`.${CSS.escape(family)}`) : null;
+          const pair = row && twin && twin !== row ? [row, twin] : [el, peer];
+          const [box, other] = pair.map((one) => {
             const { left, top, width, height } = one.getBoundingClientRect();
             return clip(one, [new DOMRect(left, top, width, height + 4)])[0];
           });
@@ -478,6 +543,11 @@ async function collect(page: Page, scope: string, state: string) {
             );
         }
       }
+      for (const el of asleep) {
+        el.inert = true;
+        delete el.dataset.auditInert;
+      }
+      delete document.documentElement.dataset.audit;
       return shapes;
     },
     {
@@ -779,6 +849,14 @@ export async function scan(
 export const fails = ({ short, kind, disabled }: Finding) =>
   !(disabled && /edge|icon|selected/.test(kind)) && short;
 
+export const told = ({ ratio, need, kind, theme, state, what, color, ground, at }: Finding) =>
+  `${ratio}:1 of ${need}:1, ${kind}, ${theme}, ${state}: ${what} ${color} on ${ground} at ${at}`;
+
+export const freeze = (page: Page) =>
+  page.evaluate(() => {
+    for (let id = Number(setTimeout(() => {})); id > 0; id--) clearTimeout(id);
+  });
+
 export async function fit(page: Page, width: number, tallest = 9000) {
   await page.setViewportSize({ width, height: 900 });
   const height = await page.evaluate(() => document.documentElement.scrollHeight);
@@ -845,4 +923,141 @@ export async function crowd(page: Page, on: boolean) {
       'position:fixed;inset:0;z-index:2147482000;pointer-events:none;background:repeating-linear-gradient(90deg,#000 0 60px,#fff 60px 120px,#e01b24 120px 180px,#1a5fb4 180px 240px,#f6d32d 240px 300px)';
     document.body.append(crowd);
   }, on);
+}
+
+async function tagOpeners(page: Page, within: string, every: boolean, previewed: string) {
+  return page.evaluate(
+    ({ openers, within, every, previewed }) => {
+      for (const el of document.querySelectorAll<HTMLElement>(':popover-open, dialog[open]'))
+        el.dataset.auditStanding = '';
+      const kinds = new Set<string>();
+      const found = [
+        ...document.querySelectorAll<HTMLElement>(
+          `${within} :is(${openers}${every ? ', button' : ''})`
+        )
+      ];
+      return found
+        .filter((el) => {
+          const kind = [
+            el.classList[0],
+            el.getAttribute('aria-haspopup'),
+            el.getAttribute('role'),
+            el.closest('figure') ? el.textContent?.trim() : ''
+          ].join(' ');
+          const shown = el.checkVisibility() && el.getBoundingClientRect().width > 1;
+          if (
+            !shown ||
+            !el.closest(previewed) ||
+            el.closest('[inert]') ||
+            el.matches(':disabled, [aria-disabled=true]')
+          )
+            return false;
+          if (kinds.has(kind)) return false;
+          kinds.add(kind);
+          return true;
+        })
+        .map((el, i) => {
+          el.dataset.auditOpener = String(i);
+          return {
+            name: (el.getAttribute('aria-label') ?? el.innerText)
+              .replace(/\s+/g, ' ')
+              .trim()
+              .slice(0, 30),
+            due: el.matches(openers) && el.getAttribute('aria-expanded') !== 'true',
+            tip: !el.matches(openers) && !!el.closest('[data-melt-tooltip-trigger]')
+          };
+        });
+    },
+    { openers: OPENERS, within, every, previewed }
+  );
+}
+
+export async function openEach(
+  page: Page,
+  cdp: CDPSession,
+  {
+    component,
+    dark,
+    within,
+    every = false,
+    previewed = '*',
+    themes = THEMES.filter((theme) => theme.dark === dark),
+    ready = async () => {},
+    again
+  }: {
+    component: string;
+    dark: boolean;
+    within: string;
+    every?: boolean;
+    previewed?: string;
+    themes?: Theme[];
+    ready?: () => Promise<void>;
+    again: () => Promise<void>;
+  }
+) {
+  const found: Finding[] = [];
+  const stuck: string[] = [];
+  const open = page.locator(OVERLAYS);
+  await ready();
+  let openers = await tagOpeners(page, within, every, previewed);
+  for (let i = 0; i < openers.length; i++) {
+    const { name, due, tip } = openers[i];
+    const opener = page.locator(`[data-audit-opener="${i}"]`);
+    await opener.focus();
+    if (!tip) await opener.press('Enter');
+    const waited = (timeout: number) =>
+      open
+        .first()
+        .waitFor({ timeout })
+        .then(
+          () => true,
+          () => false
+        );
+    let shown = await waited(due ? 1200 : 400);
+    if (!shown && due) {
+      await opener.press('ArrowDown');
+      shown = await waited(1200);
+    }
+    if (!shown) {
+      if (due) stuck.push(`"${name}" opened nothing`);
+      continue;
+    }
+    await page.waitForTimeout(200);
+    if (
+      await page
+        .locator(CHOICES)
+        .and(page.locator(`:is(${OVERLAYS}) *`))
+        .count()
+    )
+      await page.keyboard.press('ArrowDown');
+    await still(page);
+    const floats = (await page.locator(FLOATS).count()) > 0;
+    for (const theme of themes) {
+      await paint(page, theme);
+      if (floats && !theme.high) await crowd(page, true);
+      found.push(
+        ...(await scan(page, cdp, {
+          component,
+          scope: OVERLAYS,
+          theme,
+          state: theme.high || !floats ? `open, ${name}` : `open over busy content, ${name}`
+        }))
+      );
+      await crowd(page, false);
+    }
+    for (let press = 0; press < 4 && (await open.count()); press++) {
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(60);
+    }
+    if (!(await open.count())) continue;
+    const shut = open.getByRole('button', { name: /^(close|done|cancel|hide)/i }).last();
+    if (await shut.count()) await shut.click();
+    await page.waitForTimeout(100);
+    if (!(await open.count())) continue;
+    stuck.push(`"${name}" did not close`);
+    await again();
+    await ready();
+    openers = await tagOpeners(page, within, every, previewed);
+  }
+  return { found, stuck };
 }

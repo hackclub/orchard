@@ -6,12 +6,17 @@ import {
   crowd,
   fails,
   fit,
+  freeze,
   gather,
+  FLOATS,
   openAudit,
+  openEach,
+  OVERLAYS,
   paint,
   scan,
   spread,
   still,
+  told,
   THEMES,
   type Finding,
   type State
@@ -21,10 +26,8 @@ import { gotoDocs, setScheme, test } from '../e2e/helpers';
 const WIDTH = 1280;
 const HEIGHT = 900;
 const REPORT = process.env.CONTRAST_REPORT;
-const OVERLAYS = ':popover-open, dialog[open]';
 const OWN_GROUND = '/components/activity/live-island';
 const STATES: State[] = ['rest', 'hover', 'pressed', 'focused'];
-const OPENERS = '[aria-haspopup], [role=combobox]';
 
 const routes = fileURLToPath(new URL('../src/routes', import.meta.url));
 const pages = readdirSync(routes, { recursive: true, encoding: 'utf8' })
@@ -34,9 +37,6 @@ const pages = readdirSync(routes, { recursive: true, encoding: 'utf8' })
   .sort();
 
 const titled = (path: string) => (path === '/' ? 'introduction' : path.slice(1));
-
-const told = ({ ratio, need, kind, theme, state, what, color, ground, at }: Finding) =>
-  `${ratio}:1 of ${need}:1, ${kind}, ${theme}, ${state}: ${what} ${color} on ${ground} at ${at}`;
 
 function check(name: string, found: Finding[], stuck: string[] = []) {
   if (REPORT) {
@@ -55,92 +55,156 @@ async function show(page: Page, path: string, dark: boolean) {
   await still(page);
 }
 
-async function tagOpeners(page: Page) {
-  return page.evaluate((openers) => {
-    const kinds = new Set<string>();
-    const everything = location.pathname.includes('/components/overlays/') ? ', button' : '';
-    const found = [...document.querySelectorAll<HTMLElement>(`main :is(${openers}${everything})`)];
-    return found
-      .filter((el) => {
-        const kind = [
-          el.classList[0],
-          el.getAttribute('aria-haspopup'),
-          el.getAttribute('role'),
-          el.closest('figure') ? el.textContent?.trim() : ''
-        ].join(' ');
-        const shown = el.checkVisibility() && el.getBoundingClientRect().width > 1;
-        const previewed = el.closest('.sheet, figure, [data-scheme]');
-        if (
-          !shown ||
-          !previewed ||
-          el.closest('[inert]') ||
-          el.matches(':disabled, [aria-disabled=true]')
-        )
-          return false;
-        if (kinds.has(kind)) return false;
-        kinds.add(kind);
-        return true;
-      })
-      .map((el, i) => {
-        el.dataset.auditOpener = String(i);
-        return {
-          name: (el.getAttribute('aria-label') ?? el.innerText).trim().slice(0, 30),
-          due: el.matches(openers)
-        };
-      });
-  }, OPENERS);
-}
+const flip = (page: Page, scheme: string) =>
+  page.evaluate((scheme) => {
+    for (const el of document.querySelectorAll<HTMLElement>('main :is(.sheet, figure)'))
+      if (!el.parentElement?.closest('[data-scheme]')) el.dataset.scheme = scheme;
+  }, scheme);
 
-async function overlays(page: Page, cdp: CDPSession, path: string, dark: boolean) {
-  const found: Finding[] = [];
-  const stuck: string[] = [];
-  const open = page.locator(OVERLAYS);
-  let openers = await tagOpeners(page);
-  for (let i = 0; i < openers.length; i++) {
-    const { name, due } = openers[i];
-    const opener = page.locator(`[data-audit-opener="${i}"]`);
-    await opener.focus();
-    await opener.press('Enter');
-    const shown = await open
-      .first()
-      .waitFor({ timeout: due ? 2000 : 400 })
-      .then(
-        () => true,
-        () => false
-      );
-    if (!shown) {
-      if (due) stuck.push(`"${name}" opened nothing`);
-      continue;
-    }
-    await page.waitForTimeout(200);
-    await page.keyboard.press('ArrowDown');
-    await still(page);
-    for (const theme of THEMES.filter((theme) => theme.dark === dark)) {
-      await paint(page, theme);
-      if (!theme.high) await crowd(page, true);
-      found.push(
-        ...(await scan(page, cdp, {
-          component: titled(path),
-          scope: OVERLAYS,
-          theme,
-          state: theme.high ? `open, ${name}` : `open over busy content, ${name}`
-        }))
-      );
-      await crowd(page, false);
-    }
-    for (let press = 0; press < 4 && (await open.count()); press++) {
-      await page.keyboard.press('Escape');
-      await page.waitForTimeout(60);
-    }
-    if (!(await open.count())) continue;
-    stuck.push(`"${name}" did not close with Escape`);
-    await show(page, path, dark);
-    openers = await tagOpeners(page);
-  }
-  return { found, stuck };
-}
+const tokensOf = (page: Page, selector: string) =>
+  page.locator(selector).evaluate((el) => {
+    const names = new Set<string>();
+    const read = (rules: CSSRuleList) => {
+      for (const rule of rules) {
+        if (rule instanceof CSSStyleRule && /^(:root|html)/.test(rule.selectorText))
+          for (const name of rule.style) if (name.startsWith('--')) names.add(name);
+        if ('cssRules' in rule) read((rule as CSSGroupingRule).cssRules);
+      }
+    };
+    for (const sheet of document.styleSheets) read(sheet.cssRules);
+    const style = getComputedStyle(el);
+    return Object.fromEntries(
+      [...names].sort().map((name) => [name, style.getPropertyValue(name)])
+    );
+  });
+
+const overlays = (
+  page: Page,
+  cdp: CDPSession,
+  path: string,
+  dark: boolean,
+  ready = async () => {}
+) =>
+  openEach(page, cdp, {
+    component: titled(path),
+    dark,
+    within: 'main',
+    every: path.startsWith('/components/overlays/'),
+    previewed: '.sheet, figure, [data-scheme]',
+    ready,
+    again: () => show(page, path, dark)
+  });
 
 test.describe('contrast', () => {
+  test.beforeEach(({ page }) => page.emulateMedia({ reducedMotion: 'reduce' }));
+
+  test('the audit catches what cannot be read', async ({ page }) => {
+    const cdp = await openAudit(page);
+    await page.setContent(`<html><body style="margin:20px;background:#fff;font:16px sans-serif">
+      <p style="color:#000">plain</p>
+      <p style="color:#fff">vanished</p>
+      <p style="color:#777">nearly</p>
+      <p style="color:#767676">enough</p>
+      <p style="background:#222;color:#333">buried</p>
+      <button disabled style="color:#fff;background:#fff;border:0">gone</button>
+      <svg width="20" height="20" stroke="#fff"><path d="M2 2 18 18" /></svg>
+      <input type="checkbox" style="appearance:none;width:20px;height:20px;border:1px solid #ddd">
+    </body></html>`);
+    await still(page);
+    const found = await scan(page, cdp, { component: 'self', scope: 'body', theme: THEMES[0] });
+    const caught = found.filter(fails).map(({ kind, what }) => `${kind} ${what.split(' ')[0]}`);
+    expect(caught.sort()).toEqual([
+      'edge edge',
+      'icon icon',
+      'text "buried"',
+      'text "gone"',
+      'text "nearly"',
+      'text "vanished"'
+    ]);
+    expect(found.find(({ what }) => what.startsWith('"vanished"'))?.ratio).toBe(1);
+    expect(found.find(({ what }) => what.startsWith('"plain"'))?.ratio).toBe(21);
+  });
+
+  for (const { name, dark, high } of THEMES) {
+    test(`an area of the other theme wears all of its tokens, ${name}`, async ({ page }) => {
+      const theme = { name, dark, high };
+      await gotoDocs(page, '/components/overlays/menu');
+      await paint(page, theme);
+      const whole = await tokensOf(page, 'html');
+      await paint(page, { ...theme, dark: !dark });
+      await page.evaluate(
+        (scheme) => {
+          const area = document.createElement('div');
+          area.id = 'area';
+          area.dataset.scheme = scheme;
+          document.body.append(area);
+        },
+        dark ? 'dark' : 'light'
+      );
+      expect(Object.keys(whole).length).toBeGreaterThan(200);
+      expect(await tokensOf(page, '#area')).toEqual(whole);
+    });
+  }
+
+  test('search follows the theme of its area when it changes after loading', async ({ page }) => {
+    const cdp = await openAudit(page);
+    const [, dark] = THEMES;
+    await page.setViewportSize({ width: WIDTH, height: HEIGHT });
+    await show(page, '/components/shell/spotlight-search', true);
+    const layer = page.locator('.layer').first();
+    const search = page.locator('main .sheet input, .layer[data-floating] input').first();
+    for (const scheme of ['light', 'dark', 'light'] as const) {
+      await flip(page, scheme);
+      await expect(layer).toHaveAttribute('data-scheme', scheme);
+      await search.click();
+      await search.fill('a');
+      await expect(layer).toHaveAttribute('data-floating', /.*/);
+      await still(page);
+      const found = await scan(page, cdp, {
+        component: 'search',
+        scope: '[data-floating]',
+        theme: dark,
+        state: 'open'
+      });
+      expect(found.length).toBeGreaterThan(4);
+      expect(found.filter(fails).map(told)).toEqual([]);
+      await page.keyboard.press('Escape');
+      await page.keyboard.press('Escape');
+      await expect(layer).not.toHaveAttribute('data-floating', /.*/);
+    }
+  });
+
+  for (const high of [false, true]) {
+    test(`a select opened in the light setup of a dark app is readable${high ? ', high contrast' : ''}`, async ({
+      page
+    }) => {
+      const theme = THEMES.find((theme) => theme.dark && theme.high === high)!;
+      const cdp = await openAudit(page);
+      await show(page, '/screens/setup', true);
+      const provider = page.locator('[data-screen] .step [aria-haspopup=listbox]');
+      await expect(async () => {
+        if (!(await provider.isVisible()))
+          await page.locator('[data-screen] .step button:visible').first().click({ timeout: 500 });
+        await expect(provider).toBeVisible({ timeout: 700 });
+      }).toPass({ timeout: 20_000 });
+      await still(page);
+      await paint(page, theme);
+      await provider.focus();
+      await provider.press('Enter');
+      await expect(page.locator(FLOATS).first()).toBeVisible();
+      await still(page);
+      const opened = { component: 'setup', scope: OVERLAYS, theme, state: 'open' };
+      const found = await scan(page, cdp, opened);
+      if (!high) {
+        await crowd(page, true);
+        found.push(...(await scan(page, cdp, opened)));
+      }
+      expect(found.filter(({ what }) => what.includes('Hetzner')).length).toBeGreaterThan(0);
+      expect(found.filter(({ kind }) => kind === 'text').length).toBeGreaterThanOrEqual(5);
+      expect(found.filter(fails).map(told)).toEqual([]);
+    });
+  }
+
   for (const path of pages) {
     for (const dark of [false, true]) {
       const name = `${titled(path)} in ${dark ? 'dark' : 'light'}`;
@@ -149,10 +213,10 @@ test.describe('contrast', () => {
 
       test(name, async ({ page }) => {
         const found: Finding[] = [];
-        await page.emulateMedia({ reducedMotion: 'reduce' });
         const cdp = await openAudit(page);
         await show(page, path, dark);
-        if (!path.startsWith('/screens/')) await fit(page, WIDTH);
+        if (path.startsWith('/screens/')) await freeze(page);
+        else await fit(page, WIDTH);
         for (const theme of themes) {
           await paint(page, theme);
           for (const state of STATES)
@@ -161,6 +225,7 @@ test.describe('contrast', () => {
         if (path.startsWith('/components/') && path !== OWN_GROUND) {
           await paint(page, themes[0]);
           if (await spread(page, 'main .sheet--stage')) {
+            await still(page);
             const scope = '[data-audit-sheet]';
             found.push(...(await scan(page, cdp, { component, scope, theme: themes[0] })));
             await gather(page);
@@ -171,13 +236,22 @@ test.describe('contrast', () => {
 
       if (/^\/(components|screens)\//.test(path)) {
         test(`${name}, opened`, async ({ page }) => {
-          await page.emulateMedia({ reducedMotion: 'reduce' });
           await page.setViewportSize({ width: WIDTH, height: HEIGHT });
           const cdp = await openAudit(page);
           await show(page, path, dark);
           const { found, stuck } = await overlays(page, cdp, path, dark);
           check(`${name} opened`, found, stuck);
         });
+        if (/^\/components\/(overlays|pickers)\//.test(path))
+          test(`${name}, opened in an area of the other theme`, async ({ page }) => {
+            await page.setViewportSize({ width: WIDTH, height: HEIGHT });
+            const cdp = await openAudit(page);
+            await show(page, path, !dark);
+            const { found, stuck } = await overlays(page, cdp, path, !dark, () =>
+              flip(page, dark ? 'dark' : 'light')
+            );
+            check(`${name} opened in other`, found, stuck);
+          });
       }
     }
   }

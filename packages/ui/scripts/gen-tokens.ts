@@ -108,6 +108,11 @@ function springs(): string {
   return [
     ...rule(':root', lines),
     '',
+    ...rule(
+      '[data-scheme]',
+      Object.entries(LIFT).map(([kind, { shadow }]) => `--lift-shadow-${kind}: ${shadow};`)
+    ),
+    '',
     ...rule('html.motion-reduce', calm),
     '',
     ...rule('html.motion-off', STILL),

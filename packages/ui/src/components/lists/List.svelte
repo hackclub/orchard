@@ -49,6 +49,7 @@
     z-index: -1;
     corner-shape: var(--corner);
     background: var(--bg-active);
+    box-shadow: var(--mark-edge);
     opacity: 0;
     pointer-events: none;
     transition:

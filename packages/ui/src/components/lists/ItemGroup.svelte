@@ -140,6 +140,9 @@
     --head-pad: var(--space-2);
     --head-h: calc(var(--control-md) + var(--head-pad) * 2);
   }
+  .group--media .head {
+    --focus-ring-color: var(--on-media);
+  }
   .group--media {
     --fg: var(--on-media);
     --quiet: var(--on-media-muted);
@@ -243,7 +246,9 @@
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
   }
   .group--media .toggle:focus-visible + .halo {
-    outline-color: var(--on-media);
+    box-shadow:
+      0 0 0 var(--focus-ring-offset) var(--on-media-ring),
+      inset 0 0 0 var(--focus-ring-width) var(--on-media-ring);
   }
   .tile {
     display: flex;

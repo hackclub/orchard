@@ -977,7 +977,7 @@
   .sub {
     flex: 1;
     min-width: 0;
-    color: var(--text-faint);
+    color: var(--text-muted);
     font-size: var(--text-callout);
   }
   .hit {

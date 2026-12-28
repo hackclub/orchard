@@ -129,6 +129,26 @@ export function themeCss(theme: UiTheme): string {
   ].join('\n');
 }
 
+const areas = new WeakMap<Document, CSSStyleSheet>();
+
+function applyToAreas(page: Document, theme: UiTheme | null) {
+  if (typeof CSSStyleSheet === 'undefined' || !page.adoptedStyleSheets) return;
+  let sheet = areas.get(page);
+  if (!sheet) {
+    if (!theme) return;
+    sheet = new CSSStyleSheet();
+    areas.set(page, sheet);
+    page.adoptedStyleSheets = [...page.adoptedStyleSheets, sheet];
+  }
+  sheet.replaceSync(
+    theme
+      ? (['light', 'dark'] as const)
+          .map((scheme) => block(`html:root [data-scheme='${scheme}']`, themeVars(theme, scheme)))
+          .join('\n')
+      : ''
+  );
+}
+
 export function applyTheme(
   root: HTMLElement,
   overrides: UiThemeOverrides | null,
@@ -139,8 +159,10 @@ export function applyTheme(
     ...Object.keys(themeVars(DEFAULT_THEME, 'dark'))
   ]);
   for (const name of names) root.style.removeProperty(name);
-  if (!overrides) return;
-  for (const [name, value] of Object.entries(themeVars(resolveTheme(overrides), scheme))) {
+  const theme = overrides && resolveTheme(overrides);
+  applyToAreas(root.ownerDocument, theme);
+  if (!theme) return;
+  for (const [name, value] of Object.entries(themeVars(theme, scheme))) {
     root.style.setProperty(name, value);
   }
 }

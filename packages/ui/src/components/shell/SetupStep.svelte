@@ -83,6 +83,16 @@
     --console-edge: var(--setup-line);
     color: var(--setup-ink);
   }
+  :global(html.contrast-high) .step[data-scheme] {
+    --border-default: var(--setup-ink-faint);
+    --border-strong: var(--setup-ink-soft);
+  }
+  @media (prefers-contrast: more) {
+    .step[data-scheme] {
+      --border-default: var(--setup-ink-faint);
+      --border-strong: var(--setup-ink-soft);
+    }
+  }
   h2 {
     --rond: var(--rond-hero);
     margin: 0;
