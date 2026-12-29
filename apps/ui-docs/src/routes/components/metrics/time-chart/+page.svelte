@@ -12,6 +12,12 @@
         'Each has an id, points of { x, y } with x in milliseconds, and can have a label, tone, color or dashed. A null y is a gap.'
     },
     { name: 'from, to', type: 'number', description: 'The range shown, in milliseconds.' },
+    {
+      name: 'source',
+      type: 'string',
+      description:
+        'Names what the data is about, such as the service or query. When it changes, numbers held by a zoom or a pause are dropped.'
+    },
     { name: 'label', type: 'string', description: 'What is measured.' },
     { name: 'format', type: '(value: number) => string', description: 'Writes a value.' },
     {

@@ -30,7 +30,6 @@
   const recent = (all: typeof used.cpu) =>
     all.map((item) => ({
       ...item,
-      id: `${service}/${item.id}`,
       points: item.points
         .filter(({ x }) => x >= now - SPAN && x <= now)
         .map(({ x, y }) => ({ x, y: y && y * size }))
@@ -40,6 +39,7 @@
 
 <MetricGroup
   label="Live"
+  source={service}
   from={now - SPAN}
   to={now}
   ranges={[]}

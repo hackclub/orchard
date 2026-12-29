@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ChartLink } from '../src/components/data/chart-link.svelte';
+import { ChartLink, Hold } from '../src/components/data/chart-link.svelte';
 import type { ChartRange } from '../src/components/data/types';
 
 const MINUTE = 60_000;
@@ -115,6 +115,35 @@ describe('chart link', () => {
     expect(link.turn).not.toBe(start);
     const next = link.turn;
     expect(link.turn).toBe(next);
+  });
+
+  it('counts a turn when the source changes, with the same series or none', () => {
+    for (const charts of [0, 1]) {
+      const host = { source: 'storefront', points: [1], zoomed: true };
+      const link = new ChartLink({ source: () => host.source });
+      if (charts)
+        link.join(
+          () => ({ range: null, step: 0 }),
+          () => 'cpu'
+        );
+      const hold = new Hold(
+        () => host.zoomed,
+        () => host.points,
+        {
+          key: () => link.turn,
+          data: (points) => points,
+          extend: (kept) => kept,
+          gather: (seen, now) => [...seen, ...now]
+        }
+      );
+      expect(hold.current).toEqual([1]);
+      host.points = [2];
+      expect(hold.current).toEqual([1]);
+      Object.assign(host, { source: 'billing', points: [30] });
+      expect(hold.current).toEqual([30]);
+      Object.assign(host, { points: [40], zoomed: false });
+      expect(hold.current).toEqual([30, 40]);
+    }
   });
 
   it('knows the time its charts cover together', () => {

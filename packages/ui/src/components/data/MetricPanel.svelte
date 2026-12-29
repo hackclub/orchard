@@ -49,6 +49,7 @@
     topSeries,
     toCsv,
     gatheredDrawn,
+    reachBack,
     keptDrawn,
     setOf,
     type Drawn,
@@ -82,6 +83,7 @@
   } from './types';
 
   let {
+    source: identity = undefined,
     title,
     description = undefined,
     series: given,
@@ -183,7 +185,8 @@
       key: () => link.turn,
       data: ({ series }) => series,
       extend: keptDrawn,
-      gather: (seen, now) => gatheredDrawn(seen, now, whole)
+      gather: (seen, now) =>
+        gatheredDrawn(seen, now, whole, reachBack(comparison, link.compare, whole))
     }
   );
   const events = $derived(reading.current.events);
@@ -196,7 +199,7 @@
         const { series, range } = source;
         return { range, step: range ? stepOf(series, range.to - range.from, sparse) : 0 };
       },
-      () => setOf(given)
+      () => JSON.stringify([identity, setOf(given)])
     )
   );
 

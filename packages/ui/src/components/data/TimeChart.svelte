@@ -46,6 +46,7 @@
     thin,
     totalled,
     gatheredDrawn,
+    reachBack,
     keptDrawn,
     setOf,
     type Drawn,
@@ -60,6 +61,7 @@
   import { tip as titled } from '../overlays/tip.svelte';
 
   let {
+    source: identity = undefined,
     series: given,
     from: start = undefined,
     to: end = undefined,
@@ -154,7 +156,7 @@
             const { series, range } = source.current;
             return { range, step: range ? stepOf(series, range.to - range.from, sparse) : 0 };
           },
-          () => setOf(given)
+          () => JSON.stringify([identity, setOf(given)])
         )
   );
   const drawing = new Hold<Drawn>(
@@ -169,7 +171,8 @@
       key: () => link.turn,
       data: ({ series }) => series,
       extend: keptDrawn,
-      gather: (seen, now) => gatheredDrawn(seen, now, whole)
+      gather: (seen, now) =>
+        gatheredDrawn(seen, now, whole, reachBack(compared, group?.compare, whole))
     }
   );
   const events = $derived(drawing.current.events);

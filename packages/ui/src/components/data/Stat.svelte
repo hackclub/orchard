@@ -6,8 +6,11 @@
     aggregate as aggregated,
     aggregateLabel,
     covered,
+    gatheredFigures,
+    keptFigures,
+    offsetOf,
     within,
-    withOlder
+    type Figures
   } from './chart-data';
   import { SERIES_COLORS, stepOf, valueAt } from './chart';
   import { chartLink, Hold } from './chart-link.svelte';
@@ -42,21 +45,20 @@
     { key, data: ({ points }) => points }
   );
   const zoom = $derived(link?.zoom);
-  const drawing = new Hold(
+  const whole = $derived(link?.whole ?? { from: -Infinity, to: Infinity });
+  const drawing = new Hold<Figures>(
     () => link?.reading ?? false,
     () => source.current,
     {
       key,
       data: ({ points }) => points,
-      extend: (kept, now) => ({
-        points: withOlder(kept.points, now.points),
-        previous: now.previous && withOlder(kept.previous ?? [], now.previous)
-      })
+      extend: (kept, now) => keptFigures(kept, now, whole),
+      gather: (seen, now) => gatheredFigures(seen, now, whole)
     }
   );
   const all = $derived(drawing.current.points);
   const earlierAll = $derived(drawing.current.previous);
-  const offset = $derived(all.length && earlierAll?.length ? all[0].x - earlierAll[0].x : 0);
+  const offset = $derived(offsetOf(drawing.current) ?? 0);
   const points = $derived(zoom ? within(all, zoom.from, zoom.to) : all);
   const previous = $derived(
     zoom && earlierAll ? within(earlierAll, zoom.from - offset, zoom.to - offset) : earlierAll

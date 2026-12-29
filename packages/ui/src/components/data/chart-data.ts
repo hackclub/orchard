@@ -605,27 +605,119 @@ export const keptEvents = (kept: readonly ChartEvent[], now: readonly ChartEvent
 const keptSeries = (kept: readonly ChartSeries[], now: readonly ChartSeries[]) =>
   joined(kept, now, (item) => item.id, pointed);
 
+type Earlier = ChartCompare & { series: readonly ChartSeries[] };
+
+function samePeriod(kept: Drawn['against'], now: Drawn['against']): now is Earlier {
+  return (
+    !!now?.series &&
+    !!kept?.series &&
+    kept.offset === now.offset &&
+    setOf(kept.series) === setOf(now.series)
+  );
+}
+
 export function keptDrawn(kept: Drawn, now: Drawn): Drawn {
   const { against } = now;
   return {
     series: keptSeries(kept.series, now.series),
     events: keptEvents(kept.events, now.events),
     expected: joined(kept.expected, now.expected, (item) => item.seriesId, pointed),
-    against:
-      against?.series &&
-      kept.against?.series &&
-      kept.against.offset === against.offset &&
-      setOf(kept.against.series) === setOf(against.series)
-        ? { ...against, series: keptSeries(kept.against.series, against.series) }
-        : against
+    against: samePeriod(kept.against, against)
+      ? { ...against, series: keptSeries(kept.against?.series ?? [], against.series) }
+      : against
   };
 }
 
-export function gatheredDrawn(seen: Drawn, now: Drawn, range: ChartRange): Drawn {
-  const series = gathered(seen.series, now.series, (item) => item.id, range);
-  const expected = gathered(seen.expected, now.expected, (item) => item.seriesId, range);
-  return series === now.series && expected === now.expected ? now : { ...now, series, expected };
+const moved = ({ from, to }: ChartRange, by: number) => ({ from: from - by, to: to - by });
+
+export function gatheredEvents(
+  seen: readonly ChartEvent[],
+  now: readonly ChartEvent[],
+  range: ChartRange
+): readonly ChartEvent[] {
+  if (seen === now) return now;
+  let [first, last] = [Infinity, -Infinity];
+  for (const { t } of now) {
+    first = Math.min(first, t);
+    last = Math.max(last, t);
+  }
+  const outside = seen.filter(
+    ({ t }) => t >= range.from && t <= range.to && (!now.length || t <= first || t >= last)
+  );
+  const all = keptEvents(outside, now);
+  return all.length === now.length ? now : [...all].sort((a, b) => a.t - b.t);
 }
+
+export function reachBack(
+  against: ChartCompare | null | undefined,
+  id: string | null | undefined,
+  range: ChartRange
+): number {
+  if (against) return against.series ? 0 : against.offset;
+  return against === undefined && id ? compareOffset(id, range.to - range.from) : 0;
+}
+
+export function gatheredDrawn(seen: Drawn, now: Drawn, range: ChartRange, back = 0): Drawn {
+  const wide = { from: range.from - back, to: range.to };
+  const series = gathered(seen.series, now.series, (item) => item.id, wide);
+  const expected = gathered(seen.expected, now.expected, (item) => item.seriesId, range);
+  const events = gatheredEvents(seen.events, now.events, range);
+  let { against } = now;
+  if (samePeriod(seen.against, against)) {
+    const shift = moved(range, against.offset);
+    const earlier = gathered(seen.against?.series ?? [], against.series, (item) => item.id, shift);
+    if (earlier !== against.series) against = { ...against, series: earlier };
+  }
+  return series === now.series &&
+    expected === now.expected &&
+    events === now.events &&
+    against === now.against
+    ? now
+    : { series, expected, events, against };
+}
+
+export type Figures = {
+  points: readonly ChartPoint[];
+  previous?: readonly ChartPoint[];
+  offset?: number;
+};
+
+export function offsetOf({ points, previous, offset }: Figures): number | undefined {
+  return offset ?? (points.length && previous?.length ? points[0].x - previous[0].x : undefined);
+}
+
+function joinedFigures(
+  seen: Figures,
+  now: Figures,
+  points: readonly ChartPoint[],
+  range: ChartRange,
+  join: (
+    seen: readonly ChartPoint[],
+    now: readonly ChartPoint[],
+    range: ChartRange
+  ) => Figures['previous']
+): Figures {
+  const { previous } = now;
+  if (!previous?.length) return points === now.points ? now : { ...now, points };
+  const offset = offsetOf(seen) ?? offsetOf(now) ?? 0;
+  const window = moved(range, offset);
+  const known = seen.previous ?? [];
+  const slack =
+    known.length > 1 ? (known[known.length - 1].x - known[0].x) / (known.length - 1) : 0;
+  const same =
+    previous[0].x >= window.from - slack && previous[previous.length - 1].x <= window.to + slack;
+  if (!same) return { points, previous, offset: offsetOf(now) };
+  const earlier = join(known, previous, window);
+  return points === now.points && earlier === previous && offset === offsetOf(now)
+    ? now
+    : { points, previous: earlier, offset };
+}
+
+export const keptFigures = (kept: Figures, now: Figures, range: ChartRange) =>
+  joinedFigures(kept, now, withOlder(kept.points, now.points), range, withOlder);
+
+export const gatheredFigures = (seen: Figures, now: Figures, range: ChartRange) =>
+  joinedFigures(seen, now, gatheredPoints(seen.points, now.points, range), range, gatheredPoints);
 
 export function shifted(points: readonly ChartPoint[], by: number): ChartPoint[] {
   return points.map(({ x, y }) => ({ x: x + by, y }));

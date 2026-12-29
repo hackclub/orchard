@@ -232,6 +232,7 @@ export interface ChartBand {
 }
 
 export interface TimeChartProps {
+  source?: string;
   seriesCount?: number;
   series: readonly ChartSeries[];
   from?: number;
@@ -350,6 +351,7 @@ export interface RangePickerProps {
 }
 
 export interface MetricGroupProps {
+  source?: string;
   from?: number;
   to?: number;
   label?: string;
@@ -473,6 +475,7 @@ export interface ChartDataProps {
 }
 
 export interface MetricPanelProps {
+  source?: string;
   seriesCount?: number;
   title: string;
   description?: string;

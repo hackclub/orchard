@@ -14,6 +14,8 @@ import {
   fileName,
   gatheredCells,
   gatheredDrawn,
+  gatheredFigures,
+  keptFigures,
   heatCells,
   lttb,
   keptDrawn,
@@ -33,7 +35,8 @@ import {
   totalled,
   unusual,
   within,
-  type Drawn
+  type Drawn,
+  type Figures
 } from '../src/components/data/chart-data';
 import { Hold } from '../src/components/data/chart-link.svelte';
 import type { ChartAggregate, ChartSeries } from '../src/components/data/types';
@@ -276,6 +279,90 @@ describe('zooming a live view', () => {
       expect(show({ series: web(minutes(to - 1, to)), to })[0].points).toEqual(minutes(0, 20));
     expect(show({ zoomed: false })[0].points).toEqual(minutes(6, 26));
     expect(show({ series: web(minutes(27, 28)), to: 28 })[0].points).toEqual(minutes(8, 28));
+  });
+
+  it('joins the numbers of a stat and of the time before it', () => {
+    const DAY = 1000;
+    const before = (from: number, to: number) => minutes(from - DAY, to - DAY);
+    const app = { from: 0, to: 20, zoomed: false, day: DAY };
+    const hold = new Hold<Figures>(
+      () => app.zoomed,
+      () => ({
+        points: minutes(app.from, app.to),
+        previous: minutes(app.from - app.day, app.to - app.day)
+      }),
+      {
+        key: () => 'web',
+        data: ({ points }) => points,
+        extend: (kept, now) => keptFigures(kept, now, { from: app.to - 20, to: app.to }),
+        gather: (seen, now) => gatheredFigures(seen, now, { from: app.to - 20, to: app.to })
+      }
+    );
+    const show = (next: Partial<typeof app>) => {
+      Object.assign(app, next);
+      return hold.current;
+    };
+    show({});
+    show({ zoomed: true });
+    for (const to of [22, 24, 26]) {
+      const kept = show({ from: to - 1, to });
+      expect(kept.points).toEqual(minutes(0, 20));
+      expect(kept.previous).toEqual(before(0, 20));
+    }
+    const all = show({ zoomed: false });
+    expect(all.points).toEqual(minutes(6, 26));
+    expect(all.previous).toEqual(before(6, 26));
+    const other = show({ from: 27, to: 28, day: 7 * DAY });
+    expect(other.points).toEqual(minutes(8, 28));
+    expect(other.previous).toEqual(minutes(27 - 7 * DAY, 28 - 7 * DAY));
+  });
+
+  it('joins what a stat held when only its points are cut to the zoom', () => {
+    const range = { from: 6, to: 26 };
+    const seen = { points: minutes(0, 20), previous: minutes(-1000, -980) };
+    const now = { points: minutes(20, 26), previous: minutes(-994, -974) };
+    const all = gatheredFigures(seen, now, range);
+    expect(all).toMatchObject({ points: minutes(6, 26), previous: minutes(-994, -974) });
+    expect(all.offset).toBe(1000);
+    const whole = { points: minutes(6, 26), previous: minutes(-994, -974) };
+    expect(gatheredFigures(seen, whole, range)).toBe(whole);
+  });
+
+  it('joins events and the comparison of a chart', () => {
+    const at = (t: number) => ({ t, label: `Deploy ${t}` });
+    const against = (from: number, to: number, offset = 1000, id = 'web') => ({
+      label: 'before',
+      offset,
+      series: web(minutes(from - offset, to - offset), id)
+    });
+    const drawn = (from: number, to: number, events: number[]): Drawn => ({
+      series: web(minutes(from, to)),
+      events: events.map(at),
+      expected: [],
+      against: against(from, to)
+    });
+    const seen = drawn(0, 20, [2, 8, 15]);
+    const range = { from: 6, to: 26 };
+    const all = gatheredDrawn(seen, drawn(25, 26, [25]), range);
+    expect(all.events).toEqual([8, 15, 25].map(at));
+    expect(gatheredDrawn(seen, drawn(25, 26, []), range).events).toEqual([8, 15].map(at));
+    expect(all.against?.series?.[0].points).toEqual([
+      ...minutes(6 - 1000, 20 - 1000),
+      ...minutes(25 - 1000, 26 - 1000)
+    ]);
+    for (const other of [against(25, 26, 7000), against(25, 26, 1000, 'cart')])
+      expect(gatheredDrawn(seen, { ...drawn(25, 26, []), against: other }, range).against).toBe(
+        other
+      );
+    const same = drawn(6, 26, [8, 25]);
+    expect(gatheredDrawn(seen, same, range)).toBe(same);
+  });
+
+  it('keeps the earlier half of series that carry their own comparison', () => {
+    const seen = { series: web(minutes(-20, 20)), events: [], expected: [], against: null };
+    const now = { ...seen, series: web(minutes(19, 26)) };
+    const all = gatheredDrawn(seen, now, { from: 6, to: 26 }, 20);
+    expect(all.series[0].points).toEqual(minutes(-14, 26));
   });
 
   it('uses the points as they are when the app sends the whole range', () => {

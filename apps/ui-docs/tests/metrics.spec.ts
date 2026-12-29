@@ -448,6 +448,30 @@ for (const paused of [false, true])
     }
   );
 
+test('a heatmap and a stat alone drop the old service while zoomed', async ({ page }) => {
+  await gotoDocs(page, '/components/metrics/metric-group');
+  const group = page.locator('section.group[aria-label="Service"]');
+  const plot = group.getByRole('slider', { name: 'Time on Latency' });
+  await drag(page, plot, 0.3, 0.6);
+  await page.mouse.move(0, 0);
+  await expect(undo(group)).toBeEnabled();
+  const average = (text: string) => parseFloat(text.replace('Average CPU', ''));
+  const before = await told(group);
+  await page.waitForTimeout(2500);
+  expect(await told(group)).toEqual(before);
+  await group.getByRole('radio', { name: 'billing' }).click();
+  await page.mouse.move(0, 0);
+  await expect
+    .poll(async () => average((await told(group)).stat))
+    .toBeLessThan(average(before.stat) * 0.6);
+  const after = await told(group);
+  expect(requests(after.charts.Latency)).toBeLessThan(requests(before.charts.Latency) * 0.75);
+  await undo(group).click();
+  await page.mouse.move(0, 0);
+  await expect.poll(async () => requests((await told(group)).charts.Latency)).toBe(4500);
+  expect(average((await told(group)).stat)).toBeLessThan(average(before.stat) * 0.75);
+});
+
 test('zooming out of a live group draws up to the newest point', everyMode, async ({ page }) => {
   await gotoDocs(page, '/components/metrics/metric-group');
   const group = page.locator('section.group[aria-label="Live"]');

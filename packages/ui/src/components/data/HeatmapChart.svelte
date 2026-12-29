@@ -1,7 +1,14 @@
 <script lang="ts">
   import { chartTime, timeTicks } from './chart';
   import { chartAxis } from './chart-axis.svelte';
-  import { firstAt, gatheredCells, keptEvents, named, quantileOf } from './chart-data';
+  import {
+    firstAt,
+    gatheredCells,
+    gatheredEvents,
+    keptEvents,
+    named,
+    quantileOf
+  } from './chart-data';
   import { chartLink, Hold } from './chart-link.svelte';
   import { appear, ChartMotion, vanish, type Frame } from './chart-motion.svelte';
   import { fitCanvas, inkOf, lookNow, watchLooks } from './chart-paint.svelte';
@@ -73,7 +80,8 @@
       }),
       gather: (seen, now) => {
         const cells = gatheredCells(seen.cells, now.cells, whole, stepOf(latest));
-        return cells === now.cells ? now : { ...now, cells };
+        const events = gatheredEvents(seen.events, now.events, whole);
+        return cells === now.cells && events === now.events ? now : { cells, events };
       }
     }
   );

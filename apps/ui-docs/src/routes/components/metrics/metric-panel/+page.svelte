@@ -12,6 +12,12 @@
       description: 'The data, its range and how to write a value.'
     },
     {
+      name: 'source',
+      type: 'string',
+      description:
+        'Names what the data is about, such as the service or query. When it changes, numbers held by a zoom or a pause are dropped.'
+    },
+    {
       name: 'mode',
       type: "'lines' | 'areas' | 'bars' | 'stacked' | 'stackedAreas' | 'top' | 'data'",
       default: "'lines'",

@@ -1,12 +1,13 @@
 <script lang="ts">
   import ChartBar from './ChartBar.svelte';
-  import { CHART_RANGES, keptEvents } from './chart-data';
+  import { CHART_RANGES, gatheredEvents, keptEvents } from './chart-data';
   import { provideChartAxis } from './chart-axis.svelte';
   import { Hold, provideChartLink } from './chart-link.svelte';
   import type { ChartLink } from './chart-link.svelte';
   import type { MetricGroupProps } from './types';
 
   let {
+    source = undefined,
     from = $bindable(),
     to = $bindable(),
     label = 'Metrics',
@@ -39,6 +40,7 @@
   });
 
   const link: ChartLink = provideChartLink({
+    source: () => source,
     range: () => whole,
     events: () => marked.current,
     compare: () => compare,
@@ -53,7 +55,12 @@
   const marked = new Hold(
     () => link.reading,
     () => events,
-    { key: () => link.turn, data: (events) => events, extend: keptEvents }
+    {
+      key: () => link.turn,
+      data: (events) => events,
+      extend: keptEvents,
+      gather: (seen, now) => (whole ? gatheredEvents(seen, now, whole) : now)
+    }
   );
 
   function pick(a: number, b: number, id: string | null) {

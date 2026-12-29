@@ -33,6 +33,7 @@ type Chart = () => { range: ChartRange | null; step: number };
 type Joined = { chart: Chart; key: () => string };
 
 type Base = {
+  source?: () => string | undefined;
   range?: () => ChartRange | undefined;
   events?: () => readonly ChartEvent[];
   compare?: () => string | null;
@@ -59,8 +60,11 @@ export class ChartLink {
   #charts = $state.raw<readonly Joined[]>([]);
   #keys = new WeakMap<Joined, string>();
   #turns = 0;
+  #source: { id: string | undefined } | null = null;
   #turn = $derived.by(() => {
-    let turned = false;
+    const id = this.#base.source?.();
+    let turned = !!this.#source && this.#source.id !== id;
+    this.#source = { id };
     for (const joined of this.#charts) {
       const key = joined.key();
       if ((this.#keys.get(joined) ?? key) !== key) turned = true;
