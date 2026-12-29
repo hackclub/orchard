@@ -49,7 +49,11 @@
   {@attach edges.watch}
   {@attach grouped('plate', { rows: '[data-rail-id]' })}
 >
-  <span class="here" data-rail-here aria-hidden="true" {@attach indicator(current, { stretch: 0 })}
+  <span
+    class="here"
+    data-rail-here
+    aria-hidden="true"
+    {@attach indicator(current, { stretch: 0, exact: true })}
   ></span>
   {#each groups as group (group.label)}
     <div class="group">

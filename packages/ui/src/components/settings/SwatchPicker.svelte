@@ -40,7 +40,11 @@
 </script>
 
 <div class="swatches" role="radiogroup" aria-label={label} style:--swatch={`${size}px`}>
-  <span class="ring" data-swatch-ring aria-hidden="true" {@attach indicator(picked, { stretch: 0 })}
+  <span
+    class="ring"
+    data-swatch-ring
+    aria-hidden="true"
+    {@attach indicator(picked, { stretch: 0, exact: true })}
   ></span>
   {#each options as opt, i (opt.value)}
     <Tooltip text={opt.label} placement="bottom">
