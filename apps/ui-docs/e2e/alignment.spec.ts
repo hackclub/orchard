@@ -1,4 +1,3 @@
-import { readdirSync } from 'node:fs';
 import { expect } from '@playwright/test';
 import { everyMode, gotoDocs, isNarrow, test } from './helpers';
 
@@ -11,71 +10,6 @@ const PAGES = [
   '/components',
   '/components/forms/button'
 ];
-
-const routes = readdirSync(new URL('../src/routes', import.meta.url), {
-  recursive: true,
-  encoding: 'utf8'
-})
-  .filter((file) => file.endsWith('+page.svelte'))
-  .map((file) => `/${file.replace(/\/?\+page\.svelte$/, '')}`)
-  .sort();
-const SHARDS = 8;
-
-for (let shard = 0; shard < SHARDS; shard++) {
-  test(`every page sits on one grid, part ${shard + 1}`, everyMode, async ({ warmPage: page }) => {
-    const narrow = isNarrow(page);
-    if (narrow) await page.setViewportSize({ width: 390, height: 844 });
-    const width = page.viewportSize()!.width;
-    const mine = routes.filter((_, i) => i % SHARDS === shard);
-    expect(mine.length).toBeGreaterThan(5);
-    for (const path of mine) {
-      await gotoDocs(page, path);
-      const seen = await page.evaluate(() => {
-        const box = (selector: string) => {
-          const rect = document.querySelector(selector)?.getBoundingClientRect();
-          return rect?.width
-            ? { left: rect.left, bottom: rect.bottom, width: rect.width, height: rect.height }
-            : null;
-        };
-        const clipped = (el: Element) => {
-          for (let up = el.parentElement; up && up !== document.body; up = up.parentElement)
-            if (getComputedStyle(up).overflowX !== 'visible') return true;
-          return false;
-        };
-        return {
-          sidebar: box('aside[data-material]'),
-          head: box('aside[data-material] nav > .top'),
-          bar: box('header[data-material]'),
-          title: box('main[data-page] h1'),
-          column: box('main[data-page] .sections'),
-          tools: box('[data-page] .page > .bar > :first-child'),
-          scrolls: document.documentElement.scrollWidth > innerWidth,
-          wide: [...document.querySelectorAll('[data-page] *')]
-            .filter((el) => el.getBoundingClientRect().width > innerWidth && !clipped(el))
-            .map((el) => `${el.tagName}.${el.getAttribute('class')}`)
-        };
-      });
-      const left = narrow ? 16 : 288;
-      expect(seen.scrolls, path).toBe(false);
-      expect(seen.wide, path).toEqual([]);
-      expect(seen.bar!.height, path).toBe(48);
-      expect(seen.bar!.left, path).toBe(narrow ? 0 : 256);
-      expect(seen.bar!.width, path).toBe(narrow ? width : width - 256);
-      if (narrow) expect(seen.sidebar, path).toBeNull();
-      else {
-        expect(seen.sidebar!.width, path).toBe(256);
-        expect(seen.sidebar!.left, path).toBe(0);
-        expect(seen.head!.bottom, path).toBe(seen.bar!.bottom);
-      }
-      if (path.startsWith('/screens/')) expect(seen.tools!.left, path).toBe(left);
-      else {
-        expect(seen.title!.left, path).toBe(left);
-        expect(seen.column!.left, path).toBe(left);
-        expect(seen.column!.width, path).toBe(narrow ? width - 32 : 768);
-      }
-    }
-  });
-}
 
 test('pages keep one rhythm', everyMode, async ({ warmPage: page }) => {
   for (const path of PAGES) {

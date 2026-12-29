@@ -502,7 +502,7 @@ test.describe('docs shell', () => {
     await gotoDocs(page, '/');
     const initial = await accent(page);
     await page.getByRole('button', { name: 'Accent colour' }).click();
-    await page.getByRole('button', { name: 'Accent preset Blue' }).click();
+    await page.getByRole('radio', { name: 'Blue' }).click();
     await expect.poll(() => accent(page)).not.toBe(initial);
     await page.reload();
     await page.locator('html[data-ready]:not(.font-wait)').waitFor({ state: 'attached' });

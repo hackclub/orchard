@@ -9,6 +9,7 @@ Docs and example screens for `@orchardlabs/ui`, built only from its tokens.
 - `TESSEL_PORT=<port> TESSEL_SHOTS=<folder> node scripts/look/index.mjs` from the repository root starts the docs and the dashboard on two free ports from `<port>` and saves a screenshot of every page. It uses an installed Chromium when Playwright's own is missing.
 - `pnpm --filter ui-docs test:e2e` builds the site, serves it and tests that (port from `UI_DOCS_PORT`, default 5180, or the next free one when another run holds it; set `PW_CHROMIUM_CHANNEL` or `PW_CHROMIUM_PATH` to use an installed Chrome, `UI_DOCS_REUSE_SERVER=1` to test what already runs on the port). Add `--trace retain-on-failure` to keep a trace of each failed test; it is off by default because it makes the run over a minute slower.
 - `pnpm --filter ui-docs test:motion` runs the slow motion and spotlight specs, and `test:sweeps` the ones that measure every page. `test:e2e` leaves both out, so that each run stays well under 20 minutes. Run all three for everything. A spec named on the command line, such as `cards`, always runs.
+- `e2e/acceptance.spec.ts` opens every page once and measures it at 1440x900 and 390x844, light and dark: nothing scrolls sideways, the edges are the same everywhere, focus shows a ring and a lift, cards lift, materials blur and turn solid, reduced motion moves nothing, text meets WCAG AA, and a component page has all its parts. A new page is in it by itself. Run it alone with `pnpm --filter ui-docs test:e2e acceptance`.
 - `pnpm --filter ui-docs test:contrast` measures the contrast of every page, state and overlay in light, dark and high contrast, with the same settings. `test:e2e` leaves this scan out. Set `CONTRAST_REPORT=<folder>` to also save every measurement there as JSON.
 
 ## What the site borrows
@@ -18,10 +19,10 @@ Shared by uiarc.dev, beui.dev, boardui.com, transitions.dev, bencho.dev, librari
 - Shape: laid out like Geist and Cloudscape. Foundations first, then components and screens, on one grid: a 256 sidebar, a 48 top bar over the content, and a 768 column that starts at the page gutter on every page.
 - Introduction: the prompt and the install command, a tile for each part, then the rules. `/components` is a gallery of tiles, and its All variations view has every state of every component with a button to copy its code.
 - Components: the live example first, with Preview and Code in one frame, then the variants as even tiles, props, keys, and do beside don't.
-- Navigation: one sidebar for everything, with search in the top bar. Below 1024 (1280 on a screen page) the sidebar is a sheet that grows from the menu button. From 1440 an On this page list sits beside the column.
+- Navigation: one sidebar for everything, with search in the top bar. Below 1024 (1280 on a screen page) the sidebar is a sheet that slides in from the left. From 1440 an On this page list sits beside the column.
 - Type: a confident heading, one muted line under it, small body text.
 - Colour: plain neutral pages, so the components carry the colour. Only the Orchard screens keep Orchard's tint. Light and dark are one click apart.
-- Motion: the library's springs. A gallery tile travels into its page, the sidebar highlight and the On this page marker glide, and code takes the preview's place in one frame. Reduced motion keeps only the fades.
+- Motion: the library's springs. A gallery tile travels into its page, the On this page marker glides, and code takes the preview's place in one frame. Reduced motion keeps only the fades.
 - Words (itsbatu.com/skills/ux-writing): name the thing, sentence case, nothing that repeats what is on screen.
 
 ## For agents
@@ -50,7 +51,7 @@ Shared by uiarc.dev, beui.dev, boardui.com, transitions.dev, bencho.dev, librari
 - `Panel`: a floating surface drawn in place, for showing a dialog or menu without opening it.
 - `CopyButton`: `text` and `label`. The icon turns into a check in place.
 - `MotionPicker`: Full, Reduced or Off in the top bar. `src/lib/motion.svelte.ts` sets the same `motion-reduce`, `motion-off` and `motion-full` classes as Orchard, and follows the system until someone picks.
-- `DocsNav`, `DocsBar`, `NavSheet` and `Toc`: the site's frame, used once in `src/routes/+layout.svelte` and `Page`. The library has no sheet that grows from its button and no list of a page's sections, so those two are built here. The sidebar and the crumbs are the library's.
+- `DocsNav`, `DocsBar`, `NavSheet` and `Toc`: the site's frame, used once in `src/routes/+layout.svelte` and `Page`. The library has no list of a page's sections, so that one is built here. The sidebar and the crumbs are the library's.
 - `ScreenPage`: the row above a screen, with its state (filled, loading, empty, error), its code and full screen. It hands the screen `view` and `retry`.
 
 ## Tests
@@ -69,3 +70,10 @@ Helpers:
 - `expectFocusTrap(page, { opener, dialog })`
 - `expectNoOverflow(page, scope?)`, skip intentional clipping with `data-allow-clip`
 - `gotoDocs(page, path)`, `setScheme(page, scheme)`
+
+## Not tried yet
+
+Everything here ran in Chromium on Linux.
+
+- Safari and Firefox: how they draw `backdrop-filter`, `corner-shape` and view transitions.
+- Real touch devices.
