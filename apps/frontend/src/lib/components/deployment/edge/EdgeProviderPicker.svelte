@@ -52,8 +52,8 @@
 <style>
 	.pick {
 		display: block;
-		flex: 0 1 8.5rem;
-		width: 8.5rem;
-		min-width: 6.5rem;
+		flex: 1 1 5.75rem;
+		max-width: 8.5rem;
+		min-width: 5.75rem;
 	}
 </style>
