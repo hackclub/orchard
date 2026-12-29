@@ -163,3 +163,7 @@
 .job-run-error {
 	margin-bottom: var(--space-4);
 }
+
+.job-runs-number {
+	padding-block: var(--space-2);
+}

@@ -450,7 +450,7 @@
 								<CellFacts
 									until="sm"
 									facts={[triggerName(run), relTime(run.startedAt ?? run.createdAt)]}
-									><span class="type-ident">#{run.number}</span></CellFacts
+									><span class="job-runs-number type-ident">#{run.number}</span></CellFacts
 								>
 							{:else if col.id === 'status'}
 								<JobStatusBadge status={run.status} />
