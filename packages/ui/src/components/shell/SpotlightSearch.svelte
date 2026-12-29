@@ -36,6 +36,8 @@
   const FALL_TRAIL = 0.08;
 
   let slot = $state<HTMLElement>();
+  let before = $state<HTMLElement>();
+  let after = $state<HTMLElement>();
   let layer = $state<HTMLElement>();
   let stage = $state<HTMLElement>();
   let flight = $state<HTMLElement>();
@@ -180,13 +182,14 @@
     if (!parent || !bar) return;
     if (bar.parentElement !== parent) {
       const focused = document.activeElement === input;
+      const next = to === 'slot' ? (after ?? null) : null;
       moving = true;
       const host = parent as HTMLElement & { moveBefore?: (n: Node, r: Node | null) => void };
       try {
-        if (host.moveBefore) host.moveBefore(bar, null);
-        else parent.appendChild(bar);
+        if (host.moveBefore) host.moveBefore(bar, next);
+        else parent.insertBefore(bar, next);
       } catch {
-        parent.appendChild(bar);
+        parent.insertBefore(bar, next);
       }
       if (focused && document.activeElement !== input) input?.focus({ preventScroll: true });
       moving = false;
@@ -201,6 +204,7 @@
     if (
       from instanceof HTMLElement &&
       from !== document.body &&
+      !from.hasAttribute('data-place') &&
       !layer.contains(from) &&
       !slot?.contains(from)
     ) {
@@ -409,6 +413,10 @@
       close(true);
       return;
     }
+    if (e.key === 'Tab') {
+      if (phase === 'open') (e.shiftKey ? before : after)?.focus({ preventScroll: true });
+      return;
+    }
     const flat = results?.flat ?? [];
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       if (!flat.length) return;
@@ -441,6 +449,7 @@
 <svelte:window onkeydown={onwindowkeydown} />
 
 <div class="slot" style:width data-away={phase !== 'closed' || undefined} bind:this={slot}>
+  <span class="place" data-place tabindex="-1" bind:this={before}></span>
   <span class="plate" aria-hidden="true"></span>
   <span class="ghost" aria-hidden="true" bind:this={ghost}>
     <span class="glyph"><Search size={16} strokeWidth={1.75} /></span>
@@ -543,6 +552,7 @@
       {onkeydown}
     />
   </div>
+  <span class="place" data-place tabindex="-1" bind:this={after}></span>
 </div>
 
 {#snippet shapes(edge: boolean)}
@@ -653,6 +663,10 @@
     initial-value: 0px;
   }
 
+  .place {
+    position: absolute;
+    outline: none;
+  }
   .slot {
     position: relative;
     display: block;

@@ -70,6 +70,8 @@ export function grow(options: GrowOptions) {
   return (el: HTMLElement) => {
     const kind = options.kind ?? 'popover';
     el.dataset.grow = kind;
+    const side = untrack(() => options.edge?.());
+    if (side) el.dataset.growEdge = side;
     let shown = false;
     let run = 0;
 
