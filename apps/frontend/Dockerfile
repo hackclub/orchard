@@ -14,7 +14,17 @@ COPY pnpm-workspace.yaml package.json pnpm-lock.yaml ./
 COPY apps/frontend/package.json ./apps/frontend/
 # Cache the pnpm store across builds (massive speedup on dep changes).
 RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
+    --mount=type=cache,id=pnpm-metadata,target=/root/.cache/pnpm \
     pnpm install --frozen-lockfile
+
+FROM base AS prod-deps
+WORKDIR /app
+
+COPY pnpm-workspace.yaml package.json pnpm-lock.yaml ./
+COPY apps/frontend/package.json ./apps/frontend/
+RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
+    --mount=type=cache,id=pnpm-metadata,target=/root/.cache/pnpm \
+    pnpm install --frozen-lockfile --prod --filter frontend
 
 FROM base AS builder
 WORKDIR /app
@@ -39,17 +49,16 @@ ENV NODE_ENV=production
 ENV PORT=3000
 ENV HOST=0.0.0.0
 
-COPY --from=builder /app/node_modules ./node_modules
+COPY --from=prod-deps /app/node_modules ./node_modules
 COPY --from=builder /app/apps/frontend/package.json ./apps/frontend/package.json
-COPY --from=builder /app/apps/frontend/node_modules ./apps/frontend/node_modules
+COPY --from=prod-deps /app/apps/frontend/node_modules ./apps/frontend/node_modules
 COPY --from=builder /app/apps/frontend/build ./apps/frontend/build
 COPY LICENSE ./LICENSE
 
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
            /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
            /usr/local/bin/pnpm /usr/local/bin/pnpx /usr/local/bin/yarn /usr/local/bin/yarnpkg \
-           /root/.cache/node /root/.local/share/pnpm \
-           /app/node_modules/.pnpm/esbuild@* /app/node_modules/.pnpm/@esbuild+*
+           /root/.cache/node /root/.local/share/pnpm
 
 EXPOSE 3000
 

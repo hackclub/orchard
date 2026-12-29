@@ -20,6 +20,10 @@ on:
         required: false
         type: boolean
         default: false
+      shared_cache:
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -61,7 +65,9 @@ jobs:
           secrets: ${{ inputs.service == 'server' && secrets.HOSTCTL_SIGNING_KEY != '' && format('hostctl_signing_key={0}', secrets.HOSTCTL_SIGNING_KEY) || '' }}
           outputs: type=image,name=ghcr.io/hackclub/orchard/${{ inputs.service }},push-by-digest=true,name-canonical=true,push=true
           no-cache-filters: ${{ inputs.service == 'server' && 'hostctl' || '' }}
-          cache-from: type=gha,scope=release-${{ inputs.service }}-${{ matrix.arch }}
+          cache-from: |
+            ${{ inputs.shared_cache != '' && format('type=gha,scope=release-{0}-{1}', inputs.shared_cache, matrix.arch) || '' }}
+            type=gha,scope=release-${{ inputs.service }}-${{ matrix.arch }}
           cache-to: type=gha,mode=max,scope=release-${{ inputs.service }}-${{ matrix.arch }}
       - run: |
           mkdir -p /tmp/digests
