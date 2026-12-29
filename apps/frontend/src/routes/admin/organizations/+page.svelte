@@ -14,6 +14,7 @@
 	import { apiFetch, instanceFeatures, toasts } from '$lib/stores';
 	import { formatCpuMilli, formatMemoryBytes } from '$lib/quantity';
 	import {
+		CellFacts,
 		ItemLabel,
 		Alert,
 		Button,
@@ -42,7 +43,6 @@
 		tip
 	} from '@orchardlabs/ui';
 	import { Avatar, ModalIntro, Stack } from '$lib/components/ui';
-	import CellFacts from '$lib/components/patterns/CellFacts.svelte';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import MessageLines from '$lib/components/admin/MessageLines.svelte';
 	import { loadClusterList } from '$lib/components/admin/clusters-api';

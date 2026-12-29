@@ -96,7 +96,7 @@
 <div class="jobs-page page-measure">
 	<div class="jobs-page-header">
 		<div>
-			<a href="/{orgSlug}/jobs" class="jobs-back-link lift-text" data-lift="control">
+			<a href="/{orgSlug}/jobs" class="jobs-back-link" data-lift="text">
 				<ArrowLeft size={14} />
 				Jobs
 			</a>

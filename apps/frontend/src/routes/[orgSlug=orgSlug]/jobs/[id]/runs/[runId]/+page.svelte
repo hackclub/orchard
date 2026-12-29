@@ -119,8 +119,8 @@
 			<div class="job-page-header-main">
 				<a
 					href="/{orgSlug}/jobs/{jobId}?tab=runs"
-					class="jobs-back-link lift-text"
-					data-lift="control"
+					class="jobs-back-link"
+					data-lift="text"
 					{@attach tip(() => run.jobName ?? undefined)}
 				>
 					<ArrowLeft size={14} />

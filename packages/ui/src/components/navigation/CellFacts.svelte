@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import type { CellFactsProps } from '../../contracts';
 
 	let {
 		until = 'md',
@@ -7,13 +7,7 @@
 		facts = [],
 		more = undefined,
 		children
-	}: {
-		until?: 'md' | 'lg';
-		indent?: boolean;
-		facts?: (string | null | undefined | false)[];
-		more?: Snippet;
-		children: Snippet;
-	} = $props();
+	}: CellFactsProps = $props();
 
 	const shown = $derived(facts.filter((fact) => !!fact));
 </script>
@@ -61,6 +55,17 @@
 		display: inline-block;
 		max-width: 100%;
 		overflow-wrap: anywhere;
+	}
+	@container (width < 30rem) {
+		.cell--sm {
+			display: flex;
+			flex: 1;
+			flex-direction: column;
+			min-width: 0;
+		}
+		.cell--sm .more {
+			display: flex;
+		}
 	}
 	@container (width < 40rem) {
 		.cell--md {

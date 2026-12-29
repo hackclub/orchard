@@ -305,7 +305,7 @@ and children derive from them. App icons, people's avatars and status dots keep 
 
 ## Page edges
 
-Every page centers with the `page-measure` class and sets its width through `--page-w`. It rounds the
+Every page centers with the library's `page-measure` class and sets its width through `--page-w`. It rounds the
 side margin down to 4px, so the sidebar, the top bar and the content stay on the grid at every window
 width. Never center a page with `margin: auto`: half of an odd remainder lands between pixels.
 
@@ -380,7 +380,7 @@ Actions that appear on hover (project + and →, the card's corner fan) show on 
 
 The ring comes from the library, and focus lifts what it lands on (R-LIFT-3 to R-LIFT-6). A control
 Orchard draws itself gets both from `data-lift`: `control`, `row`, `card` or `tile`. A text link outside
-a sentence adds the `lift-text` class, which lifts it without a shadow. Never write a focus ring or a
+a sentence takes `text`, which lifts it without a shadow. Never write a focus ring or a
 hover `transform` in a component. A component that needs its own transition sets `--motion-also`,
 because `transition` replaces the lift.
 

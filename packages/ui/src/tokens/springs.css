@@ -949,6 +949,11 @@
   --lift-shadow-control: var(--shadow-raised);
   --lift-wash-control: 0;
   --press-scale-control: 0.96;
+  --lift-scale-text: 1;
+  --lift-rise-text: 1px;
+  --lift-shadow-text: none;
+  --lift-wash-text: 0;
+  --press-scale-text: 0.96;
   --lift-scale-row: 1;
   --lift-rise-row: 1px;
   --lift-shadow-row: none;
@@ -984,6 +989,7 @@
 
 [data-scheme] {
   --lift-shadow-control: var(--shadow-raised);
+  --lift-shadow-text: none;
   --lift-shadow-row: none;
   --lift-shadow-tile: var(--shadow-lifted);
   --lift-shadow-card: var(--shadow-lifted);

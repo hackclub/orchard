@@ -25,21 +25,21 @@ Each curve is a spring: its response in seconds, and its damping, where 1 has no
 
 Everything is exported from `@orchardlabs/ui` and from `@orchardlabs/ui/motion`. A piece is used with `{@attach}`, except `arrive` and `depart`, which are Svelte transitions. The CSS is in `src/motion/interaction.css` and comes with `tokens.css`.
 
-| Piece         | When to use it                                                                                      | Usage                                                                          |
-| ------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `lift`        | A surface that is one target: `control`, `row`, `tile` or `card`. Hover and keyboard focus lift it  | `<a href={app.href} {@attach lift('card')}>`                                   |
-| `press`       | Something that is pressed but does not lift. `tint` is for what opens an overlay, and for menu rows | `<button {@attach press('control')}>`                                          |
-| `group`       | 2 to 12 cards or tiles: `dim` steps the others back from the one in use                             | `<ul {@attach group('dim')}>`                                                  |
-| `group`       | A sidebar, tab bar, segmented control or toolbar: `plate` puts one highlight on the row in use      | `<nav {@attach group('plate', { rows: 'a' })}>`                                |
-| `group`       | A stack of avatars: `part` moves the neighbors aside                                                | `<ul {@attach group('part')}>`                                                 |
-| `grow`        | A menu, popover, tooltip, dialog or sheet: it starts at what opened it and goes back there          | `{@attach grow({ open: () => open, trigger: () => button, kind: 'popover' })}` |
-| `arrive`      | A row or card added to a keyed list                                                                 | `<li in:arrive out:depart>`                                                    |
-| `depart`      | A row or card removed from a keyed list. It gives up its space at once                              | `<li in:arrive out:depart>`                                                    |
-| `reflow`      | The list itself: siblings move to their new places when one arrives, leaves or changes order        | `<ul {@attach reflow()}>`                                                      |
-| `stagger`     | A group that arrives as one scene, once on a screen                                                 | `<ul {@attach stagger()}>`                                                     |
-| `resize`      | The one container whose size follows its content                                                    | `<div {@attach resize()}>`                                                     |
-| `shared`      | The same thing in two views: it travels from one to the other                                       | `<img {@attach shared(`icon-${app.id}`)}>`                                     |
-| `carryShared` | Once in the layout, so `shared` parts travel and the page cross-fades                               | `onNavigate(carryShared)`                                                      |
+| Piece         | When to use it                                                                                             | Usage                                                                          |
+| ------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `lift`        | A surface that is one target: `control`, `text`, `row`, `tile` or `card`. Hover and keyboard focus lift it | `<a href={app.href} {@attach lift('card')}>`                                   |
+| `press`       | Something that is pressed but does not lift. `tint` is for what opens an overlay, and for menu rows        | `<button {@attach press('control')}>`                                          |
+| `group`       | 2 to 12 cards or tiles: `dim` steps the others back from the one in use                                    | `<ul {@attach group('dim')}>`                                                  |
+| `group`       | A sidebar, tab bar, segmented control or toolbar: `plate` puts one highlight on the row in use             | `<nav {@attach group('plate', { rows: 'a' })}>`                                |
+| `group`       | A stack of avatars: `part` moves the neighbors aside                                                       | `<ul {@attach group('part')}>`                                                 |
+| `grow`        | A menu, popover, tooltip, dialog or sheet: it starts at what opened it and goes back there                 | `{@attach grow({ open: () => open, trigger: () => button, kind: 'popover' })}` |
+| `arrive`      | A row or card added to a keyed list                                                                        | `<li in:arrive out:depart>`                                                    |
+| `depart`      | A row or card removed from a keyed list. It gives up its space at once                                     | `<li in:arrive out:depart>`                                                    |
+| `reflow`      | The list itself: siblings move to their new places when one arrives, leaves or changes order               | `<ul {@attach reflow()}>`                                                      |
+| `stagger`     | A group that arrives as one scene, once on a screen                                                        | `<ul {@attach stagger()}>`                                                     |
+| `resize`      | The one container whose size follows its content                                                           | `<div {@attach resize()}>`                                                     |
+| `shared`      | The same thing in two views: it travels from one to the other                                              | `<img {@attach shared(`icon-${app.id}`)}>`                                     |
+| `carryShared` | Once in the layout, so `shared` parts travel and the page cross-fades                                      | `onNavigate(carryShared)`                                                      |
 
 How each piece behaves:
 

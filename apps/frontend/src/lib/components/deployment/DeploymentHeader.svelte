@@ -270,8 +270,8 @@
 	<div class="dh-facts">
 		{#if primaryDomain}
 			<a
-				class="dh-domain lift-text"
-				data-lift="control"
+				class="dh-domain"
+				data-lift="text"
 				href={ingressUrl(primaryDomain)}
 				target="_blank"
 				rel="noopener noreferrer"
@@ -306,9 +306,8 @@
 		{#if repoLabel || _commitLead}
 			<Tooltip text={sourceTitle} delay={200}>
 				<a
-					class="dh-source lift-text"
-					style:--lift-rise="var(--lift-rise-control)"
-					data-lift="control"
+					class="dh-source"
+					data-lift="text"
 					href={commitUrl ?? deployment.githubRepo?.replace(/\.git$/, '') ?? undefined}
 					target="_blank"
 					rel="noopener noreferrer"

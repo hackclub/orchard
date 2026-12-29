@@ -4,6 +4,7 @@
 	import { Activity, MoreHorizontal, Plus, Power, Star, Trash2 } from 'lucide-svelte';
 	import { toasts } from '$lib/stores';
 	import {
+		CellFacts,
 		ItemLabel,
 		Alert,
 		Badge,
@@ -21,7 +22,6 @@
 		Swap
 	} from '@orchardlabs/ui';
 	import { Stack } from '$lib/components/ui';
-	import CellFacts from '$lib/components/patterns/CellFacts.svelte';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import ConnectClusterModal from '$lib/components/admin/ConnectClusterModal.svelte';
 	import {

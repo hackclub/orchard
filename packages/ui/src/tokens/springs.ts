@@ -54,7 +54,7 @@ export const REDUCED = { spring: 150, fade: 90 } as const;
 
 export const EXIT_SCALE = 0.65;
 
-export type LiftKind = 'control' | 'row' | 'tile' | 'card';
+export type LiftKind = 'control' | 'text' | 'row' | 'tile' | 'card';
 
 export type PressKind = LiftKind | 'tint';
 
@@ -62,6 +62,7 @@ export type LiftSpec = { scale: number; rise: number; shadow: string; wash: numb
 
 export const LIFT: Record<LiftKind, LiftSpec> = {
   control: { scale: 1, rise: 1, shadow: 'var(--shadow-raised)', wash: 0, press: 0.96 },
+  text: { scale: 1, rise: 1, shadow: 'none', wash: 0, press: 0.96 },
   row: { scale: 1, rise: 1, shadow: 'none', wash: 0.07, press: 0.98 },
   tile: { scale: 1.02, rise: 2, shadow: 'var(--shadow-lifted)', wash: 0, press: 0.99 },
   card: { scale: 1.02, rise: 2, shadow: 'var(--shadow-lifted)', wash: 0, press: 0.99 }

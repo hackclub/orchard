@@ -5,6 +5,7 @@
 	import { springRotate } from '$lib/utils/motion.svelte';
 	import { ChevronRight, RefreshCw } from 'lucide-svelte';
 	import {
+		CellFacts,
 		ItemLabel,
 		Alert,
 		Button,
@@ -18,7 +19,6 @@
 		tip
 	} from '@orchardlabs/ui';
 	import { Avatar, Stack } from '$lib/components/ui';
-	import CellFacts from '$lib/components/patterns/CellFacts.svelte';
 	import { plural } from '$lib/components/admin/clusters';
 
 	interface UsageRow {
