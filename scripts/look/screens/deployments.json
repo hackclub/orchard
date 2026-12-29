@@ -1,6 +1,9 @@
 {
   "screens": [
-    { "name": "overview", "path": "/ysws/deployments/d0bca65b-72a9-4e08-801e-95eb749a777f" },
+    {
+      "name": "overview",
+      "path": "/ysws/deployments/d0bca65b-72a9-4e08-801e-95eb749a777f"
+    },
     {
       "name": "running-build",
       "path": "/ysws/compose-stacks/0e3dbc98-7982-49fd-804f-60424f543acd"
@@ -17,10 +20,41 @@
       "name": "settings",
       "path": "/ysws/deployments/d0bca65b-72a9-4e08-801e-95eb749a777f?tab=settings"
     },
-    { "name": "pods", "path": "/ysws/deployments/5982684c-915c-4755-8c67-71fadaf05566" },
+    {
+      "name": "pods",
+      "path": "/ysws/deployments/5982684c-915c-4755-8c67-71fadaf05566"
+    },
     {
       "name": "compose-stack",
       "path": "/ysws/compose-stacks/2b3aa939-0f8b-40d6-884c-3fd678a946d0"
+    },
+    {
+      "name": "variables",
+      "path": "/ysws/deployments/d0bca65b-72a9-4e08-801e-95eb749a777f?tab=variables"
+    },
+    {
+      "name": "files",
+      "path": "/ysws/deployments/d0bca65b-72a9-4e08-801e-95eb749a777f?tab=files"
+    },
+    {
+      "name": "network",
+      "path": "/ysws/deployments/d0bca65b-72a9-4e08-801e-95eb749a777f?tab=network"
+    },
+    {
+      "name": "progress",
+      "path": "/ysws/deployments/d0bca65b-72a9-4e08-801e-95eb749a777f/progress"
+    },
+    {
+      "name": "missing",
+      "path": "/ysws/deployments/00000000-0000-4000-8000-000000000000"
+    },
+    {
+      "name": "deploys",
+      "path": "/ysws/deployments/d0bca65b-72a9-4e08-801e-95eb749a777f?tab=deploys"
+    },
+    {
+      "name": "security",
+      "path": "/ysws/deployments/d0bca65b-72a9-4e08-801e-95eb749a777f?tab=security"
     }
   ]
 }

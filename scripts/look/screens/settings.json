@@ -1,15 +1,133 @@
 {
   "screens": [
-    { "name": "org-database", "path": "/ysws/settings?tab=database" },
-    { "name": "org-members", "path": "/ysws/settings?tab=members" },
+    {
+      "name": "org-database",
+      "path": "/ysws/settings?tab=database"
+    },
+    {
+      "name": "org-members",
+      "path": "/ysws/settings?tab=members"
+    },
     {
       "name": "org-notifications",
       "path": "/ysws/settings?tab=notifications",
       "earlyAccess": true
     },
-    { "name": "usage", "path": "/ysws/usage" },
-    { "name": "user-profile", "path": "/user/settings?tab=profile" },
-    { "name": "theme", "path": "/user/settings?tab=appearance" },
-    { "name": "admin-overview", "path": "/admin" }
+    {
+      "name": "usage",
+      "path": "/ysws/usage"
+    },
+    {
+      "name": "user-profile",
+      "path": "/user/settings?tab=profile"
+    },
+    {
+      "name": "theme",
+      "path": "/user/settings?tab=appearance"
+    },
+    {
+      "name": "admin-overview",
+      "path": "/admin"
+    },
+    {
+      "name": "org-registries",
+      "path": "/ysws/settings?tab=registries"
+    },
+    {
+      "name": "org-backups",
+      "path": "/ysws/settings?tab=backups"
+    },
+    {
+      "name": "org-status",
+      "path": "/ysws/settings?tab=status"
+    },
+    {
+      "name": "org-sso",
+      "path": "/ysws/settings?tab=sso"
+    },
+    {
+      "name": "org-scim",
+      "path": "/ysws/settings?tab=scim"
+    },
+    {
+      "name": "org-audit",
+      "path": "/ysws/settings?tab=audit"
+    },
+    {
+      "name": "usage-members",
+      "path": "/ysws/usage?tab=members"
+    },
+    {
+      "name": "user-connections",
+      "path": "/user/settings?tab=connections"
+    },
+    {
+      "name": "user-tokens",
+      "path": "/user/settings?tab=tokens"
+    },
+    {
+      "name": "user-security",
+      "path": "/user/settings?tab=security"
+    },
+    {
+      "name": "user-accessibility",
+      "path": "/user/settings?tab=accessibility"
+    },
+    {
+      "name": "user-logs",
+      "path": "/user/settings?tab=logs"
+    },
+    {
+      "name": "admin-users",
+      "path": "/admin/users"
+    },
+    {
+      "name": "admin-organizations",
+      "path": "/admin/organizations"
+    },
+    {
+      "name": "admin-clusters",
+      "path": "/admin/clusters"
+    },
+    {
+      "name": "admin-nodes",
+      "path": "/admin/nodes"
+    },
+    {
+      "name": "admin-networking",
+      "path": "/admin/networking"
+    },
+    {
+      "name": "admin-usage",
+      "path": "/admin/usage"
+    },
+    {
+      "name": "admin-limits",
+      "path": "/admin/limits"
+    },
+    {
+      "name": "admin-audit-logs",
+      "path": "/admin/audit-logs"
+    },
+    {
+      "name": "admin-backfill",
+      "path": "/admin/backfill"
+    },
+    {
+      "name": "admin-build-cache",
+      "path": "/admin/build-cache"
+    },
+    {
+      "name": "admin-grafts",
+      "path": "/admin/grafts"
+    },
+    {
+      "name": "admin-instance",
+      "path": "/admin/instance"
+    },
+    {
+      "name": "admin-sso",
+      "path": "/admin/sso"
+    }
   ]
 }
