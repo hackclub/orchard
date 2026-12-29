@@ -115,7 +115,8 @@
   .auth {
     --sheet-pad: var(--space-6);
     --sheet-inner-r: var(--radius-floor);
-    --sheet-r: calc(var(--radius-sheet) * var(--corner-scale));
+    --sheet-base: var(--radius-sheet);
+    --sheet-r: calc(var(--sheet-base) * var(--corner-scale));
     position: relative;
     min-height: var(--screen-h, 100dvh);
     isolation: isolate;
@@ -240,7 +241,7 @@
     padding-top: 3rem;
   }
   .sheet {
-    --radius-control-lg: max(var(--radius-control), calc(var(--radius-sheet) - var(--sheet-pad)));
+    --radius-control-lg: max(var(--radius-control), calc(var(--sheet-base) - var(--sheet-pad)));
     width: min(100%, 25rem);
     padding: var(--sheet-pad);
     border-radius: var(--sheet-r);
@@ -300,6 +301,9 @@
     }
   }
   @media (max-width: 40rem) {
+    .auth {
+      --sheet-base: var(--radius-card);
+    }
     .auth:not(.auth--hero) .stage {
       padding: var(--space-16) var(--space-2) 10rem;
     }

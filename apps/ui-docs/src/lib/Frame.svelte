@@ -88,6 +88,8 @@
         <span class="thumb" aria-hidden="true"></span>
         <button
           type="button"
+          class="ui-held"
+          data-label="Preview"
           aria-pressed={!open}
           aria-label="Show preview{suffix}"
           onclick={() => show(false)}
@@ -95,6 +97,8 @@
         >
         <button
           type="button"
+          class="ui-held"
+          data-label="Code"
           aria-pressed={open}
           aria-controls={uid}
           aria-label="Show code{suffix}"
@@ -172,6 +176,7 @@
   .switch button {
     --rond: var(--rond-selected);
     z-index: 1;
+    place-content: center;
     padding: 0 var(--space-3);
     border: 0;
     border-radius: inherit;

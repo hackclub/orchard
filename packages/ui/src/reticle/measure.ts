@@ -63,11 +63,18 @@ export function painted(el: Element) {
   );
 }
 
+const firstLineBox = (el: Element) =>
+  (getComputedStyle(el).display === 'inline' && el.getClientRects()[0]) ||
+  el.getBoundingClientRect();
+
 export function cornersOf(el: Element) {
   const style = getComputedStyle(el);
-  const { width, height } = el.getBoundingClientRect();
+  const { width, height } = firstLineBox(el);
   const round = Math.min(width, height) / 2;
-  const own = el instanceof HTMLElement && el.offsetWidth ? width / el.offsetWidth : 1;
+  const own =
+    el instanceof HTMLElement && el.offsetWidth
+      ? el.getBoundingClientRect().width / el.offsetWidth
+      : 1;
   const zoom = Math.abs(own - 1) > 0.03 ? own : 1;
   const scale = px(style.getPropertyValue('--corner-scale')) || 1;
   return (['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'] as const).map((corner) => {
@@ -85,7 +92,7 @@ export function radiusOf(el: Element) {
 }
 
 export function fullyRound(el: Element) {
-  const { width, height } = el.getBoundingClientRect();
+  const { width, height } = firstLineBox(el);
   return Math.min(...cornersOf(el)) >= Math.min(width, height) / 2 - 0.5;
 }
 
@@ -292,7 +299,7 @@ export function radiusIssues(root: Element): Issue[] {
     if (el instanceof SVGElement || el.closest('[data-reticle], [data-reticle-skip]')) continue;
     const radius = radiusOf(el);
     if (!radius || !painted(el) || !visible(el) || exempt(el)) continue;
-    const { width, height } = el.getBoundingClientRect();
+    const { width, height } = firstLineBox(el);
     const short = Math.min(width, height);
     const nest = nesting(el);
     if (nest && !nest.ok && !capsule(el) && !el.matches(TILE))
