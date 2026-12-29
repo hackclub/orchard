@@ -133,6 +133,44 @@ test('a box that holds several lines never takes a capsule corner', () => {
 	assert.equal(css('padding: 0 var(--space-4);'), 0);
 });
 
+test('a mark radius stops at 24 px, and a taller control takes the control radius', () => {
+	const css = (rest: string, radius = 'mark') =>
+		count(
+			'rawRadii',
+			`.close-btn { border-radius: var(--radius-${radius}); corner-shape: var(--corner-capsule); ${rest} }`,
+			'a.css'
+		);
+	assert.equal(css('width: 1.5rem; height: 1.5rem;'), 0);
+	assert.equal(css('min-height: 1.5rem;', 'mark-sm'), 0);
+	assert.equal(css('width: 1.75rem; height: 1.75rem;'), 1);
+	assert.equal(css('min-height: var(--control-sm);'), 1);
+	assert.equal(css('height: var(--control-md);', 'mark-sm'), 1);
+	assert.equal(css('width: 1.75rem; height: 1.75rem;', 'control'), 0);
+	assert.equal(css('min-height: var(--control-sm);', 'control'), 0);
+});
+
+test('a wrapper follows the text area or icon tile inside it', () => {
+	const box = (inner: string, corner: string) =>
+		count(
+			'rawRadii',
+			`<div class="a" ondrop={(e) => drop(e)}>
+				${inner}
+			</div><style>.a { ${corner} }</style>`
+		);
+	const capsule = 'border-radius: var(--radius-control); corner-shape: var(--corner-capsule);';
+	const surface =
+		'border-radius: calc(var(--radius-panel) * var(--corner-scale)); corner-shape: var(--corner);';
+	for (const inner of [
+		'<Textarea rows={8} />',
+		'<textarea></textarea>',
+		'<ToneTile size={32} />'
+	]) {
+		assert.equal(box(inner, capsule), 1, inner);
+		assert.equal(box(inner, surface), 0, inner);
+	}
+	assert.equal(box('<Input />', capsule), 0);
+});
+
 test('negative times and important sizes are found', () => {
 	assert.equal(count('rawDurations', '.a { animation-delay: -200ms; }', 'a.css'), 1);
 	assert.equal(count('rawDurations', '.a { animation-delay: var(--wait-200ms); }', 'a.css'), 0);

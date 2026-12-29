@@ -1239,7 +1239,7 @@
 		background: none;
 		color: var(--surface-muted);
 		padding: var(--space-2);
-		border-radius: var(--radius-mark);
+		border-radius: var(--radius-control);
 		corner-shape: var(--corner-capsule);
 	}
 

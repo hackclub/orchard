@@ -669,7 +669,7 @@
 		justify-content: center;
 		width: 1.75rem;
 		height: 1.75rem;
-		border-radius: var(--radius-mark);
+		border-radius: var(--radius-control);
 		corner-shape: var(--corner-capsule);
 		border: none;
 		background: none;

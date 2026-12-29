@@ -464,7 +464,7 @@
 		width: 100%;
 		min-height: var(--control-sm);
 		padding: 0 var(--control-pad-sm);
-		border-radius: var(--radius-mark);
+		border-radius: var(--radius-control);
 		corner-shape: var(--corner-capsule);
 		text-align: left;
 		color: var(--text-default);
@@ -523,7 +523,7 @@
 		align-items: center;
 		width: 100%;
 		padding: 0 var(--control-pad-sm);
-		border-radius: var(--radius-mark);
+		border-radius: var(--radius-control);
 		corner-shape: var(--corner-capsule);
 		text-align: left;
 		color: var(--console-text);

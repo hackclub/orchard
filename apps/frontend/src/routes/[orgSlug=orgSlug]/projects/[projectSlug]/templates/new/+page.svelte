@@ -1394,7 +1394,7 @@ resources:
 		justify-content: center;
 		width: var(--control-md);
 		height: var(--control-md);
-		border-radius: var(--radius-mark);
+		border-radius: var(--radius-control);
 		corner-shape: var(--corner-capsule);
 		border: none;
 		background: transparent;

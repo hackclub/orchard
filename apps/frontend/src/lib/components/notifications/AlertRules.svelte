@@ -338,8 +338,8 @@
 	}
 	.tile {
 		display: inline-flex;
-		border-radius: var(--radius-control);
-		corner-shape: var(--corner-capsule);
+		border-radius: calc(var(--radius-tile-md) * var(--corner-scale));
+		corner-shape: var(--corner);
 	}
 	.sep {
 		color: var(--text-faint);

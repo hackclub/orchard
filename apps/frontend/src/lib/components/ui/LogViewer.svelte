@@ -991,7 +991,7 @@
 		height: 1.75rem;
 		padding: 0;
 		border: none;
-		border-radius: var(--radius-mark);
+		border-radius: var(--radius-control);
 		corner-shape: var(--corner-capsule);
 		background: none;
 		color: var(--text-muted);

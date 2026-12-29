@@ -1698,7 +1698,7 @@
 		line-height: var(--lh-caption);
 		font-weight: 600;
 		padding: var(--space-1) var(--space-3);
-		border-radius: var(--radius-mark);
+		border-radius: var(--radius-control);
 		corner-shape: var(--corner-capsule);
 		cursor: pointer;
 		border: 1px solid rgba(120, 120, 128, 0.2);
