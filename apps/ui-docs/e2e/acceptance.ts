@@ -45,6 +45,19 @@ export const install = (page: Page) =>
       return found;
     };
 
+    const paints = (el: Element) => {
+      if (el.matches('img, canvas, video, svg, input, textarea')) return true;
+      if ([...el.childNodes].some((node) => node.nodeType === 3 && node.textContent?.trim()))
+        return true;
+      return styles(el).some(
+        ({ backgroundColor, backgroundImage, borderTopWidth, borderLeftWidth, boxShadow }) =>
+          read(backgroundColor)[3] > 0 ||
+          backgroundImage !== 'none' ||
+          boxShadow !== 'none' ||
+          parseFloat(borderTopWidth) + parseFloat(borderLeftWidth) > 0
+      );
+    };
+
     const flat = (transform: string) => {
       try {
         return new DOMMatrix(transform).isIdentity;
@@ -86,6 +99,7 @@ export const install = (page: Page) =>
       if (el.matches('[role=log], [role=region]')) return [el];
       const own = el.matches('input') ? (el.closest('label') ?? el) : el;
       const near: Element[] = [el, ...own.querySelectorAll('*')];
+      if (el.nextElementSibling) near.push(el.nextElementSibling);
       for (let up = el.parentElement, far = 0; up && far < 3; up = up.parentElement, far++) {
         if (up.matches('main, nav, body, dialog, [role=dialog]')) break;
         near.push(up);
@@ -99,7 +113,7 @@ export const install = (page: Page) =>
         translate,
         scale
       ]
-        .filter((value) => value && value !== 'none' && value !== '1')
+        .filter((value) => value && !/^(none|1|0px( 0px)*)$/.test(value))
         .join(' ');
     const spins = (one: Animation) => one.effect?.getComputedTiming().iterations === Infinity;
     const lookOf = (el: Element) => {
@@ -110,6 +124,7 @@ export const install = (page: Page) =>
         ...(el.closest('[data-group]')?.querySelectorAll('[data-group-plate]') ?? [])
       ];
       return {
+        open: el.getAttribute('aria-expanded'),
         ring: near
           .map((one) =>
             one.outlineStyle === 'none' ? '' : `${one.outlineWidth} ${one.outlineColor}`
@@ -134,16 +149,15 @@ export const install = (page: Page) =>
     const FIELDS =
       'input:not([type=checkbox], [type=radio]), textarea, select, [contenteditable=true], [role=slider], [role=log], [role=region], [role=application], [role=img], [tabindex]:not(a, button, label)';
     const ITEMS =
-      '.ui-inset, [data-press]:not([data-lift]), [aria-haspopup], [aria-expanded], [role=combobox], [role=tab], [role=radio], [role^=menuitem], [role=option]';
+      '.ui-inset, [aria-haspopup], [popovertarget], [role=combobox], [role=tab], [role^=menuitem], [role=option]';
     const GROUPS =
-      'nav, aside, header, table, [role=tablist], [role=radiogroup], [role=toolbar], [role=menu], [role=listbox], [role=group]';
+      'nav, aside[data-material], header[data-material], [data-switcher], [role=tablist], [role=radiogroup], [role=toolbar], [role=menu], [role=listbox], tr, [role=row]';
+    const BOXED = ':has(> input:not([type=checkbox], [type=radio])), :has(> .field > input)';
+    const CHOSEN = '[aria-selected=true], [aria-checked=true], [aria-current], :checked';
     const need = (el: Element) => {
       if (el.matches(FIELDS) || el.matches('[aria-disabled=true]')) return 'ring';
-      if (el.matches(ITEMS) || el.closest(GROUPS))
-        return el.matches('[aria-selected=true], [aria-checked=true], [aria-current]')
-          ? 'ring'
-          : 'highlight';
-      return 'lift';
+      if (!el.matches(ITEMS) && !el.closest(GROUPS) && !el.closest(BOXED)) return 'lift';
+      return el.matches(CHOSEN) ? 'ring' : 'highlight';
     };
 
     let before = new Map<Element, Look>();
@@ -157,10 +171,13 @@ export const install = (page: Page) =>
       reached.add(el);
       const on = lookOf(el);
       const changed = (...keys: (keyof Look)[]) => keys.some((key) => on[key] !== off[key]);
+      if (on.open === 'true' && off.open === 'false') return;
       if (still) {
-        if (changed('rise')) met.moved.push(name(el));
+        if (changed('rise') && !el.matches('input[role=combobox]')) met.moved.push(name(el));
         return;
       }
+      const opens = el.matches('input[role=combobox]') && changed('rise', 'shadow');
+      if (opens) return;
       if (!changed('ring') || !/[2-9]px/.test(on.ring)) met.bare.push(name(el));
       const wanted = need(el);
       if (wanted === 'lift' && !changed('rise', 'shadow')) met.flat.push(name(el));
@@ -189,106 +206,223 @@ export const install = (page: Page) =>
     };
     const PICTURE = 'img, canvas, video, picture, svg image, [data-on-media]';
 
-    type Layer = { color: number[]; material: boolean; picture: boolean };
-    const layersOf = (el: Element): Layer[] => {
+    const board = new OffscreenCanvas(24, 6).getContext('2d', { willReadFrequently: true })!;
+    const shades = (source: CanvasImageSource, ...from: number[]) => {
+      board.imageSmoothingEnabled = false;
+      board.clearRect(0, 0, 24, 6);
+      const [x, y, w, h] = from;
+      board.drawImage(source, x, y, w, h, 0, 0, 24, 6);
+      const { data } = board.getImageData(0, 0, 24, 6);
+      const seen = new Map<string, number[]>();
+      for (let i = 0; i < data.length; i += 4) {
+        const [r, g, b, a] = data.subarray(i, i + 4);
+        seen.set(`${r} ${g} ${b} ${a}`, [r, g, b, a / 255]);
+      }
+      return [...seen.values()];
+    };
+    const drawnUnder = (el: Element, text: DOMRect) => {
+      const box = el.getBoundingClientRect();
+      const isImage = el instanceof HTMLImageElement;
+      if (!isImage && !(el instanceof HTMLCanvasElement)) return;
+      const [w, h] = isImage ? [el.naturalWidth, el.naturalHeight] : [el.width, el.height];
+      if (!w || !h || !box.width || !box.height) return;
+      const fit = getComputedStyle(el).objectFit;
+      const [across, down] = [box.width / w, box.height / h];
+      const cover = Math.max(across, down);
+      const [sx, sy] = fit === 'cover' ? [cover, cover] : [across, down];
+      const left = (text.left - box.left - (box.width - w * sx) / 2) / sx;
+      const top = (text.top - box.top - (box.height - h * sy) / 2) / sy;
+      try {
+        if (!isImage && !el.getContext('2d')) return;
+        return shades(el, left, top, text.width / sx, text.height / sy);
+      } catch {
+        return;
+      }
+    };
+
+    type Layer = {
+      color: number[];
+      material: boolean;
+      picture: boolean;
+      image?: boolean;
+      stops?: number[][];
+    };
+    const layersOf = (el: Element, text?: DOMRect): Layer[] => {
       const all = strength(el);
+      if (el instanceof SVGGeometryElement) {
+        const { fill, fillOpacity } = getComputedStyle(el);
+        const [r, g, b, a] = fill === 'none' || fill.startsWith('url') ? [0, 0, 0, 0] : read(fill);
+        const color = [r, g, b, a * all * Number(fillOpacity)];
+        return color[3] ? [{ color, material: false, picture: false }] : [];
+      }
       const material = getComputedStyle(el).backdropFilter !== 'none';
       return styles(el).flatMap((style, i) => {
         if (i && (style.position !== 'absolute' || style.inset !== '0px')) return [];
         const [r, g, b, a] = read(style.backgroundColor);
-        const picture = (!i && el.matches(PICTURE)) || /url\(|gradient/.test(style.backgroundImage);
+        const pixels = !i && text ? drawnUnder(el, text) : undefined;
+        if (pixels) {
+          const stops = pixels.map(([r, g, b, a]) => [r, g, b, a * all]);
+          return [{ color: [0, 0, 0, 0], material: false, picture: true, image: true, stops }];
+        }
+        const hairline = /(^| )[0-2]px/.test(style.backgroundSize);
+        const drawing = hairline ? 'none' : style.backgroundImage;
+        const picture = (!i && el.matches(PICTURE)) || /url\(|gradient/.test(drawing);
         const color = [r, g, b, a * all * (i ? Number(style.opacity) : 1)];
-        return color[3] || picture ? [{ color, material: material && !i, picture }] : [];
+        const stops =
+          /gradient/.test(drawing) && !/url\(/.test(drawing)
+            ? (drawing.match(/(?:rgba?|color|oklab|oklch|lab|lch|hsla?)\([^()]*\)/g) ?? [])
+                .map(read)
+                .map(([r, g, b, a]) => [r, g, b, a * all * (i ? Number(style.opacity) : 1)])
+            : undefined;
+        return color[3] || picture
+          ? [{ color, material: material && !i, picture, image: picture && !stops, stops }]
+          : [];
       });
     };
 
     const readable = async (from = 'body') => {
       const low: string[] = [];
       let words = 0;
-      let pictured = 0;
       const done = new Set<Node>();
       const style = document.createElement('style');
       style.textContent = '* { pointer-events: auto !important; transition: none !important }';
       document.head.append(style);
+      const still = [...document.querySelectorAll('[inert]')];
+      for (const el of still) el.removeAttribute('inert');
+      const spoken = (el: Element) => {
+        for (let up: Element | null = el; up && up !== document.body; up = up.parentElement) {
+          const { clipPath, clip, position, overflow } = getComputedStyle(up);
+          if (clipPath === 'inset(50%)' || (position === 'absolute' && clip.startsWith('rect(0px')))
+            return true;
+          const { width, height } = up.getBoundingClientRect();
+          if (width <= 1.5 && height <= 1.5 && overflow !== 'visible') return true;
+        }
+        return false;
+      };
+      const covered = new Set<string>();
+      const pictured = new Set<string>();
+      const cut = (el: Element, x: number, y: number) => {
+        for (let up: Element | null = el; up && up !== document.body; up = up.parentElement) {
+          const { clipPath, overflowX } = getComputedStyle(up);
+          if (clipPath !== 'none') return true;
+          if (overflowX === 'visible') continue;
+          const { left, right, top, bottom } = up.getBoundingClientRect();
+          if (x < left || x > right || y < top || y > bottom) return true;
+        }
+        return false;
+      };
       const nodes: Text[] = [];
       const walk = document.createTreeWalker(document.querySelector(from)!, NodeFilter.SHOW_TEXT);
       while (walk.nextNode()) {
         const node = walk.currentNode as Text;
         const el = node.parentElement!;
-        if (!node.data.trim() || el.closest('script, style, option, noscript, svg')) continue;
-        if (el.closest('.sr-only, [data-audit-sample]') || !shown(el)) continue;
+        if (!node.data.trim() || el.closest('script, style, option, noscript, title, desc'))
+          continue;
+        if (el.closest('.sr-only, [data-audit-sample]') || !shown(el) || spoken(el)) continue;
         nodes.push(node);
       }
       const range = document.createRange();
-      const check = (node: Text) => {
+      const check = (node: Text, last = false) => {
+        if (!node.isConnected) return done.add(node);
         range.selectNodeContents(node);
-        const box = range.getClientRects()[0];
+        const box = [...range.getClientRects()].sort((one, two) => two.width - one.width)[0];
         if (!box || box.width < 2 || box.height < 2) return done.add(node);
         const [x, y] = [box.left + Math.min(box.width / 2, 40), box.top + box.height / 2];
-        if (y < 0 || y >= innerHeight || x < 0 || x >= innerWidth) return;
         const el = node.parentElement!;
+        const hide = () => {
+          covered.add(name(el));
+          done.add(node);
+        };
+        if (y < 0 || y >= innerHeight || x < 0 || x >= innerWidth) {
+          if (last && cut(el, x, y)) hide();
+          return;
+        }
         const stack = document.elementsFromPoint(x, y);
         const at = stack.indexOf(el);
-        if (at < 0) return;
+        if (at < 0) {
+          if (last && cut(el, x, y)) hide();
+          return;
+        }
         if (
           stack
             .slice(0, at)
             .some((one) => !el.contains(one) && layersOf(one).some(({ color }) => color[3] > 0.5))
-        )
-          return;
-        done.add(node);
-        words += 1;
-        const layers = stack.slice(at).reverse().flatMap(layersOf);
-        const base = layers.findLastIndex(({ color, picture }) => color[3] > 0.995 && !picture);
-        const drawn = layers.slice(Math.max(base, 0));
-        if (drawn.some(({ picture }) => picture)) {
-          pictured += 1;
+        ) {
+          if (last) hide();
           return;
         }
-        const { color, fontSize, fontWeight, webkitTextFillColor } = getComputedStyle(el);
-        const [r, g, b, a] = read(webkitTextFillColor || color);
+        done.add(node);
+        words += 1;
+        const layers = stack
+          .slice(at)
+          .reverse()
+          .flatMap((one) => layersOf(one, box));
+        const base = layers.findLastIndex(({ color, picture }) => color[3] > 0.995 && !picture);
+        const drawn = layers.slice(Math.max(base, 0));
+        const { color, fontSize, fontWeight, webkitTextFillColor, fill } = getComputedStyle(el);
+        const drawnAs = el.closest('svg') ? fill : webkitTextFillColor || color;
+        const [r, g, b, a] = read(drawnAs);
         if (!a) return;
         const size = parseFloat(fontSize);
-        const least = size >= 24 || (size >= 18.66 && Number(fontWeight) >= 700) ? 3 : 4.5;
         const top = drawn.findLastIndex(({ material }) => material);
-        const starts = top > 0 ? [null, [0, 0, 0], [255, 255, 255]] : [null];
+        const photo = drawn.findLastIndex(({ image }) => image);
+        const photoShown = drawn[photo]?.stops;
+        if (
+          photo >= 0 &&
+          photo >= top &&
+          (!photoShown || drawn.slice(photo + 1).some(({ stops }) => stops))
+        ) {
+          pictured.add(name(el));
+          return;
+        }
+        const least = size >= 24 || (size >= 18.66 && Number(fontWeight) >= 700) ? 3 : 4.5;
+        const under = top > 0 ? [null, [0, 0, 0], [255, 255, 255]] : [null];
         const faded = a * strength(el);
-        const worst = Math.min(
-          ...starts.map((start) => {
-            const ground = drawn
-              .slice(start ? top : 0)
-              .reduce((under, layer) => over(layer.color, under), start ?? [255, 255, 255]);
-            return ratio(over([r, g, b, faded], ground), ground);
-          })
+        const grounds = under.flatMap((start) =>
+          drawn.slice(start ? top : 0).reduce(
+            (each, layer) =>
+              each.flatMap((ground) => {
+                const plain = over(layer.color, ground!);
+                if (!layer.stops) return [plain];
+                const all = layer.stops.map((stop) => over(stop, plain));
+                all.sort((one, two) => light(one) - light(two));
+                return [all[0], all.at(-1)!];
+              }),
+            [start ?? [255, 255, 255]]
+          )
         );
-        if (worst < least - 0.05)
+        const worst = Math.min(
+          ...grounds.map((ground) => ratio(over([r, g, b, faded], ground), ground))
+        );
+        if (worst < least && drawn.some(({ stops }) => stops)) pictured.add(name(el));
+        else if (worst < least)
           low.push(
             `${name(el)} ${worst.toFixed(2)} of ${least}${top > 0 ? ' on its material' : ''}`
           );
       };
-      const inner = [...document.querySelectorAll('[data-page] *, aside *')].filter(
-        (el) =>
-          el.scrollHeight > el.clientHeight + 40 &&
-          /auto|scroll/.test(getComputedStyle(el).overflowY)
-      );
-      const sweep = () => nodes.forEach((node) => done.has(node) || check(node));
-      const step = innerHeight - 120;
-      for (let top = 0; top < document.documentElement.scrollHeight; top += step) {
-        scrollTo({ top, behavior: 'instant' });
-        sweep();
+      for (const node of nodes) {
+        check(node);
+        if (done.has(node)) continue;
+        node.parentElement!.scrollIntoView({
+          block: 'center',
+          inline: 'center',
+          behavior: 'instant'
+        });
+        check(node, true);
       }
-      for (const el of inner.slice(0, 6)) {
-        el.scrollIntoView({ block: 'center', behavior: 'instant' });
-        const from = el.scrollTop;
-        for (let top = 0; top < el.scrollHeight; top += Math.max(40, el.clientHeight - 40)) {
-          el.scrollTop = top;
-          sweep();
-        }
-        el.scrollTop = from;
-      }
+      const unread = nodes
+        .filter((node) => !done.has(node))
+        .map((node) => name(node.parentElement!));
       scrollTo({ top: 0, behavior: 'instant' });
       style.remove();
-      return { low: [...new Set(low)], words, pictured };
+      for (const el of still) el.setAttribute('inert', '');
+      return {
+        covered: [...covered],
+        pictured: [...pictured],
+        unread: [...new Set(unread)],
+        low: [...new Set(low)],
+        words
+      };
     };
 
     Object.assign(window, {
@@ -327,7 +461,7 @@ export const install = (page: Page) =>
               up = up.parentElement
             )
               held = getComputedStyle(up).overflowX !== 'visible';
-            if (!held) out.push(name(el));
+            if (!held && paints(el)) out.push(name(el));
           }
           const { scrollWidth } = document.documentElement;
           if (scrollWidth > innerWidth) out.push(`the page is ${scrollWidth}px wide`);
@@ -394,31 +528,45 @@ export const install = (page: Page) =>
         },
         cards: () => {
           const kinds = new Set<string>();
-          return [
-            ...document.querySelectorAll<HTMLElement>(
-              '[data-page] :is([data-lift=card], [data-lift=tile])'
-            )
-          ]
+          const area = ({ width, height }: DOMRect) => width * height;
+          const covers = (link: Element, card: Element) => {
+            const whole = area(card.getBoundingClientRect());
+            if (area(link.getBoundingClientRect()) > whole * 0.8) return true;
+            return ['::before', '::after'].some((part) => {
+              const { content, position, width, height } = getComputedStyle(link, part);
+              if (content === 'none' || position !== 'absolute') return false;
+              return parseFloat(width) * parseFloat(height) > whole * 0.8;
+            });
+          };
+          const target = (card: Element) =>
+            card.matches('a[href], button') ||
+            [...card.querySelectorAll('a[href], button:not([aria-expanded])')].some(
+              (link) => link.closest('[data-surface=card]') === card && covers(link, card)
+            );
+          const tiles = [
+            ...document.querySelectorAll('[data-page] :is(ul, ol) > li > :is(a[href], button)')
+          ].filter((el) => {
+            const { width, height } = el.getBoundingClientRect();
+            return height > 120 && width > 120 && !el.closest('[data-surface=card]');
+          });
+          return [...document.querySelectorAll('[data-page] [data-surface=card]')]
+            .filter((card) => !card.matches('[role=list]') && target(card))
+            .concat(tiles)
             .filter((el) => {
-              const kind = `${el.dataset.lift} ${el.className}`;
-              if (
-                el.closest('[inert]') ||
-                !shown(el) ||
-                el.matches(':disabled, [aria-disabled=true]')
-              )
-                return false;
-              return !kinds.has(kind) && kinds.add(kind);
+              if (el.closest('[inert], .show-hover, .show-focus') || !shown(el)) return false;
+              if (el.matches(':disabled, [aria-disabled=true]')) return false;
+              return !kinds.has(el.className) && kinds.add(el.className);
             })
-            .slice(0, 3)
             .map((el, i) => {
-              el.dataset.accept = String(i);
+              (el as HTMLElement).dataset.accept = String(i);
               return name(el);
             });
         },
         card: (at: number) => {
           const el = document.querySelector(`[data-accept="${at}"]`)!;
-          const after = getComputedStyle(el, '::after');
-          const own = getComputedStyle(el);
+          const face = el.querySelector('[data-lift=card]') ?? el;
+          const after = getComputedStyle(face, '::after');
+          const own = getComputedStyle(face);
           return {
             transform: own.transform,
             shadow: `${own.boxShadow} ${after.boxShadow} ${after.opacity}`
@@ -431,7 +579,13 @@ export const install = (page: Page) =>
 type Kit = {
   moving: () => string[];
   toggle: () => void;
-  readable: (from?: string) => Promise<{ low: string[]; words: number; pictured: number }>;
+  readable: (from?: string) => Promise<{
+    low: string[];
+    unread: string[];
+    covered: string[];
+    pictured: string[];
+    words: number;
+  }>;
   surfaces: (selector: string) => { name: string; blur: number; alpha: number; bare: boolean }[];
   fits: () => string[];
   edges: () => Record<string, number[] | null>;
