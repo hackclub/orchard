@@ -223,10 +223,7 @@
         style.getPropertyValue('--font-mono').trim() ||
         'monospace';
       font = `11px ${family}`;
-      document.fonts?.load(font).then(
-        () => draw(),
-        () => {}
-      );
+      document.fonts?.load(font).catch(() => {});
       build();
       if (burst >= 0) for (const f of flowers) if (f.late) f.at = 0;
     };
@@ -354,6 +351,7 @@
       else start();
     };
     document.addEventListener('visibilitychange', onVisibility);
+    document.fonts?.addEventListener('loadingdone', draw);
 
     const ro = new ResizeObserver(() => {
       resize();
@@ -378,6 +376,7 @@
       ro.disconnect();
       theme.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
+      document.fonts?.removeEventListener('loadingdone', draw);
     };
   });
 </script>

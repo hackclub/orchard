@@ -11,6 +11,8 @@ const TALLEST = 6000;
 const STILL = 500;
 const LONGEST = 8000;
 const BLANK = '/look-blank';
+const CALLS = ['fetch', 'xhr'];
+const PARTS = ['script', 'stylesheet', 'font', 'image'];
 const waiting = new WeakMap<Page, Set<Request>>();
 const SHOT = 30_000;
 const MOTION = 2000;
@@ -67,16 +69,22 @@ export async function prepare(page: Page, scheme: Scheme, width: number) {
 		if (frame === page.mainFrame()) unanswered.clear();
 	});
 	page.on('request', (request) => {
-		if (['fetch', 'xhr'].includes(request.resourceType())) unanswered.add(request);
+		if ([...CALLS, ...PARTS].includes(request.resourceType())) unanswered.add(request);
 	});
-	page.on('response', (response) => unanswered.delete(response.request()));
+	page.on('response', (response) => {
+		const request = response.request();
+		if (CALLS.includes(request.resourceType())) unanswered.delete(request);
+	});
+	page.on('requestfinished', (request) => unanswered.delete(request));
 	page.on('requestfailed', (request) => unanswered.delete(request));
 }
 
-async function answered(page: Page) {
+async function answered(page: Page, kinds = [...CALLS, ...PARTS]) {
 	const deadline = Date.now() + LONGEST;
+	const missing = () =>
+		[...(waiting.get(page) ?? [])].some((request) => kinds.includes(request.resourceType()));
 	await quiet(page);
-	while (waiting.get(page)?.size && Date.now() < deadline) await quiet(page);
+	while (missing() && Date.now() < deadline) await quiet(page);
 }
 
 async function motionEnds(page: Page) {
@@ -150,7 +158,7 @@ export async function fitHeight(page: Page) {
 	const width = page.viewportSize()!.width;
 	await page.setViewportSize({ width, height: Math.min(height, TALLEST) });
 	await page.mouse.move(0, 0);
-	await quiet(page);
+	await answered(page, PARTS);
 }
 
 export async function hideVersion(page: Page) {
