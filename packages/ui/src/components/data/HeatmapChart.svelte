@@ -619,7 +619,7 @@
 
 <style>
   .chart {
-    --heat: light-dark(#1f6fd0, #6db1ff);
+    --heat: light-dark(#1f6fd0, #3e8dec);
     --heat-ground: var(--chart-ground, var(--bg-surface));
     position: relative;
     display: flex;

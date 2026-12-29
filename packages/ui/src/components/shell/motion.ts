@@ -1,13 +1,9 @@
 import { untrack } from 'svelte';
 import { motionLevel, springTiming } from '../overlays/motion.svelte';
+import { staggerDelay } from '../../motion/index';
 import { EASE, FADE, tempo, type SpringName } from '../../tokens/springs';
 
-const STRIDE = 0.025;
 const MAX_STAGGER = 0.2;
-
-export function staggerDelay(index: number, stride = STRIDE) {
-  return Math.min(index * stride, MAX_STAGGER) * tempo();
-}
 
 export function delayedSpring(
   name: SpringName,
@@ -42,7 +38,7 @@ export function enter({ index = 0, y = 8 }: { index?: number; y?: number } = {})
           { opacity: 0, transform: from },
           { opacity: 1, transform: 'none' }
         ],
-        { ...delayedSpring('glide', { delay: index * STRIDE }), fill: 'backwards' }
+        { ...delayedSpring('glide', { delay: staggerDelay(index) / 1000 }), fill: 'backwards' }
       );
     });
 }

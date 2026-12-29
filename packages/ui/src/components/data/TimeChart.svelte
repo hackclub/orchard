@@ -1508,7 +1508,7 @@
   @keyframes beat {
     to {
       opacity: 0;
-      transform: scale(2.75);
+      transform: scale(calc(1 + 1.75 * var(--motion-move)));
     }
   }
   .bar,

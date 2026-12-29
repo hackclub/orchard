@@ -148,6 +148,14 @@
   box-shadow: none;
 }
 
+:where([data-press]:not([data-lift])):where(:focus-visible) {
+  --_wash: calc(var(--wash-hover) / var(--wash-press));
+}
+
+:where([data-group='plate'] [data-press]:not([data-lift])):where(:focus-visible) {
+  --_wash: 0;
+}
+
 :where([data-press='tint'][aria-expanded='true']) {
   --_wash: calc(var(--wash-hover) / var(--wash-press));
 }
@@ -387,6 +395,15 @@
 
 :where([data-group='plate']:has(> :active:not([data-group-plate]), > * :active))
   > :where([data-group-plate][data-on]) {
+  opacity: 1;
+}
+
+:where([data-indicator]) {
+  opacity: 0;
+  transform-origin: 0 0;
+}
+
+:where([data-indicator][data-on]) {
   opacity: 1;
 }
 

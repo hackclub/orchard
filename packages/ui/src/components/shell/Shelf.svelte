@@ -1,6 +1,6 @@
 <script lang="ts">
   import { ChevronLeft, ChevronRight } from 'lucide-svelte';
-  import { arrive, depart, lift, reflow, shared } from '../../motion/index';
+  import { arrive, depart, group, lift, reflow, shared } from '../../motion/index';
   import { partKey } from '../navigation/part';
   import ProgressTrack from '../content/ProgressTrack.svelte';
   import Button from '../forms/Button.svelte';
@@ -173,7 +173,7 @@
     class:scroller--end={canNext}
     {@attach watch}
   >
-    <ul class="track" bind:this={track} {@attach reflow()}>
+    <ul class="track" bind:this={track} {@attach reflow()} {@attach group('dim', { media: true })}>
       {#each items as item (item.id)}
         {@const art = artOf(item)}
         {@const tone = item.tone ?? 'neutral'}
