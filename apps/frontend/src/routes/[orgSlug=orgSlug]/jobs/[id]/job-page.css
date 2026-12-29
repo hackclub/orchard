@@ -75,8 +75,8 @@
 
 .job-overview-link {
 	display: inline-block;
-	border-radius: calc(var(--radius-mark) * var(--corner-scale));
-	corner-shape: var(--corner);
+	border-radius: var(--radius-mark);
+	corner-shape: var(--corner-capsule);
 	margin-top: var(--space-2);
 	font-size: var(--text-footnote);
 	line-height: var(--lh-footnote);

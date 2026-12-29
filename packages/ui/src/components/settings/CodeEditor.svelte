@@ -103,8 +103,8 @@
     display: flex;
     min-width: 0;
     overflow: clip;
-    border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-control-lg);
+    corner-shape: var(--corner-capsule);
     background: var(--console-bg);
     box-shadow: inset 0 0 0 1px var(--console-edge);
     font-family: var(--font-mono);

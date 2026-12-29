@@ -6,8 +6,8 @@
 	height: var(--control-sm);
 	margin-left: calc(var(--space-2) * -1);
 	padding: 0 var(--space-2);
-	border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-	corner-shape: var(--corner);
+	border-radius: var(--radius-control);
+	corner-shape: var(--corner-capsule);
 	font-size: var(--text-caption);
 	line-height: var(--lh-caption);
 	font-weight: 600;

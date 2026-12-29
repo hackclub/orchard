@@ -55,11 +55,8 @@
     align-items: center;
     gap: var(--gap-row);
     padding: var(--space-2);
-    border-radius: calc(
-      max(var(--radius-floor), var(--widget-r) - var(--widget-pad) + var(--space-2)) *
-        var(--corner-scale)
-    );
-    corner-shape: var(--corner);
+    border-radius: max(var(--radius-floor), var(--widget-r) - var(--widget-pad) + var(--space-2));
+    corner-shape: var(--corner-capsule);
     color: inherit;
     text-decoration: none;
   }

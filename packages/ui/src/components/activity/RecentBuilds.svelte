@@ -198,11 +198,8 @@
   }
   .live,
   .row {
-    border-radius: calc(
-      max(var(--radius-floor), var(--widget-r) - var(--widget-pad) + var(--space-2)) *
-        var(--corner-scale)
-    );
-    corner-shape: var(--corner);
+    border-radius: max(var(--radius-floor), var(--widget-r) - var(--widget-pad) + var(--space-2));
+    corner-shape: var(--corner-capsule);
   }
   .live-top {
     display: flex;

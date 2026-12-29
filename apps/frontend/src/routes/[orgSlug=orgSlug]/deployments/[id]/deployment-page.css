@@ -5,8 +5,8 @@
 	gap: var(--gap-card);
 	margin-top: var(--space-3);
 	padding: var(--space-2) var(--space-3);
-	border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-	corner-shape: var(--corner);
+	border-radius: var(--radius-control);
+	corner-shape: var(--corner-capsule);
 	cursor: pointer;
 	transition: background-color var(--fade-color) var(--curve-out);
 }
@@ -55,8 +55,8 @@
 	flex-shrink: 0;
 	width: 2.25rem;
 	height: 1.25rem;
-	border-radius: calc(var(--radius-control) * var(--corner-scale));
-	corner-shape: var(--corner);
+	border-radius: var(--radius-control);
+	corner-shape: var(--corner-capsule);
 	background-color: color-mix(in srgb, var(--surface-border) 80%, var(--text-default));
 	transition: background-color var(--fade-color) var(--curve-out);
 }
@@ -396,8 +396,8 @@ html.reduce-transparency .dep-header-card--hasbg .dep-env-chip {
 	justify-content: center;
 	width: 26px;
 	height: 26px;
-	border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-	corner-shape: var(--corner);
+	border-radius: var(--radius-control);
+	corner-shape: var(--corner-capsule);
 	color: var(--text-muted);
 	flex-shrink: 0;
 }
@@ -645,8 +645,8 @@ a.dep-meta-lead-link {
 	font-family: var(--font-mono);
 	line-height: 1;
 	cursor: pointer;
-	border-radius: calc(var(--radius-mark) * var(--corner-scale));
-	corner-shape: var(--corner);
+	border-radius: var(--radius-mark);
+	corner-shape: var(--corner-capsule);
 	transition:
 		background var(--fade-color) var(--curve-out),
 		color var(--fade-color) var(--curve-out),
@@ -709,8 +709,8 @@ a.dep-meta-lead-link {
 	align-items: center;
 	justify-content: center;
 	padding: 1px;
-	border-radius: calc(var(--radius-mark) * var(--corner-scale));
-	corner-shape: var(--corner);
+	border-radius: var(--radius-mark);
+	corner-shape: var(--corner-capsule);
 	opacity: 0.4;
 	cursor: pointer;
 	transition:
@@ -961,8 +961,8 @@ a.dep-meta-lead-link {
 /* Port protocol toggle */
 .svc-protocol-toggle {
 	display: flex;
-	border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-	corner-shape: var(--corner);
+	border-radius: var(--radius-control);
+	corner-shape: var(--corner-capsule);
 	overflow: hidden;
 	border: 1px solid var(--surface-border);
 }
@@ -1018,8 +1018,8 @@ a.dep-meta-lead-link {
 	max-width: 100%;
 	padding: var(--space-2) var(--space-4);
 	border: 1px solid var(--border-default);
-	border-radius: calc(var(--radius-control) * var(--corner-scale));
-	corner-shape: var(--corner);
+	border-radius: var(--radius-control);
+	corner-shape: var(--corner-capsule);
 	background-color: var(--bg-surface);
 	font-size: var(--text-callout);
 	line-height: var(--lh-callout);
@@ -1077,8 +1077,8 @@ a.dep-meta-lead-link {
 	font-size: var(--text-callout);
 	line-height: var(--lh-callout);
 	border: 1px solid var(--border-default);
-	border-radius: calc(var(--radius-control) * var(--corner-scale));
-	corner-shape: var(--corner);
+	border-radius: var(--radius-control);
+	corner-shape: var(--corner-capsule);
 	background-color: var(--bg-surface);
 	color: var(--text-default);
 	outline: none;
@@ -1387,8 +1387,8 @@ a.dep-meta-lead-link {
 	line-height: var(--lh-micro);
 	font-weight: 800;
 	padding: 2px var(--space-2);
-	border-radius: calc(var(--radius-mark) * var(--corner-scale));
-	corner-shape: var(--corner);
+	border-radius: var(--radius-mark);
+	corner-shape: var(--corner-capsule);
 	background-color: color-mix(in srgb, #22c55e 18%, transparent);
 	color: #15803d;
 	border: 1px solid color-mix(in srgb, #22c55e 35%, transparent);
@@ -1432,8 +1432,8 @@ a.dep-meta-lead-link {
 	line-height: var(--lh-micro);
 	font-weight: 600;
 	padding: 1px var(--space-1);
-	border-radius: calc(var(--radius-mark) * var(--corner-scale));
-	corner-shape: var(--corner);
+	border-radius: var(--radius-mark);
+	corner-shape: var(--corner-capsule);
 	background-color: color-mix(in srgb, var(--surface-border) 40%, transparent);
 	border: 1px solid var(--surface-border);
 	color: var(--text-default);
@@ -1491,8 +1491,8 @@ a.dep-meta-lead-link {
 	justify-content: center;
 	width: 1.75rem;
 	height: 1.75rem;
-	border-radius: calc(var(--radius-mark) * var(--corner-scale));
-	corner-shape: var(--corner);
+	border-radius: var(--radius-mark);
+	corner-shape: var(--corner-capsule);
 	background: transparent;
 	border: 1px solid transparent;
 	color: var(--text-default);
@@ -1601,8 +1601,8 @@ a.dep-meta-lead-link {
 	align-items: flex-start;
 	gap: var(--gap-row);
 	padding: var(--space-3) var(--space-4);
-	border-radius: calc(var(--radius-control) * var(--corner-scale));
-	corner-shape: var(--corner);
+	border-radius: var(--radius-control);
+	corner-shape: var(--corner-capsule);
 	border: 1px solid color-mix(in srgb, var(--error-text-color) 25%, var(--surface-border));
 	background-color: color-mix(in srgb, var(--error-text-color) 7%, var(--surface-bg));
 	color: var(--text-default);
@@ -1615,8 +1615,8 @@ a.dep-meta-lead-link {
 	align-items: center;
 	gap: var(--gap-related);
 	padding: var(--space-2) var(--space-4);
-	border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-	corner-shape: var(--corner);
+	border-radius: var(--radius-control);
+	corner-shape: var(--corner-capsule);
 	font-size: var(--text-footnote);
 	line-height: var(--lh-footnote);
 	font-weight: 700;
@@ -1651,8 +1651,8 @@ a.dep-meta-lead-link {
 	gap: var(--gap-row);
 	padding: var(--space-3) var(--space-4);
 	margin-bottom: var(--space-3);
-	border-radius: calc(var(--radius-control) * var(--corner-scale));
-	corner-shape: var(--corner);
+	border-radius: var(--radius-control);
+	corner-shape: var(--corner-capsule);
 	background: var(--status-info-bg);
 	border: 1px solid var(--status-info-border);
 	color: var(--text-default);
@@ -1708,8 +1708,8 @@ a.dep-meta-lead-link {
 	gap: var(--gap-related);
 	padding: var(--space-2) var(--space-3);
 	border: none;
-	border-radius: calc(var(--radius-control) * var(--corner-scale));
-	corner-shape: var(--corner);
+	border-radius: var(--radius-control);
+	corner-shape: var(--corner-capsule);
 	background: transparent;
 	color: var(--text-muted);
 	font-size: var(--text-callout);

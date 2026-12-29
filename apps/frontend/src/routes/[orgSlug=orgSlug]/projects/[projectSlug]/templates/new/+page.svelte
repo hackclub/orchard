@@ -1073,8 +1073,8 @@ resources:
 		gap: 0;
 		margin-bottom: var(--space-6);
 		border: 1px solid var(--surface-border);
-		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 		overflow: hidden;
 		width: fit-content;
 	}
@@ -1107,8 +1107,8 @@ resources:
 
 	.nt-error {
 		padding: var(--space-3) var(--space-4);
-		border-radius: calc(var(--radius-control) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 		font-size: var(--text-callout);
 		line-height: var(--lh-callout);
 		background-color: color-mix(in srgb, var(--error-text-color) 10%, transparent);
@@ -1141,8 +1141,8 @@ resources:
 		width: 100%;
 		min-height: 500px;
 		padding: var(--card-pad);
-		border-radius: calc(var(--radius-control) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 		border: 1px solid var(--surface-border);
 		background-color: var(--bg-app);
 		color: var(--center-channel-color);
@@ -1170,7 +1170,7 @@ resources:
 		gap: var(--gap-field);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
-		background: var(--bg-surface);
+		background: var(--depth-sheen), var(--bg-surface);
 		box-shadow: var(--shadow-raised);
 	}
 	.nt-section-header {
@@ -1195,8 +1195,8 @@ resources:
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
 		padding: 2px var(--space-2);
-		border-radius: calc(var(--radius-mark) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-mark);
+		corner-shape: var(--corner-capsule);
 		background-color: color-mix(in srgb, var(--surface-border) 50%, transparent);
 	}
 
@@ -1232,8 +1232,8 @@ resources:
 		min-width: 0;
 		height: var(--control-md);
 		padding: 0 var(--space-3);
-		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 		border: 1px solid var(--surface-border);
 		background-color: var(--bg-app);
 		color: var(--center-channel-color);
@@ -1351,16 +1351,16 @@ resources:
 		align-items: center;
 		gap: var(--gap-related);
 		padding: var(--space-2) var(--space-3);
-		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 		background-color: color-mix(in srgb, var(--surface-border) 30%, transparent);
 	}
 	.nt-res-context code {
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
 		padding: 1px var(--space-2);
-		border-radius: calc(var(--radius-mark) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-mark);
+		corner-shape: var(--corner-capsule);
 		background-color: color-mix(in srgb, var(--surface-border) 50%, transparent);
 		color: var(--center-channel-color);
 	}
@@ -1394,8 +1394,8 @@ resources:
 		justify-content: center;
 		width: var(--control-md);
 		height: var(--control-md);
-		border-radius: calc(var(--radius-mark) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-mark);
+		corner-shape: var(--corner-capsule);
 		border: none;
 		background: transparent;
 		color: var(--surface-muted);

@@ -88,8 +88,8 @@
     min-width: 0;
     height: var(--control-sm);
     padding: 0 var(--space-1);
-    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-control-sm);
+    corner-shape: var(--corner-capsule);
     color: var(--text-muted);
     font-size: var(--text-body);
     font-weight: var(--weight-regular);

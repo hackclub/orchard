@@ -67,6 +67,7 @@ function markup(content) {
 export const STYLE_KEYS = ['rawRadii', 'rawSpacing', 'rawSizes', 'rawDurations'];
 
 const RADIUS_PROP = /^(?:border(?:-\w+)*-radius|--(?:[\w-]*-)?(?:r|radius))$/;
+const CAPSULE = /var\(--radius-(?:mark|control|switch|strip)(?:-\w+)?\)/;
 const SPACING_PROP =
 	/^(?:(?:scroll-)?(?:padding|margin)(?:-\w+)*|(?:row-|column-)?gap|--(?:[\w-]*-)?(?:pad|gap|gutter)(?:-[xy])?)$/;
 const SIZE_PROP = /^(?:min-)?(?:height|block-size)$/;
@@ -142,11 +143,11 @@ function rawRadius(prop, value, rule) {
 	if (offGrid(value).length) return true;
 	if (/(?<![\w.-])[1-9]\d*%/.test(value)) return true;
 	if (prop.startsWith('--')) return false;
-	const token = /var\(--radius-(?!pill)/.test(value);
-	if (token && !value.includes('--corner-scale')) return true;
-	return (
-		value.includes('--corner-scale') && !rule.declarations.some((d) => d.prop === 'corner-shape')
-	);
+	const shape = rule.declarations.find((d) => d.prop === 'corner-shape')?.value;
+	const scaled = value.includes('--corner-scale');
+	if (scaled) return !shape || shape.includes('--corner-capsule') || CAPSULE.test(value);
+	if (CAPSULE.test(value)) return shape !== 'var(--corner-capsule)';
+	return /var\(--radius-(?!pill)/.test(value);
 }
 
 const squareOf = (rule, value) =>

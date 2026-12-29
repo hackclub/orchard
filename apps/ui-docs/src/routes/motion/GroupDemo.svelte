@@ -105,7 +105,7 @@
     padding: var(--card-pad);
     border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--bg-surface);
+    background: var(--depth-sheen), var(--bg-surface);
     box-shadow: var(--shadow-raised);
     text-align: left;
     cursor: pointer;
@@ -162,8 +162,8 @@
     gap: var(--space-2);
     height: 2.25rem;
     padding: 0 var(--space-3);
-    border-radius: calc(var(--radius-control) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-control);
+    corner-shape: var(--corner-capsule);
     color: var(--text-muted);
     font-size: var(--text-callout);
     text-align: left;

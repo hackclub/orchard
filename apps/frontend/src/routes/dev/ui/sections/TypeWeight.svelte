@@ -245,7 +245,7 @@
 		padding: var(--card-pad-sm);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
-		background: var(--bg-surface);
+		background: var(--depth-sheen), var(--bg-surface);
 		box-shadow: var(--shadow-raised);
 	}
 	.mini-list--loud :global(*) {
@@ -275,8 +275,8 @@
 		align-items: center;
 		gap: var(--gap-related);
 		padding: var(--space-3) var(--space-4);
-		border-radius: calc(var(--radius-control) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 		background: var(--status-success-bg);
 		color: var(--status-success);
 		font-size: var(--text-title-2);

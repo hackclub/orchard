@@ -5,7 +5,9 @@
   let collapsed = $state(false);
 </script>
 
-<div class="flex h-[28rem] w-full gap-2 overflow-hidden rounded-card bg-app p-1.5">
+<div
+  class="flex h-[28rem] w-full gap-2 overflow-hidden rounded-card bg-app p-1.5 [--sidebar-radius:calc((var(--radius-card)-0.375rem)*var(--corner-scale))]"
+>
   <Sidebar
     label="Preview sidebar"
     org={{ name: 'North Pier', plan: 'Team' }}

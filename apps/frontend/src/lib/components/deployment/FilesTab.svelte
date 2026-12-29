@@ -1059,7 +1059,7 @@
 		min-width: 0;
 		border-radius: calc(var(--section-r, var(--radius-card)) * var(--corner-scale));
 		corner-shape: var(--corner);
-		background: var(--bg-surface);
+		background: var(--depth-sheen), var(--bg-surface);
 		box-shadow: var(--shadow-raised);
 		overflow: clip;
 	}
@@ -1114,8 +1114,8 @@
 	.names {
 		margin: 0;
 		padding: var(--space-2) var(--space-3);
-		border-radius: calc(var(--radius-control) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 		background: var(--bg-sunken);
 		font-feature-settings: var(--font-features-ident);
 		--rond: var(--rond-ident);

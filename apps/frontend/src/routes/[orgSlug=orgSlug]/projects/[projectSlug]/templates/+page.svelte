@@ -282,7 +282,7 @@
 							class="tpl-card"
 						>
 							<div class="tpl-card-top">
-								<div class="tpl-card-icon">
+								<div data-tile class="tpl-card-icon">
 									<Icon class="h-5 w-5" />
 								</div>
 								<div class="tpl-card-top-right">
@@ -435,8 +435,8 @@
 
 	.tpl-error {
 		padding: var(--space-3) var(--space-4);
-		border-radius: calc(var(--radius-control) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 		font-size: var(--text-callout);
 		line-height: var(--lh-callout);
 		background-color: color-mix(in srgb, var(--error-text-color) 10%, transparent);
@@ -471,8 +471,8 @@
 		padding: var(--space-2) var(--space-3) var(--space-2) var(--space-10);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
-		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 	}
 
 	.tpl-categories {
@@ -484,8 +484,8 @@
 
 	.tpl-cat-btn {
 		padding: var(--space-1) var(--space-3);
-		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
 		font-weight: 600;
@@ -537,7 +537,7 @@
 		cursor: pointer;
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
-		background: var(--bg-surface);
+		background: var(--depth-sheen), var(--bg-surface);
 		box-shadow: var(--shadow-raised);
 	}
 
@@ -557,7 +557,7 @@
 		justify-content: center;
 		width: 2.75rem;
 		height: 2.75rem;
-		border-radius: calc(var(--radius-control) * var(--corner-scale));
+		border-radius: calc(var(--radius-tile-lg) * var(--corner-scale));
 		corner-shape: var(--corner);
 		flex-shrink: 0;
 		background-color: color-mix(in srgb, var(--sidebar-text-active-border) 12%, transparent);
@@ -593,8 +593,8 @@
 		justify-content: center;
 		width: 1.75rem;
 		height: 1.75rem;
-		border-radius: calc(var(--radius-mark) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-mark);
+		corner-shape: var(--corner-capsule);
 		border: none;
 		background: none;
 		color: var(--surface-muted);
@@ -646,8 +646,8 @@
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
 		padding: 1px var(--space-2);
-		border-radius: calc(var(--radius-mark) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-mark);
+		corner-shape: var(--corner-capsule);
 		background-color: color-mix(in srgb, var(--surface-border) 50%, transparent);
 		color: var(--surface-muted);
 	}

@@ -303,8 +303,8 @@
   .tag {
     position: absolute;
     padding: var(--space-1) var(--space-2);
-    border-radius: calc(var(--radius-mark) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-mark);
+    corner-shape: var(--corner-capsule);
     background: var(--text-default);
     color: var(--bg-app);
     font-family: var(--font-mono);

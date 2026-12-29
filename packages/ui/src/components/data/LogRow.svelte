@@ -163,8 +163,8 @@
     display: inline-block;
     box-sizing: border-box;
     width: 2rem;
-    border-radius: calc(var(--radius-floor) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-mark);
+    corner-shape: var(--corner-capsule);
     background: var(--level-debug);
     color: var(--console-dim);
     font-size: var(--text-micro);

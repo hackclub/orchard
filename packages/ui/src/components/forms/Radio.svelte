@@ -199,7 +199,7 @@
     height: var(--space-4);
     border-radius: 50%;
     background-color: var(--bg-raised);
-    box-shadow: inset 0 0 0 1px var(--neutral-8);
+    box-shadow: var(--depth-open);
     transition:
       background-color var(--fade-color) var(--curve-out),
       box-shadow var(--fade-color) var(--curve-out),
@@ -228,8 +228,8 @@
       transform calc(var(--spring-pop-exit-duration) * var(--motion-move)) var(--spring-pop-exit);
   }
   .opt--on .dot {
-    background-color: var(--accent-solid);
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent-solid), var(--accent-10) 35%);
+    background: var(--depth-gloss), var(--accent-solid);
+    box-shadow: var(--depth-solid);
   }
   .opt--on .dot::after {
     opacity: 1;
@@ -251,7 +251,7 @@
   }
   @media (hover: hover) and (pointer: fine) {
     .opt:hover:not(.opt--off, .opt--on) .dot {
-      box-shadow: inset 0 0 0 1px var(--neutral-9);
+      box-shadow: var(--depth-open-hover);
     }
     .choices--list .opt:hover:not(.opt--off) .dot {
       transform: translateY(calc(var(--lift-rise-control) * var(--motion-move) * -1));
@@ -266,7 +266,7 @@
       var(--spring-press);
   }
   .choices--list .opt:active:not(.opt--off, .opt--on) .dot {
-    background-color: color-mix(in oklab, var(--neutral-10) 11%, var(--bg-raised));
+    box-shadow: var(--depth-open-hover);
   }
 
   .title {
@@ -315,8 +315,12 @@
     color: var(--text-faint);
   }
 
+  .choices--cards {
+    --card-r: calc(
+      max(var(--radius-tile-lg), var(--radius-inner, var(--radius-panel))) * var(--corner-scale)
+    );
+  }
   .choices--cards .opt {
-    --card-r: calc(var(--radius-panel) * var(--corner-scale));
     --lift-wash: var(--wash-hover);
     --motion-also: background-color var(--fade-color) var(--curve-out);
     display: flex;
@@ -325,7 +329,7 @@
     padding: var(--space-4);
     border-radius: var(--card-r);
     corner-shape: var(--corner);
-    background-color: var(--bg-raised);
+    background: var(--depth-sheen), var(--bg-raised);
     box-shadow: var(--shadow-raised);
   }
   .choices--cards .opt:has(.native:focus-visible) {
@@ -345,7 +349,7 @@
     position: absolute;
     top: 0;
     left: 0;
-    border-radius: calc(var(--radius-panel) * var(--corner-scale));
+    border-radius: var(--card-r);
     corner-shape: var(--corner);
     pointer-events: none;
     transition: translate calc(var(--hover-out) * var(--motion-move)) var(--curve-out);
@@ -375,8 +379,8 @@
     width: calc(var(--space-1) * 7);
     height: calc(var(--space-1) * 7);
     margin-bottom: var(--space-1);
-    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-control-sm);
+    corner-shape: var(--corner-capsule);
     overflow: hidden;
     background: var(--fill-quiet);
     color: var(--text-muted);

@@ -77,8 +77,8 @@
     gap: var(--space-1);
     width: max-content;
     padding: var(--space-2) var(--space-3);
-    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-control-sm);
+    corner-shape: var(--corner-capsule);
     border: 1px solid var(--border-default);
     background: var(--bg-raised);
     box-shadow: var(--shadow-floating);

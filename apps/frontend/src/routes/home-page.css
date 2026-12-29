@@ -39,8 +39,8 @@
 
 .hp-error {
 	padding: var(--space-3) var(--space-4);
-	border-radius: calc(var(--radius-control) * var(--corner-scale));
-	corner-shape: var(--corner);
+	border-radius: var(--radius-control);
+	corner-shape: var(--corner-capsule);
 	font-size: var(--text-callout);
 	line-height: var(--lh-callout);
 	background-color: color-mix(in srgb, var(--error-text-color) 8%, transparent);
@@ -68,7 +68,7 @@
 	padding: var(--card-pad);
 	border-radius: calc(var(--radius-card) * var(--corner-scale));
 	corner-shape: var(--corner);
-	background: var(--bg-surface);
+	background: var(--depth-sheen), var(--bg-surface);
 	box-shadow: var(--shadow-raised);
 }
 .hp-stat-icon {
@@ -77,8 +77,8 @@
 	justify-content: center;
 	width: 2.25rem;
 	height: 2.25rem;
-	border-radius: calc(var(--radius-control) * var(--corner-scale));
-	corner-shape: var(--corner);
+	border-radius: var(--radius-control);
+	corner-shape: var(--corner-capsule);
 	flex-shrink: 0;
 }
 .hp-stat-icon--workspaces {
@@ -142,8 +142,8 @@
 	gap: var(--gap-related);
 	width: 12rem;
 	padding: 0 var(--control-pad);
-	border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-	corner-shape: var(--corner);
+	border-radius: var(--radius-control);
+	corner-shape: var(--corner-capsule);
 	border: 1px solid var(--border-default);
 	background: var(--control-bg);
 	transition:
@@ -173,8 +173,8 @@
 	align-items: center;
 	gap: var(--gap-related);
 	padding: var(--space-2) var(--space-4);
-	border-radius: calc(var(--radius-control) * var(--corner-scale));
-	corner-shape: var(--corner);
+	border-radius: var(--radius-control);
+	corner-shape: var(--corner-capsule);
 	font-size: var(--text-footnote);
 	line-height: var(--lh-footnote);
 	font-weight: 600;
@@ -231,8 +231,8 @@
 .hp-empty-icon {
 	width: 3rem;
 	height: 3rem;
-	border-radius: calc(var(--radius-control) * var(--corner-scale));
-	corner-shape: var(--corner);
+	border-radius: var(--radius-control);
+	corner-shape: var(--corner-capsule);
 	background: color-mix(in srgb, var(--color-primary-600) 8%, transparent);
 	color: var(--color-primary-600);
 	display: flex;
@@ -272,7 +272,7 @@
 	cursor: pointer;
 	border-radius: calc(var(--radius-card) * var(--corner-scale));
 	corner-shape: var(--corner);
-	background: var(--bg-surface);
+	background: var(--depth-sheen), var(--bg-surface);
 	box-shadow: var(--shadow-raised);
 }
 @media (hover: hover) and (pointer: fine) {
@@ -297,8 +297,8 @@
 	justify-content: center;
 	width: 2.25rem;
 	height: 2.25rem;
-	border-radius: calc(var(--radius-control) * var(--corner-scale));
-	corner-shape: var(--corner);
+	border-radius: var(--radius-control);
+	corner-shape: var(--corner-capsule);
 	background: color-mix(in srgb, var(--color-primary-500) 10%, transparent);
 	color: var(--color-primary-500);
 	flex-shrink: 0;
@@ -371,8 +371,8 @@
 	);
 	background-size: 200% 100%;
 	animation: hp-shimmer 1.5s ease-in-out infinite;
-	border-radius: calc(var(--radius-mark) * var(--corner-scale));
-	corner-shape: var(--corner);
+	border-radius: var(--radius-mark);
+	corner-shape: var(--corner-capsule);
 }
 
 @keyframes hp-shimmer {
@@ -386,8 +386,8 @@
 .hp-bone--icon {
 	width: 2.25rem;
 	height: 2.25rem;
-	border-radius: calc(var(--radius-control) * var(--corner-scale));
-	corner-shape: var(--corner);
+	border-radius: var(--radius-control);
+	corner-shape: var(--corner-capsule);
 }
 .hp-bone--title {
 	height: 1rem;

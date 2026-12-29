@@ -77,6 +77,27 @@ test('a live loop does not excuse the animations listed beside it', () => {
 	assert.equal(count('rawDurations', '.a { animation: spin 1s linear infinite; }', 'a.css'), 0);
 });
 
+test('a control is a capsule and a surface is a soft squircle, never the other way round', () => {
+	const css = (radius: string, shape = '') =>
+		count('rawRadii', `.a { border-radius: ${radius}; ${shape} }`, 'a.css');
+	const scaled = (name: string) => `calc(var(--radius-${name}) * var(--corner-scale))`;
+	const capsule = 'corner-shape: var(--corner-capsule);';
+	const surface = 'corner-shape: var(--corner);';
+	for (const name of ['mark', 'mark-sm', 'control', 'control-lg', 'switch', 'strip']) {
+		assert.equal(css(`var(--radius-${name})`, capsule), 0, name);
+		assert.equal(css(`var(--radius-${name})`), 1, name);
+		assert.equal(css(`var(--radius-${name})`, surface), 1, name);
+		assert.equal(css(scaled(name), surface), 1, name);
+	}
+	for (const name of ['card', 'panel', 'sheet', 'tile-md', 'check']) {
+		assert.equal(css(scaled(name), surface), 0, name);
+		assert.equal(css(scaled(name)), 1, name);
+		assert.equal(css(scaled(name), capsule), 1, name);
+		assert.equal(css(`var(--radius-${name})`), 1, name);
+	}
+	assert.equal(css('var(--radius-pill)'), 0);
+});
+
 test('negative times and important sizes are found', () => {
 	assert.equal(count('rawDurations', '.a { animation-delay: -200ms; }', 'a.css'), 1);
 	assert.equal(count('rawDurations', '.a { animation-delay: var(--wait-200ms); }', 'a.css'), 0);
@@ -90,8 +111,8 @@ test('tokens, hairlines and live loops pass', () => {
 		.a {
 			margin: -1px 0 0;
 			padding: var(--space-3) var(--gap-row);
-			border-radius: calc(var(--radius-control) * var(--corner-scale));
-			corner-shape: var(--corner);
+			border-radius: var(--radius-control);
+			corner-shape: var(--corner-capsule);
 			transition: opacity var(--fade-in) var(--curve-out);
 			animation: spin 0.8s linear infinite;
 		}

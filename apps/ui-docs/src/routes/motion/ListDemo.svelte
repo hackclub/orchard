@@ -101,9 +101,9 @@
     align-items: center;
     height: 2.75rem;
     padding: 0 var(--space-2) 0 var(--space-3);
-    border-radius: calc(var(--radius-control) * var(--corner-scale));
-    corner-shape: var(--corner);
-    background: var(--bg-surface);
+    border-radius: var(--radius-control-lg);
+    corner-shape: var(--corner-capsule);
+    background: var(--depth-sheen), var(--bg-surface);
     box-shadow: var(--shadow-raised);
     font-family: var(--font-mono);
     font-size: var(--text-footnote);

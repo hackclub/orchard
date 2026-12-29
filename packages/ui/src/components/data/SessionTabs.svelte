@@ -152,8 +152,8 @@
     align-items: center;
     flex-shrink: 0;
     height: 1.75rem;
-    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-control-sm);
+    corner-shape: var(--corner-capsule);
     color: var(--console-dim, var(--text-muted));
     font-size: var(--text-footnote);
     font-weight: var(--weight-medium);
@@ -168,10 +168,10 @@
     z-index: -1;
     pointer-events: none;
     will-change: transform;
-    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-    corner-shape: var(--corner);
-    background: var(--bg-surface);
-    box-shadow: var(--mark-edge), var(--elev-1);
+    border-radius: var(--radius-control-sm);
+    corner-shape: var(--corner-capsule);
+    background: var(--depth-sheen), var(--bg-surface);
+    box-shadow: var(--depth-raised);
   }
   @media (hover: hover) and (pointer: fine) {
     .session:not(.session--active):has(.hit:hover) {
@@ -222,10 +222,8 @@
     width: 1.25rem;
     height: 1.25rem;
     margin-right: var(--space-1);
-    border-radius: calc(
-      max(var(--radius-floor), var(--radius-control-sm) - var(--space-1)) * var(--corner-scale)
-    );
-    corner-shape: var(--corner);
+    border-radius: calc(max(var(--radius-floor), var(--radius-control-sm) - var(--space-1)));
+    corner-shape: var(--corner-capsule);
     color: var(--console-faint, var(--text-faint));
     cursor: pointer;
     --motion-also:

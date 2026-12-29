@@ -196,7 +196,7 @@
   <StateGrid columns={1}>
     <State label="Open, with sections, search and menus. Searched {searches} times">
       <div
-        class="flex h-[38rem] w-full min-w-0 gap-2 overflow-hidden rounded-card bg-app p-1.5"
+        class="flex h-[38rem] w-full min-w-0 gap-2 overflow-hidden rounded-card bg-app p-1.5 [--sidebar-radius:calc((var(--radius-card)-0.375rem)*var(--corner-scale))]"
         data-testid="open"
         {@attach catching((label) => (main = label))}
       >
@@ -216,7 +216,7 @@
     </State>
     <State label="Collapsed to icons">
       <div
-        class="flex h-[42rem] w-full min-w-0 gap-2 overflow-hidden rounded-card bg-app p-1.5"
+        class="flex h-[42rem] w-full min-w-0 gap-2 overflow-hidden rounded-card bg-app p-1.5 [--sidebar-radius:calc((var(--radius-card)-0.375rem)*var(--corner-scale))]"
         data-testid="collapsed"
         {@attach catching((label) => (folded = label))}
       >
@@ -234,7 +234,7 @@
     </State>
     <State label="Stretching highlight, long names, no search">
       <div
-        class="flex h-[34rem] w-full min-w-0 gap-2 overflow-hidden rounded-card bg-app p-1.5"
+        class="flex h-[34rem] w-full min-w-0 gap-2 overflow-hidden rounded-card bg-app p-1.5 [--sidebar-radius:calc((var(--radius-card)-0.375rem)*var(--corner-scale))]"
         data-testid="liquid"
         {@attach catching((label) => (liquid = label))}
       >
@@ -251,7 +251,9 @@
     </State>
     <State label="Rows and statuses that change">
       <div class="grid w-full min-w-0 gap-3" data-testid="changing">
-        <div class="flex h-[24rem] w-full min-w-0 overflow-hidden rounded-card bg-app p-1.5">
+        <div
+          class="flex h-[24rem] w-full min-w-0 overflow-hidden rounded-card bg-app p-1.5 [--sidebar-radius:calc((var(--radius-card)-0.375rem)*var(--corner-scale))]"
+        >
           <Sidebar {org} sections={changing} label="Changing example" />
         </div>
         <div class="flex flex-wrap gap-2">

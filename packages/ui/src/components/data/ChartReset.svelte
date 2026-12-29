@@ -28,8 +28,8 @@
     height: 1.75rem;
     padding: 0;
     border: 0;
-    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-control-sm);
+    corner-shape: var(--corner-capsule);
     background: var(--float-hover);
     color: var(--text-default);
     cursor: pointer;

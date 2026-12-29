@@ -123,7 +123,7 @@
     min-width: 0;
     border-radius: calc(var(--card-outer) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--bg-surface);
+    background: var(--depth-sheen), var(--bg-surface);
     box-shadow: var(--shadow-raised);
   }
   .panel {

@@ -95,8 +95,8 @@
     gap: var(--gap-control);
     min-width: 0;
     padding: var(--secret-pad) var(--secret-pad) var(--secret-pad) var(--control-pad);
-    border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-control-lg);
+    corner-shape: var(--corner-capsule);
     background: var(--console-bg);
     box-shadow: inset 0 0 0 1px var(--console-edge);
   }

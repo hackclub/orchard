@@ -180,20 +180,20 @@
 			<div class="tpl-header-actions">
 				<div
 					class="skeleton"
-					style="height: var(--space-8); width: 7rem; border-radius: calc(var(--radius-control-sm) * var(--corner-scale)); corner-shape: var(--corner);"
+					style="height: var(--space-8); width: 7rem; border-radius: var(--radius-control); corner-shape: var(--corner-capsule);"
 				></div>
 			</div>
 		</div>
 		<div class="tpl-filters">
 			<div
 				class="skeleton"
-				style="height: var(--row-menu); width: 100%; border-radius: calc(var(--radius-control-sm) * var(--corner-scale)); corner-shape: var(--corner);"
+				style="height: var(--row-menu); width: 100%; border-radius: var(--radius-control); corner-shape: var(--corner-capsule);"
 			></div>
 			<div style="display: flex; gap: var(--gap-related);">
 				{#each Array(4) as _, i (i)}
 					<div
 						class="skeleton h-7"
-						style="width: 4rem; border-radius: calc(var(--radius-control-sm) * var(--corner-scale)); corner-shape: var(--corner);"
+						style="width: 4rem; border-radius: var(--radius-control); corner-shape: var(--corner-capsule);"
 					></div>
 				{/each}
 			</div>
@@ -204,7 +204,7 @@
 					<div class="tpl-card-top">
 						<div
 							class="skeleton"
-							style="width: 2.75rem; height: 2.75rem; border-radius: calc(var(--radius-control) * var(--corner-scale)); corner-shape: var(--corner);"
+							style="width: 2.75rem; height: 2.75rem; border-radius: var(--radius-control); corner-shape: var(--corner-capsule);"
 						></div>
 						<div
 							class="skeleton"
@@ -220,7 +220,7 @@
 						{#each Array(3) as _, i (i)}
 							<div
 								class="skeleton"
-								style="height: 1.125rem; width: 3rem; border-radius: calc(var(--radius-mark) * var(--corner-scale)); corner-shape: var(--corner);"
+								style="height: 1.125rem; width: 3rem; border-radius: var(--radius-mark); corner-shape: var(--corner-capsule);"
 							></div>
 						{/each}
 					</div>
@@ -331,6 +331,7 @@
 						>
 							<div class="tpl-card-top">
 								<div
+									data-tile
 									class="tpl-card-icon"
 									style="background-color: color-mix(in srgb, {getCategoryColor(
 										template.category
@@ -469,8 +470,8 @@
 		align-items: center;
 		gap: var(--gap-related);
 		padding: var(--space-2) var(--space-3);
-		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 		color: var(--surface-muted);
@@ -508,8 +509,8 @@
 
 	.tpl-error {
 		padding: var(--space-3) var(--space-4);
-		border-radius: calc(var(--radius-control) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 		font-size: var(--text-callout);
 		line-height: var(--lh-callout);
 		background-color: color-mix(in srgb, var(--error-text-color) 10%, transparent);
@@ -542,8 +543,8 @@
 	.tpl-search {
 		width: 100%;
 		padding: var(--space-2) var(--space-3) var(--space-2) var(--space-10);
-		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 		border: 1px solid var(--surface-border);
 		background-color: var(--bg-app);
 		color: var(--center-channel-color);
@@ -622,7 +623,7 @@
 		cursor: pointer;
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
-		background: var(--bg-surface);
+		background: var(--depth-sheen), var(--bg-surface);
 		box-shadow: var(--shadow-raised);
 	}
 
@@ -638,7 +639,7 @@
 		justify-content: center;
 		width: 2.75rem;
 		height: 2.75rem;
-		border-radius: calc(var(--radius-control) * var(--corner-scale));
+		border-radius: calc(var(--radius-tile-lg) * var(--corner-scale));
 		corner-shape: var(--corner);
 		flex-shrink: 0;
 	}
@@ -668,8 +669,8 @@
 		justify-content: center;
 		width: 1.75rem;
 		height: 1.75rem;
-		border-radius: calc(var(--radius-mark) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-mark);
+		corner-shape: var(--corner-capsule);
 		border: none;
 		background: none;
 		color: var(--surface-muted);
@@ -726,8 +727,8 @@
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
 		padding: 1px var(--space-2);
-		border-radius: calc(var(--radius-mark) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-mark);
+		corner-shape: var(--corner-capsule);
 		background-color: color-mix(in srgb, var(--surface-border) 50%, transparent);
 		color: var(--surface-muted);
 	}
@@ -738,8 +739,8 @@
 		align-items: center;
 		gap: var(--gap-related);
 		padding: var(--space-2) var(--space-4);
-		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 		font-weight: 600;

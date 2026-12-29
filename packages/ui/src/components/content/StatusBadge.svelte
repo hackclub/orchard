@@ -49,8 +49,8 @@
   .sb--subtle,
   .sb--solid {
     padding: 0 var(--gap-control-sm);
-    border-radius: calc(var(--radius-mark) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-mark);
+    corner-shape: var(--corner-capsule);
   }
   .sb--plain {
     height: auto;

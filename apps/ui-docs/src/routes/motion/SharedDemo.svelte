@@ -112,7 +112,7 @@
     isolation: isolate;
     border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--bg-surface);
+    background: var(--depth-sheen), var(--bg-surface);
     box-shadow: var(--shadow-raised);
   }
   li {
@@ -156,8 +156,8 @@
     place-items: center;
     width: 1.75rem;
     height: 1.75rem;
-    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-control-sm);
+    corner-shape: var(--corner-capsule);
   }
   .icon--lg {
     width: 4rem;

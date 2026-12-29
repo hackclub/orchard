@@ -167,7 +167,7 @@
     padding: 0 calc(var(--space-1) / 2) 0 var(--space-2);
     border-radius: var(--tag-r);
     corner-shape: var(--corner);
-    background: var(--bg-raised);
+    background: var(--depth-sheen), var(--bg-raised);
     box-shadow: var(--shadow-raised);
     color: var(--text-default);
     font-size: var(--text-callout);
@@ -196,10 +196,9 @@
     padding: 0;
     border: none;
     border-radius: calc(
-      max(var(--radius-floor), var(--ctl-radius) - var(--space-1) - var(--space-1) / 2) *
-        var(--corner-scale)
+      max(var(--radius-floor), var(--ctl-radius) - var(--space-1) - var(--space-1) / 2)
     );
-    corner-shape: var(--corner);
+    corner-shape: var(--corner-capsule);
     background: none;
     color: var(--text-muted);
     cursor: pointer;

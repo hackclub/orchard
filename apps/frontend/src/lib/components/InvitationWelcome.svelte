@@ -558,7 +558,7 @@
 		color: var(--text-default);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
-		background: var(--bg-surface);
+		background: var(--depth-sheen), var(--bg-surface);
 		box-shadow: var(--shadow-raised);
 	}
 
@@ -642,8 +642,8 @@
 		flex: 0 1 2rem;
 		min-width: var(--space-2);
 		height: 2px;
-		border-radius: calc(var(--radius-mark) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-mark);
+		corner-shape: var(--corner-capsule);
 		background-color: var(--border-default);
 		transition: background-color var(--fade-color) var(--curve-out);
 	}
@@ -662,8 +662,8 @@
 	.setup-step-icon {
 		width: 2.5rem;
 		height: 2.5rem;
-		border-radius: calc(var(--radius-control) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 		display: flex;
 		align-items: center;
 		justify-content: center;

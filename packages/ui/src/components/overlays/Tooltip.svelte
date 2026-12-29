@@ -117,8 +117,8 @@
     text-align: start;
     margin: 0;
     padding: var(--space-1) var(--space-2);
-    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-control-sm);
+    corner-shape: var(--corner-capsule);
     font-size: var(--text-caption);
     line-height: var(--lh-caption);
     font-weight: var(--weight-medium);
@@ -152,8 +152,8 @@
     min-width: 1rem;
     height: 1rem;
     padding: 0 var(--space-1);
-    border-radius: calc(var(--radius-mark-sm) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-mark-sm);
+    corner-shape: var(--corner-capsule);
     background: color-mix(in oklab, var(--ink) calc(var(--wash-press) * 100%), transparent);
     color: var(--material-text-muted);
     font-family: inherit;

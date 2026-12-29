@@ -350,8 +350,8 @@ html {
 	align-items: center;
 	gap: var(--space-1);
 	padding: var(--space-1);
-	border-radius: calc(var(--radius-control) * var(--corner-scale));
-	corner-shape: var(--corner);
+	border-radius: var(--radius-control);
+	corner-shape: var(--corner-capsule);
 	background-color: var(--control-bg);
 	width: fit-content;
 	max-width: 100%;
@@ -364,8 +364,8 @@ html {
 	gap: var(--gap-related);
 	padding: var(--space-2) var(--space-3);
 	border: 1px solid transparent;
-	border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-	corner-shape: var(--corner);
+	border-radius: var(--radius-control);
+	corner-shape: var(--corner-capsule);
 	background-color: transparent;
 	color: var(--surface-muted);
 	font-size: var(--text-footnote);
@@ -470,9 +470,9 @@ html {
 	height: var(--control-md);
 	padding: 0 var(--space-2) 0 var(--space-3);
 	border: none;
-	border-radius: calc(var(--radius-control) * var(--corner-scale));
-	corner-shape: var(--corner);
-	background: var(--bg-raised);
+	border-radius: var(--radius-control);
+	corner-shape: var(--corner-capsule);
+	background: var(--depth-sheen), var(--bg-raised);
 	box-shadow: var(--shadow-raised);
 	color: var(--text-default);
 	font-size: var(--text-body);
@@ -721,8 +721,8 @@ select.input:focus {
 	align-items: flex-start;
 	gap: var(--gap-row);
 	padding: var(--space-3) var(--space-4);
-	border-radius: calc(var(--radius-control) * var(--corner-scale));
-	corner-shape: var(--corner);
+	border-radius: var(--radius-control);
+	corner-shape: var(--corner-capsule);
 	border: 1px solid color-mix(in srgb, var(--alert-tone) 25%, var(--surface-border));
 	background-color: color-mix(in srgb, var(--alert-tone) 7%, var(--surface-bg));
 	color: var(--center-channel-color);
@@ -910,8 +910,8 @@ select.input:focus {
 	display: inline-block;
 	margin-right: 2px;
 	padding: 0 var(--control-pad-sm);
-	border-radius: calc(var(--radius-mark) * var(--corner-scale));
-	corner-shape: var(--corner);
+	border-radius: var(--radius-mark);
+	corner-shape: var(--corner-capsule);
 	background: var(--console-quiet);
 	color: var(--console-dim);
 	font-size: var(--text-micro);
@@ -968,15 +968,15 @@ select.input:focus {
 	);
 	background-size: 200% 100%;
 	animation: skeleton-shimmer 1.5s ease-in-out infinite;
-	border-radius: calc(var(--radius-mark) * var(--corner-scale));
-	corner-shape: var(--corner);
+	border-radius: var(--radius-mark);
+	corner-shape: var(--corner-capsule);
 }
 
 .skeleton-icon {
 	width: 2.25rem;
 	height: 2.25rem;
-	border-radius: calc(var(--radius-control) * var(--corner-scale));
-	corner-shape: var(--corner);
+	border-radius: var(--radius-control);
+	corner-shape: var(--corner-capsule);
 }
 
 .skeleton-title {
@@ -992,8 +992,8 @@ select.input:focus {
 .skeleton-badge {
 	height: 0.875rem;
 	width: 2.5rem;
-	border-radius: calc(var(--radius-mark) * var(--corner-scale));
-	corner-shape: var(--corner);
+	border-radius: var(--radius-mark);
+	corner-shape: var(--corner-capsule);
 }
 
 @property --echo {

@@ -113,8 +113,8 @@
   }
   .type-code {
     padding: 0 var(--space-1);
-    border-radius: calc(var(--radius-mark-sm) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-mark-sm);
+    corner-shape: var(--corner-capsule);
     background: color-mix(in oklab, var(--ink) calc(var(--wash-hover) * 100%), transparent);
     color: var(--material-text, var(--text-default));
     font-family: inherit;

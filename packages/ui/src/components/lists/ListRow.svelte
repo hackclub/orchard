@@ -147,10 +147,8 @@
     gap: var(--gap-row);
     min-width: 0;
     padding-inline: calc(var(--row-pad) - var(--row-inset));
-    border-radius: calc(
-      max(var(--radius-floor), var(--row-outer) - var(--space-1)) * var(--corner-scale)
-    );
-    corner-shape: var(--corner);
+    border-radius: max(var(--radius-floor), var(--row-outer) - var(--space-1));
+    corner-shape: var(--corner-capsule);
   }
   .row--interactive > .face::after {
     inset: calc(var(--space-1) * -1);

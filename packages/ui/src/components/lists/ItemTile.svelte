@@ -44,7 +44,7 @@
     height: var(--tile-md);
     border-radius: calc(var(--tile-r) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--bg-raised);
+    background: var(--depth-sheen), var(--bg-raised);
     box-shadow: var(--elev-1);
     color: var(--text-muted);
   }

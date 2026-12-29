@@ -45,8 +45,8 @@
     max-width: 28rem;
     height: var(--control-sm);
     padding: 0 var(--space-1) 0 var(--space-2);
-    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-control-sm);
+    corner-shape: var(--corner-capsule);
     background: color-mix(in oklab, var(--ink) 6%, transparent);
     color: var(--text-muted);
     font-size: var(--text-callout);
@@ -83,10 +83,8 @@
   .count {
     flex-shrink: 0;
     padding: 0 var(--space-1);
-    border-radius: calc(
-      max(var(--radius-floor), var(--radius-control-sm) - var(--space-1)) * var(--corner-scale)
-    );
-    corner-shape: var(--corner);
+    border-radius: calc(max(var(--radius-floor), var(--radius-control-sm) - var(--space-1)));
+    corner-shape: var(--corner-capsule);
     background: color-mix(in oklab, var(--ink) 5%, transparent);
     font-size: var(--text-micro);
     line-height: var(--space-5);

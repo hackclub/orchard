@@ -123,7 +123,7 @@
     --rond: var(--rond-control);
     --motion-also:
       background-color var(--fade-color) var(--curve-out), color var(--fade-color) var(--curve-out),
-      opacity var(--fade-color) var(--curve-out);
+      opacity var(--fade-color) var(--curve-out), box-shadow var(--fade-color) var(--curve-out);
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -135,7 +135,7 @@
     padding: 0 var(--ctl-pad);
     border: none;
     border-radius: var(--ctl-r);
-    corner-shape: var(--corner);
+    corner-shape: var(--corner-capsule);
     font: inherit;
     font-variation-settings: 'ROND' var(--rond);
     font-size: var(--ctl-text);
@@ -224,14 +224,15 @@
   }
 
   .button--primary {
-    background-color: var(--accent-solid);
+    background: var(--depth-gloss), var(--accent-solid);
     color: var(--on-solid);
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+    box-shadow: var(--depth-solid);
   }
   .button--secondary {
     background-color: color-mix(in oklab, var(--neutral-10) 7%, transparent);
+    background-image: var(--depth-sheen);
     color: var(--text-default);
-    box-shadow: 0 0 0 var(--hairline) var(--elev-edge);
+    box-shadow: var(--depth-raised);
   }
   .button--tinted {
     background-color: color-mix(in oklab, var(--accent-solid) 13%, transparent);
@@ -256,6 +257,10 @@
       inset 0 0 0 var(--hairline) var(--on-media-edge),
       0 0 0 var(--focus-ring-offset) oklch(from var(--on-media-pill) l c h / 0.8);
   }
+  .button:is(.button--primary, .button--secondary):active:not(:disabled) {
+    background-image: none;
+    box-shadow: var(--depth-pressed);
+  }
   .button--tinted:active:not(:disabled) {
     color: color-mix(in oklab, var(--tinted-text), var(--accent-10) 60%);
   }
@@ -263,7 +268,7 @@
     color: color-mix(in oklab, var(--danger-text), var(--red-10) 60%);
   }
   .button:disabled:not(.button--loading) {
-    background-color: var(--neutral-2);
+    background: var(--neutral-2);
     color: var(--text-faint);
     box-shadow: none;
   }
@@ -271,9 +276,9 @@
     background-color: transparent;
   }
   .button[aria-pressed='true'] {
-    background-color: var(--float-hover);
+    background: var(--float-press);
     color: var(--text-default);
-    box-shadow: var(--mark-edge);
+    box-shadow: var(--depth-pressed), var(--mark-edge);
   }
   @media (hover: hover) and (pointer: fine) {
     .button--primary:hover:not(:disabled) {

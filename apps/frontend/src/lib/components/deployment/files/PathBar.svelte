@@ -115,8 +115,8 @@
 		min-width: 0;
 		height: var(--control-sm);
 		padding: 0 2px 0 var(--space-3);
-		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 		background: color-mix(in oklab, var(--neutral-10) 6%, transparent);
 		box-shadow: inset 0 0 0 0.5px color-mix(in oklab, var(--neutral-10) 6%, transparent);
 	}
@@ -154,8 +154,8 @@
 		width: 1.5rem;
 		height: 1.5rem;
 		border: none;
-		border-radius: calc((var(--radius-control-sm) - 2px) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: calc((var(--radius-control-sm) - 2px));
+		corner-shape: var(--corner-capsule);
 		background: none;
 		color: var(--text-faint);
 		cursor: pointer;

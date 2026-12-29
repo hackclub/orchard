@@ -189,9 +189,9 @@
     padding: 0 calc(var(--ctl-pad-icon) + 1rem + var(--ctl-gap)) 0 var(--ctl-pad);
     border: none;
     border-radius: var(--ctl-r);
-    corner-shape: var(--corner);
-    background-color: var(--bg-raised);
-    box-shadow: var(--shadow-raised);
+    corner-shape: var(--corner-capsule);
+    background: var(--depth-sheen), var(--bg-raised);
+    box-shadow: var(--depth-raised);
     color: var(--text-default);
     font: inherit;
     font-variation-settings: 'ROND' var(--rond);
@@ -209,18 +209,15 @@
   @media (hover: hover) and (pointer: fine) {
     .select:hover:not(:disabled) {
       background-color: color-mix(in oklab, var(--neutral-10) 7%, var(--bg-raised));
-      box-shadow:
-        0 0 0 1px var(--ctl-edge-strong),
-        0 1px 2px rgb(0 0 0 / 0.04);
+      box-shadow: var(--depth-raised);
     }
   }
   .select:is([aria-expanded='true'], :focus-visible):not(:disabled) {
     background-color: color-mix(in oklab, var(--neutral-10) 7%, var(--bg-raised));
-    box-shadow:
-      0 0 0 1px var(--ctl-edge-strong),
-      0 1px 2px rgb(0 0 0 / 0.04);
+    box-shadow: var(--depth-raised);
   }
   .select:active:not(:disabled) {
+    box-shadow: var(--depth-pressed);
     background-color: color-mix(in oklab, var(--neutral-10) 11%, var(--bg-raised));
   }
   .select.select--error {

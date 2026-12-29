@@ -166,7 +166,7 @@
 	.nf-cat {
 		width: 100%;
 		max-width: 20rem;
-		border-radius: calc(var(--radius-control) * var(--corner-scale));
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 		margin: 0 auto var(--space-6);
 		display: block;

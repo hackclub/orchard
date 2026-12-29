@@ -343,11 +343,11 @@
 				<div class="pj-header-actions">
 					<div
 						class="skeleton"
-						style="height: var(--space-8); width: 4.5rem; border-radius: calc(var(--radius-control-sm) * var(--corner-scale)); corner-shape: var(--corner);"
+						style="height: var(--space-8); width: 4.5rem; border-radius: var(--radius-control); corner-shape: var(--corner-capsule);"
 					></div>
 					<div
 						class="skeleton"
-						style="height: var(--space-8); width: 5rem; border-radius: calc(var(--radius-control-sm) * var(--corner-scale)); corner-shape: var(--corner);"
+						style="height: var(--space-8); width: 5rem; border-radius: var(--radius-control); corner-shape: var(--corner-capsule);"
 					></div>
 				</div>
 			</div>
@@ -356,7 +356,7 @@
 			{#each Array(3) as _, i (i)}
 				<div
 					class="skeleton h-7"
-					style="width: 6rem; border-radius: calc(var(--radius-control-sm) * var(--corner-scale)); corner-shape: var(--corner);"
+					style="width: 6rem; border-radius: var(--radius-control); corner-shape: var(--corner-capsule);"
 				></div>
 			{/each}
 		</div>
@@ -710,8 +710,8 @@
 
 	.pj-error {
 		padding: var(--space-3) var(--space-4);
-		border-radius: calc(var(--radius-control) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 		font-size: var(--text-callout);
 		line-height: var(--lh-callout);
 		background-color: color-mix(in srgb, var(--error-text-color) 10%, transparent);
@@ -772,8 +772,8 @@
 		align-items: center;
 		gap: var(--gap-related);
 		padding: var(--space-2) var(--space-3);
-		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 		color: var(--surface-muted);
@@ -831,8 +831,8 @@
 	.pj-search-input {
 		width: 100%;
 		padding: var(--space-2) var(--space-3);
-		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 		border: 1px solid var(--surface-border);
 		background-color: var(--bg-app);
 		color: var(--center-channel-color);
@@ -866,7 +866,7 @@
 		cursor: pointer;
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
-		background: var(--bg-surface);
+		background: var(--depth-sheen), var(--bg-surface);
 		box-shadow: var(--shadow-raised);
 		--motion-also: box-shadow var(--fade-color) var(--curve-out);
 	}
@@ -887,8 +887,8 @@
 		justify-content: center;
 		width: 3rem;
 		height: 3rem;
-		border-radius: calc(var(--radius-control) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 		flex-shrink: 0;
 	}
 
@@ -967,8 +967,8 @@
 		line-height: var(--lh-caption);
 		color: var(--surface-muted);
 		padding: 2px var(--space-2);
-		border-radius: calc(var(--radius-mark) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-mark);
+		corner-shape: var(--corner-capsule);
 		background-color: color-mix(in srgb, var(--surface-border) 40%, transparent);
 		width: fit-content;
 	}
@@ -1052,8 +1052,8 @@
 		align-items: center;
 		gap: var(--gap-related);
 		padding: var(--space-2) var(--space-4);
-		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 		font-weight: 600;

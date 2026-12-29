@@ -29,8 +29,8 @@
     min-width: 0;
     min-height: 1.5rem;
     padding: 0 var(--space-2);
-    border-radius: calc(var(--radius-mark) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-control);
+    corner-shape: var(--corner-capsule);
     background: color-mix(in srgb, var(--job-live) 9%, var(--bg-surface));
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--job-live) 22%, var(--border-default));
     color: var(--text-default);

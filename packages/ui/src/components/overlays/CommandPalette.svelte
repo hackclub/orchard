@@ -586,7 +586,7 @@
   .palette {
     --top: clamp(var(--space-4), 14vh, 9rem);
     --inset: var(--float-pad);
-    --inner: calc((var(--radius-panel) - var(--inset)) * var(--corner-scale));
+    --inner: calc(var(--radius-panel) - var(--inset));
     position: fixed;
     inset: calc(var(--vv-top, 0px) + var(--top)) var(--space-4) auto;
     width: auto;
@@ -651,8 +651,8 @@
     align-items: center;
     height: var(--space-5);
     padding: 0 var(--space-2);
-    border-radius: calc(var(--radius-mark) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-mark);
+    corner-shape: var(--corner-capsule);
     background: var(--float-hover);
     font-size: var(--text-caption);
   }
@@ -705,7 +705,7 @@
     right: var(--inset);
     left: var(--inset);
     border-radius: var(--inner);
-    corner-shape: var(--corner);
+    corner-shape: var(--corner-capsule);
     background: var(--float-hover);
     box-shadow: var(--mark-edge);
     pointer-events: none;
@@ -730,7 +730,7 @@
     height: var(--float-item-h);
     padding: 0 var(--float-item-px);
     border-radius: var(--inner);
-    corner-shape: var(--corner);
+    corner-shape: var(--corner-capsule);
     font-size: var(--text-body);
     cursor: pointer;
     user-select: none;
@@ -841,8 +841,8 @@
   }
   .bone {
     height: 0.625rem;
-    border-radius: calc(var(--radius-mark-sm) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-mark-sm);
+    corner-shape: var(--corner-capsule);
     background: color-mix(in oklab, var(--ink) calc(var(--wash-hover) * 100%), transparent);
   }
   .bone--icon {

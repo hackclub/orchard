@@ -166,10 +166,10 @@
     width: fit-content;
     height: var(--control-md);
     padding: var(--stepper-pad);
-    border-radius: calc(var(--stepper-r) * var(--corner-scale));
-    corner-shape: var(--corner);
-    background: var(--bg-raised);
-    box-shadow: var(--shadow-raised);
+    border-radius: var(--stepper-r);
+    corner-shape: var(--corner-capsule);
+    background: var(--depth-sheen), var(--bg-raised);
+    box-shadow: var(--depth-raised);
   }
   .stepper--sm {
     --stepper-r: var(--radius-control-sm);
@@ -191,8 +191,7 @@
     height: var(--step);
     padding: 0;
     border: none;
-    border-radius: calc((var(--stepper-r) - var(--stepper-pad)) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: 50%;
     background: none;
     color: var(--text-muted);
     cursor: pointer;

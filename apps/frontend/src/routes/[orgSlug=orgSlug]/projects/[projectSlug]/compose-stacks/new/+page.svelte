@@ -479,8 +479,8 @@
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
 		padding: 1px var(--space-1);
-		border-radius: calc(var(--radius-mark) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-mark);
+		corner-shape: var(--corner-capsule);
 		background-color: color-mix(in oklab, var(--neutral-10) 8%, transparent);
 	}
 
@@ -489,7 +489,7 @@
 		flex-direction: column;
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
-		background: var(--bg-surface);
+		background: var(--depth-sheen), var(--bg-surface);
 		box-shadow: var(--shadow-raised);
 	}
 
@@ -532,8 +532,8 @@
 		flex: 1 1 9rem;
 		min-width: 0;
 		padding: var(--space-2) var(--space-3);
-		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 		border: 1px solid var(--surface-border);
 		background-color: var(--bg-app);
 		color: var(--center-channel-color);
@@ -592,8 +592,8 @@
 
 	.cs-warning {
 		padding: var(--space-3) var(--space-4);
-		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 		border: 1px solid color-mix(in srgb, var(--error-text-color) 30%, var(--surface-border));
 		background-color: color-mix(in srgb, var(--error-text-color) 5%, var(--surface-bg));
 	}

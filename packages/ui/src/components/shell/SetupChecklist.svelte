@@ -1,7 +1,7 @@
 <script lang="ts">
+  import { Check, TriangleAlert } from 'lucide-svelte';
   import Card from '../content/Card.svelte';
   import Skeleton from '../content/Skeleton.svelte';
-  import StatusDot from '../content/StatusDot.svelte';
   import { statusMeta } from '../content/status';
   import List from '../lists/List.svelte';
   import ListRow from '../lists/ListRow.svelte';
@@ -32,19 +32,67 @@
     <Skeleton height="11rem" />
   {:else if items.length > 0}
     <Card size="md" {title} description={left === 0 ? undefined : description}>
-      <List inset={false}>
-        {#each items as item (item.id)}
-          {@const meta = metaOf(item)}
-          <ListRow
-            flush
-            title={item.title}
-            subtitle={item.detail}
-            href={item.done ? undefined : item.href}
-          >
-            {#snippet leading()}<StatusDot {meta} label={meta.label} />{/snippet}
-          </ListRow>
-        {/each}
-      </List>
+      <div class="tasks">
+        <List inset={false}>
+          {#each items as item (item.id)}
+            {@const meta = metaOf(item)}
+            <ListRow
+              flush
+              title={item.title}
+              subtitle={item.detail}
+              href={item.done ? undefined : item.href}
+            >
+              {#snippet leading()}
+                <span class="mark mark--{meta.kind}" role="img" aria-label={meta.label}>
+                  {#if item.done}
+                    <Check size={12} strokeWidth={3} />
+                  {:else if item.severity === 'warning'}
+                    <TriangleAlert size={12} strokeWidth={2.5} />
+                  {/if}
+                </span>
+              {/snippet}
+            </ListRow>
+          {/each}
+        </List>
+      </div>
     </Card>
   {/if}
 </Swap>
+
+<style>
+  .tasks :global(.row) {
+    --row-pad: var(--space-1);
+  }
+  .tasks :global(.row::before) {
+    display: none;
+  }
+  .tasks :global(.row > .face) {
+    background: var(--control-fill);
+    box-shadow: var(--depth-recessed);
+  }
+  .tasks :global(.row--interactive > .face) {
+    background: var(--depth-sheen), var(--bg-raised);
+    box-shadow: var(--depth-raised);
+  }
+  .tasks :global(.row--interactive > .face:active) {
+    background: var(--bg-raised);
+    box-shadow: var(--depth-pressed);
+  }
+  .mark {
+    display: grid;
+    place-items: center;
+    width: var(--space-5);
+    height: var(--space-5);
+    border-radius: 50%;
+    box-shadow: var(--depth-open);
+    color: var(--on-solid);
+  }
+  .mark--success {
+    background: var(--depth-gloss), var(--status-success-solid);
+    box-shadow: var(--depth-solid);
+  }
+  .mark--warning {
+    background: var(--depth-gloss), var(--status-warning-solid);
+    box-shadow: var(--depth-solid);
+  }
+</style>

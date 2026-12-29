@@ -156,8 +156,8 @@
     height: 2.75rem;
     padding: 0.375rem;
     border: 0;
-    border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-control-lg);
+    corner-shape: var(--corner-capsule);
     background: var(--code-ground);
     cursor: pointer;
   }
@@ -165,8 +165,7 @@
     display: block;
     width: 2rem;
     height: 2rem;
-    border-radius: calc(var(--radius-tile-sm) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: 50%;
     background: var(--accent);
   }
   .puck[data-out] {

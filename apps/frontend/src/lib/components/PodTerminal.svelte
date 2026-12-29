@@ -589,8 +589,8 @@
 		line-height: var(--lh-micro);
 		font-family: var(--font-mono);
 		padding: var(--space-1) var(--space-2);
-		border-radius: calc(var(--radius-mark) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-mark);
+		corner-shape: var(--corner-capsule);
 	}
 
 	.pod-terminal-error {
@@ -603,8 +603,8 @@
 	}
 	.pod-terminal-error button {
 		padding: 2px var(--space-2);
-		border-radius: calc(var(--radius-mark) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-mark);
+		corner-shape: var(--corner-capsule);
 		background: color-mix(in srgb, var(--status-error) 22%, transparent);
 		color: var(--status-error);
 		font-size: var(--text-micro);

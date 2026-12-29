@@ -75,8 +75,8 @@
 
 <style>
 	.drop {
-		border-radius: calc(var(--radius-control) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 		transition: box-shadow var(--fade-in) var(--curve-out);
 	}
 	.drop--over {

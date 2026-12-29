@@ -1,21 +1,30 @@
 <script lang="ts">
-  import { CORNER, cornerRadius, innerRadius, switcherRadius } from '@orchardlabs/ui/tokens/corner';
+  import {
+    CORNER,
+    TILE,
+    cornerRadius,
+    innerRadius,
+    switcherRadius,
+    tileRadius
+  } from '@orchardlabs/ui/tokens/corner';
   import Block from '$lib/Block.svelte';
   import Page from '$lib/Page.svelte';
 
   const sizes = [20, 28, 36, 44, 56, 72, 96, 128];
   const reach = 160;
   const tall = 32;
-  const bend = CORNER.card / CORNER.ratio;
+  const bend = CORNER.card * 2;
   const nests = [
     { name: 'Card', outer: CORNER.card, inset: 12 },
     { name: 'Panel', outer: CORNER.panel, inset: 8 },
-    { name: 'Menu', outer: CORNER.panel - 4, inset: 4 },
+    { name: 'Menu', outer: CORNER.panel, inset: 6 },
     { name: 'Dialog', outer: CORNER.sheet, inset: 16 }
   ];
   const tracks = [28, 32, 40];
 
   const rem = (px: number) => `${px / 16}rem`;
+  const shaped = (size: number) =>
+    size <= bend ? rem(cornerRadius(size)) : drawn(cornerRadius(size));
   const drawn = (px: number) => `calc(${rem(px)} * var(--corner-scale))`;
 </script>
 
@@ -36,7 +45,7 @@
       {/each}
       <figcaption class="axis">
         <span>Radius {CORNER.card} at {bend} and up</span>
-        <span>{CORNER.ratio} × the short side</span>
+        <span>Half the short side</span>
       </figcaption>
     </figure>
     <ul class="sizes">
@@ -47,7 +56,8 @@
             data-reticle-skip
             style:width={rem(size)}
             style:height={rem(size)}
-            style:border-radius={drawn(cornerRadius(size))}
+            class:plain={size <= bend}
+            style:border-radius={shaped(size)}
           ></span>
           <span class="label"><b>{size}</b> {cornerRadius(size)}</span>
         </li>
@@ -60,7 +70,7 @@
       {#each [true, false] as squircle (squircle)}
         <figure>
           <ul class="sizes">
-            {#each [28, 44, 128] as size (size)}
+            {#each [72, 96, 128] as size (size)}
               <li>
                 <span
                   class="shape"
@@ -117,11 +127,28 @@
             class="track"
             data-switcher
             style:height={rem(height)}
-            style:border-radius={drawn(switcherRadius(height))}
+            style:border-radius={rem(switcherRadius(height))}
           >
-            <span class="thumb" style:border-radius={drawn(switcherRadius(height) - 2)}></span>
+            <span class="thumb" style:border-radius={rem(switcherRadius(height) - 2)}></span>
           </span>
           <span class="label"><b>{height}</b> {switcherRadius(height)}</span>
+        </li>
+      {/each}
+    </ul>
+  </Block>
+
+  <Block title="Tiles" id="tiles">
+    <ul class="sizes">
+      {#each Object.values(TILE) as size (size)}
+        <li>
+          <span
+            class="shape"
+            data-reticle-skip
+            style:width={rem(size)}
+            style:height={rem(size)}
+            style:border-radius={drawn(tileRadius(size))}
+          ></span>
+          <span class="label"><b>{size}</b> {tileRadius(size)}</span>
         </li>
       {/each}
     </ul>
@@ -256,16 +283,17 @@
     display: block;
     width: 10rem;
     padding: 2px;
-    corner-shape: var(--corner);
-    background: var(--bg-active);
+    corner-shape: var(--corner-capsule);
+    background: var(--control-fill);
+    box-shadow: var(--depth-recessed);
   }
   .thumb {
     display: block;
     width: 50%;
     height: 100%;
-    corner-shape: var(--corner);
-    background: var(--bg-raised);
-    box-shadow: var(--shadow-raised);
+    corner-shape: var(--corner-capsule);
+    background: var(--depth-sheen), var(--bg-raised);
+    box-shadow: var(--depth-raised);
   }
   @media (width >= 48rem) {
     .pair {

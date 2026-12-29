@@ -656,8 +656,8 @@
     min-width: 0;
     height: var(--control-md);
     padding: 0 var(--space-2) 0 var(--space-3);
-    border-radius: calc(var(--radius-control) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-control);
+    corner-shape: var(--corner-capsule);
     background: var(--on-media);
     color: oklch(from var(--on-media-pill) l c h / 0.88);
     font-size: var(--text-body);
@@ -781,7 +781,7 @@
   .side .open {
     height: var(--control-sm);
     padding: 0 var(--space-2);
-    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+    border-radius: var(--radius-control-sm);
     font-size: var(--text-callout);
     gap: var(--gap-control-sm);
   }

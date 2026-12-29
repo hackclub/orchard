@@ -475,7 +475,7 @@
   .frame--inset {
     border-radius: calc(var(--section-r, var(--radius-card)) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--bg-surface);
+    background: var(--depth-sheen), var(--bg-surface);
     box-shadow: var(--shadow-raised);
     overflow-x: auto;
     overflow-y: clip;
@@ -685,8 +685,8 @@
     margin: 0 -0.5rem;
     padding: 0 0.5rem;
     border: none;
-    border-radius: calc(var(--radius-mark) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-mark);
+    corner-shape: var(--corner-capsule);
     background: none;
     color: inherit;
     font: inherit;

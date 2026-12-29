@@ -97,7 +97,7 @@
     inset: calc(var(--space-1) * -1);
   }
   .control {
-    --box-r: min(var(--radius-mark-sm) * var(--corner-scale), 0.375rem);
+    --box-r: calc(var(--radius-check) * var(--corner-scale));
     position: relative;
     display: grid;
     place-items: center;
@@ -132,7 +132,7 @@
     border-radius: var(--box-r);
     corner-shape: var(--corner);
     background-color: var(--bg-raised);
-    box-shadow: inset 0 0 0 1px var(--neutral-8);
+    box-shadow: var(--depth-open);
     appearance: none;
     cursor: inherit;
     transition:
@@ -142,10 +142,11 @@
   }
   .native:checked,
   .native--mixed {
-    background-color: var(--accent-solid);
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent-solid), var(--accent-10) 35%);
+    background: var(--depth-gloss), var(--accent-solid);
+    box-shadow: var(--depth-solid);
   }
   .choice .native[aria-invalid='true']:not(:checked, .native--mixed) {
+    background-color: color-mix(in oklab, var(--red-solid) 7%, var(--bg-raised));
     box-shadow: inset 0 0 0 1px var(--status-error);
   }
   .native:focus-visible {
@@ -228,7 +229,7 @@
     }
     .choice:hover:not(.choice--disabled)
       .native:not(:checked, .native--mixed, [aria-invalid='true']) {
-      box-shadow: inset 0 0 0 1px var(--neutral-9);
+      box-shadow: var(--depth-open-hover);
     }
     .choice:hover:not(.choice--disabled) .native:is(:checked, .native--mixed) {
       background-color: var(--accent-solid-hover);
@@ -244,7 +245,7 @@
   }
   .choice:active:not(.choice--disabled)
     .native:not(:checked, .native--mixed, [aria-invalid='true']) {
-    background-color: color-mix(in oklab, var(--neutral-10) 11%, var(--bg-raised));
+    box-shadow: var(--depth-open-hover), var(--depth-pressed);
   }
   @media (pointer: coarse) {
     .choice::before {

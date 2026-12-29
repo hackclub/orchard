@@ -87,8 +87,8 @@
     top: 0;
     left: 0;
     z-index: -1;
-    border-radius: calc(var(--radius-control) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-control);
+    corner-shape: var(--corner-capsule);
     background: var(--nav-active-bg);
     box-shadow: var(--nav-active-shadow);
     pointer-events: none;
@@ -111,8 +111,8 @@
     align-items: center;
     min-height: var(--row-menu);
     padding: var(--space-1) var(--space-2);
-    border-radius: calc(var(--radius-control) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-control);
+    corner-shape: var(--corner-capsule);
     font-size: var(--text-body);
     line-height: var(--lh-body);
     font-weight: var(--weight-medium);
@@ -122,6 +122,7 @@
   }
   .link--active {
     color: var(--text-default);
+    font-weight: var(--weight-semibold);
   }
   @media (hover: hover) and (pointer: fine) {
     .link:hover {

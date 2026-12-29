@@ -79,8 +79,8 @@
 	}
 	.harness-frame {
 		border: 1px solid var(--border-default);
-		border-radius: calc(var(--radius-control) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 		overflow: hidden;
 		transition:
 			width var(--spring-glide-duration) var(--spring-glide),

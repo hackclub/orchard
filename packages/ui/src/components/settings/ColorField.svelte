@@ -151,8 +151,8 @@
     width: 5.5rem;
     height: var(--control-sm);
     padding: 0 var(--control-pad-sm);
-    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-control-sm);
+    corner-shape: var(--corner-capsule);
     border: 1px solid transparent;
     background-color: transparent;
     font-feature-settings: var(--font-features-ident);

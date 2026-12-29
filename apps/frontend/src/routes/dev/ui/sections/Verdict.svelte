@@ -40,8 +40,8 @@
 		place-items: center;
 		min-height: 9rem;
 		padding: var(--card-pad-lg);
-		border-radius: calc(var(--radius-control) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 		background: var(--bg-sunken);
 		box-shadow: inset 0 0 0 1px var(--rule);
 	}
@@ -65,8 +65,8 @@
 		flex-shrink: 0;
 		height: 1.25rem;
 		padding: 0 var(--control-pad-sm);
-		border-radius: calc(var(--radius-mark) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-mark);
+		corner-shape: var(--corner-capsule);
 		background: var(--bg-active);
 		color: var(--text-muted);
 		font-size: var(--text-caption);

@@ -383,7 +383,7 @@
 					<div class="hp-stat">
 						<div
 							class="hp-bone"
-							style="width: 2rem; height: 2rem; border-radius: calc(var(--radius-control-sm) * var(--corner-scale)); corner-shape: var(--corner);"
+							style="width: 2rem; height: 2rem; border-radius: var(--radius-control); corner-shape: var(--corner-capsule);"
 						></div>
 						<div class="hp-stat-info">
 							<div class="hp-bone" style="width: 2rem; height: 1.25rem;"></div>

@@ -360,8 +360,8 @@
 		gap: var(--space-1);
 		height: var(--control-md);
 		padding: 0 var(--space-1) 0 var(--space-3);
-		border-radius: calc(var(--radius-control) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 		background: var(--bg-raised);
 		box-shadow: inset 0 0 0 1px var(--border-default);
 	}

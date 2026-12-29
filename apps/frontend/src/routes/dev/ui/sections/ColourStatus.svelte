@@ -186,8 +186,8 @@
 	.swatch {
 		width: 1.25rem;
 		height: 1.25rem;
-		border-radius: calc(var(--radius-mark) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-mark);
+		corner-shape: var(--corner-capsule);
 		box-shadow: inset 0 0 0 0.5px color-mix(in oklab, var(--neutral-10) 12%, transparent);
 	}
 	.kinds {
@@ -217,8 +217,8 @@
 		align-items: center;
 		height: var(--control-md);
 		padding: 0 var(--control-pad);
-		border-radius: calc(var(--radius-control) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 		background: var(--red-7);
 		color: var(--on-solid);
 		font-size: var(--text-callout);

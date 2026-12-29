@@ -5,11 +5,13 @@
   let {
     width = '100%',
     height = undefined,
-    rounded = 'calc(var(--radius-mark) * var(--corner-scale))',
+    rounded = 'var(--radius-control)',
     class: className = ''
   }: SkeletonProps = $props();
 
-  const shape = $derived(/%|999|pill/.test(rounded) ? 'round' : 'var(--corner)');
+  const shape = $derived(
+    /%|999|pill|mark|control|switch|strip/.test(rounded) ? 'round' : 'var(--corner)'
+  );
 </script>
 
 <div

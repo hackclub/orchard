@@ -188,7 +188,7 @@
                   style:--mesh={art ? `url("${art}")` : 'none'}
                 ></span>
                 <span class="art-veil"></span>
-                <span class="art-icon" {@attach shared(partKey('icon', item.title))}
+                <span class="art-icon" data-tile {@attach shared(partKey('icon', item.title))}
                   ><AppIcon
                     name={item.title}
                     kind={item.kind}
@@ -355,7 +355,7 @@
   .shelf--compact .art {
     flex: 0 0 3.5rem;
     aspect-ratio: 1;
-    border-radius: calc(var(--radius-strip) * var(--corner-scale));
+    border-radius: var(--radius-strip);
   }
   .shelf--compact .art-icon {
     border-radius: calc(var(--radius-tile-md) * var(--corner-scale));

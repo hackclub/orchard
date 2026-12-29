@@ -160,7 +160,7 @@
       opacity var(--fade-color) var(--curve-out);
     --lift-rise: 0px;
     --lift-wash: var(--wash-hover);
-    --lift-shadow: 0 0 0 1px var(--ctl-edge-strong), 0 2px 6px rgb(0 0 0 / 0.08);
+    --lift-shadow: var(--depth-raised);
     display: inline-flex;
     align-items: center;
     gap: var(--ctl-gap);
@@ -170,9 +170,9 @@
     padding: 0 var(--ctl-pad-icon) 0 var(--ctl-pad);
     border: none;
     border-radius: var(--ctl-r);
-    corner-shape: var(--corner);
-    background-color: var(--bg-raised);
-    box-shadow: var(--shadow-raised);
+    corner-shape: var(--corner-capsule);
+    background: var(--depth-sheen), var(--bg-raised);
+    box-shadow: var(--depth-raised);
     color: var(--text-default);
     font: inherit;
     font-variation-settings: 'ROND' var(--rond);
@@ -196,12 +196,12 @@
   }
   .trigger:disabled,
   .trigger:disabled :is(.value, .prefix, .chev) {
-    background-color: var(--neutral-2);
+    background: var(--neutral-2);
     color: var(--text-faint);
     cursor: not-allowed;
   }
   .leading {
-    --tile-r-max: var(--radius-floor);
+    --tile-r-max: var(--radius-tile-sm);
     display: inline-flex;
     flex-shrink: 0;
   }

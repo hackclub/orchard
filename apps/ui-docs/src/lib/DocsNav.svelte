@@ -120,8 +120,8 @@
     z-index: 2;
     width: 9rem;
     height: calc(var(--bar-height) - var(--space-2));
-    border-radius: calc(var(--radius-control) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-control);
+    corner-shape: var(--corner-capsule);
   }
   .home:focus-visible {
     outline-offset: -2px;

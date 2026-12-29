@@ -774,8 +774,8 @@
     height: var(--control-sm);
     padding: 0 var(--space-2);
     border: none;
-    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-control-sm);
+    corner-shape: var(--corner-capsule);
     background: var(--float-hover);
     color: var(--toast-ink);
     font: inherit;

@@ -139,7 +139,7 @@
     background: var(--console-bg);
   }
   .code--line {
-    --code-r: calc(var(--radius-strip) * var(--corner-scale));
+    --code-r: calc(var(--radius-panel) * var(--corner-scale));
   }
   .code::after {
     position: absolute;

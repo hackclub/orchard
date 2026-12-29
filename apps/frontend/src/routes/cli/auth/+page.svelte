@@ -240,7 +240,7 @@
 		text-align: left;
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
-		background: var(--bg-surface);
+		background: var(--depth-sheen), var(--bg-surface);
 		box-shadow: var(--shadow-raised);
 	}
 
@@ -286,7 +286,7 @@
 		background: var(--bg-sunken);
 		color: var(--text-default);
 		padding: 2px var(--space-1);
-		border-radius: calc(var(--radius-mark) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-mark);
+		corner-shape: var(--corner-capsule);
 	}
 </style>

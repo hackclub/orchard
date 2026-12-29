@@ -170,8 +170,8 @@
 		height: 1.75rem;
 		padding: 0;
 		border: none;
-		border-radius: calc(var(--radius-mark) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-mark);
+		corner-shape: var(--corner-capsule);
 		background: none;
 		color: var(--text-muted);
 		cursor: pointer;

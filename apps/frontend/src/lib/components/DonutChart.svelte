@@ -202,8 +202,8 @@
 	.donut-legend-swatch {
 		width: 0.625rem;
 		height: 0.625rem;
-		border-radius: calc(var(--radius-mark) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-mark);
+		corner-shape: var(--corner-capsule);
 		flex-shrink: 0;
 	}
 	.donut-legend-label {

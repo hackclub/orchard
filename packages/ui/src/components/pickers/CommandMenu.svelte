@@ -206,7 +206,7 @@
     min-height: var(--control-lg);
     padding: 0 calc(var(--space-4) - var(--float-pad));
     border-radius: var(--float-item-r);
-    corner-shape: var(--corner);
+    corner-shape: var(--corner-capsule);
     cursor: pointer;
     user-select: none;
   }

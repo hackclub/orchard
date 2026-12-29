@@ -556,8 +556,8 @@
     align-items: center;
     gap: var(--space-1);
     padding: var(--island-gap) var(--island-gap) var(--island-gap) var(--space-3);
-    border-radius: calc(var(--island-r) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--island-r);
+    corner-shape: var(--corner-capsule);
     box-shadow: var(--shadow-floating);
     --text-default: var(--material-text);
     --text-muted: var(--material-text-muted);

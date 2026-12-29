@@ -1,7 +1,14 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { CORNER, TILE, cornerRadius, innerRadius, switcherRadius } from '../src/tokens/corner';
+import {
+  CORNER,
+  TILE,
+  cornerRadius,
+  innerRadius,
+  switcherRadius,
+  tileRadius
+} from '../src/tokens/corner';
 
 const root = resolve(import.meta.dirname, '../../..');
 const roots = ['packages/ui/src/components', 'packages/ui/src/reticle', 'apps/ui-docs/src'];
@@ -95,16 +102,16 @@ describe('corner radii', () => {
 
   it('grow with the element, then stop', () => {
     expect([20, 28, 32, 40, 80, 400].map((size) => cornerRadius(size))).toEqual([
-      6, 8, 10, 12, 24, 24
+      10, 14, 16, 20, 28, 28
     ]);
-    expect(Object.values(TILE).map((size) => cornerRadius(size))).toEqual([6, 8, 13]);
-    expect([28, 32, 40].map(switcherRadius)).toEqual([13, 14, 18]);
+    expect(Object.values(TILE).map((size) => tileRadius(size))).toEqual([7, 10, 16]);
+    expect([28, 32, 40].map(switcherRadius)).toEqual([14, 16, 20]);
   });
 
   it('shrink by the inset when nested', () => {
-    expect(innerRadius(CORNER.card, 12, 200)).toBe(12);
-    expect(innerRadius(CORNER.panel, 4, 200)).toBe(14);
-    expect(innerRadius(10, 8, 20)).toBe(4);
-    expect(innerRadius(CORNER.panel, 24, 200)).toBe(18);
+    expect(innerRadius(CORNER.card, 12, 200)).toBe(16);
+    expect(innerRadius(CORNER.panel, 4, 200)).toBe(20);
+    expect(innerRadius(10, 8, 20)).toBe(10);
+    expect(innerRadius(CORNER.panel, 24, 200)).toBe(24);
   });
 });

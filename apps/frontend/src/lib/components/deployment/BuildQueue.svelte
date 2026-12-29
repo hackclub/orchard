@@ -157,8 +157,8 @@
 		margin: 0 calc(var(--space-2) * -1);
 		padding-left: var(--space-2);
 		padding-right: var(--space-2);
-		border-radius: calc(var(--radius-mark) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-mark);
+		corner-shape: var(--corner-capsule);
 		text-decoration: none;
 		color: inherit;
 		cursor: pointer;

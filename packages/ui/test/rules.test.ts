@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { cornerRadius } from '../src/tokens/corner';
+import { CORNER, cornerRadius, tileRadius } from '../src/tokens/corner';
 import { contrastOver, hexToOklch, oklch } from '../src/tokens/color';
 import { composePalette, type SimpleThemeColors } from '../src/tokens/generate';
 import { generateScales } from '../src/tokens/scales';
@@ -251,11 +251,24 @@ describe('color rules', () => {
     ).toEqual([]);
   });
 
-  it('R-COLOR-12: control edges and selected rings have 3:1 on every ground', () => {
+  it('R-COLOR-12: an unchecked control and a selected ring have 3:1 on every ground', () => {
     expect(
-      SCHEMES.flatMap((scheme) => low(['--control-edge'], GROUNDS, 3, vars(scheme), scheme))
+      SCHEMES.flatMap((scheme) =>
+        [undefined, ...HUES].flatMap((hue) =>
+          low(
+            ['--control-well', '--control-well-hover', '--mark-ring'],
+            GROUNDS,
+            3,
+            vars(scheme, { hue }),
+            `${scheme}, hue ${hue ?? 'default'}`
+          )
+        )
+      )
     ).toEqual([]);
-    expect(root['--mark-edge']).toBe('inset 0 0 0 1px var(--control-edge)');
+    expect(root['--mark-edge']).toBe('inset 0 0 0 1px var(--mark-ring)');
+    expect(vars('light', { highContrast: true })['--nav-active-shadow']).toBe('var(--mark-edge)');
+    expect(vars('dark', { highContrast: true })['--nav-active-shadow']).toBe('var(--mark-edge)');
+    expect(root['--depth-open']).toContain('inset 0 0 0 1.5px var(--control-well)');
   });
 
   it('R-COLOR-7: neutral text steps get stronger in order', () => {
@@ -345,20 +358,23 @@ describe('size rules', () => {
   it('a radius comes from the height, by one curve', () => {
     for (const [height, radius] of [
       ...sizes,
-      ['--tile-sm', '--radius-tile-sm'],
-      ['--tile-md', '--radius-tile-md']
+      ['--control-sm', '--radius-switch-sm'],
+      ['--control-lg', '--radius-switch-lg']
     ])
-      expect(px(radius), radius).toBe(cornerRadius(px(height)));
-    expect(px('--radius-tile-lg')).toBe(px('--radius-card') - px('--card-pad'));
+      expect(px(radius), radius).toBeGreaterThanOrEqual(cornerRadius(px(height)));
+    for (const size of ['sm', 'md', 'lg'])
+      expect(px(`--radius-tile-${size}`), size).toBe(tileRadius(px(`--tile-${size}`)));
     expect(px('--radius-card')).toBe(cornerRadius(400));
   });
 
-  it('R-RADIUS-4: corners are squircles, softer on a switcher', () => {
+  it('R-RADIUS-4: surfaces are nearly round squircles, and capsules are round', () => {
     const css = readToken('semantic.css').split('@supports (corner-shape: superellipse(2))')[1];
-    const [, corner, soft] = css.match(/--corner: (.+);\s+--corner-switch: (.+);/)!;
+    const [, corner] = css.match(/--corner: (.+);/)!;
+    const capsule = root['--corner-capsule'];
+    expect([corner, capsule]).toEqual([CORNER.shape, 'round']);
     const text = rule('R-RADIUS-4');
     expect(text).toContain(`\`${corner}\``);
-    expect(text).toContain(`\`${soft}\``);
+    expect(text).toContain(`\`${capsule}\``);
   });
 
   it('R-RADIUS-5: the sizes it gives are the tokens', () => {
@@ -372,16 +388,18 @@ describe('size rules', () => {
       '--radius-control-lg'
     ]);
     const [sm, md, lg] = list(['--radius-switch-sm', '--radius-switch', '--radius-switch-lg']);
-    expect(text).toContain(`16px mark has ${mark}, a 20 to 24px mark ${small}`);
     expect(text).toContain(
-      `28px control ${controls[0]}, a 32 to 36px control ${controls[1]} and a 40 to 44px control ${controls[2]}`
+      `16px mark has ${mark}, a 20 to 24px mark ${small}, a checkbox ${px('--radius-check')}`
+    );
+    expect(text).toContain(
+      `28px control ${controls[0]}, a 32 to 40px control ${controls[1]} and a 44px control ${controls[2]}`
     );
     expect(text).toContain(`of 28, 32 or 40px has ${sm}, ${md} or ${lg}`);
-    expect(text).toMatch(new RegExp(`a strip of 44 to 48px.* has ${px('--radius-strip')}\\.`));
+    expect(text).toMatch(new RegExp(`a strip of 44 to 46px.* has ${px('--radius-strip')}\\.`));
   });
 
-  it('R-RADIUS-3: a control radius is less than half its height', () => {
-    for (const [height, radius] of sizes) expect(px(radius)).toBeLessThan(px(height) / 2);
+  it('R-RADIUS-3: a control has fully round ends', () => {
+    for (const [height, radius] of sizes) expect(px(radius)).toBeGreaterThanOrEqual(px(height) / 2);
   });
 });
 

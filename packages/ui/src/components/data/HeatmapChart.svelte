@@ -714,8 +714,8 @@
     bottom: 0;
     left: 0;
     height: 1.25rem;
-    border-radius: calc(var(--radius-mark-sm) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-mark-sm);
+    corner-shape: var(--corner-capsule);
     background: var(--text-default);
     color: var(--bg-surface);
     font-weight: var(--weight-medium);

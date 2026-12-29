@@ -226,7 +226,7 @@
 		height: 4rem;
 		border-radius: calc((var(--tray-r) - var(--tray-pad)) * var(--corner-scale));
 		corner-shape: var(--corner);
-		background: var(--bg-surface);
+		background: var(--depth-sheen), var(--bg-surface);
 		box-shadow: var(--shadow-raised);
 	}
 	.boxed {
@@ -267,7 +267,7 @@
 		padding: var(--c-pad);
 		border-radius: calc(var(--c-r) * var(--corner-scale));
 		corner-shape: var(--corner);
-		background: var(--bg-surface);
+		background: var(--depth-sheen), var(--bg-surface);
 		box-shadow: var(--shadow-raised);
 	}
 	.tier-control {
@@ -293,9 +293,9 @@
 		place-items: center;
 		width: 2.25rem;
 		height: 2.25rem;
-		border-radius: calc(var(--radius-control) * var(--corner-scale));
-		corner-shape: var(--corner);
-		background: var(--bg-surface);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
+		background: var(--depth-sheen), var(--bg-surface);
 		box-shadow: var(--shadow-raised);
 		color: var(--text-muted);
 	}
@@ -311,7 +311,7 @@
 		padding: var(--space-2);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
-		background: var(--bg-surface);
+		background: var(--depth-sheen), var(--bg-surface);
 		box-shadow: var(--shadow-raised);
 	}
 	.list-head {

@@ -270,8 +270,8 @@
     height: 1.5rem;
     padding: 0;
     border: 0;
-    border-radius: calc(var(--radius-mark) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-mark);
+    corner-shape: var(--corner-capsule);
     background: none;
     color: inherit;
     font: inherit;
@@ -301,8 +301,8 @@
     height: 1.5rem;
     padding: 0;
     border: 0;
-    border-radius: calc(var(--radius-mark) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-mark);
+    corner-shape: var(--corner-capsule);
     background: none;
     color: var(--text-faint);
     cursor: pointer;
@@ -335,8 +335,8 @@
     margin-left: -0.375rem;
     padding: 0 0.375rem;
     border: 0;
-    border-radius: calc(var(--radius-mark) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-mark);
+    corner-shape: var(--corner-capsule);
     background: none;
     color: var(--text-default);
     font: inherit;

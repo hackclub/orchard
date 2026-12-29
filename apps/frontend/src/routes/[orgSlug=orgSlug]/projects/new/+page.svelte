@@ -238,6 +238,7 @@
 						{@attach lift('card')}
 					>
 						<div
+							data-tile
 							class="np-cicon"
 							style="background: color-mix(in srgb, {r.color} 12%, transparent);"
 							{@attach springPop(() => selected === r.id)}
@@ -524,7 +525,7 @@
 		padding: var(--card-pad);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
-		background: var(--bg-surface);
+		background: var(--depth-sheen), var(--bg-surface);
 		box-shadow: var(--shadow-raised);
 	}
 
@@ -541,7 +542,7 @@
 	.np-cicon {
 		width: 2rem;
 		height: 2rem;
-		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+		border-radius: calc(var(--radius-sm) * var(--corner-scale));
 		corner-shape: var(--corner);
 		display: flex;
 		align-items: center;

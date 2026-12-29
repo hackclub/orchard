@@ -485,8 +485,8 @@ el.animate(kf, springTiming('snap'));`;
 		width: 100%;
 		height: var(--control-sm);
 		padding: var(--space-1);
-		border-radius: calc(var(--radius-control) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 		background: var(--bg-sunken);
 		box-shadow: inset 0 0 0 1px var(--rule);
 	}
@@ -497,8 +497,8 @@ el.animate(kf, springTiming('snap'));`;
 		display: block;
 		width: 1.25rem;
 		height: 1.25rem;
-		border-radius: calc((var(--radius-control) - var(--space-1)) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: calc((var(--radius-control) - var(--space-1)));
+		corner-shape: var(--corner-capsule);
 		background: var(--accent);
 		box-shadow: inset 0 1px 0 var(--solid-edge);
 	}
@@ -526,15 +526,15 @@ el.animate(kf, springTiming('snap'));`;
 		justify-content: center;
 		gap: var(--gap-row);
 		min-height: 7rem;
-		border-radius: calc(var(--radius-control) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 		background: var(--bg-sunken);
 		box-shadow: inset 0 0 0 1px var(--rule);
 	}
 	.bubble {
 		padding: var(--space-2) var(--space-3);
-		border-radius: calc(var(--radius-control) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 		background: var(--bg-raised);
 		box-shadow: var(--shadow-floating);
 		color: var(--text-default);
@@ -559,8 +559,8 @@ el.animate(kf, springTiming('snap'));`;
 		display: grid;
 		place-items: center;
 		min-height: 9rem;
-		border-radius: calc(var(--radius-control) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 		background: var(--bg-sunken);
 		box-shadow: inset 0 0 0 1px var(--rule);
 	}
@@ -597,7 +597,7 @@ el.animate(kf, springTiming('snap'));`;
 		padding: 0 var(--control-pad-lg);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
-		background: var(--bg-surface);
+		background: var(--depth-sheen), var(--bg-surface);
 		box-shadow: var(--shadow-raised);
 	}
 	.tiers {
@@ -613,8 +613,8 @@ el.animate(kf, springTiming('snap'));`;
 		flex-direction: column;
 		gap: var(--gap-hint);
 		padding: var(--space-2) var(--space-3);
-		border-radius: calc(var(--radius-control) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 	}
 	.tier--on {
 		background: var(--bg-hover);

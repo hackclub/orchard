@@ -75,8 +75,8 @@
     height: 1.5rem;
     padding: 0 0.375rem 0 var(--space-2);
     border: none;
-    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-control-sm);
+    corner-shape: var(--corner-capsule);
     background: color-mix(in oklab, var(--ink) 9%, transparent);
     color: var(--text-default);
     font-size: var(--text-caption);

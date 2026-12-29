@@ -342,8 +342,8 @@
 		align-items: center;
 		gap: var(--gap-row);
 		padding: var(--space-2) var(--space-3);
-		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 		border: none;
 		background: none;
 		text-align: start;

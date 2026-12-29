@@ -120,7 +120,7 @@
   }
   [data-material='thin'] {
     padding: var(--space-2) var(--space-3);
-    border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
+    border-radius: var(--radius-control-lg);
   }
   [data-material='regular'] {
     width: 15rem;

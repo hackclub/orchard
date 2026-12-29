@@ -136,13 +136,15 @@
   }
   .kbd {
     align-items: center;
+    justify-content: center;
+    min-width: 1.25rem;
     height: 1.25rem;
     margin-right: calc((var(--ctl-h) - 1.25rem) / 2 - var(--space-1));
     padding: 0 0.375rem;
-    border-radius: calc(var(--radius-floor) * var(--corner-scale));
-    corner-shape: var(--corner);
-    background: var(--bg-surface);
-    box-shadow: inset 0 0 0 1px var(--border-default);
+    border-radius: var(--radius-mark);
+    corner-shape: var(--corner-capsule);
+    background: var(--depth-sheen), var(--bg-surface);
+    box-shadow: var(--depth-raised);
     color: var(--text-muted);
     font-family: inherit;
     font-size: var(--text-caption);
