@@ -273,6 +273,63 @@ test.describe('tables fit a phone', () => {
 			});
 });
 
+test.describe('every fact shows once, whatever the width', () => {
+	const ONCE: [string, string, string, Record<string, RegExp>, RegExp][] = [
+		[
+			'nodes',
+			'/admin/nodes',
+			'Nodes',
+			{ cluster: /Helsinki|Frankfurt|San Jose|Amsterdam/g },
+			/\d+ pods?\b/g
+		],
+		[
+			'clusters',
+			'/admin/clusters',
+			'Clusters',
+			{ version: /v1\.\d+\.\d+/g, 'last seen': /just now|\bago\b/g },
+			/\d+ (orgs?|nodes?)\b/g
+		],
+		[
+			'member usage',
+			'/ysws/usage?tab=members',
+			'Members',
+			{ role: /\b(Owner|Admin|Member)\b/g, memory: /[KMG]i of /g },
+			/·/g
+		]
+	];
+	for (const width of [390, 1000, 1100, 1280, 1440])
+		for (const [name, path, label, facts, folded] of ONCE)
+			test(`${name} at ${width}`, async ({ page }) => {
+				await signIn();
+				await prepare(page, 'light', width);
+				await page.setViewportSize({ width, height: HEIGHTS[width] ?? LAPTOP.height });
+				await visit(page, path);
+				const table = page.getByRole('table', { name: label, exact: true });
+				await expect(table).toBeVisible();
+				const { wide, room, rem } = await table.evaluate((el) => ({
+					wide: el.parentElement!.scrollWidth,
+					room: el.parentElement!.clientWidth,
+					rem:
+						el.parentElement!.clientWidth /
+						parseFloat(getComputedStyle(document.body.parentElement!).fontSize)
+				}));
+				expect(wide).toBeLessThanOrEqual(room);
+				if (width === (name === 'member usage' ? 1100 : 1280)) {
+					expect(rem).toBeGreaterThanOrEqual(40);
+					expect(rem).toBeLessThan(52);
+				}
+				const rows = await table
+					.locator('tbody tr')
+					.evaluateAll((all) => all.map((row) => (row as HTMLElement).innerText));
+				expect(rows.length).toBeGreaterThan(1);
+				for (const row of rows) {
+					for (const [fact, pattern] of Object.entries(facts))
+						expect(row.match(pattern) ?? [], `${fact} in "${row}"`).toHaveLength(1);
+					if (rem >= 40) expect(row.match(folded) ?? [], `repeated in "${row}"`).toEqual([]);
+				}
+			});
+});
+
 type Look = {
 	ring: string;
 	move: string;
