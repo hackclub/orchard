@@ -47,7 +47,8 @@
     ToneTile,
     toasts,
     tip,
-    FilePicker
+    FilePicker,
+    lift
   } from '@orchardlabs/ui';
   import {
     Building2,
@@ -1444,8 +1445,11 @@
             {:else}
               <p class="text-callout text-muted">
                 For clients without OAuth. Create a token in
-                <a class="text-link underline" href={at('tokens')} onclick={follow('tokens')}
-                  >API tokens</a
+                <a
+                  class="inline-block rounded-control text-link underline"
+                  href={at('tokens')}
+                  onclick={follow('tokens')}
+                  {@attach lift('text')}>API tokens</a
                 > and send it as a Bearer token. An agent that changes things needs a Deploy or Exec token.
               </p>
               <CodeBlock
@@ -1982,7 +1986,7 @@
 </Dialog>
 
 <Dialog bind:open={tokenOpen} size="sm" closable={false} labelledby="token-title">
-  <div class="flex flex-col gap-5">
+  <div class="flex flex-col gap-(--gap-field)">
     <DialogIntro
       id="token-title"
       title={secret ? `${token.name.trim()} is ready` : 'New token'}

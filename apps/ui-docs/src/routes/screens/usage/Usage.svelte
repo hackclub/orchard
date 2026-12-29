@@ -594,7 +594,9 @@
 {/snippet}
 
 <Shell active="usage">
-  <div class="mx-auto flex max-w-[100rem] flex-col gap-5 p-6 [--section-r:var(--radius-card)]">
+  <div
+    class="mx-auto flex max-w-[100rem] flex-col gap-(--gap-group) p-6 [--section-r:var(--radius-card)]"
+  >
     <Breadcrumbs crumbs={[{ label: 'Home', href: '/screens/your-apps' }, { label: 'Usage' }]} />
 
     <ResourceHeader title="Usage">
@@ -643,7 +645,7 @@
       </div>
 
       <div
-        class="@container flex flex-col gap-5"
+        class="@container flex flex-col gap-(--gap-group)"
         bind:clientWidth={width}
         aria-busy={view === 'loading'}
       >

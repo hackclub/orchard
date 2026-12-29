@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ActivityGroup, ActivityRow, Button, StatusDot } from '@orchardlabs/ui';
+  import { ActivityGroup, ActivityRow, Button, StatusDot, lift } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
   import { Check, CircleX, Loader, RotateCcw } from 'lucide-svelte';
   import { LONG } from '../demo';
@@ -125,7 +125,8 @@
             {#snippet title()}
               <button
                 type="button"
-                class="cursor-pointer rounded-control text-body focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus"
+                class="cursor-pointer rounded-control text-body"
+                {@attach lift('text')}
                 aria-pressed={selected === id}
                 onclick={() => (selected = id)}>Release {id}</button
               >

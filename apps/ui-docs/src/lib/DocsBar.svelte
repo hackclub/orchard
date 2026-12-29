@@ -36,7 +36,7 @@
 </script>
 
 <header class="touch-hit" data-material="chrome">
-  <span class="menu" class:menu--always={sheet} data-nav-trigger>
+  <span class="menu" class:menu--always={sheet}>
     <IconButton icon={Menu} label="Open navigation" aria-expanded={navOpen} onclick={onnav} />
   </span>
   <div class="place">

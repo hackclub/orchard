@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { page } from '$app/state';
-  import { Sidebar } from '@orchardlabs/ui';
+  import { press, Sidebar } from '@orchardlabs/ui';
   import { navGroups } from './nav';
 
   let { touch = false, tools }: { touch?: boolean; tools?: Snippet } = $props();
@@ -31,7 +31,7 @@
 </script>
 
 <div class="docs-nav" class:touch {@attach reveal}>
-  <a href="/" class="home" aria-label="Orchard Design System home"></a>
+  <a href="/" class="home" aria-label="Orchard Design System home" {@attach press('tint')}></a>
   <Sidebar
     label="Documentation"
     org={{ name: 'Orchard UI', avatar: '/favicon.svg' }}

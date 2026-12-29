@@ -596,7 +596,7 @@
 
 <Shell>
   <div class="@container h-full" bind:clientWidth={width}>
-    <div class="mx-auto flex min-h-full max-w-400 flex-col gap-5 p-6">
+    <div class="mx-auto flex min-h-full max-w-400 flex-col gap-(--gap-group) p-6">
       <div class="flex flex-col gap-4">
         <Breadcrumbs
           crumbs={[

@@ -2,7 +2,7 @@
   import { FrameworkIcon } from '@orchardlabs/ui';
 </script>
 
-<div class="flex gap-5">
+<div class="flex gap-(--gap-field)">
   <FrameworkIcon framework="nextjs" size={28} />
   <FrameworkIcon framework="sveltekit" size={28} />
   <FrameworkIcon framework="python" size={28} />

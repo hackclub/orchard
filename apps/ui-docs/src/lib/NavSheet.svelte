@@ -5,10 +5,7 @@
   import AccentPicker from './AccentPicker.svelte';
   import DocsNav from './DocsNav.svelte';
 
-  let {
-    open = $bindable(false),
-    trigger
-  }: { open?: boolean; trigger: () => Element | null | undefined } = $props();
+  let { open = $bindable(false) }: { open?: boolean } = $props();
 
   let dialog = $state<HTMLDialogElement | null>(null);
   let mounted = $state(false);
@@ -58,8 +55,8 @@
     onclick={outside}
     {@attach grow({
       open: () => open && placed,
-      trigger,
       kind: 'sheet',
+      edge: () => 'left',
       onclosed: closed
     })}
     {@attach modal}
