@@ -22,6 +22,8 @@ import {
 import { SCHEMES, type Scheme, type Storage } from './preferences';
 import { test } from './server';
 
+test.use({ grafts: true });
+
 const WIDTHS = [1440, 390];
 const HEIGHTS: Record<number, number> = { 1440: 900, 390: 844 };
 const STEP = 4;
