@@ -8,7 +8,6 @@
     MenuHeader,
     MenuItem,
     MenuSeparator,
-    Sheet,
     Sidebar,
     ToastViewport,
     TopBar
@@ -83,40 +82,37 @@
 
 {#snippet face()}<Avatar {user} />{/snippet}
 
-{#snippet nav(drawer: boolean)}
-  <Sidebar
-    label="Orchard"
-    {org}
-    user={{ handle: 'alfd' }}
-    {sections}
-    variant={drawer ? 'drawer' : 'panel'}
-    onSearch={() => {
-      menuOpen = false;
-      searchOpen = true;
-    }}
-    userAvatar={face}
-    bind:collapsed={() => !drawer && collapsed, (value) => (collapsed = value)}
-  >
-    {#snippet orgMenu()}
-      <MenuHeader title={org.name} subtitle={org.plan}>
-        {#snippet media()}<IconTile src={org.avatar} />{/snippet}
-      </MenuHeader>
-      <MenuItem icon={Settings} href="/screens/org-settings">Organization settings</MenuItem>
-      <MenuItem icon={Users} href="/screens/members">Members</MenuItem>
-    {/snippet}
-    {#snippet userMenu()}
-      <MenuHeader title={user.name} subtitle={user.email}>
-        {#snippet media()}<Avatar {user} size={32} />{/snippet}
-      </MenuHeader>
-      <MenuItem icon={Settings} href="/screens/user-settings">Account settings</MenuItem>
-      <MenuSeparator />
-      <MenuItem icon={LogOut} danger href="/screens/sign-in">Sign out</MenuItem>
-    {/snippet}
-  </Sidebar>
-{/snippet}
-
-<AppFrame {collapsed} {backdrop}>
-  {#snippet sidebar()}{@render nav(false)}{/snippet}
+<AppFrame {collapsed} {backdrop} bind:open={menuOpen}>
+  {#snippet sidebar()}
+    <Sidebar
+      label="Orchard"
+      {org}
+      user={{ handle: 'alfd' }}
+      {sections}
+      onSearch={() => {
+        menuOpen = false;
+        searchOpen = true;
+      }}
+      userAvatar={face}
+      bind:collapsed
+    >
+      {#snippet orgMenu()}
+        <MenuHeader title={org.name} subtitle={org.plan}>
+          {#snippet media()}<IconTile src={org.avatar} />{/snippet}
+        </MenuHeader>
+        <MenuItem icon={Settings} href="/screens/org-settings">Organization settings</MenuItem>
+        <MenuItem icon={Users} href="/screens/members">Members</MenuItem>
+      {/snippet}
+      {#snippet userMenu()}
+        <MenuHeader title={user.name} subtitle={user.email}>
+          {#snippet media()}<Avatar {user} size={32} />{/snippet}
+        </MenuHeader>
+        <MenuItem icon={Settings} href="/screens/user-settings">Account settings</MenuItem>
+        <MenuSeparator />
+        <MenuItem icon={LogOut} danger href="/screens/sign-in">Sign out</MenuItem>
+      {/snippet}
+    </Sidebar>
+  {/snippet}
   {#snippet topbar(scrolled)}
     <TopBar
       {org}
@@ -127,10 +123,6 @@
   {/snippet}
   {@render children()}
 </AppFrame>
-
-<Sheet bind:open={menuOpen} title={org.name} side="left" size="sm">
-  {@render nav(true)}
-</Sheet>
 
 <CommandPalette
   bind:open={searchOpen}

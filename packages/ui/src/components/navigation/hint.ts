@@ -1,9 +1,7 @@
 import { flushSync, mount } from 'svelte';
 import type { Side } from '../../contracts';
+import { nextDelay, TIP_DELAY } from '../overlays/tips';
 import HintBubble from './HintBubble.svelte';
-
-const DELAY = 500;
-const FOLLOW_ON = 300;
 
 type Text = string | null | undefined;
 
@@ -14,7 +12,6 @@ let bubble: {
 let anchor: Element | null = null;
 let timer: ReturnType<typeof setTimeout> | undefined;
 let frame = 0;
-let closedAt = -Infinity;
 let removals: MutationObserver | undefined;
 
 const hide = () => hideHint();
@@ -44,21 +41,20 @@ function open(target: Element, text: string, side: Side) {
   window.addEventListener('keydown', onKeydown, true);
 }
 
-export function showHint(target: Element, text: Text, side: Side = 'top', delay = DELAY) {
+export function showHint(target: Element, text: Text, side: Side = 'top', delay = TIP_DELAY) {
   cancel();
   if (!text) return hide();
   if (anchor === target) return;
-  const recent = anchor !== null || performance.now() - closedAt < FOLLOW_ON;
+  const wait = nextDelay(delay);
   if (delay === 0) frame = requestAnimationFrame(() => open(target, text, side));
-  else if (recent) open(target, text, side);
-  else timer = setTimeout(() => open(target, text, side), delay);
+  else if (!wait) open(target, text, side);
+  else timer = setTimeout(() => open(target, text, side), wait);
 }
 
 export function hideHint(target?: Element) {
   cancel();
   if (!anchor || (target && anchor !== target)) return;
   anchor = null;
-  closedAt = performance.now();
   bubble?.close();
   removals?.disconnect();
   window.removeEventListener('scroll', hide, true);

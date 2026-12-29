@@ -5,10 +5,7 @@
   import AccentPicker from './AccentPicker.svelte';
   import DocsNav from './DocsNav.svelte';
 
-  let {
-    open = $bindable(false),
-    trigger
-  }: { open?: boolean; trigger: () => Element | null | undefined } = $props();
+  let { open = $bindable(false) }: { open?: boolean } = $props();
 
   let dialog = $state<HTMLDialogElement | null>(null);
   let mounted = $state(false);
@@ -58,8 +55,8 @@
     onclick={outside}
     {@attach grow({
       open: () => open && placed,
-      trigger,
       kind: 'sheet',
+      edge: () => 'left',
       onclosed: closed
     })}
     {@attach modal}
@@ -93,12 +90,9 @@
     box-shadow: var(--elev-4);
   }
   dialog::backdrop {
-    background: color-mix(in oklab, black 22%, transparent);
+    background: var(--scrim);
     opacity: 0;
     transition: opacity var(--fade-long) var(--curve-in);
-  }
-  :global(:root.dark) dialog::backdrop {
-    background: color-mix(in oklab, black 45%, transparent);
   }
   dialog:global([data-open])::backdrop {
     opacity: 1;

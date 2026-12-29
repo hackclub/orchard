@@ -5,6 +5,7 @@ import * as svelteClient from 'svelte/internal/client';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 import * as ui from '../src/index';
+import * as kit from '../src/motion/index';
 import * as tokens from '../src/tokens/theme';
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
@@ -76,6 +77,17 @@ describe('AGENTS.md', () => {
     expect(paths.filter((path) => !(path in manifest.exports))).toEqual([]);
   });
 
+  it('opens the App shell menu with the frame, not a Sheet', () => {
+    const { code } = samples.find(
+      ({ section, lang }) => section === '### App shell' && lang === 'svelte'
+    )!;
+    const bound = code.match(/<AppFrame\b[^>]*\bbind:open(?:=\{(\w+)\})?/);
+    expect(bound).not.toBeNull();
+    expect(code).toContain(`onMenu={() => (${bound![1] ?? 'open'} = true)}`);
+    expect(code).not.toMatch(/\bSheet\b/);
+    expect(guide.match(/^\| `AppFrame` .*$/m)![0]).toContain('`open`');
+  });
+
   it('names components that exist', () => {
     const tables = guide.slice(guide.indexOf('## Components'), guide.indexOf('## Layouts'));
     const named = [...tables.matchAll(/^\| (`\w+`(?:, `\w+`)*) +\|/gm)].flatMap(([, cell]) =>
@@ -91,6 +103,55 @@ describe('AGENTS.md', () => {
       .map(([name]) => name);
     expect(parts.length).toBeGreaterThan(100);
     expect(parts.filter((name) => !guide.includes(`\`${name}\``))).toEqual([]);
+  });
+
+  const priorities = guide.slice(
+    guide.indexOf('## The four priorities'),
+    guide.indexOf('## Tokens')
+  );
+
+  it('names every piece of the motion kit and none that does not exist', () => {
+    const table = read('docs/motion.md').split('## The kit')[1].split('How each piece behaves')[0];
+    const pieces = [...new Set([...table.matchAll(/^\| `(\w+)` +\|/gm)].map(([, name]) => name))];
+    expect(pieces.length).toBeGreaterThan(12);
+    expect(pieces.filter((name) => !(name in kit && name in ui))).toEqual([]);
+    const code = [...priorities.matchAll(/`[^`\n]+`|^```.*?^```$/gms)]
+      .map(([part]) => part)
+      .join('\n');
+    expect(pieces.filter((name) => !new RegExp(`\\b${name}\\b`).test(code))).toEqual([]);
+    const used = [...code.matchAll(/@attach (\w+)|\b(?:in|out|transition):(\w+)|`(\w+)\('/g)].map(
+      ([, attached, transition, called]) => attached ?? transition ?? called
+    );
+    expect(used.length).toBeGreaterThan(10);
+    expect(used.filter((name) => !pieces.includes(name))).toEqual([]);
+  });
+
+  it('names every material and none that does not exist', () => {
+    const css = read('src/tokens/materials.css');
+    const real = [...new Set([...css.matchAll(/--material-(\w+)-blur:/g)].map(([, name]) => name))];
+    const table = priorities.slice(priorities.indexOf('### Materials'));
+    const named = [...table.matchAll(/^\| `(\w+)` +\|/gm)].map(([, name]) => name);
+    expect(real.length).toBeGreaterThan(0);
+    expect(named.toSorted()).toEqual(real.toSorted());
+  });
+
+  it('names gaps that exist, at the size it says', () => {
+    const css = read('src/tokens/semantic.css');
+    const gaps = [...priorities.matchAll(/`--(gap-[a-z-]+)` (\d+)/g)];
+    expect(gaps.length).toBeGreaterThan(3);
+    for (const [, name, size] of gaps) {
+      const step = css.match(new RegExp(`--${name}: var\\(--space-(\\d+)\\)`))?.[1];
+      expect(Number(step) * 4, name).toBe(Number(size));
+    }
+  });
+
+  it('names the four priorities in order', () => {
+    const order = ['Animation', 'Interaction', 'Curvature', 'Spacing'];
+    expect([...priorities.matchAll(/\*\*\d\. (\w+)\*\*/g)].map(([, name]) => name)).toEqual(order);
+    const chapters = [...read('DESIGN.md').matchAll(/^## [1-4]\. (.+)$/gm)].map(
+      ([, title]) => title
+    );
+    expect(chapters).toEqual(['Animation', 'How elements interact', 'Curvature', 'Spacing']);
   });
 
   it('names theme utilities that exist', () => {

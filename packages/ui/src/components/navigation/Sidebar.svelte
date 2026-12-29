@@ -1,7 +1,7 @@
 <script lang="ts">
   import { getContext } from 'svelte';
   import { on } from 'svelte/events';
-  import { arrive, depart, group, press, reflow, resize } from '../../motion/index';
+  import { arrive, depart, group, indicator, press, reflow, resize } from '../../motion/index';
   import type { SidebarItem, SidebarProps, StatusMeta } from '../../contracts';
   import { shortcutCaps } from '../overlays/keys';
   import Keys from '../overlays/Keys.svelte';
@@ -11,7 +11,6 @@
   import { edges } from './edges.svelte';
   import Glyph from './Glyph.svelte';
   import { hint, isTruncated } from './hint';
-  import { indicator } from './indicator.svelte';
   import { initial } from './initial';
   import { nextIndex, uniqueKeys } from './keys';
   import NavItem from './NavItem.svelte';
@@ -179,7 +178,7 @@
     <span
       class="plate"
       aria-hidden="true"
-      {@attach indicator(() => current, { axis: 'y', stretch: liquid ? 0.2 : 0 })}
+      {@attach indicator(() => current, { stick: true, stretch: liquid ? 0.2 : 0 })}
     ></span>
     {#if children}
       {@render children()}
@@ -614,8 +613,6 @@
     corner-shape: var(--corner);
     background: var(--nav-active-bg);
     box-shadow: var(--nav-active-shadow);
-    opacity: 0;
-    transition: none;
     pointer-events: none;
   }
   .tile {

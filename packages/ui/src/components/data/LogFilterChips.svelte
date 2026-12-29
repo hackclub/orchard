@@ -1,6 +1,6 @@
 <script lang="ts">
   import { X } from 'lucide-svelte';
-  import { arrive, depart, press, reflow, reveal } from '../../motion/index';
+  import { arrive, depart, lift, press, reflow, reveal } from '../../motion/index';
   import { isFiltering, NO_FILTERS, rangeLabel } from './log';
   import type { LogPanel } from './log-host.svelte';
   import { tip } from '../overlays/tip.svelte';
@@ -43,6 +43,7 @@
         {@attach tip(() => `Remove filter ${chip.label}`)}
         in:arrive
         out:depart
+        {@attach lift('control')}
         {@attach press('control')}
         onclick={() => {
           panel.change(chip.clear);

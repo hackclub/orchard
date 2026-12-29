@@ -146,6 +146,7 @@
     overflow-wrap: anywhere;
   }
   .desc {
+    overflow-wrap: anywhere;
     max-width: var(--measure);
     text-wrap: pretty;
     font-size: var(--text-headline);
@@ -204,6 +205,12 @@
     .head {
       flex-direction: column;
       align-items: stretch;
+    }
+    .heading-row {
+      flex-wrap: wrap;
+    }
+    .heading {
+      flex: 1 1 12rem;
     }
   }
 </style>

@@ -43,7 +43,8 @@
     ToggleRow,
     ToneTile,
     statusMeta,
-    toasts
+    toasts,
+    lift
   } from '@orchardlabs/ui';
   import {
     Activity,
@@ -109,7 +110,8 @@
   const MINUTE = 60_000;
   const DAY = 86_400_000;
   const now = Date.now();
-  const factLink = 'underline decoration-edge underline-offset-2 hover:text-fg';
+  const factLink =
+    'inline-block rounded-control underline decoration-edge underline-offset-2 hover:text-fg';
   const hex = (color: number) => `#${color.toString(16).padStart(6, '0')}`;
   const today = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' }).format(now);
 
@@ -1178,7 +1180,6 @@
                 </div>
               {/if}
               <IconButton
-                size="sm"
                 icon={Trash2}
                 label="Remove the rule for {rule.group || 'this group'}"
                 onclick={() => {
@@ -1603,11 +1604,12 @@
           <span>Owner</span>
           <span>Enterprise plan</span>
           {#if ready}
-            <a class={factLink} href="/screens/members"
+            <a {@attach lift('text')} class={factLink} href="/screens/members"
               >{view === 'empty' ? '1 member' : '5 members'}</a
             >
             {#if view === 'filled'}
-              <a class={factLink} href="/screens/members">1 pending invite</a>
+              <a {@attach lift('text')} class={factLink} href="/screens/members">1 pending invite</a
+              >
             {/if}
           {/if}
         {/snippet}
@@ -1721,7 +1723,12 @@
 </Dialog>
 
 <Dialog bind:open={pageOpen} size="lg" title={pageId ? 'Edit status page' : 'New status page'}>
-  <form id="status-page" class="flex flex-col gap-5" novalidate onsubmit={submit(savePage)}>
+  <form
+    id="status-page"
+    class="flex flex-col gap-(--gap-field)"
+    novalidate
+    onsubmit={submit(savePage)}
+  >
     <FieldGrid>
       {@render field(page, 'title', 'status-title', 'Title', { placeholder: 'Acme status' })}
       {@render field(page, 'slug', 'status-slug', 'Slug', {
@@ -1803,7 +1810,7 @@
   title={connectionId ? `Edit ${connection?.name || 'connection'}` : 'Add an identity provider'}
 >
   {#if !connection}
-    <div class="@container flex flex-col gap-5">
+    <div class="@container flex flex-col gap-(--gap-group)">
       <p class="text-body text-muted">Pick what your members already sign in with.</p>
       {#each ['Social', 'Enterprise', 'Custom'] as group (group)}
         <div class="flex flex-col gap-2">
@@ -1822,7 +1829,12 @@
       {/each}
     </div>
   {:else}
-    <form id="connection" class="flex flex-col gap-5" novalidate onsubmit={submit(saveConnection)}>
+    <form
+      id="connection"
+      class="flex flex-col gap-(--gap-field)"
+      novalidate
+      onsubmit={submit(saveConnection)}
+    >
       <div class="flex items-center gap-3">
         <ToneTile size={36}>{@render provider(connection.preset, 18)}</ToneTile>
         <span class="text-body font-medium text-fg">{preset?.name}</span>
@@ -1916,7 +1928,7 @@
 </Dialog>
 
 <Dialog bind:open={tokenOpen} size="sm" closable={false} labelledby="scim-title">
-  <div class="flex flex-col gap-5">
+  <div class="flex flex-col gap-(--gap-field)">
     <DialogIntro
       id="scim-title"
       title={secret ? `${token.name.trim()} is ready` : 'New SCIM token'}

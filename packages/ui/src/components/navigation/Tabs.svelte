@@ -1,10 +1,9 @@
 <script lang="ts" generics="T extends string">
-  import { group } from '../../motion/index';
+  import { group, indicator } from '../../motion/index';
   import type { TabsProps } from '../../contracts';
   import { edges } from './edges.svelte';
   import Glyph from './Glyph.svelte';
   import { hint } from './hint';
-  import { indicator } from './indicator.svelte';
   import { nextIndex } from './keys';
   import { motionLevel } from '../../motion';
 
@@ -368,8 +367,6 @@
     position: absolute;
     top: 0;
     left: 0;
-    opacity: 0;
-    transition: none;
     pointer-events: none;
   }
   .ink--pill {

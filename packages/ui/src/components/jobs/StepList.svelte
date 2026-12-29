@@ -221,12 +221,12 @@
     display: flex;
     flex-shrink: 0;
     align-items: center;
-    gap: var(--space-1);
+    gap: var(--gap-control);
   }
   .body {
     padding: var(--card-pad);
-    background: linear-gradient(var(--border-default), var(--border-default)) no-repeat
-      var(--card-pad) 0 / calc(100% - var(--card-pad)) 1px;
+    background: linear-gradient(var(--border-default), var(--border-default)) no-repeat 0 0 / 100%
+      1px;
   }
   code {
     flex-shrink: 0;

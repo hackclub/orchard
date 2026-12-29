@@ -30,7 +30,7 @@
     scale: calc(1 - 0.4 * var(--motion-move));
     transition:
       opacity var(--fade-out) var(--curve-out),
-      scale var(--spring-snap-duration) var(--spring-snap);
+      scale calc(var(--spring-snap-duration) * var(--motion-move)) var(--spring-snap);
   }
   .icon > span[data-on] {
     opacity: 1;

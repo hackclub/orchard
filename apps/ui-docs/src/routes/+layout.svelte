@@ -119,7 +119,7 @@
   </div>
 </div>
 
-<NavSheet bind:open={navOpen} trigger={() => document.querySelector('[data-nav-trigger] > *')} />
+<NavSheet bind:open={navOpen} />
 <Search bind:open={searchOpen} />
 <Reticle enabled bind:active={measuring} page=".docs-page" />
 
@@ -132,7 +132,6 @@
     box-sizing: border-box;
     width: var(--nav-width);
     height: 100dvh;
-    backdrop-filter: none;
   }
   .column {
     min-width: 0;

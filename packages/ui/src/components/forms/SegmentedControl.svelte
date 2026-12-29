@@ -1,10 +1,9 @@
 <script lang="ts">
   import './internal/controls.css';
   import type { SegmentedControlProps, SegmentedOption, Size } from '../../contracts';
-  import { group as grouped } from '../../motion/index';
+  import { group as grouped, indicator } from '../../motion/index';
   import { fullText } from './internal/clipped';
   import { ids, useField } from './internal/field.svelte';
-  import { glide } from './internal/glide.svelte';
   import Tip from './internal/Tip.svelte';
 
   let {
@@ -111,7 +110,11 @@
     aria-disabled={disabled || undefined}
     {@attach disabled ? undefined : grouped('plate', { rows: '.opt' })}
   >
-    <span class="thumb" aria-hidden="true" {@attach glide(() => buttons[value], 0.36)}></span>
+    <span
+      class="thumb"
+      aria-hidden="true"
+      {@attach indicator(() => buttons[value], { stretch: 0.36 })}
+    ></span>
     {#each options as opt (opt.value)}
       {#if opt.tip || iconOnly}
         <Tip text={opt.tip ?? opt.hint ?? opt.label} placement="bottom"
@@ -124,7 +127,7 @@
     <span
       class="focus-ring-slide"
       aria-hidden="true"
-      {@attach glide(() => buttons[focused ?? value], 0.36)}
+      {@attach indicator(() => buttons[focused ?? value], { stretch: 0.36 })}
     ></span>
   </div>
 {/snippet}

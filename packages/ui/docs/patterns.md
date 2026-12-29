@@ -64,15 +64,15 @@ Cite a rule by its ID, for example `R-PICK-1`. Every rule links its source. In t
 
 ## Tooltip or text
 
-- **R-PICK-35** Use a tooltip only to name an `IconButton` or add a detail people can do without, in at most 60 characters. What they need to finish goes in `hint`, because touch has no hover. ([Primer](https://primer.style/product/components/tooltip/guidelines/), [Apple](https://developer.apple.com/design/human-interface-guidelines/offering-help))
+- **R-PICK-35** Use a tooltip only to name an `IconButton` or add a detail people can do without, in at most 80 characters. What they need to finish goes in `hint`, because touch has no hover. ([Primer](https://primer.style/product/components/tooltip/guidelines/), [Apple](https://developer.apple.com/design/human-interface-guidelines/offering-help))
 
 ## Page anatomy
 
 - **R-COMPOSE-1** Every route is one `Page` in the `AppFrame`. Stack it in this order: its title and `actions`, `Tabs`, alerts with errors first, filter bar, content. Leave out what you don't need, but never reorder. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md), [Cloudscape](https://cloudscape.design/components/alert/))
 - **R-COMPOSE-2** `Page` holds at most 3 actions, left to right: a `Menu` for the rest, one secondary button or the `Dropdown` that sets the period for the whole page, then the primary one at the right edge. ([Cloudscape](https://cloudscape.design/components/header/), [Cloudscape](https://cloudscape.design/patterns/general/actions/global-actions/))
 - **R-COMPOSE-3** On a detail page the title is the thing's own name, `Breadcrumbs` in `eyebrow` lead back to the list it came from, and its state and other facts go in `meta`. Example: "menu-planner" under "Apps", not "App details". ([Cloudscape](https://cloudscape.design/patterns/resource-management/details/))
-- **R-COMPOSE-4** Pick the page width by content: `--page-narrow` for forms and settings, `--page-default` for lists and details, `--page-wide` only when there's a side column. ([Orchard guide](../AGENTS.md), [Cloudscape](https://cloudscape.design/patterns/resource-management/create/single-page-create/))
-- **R-COMPOSE-5** Space grows with each level: 8px between controls, 12px from a title to its content, 20px between fields, 24px between sections. If two levels look the same, raise the outer one. ([Orchard guide](../AGENTS.md), [Cloudscape](https://cloudscape.design/foundation/visual-foundation/spacing/))
+- **R-COMPOSE-4** Pick the page width by content: `--page-narrow` for forms and settings, `--page-default` for lists and details, `--page-wide` for a side column, a wide table or logs. ([Orchard guide](../AGENTS.md), [Cloudscape](https://cloudscape.design/patterns/resource-management/create/single-page-create/))
+- **R-COMPOSE-5** Space grows with each level: 8px between controls, 12px from a card title to its content, 16px between fields and cards, 24px between groups, 48px between sections with their own title. If two levels look the same, raise the outer one. ([Orchard guide](../AGENTS.md), [Cloudscape](https://cloudscape.design/foundation/visual-foundation/spacing/))
 - **R-COMPOSE-6** A screen carries at most 3 loud things: its title, its primary button and whatever is wrong. When a fourth appears, make it `ghost`, `plain` or muted. ([Apple](https://developer.apple.com/design/human-interface-guidelines/buttons), [Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 
 ## Cards
@@ -119,6 +119,6 @@ Cite a rule by its ID, for example `R-PICK-1`. Every rule links its source. In t
 
 ## Phones
 
-- **R-COMPOSE-28** Below 900px, `Sidebar` becomes a `Sheet` from the left. Below 768px a `Popover` with a field in it becomes a `Sheet` with `side="bottom"`, and the `Dropdown`s of a filter bar move into one behind a "Filters" button. ([Orchard guide](../AGENTS.md), [Apple](https://developer.apple.com/design/human-interface-guidelines/popovers))
-- **R-COMPOSE-29** Below 768px a side column goes under the main one, and a `Table` keeps 2 or 3 columns: give the others `from`. What's hidden stays one tap away in the row's `Sheet` or page. ([Apple](https://developer.apple.com/design/human-interface-guidelines/layout))
+- **R-COMPOSE-28** Below 900px, `AppFrame` slides its `Sidebar` in from the left when `open` is set. Don't build a second menu in a `Sheet`. Below 768px every `Popover` opens as a sheet from the bottom edge by itself, and the `Dropdown`s of a filter bar move into one behind a "Filters" button. ([Orchard guide](../AGENTS.md), [Apple](https://developer.apple.com/design/human-interface-guidelines/popovers))
+- **R-COMPOSE-29** At 1024px and below a side column goes under the main one. Below 768px a `Table` keeps 2 or 3 columns: give the others `from`. What's hidden stays one tap away in the row's `Sheet` or page. ([Apple](https://developer.apple.com/design/human-interface-guidelines/layout))
 - **R-COMPOSE-30** If a `SegmentedControl` doesn't fit on one line, use a `Dropdown` there. Never wrap or scroll it. ([Primer](https://primer.style/product/components/segmented-control/guidelines/))

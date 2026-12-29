@@ -74,7 +74,7 @@ export function fold(
   const tall = parseFloat(height) || 0;
   const below = parseFloat(marginBottom) || 0;
   const pull = Number.isFinite(gap) ? gap : 0;
-  const curve = springProgress(leaves ? 'settle' : 'glide');
+  const curve = springProgress(leaves ? 'settle' : 'glide', { exit: leaves });
   return {
     duration: curve.duration,
     css: (t) => {

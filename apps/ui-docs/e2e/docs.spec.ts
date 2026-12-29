@@ -130,7 +130,8 @@ test.describe('touch', () => {
         .toBe(true);
     await accent.click();
     const picker = page.getByRole('dialog', { name: 'Accent colour' });
-    for (const swatch of await picker.getByRole('button', { name: 'Accent preset' }).all())
+    await expect(picker.getByRole('radio')).toHaveCount(5);
+    for (const swatch of await picker.getByRole('radio').all())
       await expect
         .poll(() => reach(swatch), { message: (await swatch.getAttribute('aria-label'))! })
         .toBe(true);
@@ -240,7 +241,7 @@ test.describe('component pages', () => {
     const paint = () => primary.evaluate((el) => getComputedStyle(el).backgroundColor);
     const before = await paint();
     await page.getByRole('button', { name: 'Accent colour' }).click();
-    await page.getByRole('button', { name: 'Accent preset Green' }).click();
+    await page.getByRole('radio', { name: 'Green' }).click();
     await expect.poll(paint).not.toBe(before);
   });
 });
@@ -267,7 +268,7 @@ test.describe('tokens', () => {
       const light = await read('light', '--accent');
       const dark = await read('dark', '--accent');
       await page.getByRole('button', { name: 'Accent colour' }).click();
-      await page.getByRole('button', { name: 'Accent preset Green' }).click();
+      await page.getByRole('radio', { name: 'Green' }).click();
       await expect.poll(() => read('light', '--accent')).not.toBe(light);
       await expect.poll(() => read('dark', '--accent')).not.toBe(dark);
     }

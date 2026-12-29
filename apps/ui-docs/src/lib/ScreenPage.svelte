@@ -6,7 +6,9 @@
   import type { Snippet } from 'svelte';
   import { page } from '$app/state';
   import { Button, CodeBlock, SegmentedControl } from '@orchardlabs/ui';
+  import { motionLevel } from '@orchardlabs/ui/motion';
   import { resolveTheme, themeVars } from '@orchardlabs/ui/tokens';
+  import { EASE, FADE, tempo } from '@orchardlabs/ui/tokens/springs';
   import { CodeXml, Maximize2, Minimize2 } from 'lucide-svelte';
   import CopyButton from './CopyButton.svelte';
   import { screens } from './nav';
@@ -56,6 +58,16 @@
       .join(';')
   );
 
+  let last = '';
+  const fades = (kind: 'stage' | 'code') => (el: HTMLElement) => {
+    $effect(() => {
+      const next = `${kind} ${view} ${full}`;
+      if (last && last !== next && motionLevel() !== 'off')
+        el.animate({ opacity: [0, 1] }, { duration: FADE.in * tempo(), easing: EASE.out });
+      last = next;
+    });
+  };
+
   function retry() {
     view = 'loading';
     setTimeout(() => {
@@ -88,7 +100,7 @@
   </div>
 
   {#if codeOpen}
-    <section id={uid} class="code" aria-label="{title} code">
+    <section id={uid} class="code" aria-label="{title} code" {@attach fades('code')}>
       {#await Promise.all([shown, files]) then [code, tabs]}
         <div class="code-bar">
           {#if tabs.length}
@@ -119,6 +131,7 @@
       data-truncates
       data-scheme={scheme}
       style={full ? colors : `${colors};--radius-sheet:var(--radius-card)`}
+      {@attach fades('stage')}
     >
       {#key view}{@render children(view, retry)}{/key}
     </div>

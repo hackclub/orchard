@@ -1519,8 +1519,7 @@
                   />
                 </div>
                 {#if cronDraft.trim() !== cron}
-                  <Button type="submit" size="sm" variant="primary" disabled={!cronOk}>Apply</Button
-                  >
+                  <Button type="submit" variant="primary" disabled={!cronOk}>Apply</Button>
                 {/if}
               </form>
             {/if}
@@ -2443,7 +2442,7 @@
     </div>
   {:else}
     <Card>
-      <div class="flex flex-col gap-5">
+      <div class="flex flex-col gap-(--gap-field)">
         {#each { length: 5 } as _, i (i)}
           <div class="flex items-center justify-between gap-4">
             <div class="flex flex-1 flex-col gap-1.5">
@@ -2459,7 +2458,9 @@
 {/snippet}
 
 <Shell>
-  <div class="mx-auto flex max-w-[100rem] flex-col gap-5 p-6 [--section-r:var(--radius-card)]">
+  <div
+    class="mx-auto flex max-w-[100rem] flex-col gap-(--gap-group) p-6 [--section-r:var(--radius-card)]"
+  >
     <Breadcrumbs
       crumbs={[
         { label: 'Home', href: '/screens/your-apps' },
@@ -2641,7 +2642,7 @@
 
   <Dialog bind:open={restoreOpen} size="md" closable={false} dismissable labelledby="restore-title">
     <form
-      class="flex flex-col gap-5"
+      class="flex flex-col gap-(--gap-field)"
       onsubmit={(event) => {
         event.preventDefault();
         restore();

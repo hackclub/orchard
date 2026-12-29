@@ -66,7 +66,7 @@ async function capture(page: Page, selector: string) {
           const rect = el.getBoundingClientRect();
           const { transform, scale, translate, opacity } = getComputedStyle(el);
           frames.push({
-            pose: `${transform} ${scale} ${translate}`,
+            pose: `${transform} ${scale} ${translate.replace(/^0%$/, '0px')}`,
             opacity: Number(opacity),
             left: rect.left,
             top: rect.top,
@@ -219,28 +219,87 @@ test.describe('frame', () => {
     expect(new Set(sizes)).toEqual(new Set([32]));
   });
 
-  test('the menu grows from its button', everyMode, async ({ warmPage: page }) => {
-    test.skip(!isNarrow(page), 'the sidebar is always open on a wide window');
+  test('the menu slides in from its own side', everyMode, async ({ warmPage: page }) => {
     await page.setViewportSize(NARROW);
     await gotoDocs(page, '/tokens');
     const button = page.getByRole('button', { name: 'Open navigation' });
-    const from = (await button.boundingBox())!;
-    const [x, y] = [from.x + from.width / 2, from.y + from.height / 2];
-    const frames = await slowly(page, () =>
-      record(page, 'dialog[data-material]', () => button.click(), 3600)
-    );
+    const opening = () =>
+      slowly(page, () => record(page, 'dialog[data-material]', () => button.click(), 3600));
+    const frames = await opening();
     const [first, last] = [frames[0], frames.at(-1)!];
-    expect(first.opacity).toBeLessThan(0.5);
-    expect(first.width).toBeLessThan(last.width);
-    const fixed = (at: number, size: number, end: number) => at / (1 - size / end);
-    expect(Math.abs(fixed(first.left, first.width, last.width) - x)).toBeLessThan(1);
-    expect(Math.abs(fixed(first.top, first.height, last.height) - y)).toBeLessThan(1);
+    expect(first.left).toBeLessThan(-last.width / 2);
+    expect(Math.min(...frames.map(({ opacity }) => opacity))).toBe(1);
+    for (const { top, width, height } of frames)
+      expect([top, width, height].map(Math.round)).toEqual([0, 256, 844]);
     expect(last).toMatchObject({ left: 0, top: 0, width: 256, height: 844, opacity: 1 });
     expect(poses(frames)).toBeGreaterThan(4);
     await page.getByRole('button', { name: 'Close navigation' }).click();
     await expect(page.locator('dialog[data-material]')).toHaveCount(0);
     await expect(button).toBeFocused();
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const calm = await opening();
+    expect(calm[0].opacity).toBeLessThan(0.5);
+    expect(calm.at(-1)!.opacity).toBe(1);
+    expect(new Set(calm.map(({ left }) => left))).toEqual(new Set([0]));
   });
+
+  test(
+    "an example screen's menu slides in from its own side",
+    everyMode,
+    async ({ warmPage: page }) => {
+      await page.setViewportSize({ width: 1440, height: 844 });
+      await gotoDocs(page, '/screens/jobs');
+      const screen = page.locator('[data-screen]');
+      const side = screen.locator('aside');
+      const usage = side.getByText('Usage', { exact: true });
+      await side.getByRole('button', { name: 'Collapse sidebar' }).click();
+      await expect.poll(async () => (await side.boundingBox())!.width).toBeLessThan(100);
+
+      await page.setViewportSize(NARROW);
+      await expect(side).toBeHidden();
+      const button = screen.getByRole('button', { name: 'Open navigation' });
+      const frames = await slowly(page, () =>
+        record(page, '[data-screen] aside', () => button.click(), 3600)
+      );
+      const [first, last] = [frames[0], frames.at(-1)!];
+      const stage = (await screen.boundingBox())!;
+      expect(first.left).toBeLessThan(-last.width / 2);
+      for (const { top, width, height, opacity } of frames)
+        expect([top, width, height, opacity].map(Math.round)).toEqual([
+          Math.round(stage.y),
+          256,
+          Math.round(stage.height),
+          1
+        ]);
+      expect(last.left).toBe(0);
+      expect(poses(frames)).toBeGreaterThan(4);
+      await expect(usage).toBeVisible();
+      expect((await usage.boundingBox())!.width).toBeGreaterThan(30);
+
+      await page.keyboard.press('Escape');
+      await expect(side).toBeHidden();
+      await expect(button).toBeFocused();
+
+      await button.click();
+      await side.getByRole('button', { name: /YSWS/ }).click();
+      await expect(page.getByRole('menuitem', { name: 'Members' })).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('menuitem', { name: 'Members' })).toBeHidden();
+      await expect(side).toBeVisible();
+
+      await side.getByRole('button', { name: /alfd/ }).click();
+      await expect(page.getByRole('menuitem', { name: 'Sign out' })).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('menuitem', { name: 'Sign out' })).toBeHidden();
+
+      await side.getByRole('button', { name: /^Search/ }).click();
+      await expect(side).toBeHidden();
+      await expect(
+        page.getByRole('dialog', { name: 'Search Orchard' }).getByRole('combobox')
+      ).toBeFocused();
+    }
+  );
 
   test('the highlight glides to the page you pick', async ({ warmPage: page }) => {
     await gotoDocs(page, '/?tempo=1.5');
@@ -502,7 +561,7 @@ test.describe('docs shell', () => {
     await gotoDocs(page, '/');
     const initial = await accent(page);
     await page.getByRole('button', { name: 'Accent colour' }).click();
-    await page.getByRole('button', { name: 'Accent preset Blue' }).click();
+    await page.getByRole('radio', { name: 'Blue' }).click();
     await expect.poll(() => accent(page)).not.toBe(initial);
     await page.reload();
     await page.locator('html[data-ready]:not(.font-wait)').waitFor({ state: 'attached' });

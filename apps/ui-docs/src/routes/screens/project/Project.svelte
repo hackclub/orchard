@@ -1218,7 +1218,7 @@
 {#snippet hero()}
   <div class="@container relative">
     <div
-      class="mx-auto flex max-w-[calc(var(--page-wide)+4rem)] flex-col gap-5 p-4 @2xl:px-8 @2xl:pt-8 @2xl:pb-6"
+      class="mx-auto flex max-w-[calc(var(--page-wide)+4rem)] flex-col gap-(--gap-group) p-4 @2xl:px-8 @2xl:pt-8 @2xl:pb-6"
     >
       <h1 class="sr-only">{project.name}</h1>
       <ProjectSpotlight
@@ -1368,7 +1368,7 @@
 </Shell>
 
 <Dialog bind:open={customizing} title="Customize project">
-  <form id="{uid}-customize" class="flex flex-col gap-5" onsubmit={saveProject}>
+  <form id="{uid}-customize" class="flex flex-col gap-(--gap-field)" onsubmit={saveProject}>
     <Field label="Name">
       <Input size="lg" maxlength={255} placeholder={project.name} bind:value={draft.name} />
     </Field>
@@ -1553,7 +1553,7 @@
 </Dialog>
 
 <Dialog bind:open={addingCredential} title="Registry credential">
-  <form id="{uid}-registry" class="flex flex-col gap-5" onsubmit={saveCredential}>
+  <form id="{uid}-registry" class="flex flex-col gap-(--gap-field)" onsubmit={saveCredential}>
     <Field label="Registry"><Dropdown size="lg" options={registries} bind:value={registry} /></Field
     >
     {#if registry === 'custom'}

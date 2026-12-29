@@ -517,6 +517,11 @@
     opacity: 0;
     transition: opacity var(--fade-out) var(--curve-in);
   }
+  @starting-style {
+    .row .tool.tool {
+      opacity: 0;
+    }
+  }
   .row:has(:focus-visible) .tool,
   .tool:has(:popover-open) {
     opacity: 1;

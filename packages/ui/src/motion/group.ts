@@ -90,7 +90,11 @@ function plate(el: HTMLElement, options: GroupOptions) {
   const replace = () => {
     if (row?.isConnected && 'on' in mark.dataset) place(boxOf(row));
   };
-  const placed = new ResizeObserver(replace);
+  const placed = new ResizeObserver(() => {
+    if ('on' in mark.dataset) return replace();
+    row = null;
+    place({ left: 0, top: 0, width: 0, height: 0 });
+  });
   placed.observe(el);
   const changed = new MutationObserver((records) => {
     if (records.every((record) => record.target === el && record.addedNodes[0] === mark)) return;

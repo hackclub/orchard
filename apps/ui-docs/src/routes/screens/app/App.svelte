@@ -73,7 +73,8 @@
     type Severity,
     type TableColumn,
     tip,
-    FilePicker
+    FilePicker,
+    lift
   } from '@orchardlabs/ui';
   import {
     ArrowRight,
@@ -1714,7 +1715,8 @@
   {:else}
     <span class="flex min-w-0 items-center gap-1">
       <a
-        class="flex min-h-6 min-w-0 items-center gap-1.5 font-medium text-fg hover:underline"
+        {@attach lift('text')}
+        class="flex min-h-6 min-w-0 rounded-control items-center gap-1.5 font-medium text-fg hover:underline"
         href="https://something.hackclub.com"
       >
         <Globe size={14} class="shrink-0 text-faint" aria-hidden="true" />
@@ -1738,7 +1740,8 @@
       {/if}
     </span>
     <a
-      class="flex min-h-6 items-center gap-1.5 hover:text-fg"
+      {@attach lift('text')}
+      class="flex min-h-6 items-center gap-1.5 rounded-control hover:text-fg"
       href="https://github.com/hackclub/hackclub-site/commit/{current.sha}"
       aria-label="{current.sha} on {branch}, on GitHub"
     >
@@ -2394,7 +2397,6 @@
       </div>
       <SegmentedControl
         label="Status"
-        size="sm"
         bind:value={statusClass}
         options={[
           { value: 'all', label: 'All' },
@@ -3215,7 +3217,7 @@
   <div class="@container h-full" bind:clientWidth={width}>
     <div
       class={[
-        'mx-auto flex max-w-400 flex-col gap-5 p-6',
+        'mx-auto flex max-w-400 flex-col gap-(--gap-group) p-6',
         tab === 'overview' && view === 'filled' && '@3xl:h-full @3xl:min-h-192'
       ]}
     >

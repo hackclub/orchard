@@ -4,7 +4,7 @@ Everything you need to build a screen that looks and reads like Orchard: setup, 
 
 1. [Setup](#setup)
 2. [Skills to read](#skills-to-read)
-3. [The look](#the-look)
+3. [The four priorities](#the-four-priorities)
 4. [Tokens](#tokens)
 5. [Pick a component](#pick-a-component)
 6. [Components](#components)
@@ -112,7 +112,7 @@ Import `app.css` and render `<ToastViewport />` once in the root layout. [App sh
 
 ### Theme
 
-A project overrides three things, and every other token follows from them: the accent (hue 0 to 360, vividness 0 to 1), the radius scale and the fonts. Leave them alone to look like Orchard.
+A project overrides four things, and every other token follows from them: the accent (hue 0 to 360, vividness 0 to 1), the tint of the neutrals (0 to 1), the radius scale and the fonts. Leave them alone to look like Orchard.
 
 ```ts
 import { applyTheme } from '@orchardlabs/ui/tokens';
@@ -139,13 +139,72 @@ Areas with `data-scheme` get the same theme in their own scheme. Call it again w
 - Before animating: [emil-design-eng](skills/emil-design-eng/SKILL.md), [choreograph](skills/choreograph/SKILL.md), [animation-vocabulary](skills/animation-vocabulary/SKILL.md) and [gestures](skills/gestures/SKILL.md).
 - After building: [improve-animations](skills/improve-animations/SKILL.md), [break-ui](skills/break-ui/SKILL.md) and [fix-layout-shift](skills/fix-layout-shift/SKILL.md).
 
-## The look
+## The four priorities
 
-- Calm and dense. Body text is 14px, controls are 32px, and most of the screen is neutral.
+Work in this order: animation, interaction, curvature, spacing (DESIGN.md, part 1). The components do all four. When you draw something of your own, use the kit from `@orchardlabs/ui`. [docs/motion.md](docs/motion.md) says how each piece behaves.
+
+```svelte
+<script lang="ts">
+  import { arrive, depart, group, lift, reflow, shared } from '@orchardlabs/ui';
+
+  let { projects }: { projects: { id: string; name: string; href: string }[] } = $props();
+</script>
+
+<ul
+  class="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-(--gap-card)"
+  {@attach group('dim')}
+  {@attach reflow()}
+>
+  {#each projects as project (project.id)}
+    <li in:arrive out:depart>
+      <a
+        href={project.href}
+        class="block rounded-card border border-edge bg-surface p-(--card-pad) shadow-(--elev-1)"
+        {@attach lift('card')}
+      >
+        <span {@attach shared(`title:${project.name}`)}>{project.name}</span>
+      </a>
+    </li>
+  {/each}
+</ul>
+```
+
+| To                               | Do this                                                                                                                                                                                                                                                                                          |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **1. Animation**                 | Nothing pops in or out, and nothing plays on first render                                                                                                                                                                                                                                        |
+| Make a list animate              | Key the `{#each}`, put `in:arrive out:depart` on each row and `{@attach reflow()}` on the list. `stagger` once, for a group that arrives as a scene                                                                                                                                              |
+| Grow an overlay from its trigger | Use `Menu`, `Popover`, `Dialog` or `Sheet`. Your own panel takes `{@attach grow({ open: () => open, trigger: () => button, kind: 'popover' })}`                                                                                                                                                  |
+| Change what one place shows      | `{@attach morph(() => status)}`. A box that has to fit its new content takes `resize`, a line that opens in place takes `transition:reveal`                                                                                                                                                      |
+| Move a selection                 | One mark with `{@attach indicator(() => items[value])}`. `Tabs`, `SegmentedControl` and `Sidebar` have it                                                                                                                                                                                        |
+| Carry something to the next page | `onNavigate(carryShared)` once in the root layout. `Card`, `Page`, `ResourceHeader` and a plain `Table` cell carry the name by themselves. In a `cell` snippet or a row of your own, put `{@attach shared('title:Autumn menu')}` on the name, as `title:` and the page's title. At most 3 travel |
+| **2. Interaction**               | Everything answers the pointer, the keyboard and a press                                                                                                                                                                                                                                         |
+| Lift what is one target          | `lift('card')`, or `tile`, `row`, `control` or `text`. A card with several targets stays still, its rows lift                                                                                                                                                                                    |
+| Press what doesn't lift          | `press('control')`, or `press('tint')` for a menu row and for what opens an overlay                                                                                                                                                                                                              |
+| Make siblings respond            | `group('dim')` on 2 to 12 cards, `group('plate')` on a sidebar or toolbar, `group('part')` on a stack of avatars                                                                                                                                                                                 |
+| Show focus                       | `lift` and `press` bring the ring. Focus is ring and lift together; ring and highlight in a menu, sidebar or toolbar; ring alone on a field (R-FOCUS-6)                                                                                                                                          |
+| **3. Curvature**                 | Every corner is a squircle, and a nested one is the outer radius minus the gap                                                                                                                                                                                                                   |
+| Nest corners                     | `concentric` on the parent with `--concentric-gap`, `rounded-inner` on the child. `Card` does it for what is inside                                                                                                                                                                              |
+| **4. Spacing**                   | Every distance is a named gap, never `gap-3`                                                                                                                                                                                                                                                     |
+| Pick a gap                       | Ask what the two things are to each other: `--gap-related` 8, `--gap-field` 16, `--gap-group` 24, `--gap-section` 48                                                                                                                                                                             |
+
+### Materials
+
+What floats is a material, and what lies on the page is solid (`bg-surface`). The overlays, `Sidebar` and `TopBar` have theirs already. For your own, put `data-material` on the surface and use `var(--material-text)` and `var(--material-text-muted)` inside. [docs/materials.md](docs/materials.md) has the rest.
+
+| Material  | Goes on                                                          |
+| --------- | ---------------------------------------------------------------- |
+| `thin`    | A label or control over one large picture                        |
+| `regular` | Menus, popovers, tooltips, toasts, the command palette           |
+| `thick`   | Dialogs and sheets                                               |
+| `chrome`  | Sidebar and top bar, with `data-material-edge="bottom"` on a bar |
+
+### Restraint
+
+- Body text is 14px, controls are 32px, and most of the screen is neutral.
 - One accent. It marks the primary button and nothing else that competes with it.
-- Space separates first, then a hairline, then a card (R-SPACE-4). A card holds one thing people act on; it isn't a frame for every paragraph.
+- Space separates first, then a hairline, then a card (R-SPACE-4). A card holds one thing people act on.
 - The title is at the top left and the main action at the top right, in line with the content below. A phone puts the action under the title.
-- No decoration: no gradients, no icon in a tinted circle, no emoji, no line of small text above a title, no shadow on a resting card.
+- No gradients, no icon in a tinted circle, no emoji, no line of small text above a title.
 
 ## Tokens
 
@@ -225,7 +284,7 @@ Everything is a named import from `@orchardlabs/ui`. `value`, `checked` and `ope
 | `Textarea`         | `value`, `rows`, `autoGrow`, `maxlength`, `counter`                                                                                                                                                                                                                                                                                                                           |
 | `Dropdown`         | `value`, **`options`** of `{ value, label, description? }`, `placeholder`, `size` sm, md, lg. Use `list="control"` to give the list the size and corners of the button. Outside a Field, give it `ariaLabel`. `Select` with `options` opens the same list; with `<option>` inside it opens the same styled list; `SelectTrigger` is the button alone, for a menu of your own. |
 | `Checkbox`         | `checked`, `label`, `hint`, `indeterminate`, `align`. Use `align="start"` when the label wraps. Put it in a `wrap-anywhere` parent when people write the label.                                                                                                                                                                                                               |
-| `ToggleRow`        | `checked`, **`label`**, `hint`, `onchange` (gets no value; `checked` has already changed). Stack several with `gap-4`. `Switch` is the bare control.                                                                                                                                                                                                                          |
+| `ToggleRow`        | `checked`, **`label`**, `hint`, `onchange` (gets no value; `checked` has already changed). Stack several with `gap-(--gap-field)`. `Switch` is the bare control.                                                                                                                                                                                                              |
 | `Radio`            | **`options`** of `{ value, label, description? }`, `value`, **`label`** (read aloud, not shown), `variant` list or cards                                                                                                                                                                                                                                                      |
 | `SegmentedControl` | **`options`** of `{ value, label }`, **`value`**, **`label`** (read aloud, not shown, so give it a heading or a Card title), `truncate`, `focusRing`                                                                                                                                                                                                                          |
 | `Kbd`              | `keys`                                                                                                                                                                                                                                                                                                                                                                        |
@@ -290,7 +349,7 @@ Everything is a named import from `@orchardlabs/ui`. `value`, `checked` and `ope
 | `ItemRow`, `ItemCard`, `ItemLine` | **`name`**, **`icon`**, **`status`**, `href`, `detail`, `meta`, `actions`, `menu`. A running thing as a row, a card or one line.  |
 | `ItemGroup`, `ItemTile`           | **`name`**, **`icon`**, `details`, `expanded`, `layout`, with the items as children; **`icon`**, `image`, `status`                |
 | `SectionTitle`                    | **`title`**, `count`, `actions`. A heading over things that have no Card around them.                                             |
-| `Widget`                          | `title`, `meta`. A Card with a larger corner, for a wall of small charts.                                                         |
+| `Widget`                          | `title`, `meta`. A Card for a wall of small charts.                                                                               |
 | `Disclosure`                      | **`title`**, `note`, `open`                                                                                                       |
 | `HoverActions`                    | `actions` of `{ label, icon, onclick }`, `menu`. Shows on hover and focus.                                                        |
 
@@ -337,29 +396,29 @@ Everything is a named import from `@orchardlabs/ui`. `value`, `checked` and `ope
 
 **Shell**
 
-| Component                             | Main props                                                                                                                                                           |
-| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `AppFrame`                            | `sidebar` snippet, `path` of the open page, `collapsed`, `backdrop`, `topbar(scrolled)` for phones. The page scrolls inside it.                                      |
-| `TopBar`                              | **`org`**, **`onMenu`**, `onSearch`, `scrolled`. The phone bar in an `AppFrame`                                                                                      |
-| `Page`                                | **`title`** (the h1), `description`, `width` narrow, default, wide; snippets `eyebrow` for `Breadcrumbs`, `meta` for a state and facts, `actions`, `aside`, `footer` |
-| `ResourceHeader`                      | **`title`**; snippets `leading`, `badges`, `actions`, `facts`                                                                                                        |
-| `ProductHeader`                       | **`title`**, `layout` poster or hero, `icon`, `eyebrow`, `description`, `meta`, `actions`                                                                            |
-| `Breadcrumbs`                         | **`crumbs`** of `{ label, href?, icon? }`; the last one is this page                                                                                                 |
-| `SpotlightSearch`                     | **`items`**, the same ones `CommandPalette` takes; `placeholder`, `shortcut`, `onSelect`                                                                             |
-| `ProjectSpotlight`, `ProjectBackdrop` | **`items`** with name, status and apps, `variant` spotlight or banner; **`name`** and `image` for the art alone                                                      |
-| `Shelf`                               | **`title`**, **`items`**, `columns`, `seeAllHref`, `compact`, `plain`                                                                                                |
-| `AuthShell`                           | `title` (the h1 on the card), `headline`, `wordmark` and `footer` snippets, `brand`, `landed`. The form inside is yours.                                             |
-| `SetupScene`, `SetupCard`             | `word`, `instant`; **`total`** and **`index`** for the dots                                                                                                          |
-| `SetupStep`                           | **`title`**, `text`, `status`, `address`, `fields`, `busy`; snippets `result`, `actions`, `note`. In a `SetupCard`                                                   |
-| `SetupChecklist`                      | **`items`** of `{ id, title, done, href?, detail?, severity? }`, `loading`                                                                                           |
-| `AppIcon`                             | **`name`** (picks the colour), `kind`, `icon`, `size`                                                                                                                |
-| `FrameworkIcon`                       | **`framework`** such as `sveltekit` or `dockerfile`, `size`. Goes beside the name.                                                                                   |
-| `GitHostMark`                         | **`host`** github, gitlab, codeberg, gitea, bitbucket, generic; `size`. Goes beside the name; `gitHostOf` picks it                                                   |
-| `Monogram`, `ToneTile`, `IconTile`    | **`name`**; `tone`, `solid` and an icon inside; `src` with a `fallback` snippet                                                                                      |
-| `RemoteImg`                           | **`src`**, `alt`, `eager`, `onerror`. Fades in, and goes away when it fails.                                                                                         |
-| `Aura`, `AsciiVine`                   | `src` or `name`; `seed`, `bloom`. Art only, one to a page. A picture from another site needs `configureImages({ proxy })`.                                           |
-| `Swap`                                | **`key`**. Changes its content with the height following.                                                                                                            |
-| `RelativeTime`, `MiddleTruncate`      | **`date`**; **`text`** and `tail`                                                                                                                                    |
+| Component                             | Main props                                                                                                                                                                                                |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AppFrame`                            | `sidebar` snippet, `path` of the open page, `collapsed`, **`open`** (bind it: below 900px it slides the sidebar in from the left), `backdrop`, `topbar(scrolled)` for phones. The page scrolls inside it. |
+| `TopBar`                              | **`org`**, **`onMenu`**, `onSearch`, `scrolled`. The phone bar in an `AppFrame`                                                                                                                           |
+| `Page`                                | **`title`** (the h1), `description`, `width` narrow, default, wide; snippets `eyebrow` for `Breadcrumbs`, `meta` for a state and facts, `actions`, `aside`, `footer`                                      |
+| `ResourceHeader`                      | **`title`**; snippets `leading`, `badges`, `actions`, `facts`                                                                                                                                             |
+| `ProductHeader`                       | **`title`**, `layout` poster or hero, `icon`, `eyebrow`, `description`, `meta`, `actions`                                                                                                                 |
+| `Breadcrumbs`                         | **`crumbs`** of `{ label, href?, icon? }`; the last one is this page                                                                                                                                      |
+| `SpotlightSearch`                     | **`items`**, the same ones `CommandPalette` takes; `placeholder`, `shortcut`, `onSelect`                                                                                                                  |
+| `ProjectSpotlight`, `ProjectBackdrop` | **`items`** with name, status and apps, `variant` spotlight or banner; **`name`** and `image` for the art alone                                                                                           |
+| `Shelf`                               | **`title`**, **`items`**, `columns`, `seeAllHref`, `compact`, `plain`                                                                                                                                     |
+| `AuthShell`                           | `title` (the h1 on the card), `headline`, `wordmark` and `footer` snippets, `brand`, `landed`. The form inside is yours.                                                                                  |
+| `SetupScene`, `SetupCard`             | `word`, `instant`; **`total`** and **`index`** for the dots                                                                                                                                               |
+| `SetupStep`                           | **`title`**, `text`, `status`, `address`, `fields`, `busy`; snippets `result`, `actions`, `note`. In a `SetupCard`                                                                                        |
+| `SetupChecklist`                      | **`items`** of `{ id, title, done, href?, detail?, severity? }`, `loading`                                                                                                                                |
+| `AppIcon`                             | **`name`** (picks the colour), `kind`, `icon`, `size`                                                                                                                                                     |
+| `FrameworkIcon`                       | **`framework`** such as `sveltekit` or `dockerfile`, `size`. Goes beside the name.                                                                                                                        |
+| `GitHostMark`                         | **`host`** github, gitlab, codeberg, gitea, bitbucket, generic; `size`. Goes beside the name; `gitHostOf` picks it                                                                                        |
+| `Monogram`, `ToneTile`, `IconTile`    | **`name`**; `tone`, `solid` and an icon inside; `src` with a `fallback` snippet                                                                                                                           |
+| `RemoteImg`                           | **`src`**, `alt`, `eager`, `onerror`. Fades in, and goes away when it fails.                                                                                                                              |
+| `Aura`, `AsciiVine`                   | `src` or `name`; `seed`, `bloom`. Art only, one to a page. A picture from another site needs `configureImages({ proxy })`.                                                                                |
+| `Swap`                                | **`key`**. Changes its content with the height following.                                                                                                                                                 |
+| `RelativeTime`, `MiddleTruncate`      | **`date`**; **`text`** and `tail`                                                                                                                                                                         |
 
 **Overlays**
 
@@ -429,17 +488,17 @@ Focus, Escape, arrow keys and returning focus are built in. Spread the `trigger`
 
 ## Layouts
 
-Copy one, then change the content. All of them work from 320px up. `Page` puts 24px between sections.
+Copy one, then change the content. All of them work from 320px up. `Page` puts `--gap-group` (24px) between what is inside it; put `--gap-section` (48px) between sections with their own titles.
 
 ### App shell
 
-`src/routes/+layout.svelte`. A sidebar from 900px; below that, a bar with a menu. Keep the `<svelte:head>` your layout already has. Every route then renders one `Page`, which brings the title, the width and the padding. `path` puts a new page at its top and the Back button where it was.
+`src/routes/+layout.svelte`. A 256px sidebar from 900px; below that, a 48px bar whose menu button sets `open`, and `AppFrame` slides the same sidebar in from the left. `Page` puts the content on the same grid: 16px from the edge on a phone, 24px from 768px, 32px from 1280px, and every edge on a multiple of 4. Keep the `<svelte:head>` your layout already has. Every route then renders one `Page`, which brings the title, the width and the padding. `path` puts a new page at its top and the Back button where it was.
 
 ```svelte
 <script lang="ts">
   import '../app.css';
   import { page } from '$app/state';
-  import { AppFrame, NavItem, Sheet, Sidebar, ToastViewport, TopBar } from '@orchardlabs/ui';
+  import { AppFrame, Sidebar, ToastViewport, TopBar } from '@orchardlabs/ui';
   import Boxes from 'lucide-svelte/icons/boxes';
   import Settings from 'lucide-svelte/icons/settings';
 
@@ -457,7 +516,7 @@ Copy one, then change the content. All of them work from 320px up. `Page` puts 2
   );
 </script>
 
-<AppFrame {collapsed} path={page.url.pathname}>
+<AppFrame {collapsed} path={page.url.pathname} bind:open={menuOpen}>
   {#snippet sidebar()}
     <Sidebar {org} user={{ name: 'Marlowe' }} sections={[{ items }]} bind:collapsed />
   {/snippet}
@@ -466,14 +525,6 @@ Copy one, then change the content. All of them work from 320px up. `Page` puts 2
   {/snippet}
   {@render children()}
 </AppFrame>
-
-<Sheet bind:open={menuOpen} title={org.name} side="left" size="sm">
-  <nav aria-label="Main" class="flex flex-col gap-1">
-    {#each items as item (item.href)}
-      <NavItem {...item} onclick={() => (menuOpen = false)} />
-    {/each}
-  </nav>
-</Sheet>
 
 <ToastViewport />
 ```
@@ -515,7 +566,7 @@ A table whose rows open a Sheet. `from` drops a column while the table is narrow
   const shown = $derived(
     apps.filter(
       (app) =>
-        app.name.includes(search.toLowerCase()) &&
+        app.name.toLowerCase().includes(search.toLowerCase()) &&
         (filter === 'all' ||
           (filter === 'failing' ? failing.includes(app.status) : app.status === filter))
     )
@@ -557,8 +608,8 @@ A table whose rows open a Sheet. `from` drops a column while the table is narrow
 
 <Page title="Your apps">
   {#snippet actions()}<Button variant="primary">Create app</Button>{/snippet}
-  <div class="flex min-w-0 flex-col gap-3">
-    <div class="flex flex-wrap items-center gap-2">
+  <div class="flex min-w-0 flex-col gap-(--gap-row)">
+    <div class="flex flex-wrap items-center gap-(--gap-related)">
       <div class="min-w-48 flex-1">
         <SearchField label="Search apps" placeholder="menu-planner" bind:value={query} />
       </div>
@@ -799,7 +850,7 @@ One column, one card per group. Fields save with their card's button at the bott
   </form>
 
   <Card title="Email">
-    <div class="flex flex-col gap-4">
+    <div class="flex flex-col gap-(--gap-field)">
       <ToggleRow label="Failed deploys" hint="Sent once per commit" bind:checked={failed} />
       <ToggleRow label="Weekly summary" hint="Traffic and cost, on Mondays" bind:checked={weekly} />
     </div>
@@ -916,7 +967,7 @@ Numbers in one card, a chart, then the list people came for. A control that chan
   {/snippet}
 
   <Card padding="lg">
-    <div class="grid grid-cols-2 gap-6 md:grid-cols-4">
+    <div class="grid grid-cols-2 gap-(--gap-group) md:grid-cols-4">
       <Metric label="Running" value={5} detail="of 6 apps" />
       <Metric label="Failing" value={1} tone="error" detail="volunteer-rota" />
       <Metric label="Requests" value="1,276,747" detail="Since midnight" />
@@ -1100,7 +1151,7 @@ Every screen that loads something has all four states, in the same place, with t
     </Alert>
   {:else if view === 'loading'}
     <Card>
-      <div class="flex flex-col gap-4">
+      <div class="flex flex-col gap-(--gap-field)">
         {#each ['40%', '28%', '34%'] as width (width)}<Skeleton {width} height="1.25rem" />{/each}
       </div>
     </Card>
@@ -1152,7 +1203,7 @@ Undo puts back only what was removed. Restoring a copy of the whole list would a
 
 <ul class="divide-y divide-edge">
   {#each members as name (name)}
-    <li class="flex items-center justify-between gap-4 py-2">
+    <li class="flex items-center justify-between gap-(--gap-field) py-2">
       <span class="text-body">{name}</span>
       <Button size="sm" variant="ghost" aria-label="Remove {name}" onclick={() => remove(name)}>
         Remove
@@ -1173,7 +1224,7 @@ Write the words the person needs, then stop. If a sentence repeats the title, de
 | Title        | A statement of at most 48 characters, never a question (R-WRITE-4)                   | Delete menu-planner                                   | Are you sure?                  |
 | Error        | What happened, then how to fix it, at most 2 sentences (R-ERROR-1)                   | The build ran out of memory. Raise the limit to 2 GB. | Oops! Something went wrong     |
 | Field error  | What is needed (R-ERROR-3)                                                           | Use lowercase letters, numbers and hyphens.           | Invalid name                   |
-| Empty state  | A title of at most 6 words, 1 or 2 sentences, one button (R-EMPTY-1)                 | No apps yet                                           | Nothing to see here            |
+| Empty state  | A title of at most 6 words, at most 1 sentence, one button (R-EMPTY-1)               | No apps yet                                           | Nothing to see here            |
 | Empty search | Quote what was typed and offer Clear search (R-EMPTY-2)                              | No apps match “blog”                                  | No results                     |
 | Toast        | The thing, then what happened, at most 64 characters (R-TOAST-1)                     | Domain added                                          | Success! Your domain was added |
 | Label        | A noun of at most 4 words. Help goes in `hint`.                                      | Name                                                  | Please enter a name            |
@@ -1209,6 +1260,6 @@ Write the words the person needs, then stop. If a sentence repeats the title, de
 ## Before you finish
 
 1. Look at every screen in light and dark, at 1280px and at 375px. Nothing scrolls sideways and nothing is cut off.
-2. Tab through it. Every control shows the focus ring and has a name (R-FOCUS-1).
+2. Tab through it. Every control has a name, shows the ring (R-FOCUS-1) and lifts or lights up (R-FOCUS-6).
 3. See each state: loading, empty, error, filled, and with a very long name.
 4. Read every word aloud against [Writing](#writing).

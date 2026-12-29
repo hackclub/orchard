@@ -1,7 +1,7 @@
 <script lang="ts">
   import { page } from '$app/state';
   import { onMount } from 'svelte';
-  import { group, press, shared, StatusBadge, statusMeta } from '@orchardlabs/ui';
+  import { group, press, shared, StatusBadge, statusMeta, lift } from '@orchardlabs/ui';
   import { ArrowLeft, ChevronRight, Database, Globe, Mail } from 'lucide-svelte';
 
   const FINISH = 4000;
@@ -89,7 +89,7 @@
       {#each apps as app (app.id)}
         {@const Icon = app.icon}
         <li>
-          <a class="app" href="?app={app.id}" data-sveltekit-noscroll {@attach press('row')}>
+          <a class="app" href="?app={app.id}" data-sveltekit-noscroll {@attach lift('row')}>
             <span class="icon icon--{app.color}" {@attach shared(`app-icon-${app.id}`)}>
               <Icon size={16} aria-hidden="true" />
             </span>

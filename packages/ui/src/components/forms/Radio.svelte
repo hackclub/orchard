@@ -1,8 +1,7 @@
 <script lang="ts">
   import type { RadioProps } from '../../contracts';
-  import { lift, press } from '../../motion/index';
+  import { indicator, lift, press } from '../../motion/index';
   import { ids, useField } from './internal/field.svelte';
-  import { glide } from './internal/glide.svelte';
   import Tip from './internal/Tip.svelte';
 
   let {
@@ -114,8 +113,11 @@
       </label>
     {/each}
     {#if variant === 'cards'}
-      <span class="picked" aria-hidden="true" {@attach glide(() => cards[value])}></span>
-      <span class="focus-frame" aria-hidden="true" {@attach glide(() => cards[focused ?? value])}
+      <span class="picked" aria-hidden="true" {@attach indicator(() => cards[value])}></span>
+      <span
+        class="focus-frame"
+        aria-hidden="true"
+        {@attach indicator(() => cards[focused ?? value])}
       ></span>
     {/if}
   </div>
@@ -346,7 +348,6 @@
     border-radius: calc(var(--radius-panel) * var(--corner-scale));
     corner-shape: var(--corner);
     pointer-events: none;
-    transform-origin: 0 0;
     transition: translate calc(var(--hover-out) * var(--motion-move)) var(--curve-out);
   }
   .picked {

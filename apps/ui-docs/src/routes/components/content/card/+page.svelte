@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Badge, Button, Card, group } from '@orchardlabs/ui';
+  import { Badge, Button, Card, group, lift } from '@orchardlabs/ui';
   import { ComponentDoc } from '$lib';
   import { ChevronRight } from 'lucide-svelte';
 
@@ -144,7 +144,11 @@
           <div class="flex items-center justify-between gap-3">
             <p class="text-body text-muted">
               The header link stays separate, and so does
-              <a class="text-link underline" href="/components/content/alert">Alert</a>.
+              <a
+                class="inline-block rounded-control underline decoration-edge underline-offset-2 hover:text-fg"
+                href="/components/content/alert"
+                {@attach lift('text')}>Alert</a
+              >.
             </p>
             <ChevronRight size={16} class="shrink-0 text-muted" aria-hidden="true" />
           </div>

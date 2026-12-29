@@ -95,7 +95,7 @@
       <div
         data-scheme={scheme}
         style={varsOf(scheme)}
-        class="grid min-w-0 content-start gap-5 overflow-clip rounded-card bg-app p-4 text-fg shadow-[var(--elev-1)]"
+        class="grid min-w-0 content-start gap-(--gap-field) overflow-clip rounded-card bg-app p-4 text-fg shadow-[var(--elev-1)]"
       >
         <h3 class="text-callout font-medium text-muted">{scheme === 'dark' ? 'Dark' : 'Light'}</h3>
         {@render demo()}

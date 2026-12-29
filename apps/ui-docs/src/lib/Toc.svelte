@@ -2,8 +2,7 @@
   import { untrack } from 'svelte';
   import { replaceState } from '$app/navigation';
   import { page } from '$app/state';
-  import { indicator } from '@orchardlabs/ui/components/navigation/indicator.svelte.ts';
-  import { motionLevel } from '@orchardlabs/ui/motion';
+  import { group, indicator, motionLevel } from '@orchardlabs/ui/motion';
   import type { Toc } from './contents.svelte';
 
   let { toc }: { toc: Toc } = $props();
@@ -103,8 +102,12 @@
 {#if toc.entries.length > 1}
   <nav aria-labelledby="on-this-page">
     <p id="on-this-page">On this page</p>
-    <div class="track">
-      <span class="marker" aria-hidden="true" {@attach indicator(() => link, { axis: 'y' })}></span>
+    <div class="track" {@attach group('plate', { rows: 'a' })}>
+      <span
+        class="marker"
+        aria-hidden="true"
+        {@attach indicator(() => link, { stick: true, stretch: 0 })}
+      ></span>
       {#each toc.entries as entry (entry.id)}
         <a
           href="#{entry.id}"
@@ -165,7 +168,6 @@
     position: absolute;
     top: 0;
     left: 0;
-    opacity: 0;
     pointer-events: none;
   }
   .marker::before {

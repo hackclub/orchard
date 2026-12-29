@@ -28,6 +28,7 @@ export {
   type Change,
   type ChangeOptions
 } from './list';
+export { indicator, type IndicatorOptions } from './indicator.svelte';
 export { morph, morphing, type MorphOptions } from './morph.svelte';
 export { renewed } from './renewed';
 export { resize, type ResizeAxis, type ResizeOptions } from './resize';

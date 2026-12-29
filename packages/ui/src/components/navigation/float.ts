@@ -1,4 +1,5 @@
 import type { Side } from '../../contracts';
+import { growOrigin } from '../../motion/index';
 import { nextIndex } from './keys';
 
 export type Align = 'start' | 'center' | 'end';
@@ -9,6 +10,13 @@ const OPPOSITE: Record<Side, Side> = { top: 'bottom', bottom: 'top', left: 'righ
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), [tabindex="0"]';
 
 const clamp = (value: number, max: number) => Math.max(EDGE, Math.min(value, max - EDGE));
+
+const frameOf = (el: HTMLElement) => ({
+  left: el.offsetLeft,
+  top: el.offsetTop,
+  width: el.offsetWidth,
+  height: el.offsetHeight
+});
 
 export function place(
   el: HTMLElement,
@@ -56,7 +64,11 @@ export function flyout(getAnchor: () => HTMLElement | null | undefined, options:
     const follow = () => {
       const anchor = getAnchor();
       if (!anchor || anchor.getClientRects().length === 0) el.hidePopover();
-      else place(el, anchor, options);
+      else {
+        place(el, anchor, options);
+        const { x, y } = growOrigin(frameOf(el), anchor.getBoundingClientRect(), 'menu');
+        el.style.transformOrigin = `${x}px ${y}px`;
+      }
     };
 
     const onToggle = (event: ToggleEvent) => {

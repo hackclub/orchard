@@ -1,6 +1,6 @@
 <script lang="ts">
   import { tick, type Snippet } from 'svelte';
-  import { CodeBlock, IconButton, press, resize } from '@orchardlabs/ui';
+  import { group, CodeBlock, IconButton, press, resize } from '@orchardlabs/ui';
   import { RotateCcw } from 'lucide-svelte';
   import { carryFirst } from './carry';
   import CopyButton from './CopyButton.svelte';
@@ -83,6 +83,7 @@
         role="group"
         aria-label="View{suffix}"
         data-code={open || undefined}
+        {@attach group('plate', { rows: 'button' })}
       >
         <span class="thumb" aria-hidden="true"></span>
         <button
@@ -90,7 +91,7 @@
           aria-pressed={!open}
           aria-label="Show preview{suffix}"
           onclick={() => show(false)}
-          {@attach press('control')}>Preview</button
+          {@attach press('tint')}>Preview</button
         >
         <button
           type="button"
@@ -98,7 +99,7 @@
           aria-controls={uid}
           aria-label="Show code{suffix}"
           onclick={() => show(true)}
-          {@attach press('control')}>Code</button
+          {@attach press('tint')}>Code</button
         >
       </div>
       <div class="tools">

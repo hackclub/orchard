@@ -9,7 +9,7 @@
 <Button onclick={() => (open = true)}>Edit service</Button>
 
 <Sheet bind:open title="Edit service" description="Changes apply on the next deployment.">
-  <div class="grid gap-5">
+  <div class="grid gap-(--gap-field)">
     <Field label="Replicas"><Input bind:value={replicas} inputmode="numeric" /></Field>
     <ToggleRow bind:checked={sleep} label="Sleep when idle" />
   </div>

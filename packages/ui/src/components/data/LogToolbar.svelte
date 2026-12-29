@@ -37,6 +37,11 @@
   let width = $state(0);
   let leadWidth = $state(0);
   let toolsWidth = $state(0);
+  let ready = $state(false);
+
+  $effect(() => {
+    ready = true;
+  });
 
   const panel = $derived(host.panel);
   const all = $derived([...actions, ...(panel?.actions ?? [])]);
@@ -76,7 +81,7 @@
           >{/if}
       </div>
     {/if}
-    <div class="tools">
+    <div class="tools" class:tools--waiting={!ready}>
       {#if tools}<div class="own" bind:offsetWidth={toolsWidth}>{@render tools()}</div>{/if}
       {#each all.slice(0, shown) as action (action.id)}<LogActionButton {action} />{/each}
       {#if shown < all.length}<LogMoreMenu actions={all.slice(shown)} />{/if}
@@ -167,6 +172,9 @@
   }
   .tools {
     margin-left: auto;
+  }
+  .tools--waiting {
+    visibility: hidden;
   }
   .own > :global(*) {
     flex-shrink: 0;

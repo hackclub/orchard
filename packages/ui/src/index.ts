@@ -15,12 +15,14 @@ export {
   depart,
   group,
   grow,
+  indicator,
   lift,
   morph,
   morphing,
   press,
   reflow,
   resize,
+  reveal,
   shared,
   stagger
 } from './motion/index';

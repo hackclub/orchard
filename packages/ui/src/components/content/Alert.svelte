@@ -1,6 +1,6 @@
 <script lang="ts">
   import { CircleAlert, CircleCheck, Info, TriangleAlert, X } from 'lucide-svelte';
-  import { press } from '../../motion/index';
+  import { lift } from '../../motion/index';
   import type { AlertProps } from '../../contracts';
   import { midway, presence } from '../lists/motion.svelte';
   import { flowing, flowIn, flowOut } from './flow';
@@ -79,7 +79,7 @@
     aria-label="Dismiss"
     {@attach tip('Dismiss')}
     onclick={dismiss}
-    {@attach press('control')}
+    {@attach lift('control')}
   >
     <X size={16} />
   </button>
@@ -166,6 +166,7 @@
     min-width: 0;
   }
   .dismiss {
+    --lift-shadow: none;
     display: grid;
     flex-shrink: 0;
     place-items: center;

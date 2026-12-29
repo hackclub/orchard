@@ -1043,14 +1043,14 @@
         <div class="@container" data-fault={!!faults.ports}>
           <div class="grid gap-4 @md:gap-2" role="group" aria-label="Ports">
             <div
-              class="hidden grid-cols-[8rem_5.25rem_minmax(0,1fr)_1.75rem] gap-3 text-caption font-medium text-muted @md:grid"
+              class="hidden grid-cols-[8rem_6rem_minmax(0,1fr)_2rem] gap-3 text-caption font-medium text-muted @md:grid"
               aria-hidden="true"
             >
               <span>Port</span><span>Protocol</span><span>Reach</span>
             </div>
             {#each ports as port, index (port.id)}
               <div
-                class="grid grid-cols-[minmax(0,1fr)_5.25rem_1.75rem] items-center gap-3 @md:grid-cols-[8rem_5.25rem_minmax(0,1fr)_1.75rem]"
+                class="grid grid-cols-[minmax(0,1fr)_6rem_2rem] items-center gap-3 @md:grid-cols-[8rem_6rem_minmax(0,1fr)_2rem]"
               >
                 <Input
                   type="number"
@@ -1068,7 +1068,6 @@
                 />
                 <SegmentedControl
                   label="Protocol"
-                  size="sm"
                   options={[
                     { value: 'tcp', label: 'TCP' },
                     { value: 'udp', label: 'UDP' }
@@ -1090,7 +1089,6 @@
                 {#if ports.length > 1}
                   <Button
                     variant="ghost"
-                    size="sm"
                     icon={Trash2}
                     label={`Remove port ${port.port}`}
                     onclick={() => removePort(index)}
@@ -1195,7 +1193,7 @@
 
       <FormActions>
         <Button variant="ghost" href="/screens/project">Cancel</Button>
-        <Button variant="primary" size="lg" type="submit" loading={submitting}>Deploy</Button>
+        <Button variant="primary" type="submit" loading={submitting}>Deploy</Button>
       </FormActions>
     </form>
   </Page>

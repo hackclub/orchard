@@ -1,7 +1,6 @@
 <script lang="ts">
-  import { lift } from '../../motion/index';
+  import { indicator, lift } from '../../motion/index';
   import Tooltip from '../overlays/Tooltip.svelte';
-  import { follow } from './motion.svelte';
   import type { SwatchPickerProps } from './types';
 
   let {
@@ -41,7 +40,12 @@
 </script>
 
 <div class="swatches" role="radiogroup" aria-label={label} style:--swatch={`${size}px`}>
-  <span class="ring" data-swatch-ring aria-hidden="true" {@attach follow(picked)}></span>
+  <span
+    class="ring"
+    data-swatch-ring
+    aria-hidden="true"
+    {@attach indicator(picked, { stretch: 0, exact: true })}
+  ></span>
   {#each options as opt, i (opt.value)}
     <Tooltip text={opt.label} placement="bottom">
       <button
@@ -104,7 +108,6 @@
     z-index: 1;
     border-radius: 50%;
     opacity: 0;
-    transform-origin: 0 0;
     pointer-events: none;
     transition: opacity var(--fade-out) var(--curve-in);
   }

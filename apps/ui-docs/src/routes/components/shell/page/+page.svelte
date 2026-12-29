@@ -58,7 +58,7 @@
       >
     </State>
     <State label="Eyebrow, facts and an aside" align="fill">
-      <Stage width={960} height={460}
+      <Stage width={960} height={460} tall={544}
         ><Page title="storefront"
           >{#snippet eyebrow()}<Breadcrumbs
               crumbs={[{ label: 'North Pier', href: '#pier' }, { label: 'storefront' }]}
@@ -97,7 +97,7 @@
       >
     </State>
     <State label="Long title" align="fill">
-      <Stage width={960} height={420}
+      <Stage width={960} height={420} tall={544}
         ><Page
           title="customer-invoices-export-with-timezones-production-eu-west-1"
           description="Sends every invoice from the last month to the finance team, in the time zone each customer picked."
