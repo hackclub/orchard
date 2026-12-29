@@ -1,5 +1,7 @@
 <script lang="ts">
   import type { CellFactsProps } from '../../contracts';
+  import RelativeTime from '../shell/RelativeTime.svelte';
+  import { factList, widest } from './facts';
 
   let {
     until = 'md',
@@ -9,27 +11,34 @@
     children
   }: CellFactsProps = $props();
 
-  const shown = $derived(facts.filter((fact) => !!fact));
+  const shown = $derived(factList(facts, until));
+  const factsUntil = $derived(widest(shown.map((fact) => fact.until)));
+  const cellUntil = $derived(widest([factsUntil, more && until]));
 </script>
 
-<span class="cell cell--{until}" class:cell--indent={indent}>
+<span class={['cell', cellUntil && `cell--${cellUntil}`, indent && 'cell--indent']}>
   {@render children()}
-  {#if shown.length || more}
+  {#if cellUntil}
     <span class="more">
-      {#if shown.length}
-        <span class="facts">
-          {#each shown as fact, i (i)}
-            <span class="fact">{fact}{i < shown.length - 1 ? ' ·' : ''}</span>{' '}
+      {#if factsUntil}
+        <span class="facts until--{factsUntil}">
+          {#each shown as { text, date, until: hides, dot }, i (i)}
+            <span class="fact until--{hides}"
+              >{text}{#if date != null}{text ? ' ' : ''}<RelativeTime {date} />{/if}{#if dot}<span
+                  class="until--{dot}">{' ·'}</span
+                >{/if}</span
+            >{' '}
           {/each}
         </span>
       {/if}
-      {@render more?.()}
+      {#if more}<span class="extra until--{until}">{@render more()}</span>{/if}
     </span>
   {/if}
 </span>
 
 <style>
-  .cell {
+  .cell,
+  .extra {
     display: contents;
   }
   .more {
@@ -55,6 +64,21 @@
     display: inline-block;
     max-width: 100%;
     overflow-wrap: anywhere;
+  }
+  @container (width >= 30rem) {
+    .until--sm {
+      display: none;
+    }
+  }
+  @container (width >= 40rem) {
+    .until--md {
+      display: none;
+    }
+  }
+  @container (width >= 52rem) {
+    .until--lg {
+      display: none;
+    }
   }
   @container (width < 30rem) {
     .cell--sm {

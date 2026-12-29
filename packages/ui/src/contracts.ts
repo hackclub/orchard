@@ -453,10 +453,21 @@ export interface TableSort {
   dir: 'asc' | 'desc';
 }
 
+export type TableStep = 'sm' | 'md' | 'lg';
+export type CellFact =
+  | string
+  | {
+      text?: string | null;
+      date?: string | number | Date | null;
+      until?: TableStep;
+    }
+  | null
+  | undefined
+  | false;
 export interface CellFactsProps {
-  until?: 'sm' | 'md' | 'lg';
+  until?: TableStep;
   indent?: boolean;
-  facts?: (string | null | undefined | false)[];
+  facts?: CellFact[];
   more?: Snippet;
   children: Snippet;
 }

@@ -1,6 +1,7 @@
 import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
 import { NavItem, Sidebar, Table, Tabs } from '../src/components/navigation';
+import { factList } from '../src/components/navigation/facts';
 import { initial } from '../src/components/navigation/initial';
 import { nextIndex, uniqueKeys } from '../src/components/navigation/keys';
 import { ariaSort, nextSort, sortRows } from '../src/components/navigation/sort';
@@ -109,6 +110,33 @@ describe('Table', () => {
     expect(loading).not.toContain('No services yet');
     expect(loading).toContain('aria-busy="true"');
     expect(tags(loading, 'tr')).toHaveLength(4);
+  });
+});
+
+describe('CellFacts', () => {
+  it('shows each fact while its own column is hidden', () => {
+    const facts = factList(
+      [
+        { text: 'Helsinki', until: 'lg' },
+        '4 cores',
+        null,
+        '',
+        '18 pods',
+        { text: 'Kai', until: 'sm' }
+      ],
+      'md'
+    );
+    expect(facts.map(({ text, until, dot }) => [text, until, dot])).toEqual([
+      ['Helsinki', 'lg', 'md'],
+      ['4 cores', 'md', 'md'],
+      ['18 pods', 'md', 'sm'],
+      ['Kai', 'sm', undefined]
+    ]);
+  });
+
+  it('skips a date that is missing', () => {
+    expect(factList([{ text: 'seen', date: null }, { text: null }, false], 'md')).toEqual([]);
+    expect(factList([{ text: 'seen', date: 0 }], 'lg')).toHaveLength(1);
   });
 });
 
