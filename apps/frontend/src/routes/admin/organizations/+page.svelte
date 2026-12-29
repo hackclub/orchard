@@ -46,7 +46,12 @@
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import MessageLines from '$lib/components/admin/MessageLines.svelte';
 	import { loadClusterList } from '$lib/components/admin/clusters-api';
-	import { clusterName, errorLines, plural, type ClusterView } from '$lib/components/admin/clusters';
+	import {
+		clusterName,
+		errorLines,
+		plural,
+		type ClusterView
+	} from '$lib/components/admin/clusters';
 
 	interface OrgItem {
 		id: string;
