@@ -145,7 +145,7 @@
             <p class="text-body text-muted">
               The header link stays separate, and so does
               <a
-                class="inline-block rounded-control text-link underline"
+                class="inline-block rounded-control underline decoration-edge underline-offset-2 hover:text-fg"
                 href="/components/content/alert"
                 {@attach lift('text')}>Alert</a
               >.
