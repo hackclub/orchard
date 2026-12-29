@@ -52,7 +52,7 @@ async function show(
 ) {
 	await (name === 'sign-in' ? signOut() : signIn());
 	await prepare(page, scheme, width);
-	await page.setViewportSize({ width, height: HEIGHTS[width] });
+	await page.setViewportSize({ width, height: HEIGHTS[width] ?? LAPTOP.height });
 	await visit(page, await SCREENS[name](), storage);
 	await expect(page.locator('h1, h2').first()).toBeVisible();
 }
@@ -105,6 +105,35 @@ const wide = (page: Page) =>
 		return [...shells, ...cut];
 	});
 
+const cropped = (page: Page) =>
+	page.evaluate(() => {
+		const MEANT_TO_SCROLL = '[role=log], [role=listbox], [role=menu], .frame--scroll';
+		const name = (el: Element) => `${el.tagName.toLowerCase()}.${[...el.classList].join('.')}`;
+		const cards = [...document.querySelectorAll('.app-main [data-surface=card]')]
+			.filter((el) => el.checkVisibility({ visibilityProperty: true, opacityProperty: true }))
+			.filter((el) => !el.closest('[inert], [aria-hidden=true]'));
+		const cropper = (card: Element) => {
+			const { top, bottom } = card.getBoundingClientRect();
+			for (let up = card.parentElement; up; up = up.parentElement) {
+				if (up.matches('.app-main') || up.matches(MEANT_TO_SCROLL)) return null;
+				if (getComputedStyle(up).overflowY === 'visible') continue;
+				const box = up.getBoundingClientRect();
+				if (bottom > box.bottom + 1 || top < box.top - 1) return name(up);
+			}
+			return null;
+		};
+		return {
+			cards: cards.length,
+			cut: cards
+				.map((card) => ({ card, by: cropper(card) }))
+				.filter(({ by }) => by)
+				.map(
+					({ card, by }) =>
+						`${name(card)} "${card.textContent!.trim().slice(0, 30)}" is cut by ${by}`
+				)
+		};
+	});
+
 const edges = (page: Page) =>
 	page.evaluate(() => {
 		const { right: room } = document.body.getBoundingClientRect();
@@ -154,6 +183,65 @@ test.describe('fits the window and the grid', () => {
 					);
 					expect(off).toEqual([]);
 				});
+});
+
+const ANNOUNCEMENTS = '**/apiv1/announcements/announcements';
+const LAPTOP = { width: 1280, height: 800 };
+
+test.describe('shows every card whole', () => {
+	const sizes = [...WIDTHS.map((width) => ({ width, height: HEIGHTS[width] })), LAPTOP];
+
+	for (const size of sizes) {
+		const whole = async (page: Page, name: string) => {
+			await page.setViewportSize(size);
+			await quiet(page);
+			const { cards, cut } = await cropped(page);
+			if (name !== 'sign-in') expect(cards).toBeGreaterThan(1);
+			expect(cut).toEqual([]);
+		};
+
+		for (const name of Object.keys(SCREENS))
+			test(`${name} at ${size.width}x${size.height}`, async ({ page }) => {
+				await show(page, name, 'light', size.width);
+				if (name === 'deployment') await expect(page.getByText('From alfd')).toBeVisible();
+				await whole(page, name);
+			});
+
+		test(`deployment without announcements at ${size.width}x${size.height}`, async ({ page }) => {
+			await page.route(ANNOUNCEMENTS, (route) => route.fulfill({ json: [] }));
+			await show(page, 'deployment', 'light', size.width);
+			await expect(page.getByText('From alfd')).toHaveCount(0);
+			await whole(page, 'deployment');
+		});
+	}
+});
+
+test.describe('tables fit a phone', () => {
+	for (const width of [390, 360])
+		for (const [name, path, label] of [
+			['settings', '/ysws/settings', 'Members'],
+			['job runs', `/ysws/jobs/${mockId('job:flavortown:prune')}?tab=runs`, 'Runs'],
+			['member usage', '/ysws/usage?tab=members', 'Members'],
+			['users', '/admin/users', 'Users'],
+			['organizations', '/admin/organizations', 'Organizations'],
+			['clusters', '/admin/clusters', 'Clusters'],
+			['nodes', '/admin/nodes', 'Nodes'],
+			['usage', '/admin/usage', 'Usage by organization'],
+			['backfill', '/admin/backfill', 'Unsized resources']
+		])
+			test(`${name} at ${width}`, async ({ page }) => {
+				await signIn();
+				await prepare(page, 'light', width);
+				await page.setViewportSize({ width, height: HEIGHTS[390] });
+				await visit(page, path);
+				const table = page.getByRole('table', { name: label, exact: true });
+				await expect(table).toBeVisible();
+				const { wide, room } = await table.evaluate((el) => ({
+					wide: el.parentElement!.scrollWidth,
+					room: el.parentElement!.clientWidth
+				}));
+				expect(wide).toBeLessThanOrEqual(room);
+			});
 });
 
 type Look = {
