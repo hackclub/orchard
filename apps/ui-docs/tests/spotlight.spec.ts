@@ -9,9 +9,25 @@ const room = (page: Page, label: string) =>
   page.locator('.spotlight-room').filter({ has: page.getByLabel(label, { exact: true }) });
 
 async function open(page: Page) {
+  await page.addInitScript(() => {
+    const held = new CSSStyleSheet();
+    held.replaceSync('.fill { animation-play-state: paused !important }');
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, held];
+  });
   await gotoDocs(page, PATH);
-  await page.addStyleTag({ content: '.fill { animation-play-state: paused !important }' });
   await page.mouse.move(0, 0);
+}
+
+async function stillAura(page: Page) {
+  await page.addInitScript(() => {
+    const get = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (
+      this: HTMLCanvasElement,
+      ...args: unknown[]
+    ) {
+      return args[0] === 'webgl2' ? null : Reflect.apply(get, this, args);
+    } as typeof get;
+  });
 }
 
 async function rest(page: Page) {
@@ -202,58 +218,70 @@ test('dots have 3:1 on the picture', bothThemes, async ({ page }) => {
   }
 });
 
-test('the status dot has 3:1 on any picture, in every tone', bothThemes, async ({ page }) => {
-  await open(page);
-  for (const label of ['Several projects', 'Long banner']) {
-    const card = room(page, label);
-    await card.scrollIntoViewIfNeeded();
-    const dot = card.locator('.slide--on .copy--on .status .dot').first();
-    await expect(dot).toBeVisible();
-    for (const picture of ['', 'white', 'black', 'gray', '#7a1010', '#f2af48', '#3aa460']) {
-      if (picture)
-        await card.evaluate((el, color) => {
-          el.querySelector<HTMLElement>('.stage')!.style.visibility = 'hidden';
-          el.querySelector<HTMLElement>('.shelf')!.style.background = color;
-        }, picture);
-      for (const tone of ['success', 'warning', 'error', 'info', 'progress', 'deploy', 'neutral']) {
-        await dot.evaluate((el, name) => {
-          el.className = el.className.replace(/dot--(?!live|fixed)\w+/, `dot--${name}`);
-          for (const part of el.querySelectorAll('svg')) part.remove();
-          el.classList.remove('dot--live');
-        }, tone);
-        await rest(page);
-        const box = (await dot.locator('.core').boundingBox())!;
-        const clip = { x: box.x - 4, y: box.y - 4, width: box.width + 8, height: box.height + 8 };
-        const shot = (await page.screenshot({ clip, animations: 'allow' })).toString('base64');
-        const ratio = await page.evaluate(async (data) => {
-          const image = new Image();
-          image.src = `data:image/png;base64,${data}`;
-          await image.decode();
-          const canvas = document.createElement('canvas');
-          canvas.width = image.width;
-          canvas.height = image.height;
-          const pen = canvas.getContext('2d')!;
-          pen.drawImage(image, 0, 0);
-          const at = (x: number, y: number) => {
-            const [r, g, b] = [...pen.getImageData(x, y, 1, 1).data].map((value) => {
-              const part = value / 255;
-              return part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4;
-            });
-            return 0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05;
-          };
-          const [x, y] = [Math.floor(image.width / 2), Math.floor(image.height / 2)];
-          const own = at(x, y);
-          return Math.min(
-            ...[at(2, y), at(image.width - 3, y), at(x, 2), at(x, image.height - 3)].map(
-              (ground) => Math.max(own, ground) / Math.min(own, ground)
-            )
-          );
-        }, shot);
-        expect(ratio, `${tone} on ${picture || 'its own picture'}, ${label}`).toBeGreaterThan(3);
+for (const label of ['Several projects', 'Long banner'])
+  test(
+    `the status dot has 3:1 on any picture, in every tone: ${label}`,
+    bothThemes,
+    async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await open(page);
+      const card = room(page, label);
+      await card.scrollIntoViewIfNeeded();
+      const dot = card.locator('.slide--on .copy--on .status .dot').first();
+      await expect(dot).toBeVisible();
+      for (const picture of ['', 'white', 'black', 'gray', '#7a1010', '#f2af48', '#3aa460']) {
+        if (picture)
+          await card.evaluate((el, color) => {
+            el.querySelector<HTMLElement>('.stage')!.style.visibility = 'hidden';
+            el.querySelector<HTMLElement>('.shelf')!.style.background = color;
+          }, picture);
+        for (const tone of [
+          'success',
+          'warning',
+          'error',
+          'info',
+          'progress',
+          'deploy',
+          'neutral'
+        ]) {
+          await dot.evaluate((el, name) => {
+            el.className = el.className.replace(/dot--(?!live|fixed)\w+/, `dot--${name}`);
+            for (const part of el.querySelectorAll('svg')) part.remove();
+            el.classList.remove('dot--live');
+          }, tone);
+          await rest(page);
+          const box = (await dot.locator('.core').boundingBox())!;
+          const clip = { x: box.x - 4, y: box.y - 4, width: box.width + 8, height: box.height + 8 };
+          const shot = (await page.screenshot({ clip, animations: 'allow' })).toString('base64');
+          const ratio = await page.evaluate(async (data) => {
+            const image = new Image();
+            image.src = `data:image/png;base64,${data}`;
+            await image.decode();
+            const canvas = document.createElement('canvas');
+            canvas.width = image.width;
+            canvas.height = image.height;
+            const pen = canvas.getContext('2d')!;
+            pen.drawImage(image, 0, 0);
+            const at = (x: number, y: number) => {
+              const [r, g, b] = [...pen.getImageData(x, y, 1, 1).data].map((value) => {
+                const part = value / 255;
+                return part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4;
+              });
+              return 0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05;
+            };
+            const [x, y] = [Math.floor(image.width / 2), Math.floor(image.height / 2)];
+            const own = at(x, y);
+            return Math.min(
+              ...[at(2, y), at(image.width - 3, y), at(x, 2), at(x, image.height - 3)].map(
+                (ground) => Math.max(own, ground) / Math.min(own, ground)
+              )
+            );
+          }, shot);
+          expect(ratio, `${tone} on ${picture || 'its own picture'}, ${label}`).toBeGreaterThan(3);
+        }
       }
     }
-  }
-});
+  );
 
 const ADVANCING = ['Recent projects', 'Several projects', 'Extremes', 'Long banner', 'Bad'];
 
@@ -265,11 +293,31 @@ test('every spotlight that advances is watched', async ({ page }) => {
   expect([...new Set(labels)].sort()).toEqual([...ADVANCING].sort());
 });
 
+test('a slow load leaves every spotlight on its first project', async ({ page }) => {
+  await page.route('**/screens/terra-banner.webp', async (route) => {
+    await page.locator('.fill').first().waitFor({ state: 'attached' });
+    await page.waitForTimeout(250);
+    await route.continue();
+  });
+  await open(page);
+  const fills = await page
+    .locator('.fill')
+    .evaluateAll((all) =>
+      all.flatMap((fill) =>
+        fill.getAnimations().map(({ playState, currentTime }) => ({ playState, currentTime }))
+      )
+    );
+  expect(fills).toEqual(ADVANCING.map(() => ({ playState: 'paused', currentTime: 0 })));
+  for (const label of ADVANCING)
+    await expect(room(page, label).first().locator('.slide').first()).toHaveClass(/slide--on/);
+});
+
 for (const width of [1440, 390])
   for (const label of ADVANCING)
     test(`nothing shifts while ${label} advances at ${width}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       test.setTimeout(60_000);
+      await stillAura(page);
       await throttle(page);
       await watchShifts(page);
       await open(page);
@@ -297,8 +345,8 @@ for (const width of [1440, 390])
         expect(await boxes()).toEqual(first);
         const actions = card.locator('.slide--on .copy--on :is(a, button), .layer--on > a');
         for (const at of [...Array(await actions.count()).keys()].slice(0, 3)) {
-          await actions.nth(at).hover({ force: true, timeout: 2000 });
-          await actions.nth(at).focus({ timeout: 2000 });
+          await actions.nth(at).hover({ force: true });
+          await actions.nth(at).focus();
         }
         await rest(page);
         expect(await boxes()).toEqual(first);

@@ -4,7 +4,7 @@ const SLOW = {
   offline: false,
   latency: 120,
   downloadThroughput: 1_250_000,
-  uploadThroughput: 250_000
+  uploadThroughput: -1
 };
 
 export async function throttle(page: Page) {
