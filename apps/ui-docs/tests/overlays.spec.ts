@@ -1110,7 +1110,10 @@ test('dialogs and sheets have the sheet radius, a tooltip the small control one'
   await button(page, 'Restart').hover();
   const tip = page.getByRole('tooltip', { name: 'Restart' });
   await expect(tip).toBeVisible();
-  expect((await radius(tip)).radius).toBeCloseTo((await tip.boundingBox())!.height / 2, 1);
+  expect((await radius(tip)).radius).toBeCloseTo(
+    (await tip.evaluate((el: HTMLElement) => el.offsetHeight)) / 2,
+    1
+  );
 });
 
 test('a tooltip leaves the page running, a menu holds it', async ({ warmPage: page }) => {

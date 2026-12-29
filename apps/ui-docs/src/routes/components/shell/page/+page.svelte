@@ -47,7 +47,7 @@
 >
   <StateGrid columns={1}>
     <State label="Title, actions and tools" align="fill">
-      <Stage width={960} height={420}
+      <Stage width={960} height={440}
         ><Page title="Projects" description="Everything North Pier runs."
           >{#snippet actions()}<Button variant="primary">New project</Button
             >{/snippet}{#snippet tools()}<Input

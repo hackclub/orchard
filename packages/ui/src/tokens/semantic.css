@@ -489,7 +489,7 @@
   --depth-well: inset 0 1px 3px rgb(0 0 0 / 0.28), inset 0 0 1px rgb(0 0 0 / 0.2);
   --depth-pressed: inset 0 1px 3px rgb(0 0 0 / 0.18), inset 0 0 0 var(--hairline) rgb(0 0 0 / 0.06);
   --depth-open: inset 0 0 0 1.5px var(--control-well), inset 0 2px 3px rgb(0 0 0 / 0.16);
-  --depth-open-hover: inset 0 0 0 1.5px var(--control-well-hover), inset 0 2px 4px rgb(0 0 0 / 0.2);
+  --depth-open-hover: inset 0 0 0 2px var(--control-well-hover), inset 0 2px 4px rgb(0 0 0 / 0.2);
   --elev-1: var(--depth-card);
   --elev-2: var(--elev-ring), 0 2px 4px rgb(0 0 0 / 0.06), 0 14px 34px -10px rgb(0 0 0 / 0.2);
   --elev-3:

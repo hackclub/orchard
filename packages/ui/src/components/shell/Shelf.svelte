@@ -355,7 +355,7 @@
   .shelf--compact .art {
     flex: 0 0 3.5rem;
     aspect-ratio: 1;
-    border-radius: var(--radius-strip);
+    border-radius: calc(var(--radius-tile) * var(--corner-scale));
   }
   .shelf--compact .art-icon {
     border-radius: calc(var(--radius-tile-md) * var(--corner-scale));

@@ -175,6 +175,7 @@
   }
   .card:has(.keys):not(:has(tbody tr:nth-child(2))) {
     border-radius: var(--radius-strip);
+    corner-shape: var(--corner-capsule);
   }
   table {
     width: 100%;

@@ -212,7 +212,10 @@
     white-space: nowrap;
   }
   .mark {
-    border-radius: 2px;
+    margin-inline: calc(var(--space-1) * -1);
+    padding-inline: var(--space-1);
+    border-radius: var(--radius-mark);
+    corner-shape: var(--corner-capsule);
     background: color-mix(in oklab, var(--amber-7) 45%, transparent);
     color: inherit;
   }

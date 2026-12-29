@@ -229,8 +229,8 @@
     gap: var(--gap-row);
     height: var(--card);
     padding: 0 var(--space-2) 0 var(--space-3);
-    border-radius: var(--radius-strip);
-    corner-shape: var(--corner-capsule);
+    border-radius: calc(var(--radius-strip) * var(--corner-scale));
+    corner-shape: var(--corner);
     background: linear-gradient(var(--tint), var(--tint)), var(--bg-surface);
     box-shadow:
       0 0 0 var(--hairline) color-mix(in oklab, var(--tone) 28%, var(--border-default)),
@@ -353,8 +353,8 @@
     height: 1.75rem;
     padding: 0 var(--space-2);
     border: none;
-    border-radius: var(--radius-control-sm);
-    corner-shape: var(--corner-capsule);
+    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+    corner-shape: var(--corner);
     background: color-mix(in oklab, var(--neutral-10) 7%, var(--bg-surface));
     cursor: pointer;
     --lift-shadow: none;

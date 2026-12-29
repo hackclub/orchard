@@ -246,6 +246,9 @@
   .choices--list .native:focus-visible ~ .dot::before {
     opacity: 1;
   }
+  .choices--list .opt--on .native:focus-visible ~ .dot {
+    box-shadow: inset 0 1px 0 var(--depth-light-soft);
+  }
   .opt--off .dot {
     opacity: var(--opacity-disabled);
   }
