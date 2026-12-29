@@ -66,7 +66,7 @@
   .tasks :global(.row::before) {
     display: none;
   }
-  .tasks :global(.row > .face) {
+  .tasks :global(.row:has(.mark--success) > .face) {
     background: var(--control-fill);
     box-shadow: var(--depth-recessed);
   }
