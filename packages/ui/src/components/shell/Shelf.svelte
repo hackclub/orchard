@@ -173,7 +173,7 @@
     class:scroller--end={canNext}
     {@attach watch}
   >
-    <ul class="track" bind:this={track} {@attach reflow()} {@attach group('dim', { media: true })}>
+    <ul class="track" bind:this={track} {@attach reflow()} {@attach group('dim')}>
       {#each items as item (item.id)}
         {@const art = artOf(item)}
         {@const tone = item.tone ?? 'neutral'}
