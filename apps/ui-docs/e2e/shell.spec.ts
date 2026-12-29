@@ -245,6 +245,64 @@ test.describe('frame', () => {
     expect(new Set(calm.map(({ left }) => left))).toEqual(new Set([0]));
   });
 
+  test(
+    "an example screen's menu slides in from its own side",
+    everyMode,
+    async ({ warmPage: page }) => {
+      test.skip(!isNarrow(page), 'the sidebar is always open on a wide window');
+      await page.setViewportSize({ width: 1440, height: 844 });
+      await gotoDocs(page, '/screens/jobs');
+      const screen = page.locator('[data-screen]');
+      const side = screen.locator('aside');
+      const usage = side.getByText('Usage', { exact: true });
+      await side.getByRole('button', { name: 'Collapse sidebar' }).click();
+      await expect.poll(async () => (await side.boundingBox())!.width).toBeLessThan(100);
+
+      await page.setViewportSize(NARROW);
+      await expect(side).toBeHidden();
+      const button = screen.getByRole('button', { name: 'Open navigation' });
+      const frames = await slowly(page, () =>
+        record(page, '[data-screen] aside', () => button.click(), 3600)
+      );
+      const [first, last] = [frames[0], frames.at(-1)!];
+      const stage = (await screen.boundingBox())!;
+      expect(first.left).toBeLessThan(-last.width / 2);
+      for (const { top, width, height, opacity } of frames)
+        expect([top, width, height, opacity].map(Math.round)).toEqual([
+          Math.round(stage.y),
+          256,
+          Math.round(stage.height),
+          1
+        ]);
+      expect(last.left).toBe(0);
+      expect(poses(frames)).toBeGreaterThan(4);
+      await expect(usage).toBeVisible();
+      expect((await usage.boundingBox())!.width).toBeGreaterThan(30);
+
+      await page.keyboard.press('Escape');
+      await expect(side).toBeHidden();
+      await expect(button).toBeFocused();
+
+      await button.click();
+      await side.getByRole('button', { name: /YSWS/ }).click();
+      await expect(page.getByRole('menuitem', { name: 'Members' })).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('menuitem', { name: 'Members' })).toBeHidden();
+      await expect(side).toBeVisible();
+
+      await side.getByRole('button', { name: /alfd/ }).click();
+      await expect(page.getByRole('menuitem', { name: 'Sign out' })).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('menuitem', { name: 'Sign out' })).toBeHidden();
+
+      await side.getByRole('button', { name: /^Search/ }).click();
+      await expect(side).toBeHidden();
+      await expect(
+        page.getByRole('dialog', { name: 'Search Orchard' }).getByRole('combobox')
+      ).toBeFocused();
+    }
+  );
+
   test('the highlight glides to the page you pick', async ({ warmPage: page }) => {
     await gotoDocs(page, '/?tempo=1.5');
     const nav = page.getByRole('navigation', { name: 'Documentation' });
