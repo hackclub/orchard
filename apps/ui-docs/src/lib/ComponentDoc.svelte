@@ -120,6 +120,8 @@
             </table>
           </div>
         </Block>
+      {:else}
+        <Block title="Props"><p class="text-muted">None</p></Block>
       {/if}
 
       {#if keys?.length}
