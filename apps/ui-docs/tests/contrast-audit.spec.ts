@@ -157,6 +157,60 @@ test.describe('contrast', () => {
     expect(found.find(({ what }) => what.startsWith('"plain"'))?.ratio).toBe(21);
   });
 
+  test('a field may be soft, but not vanish, and never in high contrast or when invalid', async ({
+    page
+  }) => {
+    const cdp = await openAudit(page);
+    const box = 'display:block;margin:20px;width:200px;height:32px;box-sizing:border-box';
+    const field = (label: string, color: string, more = '') =>
+      `<input class="ui-textbox" data-audit-ground="${label}" ${more} style="${box};border:0;background:${color}">`;
+    await page.setContent(`<html><body style="margin:20px;background:#fff">
+      ${field('vanished', '#e6e6e6')}
+      ${field('soft', '#d4d4d4')}
+      ${field('strong', '#8a8a8a')}
+      ${field('invalid', '#d4d4d4', 'aria-invalid="true"')}
+      ${field('marked', '#d4d4d4', 'data-audit-edge')}
+      <input type="checkbox" data-audit-ground="box" style="appearance:none;width:20px;height:20px;border:1px solid #a0a0a0">
+    </body></html>`);
+    await still(page);
+    const short = async (theme: (typeof THEMES)[number]) =>
+      (await scan(page, cdp, { component: 'self', scope: 'body', theme }))
+        .filter(fails)
+        .map(({ kind, state, need }) => `${state.replace('rest, ', '')}: ${kind} ${need}`)
+        .sort();
+    expect(await short(THEMES[0])).toEqual([
+      'box: edge 3',
+      'invalid: edge 3',
+      'marked: edge 3',
+      'vanished: field 1.3'
+    ]);
+    expect(await short(THEMES[2])).toEqual([
+      'box: edge 3',
+      'invalid: edge 3',
+      'marked: edge 3',
+      'soft: edge 3',
+      'vanished: edge 3'
+    ]);
+  });
+
+  test('a field cut by the end of a scrolling area is measured where its edge shows', async ({
+    page
+  }) => {
+    const cdp = await openAudit(page);
+    const field = (label: string, line: string) =>
+      `<div style="overflow:hidden;height:8px;margin:20px"><input class="ui-textbox" data-audit-ground="${label}" style="display:block;width:200px;height:32px;box-sizing:border-box;border:1px solid ${line};border-radius:16px;background:#fff"></div>`;
+    await page.setContent(
+      `<html><body style="margin:20px;background:#fff">${field('seen', '#8a8a8a')}${field('vanished', '#eee')}</body></html>`
+    );
+    await still(page);
+    const found = await scan(page, cdp, { component: 'self', scope: 'body', theme: THEMES[0] });
+    expect(found.map(({ state, kind }) => `${state} ${kind}`).sort()).toEqual([
+      'rest, seen field',
+      'rest, vanished field'
+    ]);
+    expect(found.filter(fails).map(({ state }) => state)).toEqual(['rest, vanished']);
+  });
+
   const looks = THEMES.flatMap((theme) => [false, true].map((solid) => ({ ...theme, solid })));
   for (const { name, dark, high, solid } of looks) {
     const look = solid ? `${name}, reduced transparency` : name;
