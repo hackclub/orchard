@@ -124,7 +124,7 @@
       align-items: flex-start;
     }
     .rh--lead .rh-identity {
-      flex-basis: 8rem;
+      flex-basis: auto;
     }
     .rh--lead .rh-actions {
       width: auto;

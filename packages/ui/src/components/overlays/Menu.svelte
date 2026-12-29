@@ -1,6 +1,7 @@
 <script lang="ts">
   import './overlays.css';
   import { Popover } from 'melt/builders';
+  import { ownIds } from './own-ids';
   import { setContext } from 'svelte';
   import type { MenuProps } from '../../contracts';
   import { tabbables } from './focus';
@@ -35,6 +36,7 @@
     () => open
   );
 
+  const uid = $props.id();
   const popover = new Popover({
     open: () => isOpen,
     onOpenChange: (next) => (open = next),
@@ -45,6 +47,7 @@
       onOpen: () => moved ?? (open && byKeyboard && panel ? (items(panel)[0] ?? panel) : panel)
     }
   });
+  popover.ids = ownIds(popover.ids, uid);
 
   const triggerProps = $derived({
     ...popover.trigger,
