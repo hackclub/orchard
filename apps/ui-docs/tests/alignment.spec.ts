@@ -155,7 +155,7 @@ const CARDS = [
   '/components/lists/item-group',
   '/components/lists/list',
   '/components/lists/widget',
-  '/components/data/metric-panel',
+  '/components/metrics/metric-panel',
   '/components/navigation/table',
   '/components/settings/dns-record',
   '/components/shell/project-spotlight',

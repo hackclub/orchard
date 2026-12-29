@@ -62,10 +62,10 @@ function inPlace({ moved, faded, past }: Seen) {
 for (const path of [
   'shell/swap',
   'content/status-badge',
-  'content/metric',
+  'metrics/metric',
   'activity/loading-bar',
-  'data/ring',
-  'data/capacity-list'
+  'metrics/ring',
+  'metrics/capacity-list'
 ])
   test(`${path.replace('/', ' ')} changes its words in place, without a bounce`, async ({
     page
