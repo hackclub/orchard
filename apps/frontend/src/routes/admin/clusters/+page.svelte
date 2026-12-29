@@ -200,9 +200,11 @@
 					{#if col.id === 'cluster'}
 						<CellFacts
 							facts={[
+								{ text: c.kubernetesVersion, until: 'lg' },
 								plural(c.counts.organizations, 'org'),
+								{ text: plural(c.counts.environments, 'environment'), until: 'lg' },
 								plural(c.counts.nodes, 'node'),
-								c.kubernetesVersion
+								{ text: 'seen', date: c.lastSeenAt, until: 'lg' }
 							]}
 							><span class="name">
 								<ItemLabel title={c.name} detail={c.id} />

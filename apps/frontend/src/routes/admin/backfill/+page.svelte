@@ -279,9 +279,12 @@
 						{#if col.id === 'target'}
 							<CellFacts
 								facts={[
-									r.organization?.name ?? r.project?.name,
-									r.observed &&
-										`${formatCpu(r.observed.cpuMilli)} · ${formatMemory(r.observed.memoryBytes)} per pod`
+									r.organization?.name,
+									r.project?.name,
+									r.observed
+										? `${formatCpu(r.observed.cpuMilli)} · ${formatMemory(r.observed.memoryBytes)} per pod`
+										: 'No metrics',
+									r.observed && `${r.pods} pod${r.pods === 1 ? '' : 's'}`
 								]}
 								><ItemLabel
 									title={r.name}

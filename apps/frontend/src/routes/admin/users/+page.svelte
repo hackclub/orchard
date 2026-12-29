@@ -286,7 +286,8 @@
 							facts={[
 								user.username,
 								plural(user._count.organizationMembers, 'org'),
-								plural(user._count.projectMembers, 'project')
+								plural(user._count.projectMembers, 'project'),
+								{ text: 'joined', date: user.createdAt }
 							]}
 							><ItemLabel
 								title={displayName(user) || 'No name'}

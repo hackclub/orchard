@@ -1013,7 +1013,7 @@
 						<CellFacts
 							indent
 							facts={[
-								formatRole(m.role),
+								{ text: formatRole(m.role), until: 'lg' },
 								`${formatCpuMilli(m.usage.cpuMilli)} of ${allowanceLabel(m.allowance.source.cpu, m.allowance.cpuMilli, formatCpuMilli)}`,
 								`${formatMemoryBytes(m.usage.memoryBytes)} of ${allowanceLabel(m.allowance.source.memory, m.allowance.memoryBytes, formatMemoryBytes)}`
 							]}

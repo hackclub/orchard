@@ -758,7 +758,8 @@
 								multiCluster && clusterName(clusters, org.clusterId),
 								plural(org._count.members, 'member'),
 								plural(org._count.projects, 'project'),
-								`by ${creatorName(org) ?? 'System'}`
+								`by ${creatorName(org) ?? 'System'}`,
+								{ text: 'created', date: org.createdAt }
 							]}
 							><ItemLabel title={org.name} detail={orgDetail(org)}>
 								{#snippet leading()}
