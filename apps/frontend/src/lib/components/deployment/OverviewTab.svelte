@@ -506,13 +506,9 @@
 		flex-direction: column;
 		gap: var(--gap-field);
 		min-width: 0;
-		min-height: 0;
-		margin: -2px;
-		padding: 2px;
-		overflow-y: auto;
 	}
 	.side > :global(.pods) {
-		flex: 0 1 auto;
+		flex: 0 0 auto;
 		min-height: var(--pods-sheet);
 	}
 	.side > :global(.usage-card) {
@@ -541,9 +537,6 @@
 		.main > :global(.console-panel:not(.surface--full)) {
 			flex: none;
 			height: 32rem !important;
-		}
-		.side {
-			overflow: visible;
 		}
 	}
 </style>
