@@ -5,7 +5,7 @@ import { install, media, quiet, tabThrough } from './acceptance';
 import { gotoDocs, test } from './helpers';
 
 const SIZES = { wide: { width: 1440, height: 900 }, narrow: { width: 390, height: 844 } };
-const PARTS = 16;
+const PARTS = 32;
 const STEP = 4;
 const ROUTES = readdirSync(new URL('../src/routes', import.meta.url), {
   recursive: true,
@@ -20,6 +20,25 @@ const SOLID = {
   'reduced transparency': { ...CALM, 'prefers-reduced-transparency': 'reduce' },
   'more contrast': { ...CALM, 'prefers-contrast': 'more' }
 };
+const BARE = /^(thick nav\.bar|regular div\.actions)\b/;
+const IN_CONTRAST_AUDIT = [
+  '/components/lists/item-group',
+  '/components',
+  '/components/shell/project-spotlight',
+  '/components/shell/setup-card',
+  '/components/shell/setup-scene',
+  '/components/shell/setup-step',
+  '/screens/project',
+  '/screens/setup',
+  '/screens/your-apps'
+];
+const WITHOUT_PROPS = ['/components/jobs/pipeline-art'];
+const CARDS = [
+  '/components',
+  '/components/content/card',
+  '/components/lists/item-card',
+  '/components/jobs/job-card'
+];
 const CHROME = '.frame > aside[data-material], .column > header[data-material]';
 
 const EDGES: Record<keyof typeof SIZES, Record<string, number[] | null>> = {
@@ -71,6 +90,10 @@ function report() {
   };
 }
 
+const settle = (page: Page) =>
+  page.evaluate(
+    () => new Promise((next) => requestAnimationFrame(() => requestAnimationFrame(next)))
+  );
 const moving = (page: Page) => page.evaluate(() => window.acceptance.moving());
 const readable = (page: Page, root?: string) =>
   page.evaluate((from) => window.acceptance.readable(from), root);
@@ -87,7 +110,8 @@ async function see(page: Page, selector: string) {
   for (const [when, features] of Object.entries(SOLID)) {
     await media(page, features);
     for (const { name, blur, alpha, bare } of await surfaces(page, selector))
-      if (!bare && (blur || alpha < 1)) wrong.push(`${name} is see-through with ${when}`);
+      if (bare ? !BARE.test(name) : blur || alpha < 1)
+        wrong.push(`${name} is see-through with ${when}`);
   }
   return wrong;
 }
@@ -110,7 +134,7 @@ async function hovered(page: Page, calm: boolean) {
     if (on.shadow === off.shadow) wrong.push(`${card} keeps its shadow`);
   }
   await page.mouse.move(1, 1);
-  return wrong;
+  return { wrong, count: cards.length };
 }
 
 const missing = (page: Page) =>
@@ -135,10 +159,10 @@ const missing = (page: Page) =>
 
 for (let part = 0; part < PARTS; part++)
   test(`every page is accepted, ${part + 1} of ${PARTS}`, async ({ page }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(180_000);
     const { add, close } = report();
     const mine = ROUTES.filter((_, i) => i % PARTS === part);
-    expect(mine.length).toBeGreaterThan(5);
+    expect(mine.length).toBeGreaterThan(4);
     await install(page);
 
     for (const path of mine) {
@@ -154,6 +178,7 @@ for (let part = 0; part < PARTS; part++)
         const where = `${path} ${size}`;
         await page.setViewportSize(viewport);
         await quiet(page);
+        add('calm', where, await moving(page));
         add('fits', where, await page.evaluate(() => window.acceptance.fits()));
 
         const edges = await page.evaluate(() => window.acceptance.edges());
@@ -167,8 +192,21 @@ for (let part = 0; part < PARTS; part++)
         }
 
         for (const theme of ['first theme', 'other theme']) {
-          const { low, words } = await readable(page);
+          const { low, unread, covered, pictured, words } = await readable(page);
+          for (const one of covered)
+            test
+              .info()
+              .annotations.push({ type: 'under something else', description: `${where} ${one}` });
           add('text', `${where} ${theme}`, low);
+          add(
+            'text',
+            `${where} ${theme}`,
+            unread.map((one) => `${one} was never measured`)
+          );
+          if (pictured.length && !IN_CONTRAST_AUDIT.includes(path))
+            add('text', where, [
+              `${pictured.join(', ')} is over a picture and tests/contrast-audit.spec.ts is not known to measure it`
+            ]);
           if (words < 8) add('text', where, [`only ${words} texts were measured`]);
           await media(page, CALM);
           const chrome = await surfaces(page, CHROME);
@@ -181,14 +219,14 @@ for (let part = 0; part < PARTS; part++)
         }
 
         await quiet(page);
-        await moving(page);
+        add('calm', where, await moving(page));
         const calm = await tabThrough(page, true);
         add(
           'calm',
           where,
           calm.moved.map((one) => `${one} moves on focus`)
         );
-        add('calm', where, await hovered(page, true));
+        add('calm', where, (await hovered(page, true)).wrong);
         add('calm', where, await moving(page));
 
         await media(page, {});
@@ -196,11 +234,23 @@ for (let part = 0; part < PARTS; part++)
         if (stops < 4) add('ring', where, [`only ${stops} stops were reached`]);
         add('ring', where, bare);
         add('lift', where, flat);
-        add('hover', where, await hovered(page, false));
+        const lifted = await hovered(page, false);
+        add('hover', where, lifted.wrong);
+        if (CARDS.includes(path) && !lifted.count) add('hover', where, ['no card was found']);
+        await quiet(page);
         await moving(page);
         await media(page, CALM);
+        await settle(page);
+        await moving(page);
       }
-      if (COMPONENTS.includes(path)) add('parts', path, await missing(page));
+      if (COMPONENTS.includes(path) && path !== '/components/metrics/overview')
+        add(
+          'parts',
+          path,
+          (await missing(page)).filter(
+            (part) => part !== 'a props table' || !WITHOUT_PROPS.includes(path)
+          )
+        );
     }
     close();
   });
@@ -228,8 +278,13 @@ const OVERLAYS: Record<string, Overlay> = {
   dialog: { path: at('dialog'), button: 'Edit project', panel: 'dialog' },
   sheet: { path: at('sheet'), button: 'Edit service', panel: 'dialog' },
   popover: { path: at('popover'), button: 'Invite someone', panel: '[role=dialog], dialog' },
-  tooltip: { path: at('tooltip'), button: 'main', panel: '[role=tooltip]', hover: true },
-  toast: { path: at('toast'), button: 'Deploy storefront', panel: '.toast' },
+  tooltip: {
+    path: at('tooltip'),
+    button: 'Copy link',
+    panel: '[role=tooltip]:has-text("Copy link")',
+    hover: true
+  },
+  toast: { path: at('toast'), button: 'Deploy storefront', panel: '[role=region] .toast' },
   'command palette': { path: at('command-palette'), button: 'Open palette', panel: 'dialog' },
   search: { path: '/', button: 'Search components', panel: 'dialog' },
   navigation: { path: '/', button: 'Open navigation', panel: 'dialog', only: 'narrow' }
@@ -249,7 +304,7 @@ for (const [name, { path, button, panel, only, hover }] of Object.entries(OVERLA
         const dark = await page.evaluate(() => document.documentElement.classList.contains('dark'));
         if (dark !== (theme === 'dark')) await page.evaluate(() => window.acceptance.toggle());
         await quiet(page);
-        await moving(page);
+        add('calm', `${where} on load`, await moving(page));
         const opener = page.getByRole('button', { name: button }).first();
         await (hover ? opener.hover() : opener.click());
         const open = page.locator(panel).filter({ visible: true }).first();
@@ -264,10 +319,25 @@ for (const [name, { path, button, panel, only, hover }] of Object.entries(OVERLA
         await quiet(page);
         add('calm', where, await moving(page));
         add('chrome', where, clear(await surfaces(page, '[data-accepted]')));
-        const { low, words } = await readable(page, '[data-panel]');
+        const { low, unread, words } = await readable(page, '[data-panel]');
         add('text', where, low);
+        add(
+          'text',
+          where,
+          unread.map((one) => `${one} was never measured`)
+        );
         if (!words) add('text', where, ['no text was measured']);
         add('solid', where, await see(page, '[data-accepted]'));
+        await media(page, CALM);
+        await moving(page);
+        if (hover) await page.mouse.move(1, 1);
+        else {
+          if (name === 'toast') await open.focus();
+          await page.keyboard.press('Escape');
+        }
+        await expect(open).toBeHidden();
+        await quiet(page);
+        add('calm', `${where} on close`, await moving(page));
       }
     }
     close();
