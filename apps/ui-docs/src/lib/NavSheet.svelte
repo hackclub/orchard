@@ -90,12 +90,9 @@
     box-shadow: var(--elev-4);
   }
   dialog::backdrop {
-    background: color-mix(in oklab, black 22%, transparent);
+    background: var(--scrim);
     opacity: 0;
     transition: opacity var(--fade-long) var(--curve-in);
-  }
-  :global(:root.dark) dialog::backdrop {
-    background: color-mix(in oklab, black 45%, transparent);
   }
   dialog:global([data-open])::backdrop {
     opacity: 1;

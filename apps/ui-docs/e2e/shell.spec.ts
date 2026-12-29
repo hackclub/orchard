@@ -66,7 +66,7 @@ async function capture(page: Page, selector: string) {
           const rect = el.getBoundingClientRect();
           const { transform, scale, translate, opacity } = getComputedStyle(el);
           frames.push({
-            pose: `${transform} ${scale} ${translate}`,
+            pose: `${transform} ${scale} ${translate.replace(/^0%$/, '0px')}`,
             opacity: Number(opacity),
             left: rect.left,
             top: rect.top,
@@ -219,27 +219,30 @@ test.describe('frame', () => {
     expect(new Set(sizes)).toEqual(new Set([32]));
   });
 
-  test('the menu grows from its button', everyMode, async ({ warmPage: page }) => {
+  test('the menu slides in from its own side', everyMode, async ({ warmPage: page }) => {
     test.skip(!isNarrow(page), 'the sidebar is always open on a wide window');
     await page.setViewportSize(NARROW);
     await gotoDocs(page, '/tokens');
     const button = page.getByRole('button', { name: 'Open navigation' });
-    const from = (await button.boundingBox())!;
-    const [x, y] = [from.x + from.width / 2, from.y + from.height / 2];
-    const frames = await slowly(page, () =>
-      record(page, 'dialog[data-material]', () => button.click(), 3600)
-    );
+    const opening = () =>
+      slowly(page, () => record(page, 'dialog[data-material]', () => button.click(), 3600));
+    const frames = await opening();
     const [first, last] = [frames[0], frames.at(-1)!];
-    expect(first.opacity).toBeLessThan(0.5);
-    expect(first.width).toBeLessThan(last.width);
-    const fixed = (at: number, size: number, end: number) => at / (1 - size / end);
-    expect(Math.abs(fixed(first.left, first.width, last.width) - x)).toBeLessThan(1);
-    expect(Math.abs(fixed(first.top, first.height, last.height) - y)).toBeLessThan(1);
+    expect(first.left).toBeLessThan(-last.width / 2);
+    expect(Math.min(...frames.map(({ opacity }) => opacity))).toBe(1);
+    for (const { top, width, height } of frames)
+      expect([top, width, height].map(Math.round)).toEqual([0, 256, 844]);
     expect(last).toMatchObject({ left: 0, top: 0, width: 256, height: 844, opacity: 1 });
     expect(poses(frames)).toBeGreaterThan(4);
     await page.getByRole('button', { name: 'Close navigation' }).click();
     await expect(page.locator('dialog[data-material]')).toHaveCount(0);
     await expect(button).toBeFocused();
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const calm = await opening();
+    expect(calm[0].opacity).toBeLessThan(0.5);
+    expect(calm.at(-1)!.opacity).toBe(1);
+    expect(new Set(calm.map(({ left }) => left))).toEqual(new Set([0]));
   });
 
   test('the highlight glides to the page you pick', async ({ warmPage: page }) => {

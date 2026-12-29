@@ -230,9 +230,14 @@ for (let part = 0; part < PARTS; part++)
         add('calm', where, await moving(page));
 
         await media(page, {});
-        const { stops, bare, flat } = await tabThrough(page, false);
+        const { stops, bare, flat, missed } = await tabThrough(page, false);
         if (stops < 4) add('ring', where, [`only ${stops} stops were reached`]);
         add('ring', where, bare);
+        add(
+          'ring',
+          where,
+          missed.map((one) => `${one} was never reached with Tab`)
+        );
         add('lift', where, flat);
         const lifted = await hovered(page, false);
         add('hover', where, lifted.wrong);
@@ -259,9 +264,9 @@ test('every sidebar link shows a ring and a highlight', async ({ page }) => {
   await install(page);
   await page.setViewportSize(SIZES.wide);
   await gotoDocs(page, '/');
-  const { stops, bare, flat } = await tabThrough(page, false, 'aside');
+  const { stops, bare, flat, missed } = await tabThrough(page, false, 'aside');
   expect(stops).toBeGreaterThan(COMPONENTS.length);
-  expect({ bare, flat }).toEqual({ bare: [], flat: [] });
+  expect({ bare, flat, missed }).toEqual({ bare: [], flat: [], missed: [] });
 });
 
 type Overlay = {

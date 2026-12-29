@@ -1,6 +1,12 @@
 import type { CDPSession, Page } from '@playwright/test';
 
-export type Focus = { stops: number; bare: string[]; flat: string[]; moved: string[] };
+export type Focus = {
+  stops: number;
+  bare: string[];
+  flat: string[];
+  moved: string[];
+  missed: string[];
+};
 
 const link = new WeakMap<Page, CDPSession>();
 
@@ -164,6 +170,18 @@ export const install = (page: Page) =>
     const reached = new Set<Element>();
     const met = { bare: [] as string[], flat: [] as string[], moved: [] as string[] };
     let still = false;
+    let wanted: HTMLElement[] = [];
+    const missed = () =>
+      wanted.filter((el) => {
+        if (reached.has(el) || !el.isConnected || el.tabIndex < 0) return false;
+        if (el.matches(':disabled') || el.closest('[inert]')) return false;
+        if (!el.checkVisibility({ visibilityProperty: true })) return false;
+        if (!(el instanceof HTMLInputElement) || el.type !== 'radio' || !el.name) return true;
+        const group = [...document.querySelectorAll<HTMLInputElement>('input[type=radio]')].filter(
+          (one) => one !== el && one.name === el.name && one.form === el.form
+        );
+        return !group.some((one) => one.checked || reached.has(one));
+      });
     const judge = () => {
       const el = document.activeElement;
       const off = el && before.get(el);
@@ -179,9 +197,9 @@ export const install = (page: Page) =>
       const opens = el.matches('input[role=combobox]') && changed('rise', 'shadow');
       if (opens) return;
       if (!changed('ring') || !/[2-9]px/.test(on.ring)) met.bare.push(name(el));
-      const wanted = need(el);
-      if (wanted === 'lift' && !changed('rise', 'shadow')) met.flat.push(name(el));
-      if (wanted === 'highlight' && !changed('rise', 'shadow', 'wash', 'plate'))
+      const owed = need(el);
+      if (owed === 'lift' && !changed('rise', 'shadow')) met.flat.push(name(el));
+      if (owed === 'highlight' && !changed('rise', 'shadow', 'wash', 'plate'))
         met.flat.push(`${name(el)} has no highlight`);
     };
 
@@ -517,16 +535,20 @@ export const install = (page: Page) =>
           mark.focus({ preventScroll: true });
           mark.remove();
           document.addEventListener('focusin', judge);
-          return [...before.keys()].filter(
+          wanted = ([...before.keys()] as HTMLElement[]).filter(
             (el) => root.contains(el) || root.compareDocumentPosition(el) & 4
-          ).length;
+          );
+          return wanted.length;
         },
+        left: () => missed().length,
         focused: () => {
           document.removeEventListener('focusin', judge);
           (document.activeElement as HTMLElement | null)?.blur();
-          return { stops: reached.size, ...met };
+          return { stops: reached.size, ...met, missed: missed().map(name) };
         },
         cards: () => {
+          for (const old of document.querySelectorAll('[data-accept]'))
+            old.removeAttribute('data-accept');
           const kinds = new Set<string>();
           const area = ({ width, height }: DOMRect) => width * height;
           const covers = (link: Element, card: Element) => {
@@ -590,6 +612,7 @@ type Kit = {
   fits: () => string[];
   edges: () => Record<string, number[] | null>;
   focusFrom: (quiet: boolean, start: string) => number;
+  left: () => number;
   focused: () => Focus;
   cards: () => string[];
   card: (at: number) => { transform: string; shadow: string };
@@ -622,6 +645,12 @@ export async function tabThrough(page: Page, calm: boolean, start = 'header') {
   ] as [boolean, string]);
   for (let left = total; left > 0; left -= 20)
     await Promise.all(Array.from({ length: Math.min(left, 20) }, () => page.keyboard.press('Tab')));
+  let left = await page.evaluate(() => window.acceptance.left());
+  for (let round = 0; left && round < 10; round++) {
+    await page.keyboard.press('Escape');
+    await Promise.all(Array.from({ length: 10 }, () => page.keyboard.press('Tab')));
+    left = await page.evaluate(() => window.acceptance.left());
+  }
   const found = await page.evaluate(() => window.acceptance.focused());
   await style.evaluate((el: Element) => el.remove());
   return found;
