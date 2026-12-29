@@ -2,7 +2,6 @@
   import { shared } from '../../motion/index';
   import { partKey } from '../navigation/part';
   import MiddleTruncate from './MiddleTruncate.svelte';
-  import { enter } from './motion';
   import type { ResourceHeaderProps } from './types';
 
   let {
@@ -14,7 +13,7 @@
   }: ResourceHeaderProps = $props();
 </script>
 
-<section class="rh" data-surface="card" class:rh--lead={!!leading} {@attach enter({ y: 8 })}>
+<section class="rh" data-surface="card" class:rh--lead={!!leading}>
   {#if leading}<div class="rh-lead" {@attach shared(partKey('icon', title))}>
       {@render leading()}
     </div>{/if}

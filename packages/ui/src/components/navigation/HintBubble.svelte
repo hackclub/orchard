@@ -2,6 +2,7 @@
   import { motionLevel, springTiming } from '../../motion/index';
   import type { Side } from '../../contracts';
   import { themeScope } from '../overlays/scope';
+  import { tipClosed, tipOpened } from '../overlays/tips';
   import { place } from './float';
 
   let el: HTMLElement;
@@ -9,7 +10,8 @@
 
   export function open(anchor: Element, text: string, side: Side) {
     const live = el.matches(':popover-open') || Number(getComputedStyle(el).opacity) > 0.01;
-    const from = live ? el.getBoundingClientRect() : null;
+    const own = live ? el.getBoundingClientRect() : null;
+    const from = own ?? tipOpened(el).from;
     glide?.cancel();
     const home = themeScope(anchor) ?? document.body;
     if (el.parentElement !== home) {
@@ -33,7 +35,9 @@
   }
 
   export function close() {
-    if (el.matches(':popover-open')) el.hidePopover();
+    if (!el.matches(':popover-open')) return;
+    tipClosed(el, el.getBoundingClientRect());
+    el.hidePopover();
   }
 </script>
 
@@ -61,9 +65,9 @@
     scale: calc(1 - 0.1 * var(--motion-move));
     transition:
       opacity var(--fade-out) var(--curve-in),
-      scale var(--fade-out) var(--curve-in),
-      display var(--fade-out) allow-discrete,
-      overlay var(--fade-out) allow-discrete;
+      scale calc(var(--spring-snap-exit-duration) * var(--motion-move)) var(--spring-snap-exit),
+      display var(--spring-snap-exit-duration) allow-discrete,
+      overlay var(--spring-snap-exit-duration) allow-discrete;
   }
   .hint:popover-open {
     opacity: 1;

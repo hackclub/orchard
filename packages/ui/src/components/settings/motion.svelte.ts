@@ -1,71 +1,11 @@
 import { untrack } from 'svelte';
 import type { TransitionConfig } from 'svelte/transition';
-import {
-  arrive,
-  depart,
-  drive,
-  morph,
-  motionLevel,
-  reveal,
-  springTiming
-} from '../../motion/index';
-import { fitTransform, layoutSize, localBox, type Box } from '../../motion/geometry';
+import { arrive, depart, morph, motionLevel, reveal, springTiming } from '../../motion/index';
 import { EASE, FADE, tempo } from '../../tokens/springs';
 
 const RISE = 8;
 
 const fading = (duration: number = FADE.in) => ({ duration: duration * tempo(), easing: EASE.out });
-
-export function follow(active: () => HTMLElement | null | undefined) {
-  return (mark: HTMLElement) => {
-    const track = mark.parentElement;
-    if (!track) return;
-    let target: Box | null = null;
-    const motion = drive({ left: 0, top: 0, width: 0, height: 0 }, (box) => {
-      if (target) mark.style.transform = fitTransform(box, target);
-    });
-
-    const place = (glides: boolean) => {
-      const el = untrack(active);
-      if (!el?.offsetWidth) {
-        delete mark.dataset.on;
-        target = null;
-        return;
-      }
-      const shown = target;
-      const to = localBox(
-        track.getBoundingClientRect(),
-        el.getBoundingClientRect(),
-        layoutSize(track),
-        { x: track.clientLeft - track.scrollLeft, y: track.clientTop - track.scrollTop }
-      );
-      target = to;
-      mark.style.width = `${to.width}px`;
-      mark.style.height = `${to.height}px`;
-      mark.dataset.on = '';
-      const level = motionLevel();
-      if (shown && glides && level === 'full') {
-        motion.to(to, 'glide', Math.hypot(to.left - shown.left, to.top - shown.top));
-        mark.style.transform = fitTransform(motion.values, to);
-        return;
-      }
-      motion.stop();
-      motion.jump(to);
-      if (shown && glides && level === 'reduced') mark.animate({ opacity: [0, 1] }, fading());
-    };
-
-    $effect(() => {
-      active();
-      place(true);
-    });
-    const sized = new ResizeObserver(() => place(motion.moving()));
-    sized.observe(track);
-    return () => {
-      sized.disconnect();
-      motion.stop();
-    };
-  };
-}
 
 export function swap(key: () => unknown, options: { text?: string } = {}) {
   const { text } = options;

@@ -125,7 +125,7 @@
   {/each}
 
   {#if choosing || steps.length === 0}
-    <div class="kinds" data-list-add in:appear {@attach group('dim')}>
+    <div class="kinds" data-list-add in:appear out:depart {@attach group('dim')}>
       {#each KINDS as { type, label, icon: KindIcon } (type)}
         <button type="button" class="kind" onclick={() => add(type)} {@attach lift('tile')}>
           <KindIcon size={20} aria-hidden="true" />
@@ -137,7 +137,7 @@
       {/each}
     </div>
   {:else}
-    <div class="add" data-list-add in:appear>
+    <div class="add" data-list-add in:appear out:depart>
       <Button size="sm" icon={Plus} onclick={choose}>Add step</Button>
     </div>
   {/if}
@@ -221,12 +221,12 @@
     display: flex;
     flex-shrink: 0;
     align-items: center;
-    gap: var(--space-1);
+    gap: var(--gap-control);
   }
   .body {
     padding: var(--card-pad);
-    background: linear-gradient(var(--border-default), var(--border-default)) no-repeat
-      var(--card-pad) 0 / calc(100% - var(--card-pad)) 1px;
+    background: linear-gradient(var(--border-default), var(--border-default)) no-repeat 0 0 / 100%
+      1px;
   }
   code {
     flex-shrink: 0;

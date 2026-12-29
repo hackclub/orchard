@@ -150,7 +150,7 @@
       pointer-events: auto;
       transform: none;
       transition:
-        transform var(--spring-pop-duration) var(--spring-pop),
+        transform calc(var(--hover-in) * var(--motion-move)) var(--curve-out),
         opacity var(--fade-in) var(--curve-out);
     }
   }

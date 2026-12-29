@@ -1,7 +1,6 @@
 <script lang="ts">
-  import { group as grouped } from '../../motion/index';
+  import { group as grouped, indicator } from '../../motion/index';
   import { Edges } from '../data/edges.svelte';
-  import { follow } from './motion.svelte';
   import type { SettingsRailProps } from './types';
 
   let {
@@ -50,7 +49,8 @@
   {@attach edges.watch}
   {@attach grouped('plate', { rows: '[data-rail-id]' })}
 >
-  <span class="here" data-rail-here aria-hidden="true" {@attach follow(current)}></span>
+  <span class="here" data-rail-here aria-hidden="true" {@attach indicator(current, { stretch: 0 })}
+  ></span>
   {#each groups as group (group.label)}
     <div class="group">
       <p class="title">{group.label}</p>
@@ -87,12 +87,7 @@
     corner-shape: var(--corner);
     background: var(--nav-active-bg);
     box-shadow: var(--nav-active-shadow);
-    opacity: 0;
-    transform-origin: 0 0;
     pointer-events: none;
-  }
-  .here:global([data-on]) {
-    opacity: 1;
   }
   .group {
     display: flex;

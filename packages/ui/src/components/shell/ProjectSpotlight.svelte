@@ -849,7 +849,7 @@
     background: oklch(from var(--on-media) l c h / var(--tint));
     clip-path: inset(0 var(--stretch) 0 0 round var(--radius-pill));
     transition:
-      clip-path var(--spring-glide-duration) var(--spring-glide),
+      clip-path calc(var(--spring-glide-duration) * var(--motion-move)) var(--spring-glide),
       background-color var(--fade-color) var(--curve-out);
   }
   @media (hover: hover) and (pointer: fine) {

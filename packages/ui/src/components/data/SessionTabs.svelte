@@ -1,7 +1,6 @@
 <script lang="ts">
   import { X } from 'lucide-svelte';
-  import { arrive, depart, motionLevel, reflow, press } from '../../motion/index';
-  import { glide } from '../forms/internal/glide.svelte';
+  import { arrive, depart, indicator, motionLevel, reflow, press } from '../../motion/index';
   import { Edges } from './edges.svelte';
   import type { SessionTabsProps } from './types';
   import { tip } from '../overlays/tip.svelte';
@@ -83,7 +82,7 @@
   {@attach watch}
   {@attach edges.watch}
 >
-  <span class="thumb" aria-hidden="true" {@attach glide(active)}></span>
+  <span class="thumb" aria-hidden="true" {@attach indicator(active)}></span>
   {#each items as item (item.id)}
     {@const Icon = item.icon}
     <span
