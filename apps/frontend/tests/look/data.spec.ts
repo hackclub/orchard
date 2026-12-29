@@ -164,3 +164,16 @@ for (const width of WIDTHS) {
 		}
 	}
 }
+
+test('the Started time shows its timestamp and still opens the run', async ({ page }) => {
+	await signIn();
+	await prepare(page, 'light', 1440);
+	await visit(page, job('mercury:digest', '?tab=runs'));
+	const started = page.getByRole('row').nth(1).getByRole('cell').nth(3).locator('[data-tip]');
+	const { x, y, width, height } = (await started.boundingBox())!;
+	await page.mouse.move(x + width / 2, y + height / 2, { steps: 3 });
+	await expect(page.getByRole('tooltip')).toHaveText(/^\d{4}-\d\d-\d\dT\d\d:\d\d/);
+	await page.mouse.click(x + width / 2, y + height / 2);
+	await expect(page).toHaveURL(/\/runs\//);
+	await expect(page.getByRole('tooltip')).toBeHidden();
+});

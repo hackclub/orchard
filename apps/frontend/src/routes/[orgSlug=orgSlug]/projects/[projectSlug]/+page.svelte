@@ -1012,7 +1012,7 @@
 {#if loading}
 	<Page title="Project" width="wide">
 		{#snippet hero()}
-			<div class="hero"><Skeleton height="21rem" rounded="1.5rem" /></div>
+			<div class="hero page-measure"><Skeleton height="21rem" rounded="1.5rem" /></div>
 		{/snippet}
 		<Skeleton height="16rem" rounded="1.125rem" />
 	</Page>
@@ -1030,7 +1030,7 @@
 	>
 		{#snippet hero()}
 			<div
-				class="hero"
+				class="hero page-measure"
 				{@attach carries(`/${orgSlug}/projects/${projectSlug}`, {
 					icon: '.copy--spotlight .byline-icon > *',
 					name: '.copy--spotlight h2'
@@ -1304,8 +1304,6 @@
 		flex-direction: column;
 		gap: var(--space-5);
 		--page-w: calc(var(--page-wide) + 4rem);
-		max-width: var(--page-w);
-		margin: 0 max(0px, round(down, (100% - var(--page-w)) / 2, var(--space-1)));
 		padding: var(--space-8) var(--space-8) var(--space-6);
 	}
 	.bar {

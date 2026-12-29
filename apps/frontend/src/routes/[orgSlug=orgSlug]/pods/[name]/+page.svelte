@@ -174,7 +174,7 @@
 	onDestroy(() => podSseUnsub?.());
 </script>
 
-<div class="mx-auto max-w-5xl px-(--page-gutter) py-6">
+<div class="page-measure [--page-w:64rem] px-(--page-gutter) py-6">
 	{#if error}
 		<div class="mb-6">
 			<Alert tone="error" title={error} />

@@ -359,7 +359,7 @@
 		/>
 	</AuthShell>
 {:else}
-	<div class="hp">
+	<div class="hp page-measure">
 		<div class="hp-grid-bg"></div>
 		<div class="hp-topbar">
 			<div>

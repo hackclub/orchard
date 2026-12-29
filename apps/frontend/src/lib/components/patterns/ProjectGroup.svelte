@@ -82,6 +82,7 @@
 		<button
 			type="button"
 			class="toggle"
+			data-lift="row"
 			aria-label={expanded ? `Collapse ${name}` : `Expand ${name}`}
 			aria-expanded={expanded}
 			onclick={() => (expanded = !expanded)}
@@ -119,11 +120,17 @@
 		{/if}
 		<div class="actions">
 			{#if onNew}
-				<button type="button" class="round" onclick={onNew} aria-label="New in {name}"
-					><Plus size={15} /></button
+				<button
+					type="button"
+					class="round"
+					data-lift="control"
+					onclick={onNew}
+					aria-label="New in {name}"><Plus size={15} /></button
 				>
 			{/if}
-			<a class="round" {href} aria-label="Open {name}"><ArrowRight size={15} /></a>
+			<a class="round" data-lift="control" {href} aria-label="Open {name}"
+				><ArrowRight size={15} /></a
+			>
 		</div>
 	</header>
 
@@ -159,6 +166,7 @@
 	}
 	.project--compact {
 		--head-h: 2.75rem;
+		--round: 1.75rem;
 		--project-r: var(--radius-control-lg);
 	}
 	.project--compact .text {
@@ -183,10 +191,6 @@
 	.project--compact .chev {
 		width: 1.5rem;
 		height: 1.5rem;
-	}
-	.project--compact .round {
-		width: 1.75rem;
-		height: 1.75rem;
 	}
 	.project--compact .owner {
 		color: var(--h-muted);
@@ -306,6 +310,10 @@
 	.chev--open {
 		transform: rotate(90deg);
 	}
+	.toggle:focus-visible .chev {
+		background: var(--h-fill);
+		color: var(--h-fg);
+	}
 	@media (hover: hover) and (pointer: fine) {
 		.toggle:hover .chev {
 			background: var(--h-fill);
@@ -313,6 +321,7 @@
 		}
 	}
 	.toggle {
+		--lift-wash: 0;
 		display: flex;
 		flex: 1;
 		align-items: center;
@@ -452,11 +461,22 @@
 		font-weight: var(--weight-semibold);
 		text-decoration: none;
 		cursor: pointer;
-		transition: background-color var(--fade-color) var(--curve-out);
+		--motion-also: background-color var(--fade-color) var(--curve-out);
 	}
 	.round {
-		width: 2rem;
-		height: 2rem;
+		width: var(--round, 2rem);
+		height: var(--round, 2rem);
+	}
+	@media (pointer: coarse) {
+		.actions {
+			gap: calc(2.75rem - var(--round, 2rem));
+		}
+		.round::before {
+			content: '';
+			position: absolute;
+			inset: calc((var(--round, 2rem) - 2.75rem) / 2);
+			background: none;
+		}
 	}
 	@media (hover: hover) and (pointer: fine) {
 		.round:hover {

@@ -1304,10 +1304,14 @@
 		cursor: pointer;
 		opacity: 0.85;
 	}
+	.lv-tick:focus-visible {
+		opacity: 1;
+		transform: scaleY(calc(1 + 0.6 * var(--motion-move)));
+	}
 	@media (hover: hover) and (pointer: fine) {
 		.lv-tick:hover {
 			opacity: 1;
-			transform: scaleY(1.6);
+			transform: scaleY(calc(1 + 0.6 * var(--motion-move)));
 		}
 	}
 	.lv-tick--error {

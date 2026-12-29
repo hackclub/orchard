@@ -1053,11 +1053,11 @@
 </script>
 
 {#if error}
-	<div class="osp-state"><Alert tone="error">{error}</Alert></div>
+	<div class="osp-state page-measure"><Alert tone="error">{error}</Alert></div>
 {/if}
 
 {#if loading}
-	<div class="osp-state">
+	<div class="osp-state page-measure">
 		<Skeleton height="6rem" rounded="var(--radius-card)" />
 		<Skeleton height="20rem" rounded="var(--radius-card)" />
 	</div>
@@ -1285,8 +1285,6 @@
 		flex-direction: column;
 		gap: var(--gap-field);
 		--page-w: 100rem;
-		max-width: var(--page-w);
-		margin: 0 max(0px, round(down, (100% - var(--page-w)) / 2, var(--space-1)));
 		padding: var(--card-pad-lg);
 	}
 </style>

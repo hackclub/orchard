@@ -193,7 +193,7 @@
 </script>
 
 <div class="progress-page min-h-screen">
-	<div class="progress-content mx-auto max-w-2xl px-(--page-gutter) py-12">
+	<div class="progress-content page-measure [--page-w:42rem] px-(--page-gutter) py-12">
 		<button
 			onclick={() => window.history.back()}
 			class="back-link mb-8 inline-flex items-center gap-2 text-sm cursor-pointer"

@@ -277,7 +277,7 @@
 	}
 </script>
 
-<div class="cs-page">
+<div class="cs-page page-measure">
 	{#if loading}
 		<div class="cs-loader"><Loader2 class="h-5 w-5 animate-spin" /> Loading project…</div>
 	{:else if error}
@@ -442,8 +442,6 @@
 <style>
 	.cs-page {
 		--page-w: 44rem;
-		max-width: var(--page-w);
-		margin: 0 max(0px, round(down, (100% - var(--page-w)) / 2, var(--space-1)));
 		padding: var(--space-6) var(--page-gutter) var(--space-12);
 	}
 

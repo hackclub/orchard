@@ -114,6 +114,7 @@
   );
 
   let over: HTMLElement | null = null;
+  let tipped: HTMLElement | null = null;
   let still = $state(false);
 
   const typing = () =>
@@ -155,19 +156,28 @@
     onsort?.(next);
   }
 
+  function pointAt(next: HTMLElement | null) {
+    if (next === tipped) return;
+    tipped?.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }));
+    tipped = next;
+    tipped?.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+  }
+
   function onpointermove(event: PointerEvent) {
     if (event.pointerType === 'touch') return;
     const body = event.currentTarget as HTMLElement;
-    const clipped = document
+    const under = document
       .elementsFromPoint(event.clientX, event.clientY)
-      .find(
-        (el): el is HTMLElement =>
-          el instanceof HTMLElement &&
-          body.contains(el) &&
-          !el.title &&
-          getComputedStyle(el).textOverflow === 'ellipsis' &&
-          isTruncated(el)
-      );
+      .filter((el): el is HTMLElement => el instanceof HTMLElement && body.contains(el));
+    const covered = under[0]?.matches('.hit') && under.find((el) => el.matches('.td [data-tip]'));
+    pointAt(covered || null);
+    const clipped = under.find(
+      (el) =>
+        !el.title &&
+        !el.closest('[data-tip]') &&
+        getComputedStyle(el).textOverflow === 'ellipsis' &&
+        isTruncated(el)
+    );
     if (clipped === (over ?? undefined)) return;
     if (over) hideHint(over);
     over = clipped ?? null;
@@ -175,6 +185,7 @@
   }
 
   function letGo() {
+    pointAt(null);
     if (over) hideHint(over);
     over = null;
   }
@@ -348,6 +359,7 @@
       class:tbody--stale={loading && !waiting}
       {onpointermove}
       onpointerleave={letGo}
+      onpointerdown={letGo}
       {onfocusin}
       {onfocusout}
       {@attach appear}
@@ -818,6 +830,7 @@
     transition: opacity var(--fade-color) var(--curve-out);
   }
   .sorter:focus-visible {
+    background: var(--float-hover);
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: 0;
   }

@@ -327,7 +327,7 @@
 	<title>{job?.name ?? 'Job'} · Orchard</title>
 </svelte:head>
 
-<div class="job-page">
+<div class="job-page page-measure">
 	{#if jobQuery.isPending}
 		<Skeleton height="120px" rounded="1rem" />
 	{:else if !job}
@@ -337,7 +337,7 @@
 	{:else}
 		<div class="job-page-header">
 			<div class="job-page-header-main">
-				<a href="/{orgSlug}/jobs" class="jobs-back-link">
+				<a href="/{orgSlug}/jobs" class="jobs-back-link lift-text" data-lift="control">
 					<ArrowLeft size={14} />
 					Jobs
 				</a>
@@ -407,7 +407,11 @@
 									<LiveDuration startedAt={job.lastRun.startedAt} />
 								{/if}
 							</div>
-							<a class="job-overview-link" href="/{orgSlug}/jobs/{jobId}/runs/{job.lastRun.id}">
+							<a
+								class="job-overview-link lift-text"
+								data-lift="control"
+								href="/{orgSlug}/jobs/{jobId}/runs/{job.lastRun.id}"
+							>
 								View run →
 							</a>
 						{:else}
