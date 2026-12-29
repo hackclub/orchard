@@ -448,9 +448,12 @@
 						{#snippet cell(run, col)}
 							{#if col.id === 'run'}
 								<CellFacts
-									until="sm"
-									facts={[triggerName(run), relTime(run.startedAt ?? run.createdAt)]}
-									><span class="job-runs-number type-ident">#{run.number}</span></CellFacts
+									facts={[
+										{ text: triggerName(run), until: 'sm' },
+										{ text: relTime(run.startedAt ?? run.createdAt), until: 'sm' }
+									]}
+									><span class="job-runs-number type-ident">#{run.number}</span
+									>{#snippet more()}<StepDots steps={run.steps ?? []} />{/snippet}</CellFacts
 								>
 							{:else if col.id === 'status'}
 								<JobStatusBadge status={run.status} />

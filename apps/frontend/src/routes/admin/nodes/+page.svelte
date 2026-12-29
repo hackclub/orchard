@@ -593,10 +593,12 @@
 					{#if col.id === 'name'}
 						<CellFacts
 							facts={[
-								multiCluster && !clusterFilter && clusterName(clusters, node.clusterId),
+								multiCluster &&
+									!clusterFilter && { text: clusterName(clusters, node.clusterId), until: 'lg' },
 								formatCpuMilli(node.usage.cpuMilli),
 								formatMemoryBytes(node.usage.memoryBytes),
-								plural(node.usage.pods, 'pod')
+								plural(node.usage.pods, 'pod'),
+								{ text: plural(node._count.assignments, 'assignment'), until: 'lg' }
 							]}><ItemLabel title={node.name} detail={nodeDetailLine(node)} /></CellFacts
 						>
 					{:else if col.id === 'cluster'}
