@@ -158,6 +158,7 @@ for (const label of [
 ])
   test(`nothing meets or is cut at any width: ${label}`, async ({ page }) => {
     test.slow();
+    await stillAura(page);
     await open(page);
     const card = room(page, label);
     const found: string[] = [];
