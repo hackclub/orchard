@@ -449,6 +449,27 @@ test('a picked point goes when its value does', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('a tip leaves with the focus or the row it names', async ({ page }) => {
+  await gotoDocs(page, '/components/metrics/metric-panel');
+  const panel = example(page, 'Series come and go');
+  const eye = panel.locator('tr[data-series="pod-2"] .eye');
+  const tip = page.getByRole('tooltip').filter({ visible: true });
+  await panel.locator('tr[data-series="pod-2"] button.who').focus();
+  await page.keyboard.press('Tab');
+  await expect(eye).toBeFocused();
+  await expect(tip).toHaveText('Hide');
+  await eye.evaluate((el: HTMLElement) => el.blur());
+  await expect(tip).toHaveCount(0);
+  await panel.locator('tr[data-series="pod-2"] button.who').focus();
+  await page.keyboard.press('Tab');
+  await expect(tip).toHaveText('Hide');
+  await panel
+    .getByRole('button', { name: 'Remove a pod' })
+    .evaluate((el: HTMLElement) => el.click());
+  await expect(eye).toHaveCount(0);
+  await expect(tip).toHaveCount(0);
+});
+
 test('a panel forgets its pin when its numbers stop', async ({ page }) => {
   await gotoDocs(page, '/components/metrics/metric-panel');
   const panel = example(page, 'Numbers stop and return');
