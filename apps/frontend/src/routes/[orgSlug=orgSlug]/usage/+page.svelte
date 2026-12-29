@@ -39,6 +39,7 @@
 		LoadingBar
 	} from '@orchardlabs/ui';
 	import { Avatar, ModalIntro } from '$lib/components/ui';
+	import CellFacts from '$lib/components/patterns/CellFacts.svelte';
 
 	const formatPods = (n: number) => `${n}`;
 
@@ -750,7 +751,7 @@
 		{
 			id: 'name',
 			label: 'Workload',
-			width: 'minmax(12rem, 1fr)',
+			width: 'minmax(0, 1fr)',
 			sortable: true,
 			sortValue: (r) => r.name
 		},
@@ -758,6 +759,7 @@
 			id: 'cpu',
 			label: 'CPU used',
 			width: '14rem',
+			from: 'lg',
 			sortable: true,
 			sortValue: (r) => r.cpuUtilization ?? -1
 		},
@@ -765,6 +767,7 @@
 			id: 'mem',
 			label: 'Memory used',
 			width: '14rem',
+			from: 'lg',
 			sortable: true,
 			sortValue: (r) => r.memoryUtilization ?? -1
 		},
@@ -791,15 +794,23 @@
 		{
 			id: 'member',
 			label: 'Member',
-			width: 'minmax(12rem, 1fr)',
+			width: 'minmax(0, 1fr)',
 			sortable: true,
 			sortValue: (m) => memberName(m)
 		},
-		{ id: 'role', label: 'Role', width: '7rem', sortable: true, sortValue: (m) => m.role },
+		{
+			id: 'role',
+			label: 'Role',
+			width: '7rem',
+			from: 'lg',
+			sortable: true,
+			sortValue: (m) => m.role
+		},
 		{
 			id: 'cpu',
 			label: 'CPU',
 			width: '13rem',
+			from: 'md',
 			sortable: true,
 			sortValue: (m) => m.usage.cpuMilli
 		},
@@ -807,6 +818,7 @@
 			id: 'mem',
 			label: 'Memory',
 			width: '13rem',
+			from: 'md',
 			sortable: true,
 			sortValue: (m) => m.usage.memoryBytes
 		},
@@ -998,9 +1010,17 @@
 			>
 				{#snippet cell(m, col)}
 					{#if col.id === 'member'}
-						<ItemLabel title={memberName(m)} detail={m.user.email}>
-							{#snippet leading()}<Avatar user={m.user} size={32} />{/snippet}
-						</ItemLabel>
+						<CellFacts
+							indent
+							facts={[
+								formatRole(m.role),
+								`${formatCpuMilli(m.usage.cpuMilli)} of ${allowanceLabel(m.allowance.source.cpu, m.allowance.cpuMilli, formatCpuMilli)}`,
+								`${formatMemoryBytes(m.usage.memoryBytes)} of ${allowanceLabel(m.allowance.source.memory, m.allowance.memoryBytes, formatMemoryBytes)}`
+							]}
+							><ItemLabel title={memberName(m)} detail={m.user.email}>
+								{#snippet leading()}<Avatar user={m.user} size={32} />{/snippet}
+							</ItemLabel></CellFacts
+						>
 					{:else if col.id === 'role'}
 						<span class="amount muted">{formatRole(m.role)}</span>
 					{:else if col.id === 'cpu'}
@@ -1074,7 +1094,15 @@
 			>
 				{#snippet cell(r, col)}
 					{#if col.id === 'name'}
-						<ItemLabel title={r.name} detail="{r.projectName} · {r.kind}" />
+						<CellFacts
+							until="lg"
+							facts={[
+								r.actualCpuMilliP95 != null &&
+									`${formatCpuMilli(r.actualCpuMilliP95)} of ${formatCpuMilli(r.requestedCpuMilli)}`,
+								r.actualMemoryBytesP95 != null &&
+									`${formatMemoryBytes(r.actualMemoryBytesP95)} of ${formatMemoryBytes(r.requestedMemoryBytes)}`
+							]}><ItemLabel title={r.name} detail="{r.projectName} · {r.kind}" /></CellFacts
+						>
 					{:else if col.id === 'cpu'}
 						<span class="util">
 							<span class="amount"

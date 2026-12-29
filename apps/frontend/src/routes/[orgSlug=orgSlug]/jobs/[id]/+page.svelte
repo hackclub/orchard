@@ -95,7 +95,7 @@
 		{ id: 'status', label: 'Status', width: '7.5rem' },
 		{ id: 'trigger', label: 'Trigger', width: 'minmax(0, 1.5fr)', from: 'sm' },
 		{ id: 'started', label: 'Started', width: '7rem', from: 'sm' },
-		{ id: 'duration', label: 'Duration', width: '5rem' },
+		{ id: 'duration', label: 'Duration', width: 'clamp(4.5rem, 23cqi, 5rem)' },
 		{ id: 'steps', label: 'Steps', width: '5rem', from: 'md' },
 		{ id: 'actions', width: 'max-content', align: 'end' }
 	];
@@ -462,7 +462,11 @@
 							{:else if col.id === 'steps'}
 								<StepDots steps={run.steps ?? []} />
 							{:else if ['pending', 'running'].includes(run.status)}
-								<Button variant="ghost" size="sm" onclick={() => cancelRun(run.id)}>Cancel</Button>
+								<span class="job-runs-cancel"
+									><Button variant="ghost" size="sm" onclick={() => cancelRun(run.id)}
+										>Cancel</Button
+									></span
+								>
 							{/if}
 						{/snippet}
 					</Table>

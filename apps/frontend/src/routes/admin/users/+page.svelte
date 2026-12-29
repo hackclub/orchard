@@ -23,6 +23,8 @@
 		tip
 	} from '@orchardlabs/ui';
 	import { Avatar, Stack } from '$lib/components/ui';
+	import CellFacts from '$lib/components/patterns/CellFacts.svelte';
+	import { plural } from '$lib/components/admin/clusters';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 
 	interface UserItem {
@@ -43,12 +45,12 @@
 	}
 
 	const COLUMNS: TableColumn<UserItem>[] = [
-		{ id: 'user', label: 'User', width: 'minmax(10rem, 1.6fr)' },
-		{ id: 'username', label: 'Username', width: 'minmax(7rem, 1fr)' },
+		{ id: 'user', label: 'User', width: 'minmax(0, 1.6fr)' },
+		{ id: 'username', label: 'Username', width: 'minmax(0, 1fr)', from: 'md' },
 		{ id: 'role', label: 'Role', width: '5rem' },
-		{ id: 'organizations', label: 'Orgs', numeric: true },
-		{ id: 'projects', label: 'Projects', numeric: true },
-		{ id: 'created', label: 'Created', width: '7rem', align: 'end' },
+		{ id: 'organizations', label: 'Orgs', numeric: true, from: 'md' },
+		{ id: 'projects', label: 'Projects', numeric: true, from: 'md' },
+		{ id: 'created', label: 'Created', width: '7rem', align: 'end', from: 'md' },
 		{ id: 'actions', width: '5rem', align: 'end' }
 	];
 
@@ -279,14 +281,22 @@
 			>
 				{#snippet cell(user, col)}
 					{#if col.id === 'user'}
-						<ItemLabel
-							title={displayName(user) || 'No name'}
-							detail={user.homeOrganizationId
-								? `${user.email} · Organization identity`
-								: user.email}
+						<CellFacts
+							indent
+							facts={[
+								user.username,
+								plural(user._count.organizationMembers, 'org'),
+								plural(user._count.projectMembers, 'project')
+							]}
+							><ItemLabel
+								title={displayName(user) || 'No name'}
+								detail={user.homeOrganizationId
+									? `${user.email} · Organization identity`
+									: user.email}
+							>
+								{#snippet leading()}<Avatar {user} size={32} />{/snippet}
+							</ItemLabel></CellFacts
 						>
-							{#snippet leading()}<Avatar {user} size={32} />{/snippet}
-						</ItemLabel>
 					{:else if col.id === 'username'}
 						<span class="username" {@attach tip(() => user.username)}>{user.username}</span>
 					{:else if col.id === 'role'}
