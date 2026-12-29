@@ -238,16 +238,16 @@ test('a panel forgets its pin with the series or the chart type', async ({ page 
   const panel = example(page, 'Series come and go');
   const row = (at: number) => panel.locator(`tr[data-series="pod-${at}"]`);
   const line = panel.locator('g[data-series="pod-0"]');
-  await row(2).getByRole('button').click();
+  await row(2).locator('button.who').click();
   await expect.poll(() => opacityOf(row(0).locator('.swatch'))).toBeLessThan(0.4);
   await press(panel, 'Remove a pod');
   await expect.poll(() => opacityOf(row(0).locator('.swatch'))).toBe(1);
   await expect.poll(() => opacityOf(line)).toBe(1);
-  await row(1).getByRole('button').click();
+  await row(1).locator('button.who').click();
   await expect.poll(() => opacityOf(line)).toBeLessThan(0.4);
   await panel.getByRole('radio', { name: 'Bars' }).click();
   await expect.poll(() => opacityOf(line)).toBe(1);
-  await expect(row(1).getByRole('button')).toHaveAttribute('aria-pressed', 'false');
+  await expect(row(1).locator('button.who')).toHaveAttribute('aria-pressed', 'false');
 });
 
 for (const [path, label, target, remove, add] of [
@@ -453,7 +453,7 @@ test('a panel forgets its pin when its numbers stop', async ({ page }) => {
   await gotoDocs(page, '/components/metrics/metric-panel');
   const panel = example(page, 'Numbers stop and return');
   const line = panel.locator('g[data-series="ok"]');
-  await panel.locator('tr[data-series="missing"]').getByRole('button').click();
+  await panel.locator('tr[data-series="missing"]').locator('button.who').click();
   await expect.poll(() => opacityOf(line)).toBeLessThan(0.4);
   await press(panel, 'Stop requests');
   await expect(panel.locator('table')).toHaveCount(0);
