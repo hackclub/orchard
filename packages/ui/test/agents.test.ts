@@ -77,6 +77,17 @@ describe('AGENTS.md', () => {
     expect(paths.filter((path) => !(path in manifest.exports))).toEqual([]);
   });
 
+  it('opens the App shell menu with the frame, not a Sheet', () => {
+    const { code } = samples.find(
+      ({ section, lang }) => section === '### App shell' && lang === 'svelte'
+    )!;
+    const bound = code.match(/<AppFrame\b[^>]*\bbind:open(?:=\{(\w+)\})?/);
+    expect(bound).not.toBeNull();
+    expect(code).toContain(`onMenu={() => (${bound![1] ?? 'open'} = true)}`);
+    expect(code).not.toMatch(/\bSheet\b/);
+    expect(guide.match(/^\| `AppFrame` .*$/m)![0]).toContain('`open`');
+  });
+
   it('names components that exist', () => {
     const tables = guide.slice(guide.indexOf('## Components'), guide.indexOf('## Layouts'));
     const named = [...tables.matchAll(/^\| (`\w+`(?:, `\w+`)*) +\|/gm)].flatMap(([, cell]) =>

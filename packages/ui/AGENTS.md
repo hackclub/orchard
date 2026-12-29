@@ -396,29 +396,29 @@ Everything is a named import from `@orchardlabs/ui`. `value`, `checked` and `ope
 
 **Shell**
 
-| Component                             | Main props                                                                                                                                                           |
-| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `AppFrame`                            | `sidebar` snippet, `path` of the open page, `collapsed`, `backdrop`, `topbar(scrolled)` for phones. The page scrolls inside it.                                      |
-| `TopBar`                              | **`org`**, **`onMenu`**, `onSearch`, `scrolled`. The phone bar in an `AppFrame`                                                                                      |
-| `Page`                                | **`title`** (the h1), `description`, `width` narrow, default, wide; snippets `eyebrow` for `Breadcrumbs`, `meta` for a state and facts, `actions`, `aside`, `footer` |
-| `ResourceHeader`                      | **`title`**; snippets `leading`, `badges`, `actions`, `facts`                                                                                                        |
-| `ProductHeader`                       | **`title`**, `layout` poster or hero, `icon`, `eyebrow`, `description`, `meta`, `actions`                                                                            |
-| `Breadcrumbs`                         | **`crumbs`** of `{ label, href?, icon? }`; the last one is this page                                                                                                 |
-| `SpotlightSearch`                     | **`items`**, the same ones `CommandPalette` takes; `placeholder`, `shortcut`, `onSelect`                                                                             |
-| `ProjectSpotlight`, `ProjectBackdrop` | **`items`** with name, status and apps, `variant` spotlight or banner; **`name`** and `image` for the art alone                                                      |
-| `Shelf`                               | **`title`**, **`items`**, `columns`, `seeAllHref`, `compact`, `plain`                                                                                                |
-| `AuthShell`                           | `title` (the h1 on the card), `headline`, `wordmark` and `footer` snippets, `brand`, `landed`. The form inside is yours.                                             |
-| `SetupScene`, `SetupCard`             | `word`, `instant`; **`total`** and **`index`** for the dots                                                                                                          |
-| `SetupStep`                           | **`title`**, `text`, `status`, `address`, `fields`, `busy`; snippets `result`, `actions`, `note`. In a `SetupCard`                                                   |
-| `SetupChecklist`                      | **`items`** of `{ id, title, done, href?, detail?, severity? }`, `loading`                                                                                           |
-| `AppIcon`                             | **`name`** (picks the colour), `kind`, `icon`, `size`                                                                                                                |
-| `FrameworkIcon`                       | **`framework`** such as `sveltekit` or `dockerfile`, `size`. Goes beside the name.                                                                                   |
-| `GitHostMark`                         | **`host`** github, gitlab, codeberg, gitea, bitbucket, generic; `size`. Goes beside the name; `gitHostOf` picks it                                                   |
-| `Monogram`, `ToneTile`, `IconTile`    | **`name`**; `tone`, `solid` and an icon inside; `src` with a `fallback` snippet                                                                                      |
-| `RemoteImg`                           | **`src`**, `alt`, `eager`, `onerror`. Fades in, and goes away when it fails.                                                                                         |
-| `Aura`, `AsciiVine`                   | `src` or `name`; `seed`, `bloom`. Art only, one to a page. A picture from another site needs `configureImages({ proxy })`.                                           |
-| `Swap`                                | **`key`**. Changes its content with the height following.                                                                                                            |
-| `RelativeTime`, `MiddleTruncate`      | **`date`**; **`text`** and `tail`                                                                                                                                    |
+| Component                             | Main props                                                                                                                                                                                                |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AppFrame`                            | `sidebar` snippet, `path` of the open page, `collapsed`, **`open`** (bind it: below 900px it slides the sidebar in from the left), `backdrop`, `topbar(scrolled)` for phones. The page scrolls inside it. |
+| `TopBar`                              | **`org`**, **`onMenu`**, `onSearch`, `scrolled`. The phone bar in an `AppFrame`                                                                                                                           |
+| `Page`                                | **`title`** (the h1), `description`, `width` narrow, default, wide; snippets `eyebrow` for `Breadcrumbs`, `meta` for a state and facts, `actions`, `aside`, `footer`                                      |
+| `ResourceHeader`                      | **`title`**; snippets `leading`, `badges`, `actions`, `facts`                                                                                                                                             |
+| `ProductHeader`                       | **`title`**, `layout` poster or hero, `icon`, `eyebrow`, `description`, `meta`, `actions`                                                                                                                 |
+| `Breadcrumbs`                         | **`crumbs`** of `{ label, href?, icon? }`; the last one is this page                                                                                                                                      |
+| `SpotlightSearch`                     | **`items`**, the same ones `CommandPalette` takes; `placeholder`, `shortcut`, `onSelect`                                                                                                                  |
+| `ProjectSpotlight`, `ProjectBackdrop` | **`items`** with name, status and apps, `variant` spotlight or banner; **`name`** and `image` for the art alone                                                                                           |
+| `Shelf`                               | **`title`**, **`items`**, `columns`, `seeAllHref`, `compact`, `plain`                                                                                                                                     |
+| `AuthShell`                           | `title` (the h1 on the card), `headline`, `wordmark` and `footer` snippets, `brand`, `landed`. The form inside is yours.                                                                                  |
+| `SetupScene`, `SetupCard`             | `word`, `instant`; **`total`** and **`index`** for the dots                                                                                                                                               |
+| `SetupStep`                           | **`title`**, `text`, `status`, `address`, `fields`, `busy`; snippets `result`, `actions`, `note`. In a `SetupCard`                                                                                        |
+| `SetupChecklist`                      | **`items`** of `{ id, title, done, href?, detail?, severity? }`, `loading`                                                                                                                                |
+| `AppIcon`                             | **`name`** (picks the colour), `kind`, `icon`, `size`                                                                                                                                                     |
+| `FrameworkIcon`                       | **`framework`** such as `sveltekit` or `dockerfile`, `size`. Goes beside the name.                                                                                                                        |
+| `GitHostMark`                         | **`host`** github, gitlab, codeberg, gitea, bitbucket, generic; `size`. Goes beside the name; `gitHostOf` picks it                                                                                        |
+| `Monogram`, `ToneTile`, `IconTile`    | **`name`**; `tone`, `solid` and an icon inside; `src` with a `fallback` snippet                                                                                                                           |
+| `RemoteImg`                           | **`src`**, `alt`, `eager`, `onerror`. Fades in, and goes away when it fails.                                                                                                                              |
+| `Aura`, `AsciiVine`                   | `src` or `name`; `seed`, `bloom`. Art only, one to a page. A picture from another site needs `configureImages({ proxy })`.                                                                                |
+| `Swap`                                | **`key`**. Changes its content with the height following.                                                                                                                                                 |
+| `RelativeTime`, `MiddleTruncate`      | **`date`**; **`text`** and `tail`                                                                                                                                                                         |
 
 **Overlays**
 
@@ -492,13 +492,13 @@ Copy one, then change the content. All of them work from 320px up. `Page` puts `
 
 ### App shell
 
-`src/routes/+layout.svelte`. A 256px sidebar from 900px; below that, a 48px bar with a menu. `Page` puts the content on the same grid: 16px from the edge on a phone, 24px from 768px, 32px from 1280px, and every edge on a multiple of 4. Keep the `<svelte:head>` your layout already has. Every route then renders one `Page`, which brings the title, the width and the padding. `path` puts a new page at its top and the Back button where it was.
+`src/routes/+layout.svelte`. A 256px sidebar from 900px; below that, a 48px bar whose menu button sets `open`, and `AppFrame` slides the same sidebar in from the left. `Page` puts the content on the same grid: 16px from the edge on a phone, 24px from 768px, 32px from 1280px, and every edge on a multiple of 4. Keep the `<svelte:head>` your layout already has. Every route then renders one `Page`, which brings the title, the width and the padding. `path` puts a new page at its top and the Back button where it was.
 
 ```svelte
 <script lang="ts">
   import '../app.css';
   import { page } from '$app/state';
-  import { AppFrame, NavItem, Sheet, Sidebar, ToastViewport, TopBar } from '@orchardlabs/ui';
+  import { AppFrame, Sidebar, ToastViewport, TopBar } from '@orchardlabs/ui';
   import Boxes from 'lucide-svelte/icons/boxes';
   import Settings from 'lucide-svelte/icons/settings';
 
@@ -516,7 +516,7 @@ Copy one, then change the content. All of them work from 320px up. `Page` puts `
   );
 </script>
 
-<AppFrame {collapsed} path={page.url.pathname}>
+<AppFrame {collapsed} path={page.url.pathname} bind:open={menuOpen}>
   {#snippet sidebar()}
     <Sidebar {org} user={{ name: 'Marlowe' }} sections={[{ items }]} bind:collapsed />
   {/snippet}
@@ -525,14 +525,6 @@ Copy one, then change the content. All of them work from 320px up. `Page` puts `
   {/snippet}
   {@render children()}
 </AppFrame>
-
-<Sheet bind:open={menuOpen} title={org.name} side="left" size="sm">
-  <nav aria-label="Main" class="flex flex-col gap-1">
-    {#each items as item (item.href)}
-      <NavItem {...item} onclick={() => (menuOpen = false)} />
-    {/each}
-  </nav>
-</Sheet>
 
 <ToastViewport />
 ```
