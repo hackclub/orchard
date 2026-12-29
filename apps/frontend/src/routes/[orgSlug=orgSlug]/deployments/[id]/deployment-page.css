@@ -1757,7 +1757,7 @@ a.dep-meta-lead-link {
 }
 @media (min-width: 64rem) and (min-height: 40rem) {
 	.dep-shell--fit {
-		height: 100dvh;
+		min-height: 100dvh;
 	}
 	.dep-shell--fit .dep-stack > .tab-panel[data-active] {
 		display: flex;
