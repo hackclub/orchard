@@ -400,7 +400,7 @@ describe('spacing rules', () => {
 });
 
 describe('motion rules', () => {
-  const PACE_MAX = 1.6;
+  const PACE_MAX = 1.25;
 
   it('R-MOTION-1: feedback takes at most 160ms', () => {
     expectBetween(

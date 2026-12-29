@@ -4,7 +4,7 @@ Everything you need to build a screen that looks and reads like Orchard: setup, 
 
 1. [Setup](#setup)
 2. [Skills to read](#skills-to-read)
-3. [The look](#the-look)
+3. [The four priorities](#the-four-priorities)
 4. [Tokens](#tokens)
 5. [Pick a component](#pick-a-component)
 6. [Components](#components)
@@ -112,7 +112,7 @@ Import `app.css` and render `<ToastViewport />` once in the root layout. [App sh
 
 ### Theme
 
-A project overrides three things, and every other token follows from them: the accent (hue 0 to 360, vividness 0 to 1), the radius scale and the fonts. Leave them alone to look like Orchard.
+A project overrides four things, and every other token follows from them: the accent (hue 0 to 360, vividness 0 to 1), the tint of the neutrals (0 to 1), the radius scale and the fonts. Leave them alone to look like Orchard.
 
 ```ts
 import { applyTheme } from '@orchardlabs/ui/tokens';
@@ -139,13 +139,72 @@ Areas with `data-scheme` get the same theme in their own scheme. Call it again w
 - Before animating: [emil-design-eng](skills/emil-design-eng/SKILL.md), [choreograph](skills/choreograph/SKILL.md), [animation-vocabulary](skills/animation-vocabulary/SKILL.md) and [gestures](skills/gestures/SKILL.md).
 - After building: [improve-animations](skills/improve-animations/SKILL.md), [break-ui](skills/break-ui/SKILL.md) and [fix-layout-shift](skills/fix-layout-shift/SKILL.md).
 
-## The look
+## The four priorities
 
-- Calm and dense. Body text is 14px, controls are 32px, and most of the screen is neutral.
+Work in this order: animation, interaction, curvature, spacing (DESIGN.md, part 1). The components do all four. When you draw something of your own, use the kit from `@orchardlabs/ui`. [docs/motion.md](docs/motion.md) says how each piece behaves.
+
+```svelte
+<script lang="ts">
+  import { arrive, depart, group, lift, reflow, shared } from '@orchardlabs/ui';
+
+  let { projects }: { projects: { id: string; name: string; href: string }[] } = $props();
+</script>
+
+<ul
+  class="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4"
+  {@attach group('dim')}
+  {@attach reflow()}
+>
+  {#each projects as project (project.id)}
+    <li in:arrive out:depart>
+      <a
+        href={project.href}
+        class="block rounded-card border border-edge bg-surface p-(--card-pad) shadow-(--elev-1)"
+        {@attach lift('card')}
+      >
+        <span {@attach shared(`name-${project.id}`)}>{project.name}</span>
+      </a>
+    </li>
+  {/each}
+</ul>
+```
+
+| To                               | Do this                                                                                                                                                 |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **1. Animation**                 | Nothing pops in or out, and nothing plays on first render                                                                                               |
+| Make a list animate              | Key the `{#each}`, put `in:arrive out:depart` on each row and `{@attach reflow()}` on the list. `stagger` once, for a group that arrives as a scene     |
+| Grow an overlay from its trigger | Use `Menu`, `Popover`, `Dialog` or `Sheet`. Your own panel takes `{@attach grow({ open: () => open, trigger: () => button, kind: 'popover' })}`         |
+| Change what one place shows      | `{@attach morph(() => status)}`. A box that has to fit its new content takes `resize`, a line that opens in place takes `transition:reveal`             |
+| Move a selection                 | One mark with `{@attach indicator(() => items[value])}`. `Tabs`, `SegmentedControl` and `Sidebar` have it                                               |
+| Carry something to the next page | The same `shared('name-42')` on both pages, and `onNavigate(carryShared)` once in the root layout. At most 3 travel                                     |
+| **2. Interaction**               | Everything answers the pointer, the keyboard and a press                                                                                                |
+| Lift what is one target          | `lift('card')`, or `tile`, `row`, `control` or `text`. A card with several targets stays still, its rows lift                                           |
+| Press what doesn't lift          | `press('control')`, or `press('tint')` for a menu row and for what opens an overlay                                                                     |
+| Make siblings respond            | `group('dim')` on 2 to 12 cards, `group('plate')` on a sidebar or toolbar, `group('part')` on a stack of avatars                                        |
+| Show focus                       | `lift` and `press` bring the ring. Focus is ring and lift together; ring and highlight in a menu, sidebar or toolbar; ring alone on a field (R-FOCUS-1) |
+| **3. Curvature**                 | Every corner is a squircle, and a nested one is the outer radius minus the gap                                                                          |
+| Nest corners                     | `concentric` on the parent with `--concentric-gap`, `rounded-inner` on the child. `Card` does it for what is inside                                     |
+| **4. Spacing**                   | Every distance is a named gap, a multiple of 4                                                                                                          |
+| Pick a gap                       | Ask what the two things are to each other: `--gap-related` 8, `--gap-field` 16, `--gap-group` 24, `--gap-section` 48                                    |
+
+### Materials
+
+What floats is a material, and what lies on the page is solid (`bg-surface`). The overlays, `Sidebar` and `TopBar` have theirs already. For your own, put `data-material` on the surface and use `var(--material-text)` and `var(--material-text-muted)` inside. [docs/materials.md](docs/materials.md) has the rest.
+
+| Material  | Goes on                                                          |
+| --------- | ---------------------------------------------------------------- |
+| `thin`    | A label or control over one large picture                        |
+| `regular` | Menus, popovers, tooltips, toasts, the command palette           |
+| `thick`   | Dialogs and sheets                                               |
+| `chrome`  | Sidebar and top bar, with `data-material-edge="bottom"` on a bar |
+
+### Restraint
+
+- Body text is 14px, controls are 32px, and most of the screen is neutral.
 - One accent. It marks the primary button and nothing else that competes with it.
-- Space separates first, then a hairline, then a card (R-SPACE-4). A card holds one thing people act on; it isn't a frame for every paragraph.
+- Space separates first, then a hairline, then a card (R-SPACE-4). A card holds one thing people act on.
 - The title is at the top left and the main action at the top right, in line with the content below. A phone puts the action under the title.
-- No decoration: no gradients, no icon in a tinted circle, no emoji, no line of small text above a title, no shadow on a resting card.
+- No gradients, no icon in a tinted circle, no emoji, no line of small text above a title.
 
 ## Tokens
 
@@ -290,7 +349,7 @@ Everything is a named import from `@orchardlabs/ui`. `value`, `checked` and `ope
 | `ItemRow`, `ItemCard`, `ItemLine` | **`name`**, **`icon`**, **`status`**, `href`, `detail`, `meta`, `actions`, `menu`. A running thing as a row, a card or one line.  |
 | `ItemGroup`, `ItemTile`           | **`name`**, **`icon`**, `details`, `expanded`, `layout`, with the items as children; **`icon`**, `image`, `status`                |
 | `SectionTitle`                    | **`title`**, `count`, `actions`. A heading over things that have no Card around them.                                             |
-| `Widget`                          | `title`, `meta`. A Card with a larger corner, for a wall of small charts.                                                         |
+| `Widget`                          | `title`, `meta`. A Card for a wall of small charts.                                                                               |
 | `Disclosure`                      | **`title`**, `note`, `open`                                                                                                       |
 | `HoverActions`                    | `actions` of `{ label, icon, onclick }`, `menu`. Shows on hover and focus.                                                        |
 
@@ -429,11 +488,11 @@ Focus, Escape, arrow keys and returning focus are built in. Spread the `trigger`
 
 ## Layouts
 
-Copy one, then change the content. All of them work from 320px up. `Page` puts 24px between sections.
+Copy one, then change the content. All of them work from 320px up. `Page` puts `--gap-group` (24px) between what is inside it; put `--gap-section` (48px) between sections with their own titles.
 
 ### App shell
 
-`src/routes/+layout.svelte`. A sidebar from 900px; below that, a bar with a menu. Keep the `<svelte:head>` your layout already has. Every route then renders one `Page`, which brings the title, the width and the padding. `path` puts a new page at its top and the Back button where it was.
+`src/routes/+layout.svelte`. A 256px sidebar from 900px; below that, a 48px bar with a menu. `Page` puts the content on the same grid: 16px from the edge on a phone, 24px from 768px, 32px from 1280px, and every edge on a multiple of 4. Keep the `<svelte:head>` your layout already has. Every route then renders one `Page`, which brings the title, the width and the padding. `path` puts a new page at its top and the Back button where it was.
 
 ```svelte
 <script lang="ts">
@@ -1173,7 +1232,7 @@ Write the words the person needs, then stop. If a sentence repeats the title, de
 | Title        | A statement of at most 48 characters, never a question (R-WRITE-4)                   | Delete menu-planner                                   | Are you sure?                  |
 | Error        | What happened, then how to fix it, at most 2 sentences (R-ERROR-1)                   | The build ran out of memory. Raise the limit to 2 GB. | Oops! Something went wrong     |
 | Field error  | What is needed (R-ERROR-3)                                                           | Use lowercase letters, numbers and hyphens.           | Invalid name                   |
-| Empty state  | A title of at most 6 words, 1 or 2 sentences, one button (R-EMPTY-1)                 | No apps yet                                           | Nothing to see here            |
+| Empty state  | A title of at most 6 words, at most 1 sentence, one button (R-EMPTY-1)               | No apps yet                                           | Nothing to see here            |
 | Empty search | Quote what was typed and offer Clear search (R-EMPTY-2)                              | No apps match “blog”                                  | No results                     |
 | Toast        | The thing, then what happened, at most 64 characters (R-TOAST-1)                     | Domain added                                          | Success! Your domain was added |
 | Label        | A noun of at most 4 words. Help goes in `hint`.                                      | Name                                                  | Please enter a name            |
