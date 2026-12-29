@@ -58,10 +58,10 @@
       .join(';')
   );
 
-  const fades = (el: HTMLElement) => {
-    let last = '';
+  let last = '';
+  const fades = (kind: 'stage' | 'code') => (el: HTMLElement) => {
     $effect(() => {
-      const next = `${view} ${full}`;
+      const next = `${kind} ${view} ${full}`;
       if (last && last !== next && motionLevel() !== 'off')
         el.animate({ opacity: [0, 1] }, { duration: FADE.in * tempo(), easing: EASE.out });
       last = next;
@@ -100,7 +100,7 @@
   </div>
 
   {#if codeOpen}
-    <section id={uid} class="code" aria-label="{title} code">
+    <section id={uid} class="code" aria-label="{title} code" {@attach fades('code')}>
       {#await Promise.all([shown, files]) then [code, tabs]}
         <div class="code-bar">
           {#if tabs.length}
@@ -131,7 +131,7 @@
       data-truncates
       data-scheme={scheme}
       style={full ? colors : `${colors};--radius-sheet:var(--radius-card)`}
-      {@attach fades}
+      {@attach fades('stage')}
     >
       {#key view}{@render children(view, retry)}{/key}
     </div>
@@ -163,16 +163,6 @@
   .tools {
     display: flex;
     gap: var(--space-2);
-  }
-  .stage,
-  .code {
-    transition: opacity var(--fade-in) var(--curve-out);
-  }
-  @starting-style {
-    .stage,
-    .code {
-      opacity: 0;
-    }
   }
   .stage {
     position: relative;

@@ -3,7 +3,7 @@
   import Stage from '../Stage.svelte';
 </script>
 
-<Stage width={620} height={286}
+<Stage width={620} height={286} tall={328}
   ><Page title="Projects" description="Everything North Pier runs."
     >{#snippet actions()}<Button variant="primary">New project</Button>{/snippet}
     <div class="grid grid-cols-2 gap-4">
