@@ -1,5 +1,15 @@
 import { expect, type Locator, type Page } from '@playwright/test';
-import { PORT, prepare, quiet, signIn, signOut, visit, WIDTHS } from './app';
+import {
+	databasePath,
+	deploymentPath,
+	PORT,
+	prepare,
+	quiet,
+	signIn,
+	signOut,
+	visit,
+	WIDTHS
+} from './app';
 import { test } from './server';
 
 const INVITE = {
@@ -26,6 +36,79 @@ const answer = (page: Page, path: string, json: object) =>
 const eased = (page: Page, text: string) =>
 	page.locator('.reveal > *, .reveal > .stack > *', { hasText: text }).last();
 
+const HOUR = 3_600_000;
+const UPTIMES = [
+	{ text: '12h 45m', age: 12.75 * HOUR },
+	{ text: '10d 23h', age: 263 * HOUR },
+	{ text: 'just now', age: 0 }
+];
+
+async function agePods(page: Page, age: number, crashed?: boolean) {
+	await page.route(/\/apiv1\/deployments\/[^/]+(\/pods-live)?$/, async (route) => {
+		const { pathname } = new URL(route.request().url());
+		const response = await route.fetch({ url: `http://localhost:${PORT}${pathname}` });
+		const body = await response.json();
+		if (!body.pods) return route.fulfill({ response });
+		const now = await page.evaluate(() => Date.now());
+		const listed = crashed === undefined ? body.pods : body.pods.slice(0, 1);
+		const pods = listed.map((pod: { containers?: object[] }) => ({
+			...pod,
+			...(crashed !== undefined && {
+				status: 'ready',
+				containers: pod.containers?.map((container) => ({
+					...container,
+					lastTermination: crashed
+						? { reason: 'OOMKilled', exitCode: 137, finishedAt: new Date(now).toISOString() }
+						: undefined
+				}))
+			}),
+			startTime: new Date(now - age).toISOString(),
+			cpuUsage: 1500,
+			memoryUsage: 1023 * 1024 * 1024
+		}));
+		await route.fulfill({ response, json: { ...body, pods } });
+	});
+}
+
+const readStats = (card: Locator) =>
+	card.locator('.stats').evaluate((stats) => {
+		const edge = stats.getBoundingClientRect().right;
+		const cells = [...stats.children].map((cell) => {
+			const line = cell.querySelector('.value-line')!;
+			const range = document.createRange();
+			range.selectNodeContents(line);
+			const texts = [...range.getClientRects()];
+			const probe = document.createElement('span');
+			probe.style.display = 'inline-block';
+			line.querySelector('.value')!.append(probe);
+			const baseline = probe.getBoundingClientRect().bottom;
+			probe.remove();
+			return {
+				text: [...line.children].map((part) => part.textContent!.trim()).join(' '),
+				top: cell.getBoundingClientRect().top,
+				left: cell.getBoundingClientRect().left,
+				right: Math.max(...texts.map((rect) => rect.right)),
+				height: line.getBoundingClientRect().height,
+				lineHeight: parseFloat(getComputedStyle(line.querySelector('.value')!).lineHeight),
+				baseline,
+				clipped: [cell, ...cell.querySelectorAll('*')].some(
+					(el) => el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== 'inline'
+				)
+			};
+		});
+		return { edge, cells };
+	});
+
+const POD_SIZES = [
+	{ width: 360, height: 900 },
+	{ width: 375, height: 900 },
+	{ width: 390, height: 900 },
+	{ width: 1100, height: 900 },
+	{ width: 1440, height: 900 },
+	{ width: 1280, height: 760 },
+	{ width: 1440, height: 780 }
+];
+
 async function invite(page: Page, changes: object) {
 	await answer(page, '/invitations/northwind', { ...INVITE, ...changes });
 	await visit(page, '/invite/northwind');
@@ -40,6 +123,81 @@ async function expectGap(above: Locator, below: Locator, gap: number) {
 			return Math.round(bottom.y - top.y - top.height);
 		})
 		.toBe(gap);
+}
+
+for (const { width, height } of POD_SIZES) {
+	for (const crashed of [true, false]) {
+		test(`an open pod card shows everything at ${width} by ${height} ${crashed ? 'after a crash' : 'with no exit'}`, async ({
+			page
+		}, info) => {
+			await signIn();
+			await prepare(page, 'light', width);
+			await page.setViewportSize({ width, height });
+			await agePods(page, 12.75 * HOUR, crashed);
+			await visit(page, await deploymentPath('api'));
+			const pill = page.locator('.pods .islands button');
+			await expect(pill).toHaveCount(1);
+			await pill.scrollIntoViewIfNeeded();
+			await quiet(page);
+			const cards = () =>
+				page
+					.locator('.side > *')
+					.evaluateAll((all) =>
+						all.map((el) => el.getBoundingClientRect()).map(({ top, height }) => [top, height])
+					);
+			const before = await cards();
+			await pill.click();
+			const card = page.locator('.pods [role="dialog"]');
+			await expect(card).toBeVisible();
+			await quiet(page);
+			expect(await cards()).toEqual(before);
+			if (width === 1100)
+				expect((await page.locator('.side > .pods').boundingBox())!.width).toBeCloseTo(336, 0);
+			const names = crashed ? ['Logs', 'Before crash', 'Shell'] : ['Logs', 'Shell'];
+			await expect(card.locator('.acts button')).toHaveText(names);
+			await expect(card.locator('.exit')).toHaveCount(crashed ? 1 : 0);
+			await card.screenshot({ path: info.outputPath('pod-card.png') });
+			const { cut, gaps, outside } = await card.evaluate((sheet) => {
+				const content = sheet.querySelector('.content')!;
+				const box = sheet.getBoundingClientRect();
+				const parts = [...sheet.querySelector('.acts')!.parentElement!.children].map((el) =>
+					el.getBoundingClientRect()
+				);
+				return {
+					cut: content.scrollHeight - content.clientHeight,
+					gaps: parts.slice(1).map((part, i) => Math.round(part.top - parts[i].bottom)),
+					outside: [...sheet.querySelectorAll('button')]
+						.filter((button) => {
+							const at = button.getBoundingClientRect();
+							return (
+								at.top < box.top ||
+								at.bottom > box.bottom ||
+								at.left < box.left ||
+								at.right > box.right ||
+								button.scrollWidth > button.clientWidth + 1
+							);
+						})
+						.map((button) => button.textContent)
+				};
+			});
+			expect(cut).toBeLessThanOrEqual(0);
+			expect(outside).toEqual([]);
+			expect(gaps).toEqual(Array(crashed ? 3 : 2).fill(12));
+			if (width > 1024)
+				await expect(card.locator('.acts button').last()).toBeInViewport({ ratio: 1 });
+			const { edge, cells } = await readStats(card);
+			expect(cells.map((cell) => cell.text).slice(0, 3)).toEqual([
+				'12h 45m',
+				'1.5 cores',
+				'1023 MB'
+			]);
+			for (const [i, cell] of cells.entries()) {
+				expect(cell.top).toBeCloseTo(cells[0].top, 0);
+				expect(cell.right).toBeLessThanOrEqual(cells[i + 1]?.left ?? edge);
+				expect(cell.clipped).toBe(false);
+			}
+		});
+	}
 }
 
 for (const width of WIDTHS) {
@@ -88,6 +246,81 @@ for (const width of WIDTHS) {
 			expect(logo!.y).toBeGreaterThanOrEqual(0);
 			expect(card!.y).toBeGreaterThan(logo!.y + logo!.height + 8);
 		});
+
+		test('log markers never touch the log text', async ({ page }) => {
+			await signIn();
+			await prepare(page, 'light', width);
+			await visit(page, await deploymentPath('api'));
+			await expect(page.locator('.lv-tick').first()).toBeVisible();
+			const wrap = page.getByRole('button', { name: 'Wrap lines' }).first();
+			for (const wrapped of [true, false]) {
+				if (String(wrapped) !== (await wrap.getAttribute('aria-pressed'))) await wrap.click();
+				const { lines, met } = await page
+					.locator('.lv-frame')
+					.first()
+					.evaluate((frame) => {
+						const marks = [...frame.querySelectorAll('.lv-tick')].map((el) =>
+							el.getBoundingClientRect()
+						);
+						const edge = frame.querySelector('.lv-scroll')!.getBoundingClientRect().right;
+						const lines = [...frame.querySelectorAll('.lv-text')].flatMap((el) => {
+							const range = document.createRange();
+							range.selectNodeContents(el);
+							return [...range.getClientRects()];
+						});
+						const met = lines.filter((line) =>
+							marks.some(
+								(mark) => Math.min(line.right, edge) > mark.left - 4 && line.left < mark.right
+							)
+						);
+						return { lines: lines.length, met: met.length };
+					});
+				expect(lines).toBeGreaterThan(10);
+				expect(met).toBe(0);
+			}
+		});
+
+		test('an open pod card has one gap between its sections', async ({ page }) => {
+			await signIn();
+			await prepare(page, 'light', width);
+			await visit(page, await deploymentPath('api'));
+			await page.locator('.pods .islands button').first().click();
+			const card = page.locator('.pods [role="dialog"]');
+			await expect(card).toBeVisible();
+			await quiet(page);
+			const gaps = await card.locator('.acts').evaluate((acts) => {
+				const parts = [...acts.parentElement!.children].map((el) => el.getBoundingClientRect());
+				return parts.slice(1).map((part, i) => Math.round(part.top - parts[i].bottom));
+			});
+			expect(new Set(gaps)).toEqual(new Set([12]));
+		});
+
+		for (const { text, age } of UPTIMES) {
+			test(`pod stats share one row at ${text}`, async ({ page }) => {
+				await signIn();
+				await prepare(page, 'light', width);
+				await agePods(page, age);
+				await visit(page, await deploymentPath('api'));
+				await page.locator('.pods .islands button').first().click();
+				const card = page.locator('.pods [role="dialog"]');
+				await expect(card).toBeVisible();
+				await quiet(page);
+				const cut = await card
+					.locator('.content')
+					.evaluate((content) => content.scrollHeight - content.clientHeight);
+				expect(cut).toBeLessThanOrEqual(0);
+				const { edge, cells } = await readStats(card);
+				expect(cells.slice(0, 3).map((cell) => cell.text)).toEqual([text, '1.5 cores', '1023 MB']);
+				expect(cells).toHaveLength(4);
+				for (const [i, cell] of cells.entries()) {
+					expect(cell.height).toBeLessThan(cell.lineHeight * 1.5);
+					expect(cell.top).toBeCloseTo(cells[0].top, 0);
+					expect(cell.baseline).toBeCloseTo(cells[0].baseline, 0);
+					expect(cell.right).toBeLessThanOrEqual(cells[i + 1]?.left ?? edge);
+					expect(cell.clipped).toBe(false);
+				}
+			});
+		}
 
 		test('Dockerfile settings keep the toggle apart from the fields', async ({ page }) => {
 			await signIn();
@@ -143,3 +376,57 @@ for (const width of WIDTHS) {
 		});
 	});
 }
+
+for (const touch of [false, true])
+	test.describe(touch ? 'on touch' : 'with a mouse', () => {
+		test.use({ hasTouch: touch, isMobile: touch });
+
+		for (const [name, path] of [
+			['an app', () => deploymentPath('api')],
+			['a database', () => databasePath('postgres')]
+		] as const)
+			test(`the arrow beside the views of ${name} is whole and level`, async ({ page }) => {
+				await signIn();
+				await prepare(page, 'light', 390);
+				await visit(page, `${await path()}?tab=observe`);
+				const arrow = page.locator('.views .nudge--end');
+				await expect(arrow).toBeAttached();
+				const { inside, level } = await arrow.evaluate((el) => {
+					const list = el.closest('[role="tablist"]')!;
+					const [own, around, tab] = [el, list, list.querySelector('[role="tab"]')!].map((at) =>
+						at.getBoundingClientRect()
+					);
+					return {
+						inside: own.top >= around.top && own.bottom <= around.bottom,
+						level: (own.top + own.bottom - tab.top - tab.bottom) / 2
+					};
+				});
+				expect(inside).toBe(true);
+				expect(Math.abs(level)).toBeLessThan(0.6);
+			});
+	});
+
+test('the space around the phone top bar lets touches through', async ({ page }) => {
+	await signIn();
+	await prepare(page, 'light', 390);
+	await visit(page, await deploymentPath('api'));
+	const hits = await page.locator('.topbar-slot').evaluate((slot) => {
+		const bar = slot.querySelector('.topbar')!;
+		const outer = slot.getBoundingClientRect();
+		const inner = bar.getBoundingClientRect();
+		const middle = (inner.top + inner.bottom) / 2;
+		const hit = (x: number, y: number) => {
+			const el = document.elementFromPoint(x, y);
+			return bar.contains(el) ? 'bar' : slot.contains(el) ? 'slot' : 'page';
+		};
+		return {
+			around: [
+				hit((outer.left + inner.left) / 2, middle),
+				hit((outer.right + inner.right) / 2, middle),
+				hit(outer.width / 2, (outer.top + inner.top) / 2)
+			],
+			bar: hit(outer.width / 2, middle)
+		};
+	});
+	expect(hits).toEqual({ around: ['page', 'page', 'page'], bar: 'bar' });
+});

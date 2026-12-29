@@ -1,8 +1,8 @@
 import { tick, untrack } from 'svelte';
 import { cubicOut } from 'svelte/easing';
 import type { TransitionConfig } from 'svelte/transition';
-import { motionLevel, renewed, stepSpring, type SpringState } from '../../motion/index';
-import { FADE, SPRINGS, physics, tempo, type SpringName } from '../../tokens/springs';
+import { motionLevel, renewed, stepSpring } from '../../motion/index';
+import { FADE, SPRINGS, physics, tempo } from '../../tokens/springs';
 
 export type Plotted = { x: number; y: number | null; low: number; high: number };
 export type PlottedLayer = { id: string; points: readonly Plotted[] };
@@ -226,47 +226,6 @@ export class ChartMotion {
       this.#b = b.value;
       this.#bSpeed = b.velocity;
       this.#frame = requestAnimationFrame(tick);
-    };
-    this.#frame = requestAnimationFrame(tick);
-  }
-}
-
-export class Follower {
-  current = $state<number | null>(null);
-  #state: SpringState = { value: 0, velocity: 0 };
-  #target = 0;
-  #frame = 0;
-
-  constructor(target: () => number | null, name: SpringName = 'track') {
-    $effect.pre(() => {
-      const next = target();
-      untrack(() => this.#to(next, name));
-    });
-    $effect(() => () => cancelAnimationFrame(this.#frame));
-  }
-
-  #to(next: number | null, name: SpringName) {
-    if (next === null || this.current === null || motionLevel() !== 'full') {
-      cancelAnimationFrame(this.#frame);
-      this.#frame = 0;
-      this.#state = { value: next ?? 0, velocity: 0 };
-      this.#target = next ?? 0;
-      this.current = next;
-      return;
-    }
-    this.#target = next;
-    if (this.#frame || next === this.current) return;
-    const spring = physics(SPRINGS[name], tempo());
-    let last = 0;
-    const tick = (now: number) => {
-      const seconds = last ? Math.min(1 / 30, Math.max(0, (now - last) / 1000)) : 1 / 60;
-      last = now;
-      this.#state = stepSpring(this.#state, this.#target, spring, seconds);
-      const still =
-        Math.abs(this.#state.value - this.#target) < 0.05 && Math.abs(this.#state.velocity) < 2;
-      if (still) this.#state = { value: this.#target, velocity: 0 };
-      this.current = this.#state.value;
-      this.#frame = still ? 0 : requestAnimationFrame(tick);
     };
     this.#frame = requestAnimationFrame(tick);
   }

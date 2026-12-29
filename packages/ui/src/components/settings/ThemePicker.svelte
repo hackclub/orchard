@@ -254,9 +254,7 @@
     cursor: grab;
     touch-action: none;
     background-image: var(--field-falloff), var(--field-wheel);
-    box-shadow:
-      inset 0 0 0 1px var(--border-default),
-      var(--shadow-raised);
+    box-shadow: var(--shadow-raised);
     transition: box-shadow var(--spring-lift-duration) var(--spring-lift);
   }
 

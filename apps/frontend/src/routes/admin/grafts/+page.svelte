@@ -302,8 +302,8 @@
 			<Alert tone="error" title="Couldn't load grafts">{loadError}</Alert>
 		{:else if !overview}
 			<Stack>
-				<Skeleton height="5rem" rounded="var(--radius-widget)" />
-				<Skeleton height="16rem" rounded="var(--radius-widget)" />
+				<Skeleton height="5rem" rounded="var(--radius-card)" />
+				<Skeleton height="16rem" rounded="var(--radius-card)" />
 			</Stack>
 		{:else}
 			<Stack>

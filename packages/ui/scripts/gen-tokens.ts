@@ -7,15 +7,14 @@ import {
   EASE,
   FADE,
   GROW,
+  HOVER,
   LIFT,
   LIFT_GROWTH,
   NEIGHBOR,
   REDUCED,
-  SHINE,
   SPRINGS,
   STAGGER,
   TEMPO,
-  TILT,
   WASH,
   exitSpec,
   springCurve
@@ -65,12 +64,8 @@ function interaction(): string[] {
     `--lift-growth: ${LIFT_GROWTH}px;`,
     `--wash-hover: ${WASH.hover};`,
     `--wash-press: ${WASH.press};`,
-    `--tilt-angle: ${TILT.degrees}deg;`,
-    `--tilt-perspective: ${TILT.perspective}px;`,
-    `--tilt-shift: ${TILT.shift}px;`,
-    `--shine-size: ${SHINE.size * 100}%;`,
-    `--shine-media: ${SHINE.media};`,
-    `--shine-text: ${SHINE.text};`,
+    `--hover-in: ${timed(HOVER.in)};`,
+    `--hover-out: ${timed(HOVER.out)};`,
     `--neighbor-dim: ${NEIGHBOR.dim};`,
     `--neighbor-dim-media: ${NEIGHBOR.dimMedia};`,
     `--neighbor-scale: ${NEIGHBOR.scale};`,
@@ -105,11 +100,18 @@ function springs(): string {
   const calm = [
     ...Object.keys(FADE).map((name) => `--fade-${name}: ${REDUCED.fade}ms;`),
     ...reducedSprings(REDUCED.spring),
+    `--hover-in: ${REDUCED.fade}ms;`,
+    `--hover-out: ${REDUCED.fade}ms;`,
     `--neighbor-grace: ${NEIGHBOR.grace}ms;`,
     ...STILL
   ];
   return [
     ...rule(':root', lines),
+    '',
+    ...rule(
+      '[data-scheme]',
+      Object.entries(LIFT).map(([kind, { shadow }]) => `--lift-shadow-${kind}: ${shadow};`)
+    ),
     '',
     ...rule('html.motion-reduce', calm),
     '',
@@ -128,7 +130,12 @@ function scales(theme: UiTheme): string {
       selector,
       Object.entries(accentVars(theme, scheme)).map(([name, value]) => `${name}: ${value};`)
     );
-  return [...block(':root', 'light'), '', ...block(':root.dark', 'dark'), ''].join('\n');
+  return [
+    ...block(":root,\n[data-scheme='light']", 'light'),
+    '',
+    ...block(":root.dark,\n[data-scheme='dark']", 'dark'),
+    ''
+  ].join('\n');
 }
 
 const { values } = parseArgs({

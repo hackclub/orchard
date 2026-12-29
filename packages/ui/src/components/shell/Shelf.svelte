@@ -140,12 +140,8 @@
 >
   <SectionTitle {title} size="md">
     {#snippet actions()}
-      {#if seeAllHref}
-        <Button variant="ghost" size="sm" href={seeAllHref} iconRight={ChevronRight}>See all</Button
-        >
-      {/if}
-      {#if !autoScroll && (canPrev || canNext)}
-        <span class="pager">
+      {#if !autoScroll}
+        <span class="pager" class:pager--idle={!canPrev && !canNext}>
           <Button
             variant="ghost"
             size="sm"
@@ -163,6 +159,10 @@
             onclick={() => page(1)}
           />
         </span>
+      {/if}
+      {#if seeAllHref}
+        <Button variant="ghost" size="sm" href={seeAllHref} iconRight={ChevronRight}>See all</Button
+        >
       {/if}
     {/snippet}
   </SectionTitle>
@@ -189,7 +189,12 @@
                 ></span>
                 <span class="art-veil"></span>
                 <span class="art-icon" {@attach shared(partKey('icon', item.title))}
-                  ><AppIcon name={item.title} kind={item.kind} icon={item.icon} size="lg" /></span
+                  ><AppIcon
+                    name={item.title}
+                    kind={item.kind}
+                    icon={item.icon}
+                    size={compact ? 'md' : 'lg'}
+                  /></span
                 >
                 {#if live}
                   <span class="bar" aria-hidden="true"
@@ -255,14 +260,21 @@
     opacity: 0;
     transition: opacity var(--fade-color) var(--curve-out);
   }
-  .shelf:hover .pager,
   .shelf:focus-within .pager {
     opacity: 1;
   }
-  @media (hover: none) {
+  @media (hover: hover) and (pointer: fine) {
+    .shelf:hover .pager {
+      opacity: 1;
+    }
+  }
+  @media not ((hover: hover) and (pointer: fine)) {
     .pager {
       opacity: 1;
     }
+  }
+  .shelf .pager--idle {
+    visibility: hidden;
   }
   .scroller {
     --fade-start: 0rem;
@@ -343,9 +355,10 @@
   .shelf--compact .art {
     flex: 0 0 3.5rem;
     aspect-ratio: 1;
+    border-radius: calc(var(--radius-strip) * var(--corner-scale));
   }
   .shelf--compact .art-icon {
-    zoom: 0.7;
+    border-radius: calc(var(--radius-tile-md) * var(--corner-scale));
   }
   .shelf--compact .caption {
     flex: 1;
@@ -353,6 +366,7 @@
   }
 
   .art {
+    position: relative;
     display: block;
     aspect-ratio: 16 / 9;
     border-radius: calc(var(--radius-card) * var(--corner-scale));
@@ -417,8 +431,7 @@
   .art-icon {
     position: relative;
     display: flex;
-    zoom: 1.2727;
-    border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
+    border-radius: calc(var(--radius-tile-lg) * var(--corner-scale));
     corner-shape: var(--corner);
     box-shadow:
       0 6px 14px -4px color-mix(in oklab, var(--on-media-pill) 67%, transparent),

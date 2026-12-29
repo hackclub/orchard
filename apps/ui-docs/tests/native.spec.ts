@@ -200,7 +200,9 @@ test('Text cut off by its parent shows in full, then the parent tip', async ({
   warmPage: page
 }) => {
   await gotoDocs(page, '/components/content/badge');
-  await state(page, 'Long text with its own tooltip').getByText('feature/checkout').hover();
+  await state(page, 'Long text with its own tooltip')
+    .getByText('feature/checkout')
+    .hover({ position: { x: 20, y: 4 } });
   await expect(tooltip(page)).toHaveText(
     'feature/checkout-with-a-very-long-branch-name-from-the-issue-tracker'
   );

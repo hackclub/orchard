@@ -3,8 +3,8 @@
   import Stage from '../Stage.svelte';
 </script>
 
-<Stage width={480} height={236}
-  ><div class="grid justify-items-center p-6">
+<Stage width={480} height={268}
+  ><div class="grid justify-items-center p-8">
     <SetupCard total={3} index={1}
       ><div class="grid gap-4">
         <p class="text-title-3">Name your organization</p>

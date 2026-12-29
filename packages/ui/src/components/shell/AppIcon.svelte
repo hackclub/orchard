@@ -9,12 +9,12 @@
 
   const GLYPH = { deployment: Box, database: Database, job: Timer, project: Sprout };
   const Glyph = $derived(GLYPH[kind]);
-  const glyphSize = $derived({ xs: 12, sm: 14, md: 16, lg: 20 }[size]);
+  const glyphSize = $derived({ xs: 12, sm: 12, md: 16, lg: 20 }[size]);
   const hue = $derived(hueOf(name, APP_HUES));
   let failed = $state<string | null>(null);
 </script>
 
-<span class="icon icon--{size}">
+<span class="icon icon--{size}" data-tile>
   {#if icon && failed !== icon}
     <RemoteImg src={icon} class="img" onerror={() => (failed = icon)} />
   {:else if kind === 'project'}
@@ -22,7 +22,7 @@
   {:else}
     <span
       class="glyph"
-      style:--tile={hue === 'neutral' ? 'var(--neutral-9)' : `var(--${hue}-solid)`}
+      style:--tile={hue === 'neutral' ? 'var(--neutral-solid)' : `var(--${hue}-solid)`}
       ><Glyph size={glyphSize} strokeWidth={1.75} /></span
     >
   {/if}
@@ -39,33 +39,26 @@
     position: relative;
     display: block;
     flex-shrink: 0;
+    width: var(--_size);
+    height: var(--_size);
     overflow: hidden;
+    border-radius: calc(min(var(--_r), var(--tile-r-max, var(--_r))) * var(--corner-scale));
+    corner-shape: var(--corner);
     background: var(--bg-surface);
     box-shadow: inset 0 0 0 0.5px color-mix(in oklab, var(--neutral-10) 12%, transparent);
   }
-  .icon--xs {
-    width: 1.25rem;
-    height: 1.25rem;
-    border-radius: calc(var(--radius-mark) * var(--corner-scale));
-    corner-shape: var(--corner);
-  }
+  .icon--xs,
   .icon--sm {
-    width: 1.5rem;
-    height: 1.5rem;
-    border-radius: calc(var(--radius-mark) * var(--corner-scale));
-    corner-shape: var(--corner);
+    --_size: var(--tile-sm);
+    --_r: var(--radius-tile-sm);
   }
   .icon--md {
-    width: 2.25rem;
-    height: 2.25rem;
-    border-radius: calc(var(--radius-control) * var(--corner-scale));
-    corner-shape: var(--corner);
+    --_size: var(--tile-md);
+    --_r: var(--radius-tile-md);
   }
   .icon--lg {
-    width: 2.75rem;
-    height: 2.75rem;
-    border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
-    corner-shape: var(--corner);
+    --_size: var(--tile-lg);
+    --_r: var(--radius-tile-lg);
   }
   .icon :global(.img) {
     width: 100%;

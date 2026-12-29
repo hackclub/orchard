@@ -1,6 +1,8 @@
 <script lang="ts">
   import { X } from 'lucide-svelte';
   import { arrive, depart, motionLevel, reflow, press } from '../../motion/index';
+  import { glide } from '../forms/internal/glide.svelte';
+  import { Edges } from './edges.svelte';
   import type { SessionTabsProps } from './types';
   import { tip } from '../overlays/tip.svelte';
 
@@ -12,31 +14,36 @@
     onclose = undefined
   }: SessionTabsProps = $props();
 
-  let row = $state<HTMLElement>();
-  let thumb = $state<{ x: number; width: number } | null>(null);
-  let glides = $state(false);
+  const ROOM = 24;
 
-  function place() {
-    const active = row?.querySelector<HTMLElement>('.session--active:not([data-leaving])');
-    if (!active) {
-      thumb = null;
-      glides = false;
-      return;
-    }
-    const next = { x: active.offsetLeft, width: active.offsetWidth };
-    if (thumb?.x === next.x && thumb.width === next.width) return;
-    glides = thumb !== null && motionLevel() === 'full';
-    thumb = next;
+  const edges = new Edges();
+  let row = $state<HTMLElement>();
+  let reached = false;
+
+  function reach({ x, width }: { x: number; width: number }) {
+    if (!row) return;
+    const from = row.scrollLeft;
+    const left = Math.min(x - ROOM, Math.max(from, x + width + ROOM - row.clientWidth));
+    if (Math.abs(left - from) < 1 || row.scrollWidth <= row.clientWidth) return;
+    row.scrollTo({ left, behavior: reached && motionLevel() === 'full' ? 'smooth' : 'auto' });
   }
 
-  $effect(() => {
+  const active = () => {
     void value;
     void items;
-    place();
-  });
+    return row?.querySelector<HTMLElement>('.session--active:not([data-leaving])');
+  };
+
+  function show() {
+    const tab = active();
+    if (tab) reach({ x: tab.offsetLeft, width: tab.offsetWidth });
+    reached = !!tab;
+  }
+
+  $effect(show);
 
   function watch(el: HTMLElement) {
-    const observer = new ResizeObserver(place);
+    const observer = new ResizeObserver(show);
     observer.observe(el);
     return () => observer.disconnect();
   }
@@ -66,22 +73,17 @@
 <div
   bind:this={row}
   class="sessions"
+  class:sessions--before={edges.left}
+  class:sessions--after={edges.right}
   role="tablist"
   tabindex="-1"
   aria-label={label}
   onkeydown={keydown}
   {@attach reflow()}
   {@attach watch}
+  {@attach edges.watch}
 >
-  {#if thumb}
-    <span
-      class="thumb"
-      class:thumb--glides={glides}
-      style:width="{thumb.width}px"
-      style:transform="translateX({thumb.x}px)"
-      aria-hidden="true"
-    ></span>
-  {/if}
+  <span class="thumb" aria-hidden="true" {@attach glide(active)}></span>
   {#each items as item (item.id)}
     {@const Icon = item.icon}
     <span
@@ -132,6 +134,20 @@
     overflow-x: auto;
     scrollbar-width: none;
   }
+  .sessions--before {
+    mask-image: linear-gradient(to right, transparent, black var(--space-5));
+  }
+  .sessions--after {
+    mask-image: linear-gradient(to left, transparent, black var(--space-5));
+  }
+  .sessions--before.sessions--after {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black var(--space-5) calc(100% - var(--space-5)),
+      transparent
+    );
+  }
   .session {
     display: inline-flex;
     align-items: center;
@@ -148,21 +164,15 @@
   }
   .thumb {
     position: absolute;
-    top: var(--space-1);
+    top: 0;
     left: 0;
     z-index: -1;
-    height: 1.75rem;
+    pointer-events: none;
+    will-change: transform;
     border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-surface);
-    box-shadow:
-      inset 0 0 0 0.5px var(--border-strong),
-      0 1px 2px color-mix(in oklab, var(--neutral-10) 8%, transparent);
-  }
-  .thumb--glides {
-    transition:
-      transform calc(var(--spring-glide-duration) * var(--motion-move)) var(--spring-glide),
-      width calc(var(--spring-glide-duration) * var(--motion-move)) var(--spring-glide);
+    box-shadow: var(--mark-edge), var(--elev-1);
   }
   @media (hover: hover) and (pointer: fine) {
     .session:not(.session--active):has(.hit:hover) {
@@ -218,8 +228,10 @@
     --motion-also:
       background-color var(--fade-color) var(--curve-out), color var(--fade-color) var(--curve-out);
   }
-  .close:hover {
-    background: var(--console-hover, var(--bg-hover));
-    color: var(--console-text, var(--text-default));
+  @media (hover: hover) and (pointer: fine) {
+    .close:hover {
+      background: var(--console-hover, var(--bg-hover));
+      color: var(--console-text, var(--text-default));
+    }
   }
 </style>

@@ -202,7 +202,7 @@
       background-color var(--fade-color) var(--curve-out),
       box-shadow var(--fade-color) var(--curve-out),
       opacity var(--fade-color) var(--curve-out),
-      transform calc(var(--spring-lift-duration) * var(--motion-move)) var(--spring-lift);
+      transform calc(var(--hover-out) * var(--motion-move)) var(--curve-out);
   }
   .dot::before {
     content: '';
@@ -211,7 +211,7 @@
     border-radius: inherit;
     box-shadow: var(--lift-shadow-control);
     opacity: 0;
-    transition: opacity var(--spring-lift-duration) var(--spring-lift);
+    transition: opacity var(--hover-out) var(--curve-out);
   }
   .dot::after {
     content: '';
@@ -227,7 +227,7 @@
   }
   .opt--on .dot {
     background-color: var(--accent-solid);
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent-10) 20%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent-solid), var(--accent-10) 35%);
   }
   .opt--on .dot::after {
     opacity: 1;
@@ -245,7 +245,7 @@
     opacity: 1;
   }
   .opt--off .dot {
-    opacity: 0.4;
+    opacity: var(--opacity-disabled);
   }
   @media (hover: hover) and (pointer: fine) {
     .opt:hover:not(.opt--off, .opt--on) .dot {
@@ -314,7 +314,7 @@
   }
 
   .choices--cards .opt {
-    --card-r: calc(var(--radius-card) * var(--corner-scale));
+    --card-r: calc(var(--radius-panel) * var(--corner-scale));
     --lift-wash: var(--wash-hover);
     --motion-also: background-color var(--fade-color) var(--curve-out);
     display: flex;
@@ -343,11 +343,11 @@
     position: absolute;
     top: 0;
     left: 0;
-    border-radius: calc(var(--radius-card) * var(--corner-scale));
+    border-radius: calc(var(--radius-panel) * var(--corner-scale));
     corner-shape: var(--corner);
     pointer-events: none;
     transform-origin: 0 0;
-    transition: translate calc(var(--spring-lift-duration) * var(--motion-move)) var(--spring-lift);
+    transition: translate calc(var(--hover-out) * var(--motion-move)) var(--curve-out);
   }
   .picked {
     box-shadow: inset 0 0 0 2px var(--accent);
@@ -440,7 +440,7 @@
     margin-top: var(--space-1);
   }
   .choices--error .opt:not(.opt--on) .dot {
-    box-shadow: inset 0 0 0 1px var(--red-solid);
+    box-shadow: inset 0 0 0 1px var(--status-error);
   }
   @media (pointer: coarse) {
     .choices--list {

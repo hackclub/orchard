@@ -1,0 +1,323 @@
+import { expect, type Page } from '@playwright/test';
+import { bothWidths, isNarrow, test } from '../e2e/helpers';
+import { COMPONENTS, FOUNDATIONS, PAGES, RETICLE, SCREENS, open, shards } from './pages';
+
+type Issue = { rule: string; at: string; detail: string };
+type Reticle = {
+  audit: () => Issue[];
+  linesOf: (node: Text) => { left: number; cap: number; ex: number; base: number }[];
+  textNodes: (root: Element) => Text[];
+  painted: (el: Element) => boolean;
+  radiusOf: (el: Element) => number;
+  visible: (el: Element) => boolean;
+  trayRadius: (el: Element) => number | null;
+};
+declare global {
+  interface Window {
+    reticle: Reticle;
+  }
+}
+
+const measured = async (page: Page, path: string) => {
+  await open(page, path);
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every(
+        ({ effect, playState }) =>
+          playState !== 'running' || effect?.getComputedTiming().endTime === Infinity
+      )
+  );
+  await page.evaluate(RETICLE);
+};
+
+for (const [i, paths] of shards(
+  [...FOUNDATIONS, '/components', ...COMPONENTS, ...SCREENS],
+  8
+).entries())
+  test(
+    `corners, tiles, padding and centre lines hold on every page, ${i + 1} of 8 (R-CURVE-6)`,
+    bothWidths,
+    async ({ page }) => {
+      test.setTimeout(120_000);
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      const found: string[] = [];
+      for (const path of paths) {
+        await measured(page, path);
+        const issues = await page.evaluate(() => window.reticle.audit());
+        found.push(...issues.map(({ rule, at, detail }) => `${path} ${rule}: ${at}: ${detail}`));
+      }
+      expect(found).toEqual([]);
+    }
+  );
+
+test('the pages cover the whole site', () => {
+  expect(PAGES.length).toBeGreaterThan(150);
+});
+
+test(
+  'a group title and its status start on one edge, centred on the tile',
+  bothWidths,
+  async ({ page }) => {
+    await measured(page, '/components/lists/item-group');
+    const rows = await page.locator('main [data-tile]').evaluateAll((tiles) =>
+      tiles
+        .map((tile) => tile.closest<HTMLElement>('.head'))
+        .filter((head) => head !== null)
+        .map((head) => {
+          const { linesOf, textNodes } = window.reticle;
+          const tile = head.querySelector('[data-tile]')!.getBoundingClientRect();
+          const title = head.querySelector('.title, .name');
+          const state = [...head.querySelectorAll('.state, .status')].find(
+            (el) => getComputedStyle(el).display !== 'none'
+          );
+          const box = head.getBoundingClientRect();
+          const dot = (
+            state?.querySelector('.dot .gauge') ?? state?.querySelector('.dot .core')
+          )?.getBoundingClientRect();
+          const first = title && textNodes(title).flatMap(linesOf)[0];
+          const status = state && textNodes(state).flatMap(linesOf)[0];
+          return {
+            title: first,
+            status,
+            under: !!state?.closest('.text'),
+            dot: dot && { left: dot.left, middle: (dot.top + dot.bottom) / 2, height: dot.height },
+            tile: { middle: (tile.top + tile.bottom) / 2 },
+            box: { middle: (box.top + box.bottom) / 2 }
+          };
+        })
+    );
+    expect(rows.length).toBeGreaterThan(0);
+    const stacked = rows.filter(({ title, status, dot, under }) => title && status && dot && under);
+    if (isNarrow(page)) expect(stacked.length).toBeGreaterThan(0);
+    for (const { title, status, dot, tile, box, under } of rows) {
+      expect(Math.abs(tile.middle - box.middle)).toBeLessThan(1);
+      if (!title || !status || !dot || !under) continue;
+      expect(Math.abs(dot.left - title.left), 'status starts on the title').toBeLessThan(1);
+      expect(Math.abs(dot.middle - (status.ex + status.base) / 2), 'dot on x-height').toBeLessThan(
+        1
+      );
+      expect(Math.abs((title.cap + status.base) / 2 - tile.middle), 'block centred').toBeLessThan(
+        1.5
+      );
+    }
+  }
+);
+
+test('a group header has the same space at both ends', bothWidths, async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await measured(page, '/components/lists/item-group');
+  await page.locator('main [data-hover-host]').evaluateAll((heads) => {
+    for (const head of heads) head.setAttribute('data-hover-host', 'pinned');
+  });
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll('main .head .fan .item')].every(
+      (item) =>
+        getComputedStyle(item).opacity === '1' && getComputedStyle(item).transform === 'none'
+    )
+  );
+  const ends = await page.locator('main .head:has([data-tile])').evaluateAll((heads) =>
+    heads
+      .filter((head) => window.reticle.visible(head))
+      .map((head) => {
+        const row = head.getBoundingClientRect();
+        const edges = (el: Element) => el.getBoundingClientRect();
+        const chevron = head.querySelector('.chevron')!;
+        const last = [...head.querySelectorAll('button:not(.toggle), a, .status')]
+          .filter((el) => edges(el).width > 0 && getComputedStyle(el).display !== 'none')
+          .sort((a, b) => edges(b).right - edges(a).right)[0];
+        const words = !!last?.matches('.status');
+        return {
+          name: head.textContent!.trim().slice(0, 24),
+          words,
+          narrow: !!last?.closest('.toggle'),
+          left: edges(words ? chevron.querySelector('svg')! : chevron).left - row.left,
+          right: last ? row.right - edges(last).right : null
+        };
+      })
+      .filter(({ narrow, right }) => right !== null && !narrow)
+  );
+  expect(ends.length).toBeGreaterThan(0);
+  const odd = ends.filter(
+    ({ left, right }) =>
+      Math.abs(left - right!) > 0.6 || Math.abs(left / 4 - Math.round(left / 4)) > 0.1
+  );
+  expect(odd).toEqual([]);
+});
+
+const CARDS = [
+  '/',
+  '/components',
+  '/components/content/card',
+  '/components/data/code-block',
+  '/components/jobs/job-card',
+  '/components/lists/item-card',
+  '/components/lists/item-group',
+  '/components/lists/list',
+  '/components/lists/widget',
+  '/components/metrics/metric-panel',
+  '/components/navigation/table',
+  '/components/settings/dns-record',
+  '/components/shell/project-spotlight',
+  '/components/shell/setup-card',
+  '/screens/jobs',
+  '/screens/your-apps'
+];
+
+for (const [i, paths] of shards(PAGES, 6).entries())
+  test(`cards share one radius, ${i + 1} of 6 (R-CURVE-6)`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const odd: string[] = [];
+    for (const path of paths) {
+      await measured(page, path);
+      const cards = await page.evaluate(() =>
+        [...document.querySelectorAll('[data-surface="card"]')]
+          .filter((el) => window.reticle.visible(el) && window.reticle.painted(el))
+          .map((el) => {
+            const { width, height } = el.getBoundingClientRect();
+            const scale = el instanceof HTMLElement ? width / el.offsetWidth : 1;
+            return {
+              name: `${el.localName}.${el.classList[0]}`,
+              radius: window.reticle.radiusOf(el) / scale,
+              want: height / scale <= 56 ? 14 : 24,
+              tray: window.reticle.trayRadius(el)
+            };
+          })
+      );
+      if (CARDS.includes(path) && !cards.length) odd.push(`${path}: no cards`);
+      for (const { name, radius, want, tray } of cards)
+        if (Math.abs(radius - want) > 0.75 && !(tray && Math.abs(radius - tray) <= 0.75))
+          odd.push(`${path}: ${name} ${radius}, not ${want}`);
+    }
+    expect(odd).toEqual([]);
+  });
+
+test('every page that has cards is walked', () => {
+  expect(CARDS.filter((path) => !PAGES.includes(path))).toEqual([]);
+});
+
+test('the reticle opens from the top bar on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, '/components/lists/item-group');
+  const bar = page.locator('header[data-material]').first();
+  const toggle = bar.getByRole('button', { name: 'Show alignment' });
+  const boxes = await bar.locator('.tools button:visible').evaluateAll((buttons) =>
+    buttons.map((button) => {
+      const { left, right, width, height } = button.getBoundingClientRect();
+      return { left, right, size: [width, height] };
+    })
+  );
+  expect(boxes.length).toBe(4);
+  for (const { size } of boxes) expect(size).toEqual(boxes[0].size);
+  const gaps = boxes.slice(1).map(({ left }, i) => left - boxes[i].right);
+  for (const gap of gaps) expect(gap).toBeCloseTo(gaps[0], 1);
+  const title = bar.locator('.crumbs .item--last');
+  expect(await title.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+  await toggle.click();
+  await expect(page.locator('[data-reticle]')).toBeVisible();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await toggle.click();
+  await expect(page.locator('[data-reticle]')).toHaveCount(0);
+});
+
+test('the reticle is off until asked for, and measures what is under the pointer', async ({
+  page
+}) => {
+  await open(page, '/components/lists/item-group');
+  const layer = page.locator('[data-reticle]');
+  await expect(layer).toHaveCount(0);
+  await page.keyboard.press('Alt+Shift+KeyG');
+  await expect(layer).toBeVisible();
+  await page.locator('main [data-tile]').first().hover();
+  await expect(layer.locator('.tag').first()).toContainText('×');
+  expect(await layer.locator('.base').count()).toBeGreaterThan(10);
+  await page.keyboard.press('Alt+Shift+KeyG');
+  await expect(layer).toHaveCount(0);
+  await page.getByRole('button', { name: 'Show alignment' }).click();
+  await expect(layer).toBeVisible();
+});
+
+test('the reticle marks text at the end of a long page', async ({ page }) => {
+  await open(page, '/components?view=all');
+  await page.evaluate(RETICLE);
+  expect(await page.evaluate(() => window.reticle.textNodes(document.body).length)).toBeGreaterThan(
+    600
+  );
+  await page.keyboard.press('Alt+Shift+KeyG');
+  await expect(page.locator('[data-reticle]')).toBeVisible();
+  await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const { linesOf, textNodes } = window.reticle;
+        const last = textNodes(document.querySelector('main')!).flatMap(linesOf).at(-1)!;
+        return [...document.querySelectorAll('[data-reticle] .base')].some((path) => {
+          const [, left, base] = path.getAttribute('d')!.match(/^M(\S+) (\S+)H/)!;
+          return Math.abs(+left - last.left) < 1 && Math.abs(+base - last.base) < 1;
+        });
+      })
+    )
+    .toBe(true);
+});
+
+test('the reticle follows text moved by a class alone', async ({ page }) => {
+  await open(page, '/components/lists/item-group');
+  await page.evaluate(() => {
+    const style = document.createElement('style');
+    style.textContent = `
+      #mover { position: fixed; z-index: 50; top: 100px; left: 300px; }
+      #mover.jumped { top: 240px; }
+      #mover.eased { transition: translate 300ms; translate: 0 90px; }`;
+    const mover = document.createElement('p');
+    mover.id = 'mover';
+    mover.textContent = 'Moves without resizing the page';
+    document.head.append(style);
+    document.body.append(mover);
+  });
+  await page.evaluate(RETICLE);
+  await page.keyboard.press('Alt+Shift+KeyG');
+  await page.mouse.move(2, 2);
+  const offset = () =>
+    page.evaluate(() => {
+      const { linesOf, textNodes } = window.reticle;
+      const [line] = textNodes(document.querySelector('#mover')!).flatMap(linesOf);
+      const drawn = [...document.querySelectorAll('[data-reticle] .base')]
+        .map((path) => path.getAttribute('d')!.match(/^M(\S+) (\S+)H/)!)
+        .filter(([, left]) => Math.abs(+left - line.left) < 1)
+        .map(([, , base]) => Math.abs(+base - line.base));
+      return Math.min(...drawn);
+    });
+  await expect.poll(offset).toBeLessThan(1);
+  for (const name of ['jumped', 'eased']) {
+    await page.evaluate((name) => document.querySelector('#mover')!.classList.add(name), name);
+    await page.evaluate(() =>
+      Promise.all(
+        document
+          .querySelector('#mover')!
+          .getAnimations()
+          .map((a) => a.finished)
+      )
+    );
+    await expect.poll(offset).toBeLessThan(1);
+  }
+});
+
+test('the reticle marks a bad corner after hundreds of elements', async ({ page }) => {
+  await open(page, '/components/lists/item-group');
+  await page.evaluate(() => {
+    const box = document.createElement('div');
+    box.id = 'crowd';
+    box.style.cssText =
+      'position:fixed;inset:80px auto auto 300px;z-index:50;width:400px;height:200px;padding:8px;border-radius:24px;background:#888';
+    for (let i = 0; i < 450; i++) box.append(document.createElement('i'));
+    const bad = document.createElement('b');
+    bad.style.cssText = 'display:block;height:100px;border-radius:40px;background:#fff';
+    box.append(bad);
+    document.body.append(box);
+  });
+  await page.keyboard.press('Alt+Shift+KeyG');
+  await page.locator('#crowd').hover({ position: { x: 200, y: 190 } });
+  await expect(page.locator('[data-reticle] .flag')).toHaveCount(1);
+  await expect(page.locator('[data-reticle] .tag--flag')).toHaveText('40 > 16');
+});

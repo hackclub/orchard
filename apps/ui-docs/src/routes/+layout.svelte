@@ -2,9 +2,12 @@
   import '../app.css';
   import { onMount, untrack } from 'svelte';
   import { MediaQuery } from 'svelte/reactivity';
+  import sans from '@orchardlabs/ui/fonts/Allo/Allo-Variable.woff2?url';
+  import mono from '@orchardlabs/ui/fonts/JetBrains_Mono/JetBrainsMono-Regular.woff2?url';
   import { page } from '$app/state';
   import { afterNavigate, goto, onNavigate } from '$app/navigation';
   import { carryShared } from '@orchardlabs/ui';
+  import { Reticle } from '@orchardlabs/ui/reticle';
   import { motionLevel } from '@orchardlabs/ui/motion';
   import { EASE, FADE, TEMPO, setTempo, tempo } from '@orchardlabs/ui/tokens/springs';
   import DocsBar from '$lib/DocsBar.svelte';
@@ -20,6 +23,7 @@
   const cramped = new MediaQuery('width < 80rem');
   let navOpen = $state(false);
   let searchOpen = $state(false);
+  let measuring = $state(false);
 
   const path = $derived(page.url.pathname);
   const screen = $derived(page.url.pathname.startsWith('/screens/'));
@@ -91,6 +95,9 @@
 </script>
 
 <svelte:head>
+  {#each [sans, mono] as font (font)}
+    <link rel="preload" href={font} as="font" type="font/woff2" crossorigin="anonymous" />
+  {/each}
   {@html `<style>${chromeCss}</style>`}
 </svelte:head>
 
@@ -100,6 +107,7 @@
     <DocsBar
       sheet={screen}
       {navOpen}
+      bind:measuring
       onnav={() => (navOpen = true)}
       onsearch={() => (searchOpen = true)}
     />
@@ -113,6 +121,7 @@
 
 <NavSheet bind:open={navOpen} trigger={() => document.querySelector('[data-nav-trigger] > *')} />
 <Search bind:open={searchOpen} />
+<Reticle enabled bind:active={measuring} page=".docs-page" />
 
 <style>
   aside {

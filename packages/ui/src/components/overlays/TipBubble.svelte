@@ -3,6 +3,7 @@
   import type { Placement } from '../../contracts';
   import { grow } from '../../motion/index';
   import { motionLevel, springTiming } from './motion.svelte';
+  import { followTheme } from './scope';
   import { tipClosed, tipOpened } from './tips';
 
   type Shown = { anchor: HTMLElement; text: string; placement: Placement };
@@ -42,6 +43,7 @@
     if (!el || !next) return;
     return untrack(() => {
       if (el.matches(':popover-open')) el.hidePopover();
+      const unfollow = followTheme(next.anchor, el);
       el.showPopover();
       place(el, next);
       const opened = tipOpened(el);
@@ -60,6 +62,7 @@
       window.addEventListener('scroll', follow, { capture: true, passive: true });
       window.addEventListener('resize', follow);
       return () => {
+        unfollow();
         window.removeEventListener('scroll', follow, { capture: true });
         window.removeEventListener('resize', follow);
         warm = false;

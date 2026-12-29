@@ -383,10 +383,12 @@
 		box-shadow: var(--elev-1);
 	}
 
-	.nw-btn-primary:hover:not(:disabled) {
-		opacity: 0.95;
-		transform: translateY(calc(var(--lift-rise-control) * var(--motion-move) * -1));
-		box-shadow: var(--elev-2);
+	@media (hover: hover) and (pointer: fine) {
+		.nw-btn-primary:hover:not(:disabled) {
+			opacity: 0.95;
+			transform: translateY(calc(var(--lift-rise-control) * var(--motion-move) * -1));
+			box-shadow: var(--elev-2);
+		}
 	}
 
 	.nw-btn-primary:active:not(:disabled) {
@@ -402,9 +404,11 @@
 		border: 1px solid var(--surface-border);
 	}
 
-	.nw-btn-secondary:hover:not(:disabled) {
-		background-color: var(--control-hover-bg);
-		color: var(--center-channel-color);
-		border-color: color-mix(in srgb, var(--surface-border) 60%, var(--center-channel-color));
+	@media (hover: hover) and (pointer: fine) {
+		.nw-btn-secondary:hover:not(:disabled) {
+			background-color: var(--control-hover-bg);
+			color: var(--center-channel-color);
+			border-color: color-mix(in srgb, var(--surface-border) 60%, var(--center-channel-color));
+		}
 	}
 </style>

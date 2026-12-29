@@ -71,8 +71,10 @@
 		text-decoration-color: var(--border-default);
 		text-underline-offset: 2px;
 	}
-	.help:hover {
-		text-decoration-color: currentColor;
+	@media (hover: hover) and (pointer: fine) {
+		.help:hover {
+			text-decoration-color: currentColor;
+		}
 	}
 	.line :global(button) {
 		width: 1.5rem;

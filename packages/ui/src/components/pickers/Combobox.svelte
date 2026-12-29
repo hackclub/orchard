@@ -109,7 +109,7 @@
 >
   {#if icon}
     {@const Lead = icon}
-    <span class="lead" aria-hidden="true"
+    <span class="lead" aria-hidden="true" data-disabled={disabled || undefined}
       ><Lead size={size === 'lg' ? 20 : 16} strokeWidth={1.75} /></span
     >
   {/if}
@@ -298,7 +298,7 @@
     cursor: not-allowed;
   }
   .field--disabled :is(.lead, .end) {
-    opacity: 0.5;
+    color: var(--text-faint);
   }
   .empty-text {
     display: block;

@@ -130,7 +130,7 @@
   [data-material='thick'] {
     width: min(20rem, 100% - 2 * var(--space-4));
     padding: var(--space-6);
-    border-radius: calc(var(--radius-sheet) * var(--corner-scale));
+    border-radius: calc(var(--radius-card) * var(--corner-scale));
     box-shadow: var(--shadow-glass);
   }
   [data-material='chrome'] {

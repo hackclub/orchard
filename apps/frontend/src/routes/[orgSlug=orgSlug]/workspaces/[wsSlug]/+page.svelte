@@ -1114,8 +1114,10 @@
 		cursor: default;
 	}
 
-	.ws-team-member:hover {
-		background-color: color-mix(in srgb, var(--surface-border) 55%, transparent);
+	@media (hover: hover) and (pointer: fine) {
+		.ws-team-member:hover {
+			background-color: color-mix(in srgb, var(--surface-border) 55%, transparent);
+		}
 	}
 
 	.ws-team-avatar {
@@ -1196,10 +1198,12 @@
 		box-shadow: var(--elev-1);
 	}
 
-	.ws-btn-primary:hover:not(:disabled) {
-		opacity: 0.9;
-		transform: translateY(calc(var(--lift-rise-control) * var(--motion-move) * -1));
-		box-shadow: var(--elev-2);
+	@media (hover: hover) and (pointer: fine) {
+		.ws-btn-primary:hover:not(:disabled) {
+			opacity: 0.9;
+			transform: translateY(calc(var(--lift-rise-control) * var(--motion-move) * -1));
+			box-shadow: var(--elev-2);
+		}
 	}
 
 	.ws-btn-primary:active:not(:disabled) {
@@ -1218,8 +1222,10 @@
 		color: var(--center-channel-color);
 	}
 
-	.ws-btn-secondary:hover:not(:disabled) {
-		background-color: color-mix(in srgb, var(--surface-border) 90%, transparent);
+	@media (hover: hover) and (pointer: fine) {
+		.ws-btn-secondary:hover:not(:disabled) {
+			background-color: color-mix(in srgb, var(--surface-border) 90%, transparent);
+		}
 	}
 
 	.ws-btn-danger {
@@ -1227,8 +1233,10 @@
 		color: var(--error-text-color);
 	}
 
-	.ws-btn-danger:hover:not(:disabled) {
-		background-color: color-mix(in srgb, var(--error-text-color) 20%, transparent);
+	@media (hover: hover) and (pointer: fine) {
+		.ws-btn-danger:hover:not(:disabled) {
+			background-color: color-mix(in srgb, var(--error-text-color) 20%, transparent);
+		}
 	}
 
 	.ws-btn-ghost {
@@ -1239,8 +1247,10 @@
 		corner-shape: var(--corner);
 	}
 
-	.ws-btn-ghost:hover {
-		background-color: color-mix(in srgb, var(--surface-border) 50%, transparent);
+	@media (hover: hover) and (pointer: fine) {
+		.ws-btn-ghost:hover {
+			background-color: color-mix(in srgb, var(--surface-border) 50%, transparent);
+		}
 	}
 
 	.ws-btn-sm {

@@ -34,7 +34,9 @@
     color: var(--text-default);
     cursor: pointer;
   }
-  .undo:hover {
-    background: var(--bg-active);
+  @media (hover: hover) and (pointer: fine) {
+    .undo:hover {
+      background: var(--bg-active);
+    }
   }
 </style>

@@ -5,10 +5,9 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { page } from '$app/state';
-  import { Button, SegmentedControl } from '@orchardlabs/ui';
+  import { Button, CodeBlock, SegmentedControl } from '@orchardlabs/ui';
   import { resolveTheme, themeVars } from '@orchardlabs/ui/tokens';
   import { CodeXml, Maximize2, Minimize2 } from 'lucide-svelte';
-  import Code from './Code.svelte';
   import CopyButton from './CopyButton.svelte';
   import { screens } from './nav';
   import { theme } from './theme.svelte';
@@ -31,7 +30,6 @@
   let codeOpen = $state(false);
   let full = $state(false);
   let file = $state('page');
-  let height = $state(0);
 
   const path = $derived(page.url.pathname);
   const title = $derived(screens.find(({ href }) => href === path)?.title ?? 'Screen');
@@ -104,19 +102,23 @@
           {/if}
           <span class="ml-auto"><CopyButton text={code} label="Copy code" /></span>
         </div>
-        <div class="code-body" tabindex="0" role="region" aria-label="{title} source">
-          <Code {code} />
-        </div>
+        <CodeBlock
+          {code}
+          syntax="svelte"
+          label="{title} source"
+          copyable={false}
+          lineNumbers
+          fill
+        />
       {/await}
     </section>
   {:else}
     <div
       class="stage"
       data-screen
-      bind:clientHeight={height}
       data-truncates
       data-scheme={scheme}
-      style="{colors};--screen-h:{height}px"
+      style={full ? colors : `${colors};--radius-sheet:var(--radius-card)`}
     >
       {#key view}{@render children(view, retry)}{/key}
     </div>
@@ -154,6 +156,8 @@
     flex: 1;
     min-height: 0;
     overflow: hidden auto;
+    container-type: size;
+    --screen-h: 100cqh;
     contain: layout;
     background: var(--bg-app);
     color: var(--text-default);
@@ -163,26 +167,19 @@
     display: flex;
     flex: 1;
     flex-direction: column;
+    gap: var(--space-1);
     min-height: 0;
+    padding: var(--space-1);
   }
   .code-bar {
     display: flex;
     align-items: center;
-    padding: var(--space-3) var(--space-4) 0;
-  }
-  .code-body {
-    flex: 1;
-    min-height: 0;
-    padding: var(--space-3) var(--space-4) var(--space-4);
-    overflow: auto;
-  }
-  .code-body:focus-visible {
-    outline-offset: -2px;
+    padding: var(--space-1);
   }
   @media (width >= 64rem) {
     .page:not(.page--full) > :is(.stage, .code) {
       margin: 0 var(--page-gutter) var(--page-gutter);
-      border-radius: calc(var(--radius-panel) * var(--corner-scale));
+      border-radius: calc(var(--radius-card) * var(--corner-scale));
       corner-shape: var(--corner);
       box-shadow: var(--elev-1);
     }

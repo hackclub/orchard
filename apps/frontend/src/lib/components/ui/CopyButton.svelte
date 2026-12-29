@@ -43,9 +43,11 @@
 			background-color var(--fade-color) var(--curve-out),
 			color var(--fade-color) var(--curve-out);
 	}
-	.copy:hover {
-		background: var(--bg-hover);
-		color: var(--text-default);
+	@media (hover: hover) and (pointer: fine) {
+		.copy:hover {
+			background: var(--bg-hover);
+			color: var(--text-default);
+		}
 	}
 	.icon {
 		grid-area: 1 / 1;

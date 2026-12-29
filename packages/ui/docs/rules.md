@@ -16,13 +16,15 @@ Terms used below:
 
 - **R-LAYOUT-1** Highlights never touch. Where one row can be selected while another is hovered, keep at least 4px between rows. Example: sidebar rows with `gap-1`. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 - **R-LAYOUT-2** A block shares one text column: every line in it starts at the same x. Status dots and their labels line up down a list. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
-- **R-LAYOUT-3** Padding is the same on all sides of a card: `--card-pad-sm` 12 for a tile, `--card-pad` 16 for a card, `--card-pad-lg` 24 for dialogs and sheets, 16 below 768px. It's never less than the gap between the things inside. ([R-MEASURE-3](../DESIGN.md))
+- **R-LAYOUT-3** Padding is the same on all sides of a card: `--card-pad` 12 for every card, `--card-pad-lg` 24 for dialogs and sheets, 16 below 768px. It's never less than the gap between the things inside. ([R-MEASURE-3](../DESIGN.md))
 - **R-LAYOUT-4** A card title sits 12px above its content. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 - **R-LAYOUT-5** No bordered card inside a bordered card. Nest only raised cards in a sunken tray. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 - **R-LAYOUT-6** Size to content. A one-line note gets a one-line card. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 - **R-LAYOUT-7** A fact sits on the thing it describes, never as a loose caption under a toolbar. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 - **R-LAYOUT-8** In a one-column form every label sits above a full-width control. Label and control share a row only in a settings list. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 - **R-LAYOUT-9** A group title in a menu or sidebar sits 8px above its first row, twice the 4px between rows, and 24px below the group before it. Example: "Foundations" over "Introduction". ([R-GAP-11](../DESIGN.md))
+- **R-LAYOUT-10** Nothing meets or is cut. Two texts, or a text and a control, never overlap or touch, and cut text ends in an ellipsis. `layout.spec.ts` in the docs app checks every component page at 1440, 1024, 768 and 390. ([R-MEASURE-17](../DESIGN.md))
+- **R-LAYOUT-11** Nothing moves while a page loads. The layout shift is exactly 0 on a slow line, fonts included. `layout.spec.ts` checks it at 1440 and 390. ([R-STATE-1](../DESIGN.md), [R-STATE-8](../DESIGN.md))
 
 ## Emphasis
 
@@ -46,13 +48,16 @@ Terms used below:
 
 - **R-COLOR-1** [tested] Default, muted, faint and link text has at least 4.5:1 on every ground, in light, dark and high contrast. Default text has 7:1 on the resting grounds. ([R-TONE-1](../DESIGN.md), [R-TONE-2](../DESIGN.md), [R-TONE-3](../DESIGN.md), [Apple](research/apple-hig.md), [Primer](research/github-primer.md), [Carbon](research/ibm-carbon.md))
 - **R-COLOR-2** [tested] Status text has at least 4.5:1 on its own tint and on the resting grounds. ([Primer](research/github-primer.md))
-- **R-COLOR-3** [tested] Status dots, icons and fills have at least 3:1 on the resting grounds. Amber can't reach it and stay amber, so it always sits next to text or an icon. ([Carbon](research/ibm-carbon.md))
+- **R-COLOR-3** [tested] Status dots, icons and fills have at least 3:1 on the resting grounds. Amber also sits next to text or an icon. ([Carbon](research/ibm-carbon.md))
 - **R-COLOR-4** [tested] White text sits on `--{hue}-solid`, never on `--status-*-solid`, and has at least 4.5:1. ([Primer](research/github-primer.md))
 - **R-COLOR-5** [tested] With high contrast on, `--border-default` and `--border-strong` have at least 3:1 on every ground. `html.contrast-high` and `prefers-contrast: more` give the same colors, and `forced-colors` hands them to the system. ([R-TONE-5](../DESIGN.md), [Apple](research/apple-hig.md), [Carbon](research/ibm-carbon.md))
 - **R-COLOR-6** Color never carries a state alone. Example: a red dot has "Failed" beside it. ([Vercel](research/vercel-web-interface-guidelines.md), [Apple](research/apple-hig.md))
 - **R-COLOR-7** [tested] Neutral text steps get stronger in order: 8 faint, 9 muted, 10 default. ([Geist](research/vercel-geist.md))
 - **R-COLOR-8** Use a token for its named purpose only. Example: a border token is never a text color. ([Apple](research/apple-hig.md))
 - **R-COLOR-9** [tested] With high contrast on, faint text has at least 4.5:1 on every ground and is never weaker than with it off, in themes with pinned colors too. Muted text has 7:1 in the default theme. ([R-TONE-2](../DESIGN.md), [R-TONE-3](../DESIGN.md), [Apple](research/apple-hig.md))
+- **R-COLOR-10** Text has at least 4.5:1, and icons, status dots, focus rings and field edges 3:1, on what is drawn around them, in every variant and state, light and dark. Disabled text is `--text-faint`, never `opacity`. `contrast.spec.ts` in the docs app measures it. ([R-TONE-14](../DESIGN.md))
+- **R-COLOR-11** An area with its own theme sets `data-scheme` and nothing else, and an overlay takes the theme of the place it opened in. ([R-TONE-21](../DESIGN.md), [R-TONE-15](../DESIGN.md))
+- **R-COLOR-12** [tested] The edge of a control and the ring of a selected row have at least 3:1 on every ground. ([R-TONE-5](../DESIGN.md))
 
 ## Focus
 
@@ -90,15 +95,15 @@ Terms used below:
 
 ## Radius
 
-- **R-RADIUS-1** [tested] Radius strictly grows with size: mark 5 and 6, control 8, 10 and 12, card 14, panel 18, widget 22, sheet 28px. ([R-CURVE-1](../DESIGN.md), [R-CURVE-9](../DESIGN.md), [Geist](research/vercel-geist.md), [Material](research/material-3.md))
-- **R-RADIUS-2** Up to 8px from its parent's edge, a corner is the outer radius minus the gap, at least 4 and never larger than its parent. Give the parent the class `concentric` with `--concentric-radius` and `--concentric-gap`, and the child reads `--radius-inner`, or `rounded-inner`. Further in, it keeps the radius of its own size. Example: a panel of 18 with 6px padding has rows of 12. ([R-CURVE-10](../DESIGN.md), [R-CURVE-11](../DESIGN.md), [R-CURVE-14](../DESIGN.md))
-- **R-RADIUS-3** [tested] A control's radius is less than half its height, so it never turns into a pill. Only a toast, a switch, a progress bar and a count badge are pills. Only a status dot, a radio, a spinner and a person's avatar are circles. ([R-CURVE-15](../DESIGN.md))
+- **R-RADIUS-1** [tested] Radius strictly grows with size: mark 5 and 6, control 8, 10 and 12, panel 18, card 24, sheet 28px, and each control and tile is 0.3 times its height. ([R-CURVE-1](../DESIGN.md), [R-CURVE-9](../DESIGN.md), [Geist](research/vercel-geist.md), [Material](research/material-3.md))
+- **R-RADIUS-2** Closer to its parent's corner than the parent's radius, a corner is the outer radius minus the inset, at least 10, or at least 4 up to 8px, and never larger than its parent. Give the parent the class `concentric` with `--concentric-radius` and `--concentric-gap`, and the child reads `--radius-inner`, or `rounded-inner`. Further in, it keeps the radius of its own size. Example: a panel of 18 with 6px padding has rows of 12. ([R-CURVE-10](../DESIGN.md), [R-CURVE-11](../DESIGN.md), [R-CURVE-14](../DESIGN.md))
+- **R-RADIUS-3** [tested] A control's radius is less than half its height, so it never turns into a pill. Only a tag, a count badge and page dots have round ends. Only a status dot, a radio, a spinner and a person's avatar are circles. ([R-CURVE-15](../DESIGN.md))
 - **R-RADIUS-4** Every other corner is a squircle. Write `border-radius: calc(var(--radius-card) * var(--corner-scale))` with `corner-shape: var(--corner)`, or use `rounded-card`, which does both. Every `--radius-*` token has such a class. Without `corner-shape` the corner is plain and round. ([R-CURVE-12](../DESIGN.md), [R-CURVE-13](../DESIGN.md))
 - **R-RADIUS-5** The same height has the same radius, whatever the component, unless R-RADIUS-2 applies. A 16px mark has 5, a 20 to 24px mark 6, a 28px control 8, a 32 to 36px control 10 and a 40 to 44px control 12. ([R-CURVE-1](../DESIGN.md), [R-CURVE-5](../DESIGN.md))
 
 ## Elevation
 
-- **R-ELEVATION-1** Height is one of five levels: `--elev-0` for the page, `--elev-1` for a card at rest, `--elev-2` for a lifted card, `--elev-3` for what floats and `--elev-4` for dialogs and sheets. Dark multiplies each shadow by 2.5 and lights the top edge. ([R-ELEV-1](../DESIGN.md), [R-ELEV-5](../DESIGN.md))
+- **R-ELEVATION-1** Height is one of five levels: `--elev-0` for the page, `--elev-1` for a card at rest, `--elev-2` for a lifted card, `--elev-3` for what floats and `--elev-4` for dialogs and sheets. Each has a hairline edge and black shadows, stronger in dark, where the top edge is lit by a 1px line. None glows. ([R-ELEV-1](../DESIGN.md), [R-ELEV-5](../DESIGN.md))
 - **R-ELEVATION-2** A thing rises one level at a time. Example: a hovered card goes from 1 to 2. ([R-ELEV-7](../DESIGN.md))
 
 ## Motion

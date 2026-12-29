@@ -18,7 +18,7 @@
 
   const still = { subscribe: () => () => {}, remove: () => {}, pause: () => {}, resume: () => {} };
   const id = $props.id();
-  let height = $state(40);
+  const height = $derived(40 + (description ? 28 : 0) + (action ? 42 : 0));
   let room = $state(350);
 </script>
 
@@ -45,6 +45,5 @@
     stackHovered={false}
     settled
     {room}
-    onheight={(next) => (height = next)}
   />
 </div>

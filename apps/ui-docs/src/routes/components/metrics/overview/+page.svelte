@@ -294,8 +294,10 @@
     text-decoration: underline;
     text-underline-offset: 3px;
   }
-  a:hover {
-    color: var(--text-default);
+  @media (hover: hover) and (pointer: fine) {
+    a:hover {
+      color: var(--text-default);
+    }
   }
   .demo {
     min-width: 0;

@@ -2,7 +2,7 @@
   import { onDestroy } from 'svelte';
   import { Button, LiveIsland } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
-  import { building, deployed, failed, long, pushing, queued } from '../demo';
+  import { building, deployed, failed, long, pushing, queued, untimed } from '../demo';
   import { Play } from '../play.svelte';
 
   const play = new Play();
@@ -45,6 +45,12 @@
       default: '2500',
       description: 'Milliseconds a finished one stays on show.'
     },
+    {
+      name: 'announce',
+      type: 'boolean',
+      default: 'true',
+      description: 'Reads changes out. Turn off when another one on the page already does.'
+    },
     { name: 'onopen', type: '(id) => void', description: 'Runs when someone opens an activity.' },
     { name: 'ondismiss', type: '(id) => void', description: 'Runs when one is dismissed.' }
   ];
@@ -71,16 +77,20 @@
     <State label="Long text"><LiveIsland inline activities={[long]} /></State>
     <State label="Open"><LiveIsland inline open activities={[building]} /></State>
     <State label="Open, failed"><LiveIsland inline open activities={[failed]} /></State>
+    <State label="Open, no clock"><LiveIsland inline open activities={[untimed]} /></State>
+    <State label="Open, several"
+      ><LiveIsland inline open activities={[building, queued, pushing]} /></State
+    >
     <State label="Long text, open"><LiveIsland inline open activities={[long]} /></State>
-  </StateGrid>
-  <StateGrid columns={2}>
     <State label="Live, at the top of the window">
       <div class="flex flex-wrap gap-2">
         <Button onclick={() => play.start('success')}>Play a deploy</Button>
         <Button onclick={() => play.start('error')}>Play a failure</Button>
         <Button onclick={play.retry}>Play a retry</Button>
+        <Button onclick={play.underway}>Play one under way</Button>
         <Button onclick={() => play.several('success')}>Play three deploys</Button>
         <Button onclick={() => play.several('error')}>Play three failures</Button>
+        <Button onclick={play.many}>Play sixteen deploys</Button>
       </div>
     </State>
   </StateGrid>

@@ -5,7 +5,7 @@
   let { host, size = 16 }: GitHostMarkProps = $props();
 </script>
 
-<span class="mark mark--{host}" style:--size="{size}px" aria-hidden="true">
+<span class="mark mark--{host}" style:--size="{size}px" aria-hidden="true" data-brand>
   {#if host === 'github'}
     <svg viewBox="0 0 24 24" fill="currentColor">
       <path

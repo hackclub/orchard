@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import {
   ACCENT_KEY,
   bothThemes,
@@ -8,6 +8,7 @@ import {
   expectNoOverflow,
   gotoDocs,
   isNarrow,
+  slowly,
   test
 } from './helpers';
 
@@ -23,7 +24,7 @@ type Frame = {
 declare global {
   interface Window {
     e2eFrames?: Promise<Frame[]>;
-    e2eActed?: number;
+    e2eDone?: (el?: Element) => boolean;
   }
 }
 
@@ -31,6 +32,8 @@ const accent = (page: Page) =>
   page.evaluate(() =>
     getComputedStyle(document.documentElement).getPropertyValue('--accent-7').trim()
   );
+
+const CHECKBOX = '/components/forms/checkbox';
 
 const NARROW = { width: 390, height: 844 };
 
@@ -50,42 +53,68 @@ const surface = (page: Page, [selector, pseudo]: Part) =>
       return { blur: backdropFilter, alpha: pen.getImageData(0, 0, 1, 1).data[3] / 255 };
     }, pseudo);
 
-async function record(page: Page, selector: string, act: () => Promise<unknown>, ms = 900) {
-  await page.evaluate(
-    ([target, time]) => {
-      const frames: Frame[] = [];
-      window.e2eActed = undefined;
-      window.e2eFrames = new Promise((resolve) => {
-        const tick = () => {
-          const el = [...document.querySelectorAll(target)].find(
-            (found) => found.getBoundingClientRect().width
-          );
-          if (el) {
-            const rect = el.getBoundingClientRect();
-            const { transform, scale, translate, opacity } = getComputedStyle(el);
-            frames.push({
-              pose: `${transform} ${scale} ${translate}`,
-              opacity: Number(opacity),
-              left: rect.left,
-              top: rect.top,
-              width: rect.width,
-              height: rect.height
-            });
-          }
-          if (performance.now() - (window.e2eActed ?? Infinity) < Number(time))
-            requestAnimationFrame(tick);
-          else resolve(frames);
-        };
-        requestAnimationFrame(tick);
-      });
-    },
-    [selector, String(ms)] as const
-  );
+async function capture(page: Page, selector: string) {
+  await page.evaluate((target) => {
+    const frames: Frame[] = [];
+    window.e2eDone = undefined;
+    window.e2eFrames = new Promise((resolve) => {
+      const tick = () => {
+        const el = [...document.querySelectorAll(target)].find(
+          (found) => found.getBoundingClientRect().width
+        );
+        if (el) {
+          const rect = el.getBoundingClientRect();
+          const { transform, scale, translate, opacity } = getComputedStyle(el);
+          frames.push({
+            pose: `${transform} ${scale} ${translate}`,
+            opacity: Number(opacity),
+            left: rect.left,
+            top: rect.top,
+            width: rect.width,
+            height: rect.height
+          });
+        }
+        if (window.e2eDone?.(el)) resolve(frames);
+        else requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+  }, selector);
+}
+
+async function record(
+  page: Page,
+  selector: string,
+  act: () => Promise<unknown>,
+  ms = 900,
+  path?: string
+) {
+  await capture(page, selector);
   await act();
-  return page.evaluate(() => {
-    window.e2eActed = performance.now();
+  return page.evaluate(
+    ({ time, to }) => {
+      let end = to ? 0 : performance.now() + time;
+      window.e2eDone = () => {
+        if (!end && location.pathname === to) end = performance.now() + time;
+        return end > 0 && performance.now() >= end;
+      };
+      return window.e2eFrames!;
+    },
+    { time: ms, to: path }
+  );
+}
+
+async function recordTravel(page: Page, selector: string, path: string, link: Locator) {
+  await capture(page, selector);
+  await link.click();
+  return page.evaluate((to) => {
+    window.e2eDone = (el) =>
+      !!el &&
+      location.pathname === to &&
+      !('sharedNav' in document.documentElement.dataset) &&
+      !el.closest('[data-shared-moving]');
     return window.e2eFrames!;
-  });
+  }, path);
 }
 
 const poses = (frames: Frame[]) => new Set(frames.map(({ pose }) => pose)).size;
@@ -180,8 +209,8 @@ test.describe('frame', () => {
     const theme = expect.stringMatching(/^Switch to (light|dark) theme$/);
     expect(names).toEqual(
       isNarrow(page)
-        ? ['Open navigation', 'Search components', 'Motion: full', theme]
-        : ['Search components', 'Motion: full', theme, 'Accent colour']
+        ? ['Open navigation', 'Search components', 'Show alignment', 'Motion: full', theme]
+        : ['Search components', 'Show alignment', 'Motion: full', theme, 'Accent colour']
     );
     const sizes = await page
       .getByRole('banner')
@@ -197,7 +226,9 @@ test.describe('frame', () => {
     const button = page.getByRole('button', { name: 'Open navigation' });
     const from = (await button.boundingBox())!;
     const [x, y] = [from.x + from.width / 2, from.y + from.height / 2];
-    const frames = await record(page, 'dialog[data-material]', () => button.click());
+    const frames = await slowly(page, () =>
+      record(page, 'dialog[data-material]', () => button.click(), 3600)
+    );
     const [first, last] = [frames[0], frames.at(-1)!];
     expect(first.opacity).toBeLessThan(0.5);
     expect(first.width).toBeLessThan(last.width);
@@ -215,7 +246,13 @@ test.describe('frame', () => {
     await gotoDocs(page, '/?tempo=1.5');
     const nav = page.getByRole('navigation', { name: 'Documentation' });
     const link = nav.getByRole('link', { name: 'Switch', exact: true });
-    const frames = await record(page, 'aside nav .plate', () => link.click(), 2000);
+    const frames = await record(
+      page,
+      'aside nav .plate',
+      () => link.click(),
+      2000,
+      '/components/forms/switch'
+    );
     const tops = frames.map(({ top }) => top);
     const [start, end] = [tops[0], tops.at(-1)!];
     expect(tops.filter((top) => top > start + 1 && top < end - 1).length).toBeGreaterThan(3);
@@ -265,7 +302,16 @@ test.describe('frame', () => {
     const list = page.getByRole('navigation', { name: 'On this page' });
     const current = list.locator('[aria-current]');
     const jump = (top: number) =>
-      page.evaluate((to) => scrollTo({ top: to, behavior: 'instant' }), top);
+      page.evaluate(
+        (to) =>
+          new Promise<void>((done) => {
+            const there = scrollY === to;
+            if (!there) addEventListener('scrollend', () => done(), { once: true });
+            scrollTo({ top: to, behavior: 'instant' });
+            if (there) done();
+          }),
+        top
+      );
     const pick = async (name: string) => {
       const settled = page.evaluate(
         () =>
@@ -327,7 +373,7 @@ test.describe('frame', () => {
       const tile = page.locator('.tiles > li').filter({ hasText: 'Checkbox' }).first();
       const from = (await tile.locator('.art > *').first().boundingBox())!;
       const link = tile.getByRole('link', { name: 'Checkbox' });
-      const frames = await record(page, 'main .sheet--stage > *', () => link.click(), 1800);
+      const frames = await recordTravel(page, 'main .sheet--stage > *', CHECKBOX, link);
       return { from, first: frames[0], last: frames.at(-1)!, frames };
     };
     const full = await open();
@@ -347,7 +393,7 @@ test.describe('frame', () => {
   test('a gallery title travels into its page', async ({ warmPage: page }) => {
     await gotoDocs(page, '/components');
     const tile = page.locator('.tiles').getByRole('link', { name: 'Checkbox' });
-    const frames = await record(page, 'main h1 span', () => tile.click(), 1800);
+    const frames = await recordTravel(page, 'main h1 span', CHECKBOX, tile);
     const title = page.getByRole('heading', { level: 1, name: 'Checkbox' }).locator('span');
     await expect.poll(async () => (await title.boundingBox())!.x).toBe(288);
     const { y } = (await title.boundingBox())!;
@@ -357,8 +403,13 @@ test.describe('frame', () => {
   test('code takes the place of the preview and the panel follows', async ({ warmPage: page }) => {
     await gotoDocs(page, '/components/forms/button?tempo=1.5');
     const example = page.getByRole('region', { name: 'Preview', exact: true });
-    const frames = await record(page, 'main .frame-box', () =>
-      example.getByRole('button', { name: /^Show code/ }).click()
+    const frames = await slowly(page, () =>
+      record(
+        page,
+        'main .frame-box',
+        () => example.getByRole('button', { name: /^Show code/ }).click(),
+        3600
+      )
     );
     expect(new Set(frames.map(({ height }) => Math.round(height))).size).toBeGreaterThan(3);
     await expect(example.getByRole('button', { name: 'Deploy app' })).toBeHidden();
@@ -401,12 +452,13 @@ test.describe('frame', () => {
       page,
       'aside nav .plate',
       () => nav.getByRole('link', { name: 'Motion', exact: true }).click(),
-      2000
+      2000,
+      '/motion'
     );
     expect(poses(jump)).toBeLessThanOrEqual(2);
     await gotoDocs(page, '/components');
     const tile = page.locator('.tiles').getByRole('link', { name: 'Checkbox' });
-    const title = await record(page, 'main h1 span', () => tile.click(), 2000);
+    const title = await recordTravel(page, 'main h1 span', CHECKBOX, tile);
     expect(poses(title)).toBe(1);
   });
 });
@@ -442,7 +494,7 @@ test.describe('docs shell', () => {
     await page.getByTestId('scheme-toggle').click();
     await expect(html).toHaveClass(before ? /^(?!.*\bdark\b)/ : /\bdark\b/);
     await page.reload();
-    await page.locator('html[data-ready]').waitFor({ state: 'attached' });
+    await page.locator('html[data-ready]:not(.font-wait)').waitFor({ state: 'attached' });
     expect(await html.evaluate((el) => el.classList.contains('dark'))).toBe(!before);
   });
 
@@ -453,7 +505,7 @@ test.describe('docs shell', () => {
     await page.getByRole('button', { name: 'Accent preset Blue' }).click();
     await expect.poll(() => accent(page)).not.toBe(initial);
     await page.reload();
-    await page.locator('html[data-ready]').waitFor({ state: 'attached' });
+    await page.locator('html[data-ready]:not(.font-wait)').waitFor({ state: 'attached' });
     await expect.poll(() => accent(page)).not.toBe(initial);
     expect(await page.evaluate((k) => localStorage.getItem(k), ACCENT_KEY)).not.toBeNull();
     await page.getByRole('button', { name: 'Accent colour' }).click();

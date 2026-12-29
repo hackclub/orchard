@@ -224,10 +224,6 @@
 		gap: var(--gap-related);
 		margin-block: calc(var(--space-2) * -1);
 	}
-	.rows :global(.button) {
-		border-radius: var(--radius-pill);
-		corner-shape: round;
-	}
 	.name {
 		min-width: 0;
 		overflow: hidden;
@@ -246,7 +242,6 @@
 	.who,
 	.timer {
 		flex-shrink: 0;
-		margin-left: var(--space-3);
 		color: var(--text-faint);
 	}
 	.who {

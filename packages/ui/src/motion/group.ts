@@ -1,11 +1,11 @@
-import { motionLevel, type MotionLevel } from '../motion';
 import { NEIGHBOR } from '../tokens/springs';
 import { layoutSize, localBox, type Box } from './geometry';
-import { drive } from './spring';
+
+const FINE = '(hover: hover) and (pointer: fine)';
 
 export type GroupMode = 'dim' | 'plate' | 'part';
 
-export type GroupOptions = { media?: boolean; rows?: string; glide?: boolean };
+export type GroupOptions = { media?: boolean; rows?: string };
 
 const SKIP =
   '[data-group-plate], [aria-hidden="true"], [aria-disabled="true"], :disabled, hr, [role="separator"], [role="presentation"], [role="none"]';
@@ -14,36 +14,25 @@ export function dims(siblings: number) {
   return siblings >= NEIGHBOR.min && siblings <= NEIGHBOR.max;
 }
 
-export type PlateMove = { glide: boolean; from: Box; to: Box };
-
-export function plateMove(current: Box | null, to: Box, level: MotionLevel): PlateMove {
-  if (!current || level !== 'full') return { glide: false, from: to, to };
-  return { glide: true, from: current, to };
-}
-
-export function plateTransform(shown: Box, target: Box) {
-  const sx = target.width ? shown.width / target.width : 1;
-  const sy = target.height ? shown.height / target.height : 1;
-  return `translate(${shown.left.toFixed(2)}px, ${shown.top.toFixed(2)}px) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
-}
-
 function plate(el: HTMLElement, options: GroupOptions) {
   const list = el.tagName === 'UL' || el.tagName === 'OL';
   const mark = document.createElement(list ? 'li' : 'span');
-  mark.dataset.groupPlate = options.glide === false ? 'instant' : '';
+  mark.dataset.groupPlate = '';
   mark.setAttribute('aria-hidden', 'true');
   if (list) mark.setAttribute('role', 'presentation');
   el.prepend(mark);
 
   let row: HTMLElement | null = null;
   let target: Box | null = null;
-  let hide = 0;
   let hovered: HTMLElement | null = null;
   let focused: HTMLElement | null = null;
 
-  const motion = drive({ left: 0, top: 0, width: 0, height: 0 }, (v) => {
-    if (target) mark.style.transform = plateTransform(v, target);
-  });
+  const place = (to: Box) => {
+    target = to;
+    mark.style.width = `${to.width}px`;
+    mark.style.height = `${to.height}px`;
+    mark.style.transform = `translate(${to.left.toFixed(2)}px, ${to.top.toFixed(2)}px)`;
+  };
 
   const rowOf = (node: EventTarget | null) => {
     if (!(node instanceof Element) || !el.contains(node)) return null;
@@ -64,43 +53,24 @@ function plate(el: HTMLElement, options: GroupOptions) {
     });
 
   const show = (item: HTMLElement) => {
-    clearTimeout(hide);
-    hide = 0;
-    const shown = 'on' in mark.dataset;
-    if (item === row && shown) return;
+    if (item === row && 'on' in mark.dataset) return;
     row = item;
-    const to = boxOf(item);
     const style = getComputedStyle(item);
     mark.style.borderRadius = style.borderRadius;
     mark.style.setProperty('corner-shape', style.getPropertyValue('corner-shape'));
-    mark.style.width = `${to.width}px`;
-    mark.style.height = `${to.height}px`;
-    const glides = shown && options.glide !== false;
-    const move = plateMove(glides ? { ...motion.values } : null, to, motionLevel());
-    target = to;
-    if (move.glide) {
-      motion.to(to, 'glide', Math.hypot(to.left - move.from.left, to.top - move.from.top));
-      mark.style.transform = plateTransform(motion.values, to);
-    } else {
-      motion.stop();
-      motion.jump(to);
-    }
+    place(boxOf(item));
     mark.dataset.on = '';
   };
 
   const settle = () => {
     const next = hovered ?? focused;
     if (next?.isConnected) return show(next);
-    if (hide) return;
-    hide = window.setTimeout(() => {
-      hide = 0;
-      row = null;
-      delete mark.dataset.on;
-    }, NEIGHBOR.grace);
+    row = null;
+    delete mark.dataset.on;
   };
 
   const over = (event: PointerEvent) => {
-    if (event.pointerType === 'touch') return;
+    if (event.pointerType === 'touch' || !matchMedia(FINE).matches) return;
     hovered = rowOf(event.target);
     settle();
   };
@@ -118,13 +88,7 @@ function plate(el: HTMLElement, options: GroupOptions) {
     settle();
   };
   const replace = () => {
-    if (!row?.isConnected || !('on' in mark.dataset)) return;
-    const to = boxOf(row);
-    target = to;
-    mark.style.width = `${to.width}px`;
-    mark.style.height = `${to.height}px`;
-    motion.stop();
-    motion.jump(to);
+    if (row?.isConnected && 'on' in mark.dataset) place(boxOf(row));
   };
   const placed = new ResizeObserver(replace);
   placed.observe(el);
@@ -160,8 +124,6 @@ function plate(el: HTMLElement, options: GroupOptions) {
     el.removeEventListener('focusout', focusout);
     placed.disconnect();
     changed.disconnect();
-    clearTimeout(hide);
-    motion.stop();
     mark.remove();
   };
 }

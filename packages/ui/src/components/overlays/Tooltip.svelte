@@ -148,7 +148,7 @@
     justify-content: center;
     min-width: 1rem;
     height: 1rem;
-    padding: 0 0.1875rem;
+    padding: 0 var(--space-1);
     border-radius: calc(var(--radius-mark-sm) * var(--corner-scale));
     corner-shape: var(--corner);
     background: color-mix(in oklab, var(--ink) calc(var(--wash-press) * 100%), transparent);

@@ -49,14 +49,16 @@
     width: 1.75rem;
     height: 1.75rem;
     border: 3px solid var(--bg-raised);
-    border-radius: 999px;
+    border-radius: 50%;
     background: var(--swatch);
     box-shadow: 0 0 0 1px var(--border-default);
     cursor: pointer;
     transition: box-shadow var(--dur-fast) var(--ease-out);
   }
-  .swatch:hover {
-    box-shadow: 0 0 0 1px var(--border-strong);
+  @media (hover: hover) and (pointer: fine) {
+    .swatch:hover {
+      box-shadow: 0 0 0 1px var(--border-strong);
+    }
   }
   .swatch[aria-pressed='true'] {
     box-shadow: 0 0 0 2px var(--swatch);

@@ -44,7 +44,7 @@
   }
 </script>
 
-<div class="root" class:root--disabled={disabled}>
+<div class="root" class:root--disabled={disabled} data-disabled={disabled || undefined}>
   <ColorPicker {label} {value} {against} {againstRole} {disabled} onchange={set}>
     {#snippet trigger(props)}
       <button
@@ -105,8 +105,10 @@
     corner-shape: var(--corner);
     transition: background-color var(--fade-color) var(--curve-out);
   }
-  .root:hover {
-    background-color: var(--fill-quiet);
+  @media (hover: hover) and (pointer: fine) {
+    .root:hover {
+      background-color: var(--fill-quiet);
+    }
   }
   .swatch {
     position: relative;
@@ -120,9 +122,7 @@
     padding: 0;
     cursor: pointer;
     background-color: var(--color);
-    box-shadow:
-      inset 0 0 0 1px var(--rule-strong),
-      var(--elev-1);
+    box-shadow: var(--elev-1);
   }
   .text {
     flex: 1;
@@ -166,25 +166,31 @@
       background-color var(--fade-color) var(--curve-out),
       color var(--fade-color) var(--curve-out);
   }
-  .hex:hover:not(:disabled) {
-    border-color: var(--border-default);
+  @media (hover: hover) and (pointer: fine) {
+    .hex:not(.hex--invalid):hover:not(:disabled) {
+      border-color: var(--border-default);
+    }
   }
   .hex:focus {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
     background-color: var(--bg-surface);
     color: var(--text-default);
-    text-align: left;
   }
-  .hex--invalid:focus {
+  .hex--invalid {
     border-color: var(--status-error);
     color: var(--status-error);
   }
-  .root--disabled {
-    opacity: 0.5;
+  .root--disabled :is(.label, .desc, .hex) {
+    color: var(--text-faint);
   }
-  .root--disabled:hover {
-    background-color: transparent;
+  .root--disabled .swatch {
+    filter: grayscale(1);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .root--disabled:hover {
+      background-color: transparent;
+    }
   }
   .swatch:disabled,
   .hex:disabled {

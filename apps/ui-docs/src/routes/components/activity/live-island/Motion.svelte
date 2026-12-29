@@ -20,7 +20,14 @@
 </script>
 
 <div class="grid w-full justify-items-center gap-6" bind:this={stage}>
-  <div class="h-10 w-full"><LiveIsland inline activities={cycle.activities} hold={60_000} /></div>
+  <div class="grid w-full grid-cols-1 gap-6 md:grid-cols-2">
+    <div class="h-40">
+      <LiveIsland inline announce={false} activities={cycle.activities} hold={60_000} />
+    </div>
+    <div class="h-40">
+      <LiveIsland inline open announce={false} activities={cycle.activities} hold={60_000} />
+    </div>
+  </div>
   <IconButton
     icon={cycle.paused ? Play : Pause}
     label={cycle.paused ? 'Play the demo' : 'Pause the demo'}

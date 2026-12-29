@@ -71,9 +71,7 @@ export const LIFT_GROWTH = 4;
 
 export const WASH = { hover: 0.07, press: 0.11 } as const;
 
-export const TILT = { degrees: 2, perspective: 1000, shift: 4, minWidth: 160 } as const;
-
-export const SHINE = { size: 0.6, media: 0.16, text: 0.04 } as const;
+export const HOVER = { in: 140, out: 120 } as const;
 
 export const NEIGHBOR = {
   dim: 0.92,

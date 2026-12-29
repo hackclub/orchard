@@ -57,10 +57,10 @@ describe('lists', () => {
     expect(out).not.toMatch(/\stitle=/);
   });
 
-  it('starts the separator inside the text column', () => {
+  it('runs the separator edge to edge', () => {
     const css = style('ListRow');
-    expect(css).toMatch(/\.content::before \{[^}]*inset-inline: 0 /);
-    expect(css).toMatch(/\.content::before \{[^}]*height: 1px;/);
+    expect(css).toMatch(/\.row::before \{[^}]*inset-inline: var\(--row-line, 0px\)/);
+    expect(css).toMatch(/\.row::before \{[^}]*height: 1px;/);
   });
 
   it('keeps names, headings and actions readable', () => {

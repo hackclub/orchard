@@ -150,9 +150,13 @@
     text-decoration: none;
     transition: color var(--fade-color) var(--curve-out);
   }
-  a:hover,
   a[aria-current] {
     color: var(--text-default);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    a:hover {
+      color: var(--text-default);
+    }
   }
   a:focus-visible {
     outline-offset: -2px;

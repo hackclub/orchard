@@ -277,9 +277,11 @@
 		font-weight: var(--weight-medium);
 		text-decoration: none;
 	}
-	.name:hover span {
-		text-decoration: underline;
-		text-underline-offset: 0.2em;
+	@media (hover: hover) and (pointer: fine) {
+		.name:hover span {
+			text-decoration: underline;
+			text-underline-offset: 0.2em;
+		}
 	}
 	.ident {
 		display: flex;

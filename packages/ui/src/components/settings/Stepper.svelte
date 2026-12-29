@@ -103,6 +103,7 @@
 <div
   class="stepper stepper--{size} "
   class:stepper--disabled={disabled}
+  data-disabled={disabled || undefined}
   role="group"
   aria-label={label}
 >
@@ -179,8 +180,9 @@
   .stepper--sm .suffix {
     font-size: var(--text-footnote);
   }
-  .stepper--disabled {
-    opacity: 0.45;
+  .stepper--disabled,
+  .stepper--disabled :is(.num, .suffix) {
+    color: var(--text-faint);
   }
   .step {
     display: grid;
@@ -198,16 +200,17 @@
       background-color var(--fade-color) var(--curve-out), color var(--fade-color) var(--curve-out),
       opacity var(--fade-color) var(--curve-out);
   }
-  .step:hover:not(:disabled) {
-    background: var(--bg-hover);
-    color: var(--text-default);
+  @media (hover: hover) and (pointer: fine) {
+    .step:hover:not(:disabled) {
+      background: var(--bg-hover);
+      color: var(--text-default);
+    }
   }
   .step:active:not(:disabled) {
     background: var(--bg-active);
   }
   .step:disabled {
     color: var(--text-faint);
-    opacity: 0.6;
     cursor: default;
   }
   .step:focus-visible {
@@ -253,10 +256,10 @@
     outline-offset: var(--focus-ring-offset);
   }
   .stepper:has(:global([aria-invalid='true'])) {
-    box-shadow: inset 0 0 0 1px var(--red-6);
+    box-shadow: inset 0 0 0 1px var(--status-error);
   }
   .stepper:has(:global([aria-invalid='true']:focus-visible)) {
-    box-shadow: inset 0 0 0 1px var(--red-solid);
+    box-shadow: inset 0 0 0 1px var(--status-error);
   }
   .suffix {
     font-size: var(--text-callout);

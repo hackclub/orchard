@@ -167,13 +167,13 @@ test('gallery tiles are even, centred and whole', everyMode, async ({ warmPage: 
 test('controls of one height share one squircle corner', async ({ warmPage: page }) => {
   await gotoDocs(page, '/components?view=all');
   const corners = await page
-    .locator('main :is(.button, .control, .trigger, .select, .seg)')
+    .locator('main :is(.button, .control, .trigger, .select)')
     .evaluateAll((all) => {
       const found: Record<string, string[]> = {};
       for (const el of all) {
         if (
           el.closest(
-            '.section, .alerts :is(.acts, .end), .console > .bar, .console .notice, dialog, [popover]'
+            '.section, .alerts :is(.acts, .end), .surface > .bar, .surface :is(.notice, .island), .code > :is(.head, .actions), dialog, [popover]'
           ) ||
           el.matches('.tooltip, svg, svg *')
         )

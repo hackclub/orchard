@@ -74,7 +74,7 @@ const KEPT_HEX: Kept = {
 };
 
 const KEPT_TOKENS: Kept = {
-	'DatabaseProvisioning.svelte': { count: 22, reason: NO_FIELD_TOKENS },
+	'DatabaseProvisioning.svelte': { count: 21, reason: NO_FIELD_TOKENS },
 	'ErrorPage.svelte': { count: 1, reason: NO_FIELD_TOKENS },
 	'InvitationWelcome.svelte': { count: 4, reason: NO_FIELD_TOKENS },
 	'OnboardingModal.svelte': { count: 4, reason: NO_FIELD_TOKENS }
@@ -86,7 +86,7 @@ const KEPT_RAW: Kept = {
 	'telemetry/TelemetryPrompt.svelte': { count: 1, reason: `text link: ${OWN_SHAPE}` },
 	'CliModal.svelte': { count: 1, reason: OWN_SHAPE },
 	'DatabaseProvisioning.svelte': { count: 3, reason: `panel header rows: ${OWN_SHAPE}` },
-	'DeploymentMetrics.svelte': { count: 12, reason: UNRENDERED },
+	'DeploymentMetrics.svelte': { count: 8, reason: UNRENDERED },
 	'InvitationWelcome.svelte': { count: 5, reason: `steps and back links: ${OWN_SHAPE}` },
 	'NewResourceModal.svelte': {
 		count: 5,
@@ -260,6 +260,7 @@ const APP_HOMES = [
 	]),
 	'html:root.reduce-transparency',
 	'[data-scheme]',
+	"[data-scheme='light']",
 	"[data-scheme='dark']"
 ];
 const TOKEN_HOMES = [
@@ -267,7 +268,8 @@ const TOKEN_HOMES = [
 	'html:root.dark',
 	'html:root:root',
 	...['html.contrast-high', 'html:root', 'html:root:root'].map((mode) => `${mode} [data-scheme]`),
-	...['html.contrast-high', 'html:root'].map((mode) => `${mode} [data-scheme='dark']`)
+	...['html.contrast-high', 'html:root'].map((mode) => `${mode} [data-scheme='dark']`),
+	...['thin', 'regular', 'chrome'].map((name) => `[data-material='${name}']`)
 ];
 
 const coloursOutside = (homes: string[], rules: typeof RULES) =>

@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
-import { everyMode, expectNoOverflow, gotoDocs, test } from '../e2e/helpers';
+import { everyMode, expectNoOverflow, gotoDocs, slowly, slowMotion, test } from '../e2e/helpers';
 
 const PAGES = [
   'job-card',
@@ -91,8 +91,10 @@ async function film(
     tick();
     (el as Element & { film?: string[] }).film = seen;
   }, read);
-  await act();
-  await target.page().waitForTimeout(time);
+  await slowly(target.page(), async () => {
+    await act();
+    await target.page().waitForTimeout(time * 4);
+  });
   const seen = await subject.evaluate((el) => {
     const held = el as Element & { film?: string[]; filming?: number };
     cancelAnimationFrame(held.filming!);
@@ -118,6 +120,7 @@ const shown = (target: Locator) =>
 test('removing a step glides the next one up', async ({ page }) => {
   await gotoDocs(page, `${at('job-form')}?tempo=1.5`);
   const next = page.locator('main [data-step-row]:visible').nth(1);
+  await slowMotion(page);
   const path = await film(next, 'top', () =>
     page.getByRole('button', { name: 'Remove step' }).first().click()
   );
@@ -127,6 +130,7 @@ test('removing a step glides the next one up', async ({ page }) => {
 test('moving a step glides both and keeps the button focused', async ({ page }) => {
   await gotoDocs(page, `${at('job-form')}?tempo=1.5`);
   const first = page.locator('main [data-step-row]:visible').first();
+  await slowMotion(page);
   const path = await film(first, 'top', async () => {
     await first.getByRole('button', { name: 'Move down' }).focus();
     await page.keyboard.press('Enter');
@@ -142,6 +146,7 @@ test('an opened step grows and pushes the next one down', async ({ page }) => {
     .filter({ hasText: /render|resize|send/ });
   await steps.nth(1).click();
   await page.waitForTimeout(700);
+  await slowMotion(page);
   const path = await film(steps.nth(2), 'top', () => steps.nth(1).click());
   expect(path.length).toBeGreaterThan(5);
 });
@@ -159,11 +164,13 @@ test('tabbing to a step gives a ring and a lift', async ({ page }) => {
 
 test('step output nests its corners in its frame', async ({ page }) => {
   await gotoDocs(page, at('step-logs'));
-  const inner = page.locator('main .logs:visible').first();
-  const outer = inner.locator('..');
-  const inset = (await box(inner)).left - (await box(outer)).left;
-  expect(inset).toBeGreaterThan(0);
-  expect(await radius(inner)).toBeCloseTo((await radius(outer)) - inset, 1);
+  const outer = page.locator('main').getByRole('group', { name: 'Step output' }).first();
+  const inner = outer.getByRole('button', { name: 'Expand output' });
+  const inset = (await box(inner)).top - (await box(outer)).top;
+  expect(inset).toBe(8);
+  const frame = await radius(outer);
+  expect(frame).toBeCloseTo(24, 1);
+  expect(await radius(inner)).toBeCloseTo(Math.min(10, frame - inset), 1);
 });
 
 test('with reduced motion steps change without travelling', async ({ page }) => {
@@ -267,6 +274,7 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const)
       .locator('.state')
       .first();
     await next.scrollIntoViewIfNeeded();
+    await slowMotion(page);
     const seen = await ring.evaluate(async (el) => {
       const button = [...document.querySelectorAll('button')].find(
         (one) => one.textContent?.trim() === 'Next status'
@@ -279,7 +287,7 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const)
         }));
       const frames: ReturnType<typeof read>[] = [];
       button.click();
-      for (let i = 0; i < 40; i++) {
+      for (let i = 0; i < 40 || el.querySelectorAll('.mark').length > 1; i++) {
         await new Promise(requestAnimationFrame);
         frames.push(read());
       }

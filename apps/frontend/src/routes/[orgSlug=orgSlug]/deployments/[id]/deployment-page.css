@@ -16,8 +16,10 @@
 	margin-inline: calc(var(--space-3) * -1);
 }
 
-.dm-toggle-row:hover {
-	background-color: var(--fill-quiet);
+@media (hover: hover) and (pointer: fine) {
+	.dm-toggle-row:hover {
+		background-color: var(--fill-quiet);
+	}
 }
 
 .dm-toggle-text {
@@ -99,17 +101,19 @@
 	background-color: var(--surface-bg);
 	border-color: var(--surface-border);
 	color: var(--text-default);
-	box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
+	box-shadow: var(--elev-1);
 }
 
-:root.dark .tabs-trigger[data-active] {
-	box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
-}
-
-.tabs-trigger:hover,
 .tabs-trigger:focus-visible {
 	background-color: var(--control-hover-bg);
 	color: var(--text-default);
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.tabs-trigger:hover {
+		background-color: var(--bg-hover);
+		color: var(--text-default);
+	}
 }
 
 .tab-panel {
@@ -199,14 +203,18 @@
 .dep-header-card--hasbg .dep-meta-link {
 	color: rgba(255, 255, 255, 0.78);
 }
-.dep-header-card--hasbg .dep-meta-link:hover {
-	color: var(--on-solid);
+@media (hover: hover) and (pointer: fine) {
+	.dep-header-card--hasbg .dep-meta-link:hover {
+		color: var(--on-solid);
+	}
 }
 .dep-header-card--hasbg .dep-meta-domain {
 	color: rgba(255, 255, 255, 0.55);
 }
-.dep-header-card--hasbg .dep-meta-domain:hover {
-	color: var(--on-solid);
+@media (hover: hover) and (pointer: fine) {
+	.dep-header-card--hasbg .dep-meta-domain:hover {
+		color: var(--on-solid);
+	}
 }
 .dep-header-card--hasbg .dep-meta-domain-icon {
 	opacity: 0.4;
@@ -394,9 +402,11 @@ html.reduce-transparency .dep-header-card--hasbg .dep-env-chip {
 	flex-shrink: 0;
 }
 
-.dep-rename-btn:hover {
-	background: var(--bg-hover);
-	color: var(--text-default);
+@media (hover: hover) and (pointer: fine) {
+	.dep-rename-btn:hover {
+		background: var(--bg-hover);
+		color: var(--text-default);
+	}
 }
 
 .dep-header-domains {
@@ -414,9 +424,11 @@ html.reduce-transparency .dep-header-card--hasbg .dep-env-chip {
 		background-color var(--fade-color) var(--curve-out),
 		color var(--fade-color) var(--curve-out);
 }
-.dep-delete-btn:hover {
-	background-color: var(--status-error) !important;
-	color: var(--text-on-accent) !important;
+@media (hover: hover) and (pointer: fine) {
+	.dep-delete-btn:hover {
+		background-color: var(--status-error) !important;
+		color: var(--text-on-accent) !important;
+	}
 }
 
 /* Meta: single line of supporting text. Same baseline, no chips, no borders. */
@@ -445,13 +457,17 @@ a.dep-meta-lead-link {
 	text-decoration: none;
 	transition: color var(--fade-color) var(--curve-out);
 }
-a.dep-meta-lead-link:hover {
-	color: var(--text-default);
-	text-decoration: underline;
-	text-underline-offset: 2px;
+@media (hover: hover) and (pointer: fine) {
+	a.dep-meta-lead-link:hover {
+		color: var(--text-default);
+		text-decoration: underline;
+		text-underline-offset: 2px;
+	}
 }
-.dep-header-card--hasbg a.dep-meta-lead-link:hover {
-	color: var(--on-solid);
+@media (hover: hover) and (pointer: fine) {
+	.dep-header-card--hasbg a.dep-meta-lead-link:hover {
+		color: var(--on-solid);
+	}
 }
 
 .dep-meta-mono {
@@ -475,10 +491,12 @@ a.dep-meta-lead-link:hover {
 	font-weight: 600;
 	transition: color var(--fade-color) var(--curve-out);
 }
-.dep-meta-link:hover {
-	color: var(--text-default);
-	text-decoration: underline;
-	text-underline-offset: 3px;
+@media (hover: hover) and (pointer: fine) {
+	.dep-meta-link:hover {
+		color: var(--text-default);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
 }
 
 .dep-meta-button {
@@ -507,13 +525,17 @@ a.dep-meta-lead-link:hover {
 	opacity: 0.4;
 	transition: opacity var(--fade-in) var(--curve-out);
 }
-.dep-meta-domain:hover {
-	color: var(--text-default);
-	text-decoration: underline;
-	text-underline-offset: 4px;
+@media (hover: hover) and (pointer: fine) {
+	.dep-meta-domain:hover {
+		color: var(--text-default);
+		text-decoration: underline;
+		text-underline-offset: 4px;
+	}
 }
-.dep-meta-domain:hover .dep-meta-domain-icon {
-	opacity: 1;
+@media (hover: hover) and (pointer: fine) {
+	.dep-meta-domain:hover .dep-meta-domain-icon {
+		opacity: 1;
+	}
 }
 
 .dep-tabs {
@@ -549,9 +571,11 @@ a.dep-meta-lead-link:hover {
 	transition: color var(--fade-color) var(--curve-out);
 }
 
-.dep-tab:hover {
-	color: var(--text-default);
-	background: transparent;
+@media (hover: hover) and (pointer: fine) {
+	.dep-tab:hover {
+		color: var(--text-default);
+		background: transparent;
+	}
 }
 
 .dep-tab[data-active] {
@@ -578,9 +602,11 @@ a.dep-meta-lead-link:hover {
 	cursor: pointer;
 }
 
-.btn-icon:hover {
-	color: var(--text-default);
-	background-color: color-mix(in srgb, var(--surface-border) 50%, transparent);
+@media (hover: hover) and (pointer: fine) {
+	.btn-icon:hover {
+		color: var(--text-default);
+		background-color: color-mix(in srgb, var(--surface-border) 50%, transparent);
+	}
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -628,9 +654,11 @@ a.dep-meta-lead-link:hover {
 	white-space: nowrap;
 	flex-shrink: 0;
 }
-.console-btn:hover:not(:disabled) {
-	background: var(--console-hover);
-	color: var(--console-text);
+@media (hover: hover) and (pointer: fine) {
+	.console-btn:hover:not(:disabled) {
+		background: var(--console-hover);
+		color: var(--console-text);
+	}
 }
 .console-btn:disabled {
 	opacity: 0.4;
@@ -649,8 +677,10 @@ a.dep-meta-lead-link:hover {
 	border-color: var(--console-edge);
 	background: var(--console-quiet);
 }
-.console-btn--outline:hover:not(:disabled) {
-	border-color: color-mix(in srgb, var(--console-edge) 60%, var(--console-strong));
+@media (hover: hover) and (pointer: fine) {
+	.console-btn--outline:hover:not(:disabled) {
+		border-color: color-mix(in srgb, var(--console-edge) 60%, var(--console-strong));
+	}
 }
 .console-btn--icon {
 	padding: var(--space-1);
@@ -659,15 +689,19 @@ a.dep-meta-lead-link:hover {
 	color: var(--online-indicator);
 	background: color-mix(in srgb, var(--online-indicator) 12%, transparent);
 }
-.console-btn--live:hover:not(:disabled) {
-	color: var(--online-indicator);
-	background: color-mix(in srgb, var(--online-indicator) 18%, transparent);
+@media (hover: hover) and (pointer: fine) {
+	.console-btn--live:hover:not(:disabled) {
+		color: var(--online-indicator);
+		background: color-mix(in srgb, var(--online-indicator) 18%, transparent);
+	}
 }
 .console-btn--warn {
 	color: var(--away-indicator);
 }
-.console-btn--warn:hover:not(:disabled) {
-	color: var(--away-indicator);
+@media (hover: hover) and (pointer: fine) {
+	.console-btn--warn:hover:not(:disabled) {
+		color: var(--away-indicator);
+	}
 }
 
 .console-tab-close {
@@ -683,9 +717,11 @@ a.dep-meta-lead-link:hover {
 		opacity var(--fade-in) var(--curve-out),
 		background var(--fade-color) var(--curve-out);
 }
-.console-tab-close:hover {
-	opacity: 1;
-	background: var(--console-hover);
+@media (hover: hover) and (pointer: fine) {
+	.console-tab-close:hover {
+		opacity: 1;
+		background: var(--console-hover);
+	}
 }
 
 .console-toolbar-right {
@@ -736,8 +772,10 @@ a.dep-meta-lead-link:hover {
 	box-shadow: var(--elev-3);
 	transition: background var(--fade-color) var(--curve-out);
 }
-.console-newlogs:hover {
-	background: color-mix(in srgb, var(--console-raised) 88%, var(--console-strong));
+@media (hover: hover) and (pointer: fine) {
+	.console-newlogs:hover {
+		background: color-mix(in srgb, var(--console-raised) 88%, var(--console-strong));
+	}
 }
 
 .console-body {
@@ -866,8 +904,10 @@ a.dep-meta-lead-link:hover {
 	font-weight: 600;
 	cursor: pointer;
 }
-.pv-b-act:hover {
-	opacity: 0.72;
+@media (hover: hover) and (pointer: fine) {
+	.pv-b-act:hover {
+		opacity: 0.72;
+	}
 }
 
 /* Toggle switch */
@@ -1111,8 +1151,10 @@ a.dep-meta-lead-link:hover {
 	transition: color var(--fade-color) var(--curve-out);
 }
 
-.dom-advanced-trigger:hover {
-	color: var(--text-muted);
+@media (hover: hover) and (pointer: fine) {
+	.dom-advanced-trigger:hover {
+		color: var(--text-muted);
+	}
 }
 
 .dom-advanced-chevron {
@@ -1186,8 +1228,10 @@ a.dep-meta-lead-link:hover {
 	transition: color var(--fade-color) var(--curve-out);
 }
 
-.dns-copy:hover {
-	color: var(--accent);
+@media (hover: hover) and (pointer: fine) {
+	.dns-copy:hover {
+		color: var(--accent);
+	}
 }
 
 .dns-copy-icon {
@@ -1269,8 +1313,10 @@ a.dep-meta-lead-link:hover {
 	border-bottom: none;
 }
 
-.dep-list-row:not(.dep-list-row--head):hover {
-	background-color: color-mix(in srgb, var(--surface-border) 25%, transparent);
+@media (hover: hover) and (pointer: fine) {
+	.dep-list-row:not(.dep-list-row--head):hover {
+		background-color: color-mix(in srgb, var(--surface-border) 25%, transparent);
+	}
 }
 
 .dep-list-row--head {
@@ -1286,16 +1332,20 @@ a.dep-meta-lead-link:hover {
 	background-color: color-mix(in srgb, var(--surface-border) 15%, transparent);
 }
 
-.dep-list-row--head:hover {
-	background-color: color-mix(in srgb, var(--surface-border) 15%, transparent);
+@media (hover: hover) and (pointer: fine) {
+	.dep-list-row--head:hover {
+		background-color: color-mix(in srgb, var(--surface-border) 15%, transparent);
+	}
 }
 
 .dep-list-row--active {
 	background-color: color-mix(in srgb, #22c55e 5%, transparent);
 }
 
-.dep-list-row--active:hover {
-	background-color: color-mix(in srgb, #22c55e 10%, transparent);
+@media (hover: hover) and (pointer: fine) {
+	.dep-list-row--active:hover {
+		background-color: color-mix(in srgb, #22c55e 10%, transparent);
+	}
 }
 
 .dep-status {
@@ -1407,9 +1457,11 @@ a.dep-meta-lead-link:hover {
 	text-decoration: none;
 }
 
-.dep-mini-chip--link:hover {
-	opacity: 1;
-	border-color: color-mix(in srgb, var(--sidebar-text-active-border) 40%, var(--surface-border));
+@media (hover: hover) and (pointer: fine) {
+	.dep-mini-chip--link:hover {
+		opacity: 1;
+		border-color: color-mix(in srgb, var(--sidebar-text-active-border) 40%, var(--surface-border));
+	}
 }
 
 .dep-meta-text {
@@ -1443,8 +1495,10 @@ a.dep-meta-lead-link:hover {
 	transition: opacity var(--fade-in) var(--curve-out);
 }
 
-.dep-list-row:hover .dep-col-actions {
-	opacity: 1;
+@media (hover: hover) and (pointer: fine) {
+	.dep-list-row:hover .dep-col-actions {
+		opacity: 1;
+	}
 }
 
 .dep-action-btn {
@@ -1464,14 +1518,18 @@ a.dep-meta-lead-link:hover {
 		border-color var(--fade-color) var(--curve-out);
 }
 
-.dep-action-btn:hover {
-	background-color: color-mix(in srgb, var(--surface-border) 60%, transparent);
-	border-color: var(--surface-border);
+@media (hover: hover) and (pointer: fine) {
+	.dep-action-btn:hover {
+		background-color: color-mix(in srgb, var(--surface-border) 60%, transparent);
+		border-color: var(--surface-border);
+	}
 }
 
-.dep-action-btn--primary:hover {
-	border-color: color-mix(in srgb, var(--sidebar-text-active-border) 50%, var(--surface-border));
-	color: var(--sidebar-text-active-border);
+@media (hover: hover) and (pointer: fine) {
+	.dep-action-btn--primary:hover {
+		border-color: color-mix(in srgb, var(--sidebar-text-active-border) 50%, var(--surface-border));
+		color: var(--sidebar-text-active-border);
+	}
 }
 
 .dep-list-empty {
@@ -1587,8 +1645,10 @@ a.dep-meta-lead-link:hover {
 	transition: background-color var(--fade-color) var(--curve-out);
 }
 
-.sse-reload-btn:hover {
-	background-color: color-mix(in srgb, currentColor 14%, transparent);
+@media (hover: hover) and (pointer: fine) {
+	.sse-reload-btn:hover {
+		background-color: color-mix(in srgb, currentColor 14%, transparent);
+	}
 }
 
 @media (max-width: 640px) {
@@ -1678,9 +1738,11 @@ a.dep-meta-lead-link:hover {
 		color var(--fade-color) var(--curve-out),
 		background-color var(--fade-color) var(--curve-out);
 }
-.dep-toolbar-tab:hover {
-	color: var(--text-default);
-	background-color: var(--fill-quiet);
+@media (hover: hover) and (pointer: fine) {
+	.dep-toolbar-tab:hover {
+		color: var(--text-default);
+		background-color: var(--fill-quiet);
+	}
 }
 .dep-toolbar-tab[aria-selected='true'] {
 	color: var(--text-default);
@@ -1697,7 +1759,7 @@ a.dep-meta-lead-link:hover {
 }
 
 .dep-shell {
-	--section-r: var(--radius-widget);
+	--section-r: var(--radius-card);
 	display: flex;
 	flex-direction: column;
 	min-height: 100%;
@@ -1748,9 +1810,11 @@ a.dep-meta-lead-link:hover {
 		background-color var(--fade-color) var(--curve-out);
 }
 
-.svc-internal-row:hover {
-	color: var(--text-default);
-	background-color: var(--bg-hover);
+@media (hover: hover) and (pointer: fine) {
+	.svc-internal-row:hover {
+		color: var(--text-default);
+		background-color: var(--bg-hover);
+	}
 }
 
 .svc-internal-url {
@@ -1788,81 +1852,6 @@ a.dep-meta-lead-link:hover {
 	height: 0.35rem;
 	border-radius: var(--radius-pill);
 	background: var(--status-warning);
-}
-
-html.vt-console::view-transition-group(console) {
-	animation-duration: var(--spring-bounce-duration);
-	animation-timing-function: var(--spring-bounce);
-}
-html.vt-console::view-transition-image-pair(console) {
-	overflow: clip;
-	background: var(--console-bg);
-	animation: var(--spring-bounce-duration) var(--spring-bounce) both;
-}
-html.vt-console-open::view-transition-image-pair(console) {
-	animation-name: console-vt-square;
-}
-html.vt-console-close::view-transition-image-pair(console) {
-	animation-name: console-vt-round;
-}
-html.vt-console::view-transition-old(console),
-html.vt-console::view-transition-new(console) {
-	width: 100%;
-	height: 100%;
-	object-fit: none;
-	object-position: left top;
-	mix-blend-mode: normal;
-}
-html.vt-console-open::view-transition-old(console) {
-	animation: console-vt-out var(--fade-out) var(--curve-in) both;
-}
-html.vt-console-open::view-transition-new(console) {
-	animation: console-vt-in var(--fade-in) var(--curve-out) var(--fade-out) both;
-}
-html.vt-console-close::view-transition-old(console) {
-	animation: console-vt-out var(--fade-out) var(--curve-in)
-		calc(var(--spring-bounce-duration) * 0.34) both;
-}
-html.vt-console-close::view-transition-new(console) {
-	animation: console-vt-in var(--fade-in) var(--curve-out)
-		calc(var(--spring-bounce-duration) * 0.52) both;
-}
-html.vt-console::view-transition-old(root),
-html.vt-console::view-transition-new(root) {
-	animation: none;
-	mix-blend-mode: normal;
-}
-html.vt-console-open::view-transition-new(root),
-html.vt-console-close::view-transition-old(root) {
-	display: none;
-}
-@keyframes console-vt-in {
-	from {
-		opacity: 0;
-	}
-}
-@keyframes console-vt-out {
-	to {
-		opacity: 0;
-	}
-}
-@keyframes console-vt-square {
-	from {
-		border-radius: calc(var(--radius-widget) * var(--corner-scale));
-		corner-shape: var(--corner);
-	}
-	to {
-		border-radius: 0;
-	}
-}
-@keyframes console-vt-round {
-	from {
-		border-radius: 0;
-	}
-	to {
-		border-radius: calc(var(--radius-widget) * var(--corner-scale));
-		corner-shape: var(--corner);
-	}
 }
 
 .build-log-body {

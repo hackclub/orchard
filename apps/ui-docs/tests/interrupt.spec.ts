@@ -272,6 +272,7 @@ for (const path of pages) {
     await shiftsOf(page);
     await timed(page);
     await gotoDocs(page, href);
+    await page.addStyleTag({ content: '.fill { animation-play-state: paused !important }' });
     const stage = page.locator('.sheet--stage').first();
     await stage.scrollIntoViewIfNeeded();
     await calm(page);

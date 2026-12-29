@@ -152,8 +152,11 @@
     });
   });
 
-  $effect(() => {
-    if (!open && !activities.some((activity) => activity.status === 'running')) return;
+  const ticking = $derived(open || activities.some((activity) => activity.status === 'running'));
+
+  $effect.pre(() => {
+    if (!ticking) return;
+    now = Date.now();
     const id = setInterval(() => (now = Date.now()), 1000);
     return () => clearInterval(id);
   });
@@ -835,13 +838,7 @@
 
 <style>
   .notifier {
-    --nf-fill: var(--bg-raised);
     --live-r: max(var(--radius-floor), var(--radius-panel) - var(--space-2));
-    --nf-edge: color-mix(in oklab, var(--neutral-10) 17%, transparent);
-    --nf-shade: color-mix(in oklab, var(--neutral-10) 9%, transparent);
-    --nf-shade-far: color-mix(in oklab, var(--neutral-10) 10%, transparent);
-    --nf-wash: color-mix(in oklab, var(--neutral-10) 6%, transparent);
-    --nf-wash-strong: color-mix(in oklab, var(--neutral-10) 11%, transparent);
     position: fixed;
     top: 1rem;
     z-index: var(--z-toast);
@@ -850,14 +847,6 @@
     pointer-events: none;
     color: var(--text-default);
     font-size: var(--text-callout);
-  }
-  :global(:root.dark) .notifier {
-    --nf-fill: color-mix(in oklab, var(--neutral-1) 72%, black);
-    --nf-edge: color-mix(in oklab, var(--neutral-10) 16%, transparent);
-    --nf-shade: color-mix(in oklab, black 34%, transparent);
-    --nf-shade-far: color-mix(in oklab, black 42%, transparent);
-    --nf-wash: color-mix(in oklab, var(--neutral-10) 8%, transparent);
-    --nf-wash-strong: color-mix(in oklab, var(--neutral-10) 14%, transparent);
   }
   .notifier--inline {
     position: relative;
@@ -1100,9 +1089,13 @@
     corner-shape: var(--corner);
     transition: background-color var(--fade-color) var(--curve-out);
   }
-  .live:hover,
   .live:focus-within {
     background: var(--nf-wash);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .live:hover {
+      background: var(--nf-wash);
+    }
   }
   .live-top {
     position: relative;
@@ -1160,17 +1153,25 @@
     opacity: 0;
     transition: opacity var(--fade-in) var(--curve-out);
   }
-  .live:hover .acts,
   .live:focus-within .acts {
     opacity: 1;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .live:hover .acts {
+      opacity: 1;
+    }
   }
   .state,
   .live-clock {
     transition: opacity var(--fade-in) var(--curve-out);
   }
-  .live:hover :is(.state, .live-clock),
   .live:focus-within :is(.state, .live-clock) {
     opacity: 0;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .live:hover :is(.state, .live-clock) {
+      opacity: 0;
+    }
   }
   .act {
     display: grid;
@@ -1189,9 +1190,11 @@
     --motion-also:
       background-color var(--fade-color) var(--curve-out), color var(--fade-color) var(--curve-out);
   }
-  .act:hover {
-    background: var(--nf-wash-strong);
-    color: var(--text-default);
+  @media (hover: hover) and (pointer: fine) {
+    .act:hover {
+      background: var(--nf-wash-strong);
+      color: var(--text-default);
+    }
   }
   .act:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
@@ -1241,14 +1244,19 @@
     --rond: var(--rond-data);
   }
 
-  @media (hover: none) {
+  @media not ((hover: hover) and (pointer: fine)) {
     .acts {
       position: static;
       translate: none;
       opacity: 1;
     }
-    .live:is(:hover, :focus-within) :is(.state, .live-clock) {
+    .live:is(:focus-within) :is(.state, .live-clock) {
       opacity: 1;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .live:is(:hover) :is(.state, .live-clock) {
+        opacity: 1;
+      }
     }
   }
   @media (pointer: coarse) {

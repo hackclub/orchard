@@ -1330,7 +1330,7 @@
       <div class="flex flex-col gap-3">
         <p class="text-callout text-muted">
           This instance has no MCP endpoint yet. An instance admin turns it on with
-          <code class="font-mono text-fg">mcp.ingress.host</code> in the chart values, or on the server:
+          <code class="code-chip">mcp.ingress.host</code> in the chart values, or on the server:
         </p>
         <CommandSnippet command="sudo orchardctl mcp enable" label="Copy the command" wrap />
       </div>
@@ -1406,8 +1406,8 @@
               </p>
             {:else if client === 'claude-code'}
               <p class="text-callout text-muted">
-                Run this, then <code class="font-mono text-fg">/mcp</code> inside Claude Code to
-                sign in. Or add <code class="font-mono text-fg">.mcp.json</code> to your project.
+                Run this, then <code class="code-chip">/mcp</code> inside Claude Code to sign in. Or
+                add <code class="code-chip">.mcp.json</code> to your project.
               </p>
               <CommandSnippet
                 command="claude mcp add --transport http orchard '{serverUrl}'"
@@ -1428,8 +1428,7 @@
             {:else if client === 'vscode'}
               <p class="text-callout text-muted">
                 Run MCP: Add Server from the Command Palette <Kbd keys={['⇧', '⌘', 'P']} />, or add
-                <code class="font-mono text-fg">.vscode/mcp.json</code> to your project. VS Code signs
-                you in.
+                <code class="code-chip">.vscode/mcp.json</code> to your project. VS Code signs you in.
               </p>
               <CodeBlock
                 title=".vscode/mcp.json"
@@ -1437,9 +1436,9 @@
               />
             {:else if client === 'cursor'}
               <p class="text-callout text-muted">
-                Add <code class="font-mono text-fg">.cursor/mcp.json</code> to a project, or
-                <code class="font-mono text-fg">~/.cursor/mcp.json</code> for every project. Cursor signs
-                you in on first use.
+                Add <code class="code-chip">.cursor/mcp.json</code> to a project, or
+                <code class="code-chip">~/.cursor/mcp.json</code> for every project. Cursor signs you
+                in on first use.
               </p>
               <CodeBlock title=".cursor/mcp.json" code={config('mcpServers', { url: serverUrl })} />
             {:else}

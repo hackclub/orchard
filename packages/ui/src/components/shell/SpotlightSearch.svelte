@@ -1,6 +1,7 @@
 <script lang="ts">
   import { flushSync, tick, untrack } from 'svelte';
   import { Search } from 'lucide-svelte';
+  import { followTheme } from '../overlays/scope';
   import type { PaletteItem } from '../../contracts';
   import { tempo } from '../../tokens/springs';
   import StatusDot from '../content/StatusDot.svelte';
@@ -427,6 +428,10 @@
     close(false);
   }
 
+  $effect(() => {
+    if (slot && layer) return followTheme(slot, layer);
+  });
+
   function portal(node: HTMLElement) {
     document.body.appendChild(node);
     return () => node.remove();
@@ -664,12 +669,13 @@
     box-shadow: inset 0 0 0 0.5px color-mix(in oklab, var(--neutral-10) 6%, transparent);
     transition: background-color var(--fade-color) var(--curve-out);
   }
-  .slot:not([data-away]):hover .plate {
-    background: var(--float-press);
+  @media (hover: hover) and (pointer: fine) {
+    .slot:not([data-away]):hover .plate {
+      background: var(--float-press);
+    }
   }
   .slot[data-away] .plate {
     background: color-mix(in oklab, var(--neutral-10) 4%, transparent);
-    box-shadow: inset 0 1px 2px color-mix(in oklab, var(--neutral-10) 7%, transparent);
   }
   .ghost,
   .bar {
@@ -701,8 +707,8 @@
   .slash,
   .esc {
     position: absolute;
-    padding: 0.1875rem 0.375rem;
-    border-radius: calc(var(--radius-mark) * var(--corner-scale));
+    padding: 0.125rem 0.375rem;
+    border-radius: calc(var(--radius-floor) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-surface);
     box-shadow: inset 0 0 0 0.5px var(--border-strong);
@@ -792,14 +798,11 @@
   .scrim {
     position: absolute;
     inset: 0;
-    background: rgb(0 0 0 / 0.4);
+    background: var(--scrim);
     opacity: var(--t);
   }
   .layer[data-floating] .scrim {
     pointer-events: auto;
-  }
-  :global(:root.dark) .scrim {
-    background: rgb(0 0 0 / 0.6);
   }
   .stage {
     position: absolute;
@@ -841,8 +844,9 @@
     width: var(--W);
     transform-origin: 0 0;
     box-shadow:
+      0 2px 4px rgb(0 0 0 / 0.04),
       0 8px 16px rgb(0 0 0 / 0.06),
-      0 20px 40px rgb(0 0 0 / 0.1);
+      0 16px 40px rgb(0 0 0 / 0.08);
     pointer-events: none;
   }
   .halo--cap {
@@ -926,9 +930,10 @@
     right: 0.375rem;
     left: 0.375rem;
     height: var(--row-table);
-    border-radius: calc((var(--radius-panel) - 0.375rem) * var(--corner-scale));
+    border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--float-hover);
+    box-shadow: var(--mark-edge);
     opacity: 0;
     pointer-events: none;
   }
@@ -972,7 +977,7 @@
   .sub {
     flex: 1;
     min-width: 0;
-    color: var(--text-faint);
+    color: var(--text-muted);
     font-size: var(--text-callout);
   }
   .hit {

@@ -1,4 +1,12 @@
-import { clamp, contrastOver, ensureContrastAll, fitBackground, hexToOklch, oklch } from './color';
+import {
+  clamp,
+  contrastOver,
+  ensureContrastAll,
+  fitBackground,
+  hexToOklch,
+  mixHex,
+  oklch
+} from './color';
 import { composePalette, type ComposedPalette, type SimpleThemeColors } from './generate';
 import { maxChroma, specNodes, type Scheme, type ThemeSpec } from './spec';
 
@@ -12,6 +20,8 @@ export type ScaleVars = Record<string, string>;
 
 export const TEXT_TARGET = 4.5;
 export const EDGE_TARGET = 3;
+export const SOLID_TARGET = 7;
+export const PRESS_WASH = 0.11;
 
 type Tone = { l: number; c: number };
 type NeutralLadder = { steps: Tone[]; app: Tone; surface: Tone; raised: Tone };
@@ -145,11 +155,12 @@ function readableOn(fill: string): string {
 function enforce(
   scale: Record<string, string>,
   grounds: string[],
+  pressed: string[],
   scheme: Scheme
 ): Record<string, string> {
   const own = [scale['1'], scale['2'], scale['3']];
   const out = { ...scale };
-  out['9'] = ensureContrastAll(out['9'], [...grounds, ...own], TEXT_TARGET);
+  out['9'] = ensureContrastAll(out['9'], [...grounds, ...pressed, ...own], TEXT_TARGET);
   out['10'] = ensureContrastAll(out['10'], [...grounds, ...own], TEXT_TARGET + 2);
   if (scheme === 'dark') out['8'] = ensureContrastAll(out['8'], grounds, EDGE_TARGET);
   return out;
@@ -192,11 +203,14 @@ export function generateScales(
   for (const name of NEUTRAL_SCALES) {
     const scale = neutrals[name];
     const grounds = [scale.app, scale.surface, scale.raised];
+    const press = (ground: string) => mixHex(scale['10'], ground, PRESS_WASH);
+    const pressed = grounds.map(press);
+    const raised = scheme === 'dark' ? [mixHex(scale['10'], scale['3'], PRESS_WASH * 1.5)] : [];
     const fitted = { ...scale };
     if (!pinned.has('muted')) {
       fitted['9'] = ensureContrastAll(
         scale['9'],
-        [...grounds, scale['1'], scale['2'], scale['3']],
+        [...grounds, ...pressed, ...raised, scale['1'], scale['2'], scale['3']],
         TEXT_TARGET
       );
     }
@@ -210,12 +224,13 @@ export function generateScales(
     fitted['7'] = ensureContrastAll(scale['7'], grounds, EDGE_TARGET);
     fitted['8'] = ensureContrastAll(
       scale['8'],
-      [...grounds, scale['1'], scale['2'], scale['3']],
+      [...grounds, ...pressed, scale['1'], scale['2'], scale['3']],
       TEXT_TARGET
     );
     for (const [step, value] of Object.entries(fitted)) vars[`--${name}-${step}`] = value;
   }
 
+  vars['--neutral-solid'] = fitBackground(vars['--neutral-7'], [{ hex: '#ffffff' }], TEXT_TARGET);
   vars['--neutral-border'] = colors.surfaceBorder;
   const sidebarPinned = pinned.has('sidebarBackground');
   vars['--neutral-chrome'] = sidebarPinned
@@ -230,6 +245,7 @@ export function generateScales(
     neutrals[n].surface,
     neutrals[n].raised
   ]);
+  const pressed = grounds.map((ground) => mixHex(vars['--neutral-10'], ground, PRESS_WASH));
 
   for (const name of HUE_SCALES) {
     const pin = name === 'accent' ? 'accent' : name === 'blue' ? null : STATUS_PIN[name];
@@ -242,6 +258,7 @@ export function generateScales(
     const scale = enforce(
       hueScale(base.hue, base.vividness, scheme, SOLID_LIGHTNESS[name]?.[scheme]),
       grounds,
+      pressed,
       scheme
     );
     if (pinnedHex && name === 'accent') scale['7'] = pinnedHex;
@@ -256,7 +273,7 @@ export function generateScales(
     scale['8'] = fitBackground(scale['8'], [{ hex: contrast }], TEXT_TARGET);
     for (const [step, value] of Object.entries(scale)) vars[`--${name}-${step}`] = value;
     vars[`--${name}-contrast`] = contrast;
-    const solid = fitBackground(scale['7'], [{ hex: '#ffffff' }], TEXT_TARGET);
+    const solid = fitBackground(scale['7'], [{ hex: '#ffffff' }], SOLID_TARGET);
     const { l, c, h } = hexToOklch(solid);
     vars[`--${name}-solid`] = solid;
     vars[`--${name}-solid-hover`] = oklch(Math.max(0.05, l - 0.045), c, h);

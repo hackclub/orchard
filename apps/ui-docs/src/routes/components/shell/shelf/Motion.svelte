@@ -13,6 +13,6 @@
   });
 </script>
 
-<Stage width={560} height={312}
+<Stage width={560} height={352}
   ><div class="p-6"><Shelf title="Templates" {items} columns={2} /></div></Stage
 >

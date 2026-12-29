@@ -71,7 +71,10 @@ export function paintLayers(
     const { line, area, bars } = pathsOf(layer);
     const color = ink(layer.color);
     pen.fillStyle = color;
-    pen.strokeStyle = color;
+    if (layer.line)
+      pen.strokeStyle = ink(
+        `color-mix(in oklab, ${layer.color} var(--line-strength), var(--text-default))`
+      );
     if (layer.area) {
       pen.globalAlpha = alpha * 0.1;
       pen.fill(area);

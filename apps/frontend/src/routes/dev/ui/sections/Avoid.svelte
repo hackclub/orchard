@@ -285,7 +285,7 @@
 	.tier-panel--same,
 	.tier-card--same,
 	.tier-control--same {
-		border-radius: calc(var(--radius-widget) * var(--corner-scale));
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 	}
 	.glyph-tile {
@@ -331,9 +331,13 @@
 		corner-shape: var(--corner);
 		transition: background-color var(--fade-in) var(--curve-out);
 	}
-	.list-row:hover,
 	.list-row--pointer {
 		background: var(--bg-hover);
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.list-row:hover {
+			background: var(--bg-hover);
+		}
 	}
 	.list-row--loud {
 		grid-template-columns: minmax(0, 1fr) max-content max-content;
@@ -343,8 +347,14 @@
 		transition: opacity var(--fade-out) var(--curve-in);
 	}
 	.list-row--pointer .row-acts,
-	.list-row:is(:hover, :has(:focus-visible)) .row-acts {
+	.list-row:is(:has(:focus-visible)) .row-acts {
 		opacity: 1;
 		transition: opacity var(--fade-in) var(--curve-out);
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.list-row:is(:hover) .row-acts {
+			opacity: 1;
+			transition: opacity var(--fade-in) var(--curve-out);
+		}
 	}
 </style>

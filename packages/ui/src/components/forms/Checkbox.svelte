@@ -104,7 +104,7 @@
     align-self: start;
     width: var(--space-4);
     height: var(--space-4);
-    transition: transform calc(var(--spring-lift-duration) * var(--motion-move)) var(--spring-lift);
+    transition: transform calc(var(--hover-out) * var(--motion-move)) var(--curve-out);
   }
   .control::before {
     content: '';
@@ -115,7 +115,7 @@
     box-shadow: var(--lift-shadow-control);
     opacity: 0;
     pointer-events: none;
-    transition: opacity var(--spring-lift-duration) var(--spring-lift);
+    transition: opacity var(--hover-out) var(--curve-out);
   }
   .control:has(.native:focus-visible) {
     transform: translateY(calc(var(--lift-rise-control) * var(--motion-move) * -1));
@@ -143,17 +143,17 @@
   .native:checked,
   .native--mixed {
     background-color: var(--accent-solid);
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent-10) 20%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent-solid), var(--accent-10) 35%);
   }
   .choice .native[aria-invalid='true']:not(:checked, .native--mixed) {
-    box-shadow: inset 0 0 0 1px var(--red-solid);
+    box-shadow: inset 0 0 0 1px var(--status-error);
   }
   .native:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
   }
   .native:disabled {
-    opacity: 0.4;
+    opacity: var(--opacity-disabled);
   }
   .glyph {
     position: relative;
@@ -161,7 +161,7 @@
     grid-area: 1 / 1;
     width: var(--space-4);
     height: var(--space-4);
-    color: var(--text-on-accent);
+    color: var(--on-solid);
     pointer-events: none;
   }
   .tick,
@@ -186,7 +186,7 @@
       transform calc(var(--spring-pop-duration) * var(--motion-move)) var(--spring-pop);
   }
   .native:disabled + .glyph {
-    opacity: 0.6;
+    opacity: var(--opacity-disabled);
   }
   .label {
     display: block;

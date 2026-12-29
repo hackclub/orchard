@@ -4,7 +4,7 @@
   let { children }: { children: Snippet } = $props();
 </script>
 
-<div class="ground">
+<div class="ground" data-surface="card">
   <div class="stripes" aria-hidden="true"></div>
   {@render children()}
 </div>

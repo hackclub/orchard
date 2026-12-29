@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
-import { everyMode, expectNoOverflow, gotoDocs, test } from '../e2e/helpers';
+import { everyMode, expectNoOverflow, gotoDocs, slowly, test } from '../e2e/helpers';
 
 const at = '/components/data/console';
 const live = (page: Page) =>
@@ -96,8 +96,10 @@ test('pointing at a table row dims the other rows and their lines', async ({ pag
   const panel = example(page, 'Move together, memory');
   await panel.getByRole('button', { name: 'web', exact: true }).hover();
   await expect.poll(() => opacityOf(panel.locator('g[data-series="worker"]'))).toBeLessThan(0.4);
-  await expect.poll(() => opacityOf(panel.locator('tr[data-series="worker"]'))).toBeLessThan(1);
-  expect(await opacityOf(panel.locator('tr[data-series="web"]'))).toBe(1);
+  await expect
+    .poll(() => opacityOf(panel.locator('tr[data-series="worker"] .swatch')))
+    .toBeLessThan(1);
+  expect(await opacityOf(panel.locator('tr[data-series="web"] .swatch'))).toBe(1);
 });
 
 test('new numbers move the line and the bars over several frames', async ({ page }) => {
@@ -222,7 +224,7 @@ for (const motion of ['motion-full', 'motion-off']) {
     await gotoDocs(page, '/components/metrics/top-list');
     await page.evaluate((name) => document.documentElement.classList.add(name), motion);
     const list = example(page, 'Rows come and go');
-    const menu = list.locator('li[data-series="menu"]');
+    const menu = list.locator('li[data-series="menu"] .fill');
     await list.locator('li[data-series="cart"]').hover();
     await expect.poll(() => opacityOf(menu)).toBeLessThan(0.4);
     await press(list, 'Remove /cart');
@@ -237,9 +239,9 @@ test('a panel forgets its pin with the series or the chart type', async ({ page 
   const row = (at: number) => panel.locator(`tr[data-series="pod-${at}"]`);
   const line = panel.locator('g[data-series="pod-0"]');
   await row(2).getByRole('button').click();
-  await expect.poll(() => opacityOf(row(0))).toBeLessThan(0.4);
+  await expect.poll(() => opacityOf(row(0).locator('.swatch'))).toBeLessThan(0.4);
   await press(panel, 'Remove a pod');
-  await expect.poll(() => opacityOf(row(0))).toBe(1);
+  await expect.poll(() => opacityOf(row(0).locator('.swatch'))).toBe(1);
   await expect.poll(() => opacityOf(line)).toBe(1);
   await row(1).getByRole('button').click();
   await expect.poll(() => opacityOf(line)).toBeLessThan(0.4);
@@ -353,6 +355,25 @@ test('new log lines wait behind a button while someone reads', async ({ page }) 
   await expect(latest).toHaveCount(0);
 });
 
+test('a ring keeps its number in the middle', async ({ page }) => {
+  await gotoDocs(page, '/components/metrics/ring');
+  const off = await page.locator('[role="meter"]:has(> .center)').evaluateAll((dials) =>
+    dials.map((dial) => {
+      const middle = (el: Element) => {
+        const box = el.getBoundingClientRect();
+        return [box.left + box.width / 2, box.top + box.height / 2];
+      };
+      const [dialX, dialY] = middle(dial);
+      return [...dial.children].map((child) => {
+        const [x, y] = middle(child);
+        return Math.max(Math.abs(x - dialX), Math.abs(y - dialY));
+      });
+    })
+  );
+  expect(off.length).toBeGreaterThan(5);
+  expect(Math.max(...off.flat())).toBeLessThan(1);
+});
+
 test('chart and session rings are whole', async ({ page }) => {
   await gotoDocs(page, '/components/metrics/time-chart');
   const time = example(page, /^Lines$/).getByRole('slider');
@@ -401,10 +422,11 @@ test('corners in the console bar follow the console', async ({ page }) => {
   expect(corners.gap).toBe(8);
   expect(corners.buttons.length).toBeGreaterThan(1);
   expect(corners.tabs).toHaveLength(2);
-  for (const inner of [...corners.buttons, ...corners.tabs])
-    expect(inner).toBeCloseTo(corners.outer - corners.gap, 1);
-  for (const inner of corners.close) expect(inner).toBeCloseTo(corners.outer - corners.gap - 4, 1);
-  await live(page).evaluate((el) => el.style.setProperty('--radius-panel', '10px'));
+  expect(corners.outer).toBeCloseTo(24, 1);
+  const most = Math.min(10, corners.outer - corners.gap);
+  for (const inner of [...corners.buttons, ...corners.tabs]) expect(inner).toBeCloseTo(most, 1);
+  for (const inner of corners.close) expect(inner).toBeCloseTo(most - 4, 1);
+  await live(page).evaluate((el) => el.style.setProperty('--radius-card', '10px'));
   const small = await read();
   for (const inner of [...small.buttons, ...small.tabs, ...small.close])
     expect(inner).toBeCloseTo(4, 1);
@@ -458,9 +480,9 @@ test('a search ends when its field goes', async ({ page }) => {
   await expect(rows).toHaveCount(5);
 });
 
-function rowLeaves(panel: Locator, id: string, name: string) {
+function rowLeaves(panel: Locator, id: string, name: string, time = 1200) {
   return panel.evaluate(
-    async (box, [id, name]) => {
+    async (box, [id, name, ms]) => {
       const row = box.querySelector<HTMLElement>(`tr[data-series="${id}"]`)!;
       const after = row.nextElementSibling;
       const button = [...box.querySelectorAll('button')].find(
@@ -494,7 +516,7 @@ function rowLeaves(panel: Locator, id: string, name: string) {
       };
       read();
       button.click();
-      const until = performance.now() + 1200;
+      const until = performance.now() + ms;
       while (performance.now() < until) {
         await new Promise((painted) => requestAnimationFrame(() => setTimeout(painted)));
         read();
@@ -507,7 +529,7 @@ function rowLeaves(panel: Locator, id: string, name: string) {
         below: seen.below.size
       };
     },
-    [id, name] as const
+    [id, name, time] as const
   );
 }
 
@@ -520,7 +542,7 @@ for (const [where, id, name] of [
     const panel = example(page, 'Series come and go');
     await expect(panel.locator('.plot > svg')).toBeVisible();
     await panel.scrollIntoViewIfNeeded();
-    const full = await rowLeaves(panel, id, name);
+    const full = await slowly(page, () => rowLeaves(panel, id, name, 3600));
     expect(full.fades).toBeGreaterThan(2);
     expect(full.below).toBeGreaterThan(2);
     if (where === 'first') expect(full.after).toBeGreaterThan(2);

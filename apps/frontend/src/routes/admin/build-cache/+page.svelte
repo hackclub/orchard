@@ -253,7 +253,7 @@
 					{:else if usageError}
 						<Alert tone="error" title="Couldn't measure the cache">{usageError}</Alert>
 					{:else}
-						<Skeleton height="6rem" rounded="var(--radius-widget)" />
+						<Skeleton height="6rem" rounded="var(--radius-card)" />
 					{/if}
 					<FormActions>
 						<Button variant="ghost" loading={measuring} onclick={measure}>Measure again</Button>
@@ -341,8 +341,8 @@
 		<Alert tone="error" title="Couldn't load the build cache">{loadError}</Alert>
 	{:else}
 		<Stack>
-			<Skeleton height="8rem" rounded="var(--radius-widget)" />
-			<Skeleton height="12rem" rounded="var(--radius-widget)" />
+			<Skeleton height="8rem" rounded="var(--radius-card)" />
+			<Skeleton height="12rem" rounded="var(--radius-card)" />
 		</Stack>
 	{/if}
 </Swap>

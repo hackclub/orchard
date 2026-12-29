@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { MetricProps } from '../../contracts';
   import NumberRoll from './NumberRoll.svelte';
+  import { fullText } from '../forms/internal/clipped';
   import { swap } from './swap.svelte';
   import { tip } from '../overlays/tip.svelte';
 
@@ -13,20 +14,20 @@
     chart = undefined,
     roll = false,
     stretch = false,
+    nowrap = false,
     size = 'md',
     tooltip = undefined,
     class: className = ''
   }: MetricProps = $props();
-
-  const full = (text: string) => (!tooltip && text.length > 32 ? text : undefined);
 </script>
 
 <div
   class="metric metric--{size} {className}"
   class:metric--stretch={stretch}
+  class:metric--nowrap={nowrap}
   {@attach tip(() => tooltip)}
 >
-  <span class="label" {@attach tip(() => full(label))}>{label}</span>
+  <span class="label" {@attach !tooltip && fullText}>{label}</span>
   <span class="value-line">
     {#if roll}
       <span class="value"><NumberRoll value={String(value)} /></span>
@@ -37,7 +38,7 @@
   </span>
   {#if detail}<span
       class="detail detail--{tone}"
-      {@attach tip(() => full(detail))}
+      {@attach !tooltip && fullText}
       {@attach swap(() => detail)}>{detail}</span
     >{/if}
   {#if chart}<div class="chart">{@render chart()}</div>{/if}
@@ -52,6 +53,9 @@
     overflow-wrap: anywhere;
   }
   .label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-size: var(--text-callout);
     line-height: var(--lh-callout);
     color: var(--text-muted);
@@ -62,6 +66,10 @@
     gap: var(--gap-hint);
     flex-wrap: wrap;
     row-gap: 0;
+  }
+  .metric--nowrap .value-line {
+    flex-wrap: nowrap;
+    white-space: nowrap;
   }
   .value {
     font-size: var(--text-title-2);
@@ -112,7 +120,6 @@
     margin-top: auto;
     padding-top: var(--space-2);
   }
-  .label,
   .metric:not(.metric--sm) .detail {
     display: -webkit-box;
     overflow: hidden;

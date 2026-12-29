@@ -7,7 +7,9 @@ Docs and example screens for `@orchardlabs/ui`, built only from its tokens.
 - `pnpm --filter ui-docs dev --port <port>` (or `PORT=<port>`)
 - `pnpm --filter ui-docs build`
 - `TESSEL_PORT=<port> TESSEL_SHOTS=<folder> node scripts/look/index.mjs` from the repository root starts the docs and the dashboard on two free ports from `<port>` and saves a screenshot of every page. It uses an installed Chromium when Playwright's own is missing.
-- `pnpm --filter ui-docs test:e2e` builds the site, serves it and tests that (port from `UI_DOCS_PORT`, default 5180; set `PW_CHROMIUM_CHANNEL` or `PW_CHROMIUM_PATH` to use an installed Chrome, `UI_DOCS_REUSE_SERVER=1` to test what already runs on the port). Add `--trace retain-on-failure` to keep a trace of each failed test; it is off by default because it makes the run over a minute slower.
+- `pnpm --filter ui-docs test:e2e` builds the site, serves it and tests that (port from `UI_DOCS_PORT`, default 5180, or the next free one when another run holds it; set `PW_CHROMIUM_CHANNEL` or `PW_CHROMIUM_PATH` to use an installed Chrome, `UI_DOCS_REUSE_SERVER=1` to test what already runs on the port). Add `--trace retain-on-failure` to keep a trace of each failed test; it is off by default because it makes the run over a minute slower.
+- `pnpm --filter ui-docs test:motion` runs the slow motion and spotlight specs, and `test:sweeps` the ones that measure every page. `test:e2e` leaves both out, so that each run stays well under 20 minutes. Run all three for everything. A spec named on the command line, such as `cards`, always runs.
+- `pnpm --filter ui-docs test:contrast` measures the contrast of every page, state and overlay in light, dark and high contrast, with the same settings. `test:e2e` leaves this scan out. Set `CONTRAST_REPORT=<folder>` to also save every measurement there as JSON.
 
 ## What the site borrows
 

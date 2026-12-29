@@ -3,22 +3,28 @@
 	import { rowMotion } from '$lib/utils/rows.svelte';
 	import {
 		Copy,
+		Ellipsis,
 		FileText,
+		Minimize2,
 		RotateCcw,
 		SquareArrowOutUpRight,
 		SquareTerminal,
-		Trash2,
-		X
+		Trash2
 	} from 'lucide-svelte';
 	import {
 		Button,
-		StatusDot,
+		Menu,
+		MenuItem,
+		MenuSeparator,
+		Metric,
+		StatusBadge,
 		type StatusMeta,
 		statusMeta,
 		Widget,
 		Stepper,
 		IslandPill,
-		IslandSheet
+		IslandSheet,
+		tip
 	} from '@orchardlabs/ui';
 	import { toasts } from '$lib/stores';
 	import { formatCpu, formatMemory, humanizeWarning } from '$lib/utils/format';
@@ -46,7 +52,8 @@
 		onShell,
 		onDelete,
 		onSimulated,
-		versions = []
+		versions = [],
+		sheetHeight = $bindable(0)
 	}: {
 		deploymentId: string;
 		pods: Pod[];
@@ -66,6 +73,7 @@
 		onDelete: (name: string) => void;
 		onSimulated: () => void;
 		versions?: ClassifiedPod[];
+		sheetHeight?: number;
 	} = $props();
 
 	type PodState = { label: string; hint: string | null; meta: StatusMeta };
@@ -168,6 +176,11 @@
 		return m ? `${m}m` : 'just now';
 	}
 
+	function reading(text: string): { value: string; unit?: string } {
+		const parts = text.match(/^([\d.,]+)\s*(\D+)$/);
+		return parts ? { value: parts[1], unit: parts[2] } : { value: text };
+	}
+
 	const RANK: Record<string, number> = {
 		error: 0,
 		warning: 1,
@@ -204,6 +217,18 @@
 	);
 
 	type Row = (typeof rows)[number];
+	const tallest = $derived(rows.find((r) => r.exit) ?? rows[0]);
+	let reserve = $state<ResizeObserverSize[]>();
+	$effect(() => {
+		if (reserve) sheetHeight = reserve[0].blockSize;
+	});
+
+	const statsOf = (r?: Row) => [
+		{ label: 'Uptime', ...reading(uptime(r?.pod.startTime) ?? '-') },
+		{ label: 'CPU', ...reading(r?.pod.cpuUsage ? formatCpu(r.pod.cpuUsage) : '-') },
+		{ label: 'Memory', ...reading(r?.pod.cpuUsage ? formatMemory(r.pod.memoryUsage) : '-') },
+		{ label: 'Restarts', value: r?.restarts ?? 0 }
+	];
 	const versionMap = $derived(new Map(versions.map((v) => [v.name, v])));
 	const versionOf = (name: string) => versionMap.get(name) ?? null;
 	let scaleTimer: ReturnType<typeof setTimeout> | undefined;
@@ -228,11 +253,16 @@
 	});
 	let openName = $state<string | null>(null);
 	let sheet = $state<IslandSheet>();
+	let acting = $state(false);
 	const pills: Record<string, HTMLButtonElement | undefined> = $state({});
 	const openRow = $derived(rows.find((r) => r.pod.name === openName) ?? null);
 
 	$effect(() => {
 		if (openName && !openRow) openName = null;
+	});
+	$effect(() => {
+		void openName;
+		return () => (acting = false);
 	});
 
 	function toneOf(kind: StatusMeta['kind']): 'ok' | 'warn' | 'bad' {
@@ -249,16 +279,16 @@
 	const moves = rowMotion();
 </script>
 
-{#snippet podFace(r: Row, tone: 'ok' | 'warn' | 'bad')}
+{#snippet podFace(r: Row)}
 	{@const v = versionOf(r.pod.name)}
-	<span class="glyph">
-		<StatusDot
+	<span class="pid">{r.name}</span>
+	<span class="state">
+		<StatusBadge
 			meta={r.state.meta}
-			size={8}
 			tone={v?.version === 'new' && r.state.meta.kind === 'progress' ? 'deploy' : undefined}
+			tooltip={r.state.hint ?? r.state.label}
 		/>
 	</span>
-	<span class="pid">{r.name}</span>
 	{#if v?.version && v.revision}
 		<span class="ver ver--{v.version}"
 			>v{v.revision}{v.version === 'new'
@@ -269,15 +299,38 @@
 		>
 	{/if}
 	{#if r.pod.name === selectedPod}<span class="logs-tag">Logs</span>{/if}
-	<span class="face-end" class:face-end--tone={tone !== 'ok'}>
-		{#if tone === 'ok'}
-			{r.pod.cpuUsage
-				? `${formatCpu(r.pod.cpuUsage)} · ${formatMemory(r.pod.memoryUsage)}`
-				: r.state.label}
-		{:else}
-			{r.state.label}{#if r.restarts}&nbsp;· {r.restarts}×{/if}
+{/snippet}
+
+{#snippet details(r?: Row)}
+	<div class="stats">
+		{#each statsOf(r) as stat (stat.label)}
+			<Metric size="sm" nowrap {...stat} />
+		{/each}
+	</div>
+	{#if r?.exit}
+		<div class="exit">
+			<span>Last exit</span>
+			<span class="exit-reason" {@attach tip(() => r.exit)}>{r.exit}</span>
+		</div>
+	{/if}
+	{@const container = r?.pod.containers?.[0]?.name ?? ''}
+	<div class="acts">
+		<Button variant="secondary" size="sm" icon={FileText} onclick={() => r && onSelect(r.pod)}
+			>Logs</Button
+		>
+		{#if r?.exit}
+			<Button variant="secondary" size="sm" icon={RotateCcw} onclick={() => onCrashLogs(r.pod)}
+				>Before crash</Button
+			>
 		{/if}
-	</span>
+		<Button
+			variant="secondary"
+			size="sm"
+			icon={SquareTerminal}
+			disabled={r?.pod.status?.toLowerCase() !== 'ready' || !container}
+			onclick={() => r && onShell(r.pod.name, container)}>Shell</Button
+		>
+	</div>
 {/snippet}
 
 {#snippet controls()}
@@ -286,7 +339,6 @@
 		min={0}
 		max={20}
 		size="sm"
-		shape="capsule"
 		suffix={scaleReplicas === 1 ? 'replica' : 'replicas'}
 		label="Replicas"
 		disabled={scaling}
@@ -310,7 +362,14 @@
 							expanded={openName === r.pod.name}
 							onclick={() => (openName = r.pod.name)}
 						>
-							{@render podFace(r, toneOf(r.state.meta.kind))}
+							{@render podFace(r)}
+							{#if toneOf(r.state.meta.kind) !== 'ok'}
+								{#if r.restarts}<span class="face-end face-end--tone">{r.restarts}×</span>{/if}
+							{:else if r.pod.cpuUsage}
+								<span class="face-end"
+									>{formatCpu(r.pod.cpuUsage)} · {formatMemory(r.pod.memoryUsage)}</span
+								>
+							{/if}
 						</IslandPill>
 					</li>
 				{/each}
@@ -321,10 +380,15 @@
 			<p class="empty">Pods show up here once the first one is scheduled.</p>
 		</Reveal>
 	{/if}
+	<div class="reserve" aria-hidden="true" inert bind:borderBoxSize={reserve}>
+		<div class="sheet">
+			<div class="sheet-head"></div>
+			{@render details(tallest)}
+		</div>
+	</div>
 	{#if openRow}
 		{@const r = openRow}
 		{@const tone = toneOf(r.state.meta.kind)}
-		{@const container = r.pod.containers?.[0]?.name ?? ''}
 		{#key r.pod.name}
 			<IslandSheet
 				bind:this={sheet}
@@ -333,79 +397,47 @@
 				{tone}
 				onclose={() => (openName = null)}
 			>
-				<div class="sheet-head">
-					{@render podFace(r, tone)}
-					<Button
-						variant="ghost"
-						size="sm"
-						icon={X}
-						label="Close {r.name}"
-						onclick={() => sheet?.close()}
-					/>
-				</div>
-				<dl class="kv">
-					<div>
-						<dt>Uptime</dt>
-						<dd>{uptime(r.pod.startTime) ?? '-'}</dd>
-					</div>
-					<div>
-						<dt>Restarts</dt>
-						<dd>{r.restarts}</dd>
-					</div>
-					<div>
-						<dt>CPU</dt>
-						<dd>{r.pod.cpuUsage ? formatCpu(r.pod.cpuUsage) : '-'}</dd>
-					</div>
-					<div>
-						<dt>Memory</dt>
-						<dd>{r.pod.cpuUsage ? formatMemory(r.pod.memoryUsage) : '-'}</dd>
-					</div>
-					{#if r.exit}
-						<div class="kv-wide">
-							<dt>Last exit</dt>
-							<dd class="kv-tone">{r.exit}</dd>
-						</div>
-					{/if}
-				</dl>
-				<div class="acts">
-					<Button variant="secondary" size="sm" icon={FileText} onclick={() => onSelect(r.pod)}
-						>Logs</Button
-					>
-					{#if r.pod.containers?.some((c) => c.lastTermination)}
-						<Button variant="ghost" size="sm" icon={RotateCcw} onclick={() => onCrashLogs(r.pod)}
-							>Before crash</Button
+				<div class="sheet">
+					<div class="sheet-head">
+						{@render podFace(r)}
+						<span
+							class="head-acts"
+							role="presentation"
+							onkeydown={(e) => {
+								if (!acting || e.key !== 'Escape') return;
+								e.stopPropagation();
+								acting = false;
+							}}
 						>
-					{/if}
-					<Button
-						variant="ghost"
-						size="sm"
-						icon={SquareTerminal}
-						disabled={r.pod.status?.toLowerCase() !== 'ready' || !container}
-						onclick={() => onShell(r.pod.name, container)}>Shell</Button
-					>
-					<span class="acts-end">
-						<Button
-							variant="ghost"
-							size="sm"
-							icon={Copy}
-							label="Copy pod name"
-							onclick={() => copyName(r.pod.name)}
-						/>
-						<Button
-							variant="ghost"
-							size="sm"
-							icon={SquareArrowOutUpRight}
-							label="Pod details"
-							href={podHref(r.pod.name)}
-						/>
-						<Button
-							variant="ghost"
-							size="sm"
-							icon={Trash2}
-							label="Delete pod. Kubernetes starts a new one."
-							onclick={() => onDelete(r.pod.name)}
-						/>
-					</span>
+							<Menu bind:open={acting} label="Actions for {r.name}">
+								{#snippet trigger(props)}
+									<Button
+										{...props}
+										variant="ghost"
+										size="sm"
+										icon={Ellipsis}
+										label="Actions for {r.name}"
+									/>
+								{/snippet}
+								<MenuItem icon={Copy} onclick={() => copyName(r.pod.name)}>Copy pod name</MenuItem>
+								<MenuItem icon={SquareArrowOutUpRight} href={podHref(r.pod.name)}
+									>Pod details</MenuItem
+								>
+								<MenuSeparator />
+								<MenuItem icon={Trash2} danger onclick={() => onDelete(r.pod.name)}
+									>Delete pod</MenuItem
+								>
+							</Menu>
+							<Button
+								variant="ghost"
+								size="sm"
+								icon={Minimize2}
+								label="Close {r.name}"
+								onclick={() => sheet?.close()}
+							/>
+						</span>
+					</div>
+					{@render details(r)}
 				</div>
 			</IslandSheet>
 		{/key}
@@ -421,21 +453,20 @@
 		padding: 0;
 		list-style: none;
 	}
-	.glyph {
-		display: grid;
-		flex-shrink: 0;
-		place-items: center;
-		width: 1rem;
-		height: 1rem;
-	}
 	.pid {
+		flex-shrink: 0;
 		font-feature-settings: var(--font-features-ident);
 		--rond: var(--rond-ident);
 		font-size: var(--text-footnote);
 		font-weight: var(--weight-medium);
 		text-box: trim-both cap alphabetic;
 	}
+	.state {
+		display: flex;
+		min-width: 0;
+	}
 	.ver {
+		flex-shrink: 0;
 		padding: 2px var(--space-2);
 		border-radius: calc(var(--radius-mark-sm) * var(--corner-scale));
 		corner-shape: var(--corner);
@@ -458,6 +489,7 @@
 		text-decoration: line-through;
 	}
 	.logs-tag {
+		flex-shrink: 0;
 		padding: 2px var(--space-2);
 		border-radius: calc(var(--radius-mark-sm) * var(--corner-scale));
 		corner-shape: var(--corner);
@@ -484,63 +516,68 @@
 		font-weight: var(--weight-medium);
 		color: var(--island-tone);
 	}
+	.reserve {
+		position: absolute;
+		inset: 0 0 auto;
+		padding: var(--card-pad);
+		visibility: hidden;
+	}
+	.sheet {
+		container: pod / inline-size;
+		display: flex;
+		flex: 1 0 auto;
+		flex-direction: column;
+		gap: var(--card-pad);
+	}
 	.sheet-head {
 		display: flex;
 		align-items: center;
-		gap: var(--gap-row);
+		gap: var(--gap-related);
 		min-height: var(--control-sm);
-		margin: calc(var(--space-1) * -1) calc(var(--space-2) * -1) var(--space-3) 0;
 	}
 	.sheet-head .pid {
 		font-size: var(--text-callout);
 	}
-	.sheet-head .face-end {
-		margin-right: var(--space-1);
+	.head-acts {
+		display: flex;
+		flex-shrink: 0;
+		gap: var(--space-1);
+		margin-left: auto;
 	}
-	.kv {
+	.stats {
 		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: var(--gap-related) var(--gap-group);
-		margin: 0;
-		padding-top: var(--space-3);
-		border-top: 1px solid var(--island-rule);
+		grid-template-columns: repeat(4, minmax(max-content, 1fr));
+		gap: var(--gap-row) var(--gap-related);
 	}
-	.kv > div {
+	@container pod (max-width: 18rem) {
+		.stats {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+	.exit {
 		display: flex;
 		align-items: baseline;
-		justify-content: space-between;
-		gap: var(--gap-card);
-	}
-	.kv .kv-wide {
-		grid-column: 1 / -1;
-	}
-	.kv dt {
-		font-size: var(--text-footnote);
+		gap: var(--gap-related);
+		min-width: 0;
 		color: var(--island-muted);
-	}
-	.kv dd {
-		margin: 0;
-		font-feature-settings: var(--font-features-ident);
-		--rond: var(--rond-ident);
 		font-size: var(--text-footnote);
-		color: var(--island-fg);
-		font-variant-numeric: tabular-nums;
-		--rond: var(--rond-data);
+		line-height: var(--lh-footnote);
 	}
-	.kv .kv-tone {
+	.exit-reason {
+		min-width: 0;
+		overflow: hidden;
 		color: var(--island-tone);
+		font-variant-numeric: tabular-nums;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 	.acts {
 		display: flex;
-		align-items: center;
-		gap: var(--space-1);
-		margin-top: auto;
-		padding-top: var(--space-3);
+		flex-wrap: wrap;
+		gap: var(--gap-related);
 	}
-	.acts-end {
-		display: flex;
-		gap: var(--space-1);
-		margin-left: auto;
+	.acts > :global(*) {
+		flex: 1 1 auto;
 	}
 	.empty {
 		font-size: var(--text-callout);

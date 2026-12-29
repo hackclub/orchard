@@ -65,7 +65,7 @@
     z-index: 1;
     pointer-events: none;
   }
-  .docs-nav > :global(nav > .top > .head) {
+  .docs-nav > :global(nav > .top .head) {
     gap: var(--space-2);
     padding: 0 var(--space-2);
   }
@@ -79,6 +79,12 @@
     background: var(--material-tint);
     backdrop-filter: var(--material-filter);
   }
+  .docs-nav:not(.touch):has(> :global(nav > .list[data-more-start])) > :global(nav > .top::before) {
+    background: color-mix(in srgb, var(--material-tint) 25%, var(--bg-surface));
+  }
+  .docs-nav > :global(nav > .top::after) {
+    opacity: 1;
+  }
   .docs-nav > :global(nav > .top .avatar) {
     width: 1.5rem;
     height: 1.5rem;
@@ -87,8 +93,13 @@
   .docs-nav :global(.list .item) {
     padding-inline: var(--space-2);
   }
-  .docs-nav :global(.list .item:not([aria-current], :hover)) {
+  .docs-nav :global(.list .item:not([aria-current])) {
     color: var(--material-text-muted);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .docs-nav :global(.list .item:not([aria-current]):hover) {
+      color: var(--material-text);
+    }
   }
   .docs-nav :global(.list .heading) {
     height: 3rem;

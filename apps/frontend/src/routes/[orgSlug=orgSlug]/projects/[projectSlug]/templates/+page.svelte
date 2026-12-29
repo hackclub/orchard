@@ -359,8 +359,10 @@
 		transition: color var(--fade-color) var(--curve-out);
 	}
 
-	.tpl-back:hover {
-		color: var(--center-channel-color);
+	@media (hover: hover) and (pointer: fine) {
+		.tpl-back:hover {
+			color: var(--center-channel-color);
+		}
 	}
 
 	.tpl-skel-back {
@@ -501,9 +503,11 @@
 			opacity var(--fade-color) var(--curve-out);
 	}
 
-	.tpl-cat-btn:hover {
-		border-color: var(--center-channel-color);
-		color: var(--center-channel-color);
+	@media (hover: hover) and (pointer: fine) {
+		.tpl-cat-btn:hover {
+			border-color: var(--center-channel-color);
+			color: var(--center-channel-color);
+		}
 	}
 
 	.tpl-cat-active {
@@ -512,8 +516,10 @@
 		color: var(--button-color);
 	}
 
-	.tpl-cat-active:hover {
-		color: var(--button-color);
+	@media (hover: hover) and (pointer: fine) {
+		.tpl-cat-active:hover {
+			color: var(--button-color);
+		}
 	}
 
 	.tpl-grid {
@@ -601,13 +607,17 @@
 			background-color var(--fade-color) var(--curve-out);
 	}
 
-	.tpl-card:hover .tpl-card-delete {
-		opacity: 1;
+	@media (hover: hover) and (pointer: fine) {
+		.tpl-card:hover .tpl-card-delete {
+			opacity: 1;
+		}
 	}
 
-	.tpl-card-delete:hover {
-		color: var(--error-text-color);
-		background-color: color-mix(in srgb, var(--error-text-color) 12%, transparent);
+	@media (hover: hover) and (pointer: fine) {
+		.tpl-card-delete:hover {
+			color: var(--error-text-color);
+			background-color: color-mix(in srgb, var(--error-text-color) 12%, transparent);
+		}
 	}
 
 	.tpl-card-desc {

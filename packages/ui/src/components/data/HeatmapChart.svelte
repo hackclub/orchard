@@ -3,7 +3,7 @@
   import { chartAxis } from './chart-axis.svelte';
   import { firstAt, gatheredCells, keptEvents, named, quantileOf } from './chart-data';
   import { chartLink, Hold } from './chart-link.svelte';
-  import { appear, ChartMotion, Follower, vanish, type Frame } from './chart-motion.svelte';
+  import { appear, ChartMotion, vanish, type Frame } from './chart-motion.svelte';
   import { fitCanvas, inkOf, lookNow, watchLooks } from './chart-paint.svelte';
   import ChartNotice from './ChartNotice.svelte';
   import ChartReset from './ChartReset.svelte';
@@ -228,8 +228,6 @@
   );
   const current = $derived(at === null || at < from || at > to ? null : columnAt(at));
   const cross = $derived(at === null || at < from || at > to ? null : sx(at));
-  const follower = new Follower(() => cross);
-  const glide = $derived(cross === null ? null : (follower.current ?? cross));
   const cell = $derived(
     current && row !== null ? current.inside.find((item) => item.low === bounds[row!]) : undefined
   );
@@ -523,14 +521,14 @@
               out:vanish
             />
           {/if}
-          {#if glide !== null}
-            <line class="cross" x1={glide} x2={glide} y1={TOP} y2={bottom} in:appear out:vanish />
+          {#if cross !== null}
+            <line class="cross" x1={cross} x2={cross} y1={TOP} y2={bottom} in:appear out:vanish />
           {/if}
           {#each ticks as tick (tick.t)}
             {#if tick.x > 12 && tick.x < plot - 12}
               <text
                 class="axis axis--time"
-                class:axis--under={glide !== null && Math.abs(tick.x - glide) < nowWidth / 2 + 24}
+                class:axis--under={cross !== null && Math.abs(tick.x - cross) < nowWidth / 2 + 24}
                 x={tick.x}
                 y={height - 6}
                 text-anchor="middle"
@@ -542,12 +540,12 @@
         </g>
       </svg>
       <div class="field" style:left="{gutter}px" style:width="{plot}px">
-        {#if glide !== null}
+        {#if cross !== null}
           <span
             class="now"
             style:width="{nowWidth}px"
             style:transform="translateX({Math.min(
-              Math.max(glide - nowWidth / 2, 0),
+              Math.max(cross - nowWidth / 2, 0),
               Math.max(0, plot - nowWidth)
             )}px)"
             in:appear

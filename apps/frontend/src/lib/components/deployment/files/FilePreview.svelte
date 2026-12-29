@@ -358,9 +358,11 @@
 			background-color var(--fade-color) var(--curve-out),
 			color var(--fade-color) var(--curve-out);
 	}
-	.close:hover {
-		background: var(--bg-hover);
-		color: var(--text-default);
+	@media (hover: hover) and (pointer: fine) {
+		.close:hover {
+			background: var(--bg-hover);
+			color: var(--text-default);
+		}
 	}
 	.close:focus-visible {
 		outline: 2px solid var(--focus-ring-color);

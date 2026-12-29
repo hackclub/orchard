@@ -54,6 +54,7 @@
     toasts,
     type CheckItem,
     type DotStep,
+    type LogAction,
     type LogLine,
     type MetricPanelMode,
     type TableColumn,
@@ -286,6 +287,38 @@
       };
     });
   });
+
+  const consoleActions = $derived<LogAction[]>([
+    ...(pane === 'logs'
+      ? [
+          {
+            id: 'instance',
+            label: 'Instance',
+            value: `${chosen.short} · ${chosen.role}`,
+            items: pods.map((p) => ({
+              label: `${p.short} · ${p.role}`,
+              icon: Database,
+              checked: p.short === chosen.short,
+              onclick: () => (pod = p.short)
+            }))
+          },
+          {
+            id: 'pause',
+            label: paused ? 'Resume logs' : 'Pause logs',
+            icon: paused ? Play : Pause,
+            onclick: () => (paused = !paused)
+          }
+        ]
+      : []),
+    {
+      id: 'shell',
+      label: 'SQL shell',
+      icon: SquareTerminal,
+      named: true,
+      disabled: !running,
+      onclick: openShell
+    }
+  ]);
 
   function openShell() {
     opened += 1;
@@ -1277,41 +1310,7 @@
 {#snippet pausedNotice()}
   <StatusDot meta={statusMeta('neutral', 'Paused')} size={8} />
   <span>Paused</span>
-  <Button shape="capsule" size="sm" onclick={() => (paused = false)}>Resume</Button>
-{/snippet}
-
-{#snippet consoleTools()}
-  {#if pane === 'logs'}
-    <Menu label="Instance" placement="bottom-end">
-      {#snippet trigger(attrs, open)}
-        <SelectTrigger
-          {...attrs}
-          {open}
-          size="sm"
-          mono
-          label="Instance, {chosen.short}"
-          value="{chosen.short} · {chosen.role}"
-        />
-      {/snippet}
-      {#each pods as p (p.name)}
-        <MenuItem
-          icon={Database}
-          checked={p.short === chosen.short}
-          onclick={() => (pod = p.short)}
-        >
-          {p.short} · {p.role}
-        </MenuItem>
-      {/each}
-    </Menu>
-    <IconButton
-      size="sm"
-      variant="ghost"
-      icon={paused ? Play : Pause}
-      label={paused ? 'Resume logs' : 'Pause logs'}
-      onclick={() => (paused = !paused)}
-    />
-  {/if}
-  <Button size="sm" icon={SquareTerminal} disabled={!running} onclick={openShell}>SQL shell</Button>
+  <Button size="sm" onclick={() => (paused = false)}>Resume</Button>
 {/snippet}
 
 {#snippet overview()}
@@ -1333,7 +1332,7 @@
         bind:value={pane}
         bind:expanded
         onclose={closeShell}
-        tools={consoleTools}
+        actions={consoleActions}
         notice={pane === 'logs' && paused ? pausedNotice : undefined}
       >
         {#if pane === 'logs'}
@@ -1408,7 +1407,7 @@
           <ul class="flex h-full flex-col">
             {#each pulse as row (row.id)}
               <li
-                class="grid max-h-14 min-h-9 flex-1 grid-cols-[minmax(0,1fr)_auto_6rem] items-center gap-x-3.5 border-edge not-first:border-t"
+                class="grid max-h-14 min-h-9 flex-1 grid-cols-[minmax(0,1fr)_auto_6rem] items-center gap-x-4 border-edge not-first:-mx-3 not-first:border-t not-first:px-3"
               >
                 <span class="text-callout text-muted">{row.label}</span>
                 <span class="text-callout font-semibold tabular-nums">
@@ -1848,7 +1847,6 @@
               <SegmentedControl
                 label="Rank queries by"
                 size="sm"
-                shape="capsule"
                 options={lenses}
                 value={querySort?.dir === 'desc' ? querySort.id : ''}
                 onchange={(id) => (querySort = { id, dir: 'desc' })}
@@ -2018,7 +2016,6 @@
                 id="storage-size"
                 label="Size per instance"
                 size="sm"
-                shape="capsule"
                 suffix="GiB"
                 min={storage}
                 max={200}
@@ -2052,7 +2049,6 @@
                 id="instances"
                 label="Instances"
                 size="sm"
-                shape="capsule"
                 min={1}
                 max={5}
                 bind:value={instancesDraft}
@@ -2061,8 +2057,7 @@
             <List label="Running instances" inset={false}>
               {#each pods as p (p.name)}
                 <ListRow title={p.role} subtitle={p.name} flush>
-                  {#snippet leading()}<StatusDot meta={badge} label={badge.label} />{/snippet}
-                  {#snippet trailing()}{badge.label}{/snippet}
+                  {#snippet titleSuffix()}<StatusBadge meta={badge} />{/snippet}
                 </ListRow>
               {/each}
             </List>
@@ -2173,7 +2168,6 @@
                     id="pooler-size"
                     label="Pool size"
                     size="sm"
-                    shape="capsule"
                     min={1}
                     max={100}
                     bind:value={poolerDraft.size}
@@ -2188,7 +2182,6 @@
                     id="pooler-clients"
                     label="Max client connections"
                     size="sm"
-                    shape="capsule"
                     min={50}
                     max={5000}
                     step={50}
@@ -2466,7 +2459,7 @@
 {/snippet}
 
 <Shell>
-  <div class="mx-auto flex max-w-[100rem] flex-col gap-5 p-6 [--section-r:var(--radius-widget)]">
+  <div class="mx-auto flex max-w-[100rem] flex-col gap-5 p-6 [--section-r:var(--radius-card)]">
     <Breadcrumbs
       crumbs={[
         { label: 'Home', href: '/screens/your-apps' },

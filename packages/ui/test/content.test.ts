@@ -1,6 +1,7 @@
 import { createRawSnippet, type Component } from 'svelte';
 import { render } from 'svelte/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import Ring from '../src/components/data/Ring.svelte';
 import { movementAllowed } from '../src/components/content/motion';
 import {
   Alert,
@@ -92,6 +93,12 @@ describe('status mapping', () => {
     const idle = html(StatusDot, { meta: statusMeta('progress', 'Paused') });
     expect(idle).not.toContain('dot--live');
     expect(idle).not.toContain('<svg');
+  });
+
+  it('calls a ring without a real reading not measured', () => {
+    const ring = html(Ring, { value: NaN });
+    expect(ring).toContain('aria-valuetext="Not measured"');
+    expect(ring).not.toContain('NaN');
   });
 
   it('names a dot for screen readers only when it has a label', () => {

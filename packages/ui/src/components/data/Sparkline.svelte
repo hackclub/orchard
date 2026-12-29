@@ -1,7 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { runsOf } from './chart';
-  import { appear, ChartMotion, Follower, vanish, type Frame } from './chart-motion.svelte';
+  import { appear, ChartMotion, vanish, type Frame } from './chart-motion.svelte';
   import ChartTip from './ChartTip.svelte';
   import DeltaChip from './DeltaChip.svelte';
   import { shapeOf } from './sparkline';
@@ -176,8 +176,7 @@
   });
 
   const spot = $derived(index === null || index > last ? null : (spots[index] ?? null));
-  const follower = new Follower(() => spot?.x ?? null);
-  const at = $derived(spot === null ? null : (follower.current ?? spot.x));
+  const at = $derived(spot?.x ?? null);
   const knob = $derived.by(() => {
     if (at === null || !spot || spot.y === null || variant === 'winloss') return null;
     if (barred) return spot.y;
@@ -403,7 +402,7 @@
     --spark: var(--green-7);
   }
   :where(.spark--warning) {
-    --spark: var(--amber-7);
+    --spark: var(--status-warning-solid);
   }
   :where(.spark--error) {
     --spark: var(--red-7);

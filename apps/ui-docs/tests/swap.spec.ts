@@ -62,10 +62,10 @@ function inPlace({ moved, faded, past }: Seen) {
 for (const path of [
   'shell/swap',
   'content/status-badge',
-  'content/metric',
+  'metrics/metric',
   'activity/loading-bar',
-  'data/ring',
-  'data/capacity-list'
+  'metrics/ring',
+  'metrics/capacity-list'
 ])
   test(`${path.replace('/', ' ')} changes its words in place, without a bounce`, async ({
     page
@@ -76,9 +76,9 @@ for (const path of [
     inPlace(await watch(stageOf(page), () => replay.click(), 1400));
   });
 
-for (const [play, end, result] of [
-  ['Play a deploy', 6000, 'Storefront deployed'],
-  ['Play a failure', 3600, 'Storefront failed']
+for (const [play, end, result, moved] of [
+  ['Play a deploy', 6000, 'Storefront deployed', []],
+  ['Play a failure', 3600, 'Storefront failed', ['DIV lift translate']]
 ] as const)
   test(`${play}: the island changes its words in place`, async ({ page }) => {
     await gotoDocs(page, '/components/activity/live-island');
@@ -90,7 +90,9 @@ for (const [play, end, result] of [
       await expect(island).toContainText('Building');
       await expect(island).toContainText(result, { timeout: end });
     });
-    inPlace(seen);
+    const shaken = seen.moved.map((name) => name.replace(/ svelte-\w+/, ''));
+    expect(shaken).toEqual(moved);
+    inPlace({ ...seen, moved: [] });
   });
 
 test('tab content changes in place', async ({ page }) => {
@@ -128,7 +130,7 @@ for (const [path, field, option, role] of [
 test('Preview and Code change places without a jump', async ({ page }) => {
   await gotoDocs(page, '/components/shell/swap');
   const box = page.locator('.frame-box').first();
-  const view = box.locator('.view');
+  const view = box.locator('> .view');
   const kept = await view.evaluateHandle((el) => [...el.children]);
   for (const name of [/^Show code/, /^Show preview/, /^Show code/]) {
     inPlace(await watch(view, () => box.getByRole('button', { name }).click(), 700));
@@ -140,6 +142,6 @@ test('Preview and Code change places without a jump', async ({ page }) => {
       )
     ).toBe(true);
   }
-  await expect(box.locator('.source')).toBeVisible();
+  await expect(box.locator('.layer.source')).toBeVisible();
   await expect(box.locator('.sheet')).toBeHidden();
 });

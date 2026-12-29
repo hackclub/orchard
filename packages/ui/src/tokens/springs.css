@@ -967,12 +967,8 @@
   --lift-growth: 4px;
   --wash-hover: 0.07;
   --wash-press: 0.11;
-  --tilt-angle: 2deg;
-  --tilt-perspective: 1000px;
-  --tilt-shift: 4px;
-  --shine-size: 60%;
-  --shine-media: 0.16;
-  --shine-text: 0.04;
+  --hover-in: calc(140ms * var(--tempo));
+  --hover-out: calc(120ms * var(--tempo));
   --neighbor-dim: 0.92;
   --neighbor-dim-media: 0.85;
   --neighbor-scale: 0.99;
@@ -984,6 +980,13 @@
   --grow-start: 0.9;
   --arrive-start: 0.96;
   --arrive-lag: calc(50ms * var(--tempo));
+}
+
+[data-scheme] {
+  --lift-shadow-control: var(--shadow-raised);
+  --lift-shadow-row: none;
+  --lift-shadow-tile: var(--shadow-lifted);
+  --lift-shadow-card: var(--shadow-lifted);
 }
 
 html.motion-reduce {
@@ -1051,6 +1054,8 @@ html.motion-reduce {
   --spring-interactive-duration: 150ms;
   --spring-interactive-exit: ease;
   --spring-interactive-exit-duration: 150ms;
+  --hover-in: 90ms;
+  --hover-out: 90ms;
   --neighbor-grace: 80ms;
   --motion-move: 0;
   --stagger-step: 0ms;
@@ -1129,6 +1134,8 @@ html.motion-off {
     --spring-interactive-duration: 150ms;
     --spring-interactive-exit: ease;
     --spring-interactive-exit-duration: 150ms;
+    --hover-in: 90ms;
+    --hover-out: 90ms;
     --neighbor-grace: 80ms;
     --motion-move: 0;
     --stagger-step: 0ms;

@@ -1,3 +1,4 @@
+import { CORNER, TILE, cornerRadius, switcherRadius } from './corner';
 import { materialVars } from './materials';
 import { generateScales } from './scales';
 import {
@@ -32,22 +33,30 @@ export const DEFAULT_THEME: UiTheme = {
   tint: 1,
   radiusScale: 1,
   fonts: {
-    sans: "'Allo', ui-sans-serif, system-ui, sans-serif",
-    mono: "'JetBrains Mono', ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace"
+    sans: "'Allo', 'Allo Fallback', ui-sans-serif, system-ui, sans-serif",
+    mono: "'JetBrains Mono', 'JetBrains Mono Fallback', ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace"
   }
 };
 
+const sized = (px: number) => cornerRadius(px) / 16;
+
 const RADII = {
-  'mark-sm': 0.3125,
-  mark: 0.375,
-  'control-sm': 0.5,
-  control: 0.625,
-  'control-lg': 0.75,
-  card: 0.875,
-  panel: 1.125,
-  widget: 1.375,
-  sheet: 1.75,
-  floor: 0.25,
+  'mark-sm': sized(16),
+  mark: sized(TILE.sm),
+  'control-sm': sized(28),
+  control: sized(32),
+  'control-lg': sized(40),
+  'tile-sm': sized(TILE.sm),
+  'tile-md': sized(TILE.md),
+  'tile-lg': (CORNER.card - CORNER.inset) / 16,
+  strip: sized(48),
+  'switch-sm': switcherRadius(28) / 16,
+  switch: switcherRadius(32) / 16,
+  'switch-lg': switcherRadius(40) / 16,
+  card: CORNER.card / 16,
+  panel: CORNER.panel / 16,
+  sheet: CORNER.sheet / 16,
+  floor: CORNER.floor / 16,
   xs: 0.375,
   sm: 0.5,
   md: 0.625,
@@ -113,11 +122,32 @@ const block = (selector: string, vars: Record<string, string>) =>
 
 export function themeCss(theme: UiTheme): string {
   return [
-    block(':root', themeVars(theme, 'light')),
+    block(":root,\n[data-scheme='light']", themeVars(theme, 'light')),
     '',
-    block(':root.dark', themeVars(theme, 'dark')),
+    block(":root.dark,\n[data-scheme='dark']", themeVars(theme, 'dark')),
     ''
   ].join('\n');
+}
+
+const areas = new WeakMap<Document, CSSStyleSheet>();
+
+function applyToAreas(page: Document, theme: UiTheme | null) {
+  const Sheet = page.defaultView?.CSSStyleSheet;
+  if (!Sheet || !page.adoptedStyleSheets) return;
+  let sheet = areas.get(page);
+  if (!sheet) {
+    if (!theme) return;
+    sheet = new Sheet();
+    areas.set(page, sheet);
+    page.adoptedStyleSheets = [...page.adoptedStyleSheets, sheet];
+  }
+  sheet.replaceSync(
+    theme
+      ? (['light', 'dark'] as const)
+          .map((scheme) => block(`html:root [data-scheme='${scheme}']`, themeVars(theme, scheme)))
+          .join('\n')
+      : ''
+  );
 }
 
 export function applyTheme(
@@ -130,8 +160,10 @@ export function applyTheme(
     ...Object.keys(themeVars(DEFAULT_THEME, 'dark'))
   ]);
   for (const name of names) root.style.removeProperty(name);
-  if (!overrides) return;
-  for (const [name, value] of Object.entries(themeVars(resolveTheme(overrides), scheme))) {
+  const theme = overrides && resolveTheme(overrides);
+  if (root === root.ownerDocument.documentElement) applyToAreas(root.ownerDocument, theme);
+  if (!theme) return;
+  for (const [name, value] of Object.entries(themeVars(theme, scheme))) {
     root.style.setProperty(name, value);
   }
 }

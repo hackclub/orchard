@@ -1191,9 +1191,7 @@
         </ul>
       {:else}
         <p class="text-callout text-muted">
-          {text.none}{#if kind === 'groups'}{' '}<code class="font-mono text-caption"
-              >sso_not_mapped</code
-            >.{/if}
+          {text.none}{#if kind === 'groups'}{' '}<code class="code-chip">sso_not_mapped</code>.{/if}
         </p>
       {/if}
       {#if ruleProblem[kind]}<Alert tone="error">{ruleProblem[kind]}</Alert>{/if}

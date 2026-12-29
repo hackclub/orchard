@@ -153,7 +153,6 @@
 				id="database-storage-size"
 				label="Size per instance"
 				size="sm"
-				shape="capsule"
 				suffix="GiB"
 				min={minGi}
 				max={MAX_GIB}

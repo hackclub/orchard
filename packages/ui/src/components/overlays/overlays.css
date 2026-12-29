@@ -127,14 +127,10 @@ html.reduce-transparency:not(.contrast-high) :is(.ui-grow, .ui-list, .ui-plate)[
     inset: 0;
     z-index: var(--z-dropdown);
     display: block;
-    background: rgb(0 0 0 / 0.4);
+    background: var(--scrim);
     opacity: 0;
     pointer-events: none;
     transition: opacity var(--spring-sheet-exit-duration) var(--curve-in);
-  }
-
-  :root.dark .ui-popover-scrim {
-    background: rgb(0 0 0 / 0.6);
   }
 
   .ui-popover-scrim[data-open] {
@@ -188,9 +184,10 @@ html.reduce-transparency:not(.contrast-high) :is(.ui-grow, .ui-list, .ui-plate)[
 .ui-menu-item:focus,
 .ui-menu-item[data-highlighted] {
   background: var(--float-hover);
+  box-shadow: var(--mark-edge);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .ui-menu-item:hover:not(:disabled) {
     background: var(--float-hover);
   }
@@ -205,7 +202,7 @@ html.reduce-transparency:not(.contrast-high) :is(.ui-grow, .ui-list, .ui-plate)[
 }
 
 .ui-menu-item:disabled {
-  opacity: 0.4;
+  opacity: var(--opacity-disabled);
   cursor: default;
 }
 
@@ -288,16 +285,12 @@ html.reduce-transparency:not(.contrast-high) :is(.ui-grow, .ui-list, .ui-plate)[
 }
 
 .ui-layer::backdrop {
-  background: rgb(0 0 0 / 0.4);
+  background: var(--scrim);
   opacity: 0;
   transition:
     opacity var(--spring-sheet-exit-duration) var(--curve-in),
     display var(--spring-sheet-exit-duration) allow-discrete,
     overlay var(--spring-sheet-exit-duration) allow-discrete;
-}
-
-:root.dark .ui-layer::backdrop {
-  background: rgb(0 0 0 / 0.6);
 }
 
 .ui-layer[data-open]::backdrop {
@@ -366,7 +359,7 @@ html.reduce-transparency:not(.contrast-high) :is(.ui-grow, .ui-list, .ui-plate)[
     scale calc(var(--spring-press-duration) * var(--motion-move)) var(--spring-press);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .ui-modal-close:hover {
     background: color-mix(in oklab, var(--ink) calc(var(--wash-hover) * 100%), transparent);
     color: inherit;
@@ -589,6 +582,7 @@ html.reduce-transparency:not(.contrast-high) :is(.ui-grow, .ui-list, .ui-plate)[
 
 .ui-dropdown-option[data-highlighted] {
   background: var(--float-hover);
+  box-shadow: var(--mark-edge);
 }
 
 .ui-dropdown-option:active:not(:disabled) {
@@ -596,7 +590,7 @@ html.reduce-transparency:not(.contrast-high) :is(.ui-grow, .ui-list, .ui-plate)[
 }
 
 .ui-dropdown-option:disabled {
-  opacity: 0.4;
+  opacity: var(--opacity-disabled);
   cursor: default;
 }
 
@@ -654,7 +648,7 @@ html.reduce-transparency:not(.contrast-high) :is(.ui-grow, .ui-list, .ui-plate)[
   justify-content: center;
   min-width: 1rem;
   height: 1rem;
-  padding: 0 0.1875rem;
+  padding: 0 var(--space-1);
   border-radius: calc(var(--radius-mark-sm) * var(--corner-scale));
   corner-shape: var(--corner);
   background: color-mix(in oklab, var(--ink) calc(var(--wash-hover) * 100%), transparent);

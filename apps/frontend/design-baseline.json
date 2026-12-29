@@ -9,7 +9,7 @@
 		"unknownTokens": 5
 	},
 	"apps/frontend/src/lib/components/DatabaseProvisioning.svelte": {
-		"legacyTokens": 22,
+		"legacyTokens": 21,
 		"rawControls": 3
 	},
 	"apps/frontend/src/lib/components/DeploymentMetrics.svelte": {
@@ -54,7 +54,7 @@
 		"unknownTokens": 9
 	},
 	"apps/frontend/src/lib/components/database/database.css": {
-		"legacyTokens": 7
+		"legacyTokens": 5
 	},
 	"apps/frontend/src/lib/components/deployment/BuildProgressModal.svelte": {
 		"legacyTokens": 4,
@@ -202,7 +202,7 @@
 		"rawControls": 5
 	},
 	"apps/frontend/src/routes/[orgSlug=orgSlug]/workspaces/[wsSlug]/projects/new/+page.svelte": {
-		"legacyTokens": 12,
+		"legacyTokens": 10,
 		"legacyClasses": 10,
 		"rawControls": 2,
 		"unknownTokens": 4

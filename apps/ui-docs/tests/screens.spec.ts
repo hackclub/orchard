@@ -22,6 +22,7 @@ const show = (page: Page, state: string) =>
     .click();
 
 async function expectSound(page: Page) {
+  await expect(page.getByRole('tooltip').filter({ visible: true })).toHaveCount(0);
   await expectNoOverflow(page);
   const controls = stage(page).locator('a[href], button:not(:disabled), input:not(:disabled)');
   if (await controls.filter({ visible: true }).count()) await expectAllFocusable(page, stage(page));
@@ -380,6 +381,25 @@ test('new app points at each missing field, then deploys', async ({ warmPage: pa
   await name.fill('seed-library');
   await deploy.click();
   await expect(page).toHaveURL(/\/screens\/app$/);
+});
+
+test('new app skips a missing field that is on its way out', async ({ warmPage: page }) => {
+  await open(page, 'new-app');
+  await stage(page).getByRole('button', { name: 'Deploy', exact: true }).click();
+  await expect(page.getByText('Enter an app name')).toBeVisible();
+  const leaving = await stage(page).evaluate(async (root) => {
+    const press = (selector: string, name: string) =>
+      [...root.querySelectorAll<HTMLElement>(selector)]
+        .find((el) => el.textContent?.trim() === name)!
+        .click();
+    press('[role="radio"]', 'Image');
+    await new Promise(requestAnimationFrame);
+    const faults = root.querySelectorAll('[data-leaving] [data-fault="true"]').length;
+    press('button', 'Deploy');
+    return faults;
+  });
+  expect(leaving).toBe(1);
+  await expect(stage(page).getByRole('textbox', { name: 'Image' })).toBeFocused();
 });
 
 test('sign in takes the code that was sent and no other', async ({ warmPage: page }) => {

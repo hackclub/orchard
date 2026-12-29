@@ -4,7 +4,7 @@
 	import { Check, X, Loader2, Database, ChevronDown } from 'lucide-svelte';
 	import TriangleAlertIcon from '$lib/components/icons/TriangleAlertIcon.svelte';
 	import { apiFetch, selectedOrganization, subscribeOrgEvents } from '$lib/stores';
-	import { StatusDot, statusMeta, tip } from '@orchardlabs/ui';
+	import { Progress, StatusDot, statusMeta, tip } from '@orchardlabs/ui';
 
 	type StepStatus = 'pending' | 'running' | 'done' | 'error';
 	interface Step {
@@ -255,7 +255,6 @@
 	});
 	const completedCount = $derived(data?.steps.filter((s) => s.status === 'done').length ?? 0);
 	const totalCount = $derived(data?.steps.length ?? 0);
-	const percent = $derived(totalCount === 0 ? 0 : Math.round((completedCount / totalCount) * 100));
 
 	function relTime(ts?: string | null): string {
 		if (!ts) return '';
@@ -300,7 +299,13 @@
 
 		<div class="prov-progress">
 			<div class="prov-bar">
-				<div class="prov-bar-fill" data-failed={data?.failed} style="width: {percent}%"></div>
+				<Progress
+					label="Steps done"
+					labelHidden
+					value={completedCount}
+					max={totalCount}
+					tone={data?.failed ? 'error' : 'neutral'}
+				/>
 			</div>
 			<span class="prov-count">{completedCount} / {totalCount}</span>
 		</div>
@@ -517,19 +522,7 @@
 
 	.prov-bar {
 		flex: 1;
-		height: 0.4rem;
-		border-radius: var(--radius-pill);
-		background-color: color-mix(in srgb, var(--border-default) 70%, transparent);
-		overflow: hidden;
-	}
-
-	.prov-bar-fill {
-		height: 100%;
-		background-color: var(--color-primary-600);
-		transition: width var(--spring-glide-duration) var(--spring-glide);
-	}
-	.prov-bar-fill[data-failed='true'] {
-		background-color: var(--error-text-color);
+		min-width: 0;
 	}
 
 	.prov-count {
@@ -674,8 +667,10 @@
 		line-height: var(--lh-footnote);
 		text-align: left;
 	}
-	.prov-panel-header:hover {
-		background-color: color-mix(in srgb, var(--border-default) 30%, transparent);
+	@media (hover: hover) and (pointer: fine) {
+		.prov-panel-header:hover {
+			background-color: color-mix(in srgb, var(--border-default) 30%, transparent);
+		}
 	}
 
 	.prov-chev {
@@ -852,9 +847,11 @@
 			background-color var(--fade-color) var(--curve-out),
 			color var(--fade-color) var(--curve-out);
 	}
-	.prov-warn-toggle:hover {
-		background-color: color-mix(in srgb, var(--border-default) 40%, transparent);
-		color: var(--text-default);
+	@media (hover: hover) and (pointer: fine) {
+		.prov-warn-toggle:hover {
+			background-color: color-mix(in srgb, var(--border-default) 40%, transparent);
+			color: var(--text-default);
+		}
 	}
 
 	:global(.prov-warn-head-icon) {

@@ -197,7 +197,6 @@
   .alerts {
     --card: 2.75rem;
     --gap: var(--space-2);
-    --inner: max(var(--radius-floor), var(--radius-card) - var(--space-2));
     --full: calc(var(--count) * (var(--card) + var(--gap)) - var(--gap));
     position: relative;
     height: var(--card);
@@ -222,6 +221,7 @@
   .note {
     --tone: var(--status-error);
     --tint: var(--status-error-bg);
+    --radius-control-sm: max(var(--radius-floor), var(--radius-strip) - var(--space-2));
     position: absolute;
     inset: 0 0 auto;
     display: flex;
@@ -229,12 +229,12 @@
     gap: var(--gap-row);
     height: var(--card);
     padding: 0 var(--space-2) 0 var(--space-3);
-    border-radius: calc(var(--radius-card) * var(--corner-scale));
+    border-radius: calc(var(--radius-strip) * var(--corner-scale));
     corner-shape: var(--corner);
     background: linear-gradient(var(--tint), var(--tint)), var(--bg-surface);
     box-shadow:
-      inset 0 0 0 0.5px color-mix(in oklab, var(--tone) 28%, var(--border-default)),
-      0 1px 2px color-mix(in oklab, var(--neutral-10) 6%, transparent);
+      0 0 0 var(--hairline) color-mix(in oklab, var(--tone) 28%, var(--border-default)),
+      0 1px 2px rgb(0 0 0 / 0.05);
     transform-origin: 50% 0;
     transition:
       transform calc(var(--spring-glide-duration) * var(--motion-move)) var(--spring-glide)
@@ -260,7 +260,7 @@
   }
   .alerts--open .note {
     box-shadow:
-      inset 0 0 0 0.5px color-mix(in oklab, var(--tone) 28%, var(--border-default)),
+      0 0 0 var(--hairline) color-mix(in oklab, var(--tone) 28%, var(--border-default)),
       var(--shadow-floating);
   }
   .note--back > * {
@@ -269,8 +269,8 @@
   .note--back {
     background: linear-gradient(var(--tint), var(--tint)), var(--bg-sunken);
     box-shadow:
-      inset 0 0 0 0.5px color-mix(in oklab, var(--tone) 22%, var(--border-default)),
-      0 1px 2px color-mix(in oklab, var(--neutral-10) 8%, transparent);
+      0 0 0 var(--hairline) color-mix(in oklab, var(--tone) 22%, var(--border-default)),
+      0 1px 2px rgb(0 0 0 / 0.05);
   }
   .note--gone {
     opacity: 0;
@@ -315,10 +315,6 @@
     gap: var(--gap-control-sm);
     flex-shrink: 0;
   }
-  .acts,
-  .end {
-    --radius-control-sm: var(--inner);
-  }
   .end {
     display: flex;
     flex-shrink: 0;
@@ -333,6 +329,7 @@
     .alerts--tall .note {
       display: grid;
       grid-template-columns: auto minmax(0, 1fr) auto;
+      padding-inline: var(--space-3);
       align-content: center;
       gap: var(--space-1) var(--space-3);
     }
@@ -356,15 +353,19 @@
     height: 1.75rem;
     padding: 0 var(--space-2);
     border: none;
-    border-radius: calc(var(--inner) * var(--corner-scale));
+    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: color-mix(in oklab, var(--tone) 10%, transparent);
+    background: color-mix(in oklab, var(--neutral-10) 7%, var(--bg-surface));
     cursor: pointer;
     --motion-also: background-color var(--fade-color) var(--curve-out);
   }
-  .counts:hover,
   .counts[aria-expanded='true'] {
-    background: color-mix(in oklab, var(--tone) 16%, transparent);
+    background: color-mix(in oklab, var(--neutral-10) 11%, var(--bg-surface));
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .counts:hover {
+      background: color-mix(in oklab, var(--neutral-10) 11%, var(--bg-surface));
+    }
   }
   .count {
     display: inline-flex;
@@ -376,13 +377,13 @@
     --rond: var(--rond-data);
   }
   .count--error {
-    color: var(--status-error);
+    color: var(--material-soft-error);
   }
   .count--warning {
-    color: var(--status-warning);
+    color: var(--material-soft-warning);
   }
   .count--info {
-    color: var(--status-info);
+    color: var(--material-soft-info);
   }
   @media (pointer: coarse) {
     .counts {

@@ -10,7 +10,7 @@
 		transition
 	} from '$lib/utils/motion.svelte';
 	import { motionPopover } from '$lib/utils/motion.svelte';
-	import { Button, Dialog } from '@orchardlabs/ui';
+	import { Button, Dialog, Progress } from '@orchardlabs/ui';
 	import DeploymentProgress from '$lib/components/DeploymentProgress.svelte';
 	import BuildQueue from './BuildQueue.svelte';
 
@@ -229,7 +229,7 @@
 >
 	{#if cardVisible}
 		<div
-			class="build-widget pointer-events-auto w-full overflow-hidden rounded-widget bg-raised"
+			class="build-widget pointer-events-auto w-full overflow-hidden rounded-card bg-raised"
 			class:build-widget--dragging={dragging}
 			style="transform-origin: bottom right;"
 			{@attach motionPopover({
@@ -290,20 +290,17 @@
 			<div {@attach springCollapse(() => collapsed)}>
 				<div class="build-widget-body">
 					<div class="px-4 pb-3">
-						<div
-							class="h-1.5 w-full overflow-hidden rounded-full"
-							style="background-color: var(--border-default);"
-						>
-							<div
-								class="h-full rounded-full transition-[width] duration-(--spring-glide-duration) ease-(--spring-glide) {cardStatus ===
-								'failed'
-									? 'bg-red-500'
-									: cardStatus === 'running'
-										? 'bg-green-500'
-										: 'bg-primary-500'}"
-								style="width: {cardProgress}%"
-							></div>
-						</div>
+						<Progress
+							label="Build progress"
+							labelHidden
+							value={cardProgress}
+							tone={cardStatus === 'failed'
+								? 'error'
+								: cardStatus === 'running' || cardStatus === 'succeeded'
+									? 'success'
+									: 'neutral'}
+							working={cardStatus === 'building' || cardStatus === 'pending'}
+						/>
 						<p class="mt-2 text-xs" style="color: var(--surface-muted);">
 							{#if cardStatus === 'building'}
 								{cardStep === 'cloning'
@@ -366,14 +363,14 @@
 			color var(--fade-color) var(--curve-out);
 	}
 
-	.build-widget-btn:hover {
-		background-color: color-mix(in srgb, var(--text-default) 8%, transparent);
-		color: var(--text-default);
+	@media (hover: hover) and (pointer: fine) {
+		.build-widget-btn:hover {
+			background-color: color-mix(in srgb, var(--text-default) 8%, transparent);
+			color: var(--text-default);
+		}
 	}
 
 	.build-widget--dragging {
-		box-shadow:
-			0 12px 40px rgb(0 0 0 / 0.22),
-			0 2px 8px rgb(0 0 0 / 0.12);
+		box-shadow: var(--elev-4);
 	}
 </style>

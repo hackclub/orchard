@@ -23,7 +23,7 @@
 <style>
   .mark {
     --mark-solid: var(--status-neutral-solid);
-    --mark-text: var(--status-neutral);
+    --mark-text: var(--status-neutral-mark);
     position: relative;
     display: inline-flex;
     flex-shrink: 0;
@@ -50,23 +50,23 @@
   }
   .mark--success {
     --mark-solid: var(--status-success-solid);
-    --mark-text: var(--status-success);
+    --mark-text: var(--status-success-mark);
   }
   .mark--warning {
     --mark-solid: var(--status-warning-solid);
-    --mark-text: var(--status-warning);
+    --mark-text: var(--status-warning-mark);
   }
   .mark--error {
     --mark-solid: var(--status-error-solid);
-    --mark-text: var(--status-error);
+    --mark-text: var(--status-error-mark);
   }
   .mark--info {
     --mark-solid: var(--status-info-solid);
-    --mark-text: var(--status-info);
+    --mark-text: var(--status-info-mark);
   }
   .mark--progress {
     --mark-solid: var(--status-progress-solid);
-    --mark-text: var(--status-progress);
+    --mark-text: var(--status-progress-mark);
   }
   .mark--badge.mark--success {
     background: var(--status-success-bg);

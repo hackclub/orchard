@@ -88,7 +88,7 @@ export function resize(options: ResizeOptions = {}) {
       const level = motionLevel();
       const frames = resizeFrames(from, next, axis, level);
       if (!frames) return;
-      el.dataset.resizing = '';
+      el.dataset.resizing = getComputedStyle(el).display.includes('grid') ? 'grid' : '';
       const mine = el.animate(frames.keyframes, {
         ...springTiming(plan.spring, { distance: frames.distance, level }),
         delay: plan.delay * tempo(),

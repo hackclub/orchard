@@ -21,7 +21,7 @@
   <StateGrid columns={2}>
     <State label="Step by step" align="fill">
       <div
-        class="grid justify-items-center overflow-hidden rounded-widget bg-app p-6"
+        class="grid justify-items-center overflow-hidden rounded-card bg-app p-6"
         data-allow-clip
       >
         <SetupCard total={3} index={step}
@@ -35,7 +35,7 @@
     </State>
     <State label="Last step" align="fill">
       <div
-        class="grid justify-items-center overflow-hidden rounded-widget bg-app p-6"
+        class="grid justify-items-center overflow-hidden rounded-card bg-app p-6"
         data-allow-clip
       >
         <SetupCard total={5} index={4}

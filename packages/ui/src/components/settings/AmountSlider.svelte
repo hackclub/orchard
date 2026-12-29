@@ -29,6 +29,7 @@
 
   let dragging = $state(false);
   let editing = $state(false);
+  let room = $state(0);
   let draft = $state('');
 
   const shown = $derived(value ?? fallback);
@@ -237,6 +238,7 @@
 <div
   class="amount"
   class:amount--off={disabled || exhausted}
+  data-disabled={disabled || exhausted || undefined}
   role="group"
   aria-label={label}
   tabindex="-1"
@@ -264,6 +266,7 @@
         class="value"
         class:value--default={isDefault}
         class:value--over={over}
+        style:min-width={editing ? `${room}px` : undefined}
         value={editing ? draft : display}
         disabled={disabled || exhausted}
         aria-invalid={over || undefined}
@@ -272,6 +275,7 @@
         aria-describedby="{uid}-note"
         onfocus={(e) => {
           const input = e.currentTarget as HTMLInputElement;
+          room = input.offsetWidth;
           startEdit();
           requestAnimationFrame(() => {
             if (document.activeElement === input) input.select();
@@ -361,8 +365,12 @@
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
   }
-  .amount--off {
-    opacity: 0.55;
+  .amount--off :is(.label, .value, .mark, .words) {
+    color: var(--text-faint);
+  }
+  .amount--off .fill,
+  .amount--off .used {
+    background: var(--neutral-6);
   }
   .head {
     display: flex;
@@ -408,8 +416,10 @@
     text-align: right;
     transition: background-color var(--fade-in) var(--curve-out);
   }
-  .value:hover:not(:disabled) {
-    background: var(--bg-hover);
+  @media (hover: hover) and (pointer: fine) {
+    .value:hover:not(:disabled) {
+      background: var(--bg-hover);
+    }
   }
   .value:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
@@ -421,6 +431,7 @@
     color: var(--text-muted);
   }
   .value--over {
+    box-shadow: inset 0 0 0 1px var(--status-error);
     color: var(--status-error);
   }
   .track {
@@ -542,7 +553,7 @@
     visibility: hidden;
   }
   .mark--beyond {
-    color: var(--text-faint);
+    color: var(--text-muted);
   }
   .note {
     display: grid;

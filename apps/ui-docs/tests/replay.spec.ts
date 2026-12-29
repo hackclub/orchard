@@ -143,6 +143,10 @@ test('the island cycles by itself, and pauses', async ({ page }) => {
   const stage = page.locator('.frame-box').first();
   for (const text of ['Queued', 'Building', 'Blog is ready', 'Blog failed'])
     await expect(stage.locator('.face-row').last()).toContainText(text, { timeout: 15_000 });
+  const open = stage.getByRole('dialog');
+  await expect(open).toContainText('Blog');
+  await expect(open.locator('.sheet-clock')).toBeVisible();
+  await expect(open.locator('.track')).toBeVisible();
   await stage.getByRole('button', { name: 'Pause the demo' }).click();
   await expect(stage.getByRole('button', { name: 'Play the demo' })).toBeVisible();
 });
@@ -166,7 +170,7 @@ test('the tooltip example starts and ends open however often replay is pressed',
 
 test('the motion control sets the same classes as Orchard', bothWidths, async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await gotoDocs(page, '/components/content/progress');
+  await gotoDocs(page, '/components/metrics/progress');
   const html = page.locator('html');
   const control = page.getByTestId('motion-level');
   const option = (name: string | RegExp) =>

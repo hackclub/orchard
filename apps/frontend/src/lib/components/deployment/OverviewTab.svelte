@@ -34,10 +34,9 @@
 		selectedContainer = $bindable(),
 		scaleReplicas = $bindable(),
 		consoleExpanded,
-		consoleAnimating,
+		consoleAnimating = $bindable(),
 		consoleVisible = true,
 		consoleRef = $bindable(),
-		consoleInlineRect,
 		scaling,
 		deletingPod,
 		activeConsoleTab = $bindable(),
@@ -74,7 +73,6 @@
 		consoleAnimating: boolean;
 		consoleVisible?: boolean;
 		consoleRef: HTMLElement | null;
-		consoleInlineRect: { top: number; left: number; width: number; height: number } | null;
 		scaling: boolean;
 		deletingPod: string | null;
 		activeConsoleTab: string;
@@ -94,6 +92,8 @@
 		podVersions?: import('$health').ClassifiedPod[];
 		podLabel: (podName: string) => string;
 	} = $props();
+
+	let podSheet = $state(0);
 
 	const usage = new UsageHistory();
 
@@ -277,6 +277,7 @@
 			bind:value={activeConsoleTab}
 			bind:element={consoleRef}
 			expanded={consoleExpanded}
+			bind:animating={consoleAnimating}
 			onexpand={onToggleConsoleExpand}
 			onselect={(id) => {
 				const t = terminalTabs.find((x) => x.id === id);
@@ -285,9 +286,6 @@
 			onclose={onCloseTerminalTab}
 			height="auto"
 			class="console-panel"
-			style={consoleInlineRect && !consoleExpanded
-				? `top:${consoleInlineRect.top}px;left:${consoleInlineRect.left}px;width:${consoleInlineRect.width}px;height:${consoleInlineRect.height}px;`
-				: ''}
 			notice={activeConsoleTab === 'logs' &&
 			selectedPod &&
 			!showPreviousLogs &&
@@ -412,8 +410,9 @@
 		</Console>
 	</div>
 
-	<div class="side">
+	<div class="side" style:--pods-sheet="{podSheet}px">
 		<PodsList
+			bind:sheetHeight={podSheet}
 			versions={podVersions}
 			deploymentId={deployment.id}
 			pods={activePods}
@@ -499,7 +498,7 @@
 			color-mix(in srgb, var(--accent) calc(var(--console-flash) * 70%), transparent);
 		outline-offset: 3px;
 	}
-	.main > :global(.console-panel:not(.console--full)) {
+	.main > :global(.console-panel:not(.surface--full)) {
 		border-color: color-mix(in srgb, var(--border-default) 50%, transparent);
 	}
 	.side {
@@ -514,12 +513,7 @@
 	}
 	.side > :global(.pods) {
 		flex: 0 1 auto;
-		min-height: min(100%, 12.25rem);
-	}
-	@media (max-height: 49rem) {
-		.side > :global(.pods) {
-			min-height: min(100%, 9rem);
-		}
+		min-height: var(--pods-sheet);
 	}
 	.side > :global(.usage-card) {
 		flex: 0 0 auto;
@@ -544,15 +538,12 @@
 			grid-template-columns: minmax(0, 1fr);
 			height: auto;
 		}
-		.main > :global(.console-panel:not(.console--full)) {
+		.main > :global(.console-panel:not(.surface--full)) {
 			flex: none;
 			height: 32rem !important;
 		}
 		.side {
 			overflow: visible;
-		}
-		.side > :global(.pods) {
-			min-height: 0;
 		}
 	}
 </style>

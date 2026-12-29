@@ -1268,7 +1268,7 @@
 		max-width: 24rem;
 	}
 	.usage-page {
-		--section-r: var(--radius-widget);
+		--section-r: var(--radius-card);
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-5);

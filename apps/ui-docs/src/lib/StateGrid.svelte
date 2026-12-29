@@ -18,6 +18,9 @@
     overflow: clip;
     overflow-clip-margin: var(--space-4);
   }
+  :global(.room) + .room {
+    margin-top: var(--gap-card);
+  }
   .states {
     display: grid;
     grid-template-columns: minmax(0, 1fr);

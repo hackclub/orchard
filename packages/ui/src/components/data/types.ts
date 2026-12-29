@@ -10,6 +10,7 @@ export interface LogLine {
   level?: LogLevel;
   source?: string | null;
   number?: number;
+  raw?: string;
 }
 
 export type LogRange = 'all' | '5m' | '15m' | '1h' | '24h' | 'custom';
@@ -30,6 +31,8 @@ export interface LogViewerProps {
   toolbar?: boolean;
   framed?: boolean;
   precise?: boolean;
+  formatTime?: (time: number) => string;
+  formatText?: (text: string) => string;
   wrap?: boolean;
   following?: boolean;
   filters?: Partial<LogFilters>;
@@ -44,7 +47,32 @@ export interface LogViewerProps {
   sourceLabel?: string;
   caption?: string;
   empty?: Snippet;
+  notice?: Snippet;
+  expanded?: boolean;
+  expandable?: boolean;
   class?: string;
+}
+
+export interface LogActionItem {
+  label: string;
+  icon?: IconComponent;
+  checked?: boolean;
+  disabled?: boolean;
+  onclick: () => void;
+}
+
+export interface LogAction {
+  id: string;
+  label: string;
+  icon?: IconComponent;
+  value?: string;
+  named?: boolean;
+  pressed?: boolean;
+  disabled?: boolean;
+  loading?: boolean;
+  onclick?: () => void;
+  items?: readonly LogActionItem[];
+  copy?: () => string;
 }
 
 export type SyntaxLanguage =
@@ -60,6 +88,7 @@ export type SyntaxLanguage =
   | 'rust'
   | 'css'
   | 'html'
+  | 'svelte'
   | 'markdown'
   | 'sql'
   | 'dotenv'
@@ -73,7 +102,11 @@ export interface CodeBlockProps {
   syntax?: SyntaxLanguage;
   lineNumbers?: boolean;
   highlight?: readonly number[];
+  diff?: boolean;
   wrap?: boolean;
+  wrapToggle?: boolean;
+  copyable?: boolean;
+  label?: string;
   maxHeight?: string;
   fill?: boolean;
   class?: string;
@@ -510,9 +543,11 @@ export interface ConsoleProps {
   value?: string;
   label?: string;
   expanded?: boolean;
+  animating?: boolean;
   onexpand?: () => void;
   onselect?: (id: string) => void;
   onclose?: (id: string) => void;
+  actions?: readonly LogAction[];
   tools?: Snippet;
   notice?: Snippet;
   height?: string;

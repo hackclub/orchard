@@ -351,9 +351,11 @@
 		font-size: var(--text-callout);
 		text-decoration: none;
 	}
-	.cve:hover {
-		text-decoration: underline;
-		text-underline-offset: 0.2em;
+	@media (hover: hover) and (pointer: fine) {
+		.cve:hover {
+			text-decoration: underline;
+			text-underline-offset: 0.2em;
+		}
 	}
 	.cve :global(svg) {
 		color: var(--text-faint);

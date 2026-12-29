@@ -361,9 +361,11 @@
 		color: var(--text-muted);
 		text-decoration: none;
 	}
-	a.sha:hover {
-		color: var(--text-default);
-		text-decoration: underline;
+	@media (hover: hover) and (pointer: fine) {
+		a.sha:hover {
+			color: var(--text-default);
+			text-decoration: underline;
+		}
 	}
 	.change {
 		display: block;

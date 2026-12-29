@@ -78,3 +78,9 @@ export function inset(edge: number, limit: number, clear: (at: number) => boolea
   while ((at - edge) * way > 0 && clear(at - way)) at -= way;
   return at;
 }
+
+export function fitTransform(shown: Box, target: Box) {
+  const sx = target.width ? shown.width / target.width : 1;
+  const sy = target.height ? shown.height / target.height : 1;
+  return `translate(${shown.left.toFixed(2)}px, ${shown.top.toFixed(2)}px) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
+}

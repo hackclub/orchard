@@ -145,7 +145,7 @@
     text-wrap: pretty;
     font-size: var(--text-headline);
     line-height: var(--lh-headline);
-    color: var(--text-muted);
+    color: var(--page-desc, var(--text-muted));
   }
   .meta {
     display: flex;
@@ -175,7 +175,7 @@
   }
   .aside {
     position: sticky;
-    top: calc(var(--bar-height) + var(--space-4));
+    top: calc(var(--bar-height) + var(--bar-top, 0px) + var(--space-4));
     display: flex;
     flex-direction: column;
     gap: var(--gap-group);

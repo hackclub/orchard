@@ -55,6 +55,7 @@ test('spotlight search takes typing when Tab reaches it', async ({ warmPage: pag
   await page.locator('main button').first().focus();
   for (let i = 0; i < 5 && !(await floating.count()); i++) await page.keyboard.press('Tab');
   await expect(floating).toHaveCount(1);
+  await expect(page.locator('input:focus')).toHaveCount(1);
   await page.keyboard.type('store');
   await expect(page.getByRole('option').first()).toBeVisible();
 });
@@ -62,6 +63,7 @@ test('spotlight search takes typing when Tab reaches it', async ({ warmPage: pag
 test('spotlight search finds and clears by keyboard', async ({ warmPage: page }) => {
   await open(page, 'spotlight-search');
   await page.keyboard.press('/');
+  await expect(page.locator('input:focus')).toHaveCount(1);
   await page.keyboard.type('store');
   await expect(page.getByRole('option').first()).toHaveAttribute('aria-selected', 'true');
   await page.keyboard.press('Escape');
@@ -96,7 +98,7 @@ test(
 );
 
 const bars = (page: Page) =>
-  page.locator('.frame:has(> .side nav[aria-label="Bar frame example"])');
+  page.locator('.frame:has(> .side nav[aria-label="Bar frame example"])').last();
 
 function ground(el: Element) {
   const style = getComputedStyle(el);
@@ -194,9 +196,10 @@ test('on a phone the sidebar slides in from the edge and gives focus back', asyn
   const lefts = await bars(page).evaluate(async (frame) => {
     frame.querySelector<HTMLElement>('.topbar-menu')!.click();
     const seen: number[] = [];
-    for (let i = 0; i < 150; i++) {
+    const side = frame.querySelector('.side')!;
+    for (let i = 0; i < 150 || side.getAnimations().length; i++) {
       await new Promise(requestAnimationFrame);
-      const box = frame.querySelector('.side')!.getBoundingClientRect();
+      const box = side.getBoundingClientRect();
       seen.push(Math.round(box.left - frame.getBoundingClientRect().left));
     }
     return seen;
@@ -239,6 +242,7 @@ test('search results do not move while someone types', async ({ warmPage: page }
   await open(page, 'spotlight-search');
   await page.keyboard.press('/');
   await expect(page.locator('[data-floating]')).toHaveCount(1);
+  await expect(page.locator('input:focus')).toHaveCount(1);
   await page.keyboard.type('s');
   await expect(page.getByRole('option').first()).toBeVisible();
   await page.waitForTimeout(700);

@@ -91,9 +91,15 @@
     grid-template-columns: subgrid;
     column-gap: var(--gap-row);
     align-items: center;
-    transition: opacity var(--fade-color) var(--curve-out);
   }
-  .item--dim {
+  .value,
+  .name {
+    transition: color var(--fade-color) var(--curve-out);
+  }
+  .item--dim :is(.name, .value) {
+    color: var(--text-muted);
+  }
+  .item--dim .fill {
     opacity: var(--dim);
   }
   .rule {
@@ -127,6 +133,7 @@
     background: color-mix(in oklab, var(--bar) 28%, transparent);
     transition:
       background-color var(--fade-color) var(--curve-out),
+      opacity var(--fade-color) var(--curve-out),
       clip-path calc(var(--spring-glide-duration) * var(--motion-move)) var(--spring-glide);
   }
   .item--on .fill {
@@ -145,11 +152,11 @@
     white-space: nowrap;
   }
   :global(html.motion-reduce) .fill {
-    transition-property: background-color;
+    transition-property: background-color, opacity;
   }
   @media (prefers-reduced-motion: reduce) {
     :global(html:not(.motion-full)) .fill {
-      transition-property: background-color;
+      transition-property: background-color, opacity;
     }
   }
 </style>

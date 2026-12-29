@@ -80,6 +80,7 @@
     border-radius: calc(var(--radius-control) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--nav-active-bg);
+    box-shadow: var(--nav-active-shadow);
     opacity: 0;
     transform-origin: 0 0;
     pointer-events: none;
@@ -114,9 +115,13 @@
     text-decoration: none;
     transition: color var(--fade-color) var(--curve-out);
   }
-  .link:hover,
   .link--active {
     color: var(--text-default);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .link:hover {
+      color: var(--text-default);
+    }
   }
   .link:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);

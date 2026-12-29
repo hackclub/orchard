@@ -68,12 +68,19 @@
     corner-shape: var(--corner);
     transition: background-color var(--fade-color) var(--curve-out);
   }
-  .ui-arow:not(.ui-arow--pinned):hover {
-    background-color: var(--bg-hover);
+  @media (hover: hover) and (pointer: fine) {
+    .ui-arow:not(.ui-arow--pinned):hover {
+      background-color: var(--bg-hover);
+    }
   }
-  .ui-arow--selected,
-  .ui-arow--selected:not(.ui-arow--pinned):hover {
+  .ui-arow--selected {
     background-color: var(--bg-active);
+    box-shadow: var(--mark-edge);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .ui-arow--selected:not(.ui-arow--pinned):hover {
+      background-color: var(--bg-active);
+    }
   }
   .ui-arow-tile {
     display: flex;
@@ -154,19 +161,28 @@
     transition: opacity var(--fade-in) var(--curve-out);
   }
   .ui-arow--pinned .ui-arow-actions,
-  .ui-arow:hover .ui-arow-actions,
   .ui-arow:has(:focus-visible) .ui-arow-actions,
   .ui-arow-actions:has(:global([aria-expanded='true'])) {
     opacity: 1;
     pointer-events: auto;
   }
+  @media (hover: hover) and (pointer: fine) {
+    .ui-arow:hover .ui-arow-actions {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
   .ui-arow--pinned .ui-arow-end:has(.ui-arow-actions) .ui-arow-time,
-  .ui-arow:hover .ui-arow-end:has(.ui-arow-actions) .ui-arow-time,
   .ui-arow:has(:focus-visible) .ui-arow-end:has(.ui-arow-actions) .ui-arow-time,
   .ui-arow-end:has(:global([aria-expanded='true'])) .ui-arow-time {
     opacity: 0;
   }
-  @media (hover: none) {
+  @media (hover: hover) and (pointer: fine) {
+    .ui-arow:hover .ui-arow-end:has(.ui-arow-actions) .ui-arow-time {
+      opacity: 0;
+    }
+  }
+  @media not ((hover: hover) and (pointer: fine)) {
     .ui-arow-actions {
       opacity: 1;
       pointer-events: auto;

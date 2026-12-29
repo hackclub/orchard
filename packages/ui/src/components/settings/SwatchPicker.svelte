@@ -120,13 +120,13 @@
     transition: opacity var(--fade-in) var(--curve-out);
   }
   .swatches:has(.swatch:disabled) .ring {
-    opacity: 0.4;
+    opacity: var(--opacity-disabled);
   }
   .swatch[aria-checked='true']:focus-visible {
     outline-offset: calc(var(--space-1) + var(--focus-ring-offset));
   }
   .swatch:disabled {
-    opacity: 0.4;
+    opacity: var(--opacity-disabled);
     cursor: not-allowed;
   }
   @media (pointer: coarse) {

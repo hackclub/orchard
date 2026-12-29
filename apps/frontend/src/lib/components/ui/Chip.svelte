@@ -44,9 +44,11 @@
 		min-width: 0;
 		white-space: nowrap;
 	}
-	.ui-chip--link:hover {
-		background-color: var(--fill-soft);
-		color: var(--text-default);
+	@media (hover: hover) and (pointer: fine) {
+		.ui-chip--link:hover {
+			background-color: var(--fill-soft);
+			color: var(--text-default);
+		}
 	}
 	.ui-chip-icon {
 		display: inline-flex;

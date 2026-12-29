@@ -101,8 +101,10 @@
     line-height: var(--lh-callout);
     transition: background-color var(--fade-color) var(--curve-out);
   }
-  input:hover {
-    background: var(--fill-medium);
+  @media (hover: hover) and (pointer: fine) {
+    input:hover {
+      background: var(--fill-medium);
+    }
   }
   input:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);

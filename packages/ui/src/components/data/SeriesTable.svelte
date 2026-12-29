@@ -246,11 +246,14 @@
   thead th {
     border-top: 0;
   }
-  .row {
+  .row .swatch {
     transition: opacity var(--fade-color) var(--curve-out);
   }
-  .row--dim {
+  .row--dim .swatch {
     opacity: var(--dim);
+  }
+  .row--dim :is(.who, .num) {
+    color: var(--text-muted);
   }
   .row--away:not(.row--dim) {
     opacity: 0.6;
@@ -270,9 +273,13 @@
     font: inherit;
     cursor: pointer;
   }
-  .sort:hover,
   [aria-sort] .sort {
     color: var(--text-default);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .sort:hover {
+      color: var(--text-default);
+    }
   }
   .lead {
     display: flex;
@@ -295,9 +302,11 @@
     color: var(--text-faint);
     cursor: pointer;
   }
-  .eye:hover {
-    background: var(--float-hover);
-    color: var(--text-default);
+  @media (hover: hover) and (pointer: fine) {
+    .eye:hover {
+      background: var(--float-hover);
+      color: var(--text-default);
+    }
   }
   .eye:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
@@ -334,6 +343,7 @@
   }
   .who[aria-pressed='true'] {
     background: var(--float-hover);
+    box-shadow: var(--mark-edge);
   }
   .text {
     min-width: 0;

@@ -434,9 +434,11 @@
 		font-weight: var(--weight-medium);
 		color: var(--text-default);
 	}
-	.src-repo:hover {
-		color: var(--text-link);
-		text-decoration: underline;
+	@media (hover: hover) and (pointer: fine) {
+		.src-repo:hover {
+			color: var(--text-link);
+			text-decoration: underline;
+		}
 	}
 	.src-mono {
 		font-feature-settings: var(--font-features-ident);

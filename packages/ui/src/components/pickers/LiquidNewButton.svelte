@@ -527,7 +527,7 @@
   }
   .skin--accent {
     background: var(--accent-solid);
-    box-shadow: 0 1px 2px color-mix(in oklab, var(--neutral-10) 14%, transparent);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.16);
     transition: background-color var(--fade-color) var(--curve-out);
   }
   .new-menu[data-drawn] .skin--accent {

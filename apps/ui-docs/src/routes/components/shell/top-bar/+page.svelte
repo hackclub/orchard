@@ -15,7 +15,13 @@
       name: 'scrolled',
       type: 'boolean',
       default: 'false',
-      description: 'Draws the line under the bar once the page has scrolled.'
+      description: 'Lifts the bar off the page once the page has scrolled.'
+    },
+    {
+      name: 'attached',
+      type: 'boolean',
+      default: 'false',
+      description: 'Joins the bar to the top edge of the window. Only its lower corners are round.'
     },
     {
       name: 'children',
@@ -65,6 +71,9 @@
           crumbs={[{ label: 'North Pier', href: '#pier' }, { label: 'storefront' }]}
         />{#snippet actions()}<Button variant="ghost">Share</Button>{/snippet}</TopBar
       >
+    </State>
+    <State label="Attached to the window" align="fill">
+      <TopBar {org} attached onMenu={nothing} onSearch={nothing} />
     </State>
   </StateGrid>
 

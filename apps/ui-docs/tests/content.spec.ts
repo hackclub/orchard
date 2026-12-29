@@ -1,5 +1,12 @@
 import { expect } from '@playwright/test';
-import { everyMode, expectAllFocusable, expectNoOverflow, gotoDocs, test } from '../e2e/helpers';
+import {
+  everyMode,
+  expectAllFocusable,
+  expectNoOverflow,
+  gotoDocs,
+  slowly,
+  test
+} from '../e2e/helpers';
 
 const PAGES = [
   ['alert', 'Alert'],
@@ -97,6 +104,83 @@ test.describe('content components', () => {
     expect(names.length).toBeGreaterThan(0);
     expect(new Set(names)).toEqual(new Set(['none']));
   });
+
+  for (const [label, segments] of [
+    ['starting and finishing', 0],
+    ['steps, then done', 4]
+  ] as const) {
+    for (const motion of ['no-preference', 'reduce'] as const) {
+      test(`status dot, ${label}: the same ring fades out with ${motion}`, async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: motion });
+        await gotoDocs(page, route('status-dot'));
+        const row = page.locator('figure', { hasText: label });
+        await row.getByRole('button', { name: 'Start' }).click();
+        await expect(row.locator('.gauge')).toHaveCSS('opacity', '1');
+        const seen = await row.evaluate(async (figure) => {
+          const ring = figure.querySelector('.gauge')!;
+          const button = figure.querySelector('button')!;
+          const frame = () => new Promise(requestAnimationFrame);
+          const look = () => ({
+            opacity: Number(getComputedStyle(ring).opacity),
+            segments: ring.querySelectorAll('.seg').length,
+            gauge: Number(getComputedStyle(ring.querySelector('.gauge-layer')!).opacity),
+            alone: figure.querySelectorAll('.gauge').length === 1,
+            moving: ring
+              .getAnimations({ subtree: true })
+              .filter((it) => it instanceof CSSAnimation && it.playState === 'running').length
+          });
+          const frames: ReturnType<typeof look>[] = [];
+          button.click();
+          await Promise.resolve();
+          const kept = ring.isConnected;
+          const until = performance.now() + 3000;
+          while (ring.isConnected && performance.now() < until) {
+            frames.push(look());
+            await frame();
+          }
+          return { kept, frames, left: figure.querySelectorAll('.gauge').length };
+        });
+        expect(seen.kept).toBe(true);
+        expect(seen.left).toBe(0);
+        const opacities = seen.frames.map((frame) => frame.opacity);
+        expect(opacities[0]).toBeGreaterThan(0.9);
+        expect(opacities.some((opacity) => opacity > 0.05 && opacity < 0.95)).toBe(true);
+        expect(opacities).toEqual([...opacities].sort((a, b) => b - a));
+        expect(opacities.at(-1)).toBeCloseTo(0, 2);
+        for (const frame of seen.frames) {
+          expect(frame.alone).toBe(true);
+          expect(frame.segments).toBe(segments);
+          expect(frame.gauge).toBe(segments ? 1 : 0);
+          if (motion === 'reduce') expect(frame.moving).toBe(0);
+        }
+      });
+    }
+
+    test(`status dot, ${label}: starting again brings the fading ring back`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      await gotoDocs(page, route('status-dot'));
+      const row = page.locator('figure', { hasText: label });
+      await row.getByRole('button', { name: 'Start' }).click();
+      await expect(row.locator('.gauge')).toHaveCSS('opacity', '1');
+      const { before, after, same } = await row.evaluate(async (figure) => {
+        const ring = figure.querySelector('.gauge')!;
+        const button = figure.querySelector('button')!;
+        const seen = () => Number(getComputedStyle(ring).opacity);
+        button.click();
+        await Promise.resolve();
+        while (ring.isConnected && seen() > 0.6) await new Promise(requestAnimationFrame);
+        const before = seen();
+        button.click();
+        await Promise.resolve();
+        return { before, after: seen(), same: figure.querySelector('.gauge') === ring };
+      });
+      expect(same).toBe(true);
+      expect(before).toBeGreaterThan(0);
+      expect(Math.abs(after - before)).toBeLessThan(0.05);
+      await page.waitForTimeout(700);
+      await expect(row.locator('.gauge')).toHaveCSS('opacity', '1');
+    });
+  }
 
   test('full motion overrides the system, but not a reduced choice', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -391,26 +475,28 @@ test.describe('content components', () => {
     await swap.scrollIntoViewIfNeeded();
     const before = await swap.boundingBox();
     await expect(swap.locator('[data-bone]').first()).toHaveCSS('opacity', '1');
-    const faded = await swap.evaluate(async (node) => {
-      const { shifts } = window as unknown as { shifts: number[] };
-      shifts.length = 0;
-      node.querySelector('button')!.click();
-      const seen = new Set<string>();
-      const leaving: number[] = [];
-      const started = performance.now();
-      while (performance.now() - started < 800) {
-        await new Promise(requestAnimationFrame);
-        const content = node.querySelector('[data-loaded]');
-        if (content) seen.add(getComputedStyle(content).opacity);
-        const layer = document.querySelector('[data-handoff]');
-        const bone = layer?.querySelector('[data-bone]');
-        if (layer && bone)
-          leaving.push(
-            Number(getComputedStyle(layer).opacity) * Number(getComputedStyle(bone).opacity)
-          );
-      }
-      return { steps: seen.size, shifts: [...shifts], leaving };
-    });
+    const faded = await slowly(page, () =>
+      swap.evaluate(async (node) => {
+        const { shifts } = window as unknown as { shifts: number[] };
+        shifts.length = 0;
+        node.querySelector('button')!.click();
+        const seen = new Set<string>();
+        const leaving: number[] = [];
+        const started = performance.now();
+        while (performance.now() - started < 2400) {
+          await new Promise(requestAnimationFrame);
+          const content = node.querySelector('[data-loaded]');
+          if (content) seen.add(getComputedStyle(content).opacity);
+          const layer = document.querySelector('[data-handoff]');
+          const bone = layer?.querySelector('[data-bone]');
+          if (layer && bone)
+            leaving.push(
+              Number(getComputedStyle(layer).opacity) * Number(getComputedStyle(bone).opacity)
+            );
+        }
+        return { steps: seen.size, shifts: [...shifts], leaving };
+      })
+    );
     expect(faded.shifts).toEqual([]);
     expect(faded.steps).toBeGreaterThan(3);
     expect(faded.leaving[0]).toBeGreaterThan(0.5);
@@ -539,7 +625,7 @@ test.describe('content components', () => {
     for (const [path, group] of [
       [route('metric'), '.value-line'],
       [route('progress'), '.head'],
-      ['/components/data/capacity-list', '.item'],
+      ['/components/metrics/capacity-list', '.item'],
       ['/components/activity/live-island', '.sheet-title, .sheet-head']
     ]) {
       await gotoDocs(page, path);
@@ -618,6 +704,9 @@ test.describe('content components', () => {
         );
     expect(new Set(await radii('Image at'))).toEqual(new Set(['50%']));
     for (const label of ['Organization logo at', 'Organization initials at'])
-      expect(await radii(label), label).toEqual([6, 6, 10, 12, 14]);
+      expect(
+        (await radii(label)).map((at) => Math.round(Number(at))),
+        label
+      ).toEqual([6, 6, 10, 12, 24]);
   });
 });

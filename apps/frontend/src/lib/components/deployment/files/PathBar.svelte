@@ -163,9 +163,11 @@
 			background-color var(--fade-color) var(--curve-out),
 			color var(--fade-color) var(--curve-out);
 	}
-	.edit:hover {
-		background: var(--bg-hover);
-		color: var(--text-default);
+	@media (hover: hover) and (pointer: fine) {
+		.edit:hover {
+			background: var(--bg-hover);
+			color: var(--text-default);
+		}
 	}
 	.edit:focus-visible {
 		outline: 2px solid var(--focus-ring-color);

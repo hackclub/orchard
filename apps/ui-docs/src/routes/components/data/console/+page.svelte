@@ -1,16 +1,6 @@
 <script lang="ts">
-  import {
-    Button,
-    Console,
-    IconButton,
-    LogViewer,
-    Menu,
-    MenuItem,
-    SelectTrigger,
-    StatusDot,
-    statusMeta
-  } from '@orchardlabs/ui';
-  import type { SessionTab } from '@orchardlabs/ui/components/data/types.ts';
+  import { Button, Console, LogViewer, StatusDot, statusMeta } from '@orchardlabs/ui';
+  import type { LogAction, SessionTab } from '@orchardlabs/ui/components/data/types.ts';
   import { Pause, Play, SquareTerminal } from 'lucide-svelte';
   import { ComponentDoc, State, StateGrid } from '$lib';
   import { makeLogs, NOW } from '../samples';
@@ -34,9 +24,15 @@
       description: 'Accessible name.'
     },
     {
+      name: 'actions',
+      type: 'LogAction[]',
+      description:
+        'Buttons and menus in the toolbar: id, label, icon, value, items, named, pressed and onclick. Those that do not fit go in the More menu.'
+    },
+    {
       name: 'tools',
       type: 'Snippet',
-      description: 'Controls before the expand button, small. The first one stays left on a phone.'
+      description: 'Your own controls before the expand button, small. They never go in More.'
     },
     {
       name: 'notice',
@@ -48,6 +44,13 @@
       type: 'boolean',
       default: 'false',
       description: 'Covers the window. Can be bound.'
+    },
+    {
+      name: 'animating',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'True from the moment it starts to expand or collapse until its size has settled. Bind it to hold a terminal back from refitting.'
     },
     {
       name: 'height',
@@ -64,7 +67,7 @@
     {
       name: 'onexpand',
       type: '() => void',
-      description: 'Replaces what the expand button does, to animate it yourself.'
+      description: 'Called instead of changing expanded, when you keep that state yourself.'
     },
     { name: 'children', type: 'Snippet', description: 'The open tab: a LogViewer or a terminal.' }
   ];
@@ -77,6 +80,33 @@
   let paused = $state(false);
   let shells = $state<SessionTab[]>([]);
   let opened = 0;
+  let rang = $state('logs');
+
+  const reading = $derived<LogAction[]>([
+    {
+      id: 'pod',
+      label: 'Pod',
+      value: instance,
+      items: instances.map((name) => ({
+        label: name,
+        checked: name === instance,
+        onclick: () => (instance = name)
+      }))
+    },
+    {
+      id: 'pause',
+      label: paused ? 'Resume logs' : 'Pause logs',
+      icon: paused ? Play : Pause,
+      onclick: () => (paused = !paused)
+    }
+  ]);
+  const shell: LogAction = {
+    id: 'shell',
+    label: 'Shell',
+    icon: SquareTerminal,
+    named: true,
+    onclick: openShell
+  };
 
   function openShell() {
     const id = `shell-${++opened}`;
@@ -109,29 +139,9 @@
         tabs={[{ id: 'logs', label: 'Logs' }, ...shells]}
         bind:value={tab}
         onclose={close}
+        actions={[...(tab === 'logs' ? reading : []), shell]}
         notice={tab === 'logs' && paused ? pausedNotice : undefined}
       >
-        {#snippet tools()}
-          {#if tab === 'logs'}
-            <Menu label="Pod" placement="bottom-end">
-              {#snippet trigger(attrs, open)}
-                <SelectTrigger {...attrs} {open} size="sm" mono label="Pod" value={instance} />
-              {/snippet}
-              {#each instances as name (name)}
-                <MenuItem checked={name === instance} onclick={() => (instance = name)}
-                  >{name}</MenuItem
-                >
-              {/each}
-            </Menu>
-            <IconButton
-              size="sm"
-              icon={paused ? Play : Pause}
-              label={paused ? 'Resume logs' : 'Pause logs'}
-              onclick={() => (paused = !paused)}
-            />
-          {/if}
-          <Button size="sm" icon={SquareTerminal} onclick={openShell}>Shell</Button>
-        {/snippet}
         {#if tab === 'logs'}
           <LogViewer lines={logs} framed={false} height="100%" />
         {:else}
@@ -141,14 +151,22 @@
     </State>
     <State align="fill" label="A tab that rang">
       <Console
-        height="10rem"
+        height="12rem"
         tabs={[
           { id: 'logs', label: 'Logs' },
           { id: 'killed', label: 'Killed' },
           { id: 'psql', label: 'psql', icon: SquareTerminal, bell: true }
         ]}
+        bind:value={rang}
+        notice={rang === 'psql' ? undefined : restartedNotice}
       >
-        <LogViewer lines={logs.slice(0, 4)} framed={false} toolbar={false} height="100%" />
+        {#if rang === 'logs'}
+          <LogViewer lines={logs.slice(0, 4)} framed={false} height="100%" />
+        {:else if rang === 'killed'}
+          <LogViewer lines={logs.slice(40, 43)} framed={false} height="100%" />
+        {:else}
+          <p class="font-mono text-caption">storefront=#</p>
+        {/if}
       </Console>
     </State>
   </StateGrid>
@@ -173,4 +191,9 @@
   <StatusDot meta={statusMeta('neutral', 'Paused')} size={8} />
   <span>Paused</span>
   <Button size="sm" onclick={() => (paused = false)}>Resume</Button>
+{/snippet}
+
+{#snippet restartedNotice()}
+  <StatusDot meta={statusMeta('warning', 'Restarted')} size={8} />
+  <span class="pr-2">Restarted twice</span>
 {/snippet}

@@ -296,7 +296,7 @@
 {/if}
 
 {#if loading && rows.length === 0}
-	<Skeleton height="20rem" rounded="calc(var(--radius-widget) * var(--corner-scale))" />
+	<Skeleton height="20rem" rounded="calc(var(--radius-card) * var(--corner-scale))" />
 {:else if error}
 	<EmptyState title="Requests aren't recorded here" description={error}>
 		{#snippet icon()}<Globe size={18} />{/snippet}
@@ -405,9 +405,11 @@
 		cursor: pointer;
 		text-align: left;
 	}
-	.client:hover {
-		color: var(--text-default);
-		text-decoration: underline;
+	@media (hover: hover) and (pointer: fine) {
+		.client:hover {
+			color: var(--text-default);
+			text-decoration: underline;
+		}
 	}
 	.request {
 		display: flex;

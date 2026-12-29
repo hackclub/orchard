@@ -60,6 +60,8 @@
   let palette = $state.raw<{ value: string; label: string; fill: string }[]>([]);
   let ground = $state<string | null>(null);
   let page = $state('#ffffff');
+  let resolved = false;
+  let stale = true;
 
   const hex = $derived(formatColor(color, alpha));
   const solid = $derived(formatColor(color));
@@ -94,10 +96,24 @@
   }
 
   $effect(() => {
+    void [swatches, against];
+    stale = true;
+  });
+
+  $effect(() => {
     const near = root;
-    if (!near || !shown) return;
-    resolveTokens(near);
-    return onThemeChange(near, () => resolveTokens(near));
+    const visible = shown;
+    void [swatches, against];
+    if (!near) return;
+    if (stale && (visible || !resolved)) {
+      untrack(() => resolveTokens(near));
+      resolved = true;
+      stale = false;
+    }
+    return onThemeChange(near, () => {
+      if (visible) resolveTokens(near);
+      else stale = true;
+    });
   });
 
   onMount(() => {
@@ -265,6 +281,7 @@
     <div class="contrast" data-contrast={passes ? 'pass' : 'fail'}>
       <span
         class="sample"
+        data-audit-sample
         aria-hidden="true"
         style:color={againstRole === 'text' ? ground : seen}
         style:background={againstRole === 'text' ? seen : ground}>Aa</span

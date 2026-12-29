@@ -184,7 +184,6 @@
 							id="pooler-size"
 							label="Pool size"
 							size="sm"
-							shape="capsule"
 							min={1}
 							max={100}
 							disabled={saving}
@@ -200,7 +199,6 @@
 							id="pooler-clients"
 							label="Max client connections"
 							size="sm"
-							shape="capsule"
 							min={10}
 							max={5000}
 							step={50}

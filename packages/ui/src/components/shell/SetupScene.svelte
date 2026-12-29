@@ -468,7 +468,7 @@
   .setup-word {
     display: flex;
     color: var(--setup-ink);
-    font-family: 'Plus Jakarta Sans', var(--font-sans);
+    font-family: var(--font-setup, 'Plus Jakarta Sans'), var(--font-sans);
     font-size: 96px;
     font-weight: 600;
     font-feature-settings: normal;

@@ -3,7 +3,7 @@
 		Button,
 		Card,
 		ConfirmDialog,
-		StatusDot,
+		StatusBadge,
 		podStatus,
 		type StatusMeta,
 		ListRow,
@@ -122,7 +122,6 @@
 					id="database-instances"
 					label="Instances"
 					size="sm"
-					shape="capsule"
 					min={1}
 					{max}
 					disabled={saving}
@@ -141,8 +140,7 @@
 						subtitle={row.pod.name}
 						flush
 					>
-						{#snippet leading()}<StatusDot meta={row.meta} label={row.meta.label} />{/snippet}
-						{#snippet trailing()}<span class="state">{row.meta.label}</span>{/snippet}
+						{#snippet titleSuffix()}<StatusBadge meta={row.meta} />{/snippet}
 					</ListRow>
 				{/each}
 			</List>
@@ -160,12 +158,6 @@
 />
 
 <style>
-	.state {
-		font-size: var(--text-footnote);
-		color: var(--text-muted);
-		font-variant-numeric: tabular-nums;
-		--rond: var(--rond-data);
-	}
 	.count {
 		display: inline-flex;
 	}

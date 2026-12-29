@@ -1,5 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte';
+  import { SvelteSet } from 'svelte/reactivity';
   import { ArrowRight, ExternalLink } from 'lucide-svelte';
   import { tempo } from '../../tokens/springs';
   import StatusDot from '../content/StatusDot.svelte';
@@ -8,9 +9,9 @@
   import { motionLevel, springTiming } from '../overlays/motion.svelte';
   import AppIcon from './AppIcon.svelte';
   import Aura from './Aura.svelte';
-  import { delayedSpring, fadeTiming, holdAmbient } from './motion';
+  import { delayedSpring, fadeTiming } from './motion';
   import RemoteImg from './RemoteImg.svelte';
-  import type { ProjectSpotlightProps } from './types';
+  import type { ProjectSpotlightItem, ProjectSpotlightProps } from './types';
   import { tip } from '../overlays/tip.svelte';
 
   let {
@@ -31,8 +32,10 @@
   let hidden = $state(false);
   let settle: ReturnType<typeof setTimeout> | undefined;
   let mounted = false;
-  const PITCH = 13;
-  const STRETCH = 17;
+  const broken = new SvelteSet<string>();
+  const ICONS = 4;
+  const DOTS = 9;
+  const DOTS_NARROW = 7;
   const COPY_LEAD = 0.08;
   const ART_HOLD = 1400;
 
@@ -40,8 +43,11 @@
   let moving = $state(false);
   const auto = $derived(moving && items.length > 1);
   const paused = $derived(hovered || focused || hidden);
-  const apps = $derived((current?.apps ?? []).slice(0, 4));
-  const extra = $derived(Math.max(0, (current?.apps?.length ?? 0) - apps.length));
+  const firstDot = (seen: number) =>
+    Math.max(0, Math.min(index - (seen >> 1), items.length - seen));
+  const fromWide = $derived(firstDot(DOTS));
+  const fromNarrow = $derived(firstDot(DOTS_NARROW));
+  const outside = (i: number, from: number, seen: number) => i < from || i >= from + seen;
 
   $effect(() => {
     const sync = () => (hidden = document.hidden);
@@ -113,304 +119,295 @@
     };
   }
 
-  let shelfEl = $state<HTMLElement | null>(null);
-  let shownVariant: string | null = null;
-  let before: number | null = null;
-
-  $effect.pre(() => {
-    const next = variant;
-    const el = shelfEl;
-    if (!el || shownVariant === null || next === shownVariant || motionLevel() === 'off') return;
-    if (document.documentElement.classList.contains('vt-hero')) return;
-    before = el.getBoundingClientRect().height;
-  });
-
-  $effect(() => {
-    const next = variant;
-    const el = shelfEl;
-    if (!el) return;
-    if (shownVariant === null) {
-      shownVariant = next;
-      return;
-    }
-    if (next === shownVariant) return;
-    shownVariant = next;
-    const from = before;
-    before = null;
-    if (from === null || document.documentElement.classList.contains('vt-hero')) return;
-    const height = el.getBoundingClientRect().height;
-    const timing = springTiming('glide', { distance: Math.abs(height - from) });
-    holdAmbient(Number(timing.duration ?? 0) + 400);
-    el.animate([{ height: `${from}px` }, { height: `${height}px` }], timing);
-  });
-
-  function copyIn(el: HTMLElement) {
-    if (!mounted || motionLevel() === 'off') return;
-    el.animate(
-      [
-        { opacity: 0, transform: pose(`${24 * dir}px`, 1) },
-        { opacity: 1, transform: 'none' }
-      ],
-      { ...delayedSpring('pop', { delay: COPY_LEAD * tempo() }), fill: 'backwards' }
-    );
-  }
-
-  function leave(_node: Element) {
-    return { duration: Number(fadeTiming('out').duration), css: (t: number) => `opacity: ${t}` };
+  function copy(active: () => boolean) {
+    return (el: HTMLElement) => {
+      let running: Animation | undefined;
+      let was = untrack(active);
+      $effect(() => {
+        const on = active();
+        untrack(() => {
+          if (on === was) return;
+          was = on;
+          if (motionLevel() === 'off') return;
+          running?.cancel();
+          running = on
+            ? el.animate(
+                [
+                  { opacity: 0, transform: pose(`${24 * dir}px`, 1) },
+                  { opacity: 1, transform: 'none' }
+                ],
+                { ...delayedSpring('pop', { delay: COPY_LEAD * tempo() }), fill: 'backwards' }
+              )
+            : el.animate(
+                [
+                  { opacity: 1, visibility: 'visible' },
+                  { opacity: 0, visibility: 'visible' }
+                ],
+                fadeTiming('out')
+              );
+        });
+      });
+      return () => running?.cancel();
+    };
   }
 </script>
 
-{#if current}
-  <section
-    bind:this={shelfEl}
-    class="shelf shelf--{variant} shelf--{size}"
-    data-allow-clip
-    aria-roledescription="carousel"
-    aria-label={label}
-    onpointerenter={() => (hovered = true)}
-    onpointerleave={() => (hovered = false)}
-    onfocusin={() => (focused = true)}
-    onfocusout={() => (focused = false)}
-    onkeydown={onKey}
-  >
-    <div class="stage" aria-hidden="true">
-      {#each items as item, i (item.id)}
-        {#if i === index || i === prev}
-          <div class="art" class:art--on={i === index} {@attach art(() => i === index)}>
-            {#if item.background}
-              <RemoteImg src={item.background} class="poster" eager />
-              <RemoteImg src={item.background} class="poster poster--soft" eager />
-            {:else}
-              <Aura name={item.name} />
-            {/if}
-          </div>
-        {/if}
+{#snippet status(item: ProjectSpotlightItem)}
+  <p class="status status--{item.tone}">
+    <span class="status-dot"
+      ><StatusDot
+        meta={statusMeta(item.tone, item.status, item.tone === 'progress')}
+        size={8}
+      /></span
+    ><span class="status-label" dir="auto" {@attach tip(() => item.status)}>{item.status}</span>
+  </p>
+{/snippet}
+
+{#snippet shelf(apps: NonNullable<ProjectSpotlightItem['apps']>)}
+  <span class="apps">
+    <span class="apps-row" role="img" aria-label="{apps.length} apps">
+      {#each apps.slice(0, ICONS) as a, i (i)}
+        <span class="app app--{i + 1}" {@attach tip(() => a.name)}
+          ><AppIcon name={a.name} kind={a.kind ?? 'deployment'} size="sm" /></span
+        >
       {/each}
-      <div class="veil veil--spotlight"></div>
-      <div class="veil veil--banner"></div>
-    </div>
+      {#each { length: ICONS } as _, i (i)}
+        {#if apps.length > i + 1}<span class="more more--{i + 1}">+{apps.length - i - 1}</span>{/if}
+      {/each}
+    </span>
+  </span>
+{/snippet}
 
-    <div class="copy-stack" aria-live="polite">
-      {#key current.id}
-        <div class="copy-layers" {@attach copyIn} out:leave>
-          <div
-            class="copy copy--spotlight"
-            class:copy--on={variant === 'spotlight'}
-            inert={variant !== 'spotlight'}
-          >
-            <div class="byline">
-              <span class="byline-icon"
-                ><AppIcon name={current.name} kind="project" icon={current.image} size="sm" /></span
-              >
-              {#if current.owner}<span class="owner">{current.owner}</span>{/if}
-            </div>
-            <div class="text">
-              <div class="heading">
-                <h2 class="name">{current.name}</h2>
-                {#if current.description}
-                  <p class="description" {@attach tip(() => current.description)}>
-                    {current.description}
-                  </p>
-                {/if}
-              </div>
-              <p class="status status--{current.tone}">
-                <StatusDot
-                  meta={statusMeta(current.tone, current.status, current.tone === 'progress')}
-                  size={8}
-                /><span class="status-label" {@attach tip(() => current.status)}
-                  >{current.status}</span
-                >
-              </p>
-            </div>
-            <div class="actions">
-              <a class="open" href={primary?.href ?? current.href}
-                ><span class="open-label">{primary?.label ?? 'Open project'}</span><PrimaryIcon
-                  size={16}
-                  aria-hidden="true"
-                /></a
-              >
-              {#if current.url}
-                <Button
-                  variant="media"
-                  href={current.url}
-                  iconRight={ExternalLink}
-                  target="_blank"
-                  rel="noreferrer">Visit</Button
-                >
-              {/if}
-              {#if apps.length}
-                <span class="apps" aria-label="{current.apps?.length} apps">
-                  {#each apps as a (a.name)}
-                    <span class="app" {@attach tip(() => a.name)}
-                      ><AppIcon name={a.name} kind={a.kind ?? 'deployment'} size="sm" /></span
-                    >
-                  {/each}
-                  {#if extra}<span class="more">+{extra}</span>{/if}
-                </span>
-              {/if}
-            </div>
-          </div>
-          <div
-            class="copy copy--banner"
-            class:copy--on={variant === 'banner'}
-            inert={variant !== 'banner'}
-          >
-            <span class="lead"
-              ><AppIcon name={current.name} kind="project" icon={current.image} size="lg" /></span
-            >
-            <div class="text">
-              <p class="name" aria-hidden={variant !== 'banner'}>{current.name}</p>
-              <p class="status status--{current.tone}">
-                <StatusDot
-                  meta={statusMeta(current.tone, current.status, current.tone === 'progress')}
-                  size={8}
-                /><span class="status-label" {@attach tip(() => current.status)}
-                  >{current.status}</span
-                >
-              </p>
-            </div>
-          </div>
-        </div>
-      {/key}
-    </div>
-
-    {#if tools}
-      <div class="tools" class:layer--on={variant === 'spotlight'} inert={variant !== 'spotlight'}>
-        {@render tools()}
-      </div>
-    {/if}
-
-    <div class="side" class:layer--on={variant === 'banner'} inert={variant !== 'banner'}>
-      {#if tools}{@render tools()}{/if}
-      <a class="open" href={primary?.href ?? current.href}
-        ><span class="open-label">{primary?.label ?? 'Open'}</span><PrimaryIcon
-          size={15}
-          aria-hidden="true"
-        /></a
-      >
-      {#if current.url}
-        <Button
-          variant="media"
-          size="sm"
-          href={current.url}
-          icon={ExternalLink}
-          label="Visit {current.name}"
-          target="_blank"
-          rel="noreferrer"
-        />
-      {/if}
-    </div>
-
-    <span class="rim-proxy" aria-hidden="true"></span>
-
-    {#if items.length > 1}
-      <div class="dots" role="group" aria-label="Choose project" style:--count={items.length}>
+{#if current}
+  <div class="spotlight-room">
+    <section
+      class="shelf shelf--{variant} shelf--{size}"
+      data-surface="card"
+      data-allow-clip
+      aria-roledescription="carousel"
+      aria-label={label}
+      onpointerenter={() => (hovered = true)}
+      onpointerleave={() => (hovered = false)}
+      onfocusin={() => (focused = true)}
+      onfocusout={() => (focused = false)}
+      onkeydown={onKey}
+    >
+      <div class="stage" aria-hidden="true">
         {#each items as item, i (item.id)}
-          <button
-            type="button"
-            class="pip"
-            class:pip--on={i === index}
-            class:pip--auto={auto}
-            style:--x="{i * PITCH + (i > index ? STRETCH : 0)}px"
-            aria-label="Show {item.name}"
-            aria-current={i === index ? 'true' : undefined}
-            onclick={() => go(i)}
+          {#if i === index || i === prev}
+            <div class="art" class:art--on={i === index} {@attach art(() => i === index)}>
+              {#if item.background && !broken.has(item.background)}
+                <RemoteImg
+                  src={item.background}
+                  class="poster"
+                  eager
+                  onerror={() => broken.add(item.background!)}
+                />
+                <RemoteImg src={item.background} class="poster poster--soft" eager />
+              {:else}
+                <Aura name={item.name} />
+              {/if}
+            </div>
+          {/if}
+        {/each}
+        <div class="veil veil--spotlight"></div>
+        <div class="veil veil--banner"></div>
+      </div>
+
+      <div class="copy-stack" aria-live="polite">
+        {#each items as item, i (item.id)}
+          <div
+            class="slide"
+            class:slide--on={i === index}
+            inert={i !== index}
+            aria-hidden={i !== index}
+            {@attach copy(() => i === index)}
           >
-            <span class="shape"
-              ><span class="cap"></span><span class="bar"></span><span class="cap cap--end"
-              ></span></span
+            <div
+              class="copy copy--spotlight"
+              class:copy--on={variant === 'spotlight'}
+              inert={variant !== 'spotlight'}
             >
-            {#if i === index && auto}
-              {#key index}
-                <span class="track"
-                  ><span
+              <div class="byline">
+                <span class="byline-icon"
+                  ><AppIcon name={item.name} kind="project" icon={item.image} size="sm" /></span
+                >
+                {#if item.owner}<span class="owner" dir="auto" {@attach tip(() => item.owner)}
+                    >{item.owner}</span
+                  >{/if}
+              </div>
+              <div class="text">
+                <div class="heading">
+                  <h2 class="name" dir="auto" {@attach tip(() => item.name)}>{item.name}</h2>
+                  {#if item.description}
+                    <p class="description" dir="auto" {@attach tip(() => item.description)}>
+                      {item.description}
+                    </p>
+                  {/if}
+                </div>
+                {@render status(item)}
+              </div>
+              <div class="actions">
+                <a class="open" href={primary?.href ?? item.href}
+                  ><span class="open-label">{primary?.label ?? 'Open project'}</span><PrimaryIcon
+                    size={16}
+                    aria-hidden="true"
+                  /></a
+                >
+                {#if item.url}
+                  <Button
+                    variant="media"
+                    href={item.url}
+                    iconRight={ExternalLink}
+                    target="_blank"
+                    rel="noreferrer">Visit</Button
+                  >
+                {/if}
+                {#if item.apps?.length}{@render shelf(item.apps)}{/if}
+              </div>
+            </div>
+            <div
+              class="copy copy--banner"
+              class:copy--on={variant === 'banner'}
+              inert={variant !== 'banner'}
+            >
+              <span class="lead"
+                ><AppIcon name={item.name} kind="project" icon={item.image} size="lg" /></span
+              >
+              <div class="text">
+                <p
+                  class="name"
+                  dir="auto"
+                  {@attach tip(() => item.name)}
+                  aria-hidden={variant !== 'banner'}
+                >
+                  {item.name}
+                </p>
+                {@render status(item)}
+              </div>
+            </div>
+          </div>
+        {/each}
+      </div>
+
+      {#if tools}
+        <div
+          class="tools"
+          class:layer--on={variant === 'spotlight'}
+          inert={variant !== 'spotlight'}
+        >
+          {@render tools()}
+        </div>
+      {/if}
+
+      <div class="side" class:layer--on={variant === 'banner'} inert={variant !== 'banner'}>
+        {#if tools}{@render tools()}{/if}
+        <a class="open" href={primary?.href ?? current.href}
+          ><span class="open-label">{primary?.label ?? 'Open'}</span><PrimaryIcon
+            size={16}
+            aria-hidden="true"
+          /></a
+        >
+        {#if items.some((item) => item.url)}
+          <span class="visit" class:visit--off={!current.url} inert={!current.url}
+            ><Button
+              variant="media"
+              size="sm"
+              href={current.url ?? current.href}
+              icon={ExternalLink}
+              label="Visit {current.name}"
+              target="_blank"
+              rel="noreferrer"
+            /></span
+          >
+        {/if}
+      </div>
+
+      {#if items.length > 1}
+        <div
+          class="dots"
+          data-pill
+          role="group"
+          aria-label="Choose project"
+          style:--from-wide={fromWide}
+          style:--from-narrow={fromNarrow}
+          style:--seen-wide={Math.min(items.length, DOTS)}
+          style:--seen-narrow={Math.min(items.length, DOTS_NARROW)}
+        >
+          {#each items as item, i (item.id)}
+            <button
+              type="button"
+              class="pip"
+              class:pip--on={i === index}
+              class:pip--after={i > index}
+              class:pip--auto={auto}
+              class:pip--out={outside(i, fromWide, DOTS)}
+              class:pip--far={outside(i, fromNarrow, DOTS_NARROW)}
+              aria-label="Show {item.name}"
+              aria-current={i === index ? 'true' : undefined}
+              onclick={() => go(i)}
+            >
+              <span class="shape">
+                {#if i === index && auto}
+                  <span
                     class="fill"
                     class:fill--paused={paused}
                     onanimationend={() => go(index + 1, 1)}
-                  ></span></span
-                >
-              {/key}
-            {/if}
-          </button>
-        {/each}
-      </div>
-    {/if}
-  </section>
+                  ></span>
+                {/if}
+              </span>
+            </button>
+          {/each}
+        </div>
+      {/if}
+    </section>
+  </div>
 {/if}
 
 <style>
-  .tools {
-    position: absolute;
-    top: 1.5rem;
-    right: 1.5rem;
-    z-index: 2;
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
+  .spotlight-room {
+    width: 100%;
+    min-width: 0;
+    container: spotlight / inline-size;
   }
   .shelf {
-    --pad: 2rem;
+    --pad: var(--space-8);
+    --name: var(--text-display);
+    --name-lh: var(--lh-display);
+    --name-track: var(--text-display--letter-spacing);
+    --pip: var(--space-6);
+    --stretch: var(--space-4);
     position: relative;
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: 1fr auto auto;
+    box-sizing: border-box;
     min-width: 0;
+    padding: var(--pad);
     overflow: clip;
     isolation: isolate;
-    border-radius: calc(var(--radius-panel) * var(--corner-scale));
+    border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--bg-active);
-    box-shadow: var(--shadow-glass);
+    background: oklch(0.28 0 0);
+    box-shadow: var(--shadow-lifted);
     color: var(--on-media);
-  }
-  .shelf::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 3;
-    padding: 1.25px;
-    border-radius: inherit;
-    corner-shape: inherit;
-    background: var(--rim-glass);
-    mask:
-      linear-gradient(black 0 0) content-box exclude,
-      linear-gradient(black 0 0);
-    pointer-events: none;
   }
   .shelf--lg {
     --art-h: 22rem;
   }
   .shelf--md {
     --art-h: 15.5rem;
+    --pad: var(--space-6);
   }
   .shelf--spotlight {
-    height: 22rem;
-  }
-  .shelf--spotlight.shelf--md {
-    --pad: 1.75rem;
-    height: 15.5rem;
-  }
-  .shelf--md .veil--spotlight {
-    background: linear-gradient(
-      90deg,
-      oklch(0 0 0 / 0.5) 0%,
-      oklch(0 0 0 / 0.26) 34%,
-      transparent 62%
-    );
-  }
-  .shelf--md .art :global(.poster) {
-    filter: saturate(1.15) brightness(1.04);
-  }
-  .shelf--md .art :global(.poster--soft) {
-    filter: blur(28px) saturate(1.4);
-  }
-  .shelf--md .copy--spotlight {
-    gap: var(--space-4);
-  }
-  .shelf--md .copy--spotlight .name {
-    font-size: calc(var(--text-display) * 1.15);
+    min-height: var(--art-h);
   }
   .shelf--banner {
-    height: 9rem;
-    --pad: 1.5rem;
+    --pad: var(--space-6);
+    --name: var(--text-title-1);
+    --name-lh: var(--lh-title-1);
+    --name-track: var(--text-title-1--letter-spacing);
+    min-height: 9rem;
   }
 
   .stage {
@@ -418,7 +415,7 @@
     top: 0;
     left: 50%;
     width: min(100vw, var(--page-wide));
-    height: var(--art-h);
+    height: max(100%, var(--art-h));
     translate: -50% 0;
     z-index: -1;
     overflow: hidden;
@@ -449,10 +446,15 @@
     transform: scale(1.15);
     mask-image: linear-gradient(90deg, var(--on-media) 32%, transparent 72%);
   }
+  .shelf--md .art :global(.poster) {
+    filter: saturate(1.15) brightness(1.04);
+  }
+  .shelf--md .art :global(.poster--soft) {
+    filter: blur(28px) saturate(1.4);
+  }
   .veil {
     position: absolute;
-    inset: 0 0 auto;
-    height: var(--art-h);
+    inset: 0;
     z-index: 2;
     transition: opacity var(--spring-morph-duration) var(--spring-morph);
   }
@@ -462,7 +464,7 @@
   .veil--banner {
     opacity: 0;
     background:
-      linear-gradient(90deg, oklch(0 0 0 / 0.5) 0%, oklch(0 0 0 / 0.22) 40%, transparent 66%),
+      linear-gradient(90deg, oklch(0 0 0 / 0.5) 0%, oklch(0 0 0 / 0.28) 40%, transparent 66%),
       linear-gradient(270deg, oklch(0 0 0 / 0.32) 0%, transparent 38%);
   }
   .shelf--banner .veil--spotlight {
@@ -472,19 +474,24 @@
     opacity: 1;
   }
 
-  .copy-stack {
+  .copy-stack,
+  .slide,
+  .copy {
     display: grid;
-    grid-template-rows: minmax(0, 1fr);
-    flex: 1;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
     min-width: 0;
-    min-height: 0;
   }
-  .copy-layers {
-    grid-area: 1 / 1;
-    display: grid;
-    grid-template-rows: minmax(0, 1fr);
-    min-width: 0;
-    min-height: 0;
+  .copy-stack {
+    grid-row: 1;
+  }
+  .slide {
+    position: relative;
+    grid-row: 1;
+    visibility: hidden;
+  }
+  .slide--on {
+    visibility: inherit;
   }
   .copy,
   .tools,
@@ -500,115 +507,135 @@
     transition: opacity var(--fade-long) var(--curve-out) var(--fade-out);
   }
   .copy {
-    grid-area: 1 / 1;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    gap: var(--space-6);
-    min-width: 0;
-    padding: var(--pad);
-    padding-right: 8rem;
+    grid-row: 1;
+  }
+  .copy:not(.copy--on) {
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+  }
+  .tools:not(.layer--on),
+  .side:not(.layer--on) {
+    position: absolute;
+  }
+  .copy--spotlight {
+    grid-template-rows: auto 1fr auto;
+    row-gap: var(--space-4);
+  }
+  .copy--spotlight > .text {
+    grid-column: 1 / -1;
+    align-self: end;
   }
   .copy--banner {
-    flex-direction: row;
     align-items: center;
-    justify-content: flex-start;
-    gap: var(--space-4);
-    padding-right: 1rem;
   }
 
   .byline {
     display: flex;
     align-items: center;
     gap: var(--gap-label);
-    margin-bottom: auto;
+    min-width: 0;
+    height: var(--tile-md);
     color: var(--on-media-muted);
     font-size: var(--text-callout);
     font-weight: var(--weight-medium);
+    line-height: var(--lh-callout);
   }
-  .byline :global(.icon) {
+  .byline-icon {
+    display: flex;
+    flex-shrink: 0;
+  }
+  .byline :global(.icon),
+  .app :global(.icon) {
     box-shadow: 0 0 0 0.5px var(--on-media-edge);
   }
   .owner {
-    text-box: trim-both cap alphabetic;
+    min-width: 0;
+    overflow-x: clip;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .lead {
     display: flex;
     flex-shrink: 0;
   }
+  .copy--banner {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-column: 1;
+    column-gap: var(--space-4);
+  }
 
   .text {
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
+    gap: var(--space-2);
     min-width: 0;
   }
   .copy--banner .text {
-    gap: var(--space-3);
+    gap: 0;
+  }
+  .heading {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-hint);
+    min-width: 0;
+  }
+  .name,
+  .status,
+  .description {
+    width: fit-content;
+    max-width: 100%;
   }
   .name {
     overflow-x: clip;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: calc(var(--text-display) * 1.5);
+    font-size: var(--name);
     font-weight: var(--weight-semibold);
-    letter-spacing: -0.017em;
-    line-height: 1;
+    letter-spacing: var(--name-track);
+    line-height: var(--name-lh);
     text-shadow: var(--on-media-shadow);
-    text-box: trim-both cap alphabetic;
-    padding-block: 0.3em;
-    margin-block: -0.3em;
   }
-  .copy--banner .name {
-    font-size: var(--text-title-1);
-    letter-spacing: -0.018em;
-  }
-  .heading {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    min-width: 0;
-  }
-  .text:has(.description) {
-    gap: var(--space-6);
+  .description,
+  .status-label {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow-wrap: anywhere;
   }
   .description {
-    max-width: min(100%, 40rem);
-    overflow-x: clip;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    max-width: min(100%, 65ch);
     color: var(--on-media);
     font-size: var(--text-body);
+    line-height: var(--lh-body);
     text-shadow: var(--on-media-shadow);
-    text-box: trim-both cap alphabetic;
-    padding-block: 0.3em;
-    margin-block: -0.3em;
   }
-
   .status {
+    --status-warning-solid: var(--on-media-warning);
+    --status-progress-solid: var(--on-media-warning);
     display: flex;
-    align-items: center;
     gap: var(--space-2);
-    min-width: 0;
     color: var(--on-media-muted);
     font-size: var(--text-body);
+    line-height: var(--lh-body);
     font-variant-numeric: tabular-nums;
     --rond: var(--rond-data);
-    padding-block: 0.3em;
-    margin-block: -0.3em;
   }
   .copy--banner .status {
     font-size: var(--text-callout);
+    line-height: var(--lh-callout);
+  }
+  .status-dot {
+    --dot-ground: oklch(from var(--on-media-pill) l c h / 1);
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    height: 1lh;
   }
   .status-label {
     min-width: 0;
-    overflow-x: clip;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    text-box: trim-both cap alphabetic;
-    padding-block: 0.3em;
-    margin-block: -0.3em;
   }
   .status--error {
     color: var(--on-media);
@@ -618,79 +645,138 @@
   .actions {
     display: flex;
     align-items: center;
-    gap: var(--space-2);
-    margin-top: 0.25rem;
+    gap: var(--gap-related);
+    min-width: 0;
   }
   .open {
     display: inline-flex;
     align-items: center;
-    gap: var(--gap-control-sm);
+    gap: var(--gap-control);
+    box-sizing: border-box;
+    min-width: 0;
     height: var(--control-md);
     padding: 0 var(--space-2) 0 var(--space-3);
     border-radius: calc(var(--radius-control) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--on-media);
     color: oklch(from var(--on-media-pill) l c h / 0.88);
-    box-shadow: var(--on-media-shadow);
     font-size: var(--text-body);
     font-weight: var(--weight-semibold);
+    line-height: var(--lh-body);
     text-decoration: none;
     white-space: nowrap;
     transition:
       opacity var(--fade-color) var(--curve-out),
       transform calc(var(--spring-press-duration) * var(--motion-move)) var(--spring-press);
   }
-  .open:hover {
-    opacity: 0.9;
+  .open > :global(svg) {
+    flex-shrink: 0;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .open:hover {
+      opacity: 0.9;
+    }
   }
   .open:active {
     transform: scale(calc(1 - 0.04 * var(--motion-move)));
   }
   .open:focus-visible,
   .pip:focus-visible {
-    box-shadow: 0 0 0 2px var(--on-media-pill);
+    box-shadow: 0 0 0 2px oklch(from var(--on-media-pill) l c h / 1);
     outline: var(--focus-ring-width) solid var(--on-media);
     outline-offset: var(--focus-ring-offset);
   }
   .open-label {
-    text-box: trim-both cap alphabetic;
+    min-width: 0;
+    overflow-x: clip;
+    text-overflow: ellipsis;
   }
   .actions :global(.button) {
     height: var(--control-md);
   }
 
   .apps {
-    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
+    margin-inline-start: var(--space-1);
+    container: apps / inline-size;
+  }
+  .apps-row {
+    display: none;
     align-items: center;
-    gap: var(--gap-control-sm);
-    margin-left: 0.75rem;
-    padding-left: 1rem;
-    box-shadow: inset 0.5px 0 0 var(--on-media-edge);
+    gap: var(--gap-related);
+    width: max-content;
+    padding-inline-start: var(--space-3);
+    box-shadow: inset 1px 0 0 var(--on-media-edge);
   }
   .app {
-    display: flex;
-  }
-  .app :global(.icon) {
-    box-shadow: 0 0 0 0.5px var(--on-media-edge);
+    display: none;
   }
   .more {
+    display: none;
     color: var(--on-media-muted);
     font-size: var(--text-caption);
     font-weight: var(--weight-medium);
+    line-height: var(--lh-caption);
     font-variant-numeric: tabular-nums;
     --rond: var(--rond-data);
-    text-box: trim-both cap alphabetic;
-    padding-left: 0.125rem;
+  }
+  @container apps (width >= 5rem) {
+    .apps-row,
+    .app--1 {
+      display: flex;
+    }
+  }
+  @container apps (5rem <= width < 7.25rem) {
+    .more--1 {
+      display: block;
+    }
+  }
+  @container apps (width >= 7.25rem) {
+    .app--2 {
+      display: flex;
+    }
+  }
+  @container apps (7.25rem <= width < 9.5rem) {
+    .more--2 {
+      display: block;
+    }
+  }
+  @container apps (width >= 9.5rem) {
+    .app--3 {
+      display: flex;
+    }
+  }
+  @container apps (9.5rem <= width < 11.75rem) {
+    .more--3 {
+      display: block;
+    }
+  }
+  @container apps (width >= 11.75rem) {
+    .app--4,
+    .more--4 {
+      display: flex;
+    }
   }
 
+  .tools,
   .side {
-    position: absolute;
-    top: 50%;
-    right: var(--pad);
+    grid-column: 2;
+    grid-row: 1;
+    z-index: 2;
     display: flex;
     align-items: center;
+    justify-self: end;
+    margin-inline-start: var(--space-3);
+  }
+  .tools {
+    align-self: start;
+    gap: var(--gap-related);
+    margin-block: calc((var(--tile-md) - var(--control-md)) / 2);
+  }
+  .side {
+    align-self: center;
     gap: var(--gap-control-sm);
-    translate: 0 -50%;
   }
   .side .open {
     height: var(--control-sm);
@@ -699,96 +785,90 @@
     font-size: var(--text-callout);
     gap: var(--gap-control-sm);
   }
+  .visit {
+    display: flex;
+  }
+  .visit--off {
+    visibility: hidden;
+  }
 
   .dots {
-    --dot: 7px;
-    --stretch: 17px;
-    position: absolute;
-    right: var(--pad);
-    bottom: calc(var(--pad) + 0.6875rem);
-    width: calc(var(--count) * var(--dot) + (var(--count) - 1) * 6px + var(--stretch));
-    height: var(--dot);
+    --from: var(--from-wide);
+    box-sizing: border-box;
+    width: calc(var(--seen-wide) * var(--pip) + var(--stretch));
+    grid-column: 2;
+    grid-row: 1;
+    z-index: 2;
+    display: flex;
+    align-self: end;
+    justify-self: end;
+    height: var(--pip);
+    margin-block: calc((var(--control-md) - var(--pip)) / 2);
+    margin-inline-start: var(--space-6);
+    border-radius: var(--radius-pill);
+    background: oklch(from var(--on-media-pill) l c h / 0.72);
   }
   .shelf--banner .dots {
-    bottom: 0.875rem;
+    grid-column: 1 / -1;
+    grid-row: 3;
+    margin-block: var(--space-2) calc(var(--space-2) * -1);
   }
   .pip {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: var(--dot);
-    height: var(--dot);
-    padding: 0;
+    flex-shrink: 0;
+    display: grid;
+    align-content: center;
+    box-sizing: border-box;
+    width: var(--pip);
+    height: var(--pip);
+    padding: 0 var(--space-2);
     border: none;
-    border-radius: 50%;
+    border-radius: var(--radius-pill);
     background: none;
     cursor: pointer;
-    transform: translateX(var(--x));
+    transform: translateX(calc(var(--from) * var(--pip) * -1));
     transition: transform calc(var(--spring-glide-duration) * var(--motion-move))
       var(--spring-glide);
   }
-  .pip::before {
-    content: '';
-    position: absolute;
-    inset: -0.5rem -0.1875rem;
+  .pip--on {
+    width: calc(var(--pip) + var(--stretch));
+    margin-inline-end: calc(var(--stretch) * -1);
+  }
+  .pip--after {
+    transform: translateX(calc(var(--stretch) - var(--from) * var(--pip)));
+  }
+  .pip--out {
+    visibility: hidden;
   }
   .shape {
-    position: absolute;
-    inset: 0;
-    opacity: 0.42;
-    transition: opacity var(--fade-color) var(--curve-out);
+    --tint: 0.5;
+    position: relative;
+    display: block;
+    width: calc(var(--space-2) + var(--stretch));
+    height: var(--space-2);
+    border-radius: var(--radius-pill);
+    background: oklch(from var(--on-media) l c h / var(--tint));
+    clip-path: inset(0 var(--stretch) 0 0 round var(--radius-pill));
+    transition:
+      clip-path var(--spring-glide-duration) var(--spring-glide),
+      background-color var(--fade-color) var(--curve-out);
   }
-  .pip:hover .shape {
-    opacity: 0.7;
+  @media (hover: hover) and (pointer: fine) {
+    .pip:hover .shape {
+      --tint: 0.7;
+    }
   }
   .pip--on .shape {
-    opacity: 1;
+    --tint: 1;
+    clip-path: inset(0 0 0 0 round var(--radius-pill));
   }
   .pip--on.pip--auto .shape {
-    opacity: 0.42;
-  }
-  .cap,
-  .bar {
-    position: absolute;
-    top: 0;
-    left: 0;
-    height: var(--dot);
-    background: var(--on-media);
-  }
-  .cap {
-    width: var(--dot);
-    border-radius: 50%;
-    transition: transform calc(var(--spring-glide-duration) * var(--motion-move))
-      var(--spring-glide);
-  }
-  .bar {
-    left: calc(var(--dot) / 2);
-    width: var(--stretch);
-    transform: scaleX(0);
-    transform-origin: left center;
-    transition: transform calc(var(--spring-glide-duration) * var(--motion-move))
-      var(--spring-glide);
-  }
-  .pip--on .cap--end {
-    transform: translateX(var(--stretch));
-  }
-  .pip--on .bar {
-    transform: scaleX(1);
-  }
-  .track {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: calc(var(--dot) + var(--stretch));
-    height: var(--dot);
-    overflow: hidden;
-    border-radius: var(--radius-pill);
+    --tint: 0.7;
   }
   .fill {
     position: absolute;
     inset: 0;
     background: var(--on-media);
-    transform: translateX(-100%);
+    clip-path: inset(0 var(--stretch) 0 0 round var(--radius-pill));
     animation: advance 8s linear both;
   }
   .fill--paused {
@@ -796,64 +876,99 @@
   }
   @keyframes advance {
     to {
-      transform: translateX(0);
+      clip-path: inset(0 0 0 0 round var(--radius-pill));
     }
   }
 
-  @media (max-width: 720px) {
-    .shelf--spotlight {
-      --pad: 1.25rem;
-      height: 20rem;
+  @container spotlight (width < 40rem) {
+    .shelf {
+      --pad: var(--space-6);
     }
-    .copy {
-      padding-right: var(--pad);
-      padding-bottom: calc(var(--pad) + 1.5rem);
+    .shelf--spotlight.shelf--lg {
+      --art-h: 20rem;
     }
-    .name {
-      font-size: var(--text-display);
+    .veil--spotlight {
+      background: linear-gradient(0deg, oklch(0 0 0 / 0.66) 0%, oklch(0 0 0 / 0.36) 100%);
+    }
+    .veil--banner {
+      background: oklch(0 0 0 / 0.5);
+    }
+    .art :global(.poster--soft) {
+      mask-image: none;
+    }
+    .actions {
+      grid-column: 1 / -1;
     }
     .copy--banner {
-      gap: var(--space-3);
-      padding-right: 9.5rem;
+      column-gap: var(--space-3);
     }
-    .side .open {
-      padding-inline: 0.5rem;
-    }
-    .open-label {
+    .side .open-label {
       position: absolute;
       width: 1px;
       height: 1px;
       overflow: hidden;
       clip-path: inset(50%);
     }
+    .shelf--spotlight .dots {
+      grid-column: 1 / -1;
+      grid-row: 3;
+      justify-self: start;
+      margin-block: var(--space-4) 0;
+      margin-inline: 0;
+    }
+  }
+  @container spotlight (width < 30rem) {
+    .shelf {
+      --name: var(--text-title-1);
+      --name-lh: var(--lh-title-1);
+      --name-track: var(--text-title-1--letter-spacing);
+    }
+    .shelf--banner {
+      --name: var(--text-title-2);
+      --name-lh: var(--lh-title-2);
+      --name-track: var(--text-title-2--letter-spacing);
+    }
+  }
+  @container spotlight (width < 20rem) {
+    .shelf {
+      --pad: var(--card-pad);
+      --name: var(--text-title-2);
+      --name-lh: var(--lh-title-2);
+      --name-track: var(--text-title-2--letter-spacing);
+    }
+    .copy--banner {
+      grid-column: 1 / -1;
+    }
+    .side {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      justify-self: start;
+      margin-inline-start: 0;
+      margin-block-start: var(--space-3);
+    }
+    .dots {
+      --from: var(--from-narrow);
+      width: calc(var(--seen-narrow) * var(--pip) + var(--stretch));
+    }
     .apps {
       display: none;
     }
-    .dots {
-      bottom: var(--pad);
+    .pip--far {
+      visibility: hidden;
     }
-  }
-
-  .byline-icon {
-    display: flex;
-  }
-  .copy .name,
-  .copy .status {
-    width: fit-content;
-    max-width: 100%;
   }
 
   :global(html.vt-hero) .shelf {
     view-transition-name: hero;
   }
-  :global(html.vt-hero) .copy--on .name {
+  :global(html.vt-hero) .slide--on .copy--on .name {
     view-transition-name: hero-name;
   }
-  :global(html.vt-hero) .copy--on .status {
+  :global(html.vt-hero) .slide--on .copy--on .status {
     view-transition-name: hero-status;
   }
-  :global(html.vt-hero) .copy--on .byline-icon,
-  :global(html.vt-hero) .copy--on .lead {
+  :global(html.vt-hero) .slide--on .copy--on .byline-icon,
+  :global(html.vt-hero) .slide--on .copy--on .lead {
     view-transition-name: hero-icon;
   }
   :global(html.vt-hero) .copy,
@@ -861,38 +976,11 @@
   :global(html.vt-hero) .side {
     transition: none;
   }
-  :global(html.vt-hero) .shelf::after {
-    display: none;
-  }
-  .rim-proxy {
-    display: none;
-  }
-  :global(html.vt-hero) .rim-proxy {
-    display: block;
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    view-transition-name: hero-rim;
-  }
   :global(html.vt-hero::view-transition-group(hero)) {
     overflow: clip;
-    border-radius: calc(var(--radius-panel) * var(--corner-scale));
+    border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
-    box-shadow: var(--shadow-glass);
-  }
-  :global(html.vt-hero::view-transition-image-pair(hero-rim)) {
-    box-sizing: border-box;
-    padding: 1.25px;
-    border-radius: calc(var(--radius-panel) * var(--corner-scale));
-    corner-shape: var(--corner);
-    background: var(--rim-glass);
-    mask:
-      linear-gradient(black 0 0) content-box exclude,
-      linear-gradient(black 0 0);
-  }
-  :global(html.vt-hero::view-transition-old(hero-rim)),
-  :global(html.vt-hero::view-transition-new(hero-rim)) {
-    display: none;
+    box-shadow: var(--shadow-lifted);
   }
   :global(html.vt-hero::view-transition-old(hero)),
   :global(html.vt-hero::view-transition-new(hero)) {

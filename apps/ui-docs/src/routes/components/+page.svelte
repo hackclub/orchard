@@ -97,7 +97,9 @@
     text-decoration: underline transparent;
     text-underline-offset: 4px;
   }
-  .part a:hover {
-    text-decoration-color: currentColor;
+  @media (hover: hover) and (pointer: fine) {
+    .part a:hover {
+      text-decoration-color: currentColor;
+    }
   }
 </style>

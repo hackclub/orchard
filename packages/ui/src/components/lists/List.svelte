@@ -11,6 +11,7 @@
 <div
   class="list {className}"
   class:list--inset={inset}
+  data-surface={inset ? 'card' : undefined}
   role="list"
   aria-label={label}
   data-flow
@@ -38,6 +39,9 @@
     background: var(--bg-surface);
     box-shadow: var(--shadow-raised);
   }
+  .list:not(:has(> :global([role='listitem'] ~ [role='listitem']))) {
+    --list-r: var(--section-r, var(--radius-strip));
+  }
   .list > :global([data-selection]) {
     position: absolute;
     top: 0;
@@ -45,6 +49,7 @@
     z-index: -1;
     corner-shape: var(--corner);
     background: var(--bg-active);
+    box-shadow: var(--mark-edge);
     opacity: 0;
     pointer-events: none;
     transition:

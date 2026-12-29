@@ -54,7 +54,7 @@
     within
   } from './chart-data';
   import { ChartLink, chartLink, chartsHeld, Hold } from './chart-link.svelte';
-  import { appear, ChartMotion, Follower, onLost, vanish, type Frame } from './chart-motion.svelte';
+  import { appear, ChartMotion, onLost, vanish, type Frame } from './chart-motion.svelte';
   import { arrive, depart, lift, reflow } from '../../motion/index';
   import type { ChartDrag, ChartRange, ChartSeries, TimeChartProps } from './types';
   import { tip as titled } from '../overlays/tip.svelte';
@@ -567,8 +567,6 @@
     timeTicks(from, to, plot, daily).map((tick) => ({ ...tick, x: sx(tick.t) }))
   );
   const cross = $derived(at !== null && at >= from && at <= to ? sx(at) : null);
-  const follower = new Follower(() => cross);
-  const glide = $derived(cross === null ? null : (follower.current ?? cross));
 
   function heightsAt(t: number, tolerance: number): (number | null)[] {
     let sum = 0;
@@ -990,9 +988,9 @@
   const weight = $derived(seen.length <= 3 ? 2 : seen.length <= 10 ? 1.75 : 1.25);
 
   function knobY(id: string, fallback: number) {
-    if (glide === null || barred) return fallback;
+    if (cross === null || barred) return fallback;
     const layer = view.layers.find((item) => item.id === id);
-    const t = view.from + ((glide - inset) / Math.max(1, plot - inset * 2)) * shownSpan;
+    const t = view.from + ((cross - inset) / Math.max(1, plot - inset * 2)) * shownSpan;
     const value = layer && heightAt(layer.points, t);
     return value == null ? fallback : sy(value);
   }
@@ -1183,15 +1181,15 @@
       </g>
     {/if}
 
-    {#if glide !== null}
+    {#if cross !== null}
       <g in:appear out:vanish>
-        <line class="cross" x1={glide} x2={glide} y1={TOP} y2={bottom} />
+        <line class="cross" x1={cross} x2={cross} y1={TOP} y2={bottom} />
         {#if !measuring}
           {#each readings as reading (reading.id)}
             <circle
               class="knob"
               class:knob--dim={front !== null && front !== reading.id}
-              cx={glide}
+              cx={cross}
               cy={knobY(reading.id, reading.y)}
               r="4"
               style:--series={reading.color}
@@ -1206,7 +1204,7 @@
         <g in:appear out:vanish>
           <text
             class="axis axis--time"
-            class:axis--under={glide !== null && Math.abs(tick.x - glide) < nowWidth / 2 + 24}
+            class:axis--under={cross !== null && Math.abs(tick.x - cross) < nowWidth / 2 + 24}
             x={tick.x}
             y={height - 6}
             text-anchor="middle">{tick.text}</text
@@ -1268,12 +1266,12 @@
       {/if}
 
       <div class="field" style:left="{gutter}px" style:width="{plot}px">
-        {#if glide !== null}
+        {#if cross !== null}
           <span
             class="now"
             style:width="{nowWidth}px"
             style:transform="translateX({Math.min(
-              Math.max(glide - nowWidth / 2, 0),
+              Math.max(cross - nowWidth / 2, 0),
               Math.max(0, plot - nowWidth)
             )}px)"
             in:appear
@@ -1440,7 +1438,7 @@
   }
   .series,
   .knob,
-  .entry {
+  .swatch {
     transition: opacity var(--fade-color) var(--curve-out);
   }
   .series--away {
@@ -1448,12 +1446,12 @@
   }
   .series--dim:not(.series--away),
   .knob--dim,
-  .entry--dim {
+  .entry--dim .swatch {
     opacity: var(--dim);
   }
   .line {
     fill: none;
-    stroke: var(--series);
+    stroke: color-mix(in oklab, var(--series) var(--line-strength), var(--text-default));
     stroke-width: var(--weight);
     stroke-linejoin: round;
     stroke-linecap: round;
@@ -1657,13 +1655,18 @@
     cursor: pointer;
     --motion-also: color var(--fade-color) var(--curve-out);
   }
-  .key:hover,
   .key:focus-visible,
   .key[aria-pressed='true'] {
     color: var(--text-default);
   }
+  @media (hover: hover) and (pointer: fine) {
+    .key:hover {
+      color: var(--text-default);
+    }
+  }
   .key[aria-pressed='true'] {
     background: var(--float-hover);
+    box-shadow: var(--mark-edge);
   }
   .name {
     min-width: 0;
