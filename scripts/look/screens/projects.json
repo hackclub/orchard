@@ -5,6 +5,10 @@
       "path": "/ysws/projects/terra"
     },
     {
+      "name": "project-deleted-databases",
+      "path": "/ysws/projects/hackclub-site"
+    },
+    {
       "name": "project-environment",
       "path": "/ysws/projects/terra?tab=variables"
     },
