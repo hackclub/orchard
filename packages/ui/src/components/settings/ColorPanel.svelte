@@ -57,6 +57,7 @@
   let held = $state.raw<Held | null>(null);
   let draft = $state<string | null>(null);
   let dropper = $state.raw<EyeDropper>();
+  let looked = $state(false);
   let palette = $state.raw<{ value: string; label: string; fill: string }[]>(
     untrack(() =>
       swatches.map(({ value: css, label: name }) => ({ value: css, label: name, fill: css }))
@@ -125,6 +126,7 @@
   onMount(() => {
     if (recentKey) loadRecent(recentKey);
     dropper = (window as { EyeDropper?: EyeDropper }).EyeDropper;
+    looked = true;
   });
 
   function pick(next: Hsva, typed: Held | null = null) {
@@ -179,14 +181,16 @@
   />
 
   <div class="mix">
-    {#if dropper}
-      <IconButton
-        icon={Pipette}
-        variant="secondary"
-        label="Pick a color from the screen"
-        {disabled}
-        onclick={drop}
-      />
+    {#if dropper || !looked}
+      <span class="dropper" class:dropper--waiting={!dropper}>
+        <IconButton
+          icon={Pipette}
+          variant="secondary"
+          label="Pick a color from the screen"
+          {disabled}
+          onclick={drop}
+        />
+      </span>
     {/if}
     <span class="now" aria-hidden="true"></span>
     <div class="sliders">
@@ -325,6 +329,13 @@
     corner-shape: var(--corner);
     background: linear-gradient(var(--picked), var(--picked)), var(--checker);
     box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--neutral-10) 14%, transparent);
+  }
+  .dropper {
+    display: flex;
+    flex-shrink: 0;
+  }
+  .dropper--waiting {
+    visibility: hidden;
   }
   .sliders {
     display: grid;

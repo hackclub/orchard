@@ -261,7 +261,7 @@
           {#snippet cell(service, column)}
             {#if column.id === 'name'}
               <CellFacts facts={[service.region, service.updated]}
-                ><span class="truncate py-2">{service.name}</span></CellFacts
+                ><span class="py-2 wrap-anywhere">{service.name}</span></CellFacts
               >
             {:else}
               {service[column.id as 'memory' | 'region' | 'updated']}
