@@ -66,6 +66,7 @@ Terms used below:
 - **R-FOCUS-3** Where a parent clips or scrolls, draw the ring 2px inside. Example: `outline-offset: -2px` on sidebar rows. ([UI Arc](research/uiarc.md), [AffectUI](research/affectui.md))
 - **R-FOCUS-4** Show the ring on `:focus-visible`. Never remove an outline without a replacement. ([Vercel](research/vercel-web-interface-guidelines.md), [Primer](research/github-primer.md))
 - **R-FOCUS-5** An overlay keeps focus inside while open and returns it to its trigger on close. ([Vercel](research/vercel-web-interface-guidelines.md))
+- **R-FOCUS-6** Focus answers like hover, with the ring on top. A button, card, tile, link or list row shows the ring and lifts. An item in a menu, sidebar, tab bar, segmented control or toolbar, and a button inside a field, shows the ring and a highlight. A field shows the ring alone, or opens its panel. Example: tab to an app card and it rises 2px with its ring. ([R-TV-2](../DESIGN.md), [R-LIFT-6](../DESIGN.md), [R-LIFT-14](../DESIGN.md))
 
 ## Hit targets and size
 
@@ -95,11 +96,11 @@ Terms used below:
 
 ## Radius
 
-- **R-RADIUS-1** [tested] Radius strictly grows with size: mark 5 and 6, control 8, 10 and 12, panel 18, card 24, sheet 28px, and a control or tile is about 0.3 times its height: the table in R-RADIUS-5 decides. ([R-CURVE-1](../DESIGN.md), [R-CURVE-9](../DESIGN.md), [Geist](research/vercel-geist.md), [Material](research/material-3.md))
+- **R-RADIUS-1** [tested] Radius strictly grows with size: mark 5 and 6, control 8, 10 and 12, strip 14, panel 18, card 24, sheet 28px. A control or tile is about 0.3 times its height, and a switcher is rounder: R-RADIUS-5 has the sizes. ([R-CURVE-1](../DESIGN.md), [R-CURVE-9](../DESIGN.md), [Geist](research/vercel-geist.md), [Material](research/material-3.md))
 - **R-RADIUS-2** Closer to its parent's corner than the parent's radius, a corner is the outer radius minus the inset, at least 10, or at least 4 up to 8px, and never larger than its parent. Give the parent the class `concentric` with `--concentric-radius` and `--concentric-gap`, and the child reads `--radius-inner`, or `rounded-inner`. Further in, it keeps the radius of its own size. Example: a panel of 18 with 6px padding has rows of 12. ([R-CURVE-10](../DESIGN.md), [R-CURVE-11](../DESIGN.md), [R-CURVE-14](../DESIGN.md))
 - **R-RADIUS-3** [tested] A control's radius is less than half its height, so it never turns into a pill. Only a count badge and page dots have round ends. A tag has the radius of its height. Only a status dot, a radio, a spinner and a person's avatar are circles. ([R-CURVE-15](../DESIGN.md))
-- **R-RADIUS-4** Every other corner is a squircle. Write `border-radius: calc(var(--radius-card) * var(--corner-scale))` with `corner-shape: var(--corner)`, or use `rounded-card`, which does both. Every `--radius-*` token has such a class. Without `corner-shape` the corner is plain and round. ([R-CURVE-12](../DESIGN.md), [R-CURVE-13](../DESIGN.md))
-- **R-RADIUS-5** The same height has the same radius, whatever the component, unless R-RADIUS-2 applies. A 16px mark has 5, a 20 to 24px mark 6, a 28px control 8, a 32 to 36px control 10 and a 40 to 44px control 12. ([R-CURVE-1](../DESIGN.md), [R-CURVE-5](../DESIGN.md))
+- **R-RADIUS-4** [tested] Every other corner is a squircle, `superellipse(2)`. Switches, tabs and segmented controls have a softer one, `superellipse(1.25)`, from `--corner-switch`. Write `border-radius: calc(var(--radius-card) * var(--corner-scale))` with `corner-shape: var(--corner)`, or use `rounded-card`, which does both. Every `--radius-*` token has such a class. Without `corner-shape` the corner is plain and round. ([R-CURVE-12](../DESIGN.md), [R-CURVE-13](../DESIGN.md))
+- **R-RADIUS-5** [tested] The same kind at the same height has the same radius, unless R-RADIUS-2 applies. A 16px mark has 5, a 20 to 24px mark 6, a 28px control 8, a 32 to 36px control 10 and a 40 to 44px control 12. A segmented control or tab bar of 28, 32 or 40px has 13, 14 or 18, and a strip of 44 to 48px, such as a one-line alert, has 14. ([R-CURVE-1](../DESIGN.md), [R-CURVE-5](../DESIGN.md), [R-CURVE-19](../DESIGN.md), [R-CURVE-20](../DESIGN.md))
 
 ## Elevation
 
