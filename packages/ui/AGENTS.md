@@ -170,41 +170,44 @@ Every token has a light and a dark value, so you never write `dark:` for color. 
 
 ## Pick a component
 
-| Situation                                                                  | Use                                                                                   |
-| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| A short task that needs an answer before going on, like creating one thing | **Dialog**                                                                            |
-| Details of a row, or a longer form, while the page stays in view           | **Sheet**                                                                             |
-| A small filter or extra detail beside the control that opened it           | **Popover**                                                                           |
-| Something that can't be undone                                             | **ConfirmDialog**, with `confirmText` if it takes a lot with it (R-DIALOG-1)          |
-| Something that can be undone                                               | Do it at once, then a toast with Undo                                                 |
-| The state of a running thing: app, build, database                         | **StatusBadge**, with a dot and a word                                                |
-| The same state where there's no room for the word                          | **StatusDot** with `label` or `tooltip`                                               |
-| A fixed fact, like a plan, a role or "Beta"                                | **Badge**                                                                             |
-| Different content under one title                                          | **Tabs**                                                                              |
-| The same content, shown or filtered another way                            | **SegmentedControl**, for 2 to 5 short options. Good for light, dark and system too.  |
-| Actions on one item                                                        | **Menu**, opened by a button                                                          |
-| Everything in the app, by keyboard                                         | **CommandPalette**, opened by `mod+k`                                                 |
-| The frame around every page                                                | **AppFrame** with a **Sidebar**, and a **Page** inside                                |
-| Numbers over time                                                          | **TimeChart** in a **Card**; **Sparkline** inside a **Metric**                        |
-| Shares of a whole, biggest first                                           | **TopList**; **CapacityList** when each has a limit, like a budget                    |
-| The top of a page inside a narrower column, with `back` and `status`       | **PageHeader**                                                                        |
-| The top of an app, database or job                                         | **ResourceHeader**                                                                    |
-| A sign in or welcome page                                                  | **AuthShell**                                                                         |
-| A picture for an app or a project                                          | **AppIcon**; **Monogram** for a letter, **Avatar** for a person                       |
-| Choosing one value in a form                                               | **Radio** for 2 to 5 that need comparing, otherwise **Dropdown**                      |
-| Choosing one value from more than about 10                                 | **SearchPicker**, or **Combobox** where typing comes first                            |
-| Choosing several from 8 or more                                            | **MultiSelect**                                                                       |
-| Typing several short values, like addresses or codes                       | **TagInput**                                                                          |
-| Filtering what is already on the page                                      | **SearchField**                                                                       |
-| What someone can open, with a way to take it back                          | **AccessMenu**                                                                        |
-| A setting that applies at once                                             | **ToggleRow**, or **Switch** without a hint                                           |
-| A choice saved with the rest of a form                                     | **Checkbox**                                                                          |
-| Something the person must know, in the page                                | **Alert**                                                                             |
-| Something that just happened                                               | `toasts.add`                                                                          |
-| Comparing things across the same columns                                   | **Table**                                                                             |
-| Rows that open and also have a checkbox or a menu                          | **Table** with `onRowClick`; see [Rows you tick and open](#rows-you-tick-and-open)    |
-| Rows with a name, a line of detail and up to 2 controls                    | **ListRow** in a **List**, a card of its own; `inset={false}` in `<Card title flush>` |
-| Waiting for content / for one action / for something that takes over 3s    | **Skeleton** / `loading` on the **Button** / **Progress** (R-LOAD-2, R-LOAD-4)        |
+| Situation                                                                  | Use                                                                                                                                           |
+| -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| A short task that needs an answer before going on, like creating one thing | **Dialog**                                                                                                                                    |
+| Details of a row, or a longer form, while the page stays in view           | **Sheet**                                                                                                                                     |
+| A small filter or extra detail beside the control that opened it           | **Popover**                                                                                                                                   |
+| Something that can't be undone                                             | **ConfirmDialog**, with `confirmText` if it takes a lot with it (R-DIALOG-1)                                                                  |
+| Something that can be undone                                               | Do it at once, then a toast with Undo                                                                                                         |
+| The state of a running thing: app, build, database                         | **StatusBadge**, with a dot and a word                                                                                                        |
+| The same state where there's no room for the word                          | **StatusDot** with `label` or `tooltip`                                                                                                       |
+| A fixed fact, like a plan, a role or "Beta"                                | **Badge**                                                                                                                                     |
+| Different content under one title                                          | **Tabs**                                                                                                                                      |
+| The same content, shown or filtered another way                            | **SegmentedControl**, for 2 to 5 short options. Good for light, dark and system too.                                                          |
+| Actions on one item                                                        | **Menu**, opened by a button                                                                                                                  |
+| Everything in the app, by keyboard                                         | **CommandPalette**, opened by `mod+k`                                                                                                         |
+| The frame around every page                                                | **AppFrame** with a **Sidebar**, and a **Page** inside                                                                                        |
+| Numbers over time                                                          | **MetricPanel**, with a title and controls; **TimeChart** in a **Card** when the page has its own; **Sparkline** inside a row or a **Metric** |
+| Several charts of one app                                                  | **MetricGroup** around them, so time, zoom and comparison move together                                                                       |
+| One number and how it moved                                                | **Stat**; **DeltaChip** when only the change matters                                                                                          |
+| How a measure is spread, such as fast and slow requests                    | **HeatmapChart**                                                                                                                              |
+| Shares of a whole, biggest first                                           | **TopList**; **CapacityList** when each has a limit, like a budget                                                                            |
+| The top of a page inside a narrower column, with `back` and `status`       | **PageHeader**                                                                                                                                |
+| The top of an app, database or job                                         | **ResourceHeader**                                                                                                                            |
+| A sign in or welcome page                                                  | **AuthShell**                                                                                                                                 |
+| A picture for an app or a project                                          | **AppIcon**; **Monogram** for a letter, **Avatar** for a person                                                                               |
+| Choosing one value in a form                                               | **Radio** for 2 to 5 that need comparing, otherwise **Dropdown**                                                                              |
+| Choosing one value from more than about 10                                 | **SearchPicker**, or **Combobox** where typing comes first                                                                                    |
+| Choosing several from 8 or more                                            | **MultiSelect**                                                                                                                               |
+| Typing several short values, like addresses or codes                       | **TagInput**                                                                                                                                  |
+| Filtering what is already on the page                                      | **SearchField**                                                                                                                               |
+| What someone can open, with a way to take it back                          | **AccessMenu**                                                                                                                                |
+| A setting that applies at once                                             | **ToggleRow**, or **Switch** without a hint                                                                                                   |
+| A choice saved with the rest of a form                                     | **Checkbox**                                                                                                                                  |
+| Something the person must know, in the page                                | **Alert**                                                                                                                                     |
+| Something that just happened                                               | `toasts.add`                                                                                                                                  |
+| Comparing things across the same columns                                   | **Table**                                                                                                                                     |
+| Rows that open and also have a checkbox or a menu                          | **Table** with `onRowClick`; see [Rows you tick and open](#rows-you-tick-and-open)                                                            |
+| Rows with a name, a line of detail and up to 2 controls                    | **ListRow** in a **List**, a card of its own; `inset={false}` in `<Card title flush>`                                                         |
+| Waiting for content / for one action / for something that takes over 3s    | **Skeleton** / `loading` on the **Button** / **Progress** (R-LOAD-2, R-LOAD-4)                                                                |
 
 ## Components
 
@@ -259,16 +262,24 @@ Everything is a named import from `@orchardlabs/ui`. `value`, `checked` and `ope
 
 **Charts and code**
 
-| Component                     | Main props                                                                                                                                                                                                                                                                                                               |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `TimeChart`                   | **`series`** of `{ id, label, points: { x, y }[], tone?, dashed? }`, **`from`**, **`to`**, **`label`**, **`format`**, `display` lines, areas, bars, stacked, stackedAreas; `height`, `thresholds`. `x` is a time in milliseconds; one point per day at local midnight shows dates without times. A `y` of null is a gap. |
-| `MetricPanel`                 | `TimeChart` in a Card with a switch for the kind of chart and a table of totals: **`title`**, **`series`**, **`from`**, **`to`**, **`format`**, `mode`, `modes`, `headline`, `sum`                                                                                                                                       |
-| `Sparkline`                   | **`values`**, `tone`, `height`, `label`. Goes in the `chart` snippet of a `Metric`.                                                                                                                                                                                                                                      |
-| `TopList`                     | **`items`** of `{ id, label, value }`, **`format`**, **`label`**. Bars, biggest first.                                                                                                                                                                                                                                   |
-| `CapacityList`                | **`items`** of `{ id, label, detail?, value, max }`, **`format`**, **`label`**, `warning` and `error` as shares of the limit, and `marker` for a tick at one share                                                                                                                                                       |
-| `Ring`                        | **`value`**, `max`, `size`, `tone`, `label`, `detail`. One share of a whole.                                                                                                                                                                                                                                             |
-| `SeverityMeter`               | **`severity`** critical, high, medium, low; `quiet` for one that is dealt with                                                                                                                                                                                                                                           |
-| `CodeBlock`, `CommandSnippet` | **`code`**, `title`, `language`, `syntax`, `lineNumbers`, `highlight`, `diff`, `wrap`, `wrapToggle`, `maxHeight`. Lines past the edge fade, never cut. For a file name or a flag in a sentence use the `code-chip` class; **`command`**                                                                                  |
+| Component                     | Main props                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `TimeChart`                   | **`series`** of `{ id, label, points: { x, y }[], tone?, dashed? }`, **`from`**, **`to`**, **`label`**, **`format`**, `display` lines, areas, bars, stacked, stackedAreas; `height`, `thresholds`, `events`, `expected`, `compare`, `ranges`, `zoomable`, `live`, `source`, `status`. `x` is a time in milliseconds; one point per day at local midnight shows dates without times. A `y` of null is a gap. Above 3,000 drawn points it paints on a canvas by itself. |
+| `MetricPanel`                 | `TimeChart` in a Card with a switch for the kind of chart, a table of totals and a full-size view: **`title`**, **`series`**, **`from`**, **`to`**, **`format`**, `mode`, `modes`, `aggregate`, `split` by a tag, `share`, `better`, `headline`, `sum`, `exports`, `link`, `source`, `onnote`. In a `MetricGroup` leave `from` and `to` out.                                                                                                                          |
+| `MetricGroup`                 | Panels that share one time: `from`, `to` (left out, the time its charts cover), `label`, `source`, `range`, `onrange`, `compare`, `events`, `live`, `paused`, `columns`, `toolbar`                                                                                                                                                                                                                                                                                    |
+| `Stat`                        | **`label`**, **`points`**, **`format`**, `aggregate`, `previous` with `offset` in ms when either may start late, `better`, `thresholds`, `chart` area, line, bar, none                                                                                                                                                                                                                                                                                                |
+| `HeatmapChart`                | **`cells`** from `heatCells(samples, { from, to, … })`, **`label`**, **`format`**, `quantiles`, `onselect` for a dragged box, `events`                                                                                                                                                                                                                                                                                                                                |
+| `SeriesTable`                 | **`rows`** of `{ id, label, color, value, avg, min, max }`, **`format`**, **`label`**, `sortable`. `MetricPanel` has one built in.                                                                                                                                                                                                                                                                                                                                    |
+| `ChartData`                   | The numbers behind a chart as a table: **`series`**, **`from`**, **`to`**, **`format`**, **`label`**                                                                                                                                                                                                                                                                                                                                                                  |
+| `RangePicker`                 | `value`, `options`, `onchange`, `oncustom`. `MetricGroup` has one built in.                                                                                                                                                                                                                                                                                                                                                                                           |
+| `DeltaChip`                   | **`value`**, **`previous`**, `format`, `better` up, down, neither                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `ActivityMeter`               | `value` from 0 to 1, `tone`. A tiny circle beside the words of a running step.                                                                                                                                                                                                                                                                                                                                                                                        |
+| `Sparkline`                   | **`values`**, `variant` area, line, bar, winloss; `tone`, `height`, `label`, `markers`, `band`, `previous`, `delta`, `live`, `interactive` with `formatIndex`. Goes in the `chart` snippet of a `Metric`.                                                                                                                                                                                                                                                             |
+| `TopList`                     | **`items`** of `{ id, label, value }`, **`format`**, **`label`**. Bars, biggest first.                                                                                                                                                                                                                                                                                                                                                                                |
+| `CapacityList`                | **`items`** of `{ id, label, detail?, value, max }`, **`format`**, **`label`**, `warning` and `error` as shares of the limit, and `marker` for a tick at one share                                                                                                                                                                                                                                                                                                    |
+| `Ring`                        | **`value`**, `max`, `size`, `tone`, `label`, `detail`. One share of a whole.                                                                                                                                                                                                                                                                                                                                                                                          |
+| `SeverityMeter`               | **`severity`** critical, high, medium, low; `quiet` for one that is dealt with                                                                                                                                                                                                                                                                                                                                                                                        |
+| `CodeBlock`, `CommandSnippet` | **`code`**, `title`, `language`, `syntax`, `lineNumbers`, `highlight`, `diff`, `wrap`, `wrapToggle`, `maxHeight`. Lines past the edge fade, never cut. For a file name or a flag in a sentence use the `code-chip` class; **`command`**                                                                                                                                                                                                                               |
 
 **Lists**
 
@@ -937,6 +948,61 @@ Numbers in one card, a chart, then the list people came for. A control that chan
   </Card>
 </Page>
 ```
+
+### Metrics
+
+One `MetricGroup` for the page. It holds the period, the comparison and the zoom, so no panel has its own. Put the panels people read together in one row, at most six to a group. Ask for twice the period while `compare` is set: panels draw the earlier half as the dotted line.
+
+```svelte
+<script lang="ts">
+  import { MetricGroup, MetricPanel, compareOffset } from '@orchardlabs/ui';
+
+  let { load } = $props();
+
+  const now = Date.now();
+  let range = $state<string | null>('6h');
+  let compare = $state<string | null>(null);
+  let time = $state.raw({ from: now - 6 * 3_600_000, to: now });
+
+  const back = $derived(compare ? compareOffset(compare, time.to - time.from) : 0);
+  const data = $derived(load(time.from - back, time.to));
+  const percent = (value: number) => `${value.toFixed(1)}%`;
+</script>
+
+<MetricGroup
+  label="Storefront"
+  {...time}
+  bind:range
+  bind:compare
+  events={data.deploys}
+  onrange={(from, to) => (time = { from, to })}
+>
+  <MetricPanel
+    title="CPU"
+    series={data.cpu}
+    format={percent}
+    aggregate="avg"
+    better="down"
+    thresholds={[{ value: 80, tone: 'warning', label: 'Busy, 80%' }]}
+  />
+  <MetricPanel
+    title="Requests"
+    series={data.requests}
+    format={(value) => Math.round(value).toLocaleString('en')}
+    mode="stackedAreas"
+    aggregate="sum"
+    split="route"
+    better="up"
+    sum
+  />
+</MetricGroup>
+```
+
+Give the group a `source` that names what its data is about, such as the service, filter or query: `source={service}`. While a live group is zoomed or paused it holds what it shows, and a new `source` drops that at once in every chart and `Stat` inside. Change `source` together with the data it names, so while the new numbers load keep the old `source`: `source={data.service}` with the service your answer came with, not the one just picked. Series that come or go, or a failed answer with none, keep what is held; ids that are all new count as another source. A `HeatmapChart` has no ids and its `label` can change freely, so only `source` tells it. The same ids with another service don't. A `MetricPanel` or `TimeChart` on its own takes `source` too.
+
+Say which way is good with `better`; without it a change is grey. Pass a gap as `null`, never as 0. While numbers load give `status="loading"`, and `status="reconnecting"` when a live chart stops getting new ones; `reconnecting` on a `MetricGroup` says it on every chart.
+
+People save or copy a panel as CSV or as an image; `exports` picks which, `link` adds Copy link, and `onexport` takes over saving. Give `HeatmapChart` cells from `heatCells`, or pass `bounds` and `step` when empty cells are missing.
 
 ### Form
 

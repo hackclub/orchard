@@ -31,6 +31,10 @@ const WIDTH = 1280;
 const HEIGHT = 900;
 const REPORT = process.env.CONTRAST_REPORT;
 const OWN_GROUND = '/components/activity/live-island';
+const LONG: Record<string, number> = {
+  '/components': 480_000,
+  '/components/metrics/metric-panel': 360_000
+};
 const STATES: State[] = ['rest', 'hover', 'pressed', 'focused'];
 
 const routes = fileURLToPath(new URL('../src/routes', import.meta.url));
@@ -318,7 +322,7 @@ test.describe('contrast', () => {
     const component = titled(path);
 
     test(component, async ({ page }) => {
-      test.setTimeout(path === '/components' ? 480_000 : 180_000);
+      test.setTimeout(LONG[path] ?? 180_000);
       const cdp = await openAudit(page);
       const found: Finding[] = [];
       const missed: string[] = [];

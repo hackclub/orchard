@@ -17,8 +17,27 @@ export async function copyText(text: string): Promise<boolean> {
   }
 }
 
-export function saveText(text: string, name: string) {
-  const url = URL.createObjectURL(new Blob([`${text}\n`], { type: 'text/plain' }));
+export const copiesImages = () =>
+  typeof ClipboardItem !== 'undefined' &&
+  !!navigator.clipboard?.write &&
+  ClipboardItem.supports?.('image/png') !== false;
+
+export async function copyImage(image: Promise<Blob | null>): Promise<boolean> {
+  try {
+    const png = image.then((blob) => blob ?? Promise.reject(new Error('No image')));
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function saveText(text: string, name: string, type = 'text/plain') {
+  saveBlob(new Blob([`${text}\n`], { type }), name);
+}
+
+export function saveBlob(blob: Blob, name: string) {
+  const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
   link.download = name;

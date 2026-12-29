@@ -6,8 +6,8 @@ const pages = readdirSync(new URL('../src/routes/components', import.meta.url), 
   recursive: true,
   encoding: 'utf8'
 })
-  .filter((path) => path.endsWith('+page.svelte') && path.split('/').length === 3)
-  .map((path) => path.replace('/+page.svelte', ''));
+  .filter((path) => path.endsWith('/Preview.svelte') && path.split('/').length === 3)
+  .map((path) => path.replace('/Preview.svelte', ''));
 
 test.describe.configure({ mode: 'parallel' });
 

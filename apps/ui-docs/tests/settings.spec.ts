@@ -500,7 +500,7 @@ test('Rows in a settings card share columns and nest their corners', async ({ pa
 });
 
 test('Settings rail highlight glides to the section and can turn back', async ({ page }) => {
-  await open(page, 'settings-rail');
+  await open(page, 'settings-rail?tempo=1.5');
   const rail = state(page, 'Switches in the page');
   const here = rail.locator('[data-rail-here]');
   await slowMotion(page);
@@ -658,7 +658,7 @@ test('Typing stays shown and focused while the page rebuilds the rows', async ({
 });
 
 test('The ring glides from one color to the next', async ({ page }) => {
-  await open(page, 'swatch-picker');
+  await open(page, 'swatch-picker?tempo=1.5');
   const picker = state(page, 'Default');
   const ring = picker.locator('[data-swatch-ring]');
   await expect(ring).toHaveCount(1);

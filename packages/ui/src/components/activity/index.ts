@@ -13,3 +13,4 @@ export { default as ActionRow } from './ActionRow.svelte';
 export { default as LoadingBar } from './LoadingBar.svelte';
 export { default as AvatarStack } from './AvatarStack.svelte';
 export type * from './types';
+export { default as ActivityMeter } from './ActivityMeter.svelte';
