@@ -474,8 +474,8 @@
 		justify-content: center;
 		width: 2.25rem;
 		height: 2.25rem;
-		border-radius: var(--radius-control);
-		corner-shape: var(--corner-capsule);
+		border-radius: calc(var(--radius-tile-lg) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background-color: color-mix(in srgb, var(--color-primary-600) 14%, transparent);
 		color: var(--color-primary-600);
 	}
@@ -628,8 +628,8 @@
 		color: var(--text-default);
 		background-color: color-mix(in srgb, var(--border-default) 40%, transparent);
 		padding: var(--space-2) var(--space-2);
-		border-radius: var(--radius-mark);
-		corner-shape: var(--corner-capsule);
+		border-radius: calc((var(--radius-card) - var(--card-pad)) * var(--corner-scale));
+		corner-shape: var(--corner);
 		white-space: pre-wrap;
 		word-break: break-word;
 	}
@@ -752,8 +752,8 @@
 		justify-content: center;
 		width: 1.75rem;
 		height: 1.75rem;
-		border-radius: var(--radius-control);
-		corner-shape: var(--corner-capsule);
+		border-radius: calc(var(--radius-tile-md) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background-color: color-mix(in srgb, var(--away-indicator) 15%, transparent);
 		color: var(--away-indicator);
 		flex-shrink: 0;

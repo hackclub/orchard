@@ -1107,8 +1107,8 @@ resources:
 
 	.nt-error {
 		padding: var(--space-3) var(--space-4);
-		border-radius: var(--radius-control);
-		corner-shape: var(--corner-capsule);
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
+		corner-shape: var(--corner);
 		font-size: var(--text-callout);
 		line-height: var(--lh-callout);
 		background-color: color-mix(in srgb, var(--error-text-color) 10%, transparent);
@@ -1141,8 +1141,8 @@ resources:
 		width: 100%;
 		min-height: 500px;
 		padding: var(--card-pad);
-		border-radius: var(--radius-control);
-		corner-shape: var(--corner-capsule);
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
+		corner-shape: var(--corner);
 		border: 1px solid var(--surface-border);
 		background-color: var(--bg-app);
 		color: var(--center-channel-color);
@@ -1351,8 +1351,8 @@ resources:
 		align-items: center;
 		gap: var(--gap-related);
 		padding: var(--space-2) var(--space-3);
-		border-radius: var(--radius-control);
-		corner-shape: var(--corner-capsule);
+		border-radius: calc((var(--radius-card) - var(--card-pad)) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background-color: color-mix(in srgb, var(--surface-border) 30%, transparent);
 	}
 	.nt-res-context code {

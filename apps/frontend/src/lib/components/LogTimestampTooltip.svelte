@@ -148,8 +148,8 @@
 		min-width: 15rem;
 		max-width: min(24rem, calc(100vw - 1rem));
 		padding: var(--space-2) var(--space-3);
-		border-radius: var(--radius-control);
-		corner-shape: var(--corner-capsule);
+		border-radius: calc(var(--radius-panel) * var(--corner-scale));
+		corner-shape: var(--corner);
 		box-shadow: var(--elev-4);
 		pointer-events: none;
 		transform-origin: center top;

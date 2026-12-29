@@ -257,7 +257,7 @@
 								<div class="nr-tpl-card nr-tpl-skeleton">
 									<div
 										class="nr-bone"
-										style="width: 2.25rem; height: 2.25rem; border-radius: var(--radius-control); corner-shape: var(--corner-capsule); flex-shrink: 0;"
+										style="width: 2.25rem; height: 2.25rem; border-radius: calc(var(--radius-tile-lg) * var(--corner-scale)); corner-shape: var(--corner); flex-shrink: 0;"
 									></div>
 									<div
 										style="flex: 1; display: flex; flex-direction: column; gap: var(--gap-hint);"
@@ -487,8 +487,8 @@
 		justify-content: center;
 		width: 2.5rem;
 		height: 2.5rem;
-		border-radius: var(--radius-control);
-		corner-shape: var(--corner-capsule);
+		border-radius: calc(var(--radius-tile-lg) * var(--corner-scale));
+		corner-shape: var(--corner);
 		flex-shrink: 0;
 	}
 
@@ -523,8 +523,8 @@
 		gap: var(--gap-row);
 		padding: var(--space-3) var(--space-3);
 		border: 1px solid transparent;
-		border-radius: var(--radius-control);
-		corner-shape: var(--corner-capsule);
+		border-radius: calc(var(--radius-panel) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background: none;
 		cursor: pointer;
 		transition:
@@ -573,8 +573,8 @@
 		justify-content: center;
 		width: 2.25rem;
 		height: 2.25rem;
-		border-radius: var(--radius-control);
-		corner-shape: var(--corner-capsule);
+		border-radius: calc(var(--radius-tile-lg) * var(--corner-scale));
+		corner-shape: var(--corner);
 		flex-shrink: 0;
 	}
 

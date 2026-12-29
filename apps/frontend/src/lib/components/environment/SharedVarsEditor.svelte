@@ -254,7 +254,7 @@
 
 	<Swap key={loading ? 'loading' : failed ? 'failed' : view}>
 		{#if loading}
-			<Skeleton height="6rem" rounded="var(--radius-control)" />
+			<Skeleton height="6rem" rounded="var(--radius-card)" />
 		{:else if failed}
 			<Alert tone="error" title="Shared variables didn't load">
 				{#snippet actions()}

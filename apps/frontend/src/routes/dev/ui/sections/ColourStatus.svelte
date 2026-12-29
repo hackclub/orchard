@@ -186,8 +186,7 @@
 	.swatch {
 		width: 1.25rem;
 		height: 1.25rem;
-		border-radius: var(--radius-mark);
-		corner-shape: var(--corner-capsule);
+		border-radius: 50%;
 		box-shadow: inset 0 0 0 0.5px color-mix(in oklab, var(--neutral-10) 12%, transparent);
 	}
 	.kinds {

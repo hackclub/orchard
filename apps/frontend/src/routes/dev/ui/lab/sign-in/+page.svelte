@@ -112,8 +112,8 @@
 		place-items: center;
 		width: 2.5rem;
 		height: 2.5rem;
-		border-radius: var(--radius-control);
-		corner-shape: var(--corner-capsule);
+		border-radius: calc(var(--radius-tile-lg) * var(--corner-scale));
+		corner-shape: var(--corner);
 		box-shadow: 0 0 0 0.5px var(--rule);
 	}
 	.org-name {

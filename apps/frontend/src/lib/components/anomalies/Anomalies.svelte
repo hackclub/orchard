@@ -125,8 +125,8 @@
 		place-items: center;
 		width: 1.75rem;
 		height: 1.75rem;
-		border-radius: var(--radius-control);
-		corner-shape: var(--corner-capsule);
+		border-radius: calc(var(--radius-tile-md) * var(--corner-scale));
+		corner-shape: var(--corner);
 		flex-shrink: 0;
 		color: var(--row-tone);
 		background: color-mix(in srgb, var(--row-tone) 12%, transparent);

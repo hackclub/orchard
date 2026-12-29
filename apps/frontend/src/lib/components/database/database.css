@@ -5,8 +5,8 @@
 	justify-content: center;
 	width: 2.5rem;
 	height: 2.5rem;
-	border-radius: var(--radius-control);
-	corner-shape: var(--corner-capsule);
+	border-radius: calc(var(--radius-tile-lg) * var(--corner-scale));
+	corner-shape: var(--corner);
 	background-color: color-mix(in srgb, var(--error-text-color) 12%, transparent);
 	color: var(--error-text-color);
 	margin-bottom: var(--space-3);

@@ -223,8 +223,8 @@
 
 	.nw-error {
 		padding: var(--space-3) var(--space-4);
-		border-radius: var(--radius-control);
-		corner-shape: var(--corner-capsule);
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
+		corner-shape: var(--corner);
 		font-size: var(--text-callout);
 		line-height: var(--lh-callout);
 		background-color: color-mix(in srgb, var(--error-text-color) 10%, transparent);
@@ -317,8 +317,8 @@
 		align-items: center;
 		gap: var(--gap-row);
 		padding: var(--space-3) var(--space-3);
-		border-radius: var(--radius-control);
-		corner-shape: var(--corner-capsule);
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background-color: color-mix(in srgb, var(--surface-border) 30%, transparent);
 	}
 

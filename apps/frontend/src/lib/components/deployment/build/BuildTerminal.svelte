@@ -590,8 +590,8 @@
 		gap: var(--gap-row);
 		margin: var(--space-2) 0 var(--space-1);
 		padding: var(--space-2) var(--space-3);
-		border-radius: var(--radius-control);
-		corner-shape: var(--corner-capsule);
+		border-radius: calc(var(--radius-panel) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background: var(--depth-sheen), var(--bg-surface);
 		box-shadow: var(--shadow-raised);
 		font-family: var(--font-sans);

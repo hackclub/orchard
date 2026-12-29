@@ -261,10 +261,10 @@
     gap: var(--gap-control);
     padding: var(--card-pad-sm);
     border: none;
-    border-radius: var(--radius-control);
-    corner-shape: var(--corner-capsule);
-    background: var(--bg-surface);
-    box-shadow: inset 0 0 0 1px var(--border-default);
+    border-radius: calc(var(--radius-panel) * var(--corner-scale));
+    corner-shape: var(--corner);
+    background: var(--depth-sheen), var(--bg-surface);
+    box-shadow: var(--depth-raised);
     color: var(--text-muted);
     text-align: left;
     cursor: pointer;

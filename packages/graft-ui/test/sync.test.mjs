@@ -226,7 +226,7 @@ test('a re-exported component is the one grafts have today', () => {
   const library = join(out, 'library/components');
   for (const name of ['MenuHeader.svelte', 'MenuSeparator.svelte'])
     assert.equal(component(join(library, 'overlays', name)), component(join(today, name)));
-  assert.match(readFileSync(join(out, 'tokens.css'), 'utf8'), /--radius-sm: 0\.5rem;/);
+  assert.match(readFileSync(join(out, 'tokens.css'), 'utf8'), /--radius-sm: 0\.75rem;/);
 
   const compiled = (file) =>
     ts

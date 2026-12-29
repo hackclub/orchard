@@ -592,8 +592,8 @@
 
 	.cs-warning {
 		padding: var(--space-3) var(--space-4);
-		border-radius: var(--radius-control);
-		corner-shape: var(--corner-capsule);
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
+		corner-shape: var(--corner);
 		border: 1px solid color-mix(in srgb, var(--error-text-color) 30%, var(--surface-border));
 		background-color: color-mix(in srgb, var(--error-text-color) 5%, var(--surface-bg));
 	}

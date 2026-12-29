@@ -98,6 +98,41 @@ test('a control is a capsule and a surface is a soft squircle, never the other w
 	assert.equal(css('var(--radius-pill)'), 0);
 });
 
+test('an icon box is a tile, and only a control or a dot is a circle', () => {
+	const css = (rest: string, selector = '.a') =>
+		count(
+			'rawRadii',
+			`${selector} { border-radius: var(--radius-control); corner-shape: var(--corner-capsule); ${rest} }`,
+			'a.css'
+		);
+	assert.equal(css('width: 2.25rem; height: 2.25rem; background: var(--accent-subtle);'), 1);
+	assert.equal(css('width: 28px; height: 28px;'), 1);
+	assert.equal(css('width: 2.25rem; height: 2.25rem; cursor: pointer;'), 0);
+	assert.equal(css('width: 2.25rem; height: 2.25rem;', '.close-btn'), 0);
+	assert.equal(css('width: 0.625rem; height: 0.625rem;'), 0);
+	assert.equal(css('width: 4rem; height: 1.25rem;'), 0);
+	const bone =
+		'<i style="width: 2rem; height: 2rem; border-radius: var(--radius-control); corner-shape: var(--corner-capsule);"></i>';
+	assert.equal(count('rawRadii', bone), 1);
+});
+
+test('a box that holds several lines never takes a capsule corner', () => {
+	const css = (rest: string, radius = 'control') =>
+		count(
+			'rawRadii',
+			`.a { border-radius: var(--radius-${radius}); corner-shape: var(--corner-capsule); ${rest} }`,
+			'a.css'
+		);
+	assert.equal(css('display: flex; flex-direction: column; padding: var(--space-2);'), 1);
+	assert.equal(css('flex-direction: column; cursor: pointer;', 'mark'), 1);
+	assert.equal(css('white-space: pre-wrap; padding: var(--space-2);', 'mark'), 1);
+	assert.equal(css('padding: var(--space-3) var(--space-4);'), 1);
+	assert.equal(css('padding: var(--card-pad);'), 1);
+	assert.equal(css('padding: var(--space-3); cursor: pointer;'), 1);
+	assert.equal(css('padding: var(--space-2) var(--space-3); white-space: nowrap;'), 0);
+	assert.equal(css('padding: 0 var(--space-4);'), 0);
+});
+
 test('negative times and important sizes are found', () => {
 	assert.equal(count('rawDurations', '.a { animation-delay: -200ms; }', 'a.css'), 1);
 	assert.equal(count('rawDurations', '.a { animation-delay: var(--wait-200ms); }', 'a.css'), 0);
@@ -111,8 +146,8 @@ test('tokens, hairlines and live loops pass', () => {
 		.a {
 			margin: -1px 0 0;
 			padding: var(--space-3) var(--gap-row);
-			border-radius: var(--radius-control);
-			corner-shape: var(--corner-capsule);
+			border-radius: calc(var(--radius-card) * var(--corner-scale));
+			corner-shape: var(--corner);
 			transition: opacity var(--fade-in) var(--curve-out);
 			animation: spin 0.8s linear infinite;
 		}

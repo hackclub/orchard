@@ -452,7 +452,8 @@
   .avatar--org {
     width: 1.75rem;
     height: 1.75rem;
-    border-radius: var(--radius-control-sm);
+    border-radius: calc(var(--radius-tile-md) * var(--corner-scale));
+    corner-shape: var(--corner);
     background: var(--accent-solid);
     color: var(--on-solid);
     font-size: var(--text-callout);

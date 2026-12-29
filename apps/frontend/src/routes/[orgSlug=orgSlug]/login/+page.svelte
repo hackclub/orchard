@@ -110,8 +110,8 @@
 		flex-shrink: 0;
 		width: 2rem;
 		height: 2rem;
-		border-radius: var(--radius-control);
-		corner-shape: var(--corner-capsule);
+		border-radius: calc(var(--radius-tile-md) * var(--corner-scale));
+		corner-shape: var(--corner);
 	}
 	.org-name {
 		min-width: 0;

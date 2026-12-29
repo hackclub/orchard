@@ -204,7 +204,7 @@
 					<div class="tpl-card-top">
 						<div
 							class="skeleton"
-							style="width: 2.75rem; height: 2.75rem; border-radius: var(--radius-control); corner-shape: var(--corner-capsule);"
+							style="width: 2.75rem; height: 2.75rem; border-radius: calc(var(--radius-tile-lg) * var(--corner-scale)); corner-shape: var(--corner);"
 						></div>
 						<div
 							class="skeleton"
@@ -509,8 +509,8 @@
 
 	.tpl-error {
 		padding: var(--space-3) var(--space-4);
-		border-radius: var(--radius-control);
-		corner-shape: var(--corner-capsule);
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
+		corner-shape: var(--corner);
 		font-size: var(--text-callout);
 		line-height: var(--lh-callout);
 		background-color: color-mix(in srgb, var(--error-text-color) 10%, transparent);

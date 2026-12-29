@@ -275,8 +275,7 @@
 		align-items: center;
 		gap: var(--gap-related);
 		padding: var(--space-3) var(--space-4);
-		border-radius: var(--radius-control);
-		corner-shape: var(--corner-capsule);
+		border-radius: var(--radius-pill);
 		background: var(--status-success-bg);
 		color: var(--status-success);
 		font-size: var(--text-title-2);

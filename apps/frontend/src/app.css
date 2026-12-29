@@ -721,8 +721,8 @@ select.input:focus {
 	align-items: flex-start;
 	gap: var(--gap-row);
 	padding: var(--space-3) var(--space-4);
-	border-radius: var(--radius-control);
-	corner-shape: var(--corner-capsule);
+	border-radius: calc(var(--radius-card) * var(--corner-scale));
+	corner-shape: var(--corner);
 	border: 1px solid color-mix(in srgb, var(--alert-tone) 25%, var(--surface-border));
 	background-color: color-mix(in srgb, var(--alert-tone) 7%, var(--surface-bg));
 	color: var(--center-channel-color);
@@ -975,8 +975,8 @@ select.input:focus {
 .skeleton-icon {
 	width: 2.25rem;
 	height: 2.25rem;
-	border-radius: var(--radius-control);
-	corner-shape: var(--corner-capsule);
+	border-radius: calc(var(--radius-tile-lg) * var(--corner-scale));
+	corner-shape: var(--corner);
 }
 
 .skeleton-title {

@@ -1601,8 +1601,8 @@ a.dep-meta-lead-link {
 	align-items: flex-start;
 	gap: var(--gap-row);
 	padding: var(--space-3) var(--space-4);
-	border-radius: var(--radius-control);
-	corner-shape: var(--corner-capsule);
+	border-radius: calc(var(--radius-card) * var(--corner-scale));
+	corner-shape: var(--corner);
 	border: 1px solid color-mix(in srgb, var(--error-text-color) 25%, var(--surface-border));
 	background-color: color-mix(in srgb, var(--error-text-color) 7%, var(--surface-bg));
 	color: var(--text-default);
@@ -1651,8 +1651,8 @@ a.dep-meta-lead-link {
 	gap: var(--gap-row);
 	padding: var(--space-3) var(--space-4);
 	margin-bottom: var(--space-3);
-	border-radius: var(--radius-control);
-	corner-shape: var(--corner-capsule);
+	border-radius: calc(var(--radius-card) * var(--corner-scale));
+	corner-shape: var(--corner);
 	background: var(--status-info-bg);
 	border: 1px solid var(--status-info-border);
 	color: var(--text-default);

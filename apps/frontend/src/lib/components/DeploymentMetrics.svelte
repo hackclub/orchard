@@ -1557,8 +1557,8 @@
 	.metrics-card-skeleton {
 		width: 100%;
 		height: 100%;
-		border-radius: var(--radius-mark);
-		corner-shape: var(--corner-capsule);
+		border-radius: calc((var(--radius-card) - var(--card-pad)) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background: linear-gradient(
 			90deg,
 			rgba(120, 120, 128, 0.06) 0%,
@@ -1675,8 +1675,8 @@
 		gap: var(--gap-row);
 		flex-wrap: wrap;
 		padding: var(--space-3) var(--space-3);
-		border-radius: var(--radius-control);
-		corner-shape: var(--corner-capsule);
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background: rgba(120, 120, 128, 0.06);
 		border: 1px solid rgba(120, 120, 128, 0.12);
 	}
@@ -1739,8 +1739,8 @@
 		flex-direction: column;
 		gap: var(--gap-hint);
 		padding: var(--space-2) var(--space-2);
-		border-radius: var(--radius-mark);
-		corner-shape: var(--corner-capsule);
+		border-radius: calc(var(--radius-panel) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background: var(--surface, white);
 		border: 1px solid rgba(120, 120, 128, 0.25);
 		box-shadow: var(--elev-3);
@@ -1952,8 +1952,8 @@
 	.mtx-brush-track {
 		position: relative;
 		height: var(--row-list-lg);
-		border-radius: var(--radius-control);
-		corner-shape: var(--corner-capsule);
+		border-radius: calc(var(--radius-panel) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background-color: var(--fill-quiet);
 		overflow: hidden;
 		cursor: crosshair;

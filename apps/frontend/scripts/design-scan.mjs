@@ -138,6 +138,27 @@ export function cssRules(css) {
 	return rules.filter((rule) => rule.declarations.length);
 }
 
+const FIXED = /^(\d+\.?\d*|\.\d+)(rem|px)$/;
+const DEEP_PAD = /^var\(--(?:space-(?:[3-9]|\d\d)|card-pad(?:-\w+)?)\)/;
+const FIELD = /(?:input|btn|button|tab|toggle|search|trigger)\b(?!.*-icon)/;
+
+const declared = (rule, prop) => rule.declarations.find((d) => d.prop === prop)?.value;
+const interactive = (rule) => declared(rule, 'cursor') === 'pointer' || FIELD.test(rule.selector);
+
+function iconBox(rule) {
+	const width = declared(rule, 'width');
+	const size = width?.match(FIXED);
+	if (!size || width !== declared(rule, 'height') || interactive(rule)) return false;
+	return Number(size[1]) * (size[2] === 'rem' ? 16 : 1) >= 20;
+}
+
+function textBox(rule) {
+	if (declared(rule, 'flex-direction') === 'column') return true;
+	if (/^pre/.test(declared(rule, 'white-space') ?? '')) return true;
+	const pad = declared(rule, 'padding-block') ?? declared(rule, 'padding') ?? '';
+	return DEEP_PAD.test(pad);
+}
+
 function rawRadius(prop, value, rule) {
 	if (value === '50%') return false;
 	if (offGrid(value).length) return true;
@@ -146,7 +167,8 @@ function rawRadius(prop, value, rule) {
 	const shape = rule.declarations.find((d) => d.prop === 'corner-shape')?.value;
 	const scaled = value.includes('--corner-scale');
 	if (scaled) return !shape || shape.includes('--corner-capsule') || CAPSULE.test(value);
-	if (CAPSULE.test(value)) return shape !== 'var(--corner-capsule)';
+	if (CAPSULE.test(value))
+		return shape !== 'var(--corner-capsule)' || iconBox(rule) || textBox(rule);
 	return /var\(--radius-(?!pill)/.test(value);
 }
 

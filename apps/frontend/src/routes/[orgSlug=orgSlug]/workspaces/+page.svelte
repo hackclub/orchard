@@ -368,8 +368,8 @@
 	.ws-card-icon {
 		width: 2rem;
 		height: 2rem;
-		border-radius: var(--radius-mark);
-		corner-shape: var(--corner-capsule);
+		border-radius: calc(var(--radius-tile-md) * var(--corner-scale));
+		corner-shape: var(--corner);
 		flex-shrink: 0;
 		display: flex;
 		align-items: center;
