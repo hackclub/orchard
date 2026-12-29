@@ -79,10 +79,12 @@ export async function prepare(page: Page, scheme: Scheme, width: number) {
 	page.on('requestfailed', (request) => unanswered.delete(request));
 }
 
-async function answered(page: Page) {
+async function answered(page: Page, kinds = [...CALLS, ...PARTS]) {
 	const deadline = Date.now() + LONGEST;
+	const missing = () =>
+		[...(waiting.get(page) ?? [])].some((request) => kinds.includes(request.resourceType()));
 	await quiet(page);
-	while (waiting.get(page)?.size && Date.now() < deadline) await quiet(page);
+	while (missing() && Date.now() < deadline) await quiet(page);
 }
 
 async function motionEnds(page: Page) {
@@ -156,7 +158,7 @@ export async function fitHeight(page: Page) {
 	const width = page.viewportSize()!.width;
 	await page.setViewportSize({ width, height: Math.min(height, TALLEST) });
 	await page.mouse.move(0, 0);
-	await answered(page);
+	await answered(page, PARTS);
 }
 
 export async function hideVersion(page: Page) {
