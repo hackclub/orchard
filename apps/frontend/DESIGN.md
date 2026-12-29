@@ -1,7 +1,8 @@
 # Orchard UI 3.0
 
 Orchard is built from `@orchardlabs/ui` (`packages/ui`): its tokens and its components.
-`packages/ui/AGENTS.md` says which component to pick and how to lay out a screen, and
+`packages/ui/DESIGN.md` says how every screen looks and moves: springs, lift, press, overlays, corners,
+spacing, type, materials and focus. `packages/ui/AGENTS.md` says which component to pick and how to lay out a screen, and
 `packages/ui/docs/rules.md` has the rules with their IDs. `pnpm --filter ui-docs dev` shows every
 component in every state.
 
@@ -12,27 +13,19 @@ the library, or to the app kit when only Orchard would use it; never hand-roll i
 
 The library is the source of Orchard's look, so there is one look: change a color, corner, height or
 shadow in `packages/ui` and Orchard, the docs app and other projects that install it all follow. Grafts
-keep the copies in `packages/graft-ui/kept`, so an existing graft keeps its look. This file wins
-over the library's guide only for what Orchard alone has. The look test (see Guardrail) shows what
-a change moved.
+keep the copies in `packages/graft-ui/kept`, so an existing graft keeps its look. This file only has
+what Orchard alone needs. Where it disagrees with `packages/ui/DESIGN.md` about how something looks or
+moves, the library is right and this file needs fixing. The look tests (see Guardrail) show what a
+change moved.
 
 ## Constitution
 
 1. One way to do each thing. Every need maps to exactly one component.
-2. Space comes from the 4px grid: Tailwind `0.5 1 2 3 4 6 8 12 16` only. A container's
-   padding is at least 1.5x the gap between its children. Gaps between groups are about
-   2x the gaps inside a group.
-3. Hierarchy comes from weight and tone, not size. Three weights (450, 550, 650), three
-   text tones (`fg`, `muted`, `faint`).
-4. Colour means something. Neutral surfaces with the theme tint, one accent, status
-   colours only for status. Status is never colour alone.
-5. One representation per entity. A deployment, database or job always renders through
+2. One representation per entity. A deployment, database or job always renders through
    `EntityRow`. Everything else is progressive disclosure.
-6. Motion is physics, and only transform and opacity move. Named springs only.
-7. Glass is for floating chrome only (menus, popovers, toasts, command menu).
-8. Spend novelty on deploy moments and project identity (aura, toasts). Everything
+3. Spend novelty on deploy moments and project identity (aura, toasts). Everything
    else is quiet on purpose.
-9. Every word earns its place. Copy that does not change what someone does or knows
+4. Every word earns its place. Copy that does not change what someone does or knows
    is cut, not toned down.
 
 ## Copy that earns its place
@@ -80,42 +73,9 @@ These make a screen read as generic. The rule for each:
   Identity colours (app icons) never use red.
 - **A card of its own.** Every box that holds content is `Card`, `Widget` or `List`. Where markup
   can't be a `Card`, such as a menu item link, use the same tokens: `--radius-card`, `--bg-surface`, `--shadow-raised` and 1rem of padding.
-- **One radius per role.** Marks 5 and 6, controls 8, 10 and 12 by height, cards 24, menus and
-  popovers 18, icon tiles 6, 8 and 12, dialogs and sheets 28. The full scale is R-CURVE-1 to
-  R-CURVE-9 in `packages/ui/DESIGN.md`.
 - **Fake people and fake art.** Use the real org logo, avatars and project icons; fall back
   to a glyph, never a lone letter.
 - **Generic copy.** Say what is true right now ("Everything is running except 3 apps").
-
-## Why it looks expensive (do all of these)
-
-- **Optical alignment.** Icons centre on the text's cap height, not its line box. Text
-  that sits next to an icon, or inside a pill, uses `text-box: trim-both cap alphabetic`
-  so padding is measured from the ink. Verify with `/dev/ui` and a measured audit: icon
-  centre vs cap centre, delta 0.
-- **Continuous corners, not circles.** Every rounded rectangle writes
-  `border-radius: calc(R * var(--corner-scale)); corner-shape: var(--corner);` where R is
-  the nominal radius (`--radius-control` 10px, `--radius-card` 24px,
-  `--radius-panel` 18px). `--corner` is `superellipse(1.4)` and `--corner-scale` is 1.25,
-  fitted by pixel diff against Figma's 60% corner smoothing; plain
-  `squircle` at the same radius reads boxy. Browsers without `corner-shape` fall back to
-  round corners at scale 1. Circles only for status dots, radios and the switch; capsules
-  only for the toast.
-- **Dense, not big.** It is a developer tool: 32px controls, 36px nav rows, 14px body.
-- **Concentric corners.** Inner radius = outer radius minus inset. A circle inside a
-  capsule sits at an inset equal to `(height - circle) / 2`. Never nest equal radii.
-- **Hairlines, not borders.** 0.5px to 1px rings in `--border-default`, drawn once.
-  Elevation is a ring plus a soft layered shadow, never a hard 1px grey box.
-- **Light from above.** Raised controls get a faint top inner highlight
-  (`inset 0 1px 0 rgb(255 255 255 / 0.12)`) and a small drop shadow. Pressed controls
-  scale to 0.96.
-- **Restraint.** One primary button per view. Colour only where it means something.
-  Generous whitespace. Muted secondary text.
-- **Numbers are tabular** (`font-variant-numeric: tabular-nums`) everywhere they change.
-- **Every state is designed:** rest, hover, pressed, focus-visible, disabled, loading,
-  empty, error. Focus is a soft 3px accent ring, never the browser outline.
-- **Motion is interruptible and staged.** Shape first, content after. Closes settle
-  flat (no bounce). Nothing teleports: if a thing leaves a list, the gap closes with it.
 
 ## Tokens (`packages/ui/src/tokens/`)
 
@@ -190,10 +150,6 @@ element, never the axis:
   `@` lift beside capitals on their own.
 - The interface symbols (⌘ ⌥ ⇧ ⏎ ✓ ⚠ ↻ arrows, shapes) are drawn in Allo, so `Kbd` and
   inline symbols match the text around them.
-
-**Tracking.** Optical size already tightens display text, so headings track about half of
-what the previous face needed: display -0.012em, title 1 -0.01em, title 2 -0.008em, title 3
--0.006em. Hardcoded display tracking elsewhere follows the same ratio.
 
 **The logotype.** The logo files are outlined and never change. Where "Orchard" is set as
 text in the sign-in headline (`em.logotype`), it stays in Plus Jakarta Sans.
@@ -333,14 +289,9 @@ text in the sign-in headline (`em.logotype`), it stays in Plus Jakarta Sans.
 
 ## Bold budget
 
-Semibold is spent, not sprinkled. A screen gets one or two semibold things: the page title, and anything that is genuinely wrong (a failing count, a crashed status). Everything else is regular or medium.
-
-- Widget and section titles: medium.
-- Names in lists, rows and cards: regular or medium, never semibold.
-- Status labels: regular when healthy, semibold only for failures.
-- Owners, counts and metadata: regular, coloured or muted instead of weighted.
-
-If a row looks flat without bold, fix it with size, tone or spacing first.
+Titles are semibold and names in rows are medium (R-TEXT-1 to R-TEXT-5 in `packages/ui/DESIGN.md`).
+Past the titles, semibold is only for what is wrong: a failing count, a crashed status. Healthy
+statuses, owners, counts and metadata are regular, muted or colored instead of weighted.
 
 One exception: the brand hero in `AuthShell` (sign-in) speaks like orchard.my, a lowercase
 medium headline with one italic word at `--weight-display` (800). That weight exists for
@@ -348,26 +299,17 @@ that headline and nowhere else.
 
 ## Concentric corners
 
-A surface nested inside another, close to its corner, uses **inner radius = outer radius − the gap between them**, never its own number. Subtract first, then scale: `calc((var(--outer-r) - var(--gap)) * var(--corner-scale))`, with `corner-shape: var(--corner)`. Floor at `--radius-floor` (0.25rem) when the gap is larger than the radius.
+R-CURVE-10 to R-CURVE-14 in `packages/ui/DESIGN.md` say what an inner corner is. In Orchard, containers
+publish their radius and padding as variables (`--widget-r`/`--widget-pad`, `--project-r`/`--tray-pad`)
+and children derive from them. App icons, people's avatars and status dots keep their own shape.
 
-- Containers publish their radius and padding as variables (`--widget-r`/`--widget-pad`, `--project-r`/`--tray-pad`, the sidebar's `--nav-radius`, the palette's `--R`/`--inner`) and children derive from them.
-- When the padding is big, grow the outer radius from the inner one instead (`--project-r: calc(var(--item-r) + var(--tray-pad))`), so cards keep their shape.
-- App icons, avatars and status dots keep their own shape. The rule is for backgrounds: rows, cards, hover fills, thumbs, keycaps, nested panels.
+## Page edges
 
-## Highlights never touch
+Every page centers with the `page-measure` class and sets its width through `--page-w`. It rounds the
+side margin down to 4px, so the sidebar, the top bar and the content stay on the grid at every window
+width. Never center a page with `margin: auto`: half of an odd remainder lands between pixels.
 
-Any list where one row can be selected while another is hovered (sidebar, settings rail, segmented lists) keeps at least `0.25rem` between rows. Two filled backgrounds touching read as one blob, and the hover looks like it is pushing into the selected row.
-
-## Alignment grid
-
-Lay a component out on an explicit grid before styling it, and check it with a reticule (measured offsets, not by eye):
-
-- One padding value all round inside a card (12px for toasts and compact cards).
-- A card title sits 12px above its content (`--widget-title-gap`, `--section-title-gap`), always less than the card's padding. A header control (segmented control, stepper, capsule button) sits concentric in the corner and keeps that same 12px below its own bottom edge: content starts under the control, never tucked up beside it. Giving the overhang back below put alerts, pod rows and paragraphs a few pixels under a capsule and read as a collision every time.
-- A shared text column: every line of text in a block starts at the same x (toast: icon at 12, text at 44).
-- Read top to bottom: title first, detail under it, even when the surface grows upward from a bottom anchor.
-- Size to content: a one-line note gets a one-line card, not a fixed minimum.
-- Columns of status in a list share a fixed-width, left-aligned column so dots and labels line up.
+Columns of status in a list share a fixed-width, left-aligned column so dots and labels line up.
 
 ## Status dots (one language)
 
@@ -434,9 +376,13 @@ A `ListRow` with `onclick` takes the click on the row itself, so a drag that sta
 
 Actions that appear on hover (project + and →, the card's corner fan) show on `:hover` and on `:has(:focus-visible)`, never `:focus-within`, so a mouse click does not leave them stuck on screen. They stay open while their menu is open.
 
-## Focus rings
+## Focus
 
-Inside anything that scrolls or clips (sidebar, lists, panels), focus rings sit inside the element (`outline-offset: -2px`) so the scroll container never cuts them.
+The ring comes from the library, and focus lifts what it lands on (R-LIFT-3 to R-LIFT-6). A control
+Orchard draws itself gets both from `data-lift`: `control`, `row`, `card` or `tile`. A text link outside
+a sentence adds the `lift-text` class, which lifts it without a shadow. Never write a focus ring or a
+hover `transform` in a component. A component that needs its own transition sets `--motion-also`,
+because `transition` replaces the lift.
 
 ## Class names
 
@@ -469,12 +415,8 @@ that happened to call its own root `.list` was pulled 12px up into a card title 
 
 ## Dark mode is for working at night
 
-- Borders are quiet: `--border-default` is `neutral-2` and `--border-strong` `neutral-4` in dark
-  (a step that reads as a hairline in light mode reads as a ring on a dark ground). High
-  contrast mode keeps its stronger borders.
 - No near-white surfaces in chrome. The active nav item is a dark `neutral-3` pill with the
   default text colour and the accent icon (`--nav-active-icon`).
-- No gradient rims or shimmer. `--rim-glass` is a flat 7% white edge in dark.
 - A solid fill behind a glyph or text uses `--status-<tone>-solid` with `--on-solid` (`ToneTile
 solid`, toasts, `ModalIntro solid`). Status text tokens (`--status-<tone>`) are for text, dots
   and thin meters only; filling a tile with one gave pastel blocks and dark glyphs in dark mode.
@@ -590,84 +532,20 @@ pod, email, path, client address) truncates or wraps on purpose; nothing grows i
 ## Performance rules
 
 - Never `background-attachment: fixed`, never `backdrop-filter` on scrolling content.
-- Shadows never transition. Hover lift fades a pre-rendered shadow layer's opacity.
 - Lists past ~50 rows rely on `content-visibility` (built into `ListRow`).
 - Shaders run once per screen at most; lists use a baked still (`Aura` with `still`).
 
 ## Motion
 
-One curve table, `CURVES` in `packages/ui/src/tokens/springs.ts`. Each curve is a **response** (seconds, the
-spring's period) and a **damping ratio** (1 = no overshoot, lower = more bounce), mirrored as CSS
-tokens in `packages/ui/src/tokens/springs.css` (`--spring-{name}`, `--spring-{name}-duration`,
-`--fade-in/out/long`, `--curve-out/in`) by `pnpm --filter @orchardlabs/ui gen:tokens`. Never write stiffness, damping, mass,
-cubic-bezier or raw durations for interaction motion in a component. Name a curve. The motion
-utilities and their pitfalls are in `AGENTS.md`.
+The springs, what moves and what stays still are under Animation in `packages/ui/DESIGN.md`. The
+code is `CURVES` and `TEMPO` in `packages/ui/src/tokens/springs.ts`, mirrored as CSS tokens by
+`pnpm --filter @orchardlabs/ui gen:tokens`. The motion utilities and their pitfalls are in `AGENTS.md`.
+Name a curve, never write its values.
 
-| Name        | response | damping | Use for                                                                                    |
-| ----------- | -------- | ------- | ------------------------------------------------------------------------------------------ |
-| `snap`      | 0.22     | 0.88    | anything that opens or expands: folders, dropdowns, menus, popovers, panels                |
-| `pop`       | 0.24     | 0.78    | things appearing: staggered rows, fan buttons, buds, badges                                |
-| `settle`    | 0.17     | 1       | closing, exits, collapses (never bounces)                                                  |
-| `glide`     | 0.28     | 0.92    | highlights, carets, scrubbers, sliding indicators, hover lift, height and position changes |
-| `press`     | 0.12     | 1       | press feedback                                                                             |
-| `morph`     | 0.3      | 0.8     | shape morphs: toast, notifier island, liquid button and menu                               |
-| `bouncy`    | 0.32     | 0.6     | rare celebratory one-shots                                                                 |
-| `cinematic` | 0.7      | 0.86    | full-viewport choreography seen once                                                       |
+### Rows the cluster changes
 
-`smooth`, `snappy` and `interactive` are aliases for `glide`, `snap` and `press`.
-
-**Tempo.** `TEMPO` in `springs.ts` (CSS `--tempo`) scales every curve's time at once without changing
-its shape; `setTempo()` changes it at runtime (the Experiments panel has a slider). To make the whole
-app snappier or calmer, change that one number. To retune one kind of motion everywhere, change its
-row in `CURVES`.
-
-**Using them.**
-
-- CSS: `transition: transform var(--spring-snap-duration) var(--spring-snap)`; exits use
-  `--spring-<name>-exit(-duration)`.
-- Fades: `opacity var(--fade-in) var(--curve-out)`, `var(--fade-out) var(--curve-in)`,
-  `var(--fade-long)`.
-- WAAPI: `el.animate(frames, springTiming('snap', { distance, delay, exit }))` and
-  `fade('in' | 'out' | 'long', delay)`.
-- `motion` library: `transition('pop')` or `motion(el, kf, 'pop')`. Hand-rolled rAF springs:
-  `physics(SPRINGS.glide)`.
-- Distance: pass `distance` (px) and the curve is paced by `pace()`, √(distance / 420) clamped to
-  0.55–1.6, so a small folder and a big one move at a similar speed.
-
-### What moves, what doesn't
-
-Motion when the **user caused a spatial change**: something opens, appears, leaves, reorders,
-changes size, or gets pressed. Instant when **reality caused it** (the cluster, SSE, a refetch),
-when it is a **text or value edit while typing**, for **focus**, and for anything repeated fast
-enough that motion turns into latency. Every entrance has an exit. A removal animates out and its
-space closes on a height spring; nothing vanishes and no gap jumps shut. In a swap the outgoing half
-is instant on purpose: two panels sharing the layout is the jump this rule forbids, and the height
-morph carries the continuity.
-
-| Interaction                                                | Motion                                                                                      | Where it lives                                   |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| Menu, dropdown, popover, search picker, combobox           | `snap` in from the side it opened on, `snap` out toward it                                  | `overlayMotion` (Menu, PopoverPanel)             |
-| Modal                                                      | the shell fades on `settle` (no rise, no scale), content `swap`s in, backdrop fades with it | `Modal` (`motionPopover` with `curve: 'settle'`) |
-| Sheet                                                      | `snap` in, `settle` out, backdrop fades with it                                             | `Sheet`                                          |
-| Highlight inside an open menu or listbox                   | instant, it follows pointer and keys and a spring would trail them                          | `.ui-menu-item`, `.ui-dropdown-option`           |
-| Selection moving (segmented control, tabs)                 | the indicator `glide`s to the new item, labels recolour                                     | `SegmentedControl`, `Tabs`                       |
-| Content swap (tab panel, segmented content, source switch) | old content leaves at once, new rises in on `glide`, the container morphs height on `glide` | `Swap`                                           |
-| Row the user adds (env var, port, volume, member)          | space opens on `glide`, content `pop`s in 50ms behind it                                    | `in:presence out:presence`, `ListRow presence`   |
-| Row the user removes                                       | content fades on `settle`, space closes on `settle` 50ms behind it                          | same                                             |
-| Disclosure, collapsible section                            | height on `glide`, chevron rotates on `snap`, collapsed body is inert                       | `Disclosure`                                     |
-| Card or panel resizing after a user action                 | height `glide`                                                                              | `Swap`, `morphHeight`                            |
-| Validation error                                           | text instant; its line opens and closes with `presence`; hint to error swaps in place       | `Field`                                          |
-| Press on buttons, segments, steppers, checkboxes, cards    | `press` scale: 0.96 controls, 0.98 rows, 0.99 cards                                         | component CSS on `--spring-press`                |
-| Press on popover triggers, disclosure summary, menu rows   | tint only. The popover measures its trigger, and menu rows close on release                 | `SelectTrigger`, `Disclosure`, menu CSS          |
-| Switch, checkbox, radio                                    | thumb `glide`s, mark `pop`s                                                                 | `Switch`, `Checkbox`, `Radio`                    |
-| Toast                                                      | `morph`                                                                                     | `ToastViewport`                                  |
-| Status, build steps, pods, rows arriving from the cluster  | instant, with a `stateEcho` trail                                                           | `stateEcho`                                      |
-| Typing: filtering a list, search results, live validation  | instant. Rows never stagger per keystroke and the panel resizes without a spring            | `SearchPicker`, `Combobox`, `CommandMenu`        |
-| Focus ring                                                 | instant                                                                                     |                                                  |
-| Repeated input (stepper clicks, arrow keys through tabs)   | the value is instant, only the indicator moves                                              |                                                  |
-| Spinner in a trigger or button                             | instant swap with the chevron or label                                                      | `SelectTrigger`, `Button loading`                |
-| Skeleton to content                                        | the skeleton fades in late so fast loads never show it; content replaces it instantly       | `Skeleton`                                       |
-| First render of anything                                   | still. `presence` and `Swap` skip the first render; only arrival screens stagger in         |                                                  |
+A status, a build step or a pod that changes because the cluster changed is instant, with a `stateEcho`
+trail. A row the person added or removed opens or closes its space and moves its neighbors.
 
 `presence` is opt-in on `ListRow`/`EntityRow` because the kit cannot tell a row the user added
 from a row a refetch delivered. Pass `presence` where the person on this screen adds or deletes
@@ -806,7 +684,9 @@ the library has no token for it.
 
 What the baseline still allows is left from before the library. Never raise it. After removing some, run `pnpm check:design --update`.
 
-`pnpm --filter frontend test:look` compares the app with the look last accepted, recorded in `tests/look/baseline`, and fails when they differ: every custom property on `:root` for each theme, font and accessibility preference, and screenshots of the key screens and an open repository picker at 1440 and 390px in light and dark. `tests/look/grafts.spec.ts` does the same for the screens, dialogs and menus of the Grove, Announcements and Greenhouse grafts, built with `graft build` from a fresh `graft-ui` sync and loaded the way production loads them, so a change to `packages/ui` or `packages/graft-ui` can't restyle a graft unnoticed. New properties are fine. A property that goes missing fails the check. Before removing one, make sure nothing uses it, including names put together at run time such as `--${hue}-solid`, `--${hue}-3` or `--font-rond-${weight}`. A screenshot missing from the baseline fails. The Chromium version must be the one the baseline was recorded with; with any other the check stops, names both versions and asks for the recorded one or a new recording. It builds the app once with the mock API, so it needs no backend, then runs one worker per core (at most 10), each with its own server and its own mock data. `LOOK_WORKERS` changes how many, `LOOK_PORT` is the first port they use, and `PW_CHROMIUM_PATH` a Chromium that is already installed. `src/lib/theme/drift.test.ts` does the same for the theme generator, and `src/lib/design-audit/shell.test.ts` for the shell's colors, in `pnpm --filter frontend test`.
+`pnpm --filter frontend test:look` compares the app with the look last accepted, recorded in `tests/look/baseline`, and fails when they differ: every custom property on `:root` for each theme, font and accessibility preference, and screenshots of every screen, its overlays and its empty, loading and error states at 1440 and 390px in light and dark. `tests/look/grafts.spec.ts` does the same for the screens, dialogs and menus of the Grove, Announcements and Greenhouse grafts, built with `graft build` from a fresh `graft-ui` sync and loaded the way production loads them, so a change to `packages/ui` or `packages/graft-ui` can't restyle a graft unnoticed. New properties are fine. A property that goes missing fails the check. Before removing one, make sure nothing uses it, including names put together at run time such as `--${hue}-solid`, `--${hue}-3` or `--font-rond-${weight}`. A screenshot missing from the baseline fails. The Chromium version must be the one the baseline was recorded with; with any other the check stops, names both versions and asks for the recorded one or a new recording. It builds the app once with the mock API, so it needs no backend, then runs one worker per core (at most 10), each with its own server and its own mock data. `LOOK_WORKERS` changes how many, `LOOK_PORT` is the first port they use, and `PW_CHROMIUM_PATH` a Chromium that is already installed. `src/lib/theme/drift.test.ts` does the same for the theme generator, and `src/lib/design-audit/shell.test.ts` for the shell's colors, in `pnpm --filter frontend test`.
+
+`tests/look/acceptance.spec.ts` holds what a picture can't: at both sizes and in both schemes nothing is wider than the window, the sidebar, top bar and content edges are multiples of 4, every kind of control answers focus with a ring and a lift, blurred chrome turns solid with reduced transparency and high contrast, nothing moves with reduced motion, and text reads at 4.5:1, or 3:1 when large.
 
 When you change the look on purpose, record it with `pnpm --filter frontend look:accept` and commit the new baseline with the change. It records the working tree and replaces the old baseline only after everything is recorded. Look at the changed images before you commit: they are the review of the change. Never accept a difference you can't explain.
 
