@@ -662,7 +662,7 @@
 	.setup-step-icon {
 		width: 2.5rem;
 		height: 2.5rem;
-		border-radius: calc(var(--radius-tile-lg) * var(--corner-scale));
+		border-radius: calc(var(--radius-tile) * var(--corner-scale));
 		corner-shape: var(--corner);
 		display: flex;
 		align-items: center;

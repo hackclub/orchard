@@ -45,7 +45,7 @@
 		place-items: center;
 		width: 2rem;
 		height: 2rem;
-		border-radius: calc(var(--radius-tile-md) * var(--corner-scale));
+		border-radius: calc(var(--radius-tile) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--depth-sheen), var(--bg-raised);
 		box-shadow: var(--depth-raised);

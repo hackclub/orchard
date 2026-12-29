@@ -173,6 +173,13 @@
 		object-fit: cover;
 	}
 
+	@media (max-width: 47.99rem) {
+		.nf-cat {
+			border-radius: calc((var(--radius-card) - var(--card-pad-lg)) * var(--corner-scale));
+			corner-shape: var(--corner);
+		}
+	}
+
 	.nf-title {
 		font-size: var(--text-title-3);
 		font-weight: 600;

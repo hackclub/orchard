@@ -89,7 +89,7 @@
     outline-offset: -1px;
   }
   :global(:where(.ui-avatar--logo)) {
-    border-radius: calc(36% * var(--corner-scale));
+    border-radius: calc(var(--radius-tile) * var(--corner-scale));
     corner-shape: var(--corner);
   }
   :global(:where(.ui-avatar--initials)) {

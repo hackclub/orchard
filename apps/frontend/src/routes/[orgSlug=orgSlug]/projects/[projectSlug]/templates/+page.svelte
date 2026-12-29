@@ -557,7 +557,7 @@
 		justify-content: center;
 		width: 2.75rem;
 		height: 2.75rem;
-		border-radius: calc(var(--radius-tile-lg) * var(--corner-scale));
+		border-radius: calc(var(--radius-tile) * var(--corner-scale));
 		corner-shape: var(--corner);
 		flex-shrink: 0;
 		background-color: color-mix(in srgb, var(--sidebar-text-active-border) 12%, transparent);

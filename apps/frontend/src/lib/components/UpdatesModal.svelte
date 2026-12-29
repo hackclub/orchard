@@ -143,7 +143,7 @@
 		left: 50%;
 		width: 2.75rem;
 		height: 2.75rem;
-		border-radius: calc(var(--radius-tile-lg) * var(--corner-scale));
+		border-radius: calc(var(--radius-tile) * var(--corner-scale));
 		corner-shape: var(--corner);
 		box-shadow: var(--elev-2);
 		transform: translate(-50%, -50%);
@@ -217,7 +217,7 @@
 		justify-content: center;
 		width: 1.75rem;
 		height: 1.75rem;
-		border-radius: calc(var(--radius-tile-md) * var(--corner-scale));
+		border-radius: calc(var(--radius-tile) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--accent-subtle);
 		color: var(--accent);

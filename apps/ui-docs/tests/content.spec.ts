@@ -426,7 +426,7 @@ test.describe('content components', () => {
       await card.evaluate((node, value) => node.style.setProperty('--section-r', value), radius);
       const { outer, padding, inner, scale } = await read();
       expect(outer).toBeCloseTo(parseFloat(radius) * scale, 1);
-      expect(inner).toBeCloseTo(Math.max(4, outer / scale - padding) * scale, 1);
+      expect(inner).toBeCloseTo(Math.max(6, outer / scale - padding) * scale, 1);
     }
   });
 
@@ -697,9 +697,7 @@ test.describe('content components', () => {
           nodes.map((node) => {
             const style = getComputedStyle(node);
             const scale = parseFloat(style.getPropertyValue('--corner-scale'));
-            return style.borderRadius.endsWith('%')
-              ? style.borderRadius
-              : parseFloat(style.borderRadius) / scale;
+            return style.borderRadius === '50%' ? '50%' : parseFloat(style.borderRadius) / scale;
           })
         );
     expect(new Set(await radii('Image at'))).toEqual(new Set(['50%']));
@@ -707,6 +705,6 @@ test.describe('content components', () => {
       expect(
         (await radii(label)).map((at) => Math.round(Number(at))),
         label
-      ).toEqual([6, 6, 10, 12, 24]);
+      ).toEqual([36, 36, 36, 36, 36]);
   });
 });

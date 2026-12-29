@@ -98,7 +98,7 @@
 {/snippet}
 
 {#snippet orgFace()}
-  <span class="avatar avatar--org">
+  <span class="avatar avatar--org" data-tile>
     {#if org.avatar}<RemoteImg src={org.avatar} eager />{:else}{initial(org.name)}{/if}
   </span>
   <span class="words">
@@ -452,7 +452,7 @@
   .avatar--org {
     width: 1.75rem;
     height: 1.75rem;
-    border-radius: calc(var(--radius-tile-md) * var(--corner-scale));
+    border-radius: calc(var(--radius-tile) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--accent-solid);
     color: var(--on-solid);

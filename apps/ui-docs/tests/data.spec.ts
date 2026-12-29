@@ -405,9 +405,11 @@ test('corners in the console bar follow the console', async ({ page }) => {
     live(page).evaluate((box) => {
       const radius = (el: Element) => {
         const style = getComputedStyle(el);
-        return (
-          parseFloat(style.borderTopLeftRadius) / Number(style.getPropertyValue('--corner-scale'))
+        const round = /^(round|superellipse\(1\))$/.test(
+          style.getPropertyValue('corner-top-left-shape')
         );
+        const scale = round ? 1 : Number(style.getPropertyValue('--corner-scale'));
+        return parseFloat(style.borderTopLeftRadius) / scale;
       };
       const bar = box.querySelector('.bar')!;
       return {
@@ -422,14 +424,14 @@ test('corners in the console bar follow the console', async ({ page }) => {
   expect(corners.gap).toBe(8);
   expect(corners.buttons.length).toBeGreaterThan(1);
   expect(corners.tabs).toHaveLength(2);
-  expect(corners.outer).toBeCloseTo(24, 1);
-  const most = Math.min(10, corners.outer - corners.gap);
+  expect(corners.outer).toBeCloseTo(28, 1);
+  const most = corners.outer - corners.gap;
   for (const inner of [...corners.buttons, ...corners.tabs]) expect(inner).toBeCloseTo(most, 1);
   for (const inner of corners.close) expect(inner).toBeCloseTo(most - 4, 1);
   await live(page).evaluate((el) => el.style.setProperty('--radius-card', '10px'));
   const small = await read();
   for (const inner of [...small.buttons, ...small.tabs, ...small.close])
-    expect(inner).toBeCloseTo(4, 1);
+    expect(inner).toBeCloseTo(6, 1);
 });
 
 test('a picked point goes when its value does', async ({ page }) => {
@@ -730,12 +732,14 @@ test('the paused notice keeps its button corner inside its own', async ({ page }
   const corners = await button(page, 'Resume').evaluate((el) => {
     const radius = (node: Element) => {
       const style = getComputedStyle(node);
-      return (
-        parseFloat(style.borderTopLeftRadius) / Number(style.getPropertyValue('--corner-scale'))
+      const round = /^(round|superellipse\(1\))$/.test(
+        style.getPropertyValue('corner-top-left-shape')
       );
+      const scale = round ? 1 : Number(style.getPropertyValue('--corner-scale'));
+      return parseFloat(style.borderTopLeftRadius) / scale;
     };
     const notice = el.closest('.notice')!;
     return [radius(el), radius(notice) - parseFloat(getComputedStyle(notice).paddingRight)];
   });
-  expect(corners[0]).toBeCloseTo(Math.max(4, corners[1]), 1);
+  expect(corners[0]).toBeCloseTo(Math.max(6, corners[1]), 1);
 });

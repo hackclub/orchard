@@ -996,9 +996,13 @@ test('what opens from a dialog is solid', async ({ warmPage: page }) => {
 const radius = (target: Locator) =>
   target.evaluate((el) => {
     const style = getComputedStyle(el);
-    const scale = parseFloat(style.getPropertyValue('--corner-scale')) || 1;
+    const round = /^(round|superellipse\(1\))$/.test(
+      style.getPropertyValue('corner-top-left-shape')
+    );
+    const scale = round ? 1 : parseFloat(style.getPropertyValue('--corner-scale'));
+    const half = (el as HTMLElement).offsetHeight / 2;
     return {
-      radius: parseFloat(style.borderTopLeftRadius) / scale,
+      radius: Math.min(half, parseFloat(style.borderTopLeftRadius) / scale),
       pad: parseFloat(style.paddingTop),
       shape: style.getPropertyValue('corner-shape') || style.getPropertyValue('--corner')
     };
@@ -1058,10 +1062,10 @@ test(
     await expect(menu).toBeVisible();
     const outer = await radius(menu);
     const inner = await radius(menu.getByRole('menuitem').first());
-    expect(outer.radius).toBeCloseTo(18, 1);
+    expect(outer.radius).toBeCloseTo(24, 1);
     expect(outer.pad).toBe(6);
     expect(inner.radius).toBeCloseTo(outer.radius - outer.pad, 1);
-    expect(await radius(menu.locator('.ui-kbd').first())).toMatchObject({ radius: 5 });
+    expect(await radius(menu.locator('.ui-kbd').first())).toMatchObject({ radius: 8 });
     await page.keyboard.press('Escape');
 
     await gotoDocs(page, at('dropdown'));
@@ -1081,7 +1085,7 @@ test(
     const panel = await radius(palette);
     const scroller = await radius(palette.getByRole('listbox'));
     const option = await radius(palette.getByRole('option').first());
-    expect(panel.radius).toBeCloseTo(18, 1);
+    expect(panel.radius).toBeCloseTo(24, 1);
     expect(scroller.pad).toBe(6);
     expect(option.radius).toBeCloseTo(panel.radius - scroller.pad, 1);
   }
@@ -1094,19 +1098,19 @@ test('dialogs and sheets have the sheet radius, a tooltip the small control one'
   await button(page, 'Rename project').click();
   const dialog = page.locator('dialog.ui-modal');
   await expect(dialog).toBeVisible();
-  expect((await radius(dialog)).radius).toBeCloseTo(28, 1);
-  expect((await radius(dialog.getByRole('button', { name: 'Close' }))).radius).toBeCloseTo(10, 1);
+  expect((await radius(dialog)).radius).toBeCloseTo(36, 1);
+  expect((await radius(dialog.getByRole('button', { name: 'Close' }))).radius).toBeCloseTo(16, 1);
 
   await gotoDocs(page, at('sheet'));
   await button(page, 'Open details').click();
   await expect(page.locator('dialog.sheet')).toBeVisible();
-  expect((await radius(page.locator('dialog.sheet'))).radius).toBeCloseTo(28, 1);
+  expect((await radius(page.locator('dialog.sheet'))).radius).toBeCloseTo(36, 1);
 
   await gotoDocs(page, at('tooltip'));
   await button(page, 'Restart').hover();
   const tip = page.getByRole('tooltip', { name: 'Restart' });
   await expect(tip).toBeVisible();
-  expect((await radius(tip)).radius).toBeCloseTo(8, 1);
+  expect((await radius(tip)).radius).toBeCloseTo((await tip.boundingBox())!.height / 2, 1);
 });
 
 test('a tooltip leaves the page running, a menu holds it', async ({ warmPage: page }) => {

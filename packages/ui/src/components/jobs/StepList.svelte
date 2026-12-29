@@ -248,6 +248,7 @@
     .kinds {
       grid-template-columns: minmax(0, 1fr);
       gap: var(--gap-control);
+      --kind-r: calc(var(--radius-card) - var(--space-4));
     }
     .toggle code,
     .summary {
@@ -261,7 +262,7 @@
     gap: var(--gap-control);
     padding: var(--card-pad-sm);
     border: none;
-    border-radius: calc(var(--radius-panel) * var(--corner-scale));
+    border-radius: calc(var(--kind-r, var(--radius-panel)) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--depth-sheen), var(--bg-surface);
     box-shadow: var(--depth-raised);

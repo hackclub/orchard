@@ -155,7 +155,7 @@
     place-items: center;
     width: 3.5rem;
     height: 3.5rem;
-    border-radius: calc(36% * var(--corner-scale));
+    border-radius: calc(var(--radius-tile) * var(--corner-scale));
     corner-shape: var(--corner);
     box-shadow: var(--elev-2);
   }

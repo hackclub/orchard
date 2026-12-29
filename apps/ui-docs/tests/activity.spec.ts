@@ -537,7 +537,10 @@ test('corners inside an alert follow its own', async ({ page }) => {
     stack.evaluate((box) => {
       const radius = (el: Element) => {
         const style = getComputedStyle(el);
-        const scale = Number(style.getPropertyValue('--corner-scale')) || 1;
+        const round = /^(round|superellipse\(1\))$/.test(
+          style.getPropertyValue('corner-top-left-shape')
+        );
+        const scale = round ? 1 : Number(style.getPropertyValue('--corner-scale'));
         return parseFloat(style.borderTopLeftRadius) / scale;
       };
       const note = box.querySelector('.note')!;
@@ -560,7 +563,7 @@ test('corners inside an alert follow its own', async ({ page }) => {
   await stack.evaluate((el) => el.style.setProperty('--radius-strip', '10px'));
   const small = await read();
   for (const inner of [small.counts, ...small.actions, ...small.dismiss])
-    expect(inner).toBeCloseTo(4, 1);
+    expect(inner).toBeCloseTo(6, 1);
 });
 
 test('a focused problem gets a ring and rises', async ({ page }) => {

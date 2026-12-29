@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { CORNER, cornerRadius, tileRadius } from '../src/tokens/corner';
+import { CORNER, TILE_RATIO, cornerRadius, tileRadius } from '../src/tokens/corner';
 import { contrastOver, hexToOklch, oklch } from '../src/tokens/color';
 import { composePalette, type SimpleThemeColors } from '../src/tokens/generate';
 import { generateScales } from '../src/tokens/scales';
@@ -362,6 +362,7 @@ describe('size rules', () => {
       ['--control-lg', '--radius-switch-lg']
     ])
       expect(px(radius), radius).toBeGreaterThanOrEqual(cornerRadius(px(height)));
+    expect(root['--radius-tile']).toBe(`${TILE_RATIO * 100}%`);
     for (const size of ['sm', 'md', 'lg'])
       expect(px(`--radius-tile-${size}`), size).toBe(tileRadius(px(`--tile-${size}`)));
     expect(px('--radius-card')).toBe(cornerRadius(400));

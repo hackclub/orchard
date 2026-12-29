@@ -293,7 +293,7 @@
 		place-items: center;
 		width: 2.25rem;
 		height: 2.25rem;
-		border-radius: calc(var(--radius-tile-lg) * var(--corner-scale));
+		border-radius: calc(var(--radius-tile) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--depth-sheen), var(--bg-surface);
 		box-shadow: var(--shadow-raised);

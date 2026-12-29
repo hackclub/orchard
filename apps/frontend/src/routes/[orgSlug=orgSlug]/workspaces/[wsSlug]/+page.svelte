@@ -996,7 +996,7 @@
 		justify-content: center;
 		width: 3rem;
 		height: 3rem;
-		border-radius: calc(var(--radius-tile-lg) * var(--corner-scale));
+		border-radius: calc(var(--radius-tile) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background-color: color-mix(in srgb, var(--sidebar-text-active-border) 12%, transparent);
 		color: var(--sidebar-text-active-border);

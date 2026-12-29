@@ -204,7 +204,7 @@
 					<div class="tpl-card-top">
 						<div
 							class="skeleton"
-							style="width: 2.75rem; height: 2.75rem; border-radius: calc(var(--radius-tile-lg) * var(--corner-scale)); corner-shape: var(--corner);"
+							style="width: 2.75rem; height: 2.75rem; border-radius: calc(var(--radius-tile) * var(--corner-scale)); corner-shape: var(--corner);"
 						></div>
 						<div
 							class="skeleton"
@@ -639,7 +639,7 @@
 		justify-content: center;
 		width: 2.75rem;
 		height: 2.75rem;
-		border-radius: calc(var(--radius-tile-lg) * var(--corner-scale));
+		border-radius: calc(var(--radius-tile) * var(--corner-scale));
 		corner-shape: var(--corner);
 		flex-shrink: 0;
 	}

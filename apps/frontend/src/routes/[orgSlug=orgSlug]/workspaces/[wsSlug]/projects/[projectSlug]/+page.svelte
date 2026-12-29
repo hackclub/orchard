@@ -887,7 +887,7 @@
 		justify-content: center;
 		width: 3rem;
 		height: 3rem;
-		border-radius: calc(var(--radius-tile-lg) * var(--corner-scale));
+		border-radius: calc(var(--radius-tile) * var(--corner-scale));
 		corner-shape: var(--corner);
 		flex-shrink: 0;
 	}

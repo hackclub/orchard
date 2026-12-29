@@ -474,7 +474,7 @@
 		justify-content: center;
 		width: 2.25rem;
 		height: 2.25rem;
-		border-radius: calc(var(--radius-tile-lg) * var(--corner-scale));
+		border-radius: calc(var(--radius-tile) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background-color: color-mix(in srgb, var(--color-primary-600) 14%, transparent);
 		color: var(--color-primary-600);
@@ -752,7 +752,7 @@
 		justify-content: center;
 		width: 1.75rem;
 		height: 1.75rem;
-		border-radius: calc(var(--radius-tile-md) * var(--corner-scale));
+		border-radius: calc(var(--radius-tile) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background-color: color-mix(in srgb, var(--away-indicator) 15%, transparent);
 		color: var(--away-indicator);

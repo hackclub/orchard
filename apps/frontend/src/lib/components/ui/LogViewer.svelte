@@ -1336,9 +1336,7 @@
 		border-radius: var(--radius-control-lg);
 		corner-shape: var(--corner-capsule);
 		background: var(--bg-surface);
-		box-shadow:
-			inset 0 0 0 0.5px var(--border-strong),
-			var(--shadow-raised);
+		box-shadow: var(--shadow-raised);
 		color: var(--text-default);
 		font-family: var(--font-sans);
 		font-size: var(--text-footnote);

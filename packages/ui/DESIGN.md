@@ -235,7 +235,7 @@ One curve gives every radius: half the height, and never more than 28 (`cornerRa
 | R-CURVE-5  | Large control, any control on touch                                               | 42 to 44 px   | 22         | `--radius-control-lg`                                         |
 | R-CURVE-6  | Every card: grouped list, table, chart, alert with a title and text, code, widget | Any           | 28         | `--radius-card`                                               |
 | R-CURVE-7  | Menu, popover, palette, choice card                                               | Any           | 24         | `--radius-panel`                                              |
-| R-CURVE-8  | Icon tile, 0.36 x its size                                                        | 20, 28, 44 px | 7, 10, 16  | `--radius-tile-sm`, `-md`, `-lg`                              |
+| R-CURVE-8  | Icon tile, 0.36 x its size                                                        | 20, 28, 44 px | 7, 10, 16  | `--radius-tile`, a percentage                                 |
 | R-CURVE-9  | Dialog, sheet                                                                     | Any           | 36         | `--radius-sheet`                                              |
 | R-CURVE-19 | Switcher: segmented control, tabs, their thumb                                    | 28, 32, 40 px | 14, 18, 22 | `--radius-switch-sm`, `--radius-switch`, `--radius-switch-lg` |
 | R-CURVE-20 | Strip: closed live island, one-line alert or command, shelf                       | 44 to 46 px   | 23         | `--radius-strip`                                              |

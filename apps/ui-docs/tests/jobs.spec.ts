@@ -108,7 +108,14 @@ const box = (target: Locator) => target.evaluate((el) => el.getBoundingClientRec
 const radius = (target: Locator) =>
   target.evaluate((el) => {
     const style = getComputedStyle(el);
-    return parseFloat(style.borderTopLeftRadius) / Number(style.getPropertyValue('--corner-scale'));
+    const round = /^(round|superellipse\(1\))$/.test(
+      style.getPropertyValue('corner-top-left-shape')
+    );
+    const scale = round ? 1 : Number(style.getPropertyValue('--corner-scale'));
+    return Math.min(
+      (el as HTMLElement).offsetHeight / 2,
+      parseFloat(style.borderTopLeftRadius) / scale
+    );
   });
 
 const shown = (target: Locator) =>
@@ -169,8 +176,11 @@ test('step output nests its corners in its frame', async ({ page }) => {
   const inset = (await box(inner)).top - (await box(outer)).top;
   expect(inset).toBe(8);
   const frame = await radius(outer);
-  expect(frame).toBeCloseTo(24, 1);
-  expect(await radius(inner)).toBeCloseTo(Math.min(10, frame - inset), 1);
+  expect(frame).toBeCloseTo(28, 1);
+  expect(await radius(inner)).toBeCloseTo(
+    Math.min((await box(inner)).height / 2, frame - inset),
+    1
+  );
 });
 
 test('with reduced motion steps change without travelling', async ({ page }) => {

@@ -172,7 +172,7 @@
 	{/snippet}
 
 	{#if loading}
-		<Skeleton height="6rem" rounded="var(--radius-card)" />
+		<Skeleton height="6rem" rounded="calc((var(--radius-card) - var(--card-pad)) * var(--corner-scale))" />
 	{:else if loadError}
 		<Alert tone="error">
 			{loadError}

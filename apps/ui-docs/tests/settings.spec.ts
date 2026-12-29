@@ -430,7 +430,11 @@ const box = (target: Locator) => target.evaluate((el) => el.getBoundingClientRec
 const radius = (target: Locator) =>
   target.evaluate((el) => {
     const style = getComputedStyle(el);
-    return parseFloat(style.borderTopLeftRadius) / Number(style.getPropertyValue('--corner-scale'));
+    const round = /^(round|superellipse\(1\))$/.test(
+      style.getPropertyValue('corner-top-left-shape')
+    );
+    const scale = round ? 1 : Number(style.getPropertyValue('--corner-scale'));
+    return parseFloat(style.borderTopLeftRadius) / scale;
   });
 
 const shown = (target: Locator) =>

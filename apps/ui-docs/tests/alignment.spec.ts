@@ -180,7 +180,7 @@ for (const [i, paths] of shards(PAGES, 6).entries())
             return {
               name: `${el.localName}.${el.classList[0]}`,
               radius: window.reticle.radiusOf(el) / scale,
-              want: height / scale <= 56 ? 14 : 24,
+              want: height / scale <= 56 ? 23 : 28,
               tray: window.reticle.trayRadius(el)
             };
           })
