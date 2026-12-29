@@ -39,6 +39,7 @@ const (
 	exitUsage       = 2
 	exitUnsupported = 3
 	exitInternal    = 4
+	exitCorrupt     = 5
 )
 
 type multi []string
@@ -76,6 +77,8 @@ func main() {
 		os.Exit(compare(os.Args[2:]))
 	case "gc":
 		os.Exit(gcCmd(os.Args[2:]))
+	case "fsck":
+		os.Exit(fsckCmd(os.Args[2:]))
 	case "registry":
 		serveRegistry(os.Args[2:])
 	case "smoke":
@@ -90,13 +93,25 @@ func inPrivateNS(fn func() int) int {
 	if os.Getenv("SPROUT_PRIVATE_NS") == "1" {
 		return fn()
 	}
+	code := runPrivate(nil)
+	if code == exitCorrupt {
+		fmt.Fprintln(os.Stderr, "sprout: a cache entry was corrupt and has been dropped, building again")
+		code = runPrivate([]string{"SPROUT_RETRIED=1"})
+	}
+	if code == exitCorrupt {
+		code = exitInternal
+	}
+	return code
+}
+
+func runPrivate(extra []string) int {
 	self, err := os.Executable()
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		return exitInternal
 	}
 	cmd := exec.Command(self, os.Args[1:]...)
-	cmd.Env = append(os.Environ(), "SPROUT_PRIVATE_NS=1")
+	cmd.Env = append(append(os.Environ(), "SPROUT_PRIVATE_NS=1"), extra...)
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
 	cmd.SysProcAttr = &syscall.SysProcAttr{Unshareflags: syscall.CLONE_NEWNS, Pdeathsig: syscall.SIGKILL}
 	sigs := make(chan os.Signal, 4)
@@ -401,6 +416,8 @@ func build(args []string, checkOnly bool) int {
 			return finish(exitUnsupported, "fallback", err)
 		case ctx.Err() != nil:
 			return finish(exitFailed, "cancelled", err)
+		case errors.Is(err, state.ErrCorrupt) && os.Getenv("SPROUT_RETRIED") == "":
+			return finish(exitCorrupt, "corrupt", err)
 		default:
 			return finish(exitInternal, "internal", err)
 		}
@@ -412,6 +429,9 @@ func build(args []string, checkOnly bool) int {
 	rep.PackedLayers, rep.PackedBytes = stats.PackedLayers, stats.PackedBytes
 	if err != nil {
 		exportPV.Done(err)
+		if errors.Is(err, state.ErrCorrupt) && os.Getenv("SPROUT_RETRIED") == "" {
+			return finish(exitCorrupt, "corrupt", err)
+		}
 		return finish(exitInternal, "internal", err)
 	}
 	dg, err := img.Digest()
@@ -524,5 +544,25 @@ func gcCmd(args []string) int {
 	st.CleanTmp()
 	res := st.GC(q, func(f string, a ...any) { fmt.Printf(f+"\n", a...) })
 	fmt.Printf("gc: %d bytes in use after evicting %d entries (%d bytes)\n", res.After, res.Evicted, res.Freed)
+	return exitOK
+}
+
+func fsckCmd(args []string) int {
+	fs := flag.NewFlagSet("fsck", flag.ExitOnError)
+	stateDir := fs.String("state", "/var/lib/sprout", "state directory")
+	fs.Parse(args)
+	st, err := state.Open(*stateDir, "")
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return exitInternal
+	}
+	res := st.Fsck()
+	for _, b := range res.Bad {
+		fmt.Println("bad:", b)
+	}
+	fmt.Printf("fsck: %d entries, %d bad\n", res.Records, len(res.Bad))
+	if len(res.Bad) > 0 {
+		return exitFailed
+	}
 	return exitOK
 }

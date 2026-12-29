@@ -16,6 +16,8 @@ import (
 	"time"
 
 	"golang.org/x/sys/unix"
+
+	"github.com/hackclub/orchard/sprout/internal/failpoint"
 )
 
 type Store struct {
@@ -186,6 +188,10 @@ func (s *Store) Commit(key, layerDir, createdBy, chain string) (*Record, error) 
 		return nil, err
 	}
 	rec := &Record{Key: key, Layer: s.rel(layerDir), Empty: empty, Fingerprint: fp, Chain: chain, CreatedBy: createdBy, Created: time.Now().UTC()}
+	if err := SyncFS(layerDir); err != nil {
+		return nil, err
+	}
+	failpoint.Hit("before-marker")
 	if err := s.writeMarker(rec); err != nil {
 		return nil, err
 	}
@@ -240,6 +246,15 @@ func WriteAtomic(p string, b []byte) error {
 	return nil
 }
 
+func SyncFS(dir string) error {
+	f, err := os.Open(dir)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	return unix.Syncfs(int(f.Fd()))
+}
+
 func isEmptyDir(dir string) (bool, error) {
 	f, err := os.Open(dir)
 	if err != nil {
@@ -275,7 +290,7 @@ func Fingerprint(dir string) (string, error) {
 				return err
 			}
 			r := filepath.Join(rel, n)
-			fmt.Fprintf(h, "%s\x00%o\x00%d\x00%d\x00%d\x00%d\x00%d.%d\x00", r, st.Mode, st.Uid, st.Gid, st.Size, st.Rdev, st.Mtim.Sec, st.Mtim.Nsec)
+			fmt.Fprintf(h, "%s\x00%o\x00%d\x00%d\x00%d\x00%d\x00%d.%d\x00%d.%d\x00%d\x00", r, st.Mode, st.Uid, st.Gid, st.Size, st.Rdev, st.Mtim.Sec, st.Mtim.Nsec, st.Ctim.Sec, st.Ctim.Nsec, st.Ino)
 			switch st.Mode & unix.S_IFMT {
 			case unix.S_IFLNK:
 				l, err := os.Readlink(p)
@@ -428,4 +443,66 @@ func RemoveAll(p string) error {
 		return nil
 	})
 	return os.RemoveAll(p)
+}
+
+type FsckResult struct {
+	Records int
+	Bad     []string
+}
+
+func (s *Store) Fsck() FsckResult {
+	var res FsckResult
+	roots := []string{s.Root}
+	brs, _ := os.ReadDir(filepath.Join(s.Root, "br"))
+	for _, b := range brs {
+		roots = append(roots, filepath.Join(s.Root, "br", b.Name()))
+	}
+	for _, r := range roots {
+		ms, _ := os.ReadDir(filepath.Join(r, "M"))
+		for _, m := range ms {
+			if filepath.Ext(m.Name()) != ".json" {
+				continue
+			}
+			p := filepath.Join(r, "M", m.Name())
+			res.Records++
+			b, err := os.ReadFile(p)
+			if err != nil {
+				res.Bad = append(res.Bad, p+": "+err.Error())
+				continue
+			}
+			var rec Record
+			if err := json.Unmarshal(b, &rec); err != nil {
+				res.Bad = append(res.Bad, p+": "+err.Error())
+				continue
+			}
+			rec.dir = s.Abs(rec.Layer)
+			if err := s.Verify(&rec); err != nil {
+				res.Bad = append(res.Bad, p+": "+err.Error())
+			}
+			for kind, bl := range rec.Blobs {
+				st, err := os.Stat(s.Abs(bl.Path))
+				if err != nil || st.Size() != bl.Size {
+					res.Bad = append(res.Bad, fmt.Sprintf("%s: %s blob %s missing or wrong size", p, kind, bl.Digest))
+				}
+			}
+		}
+	}
+	ls, _ := os.ReadDir(filepath.Join(s.Root, "L"))
+	for _, l := range ls {
+		n := l.Name()
+		if len(n) == 0 || n[0] != 'b' || filepath.Ext(n) == ".done" {
+			continue
+		}
+		dir := filepath.Join(s.Root, "L", n)
+		want, err := os.ReadFile(dir + ".done")
+		if err != nil {
+			continue
+		}
+		res.Records++
+		got, err := Fingerprint(dir)
+		if err != nil || got != string(want) {
+			res.Bad = append(res.Bad, dir+": base layer changed on disk")
+		}
+	}
+	return res
 }

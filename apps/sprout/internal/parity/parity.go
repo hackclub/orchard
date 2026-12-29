@@ -38,15 +38,67 @@ type FlatFS struct {
 }
 
 type Volatile struct {
-	Pattern string `json:"pattern"`
-	Reason  string `json:"reason"`
+	Pattern  string `json:"pattern"`
+	Reason   string `json:"reason"`
+	ModeOnly bool   `json:"modeOnly,omitempty"`
+	Inherent bool   `json:"inherent,omitempty"`
+
+	pm *patternmatcher.PatternMatcher
+}
+
+type Rules struct {
+	Entries []*Volatile
 }
 
 type Diff struct {
-	Path string `json:"path"`
-	What string `json:"what"`
-	A    string `json:"a,omitempty"`
-	B    string `json:"b,omitempty"`
+	Path   string `json:"path"`
+	What   string `json:"what"`
+	A      string `json:"a,omitempty"`
+	B      string `json:"b,omitempty"`
+	Reason string `json:"reason,omitempty"`
+}
+
+const NoiseReason = "BuildKit produces different bytes here on two builds of the same input"
+
+func (v *Volatile) matches(d Diff) bool {
+	if m, _ := v.pm.MatchesOrParentMatches(d.Path); !m {
+		return false
+	}
+	if !v.ModeOnly {
+		return true
+	}
+	if d.What != "differs" {
+		return false
+	}
+	var a, b FileEntry
+	if json.Unmarshal([]byte(d.A), &a) != nil || json.Unmarshal([]byte(d.B), &b) != nil {
+		return false
+	}
+	a.Mode, b.Mode = 0, 0
+	return describe(&a) == describe(&b)
+}
+
+func (r *Rules) Explain(d Diff, noise map[string]bool, noiseDiffs []Diff) (string, bool) {
+	if noise[d.Path] {
+		return NoiseReason, true
+	}
+	if r == nil {
+		return "", false
+	}
+	for _, v := range r.Entries {
+		if !v.matches(d) {
+			continue
+		}
+		if v.Inherent {
+			return v.Reason, true
+		}
+		for _, n := range noiseDiffs {
+			if v.matches(n) {
+				return v.Reason, true
+			}
+		}
+	}
+	return "", false
 }
 
 type CompareResult struct {
@@ -56,7 +108,6 @@ type CompareResult struct {
 	FileDiffs   []Diff `json:"fileDiffs,omitempty"`
 	ConfigDiffs []Diff `json:"configDiffs,omitempty"`
 	Ignored     []Diff `json:"ignored,omitempty"`
-	Unexplained []Diff `json:"unexplainedNoise,omitempty"`
 	Files       int    `json:"files"`
 }
 
@@ -193,30 +244,34 @@ func describe(e *FileEntry) string {
 	return string(b)
 }
 
-func LoadVolatile(p string) ([]Volatile, *patternmatcher.PatternMatcher, error) {
+func LoadVolatile(p string) (*Rules, error) {
 	if p == "" {
-		return nil, nil, nil
+		return nil, nil
 	}
 	b, err := os.ReadFile(p)
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
-	var v []Volatile
+	var v []*Volatile
 	if err := json.Unmarshal(b, &v); err != nil {
-		return nil, nil, err
+		return nil, err
 	}
-	pats := []string{}
 	for _, x := range v {
 		if strings.TrimSpace(x.Reason) == "" {
-			return nil, nil, fmt.Errorf("volatile pattern %q has no reason", x.Pattern)
+			return nil, fmt.Errorf("volatile pattern %q has no reason", x.Pattern)
 		}
-		pats = append(pats, x.Pattern)
+		if x.pm, err = patternmatcher.New([]string{x.Pattern}); err != nil {
+			return nil, err
+		}
 	}
-	pm, err := patternmatcher.New(pats)
-	return v, pm, err
+	return &Rules{Entries: v}, nil
 }
 
-func CompareImages(a, b v1.Image, vol *patternmatcher.PatternMatcher, noise map[string]bool) (*CompareResult, error) {
+func CompareImages(a, b v1.Image, rules *Rules, noiseDiffs []Diff) (*CompareResult, error) {
+	noise := map[string]bool{}
+	for _, d := range noiseDiffs {
+		noise[d.Path] = true
+	}
 	res := &CompareResult{}
 	fa, err := Flatten(a)
 	if err != nil {
@@ -257,11 +312,10 @@ func CompareImages(a, b v1.Image, vol *patternmatcher.PatternMatcher, noise map[
 		if d == nil {
 			continue
 		}
-		if vol != nil && noise[p] {
-			if m, _ := vol.MatchesOrParentMatches(p); m {
-				res.Ignored = append(res.Ignored, *d)
-				continue
-			}
+		if why, ok := rules.Explain(*d, noise, noiseDiffs); ok {
+			d.Reason = why
+			res.Ignored = append(res.Ignored, *d)
+			continue
 		}
 		res.FileDiffs = append(res.FileDiffs, *d)
 	}

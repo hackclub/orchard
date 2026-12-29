@@ -327,7 +327,7 @@ func checkExec(v *Vertex, e *pb.ExecOp, add func(*Vertex, string, ...any)) {
 func countOutputs(e *pb.ExecOp) int {
 	n := 0
 	for _, m := range e.Mounts {
-		if m.Output != int64(pb.SkipOutput) {
+		if m.MountType == pb.MountType_BIND && m.Output != int64(pb.SkipOutput) {
 			n++
 		}
 	}

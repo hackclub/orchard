@@ -21,6 +21,7 @@ import (
 	fscopy "github.com/tonistiigi/fsutil/copy"
 	"golang.org/x/sys/unix"
 
+	"github.com/hackclub/orchard/sprout/internal/failpoint"
 	"github.com/hackclub/orchard/sprout/internal/state"
 )
 
@@ -308,6 +309,7 @@ func (s *Solver) runExec(ctx context.Context, v *Vertex, e *pb.ExecOp, ins []*Sn
 		Stdout: multiCloser{io.MultiWriter(out, tail), out},
 		Stderr: multiCloser{io.MultiWriter(errw, tail), errw},
 	}, nil)
+	failpoint.Hit("after-run")
 	if err != nil {
 		var ee interface{ ExitCode() int }
 		code := -1

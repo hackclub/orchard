@@ -16,6 +16,7 @@ import (
 	"github.com/moby/buildkit/solver/pb"
 	"github.com/moby/sys/user"
 
+	"github.com/hackclub/orchard/sprout/internal/failpoint"
 	"github.com/hackclub/orchard/sprout/internal/fileop"
 	"github.com/hackclub/orchard/sprout/internal/fsx"
 )
@@ -214,7 +215,11 @@ func (s *Solver) runFile(ctx context.Context, v *Vertex, f *pb.FileOp, ins []*Sn
 		spec.Actions = append(spec.Actions, act)
 	}
 	defer os.RemoveAll(spec.Jail)
-	return s.runHelper(ctx, spec)
+	if err := s.runHelper(ctx, spec); err != nil {
+		return err
+	}
+	failpoint.Hit("after-copy")
+	return nil
 }
 
 func (s *Solver) runHelper(ctx context.Context, spec fileop.Spec) error {

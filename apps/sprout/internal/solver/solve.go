@@ -300,6 +300,12 @@ func (b *Snap) chain() string {
 
 func (s *Solver) verifySnap(n *Snap) error {
 	for _, l := range n.Layers {
+		if l.Base != nil {
+			if err := s.verifyBase(l.Base); err != nil {
+				return err
+			}
+			continue
+		}
 		if l.Rec == nil || l.Empty {
 			continue
 		}
@@ -309,6 +315,23 @@ func (s *Solver) verifySnap(n *Snap) error {
 		}
 	}
 	return nil
+}
+
+func (s *Solver) verifyBase(l *oci.Layer) error {
+	k := "base:" + l.DiffIDv.String()
+	s.mu.Lock()
+	f, ok := s.verify[k]
+	if !ok {
+		f = &future{done: make(chan struct{})}
+		s.verify[k] = f
+		s.mu.Unlock()
+		f.err = s.o.Images.VerifyBase(l)
+		close(f.done)
+		return f.err
+	}
+	s.mu.Unlock()
+	<-f.done
+	return f.err
 }
 
 func (s *Solver) verifyRec(rec *state.Record) error {

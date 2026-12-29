@@ -5,7 +5,6 @@ import (
 	"flag"
 	"fmt"
 	"os"
-	"sort"
 
 	"github.com/hackclub/orchard/sprout/internal/parity"
 )
@@ -20,7 +19,7 @@ func compare(args []string) int {
 	noiseFile := fs.String("noise", "", "compare result of two BuildKit builds of the same input; only paths that differ there may be ignored")
 	max := fs.Int("max", 40, "diffs to print")
 	fs.Parse(args)
-	_, pm, err := parity.LoadVolatile(*volatile)
+	rules, err := parity.LoadVolatile(*volatile)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "volatile:", err)
 		return exitUsage
@@ -35,7 +34,7 @@ func compare(args []string) int {
 		fmt.Fprintln(os.Stderr, err)
 		return exitInternal
 	}
-	noise := map[string]bool{}
+	var noise []parity.Diff
 	if *noiseFile != "" {
 		b, err := os.ReadFile(*noiseFile)
 		if err != nil {
@@ -47,31 +46,19 @@ func compare(args []string) int {
 			fmt.Fprintln(os.Stderr, "noise:", err)
 			return exitUsage
 		}
-		for _, d := range nr.FileDiffs {
-			noise[d.Path] = true
-		}
+		noise = nr.FileDiffs
 	}
-	res, err := parity.CompareImages(ia, ib, pm, noise)
+	res, err := parity.CompareImages(ia, ib, rules, noise)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		return exitInternal
 	}
 	res.A, res.B = *a, *b
-	for p := range noise {
-		if pm == nil {
-			res.Unexplained = append(res.Unexplained, parity.Diff{Path: p, What: "buildkit differs from itself"})
-			continue
-		}
-		if m, _ := pm.MatchesOrParentMatches(p); !m {
-			res.Unexplained = append(res.Unexplained, parity.Diff{Path: p, What: "buildkit differs from itself"})
-		}
-	}
-	sort.Slice(res.Unexplained, func(i, j int) bool { return res.Unexplained[i].Path < res.Unexplained[j].Path })
 	if *out != "" {
 		bb, _ := json.MarshalIndent(res, "", "  ")
 		os.WriteFile(*out, bb, 0o644)
 	}
-	fmt.Printf("%d paths, %d file diffs, %d config diffs, %d ignored as volatile, %d noisy paths without a documented reason\n", res.Files, len(res.FileDiffs), len(res.ConfigDiffs), len(res.Ignored), len(res.Unexplained))
+	fmt.Printf("%d paths, %d file diffs, %d config diffs, %d explained by buildkit's own nondeterminism\n", res.Files, len(res.FileDiffs), len(res.ConfigDiffs), len(res.Ignored))
 	n := 0
 	for _, d := range append(res.ConfigDiffs, res.FileDiffs...) {
 		if n >= *max {

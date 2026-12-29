@@ -26,6 +26,7 @@ import (
 	"github.com/klauspost/compress/zstd"
 	digest "github.com/opencontainers/go-digest"
 
+	"github.com/hackclub/orchard/sprout/internal/failpoint"
 	"github.com/hackclub/orchard/sprout/internal/fsx"
 	"github.com/hackclub/orchard/sprout/internal/state"
 )
@@ -291,6 +292,23 @@ func (s *Store) loadLocal(top string) (*Image, error) {
 
 func doneMarker(dir string) string { return dir + ".done" }
 
+func (s *Store) VerifyBase(l *Layer) error {
+	want, err := os.ReadFile(doneMarker(l.Dir))
+	if err == nil {
+		var got string
+		got, err = state.Fingerprint(l.Dir)
+		if err == nil && got == string(want) {
+			return nil
+		}
+		if err == nil {
+			err = fmt.Errorf("base layer %s changed on disk", l.DiffIDv)
+		}
+	}
+	os.Remove(doneMarker(l.Dir))
+	state.RemoveAll(l.Dir)
+	return fmt.Errorf("%w: %v", state.ErrCorrupt, err)
+}
+
 func (s *Store) fetch(ctx context.Context, ref name.Reference, top string, log func(string, ...any)) (*Image, error) {
 	desc, err := remote.Get(ref, s.opts(ctx)...)
 	if err != nil {
@@ -403,11 +421,19 @@ func (s *Store) materialize(rl v1.Layer, diffID v1.Hash) (*Layer, error) {
 	}
 	if _, err := os.Stat(doneMarker(l.Dir)); err != nil {
 		state.RemoveAll(l.Dir)
+		failpoint.Hit("mid-extract")
 		if err := ExtractVerified(l.Path, l.Dir, diffID); err != nil {
 			state.RemoveAll(l.Dir)
 			return nil, fmt.Errorf("extract %s: %w", dg, err)
 		}
-		if err := state.WriteAtomic(doneMarker(l.Dir), nil); err != nil {
+		fp, err := state.Fingerprint(l.Dir)
+		if err != nil {
+			return nil, err
+		}
+		if err := state.SyncFS(l.Dir); err != nil {
+			return nil, err
+		}
+		if err := state.WriteAtomic(doneMarker(l.Dir), []byte(fp)); err != nil {
 			return nil, err
 		}
 	}
@@ -506,6 +532,7 @@ func PackDir(dir, outPath string, compress string, level int) (*Layer, error) {
 	if err := f.Close(); err != nil {
 		return nil, err
 	}
+	failpoint.Hit("mid-pack")
 	if err := os.Rename(tmp, outPath); err != nil {
 		return nil, err
 	}
@@ -534,7 +561,11 @@ func (c *countingTransport) RoundTrip(r *http.Request) (*http.Response, error) {
 			c.blobs.Add(1)
 		}
 	}
-	return c.base.RoundTrip(r)
+	resp, err := c.base.RoundTrip(r)
+	if err == nil && r.Method == http.MethodPut && strings.Contains(r.URL.Path, "/blobs/uploads/") {
+		failpoint.Hit("mid-push")
+	}
+	return resp, err
 }
 
 type PushResult struct {
