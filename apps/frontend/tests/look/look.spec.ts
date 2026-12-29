@@ -103,6 +103,15 @@ test.describe('screens', () => {
 		}
 	}
 
+	for (const scheme of SCHEMES)
+		test(`admin clusters at 1280 in ${scheme}`, async ({ page }) => {
+			await signIn();
+			await prepare(page, scheme, 1280);
+			await page.setViewportSize({ width: 1280, height: 800 });
+			await visit(page, SCREENS['admin clusters']);
+			await matches(page, `admin clusters 1280 ${scheme}`);
+		});
+
 	for (const scheme of SCHEMES) {
 		for (const preference of PREFERENCE_SCREENS) {
 			test(`dashboard with ${preference} in ${scheme}`, async ({ page }) => {
