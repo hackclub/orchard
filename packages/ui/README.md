@@ -106,6 +106,14 @@ To change the default for everything, edit `DEFAULT_ACCENT` in `src/tokens/spec.
 
 Status solids (`--status-*-solid`) carry only white icons, checked at 3:1. The success solid in light mode is 3.72:1. White text goes on `--{hue}-solid`, checked at 4.5:1.
 
-`ColorPicker`, the calendar in `Input` and the scrollbars are tested in Chromium. Safari, iOS and Firefox are not tried yet.
+To see every component, run the docs site: [apps/ui-docs](../../apps/ui-docs/README.md) says how to start it, test it and take its screenshots.
 
 A date `Input` opens our calendar with a mouse or trackpad. A touch device keeps its own date picker on purpose: it is made for fingers and people already know it.
+
+## Not tried yet
+
+Everything here ran in Chromium on Linux.
+
+- Safari and Firefox: how they draw `backdrop-filter`, `corner-shape` and view transitions. Without `backdrop-filter` a material is solid, and without `corner-shape` a corner is round.
+- Safari, iOS and Firefox: `ColorPicker`, the calendar in `Input` and the scrollbars.
+- Real touch devices: phones and tablets were sizes of a desktop window, with touch emulated.

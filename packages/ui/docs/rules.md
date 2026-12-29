@@ -28,10 +28,10 @@ Terms used below:
 
 ## Emphasis
 
-- **R-EMPHASIS-1** A screen gets one or two semibold things: its title, and anything that is wrong. Names, section titles and healthy states are medium or regular. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
+- **R-EMPHASIS-1** A screen gets one or two semibold things: its title, and anything that is wrong. Section and group titles are semibold but smaller. Names in rows are medium, healthy states regular. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 - **R-EMPHASIS-2** One primary button per view. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 - **R-EMPHASIS-3** Color means something. Red is broken, amber is in progress, green is healthy. The accent marks the primary action and the current place. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
-- **R-EMPHASIS-4** Glass is for menus, popovers, toasts and the command palette only. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
+- **R-EMPHASIS-4** Glass is for what floats or stays over content: overlays, the sidebar, the top bar and a label on a picture. Never a card, row or page. ([R-MATERIAL-1 to R-MATERIAL-4](../DESIGN.md)) ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 - **R-EMPHASIS-5** Show status in words, and put actions for a repeated item on hover and on keyboard focus. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 - **R-EMPHASIS-6** One thing always looks the same. An app, a database or a job uses one row design everywhere. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 
@@ -90,14 +90,14 @@ Terms used below:
 - **R-SPACE-2** Controls sit 8px apart, and at least 12px apart on touch. ([Primer](research/github-primer.md))
 - **R-SPACE-3** A row is 36px high in menus and sidebars, 40 in tables, 48 in lists and 56 with two lines or a control: `--row-menu`, `--row-table`, `--row-list`, `--row-list-lg`. On touch it's 44 or more. ([R-MEASURE-4](../DESIGN.md))
 - **R-SPACE-4** Separate groups with space first, then a hairline, then a card. Settings and details go straight to a grouped card. ([R-GROUPED-1](../DESIGN.md), [Apple](research/apple-hig.md))
-- **R-SPACE-5** One relationship has one gap, so name it instead of choosing a number: `--gap-control` 8 from icon to label, `--gap-hint` 4 from field to hint, `--gap-label` 8 from label to field, `--gap-related` 8 between buttons, `--gap-row` 12 from leading icon to text, `--gap-field` 16, `--gap-card` 16, `--gap-group` 24, `--gap-page-title` 32, `--gap-section` 48 and `--gap-page-end` 64. ([R-GAP-3](../DESIGN.md), [R-GAP-6](../DESIGN.md), [R-GAP-14](../DESIGN.md))
+- **R-SPACE-5** One relationship has one gap, so name it instead of choosing a number: `--gap-control` 8 from icon to label, `--gap-control-sm` 6 in a small control, `--gap-touch` 12 between controls on touch, `--gap-hint` 4 from field to hint, `--gap-label` 8 from label to field, `--gap-related` 8 between buttons, `--gap-row` 12 from leading icon to text, `--gap-field` 16, `--gap-card` 16, `--gap-group` 24, `--gap-page-title` 32, `--gap-section` 48 and `--gap-page-end` 64. ([R-GAP-3](../DESIGN.md), [R-GAP-6](../DESIGN.md), [R-GAP-14](../DESIGN.md))
 - **R-SPACE-6** The page is inset by `--page-gutter`: 16px, 24 from 768 and 32 from 1280. The sidebar is `--nav-width` 256, or `--nav-width-collapsed` 52, with `--nav-pad` 8. The top bar is `--bar-height` 48. ([R-MEASURE-5](../DESIGN.md), [R-MEASURE-6](../DESIGN.md), [R-MEASURE-7](../DESIGN.md))
 
 ## Radius
 
-- **R-RADIUS-1** [tested] Radius strictly grows with size: mark 5 and 6, control 8, 10 and 12, panel 18, card 24, sheet 28px, and each control and tile is 0.3 times its height. ([R-CURVE-1](../DESIGN.md), [R-CURVE-9](../DESIGN.md), [Geist](research/vercel-geist.md), [Material](research/material-3.md))
+- **R-RADIUS-1** [tested] Radius strictly grows with size: mark 5 and 6, control 8, 10 and 12, panel 18, card 24, sheet 28px, and a control or tile is about 0.3 times its height: the table in R-RADIUS-5 decides. ([R-CURVE-1](../DESIGN.md), [R-CURVE-9](../DESIGN.md), [Geist](research/vercel-geist.md), [Material](research/material-3.md))
 - **R-RADIUS-2** Closer to its parent's corner than the parent's radius, a corner is the outer radius minus the inset, at least 10, or at least 4 up to 8px, and never larger than its parent. Give the parent the class `concentric` with `--concentric-radius` and `--concentric-gap`, and the child reads `--radius-inner`, or `rounded-inner`. Further in, it keeps the radius of its own size. Example: a panel of 18 with 6px padding has rows of 12. ([R-CURVE-10](../DESIGN.md), [R-CURVE-11](../DESIGN.md), [R-CURVE-14](../DESIGN.md))
-- **R-RADIUS-3** [tested] A control's radius is less than half its height, so it never turns into a pill. Only a tag, a count badge and page dots have round ends. Only a status dot, a radio, a spinner and a person's avatar are circles. ([R-CURVE-15](../DESIGN.md))
+- **R-RADIUS-3** [tested] A control's radius is less than half its height, so it never turns into a pill. Only a count badge and page dots have round ends. A tag has the radius of its height. Only a status dot, a radio, a spinner and a person's avatar are circles. ([R-CURVE-15](../DESIGN.md))
 - **R-RADIUS-4** Every other corner is a squircle. Write `border-radius: calc(var(--radius-card) * var(--corner-scale))` with `corner-shape: var(--corner)`, or use `rounded-card`, which does both. Every `--radius-*` token has such a class. Without `corner-shape` the corner is plain and round. ([R-CURVE-12](../DESIGN.md), [R-CURVE-13](../DESIGN.md))
 - **R-RADIUS-5** The same height has the same radius, whatever the component, unless R-RADIUS-2 applies. A 16px mark has 5, a 20 to 24px mark 6, a 28px control 8, a 32 to 36px control 10 and a 40 to 44px control 12. ([R-CURVE-1](../DESIGN.md), [R-CURVE-5](../DESIGN.md))
 
@@ -109,21 +109,21 @@ Terms used below:
 ## Motion
 
 - **R-MOTION-1** [tested] Press, hover and fades take at most 160ms. Tokens: `press`, `--dur-fast`, `--fade-in`, `--fade-out`. ([Carbon](research/ibm-carbon.md), [beUI](research/beui.md))
-- **R-MOTION-2** [tested] Menus, popovers, tooltips and small moves take 120 to 250ms. Tokens: `settle`, `pop`, `snap`, `bounce`, `morph`, `glide`, `--dur-base`. ([beUI](research/beui.md), [Geist](research/vercel-geist.md))
-- **R-MOTION-3** [tested] Panels and dialogs take 180 to 320ms. Tokens: `glide`, scaled by the distance it travels, and `--fade-long`. ([Geist](research/vercel-geist.md), [Transitions.dev](research/transitions-dev.md))
+- **R-MOTION-2** [tested] Menus, popovers, tooltips and small moves take 120 to 250ms. Tokens: `settle`, `track`, `pop`, `snap`, `lift`, `bounce`, `morph`, `glide`, `--dur-base`. ([beUI](research/beui.md), [Geist](research/vercel-geist.md))
+- **R-MOTION-3** [tested] Panels and dialogs take 180 to 320ms. Tokens: `sheet`, scaled by the distance it travels, and `--fade-long`. ([Geist](research/vercel-geist.md), [Transitions.dev](research/transitions-dev.md))
 - **R-MOTION-4** [tested] Nothing takes more than 500ms, a full-screen move included. Token: `cinematic`. ([Primer](research/github-primer.md))
 - **R-MOTION-5** [tested] Leaving is faster than entering. ([Material](research/material-3.md), [UI Arc](research/uiarc.md))
 - **R-MOTION-6** [tested] Springs overshoot by at most 2%. Only `bouncy` goes further, up to 10%, and never shows state. Exits don't overshoot. ([UI Arc](research/uiarc.md), [AffectUI](research/affectui.md))
-- **R-MOTION-7** Longer moves take longer, but not in proportion. Example: pass the distance to `pace` in the frontend's motion helpers. ([Material](research/material-3.md), [Carbon](research/ibm-carbon.md))
+- **R-MOTION-7** Longer moves take longer, but not in proportion. Example: pass the distance to `pace` from `@orchardlabs/ui/motion`. It adds at most a quarter. ([Material](research/material-3.md), [Carbon](research/ibm-carbon.md))
 - **R-MOTION-8** Animate `transform` and `opacity`. Never use `transition: all`. ([Vercel](research/vercel-web-interface-guidelines.md))
 - **R-MOTION-9** New input interrupts motion, and nothing waits for an animation to end. ([Apple](research/apple-hig.md), [Vercel](research/vercel-web-interface-guidelines.md))
 - **R-MOTION-10** Name a curve from [motion.md](motion.md). Never write a raw duration, `cubic-bezier`, stiffness or damping for something people interact with. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
-- **R-MOTION-11** Move what the person caused: something opens, leaves, reorders, resizes or is pressed. What the server caused changes at once. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
+- **R-MOTION-11** Move what the person caused: something opens, leaves, reorders, resizes or is pressed. What the server caused moves too, but waits while someone presses, points at or focuses that list. Logs and live chart points change at once. ([R-MOVE-10](../DESIGN.md), [R-INSTANT-5](../DESIGN.md)) ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 - **R-MOTION-12** Typing, live search results, focus rings and values that change under repeated input never animate. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 - **R-MOTION-13** Every entrance has an exit. A row that is removed fades, then its space closes. Nothing vanishes and nothing jumps. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 - **R-MOTION-14** A menu, dropdown or popover opens from the side it is attached to, on `snap`, and closes back toward it. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 - **R-MOTION-15** The highlight inside an open menu is instant. The selection in tabs and segmented controls glides. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
-- **R-MOTION-16** When content swaps, the old leaves at once, the new rises in on `glide`, and the container changes height with it. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
+- **R-MOTION-16** When content swaps, old and new cross-fade in place with a 3px blur, and the container settles to its new size on `morph`. ([R-MOVE-7](../DESIGN.md)) ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 - **R-MOTION-17** A press scales a control to 0.96, a row to 0.98 and a card to 0.99. A popover trigger and a menu row only change tint. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 - **R-MOTION-18** The first render is still. Only an arrival screen, like sign in, staggers its parts in. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 
@@ -145,7 +145,7 @@ Terms used below:
 
 ## Empty states
 
-- **R-EMPTY-1** An empty state has a title of at most 6 words, 1 or 2 sentences and one primary action. Example: "No databases yet", "Create a database to connect it to your apps.", "Create database". ([itsbatu](research/itsbatu-ux-writing.md), [Primer](research/github-primer.md))
+- **R-EMPTY-1** An empty state has a title of at most 6 words, at most 1 sentence and one primary action. Example: "No databases yet", "Create a database to connect it to your apps.", "Create database". ([itsbatu](research/itsbatu-ux-writing.md), [Primer](research/github-primer.md))
 - **R-EMPTY-2** An empty search quotes what was typed and offers to clear it. Example: "No apps match "blog"" with "Clear search". ([itsbatu](research/itsbatu-ux-writing.md), [Geist](research/vercel-geist.md))
 
 ## Errors
