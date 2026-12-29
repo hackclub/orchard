@@ -137,7 +137,7 @@
       {/each}
     </div>
   {:else}
-    <div class="add" data-list-add in:appear out:depart>
+    <div class="add" data-list-add in:appear>
       <Button size="sm" icon={Plus} onclick={choose}>Add step</Button>
     </div>
   {/if}
