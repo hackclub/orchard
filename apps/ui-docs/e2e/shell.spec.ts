@@ -220,7 +220,6 @@ test.describe('frame', () => {
   });
 
   test('the menu slides in from its own side', everyMode, async ({ warmPage: page }) => {
-    test.skip(!isNarrow(page), 'the sidebar is always open on a wide window');
     await page.setViewportSize(NARROW);
     await gotoDocs(page, '/tokens');
     const button = page.getByRole('button', { name: 'Open navigation' });
@@ -249,7 +248,6 @@ test.describe('frame', () => {
     "an example screen's menu slides in from its own side",
     everyMode,
     async ({ warmPage: page }) => {
-      test.skip(!isNarrow(page), 'the sidebar is always open on a wide window');
       await page.setViewportSize({ width: 1440, height: 844 });
       await gotoDocs(page, '/screens/jobs');
       const screen = page.locator('[data-screen]');
