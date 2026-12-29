@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { AuthShell, Button, Field, Input, Monogram } from '@orchardlabs/ui';
+  import { AuthShell, Button, Field, Input, Monogram, lift } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
   import Stage from '../Stage.svelte';
 
@@ -40,12 +40,13 @@
 </script>
 
 {#snippet form()}
-  <div class="grid gap-5">
+  <div class="grid gap-(--gap-field)">
     <Field label="Email"><Input type="email" placeholder="you@example.com" /></Field>
     <Button variant="primary">Continue</Button>
   </div>
 {/snippet}
-{#snippet links()}<a href="#privacy">Privacy</a>{/snippet}
+{#snippet links()}<a href="#privacy" class="rounded-control" {@attach lift('text')}>Privacy</a
+  >{/snippet}
 
 <ComponentDoc
   title="Auth shell"

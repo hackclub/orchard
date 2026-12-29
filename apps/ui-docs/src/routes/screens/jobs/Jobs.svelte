@@ -282,7 +282,7 @@
 </Shell>
 
 <Dialog bind:open={creating} title="New job">
-  <form id="new-job" class="grid gap-5" novalidate onsubmit={create}>
+  <form id="new-job" class="grid gap-(--gap-field)" novalidate onsubmit={create}>
     <Field label="Name" error={checked ? nameError : undefined}>
       <Input placeholder="nightly-cleanup" bind:value={draft.name} />
     </Field>

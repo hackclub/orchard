@@ -1178,7 +1178,6 @@
                 </div>
               {/if}
               <IconButton
-                size="sm"
                 icon={Trash2}
                 label="Remove the rule for {rule.group || 'this group'}"
                 onclick={() => {
@@ -1721,7 +1720,12 @@
 </Dialog>
 
 <Dialog bind:open={pageOpen} size="lg" title={pageId ? 'Edit status page' : 'New status page'}>
-  <form id="status-page" class="flex flex-col gap-5" novalidate onsubmit={submit(savePage)}>
+  <form
+    id="status-page"
+    class="flex flex-col gap-(--gap-field)"
+    novalidate
+    onsubmit={submit(savePage)}
+  >
     <FieldGrid>
       {@render field(page, 'title', 'status-title', 'Title', { placeholder: 'Acme status' })}
       {@render field(page, 'slug', 'status-slug', 'Slug', {
@@ -1803,7 +1807,7 @@
   title={connectionId ? `Edit ${connection?.name || 'connection'}` : 'Add an identity provider'}
 >
   {#if !connection}
-    <div class="@container flex flex-col gap-5">
+    <div class="@container flex flex-col gap-(--gap-group)">
       <p class="text-body text-muted">Pick what your members already sign in with.</p>
       {#each ['Social', 'Enterprise', 'Custom'] as group (group)}
         <div class="flex flex-col gap-2">
@@ -1822,7 +1826,12 @@
       {/each}
     </div>
   {:else}
-    <form id="connection" class="flex flex-col gap-5" novalidate onsubmit={submit(saveConnection)}>
+    <form
+      id="connection"
+      class="flex flex-col gap-(--gap-field)"
+      novalidate
+      onsubmit={submit(saveConnection)}
+    >
       <div class="flex items-center gap-3">
         <ToneTile size={36}>{@render provider(connection.preset, 18)}</ToneTile>
         <span class="text-body font-medium text-fg">{preset?.name}</span>
@@ -1916,7 +1925,7 @@
 </Dialog>
 
 <Dialog bind:open={tokenOpen} size="sm" closable={false} labelledby="scim-title">
-  <div class="flex flex-col gap-5">
+  <div class="flex flex-col gap-(--gap-field)">
     <DialogIntro
       id="scim-title"
       title={secret ? `${token.name.trim()} is ready` : 'New SCIM token'}

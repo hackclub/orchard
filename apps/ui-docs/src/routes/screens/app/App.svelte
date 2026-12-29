@@ -2394,7 +2394,6 @@
       </div>
       <SegmentedControl
         label="Status"
-        size="sm"
         bind:value={statusClass}
         options={[
           { value: 'all', label: 'All' },
@@ -3215,7 +3214,7 @@
   <div class="@container h-full" bind:clientWidth={width}>
     <div
       class={[
-        'mx-auto flex max-w-400 flex-col gap-5 p-6',
+        'mx-auto flex max-w-400 flex-col gap-(--gap-group) p-6',
         tab === 'overview' && view === 'filled' && '@3xl:h-full @3xl:min-h-192'
       ]}
     >
