@@ -1,10 +1,109 @@
 {
   "screens": [
-    { "name": "project-overview", "path": "/ysws/projects/terra" },
-    { "name": "project-environment", "path": "/ysws/projects/terra?tab=variables" },
-    { "name": "project-empty", "path": "/ysws/projects/slack-bots?tab=compose" },
-    { "name": "new-resource", "path": "/ysws/new" },
-    { "name": "workspace-list", "path": "/ysws/workspaces" },
-    { "name": "workspace-detail", "path": "/ysws/workspaces/terra" }
+    {
+      "name": "project-overview",
+      "path": "/ysws/projects/terra"
+    },
+    {
+      "name": "project-environment",
+      "path": "/ysws/projects/terra?tab=variables"
+    },
+    {
+      "name": "project-empty",
+      "path": "/ysws/projects/slack-bots?tab=compose"
+    },
+    {
+      "name": "new-resource",
+      "path": "/ysws/new"
+    },
+    {
+      "name": "workspace-list",
+      "path": "/ysws/workspaces"
+    },
+    {
+      "name": "workspace-detail",
+      "path": "/ysws/workspaces/terra",
+      "responses": {
+        "/apiv1/workspaces/slug/terra": {
+          "id": "terra",
+          "name": "terra",
+          "slug": "terra",
+          "description": "Arcade leaderboard and game servers",
+          "createdAt": "2026-08-03T12:00:00.000Z",
+          "projects": [
+            {
+              "id": "p1",
+              "name": "arcade-leaderboard",
+              "slug": "arcade-leaderboard",
+              "description": "Scores for every arcade event",
+              "_count": {
+                "deployments": 4
+              },
+              "members": []
+            },
+            {
+              "id": "p2",
+              "name": "game-servers",
+              "slug": "game-servers",
+              "description": "One server for each world",
+              "_count": {
+                "deployments": 2
+              },
+              "members": []
+            }
+          ],
+          "members": [
+            {
+              "id": "m1",
+              "role": {
+                "name": "admin"
+              },
+              "user": {
+                "id": "m1",
+                "firstName": "Alfie",
+                "lastName": "Doe",
+                "email": "alfd@example.test"
+              }
+            },
+            {
+              "id": "m2",
+              "role": {
+                "name": "member"
+              },
+              "user": {
+                "id": "m2",
+                "firstName": "Kai",
+                "lastName": "Nakamura",
+                "email": "kai@example.test"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "project-missing",
+      "path": "/ysws/projects/nope"
+    },
+    {
+      "name": "dashboard-empty",
+      "path": "/hq",
+      "responses": {
+        "/apiv1/overview/orgs/hq": {
+          "organization": {
+            "id": "f055410d-330b-4202-85e8-77ad386cd271",
+            "slug": "hq",
+            "name": "Hack Club HQ"
+          },
+          "currentMember": {
+            "role": "admin",
+            "synthetic": false
+          },
+          "projects": [],
+          "deployments": [],
+          "databases": []
+        }
+      }
+    }
   ]
 }
