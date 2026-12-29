@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { press, resize, lift } from '@orchardlabs/ui';
+  import { lift, press, resize } from '@orchardlabs/ui';
   import { ChevronRight, Minus, Plus } from 'lucide-svelte';
 
   let replicas = $state(3);
@@ -16,6 +16,7 @@
       aria-label="Fewer replicas"
       disabled={replicas <= 1}
       onclick={() => (replicas -= 1)}
+      {@attach lift('control')}
       {@attach press('control')}
     >
       <Minus size={16} aria-hidden="true" />
@@ -27,6 +28,7 @@
       aria-label="More replicas"
       disabled={replicas >= 9}
       onclick={() => (replicas += 1)}
+      {@attach lift('control')}
       {@attach press('control')}
     >
       <Plus size={16} aria-hidden="true" />
@@ -51,7 +53,7 @@
       aria-expanded={open}
       aria-controls={uid}
       onclick={() => (open = !open)}
-      {@attach press('tint')}
+      {@attach lift('row')}
     >
       <span>Build settings</span>
       <span class="chevron" data-open={open || undefined}>

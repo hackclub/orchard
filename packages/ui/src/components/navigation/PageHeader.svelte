@@ -201,6 +201,7 @@
     cursor: pointer;
     transition: background-color var(--fade-color) var(--curve-out);
   }
+  .more:focus-visible,
   .more[aria-expanded='true'] {
     background: var(--float-press);
   }

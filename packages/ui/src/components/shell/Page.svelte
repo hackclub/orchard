@@ -146,6 +146,7 @@
     overflow-wrap: anywhere;
   }
   .desc {
+    overflow-wrap: anywhere;
     max-width: var(--measure);
     text-wrap: pretty;
     font-size: var(--text-headline);
