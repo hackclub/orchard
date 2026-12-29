@@ -12,8 +12,8 @@
 ## Design System (hard rules)
 
 Orchard is built from `@orchardlabs/ui`. Read `packages/ui/AGENTS.md` for the components, tokens and
-layouts, `packages/ui/docs/rules.md` for the rules, and `apps/frontend/DESIGN.md` for what is
-specific to Orchard. Guardrail: `pnpm check:design` (run in apps/frontend) fails when a `.svelte` or
+layouts, `packages/ui/docs/rules.md` for the rules, `packages/ui/DESIGN.md` for the look and motion,
+and `apps/frontend/DESIGN.md` for what only Orchard has. Guardrail: `pnpm check:design` (run in apps/frontend) fails when a `.svelte` or
 `.css` file has more debt than `design-baseline.json` allows it, and new files are allowed none.
 
 - Import components from `@orchardlabs/ui`. `src/lib/components/ui` holds what only Orchard needs and
@@ -55,7 +55,7 @@ All interactive animation uses spring physics. CSS `transition` carries color an
 
 ### Curves
 
-The curve table, tempo and how to use them are in Motion in `DESIGN.md`. **Never write stiffness, damping, mass, cubic-bezier or a millisecond duration for interaction motion in a component. Name a curve.**
+The springs and what each is for are in Animation in `packages/ui/DESIGN.md`. **Never write stiffness, damping, mass, cubic-bezier or a millisecond duration for interaction motion in a component. Name a curve.**
 
 ### Coming from somewhere
 
@@ -85,7 +85,7 @@ Wired to `EntityCard` and to `ActivityRow`, which carries the ring classes for t
 
 ### What moves, what doesn't
 
-The rule and the full table are in Motion in `DESIGN.md`.
+The rules are in Animation in `packages/ui/DESIGN.md`, and Motion in `DESIGN.md` covers rows the cluster changes.
 
 ### Overlays
 
