@@ -170,6 +170,7 @@
     corner-shape: var(--corner);
     background: var(--bg-surface);
     box-shadow: var(--elev-1);
+    will-change: transform;
   }
   .card:has(.keys):not(:has(tbody tr:nth-child(2))) {
     border-radius: calc(var(--radius-strip) * var(--corner-scale));

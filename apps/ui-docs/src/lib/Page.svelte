@@ -63,6 +63,9 @@
     grid-template-columns: minmax(0, 1fr);
     gap: var(--gap-section);
   }
+  .sections > :global(:has(.view[data-resizing]) ~ *) {
+    will-change: transform;
+  }
   .aside {
     display: none;
   }

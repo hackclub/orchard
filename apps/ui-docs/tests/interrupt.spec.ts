@@ -404,3 +404,27 @@ for (const path of pages) {
     expect((await seen(page)).shifts).toBeLessThan(STILL);
   });
 }
+
+test('blocks below a preview move on their own layer while it resizes', async ({ page }) => {
+  await gotoDocs(page, '/components/shell/shelf');
+  await calm(page);
+  await settled(page);
+  const box = page.locator('.frame-box').filter({ has: page.locator('.sheet--stage') });
+  const layers = page.evaluate(async () => {
+    const view = document.querySelector('.sheet--stage')!.closest('.view')!;
+    const block = view.closest('section')!;
+    const below = [...block.parentElement!.children].slice(
+      [...block.parentElement!.children].indexOf(block) + 1
+    );
+    const read = () => below.map((el) => getComputedStyle(el).willChange);
+    while (!view.matches('[data-resizing]')) await new Promise(requestAnimationFrame);
+    const during = read();
+    while (view.matches('[data-resizing]')) await new Promise(requestAnimationFrame);
+    return { during, after: read() };
+  });
+  await box.getByRole('button', { name: /^Show code/ }).click();
+  const { during, after } = await layers;
+  expect(during.length).toBeGreaterThan(2);
+  expect(new Set(during)).toEqual(new Set(['transform']));
+  expect(new Set(after)).toEqual(new Set(['auto']));
+});
