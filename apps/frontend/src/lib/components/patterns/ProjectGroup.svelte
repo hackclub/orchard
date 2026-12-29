@@ -166,7 +166,6 @@
 	}
 	.project--compact {
 		--head-h: 2.75rem;
-		--round: 1.75rem;
 		--project-r: var(--radius-control-lg);
 	}
 	.project--compact .text {
@@ -466,18 +465,28 @@
 		--motion-also: background-color var(--fade-color) var(--curve-out);
 	}
 	.round {
-		width: var(--round, 2rem);
-		height: var(--round, 2rem);
+		width: var(--control-md);
+		height: var(--control-md);
+	}
+	.project--compact .round {
+		width: var(--control-sm);
+		height: var(--control-sm);
 	}
 	@media (pointer: coarse) {
 		.actions {
-			gap: calc(2.75rem - var(--round, 2rem));
+			gap: var(--gap-touch);
+		}
+		.project--compact .actions {
+			gap: var(--space-4);
 		}
 		.round::before {
 			content: '';
 			position: absolute;
-			inset: calc((var(--round, 2rem) - 2.75rem) / 2);
+			inset: calc(var(--gap-touch) / -2);
 			background: none;
+		}
+		.project--compact .round::before {
+			inset: calc(var(--space-4) / -2);
 		}
 	}
 	@media (hover: hover) and (pointer: fine) {
