@@ -862,7 +862,7 @@
 	</Widget>
 {/snippet}
 
-<div class="usage-page">
+<div class="usage-page page-measure">
 	<Breadcrumbs crumbs={[{ label: 'Home', href: `/${orgSlug}` }, { label: 'Usage' }]} />
 
 	<ResourceHeader title="Usage">
@@ -1285,8 +1285,6 @@
 		flex-direction: column;
 		gap: var(--space-5);
 		--page-w: 100rem;
-		max-width: var(--page-w);
-		margin: 0 max(0px, round(down, (100% - var(--page-w)) / 2, var(--space-1)));
 		padding: var(--space-6) var(--page-gutter);
 	}
 	.usage-bar {

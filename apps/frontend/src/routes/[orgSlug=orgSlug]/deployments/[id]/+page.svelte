@@ -2991,7 +2991,7 @@
 {#if $page.url.searchParams.has('guides')}<GoldenReticle />{/if}
 
 <div
-	class="deployment-page dep-shell py-6 max-w-400 mx-auto"
+	class="deployment-page dep-shell py-6 page-measure [--page-w:100rem]"
 	class:dep-shell--fit={tabs.value === 'overview' && !!deployment}
 >
 	{#if deployment?.project?.slug}

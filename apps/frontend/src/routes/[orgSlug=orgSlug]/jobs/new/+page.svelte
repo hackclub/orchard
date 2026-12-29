@@ -93,10 +93,10 @@
 	<title>New job · Orchard</title>
 </svelte:head>
 
-<div class="jobs-page">
+<div class="jobs-page page-measure">
 	<div class="jobs-page-header">
 		<div>
-			<a href="/{orgSlug}/jobs" class="jobs-back-link">
+			<a href="/{orgSlug}/jobs" class="jobs-back-link lift-text" data-lift="control">
 				<ArrowLeft size={14} />
 				Jobs
 			</a>

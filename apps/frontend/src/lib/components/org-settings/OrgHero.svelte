@@ -95,11 +95,11 @@
 		{#if organization.description}<span>{organization.description}</span>{/if}
 		<span>{formatRole(currentUserRole || 'member')}</span>
 		{#if organization.plan}<span>{formatRole(organization.plan)} plan</span>{/if}
-		<a href={`/${organizationSlug}/settings?tab=members`}
+		<a class="lift-text" data-lift="control" href={`/${organizationSlug}/settings?tab=members`}
 			>{memberCount} member{memberCount === 1 ? '' : 's'}</a
 		>
 		{#if pendingInvites > 0}
-			<a href={`/${organizationSlug}/settings?tab=members`}
+			<a class="lift-text" data-lift="control" href={`/${organizationSlug}/settings?tab=members`}
 				>{pendingInvites} pending invite{pendingInvites === 1 ? '' : 's'}</a
 			>
 		{/if}

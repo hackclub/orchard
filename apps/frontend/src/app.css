@@ -1050,6 +1050,16 @@ select.input:focus {
 	--rond: var(--rond-ident);
 }
 
+@utility page-measure {
+	max-width: var(--page-w);
+	margin-inline: max(0px, round(down, (100% - var(--page-w)) / 2, var(--space-1)));
+}
+
+@utility lift-text {
+	--lift-shadow: none;
+	--lift-rise: var(--lift-rise-control);
+}
+
 @utility type-caps {
 	font-feature-settings: var(--font-features-caps);
 	--rond: var(--rond-caps);

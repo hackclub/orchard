@@ -89,7 +89,7 @@
 	}
 </script>
 
-<div class="nw-page">
+<div class="nw-page page-measure">
 	<div class="nw-header">
 		<div class="nw-header-icon">
 			<FolderKanban class="h-6 w-6" />
@@ -178,8 +178,6 @@
 <style>
 	.nw-page {
 		--page-w: 32rem;
-		max-width: var(--page-w);
-		margin: 0 max(0px, round(down, (100% - var(--page-w)) / 2, var(--space-1)));
 		padding: var(--space-8);
 		min-height: 100%;
 		display: flex;

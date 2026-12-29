@@ -401,7 +401,7 @@
 	const moves = rowMotion(() => projectSearch);
 </script>
 
-<div class="ws-page">
+<div class="ws-page page-measure">
 	{#if error}
 		<div class="ws-error">{error}</div>
 	{/if}
@@ -821,8 +821,6 @@
 <style>
 	.ws-page {
 		--page-w: 52rem;
-		max-width: var(--page-w);
-		margin: 0 max(0px, round(down, (100% - var(--page-w)) / 2, var(--space-1)));
 		padding: var(--space-10) var(--page-gutter) var(--space-12);
 	}
 

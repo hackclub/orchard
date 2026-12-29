@@ -408,7 +408,7 @@ resources:
 	}
 </script>
 
-<div class="nt-page">
+<div class="nt-page page-measure">
 	<div class="mb-4">
 		<Breadcrumbs
 			crumbs={[
@@ -1044,8 +1044,6 @@ resources:
 <style>
 	.nt-page {
 		--page-w: 48rem;
-		max-width: var(--page-w);
-		margin: 0 max(0px, round(down, (100% - var(--page-w)) / 2, var(--space-1)));
 		padding: var(--space-10) var(--page-gutter) var(--space-16);
 	}
 
