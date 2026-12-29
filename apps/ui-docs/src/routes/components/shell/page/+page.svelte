@@ -47,7 +47,7 @@
 >
   <StateGrid columns={1}>
     <State label="Title, actions and tools" align="fill">
-      <Stage width={960} height={440}
+      <Stage width={960} height={420}
         ><Page title="Projects" description="Everything North Pier runs."
           >{#snippet actions()}<Button variant="primary">New project</Button
             >{/snippet}{#snippet tools()}<Input
@@ -81,7 +81,7 @@
       >
     </State>
     <State label="Own header" align="fill">
-      <Stage width={960} height={360}
+      <Stage width={960} height={380}
         ><Page title="storefront" width="wide"
           >{#snippet header()}<ResourceHeader title="storefront"
               >{#snippet facts()}shop.example.com{/snippet}</ResourceHeader
