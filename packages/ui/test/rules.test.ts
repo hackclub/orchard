@@ -12,9 +12,16 @@ import {
   type Scheme,
   type ThemeSpec
 } from '../src/tokens/spec';
-import { SPRINGS, exitSpec, sampleSpring, type SpringSpec } from '../src/tokens/springs';
+import {
+  LIFT,
+  PACE,
+  SPRINGS,
+  exitSpec,
+  sampleSpring,
+  type SpringSpec
+} from '../src/tokens/springs';
 import { resolveTheme, themeVars } from '../src/tokens/theme';
-import { parseRules, readToken, resolve, scopeVars } from './css';
+import { mediaRules, parseRules, readToken, resolve, scopeVars } from './css';
 
 type Vars = Record<string, string>;
 
@@ -323,11 +330,16 @@ describe('size rules', () => {
       '--radius-control-sm',
       '--radius-control',
       '--radius-control-lg',
+      '--radius-strip',
       '--radius-panel',
       '--radius-card',
       '--radius-sheet'
     ].map((name) => px(name));
     expect(ladder).toEqual([...new Set(ladder)].sort((a, b) => a - b));
+    const [, mark, small, sm, md, lg, strip, panel, card, sheet] = ladder;
+    expect(rule('R-RADIUS-1')).toContain(
+      `mark ${mark} and ${small}, control ${sm}, ${md} and ${lg}, strip ${strip}, panel ${panel}, card ${card}, sheet ${sheet}px`
+    );
   });
 
   it('a radius comes from the height, by one curve', () => {
@@ -422,16 +434,67 @@ describe('type rules', () => {
 });
 
 describe('spacing rules', () => {
-  it('R-SPACE-1: spacing steps are multiples of 4px', () => {
+  const WIDE = [768, 1280].map((width) =>
+    scopeVars(mediaRules(readToken('semantic.css'), `width >= ${width / 16}rem`), 'html:root')
+  );
+  const [tablet, desktop] = WIDE.map((_, i) => Object.assign({}, root, ...WIDE.slice(0, i + 1)));
+
+  it('R-SPACE-1: the spacing steps are the ten it lists', () => {
     const steps = Object.keys(root).filter((name) => /^--space-\d+$/.test(name));
-    expect(steps.length).toBeGreaterThan(0);
-    for (const name of steps) expect(px(name) % 4, name).toBe(0);
+    const sizes = steps.map((name) => px(name)).sort((a, b) => a - b);
+    expect(sizes).toEqual([4, 8, 12, 16, 20, 24, 32, 40, 48, 64]);
+    for (const name of steps) expect(px(name), name).toBe(Number(name.slice(8)) * 4);
+    expect(rule('R-SPACE-1')).toContain(
+      `one of ten steps: ${sizes.slice(0, -1).join(', ')} and ${sizes.at(-1)}px`
+    );
+  });
+
+  it('R-SPACE-3: the row heights it gives are the tokens', () => {
+    const names = ['--row-menu', '--row-table', '--row-list', '--row-list-lg'];
+    const [menu, table, list, large] = names.map((name) => px(name));
+    const text = rule('R-SPACE-3');
+    expect(text).toContain(
+      `${menu}px high in menus and sidebars, ${table} in tables, ${list} in lists and ${large} with`
+    );
+    expect(text).toContain(names.map((name) => `\`${name}\``).join(', '));
+    const touch = {
+      ...root,
+      ...scopeVars(mediaRules(readToken('semantic.css'), 'pointer: coarse'), 'html:root')
+    };
+    const least = Number(text.match(/On touch it's (\d+) or more/)![1]);
+    for (const name of names) expect(px(name, touch), name).toBeGreaterThanOrEqual(least);
+  });
+
+  it('R-SPACE-5: every named gap has the size it gives', () => {
+    const written = [...rule('R-SPACE-5').matchAll(/`(--gap-[\w-]+)` (\d+)/g)];
+    const gaps = Object.keys(root).filter((name) => name.startsWith('--gap-'));
+    expect(Object.fromEntries(written.map(([, name, size]) => [name, Number(size)]))).toEqual(
+      Object.fromEntries(gaps.map((name) => [name, px(name)]))
+    );
+  });
+
+  it('R-SPACE-6: the page edges it gives are the tokens', () => {
+    const text = rule('R-SPACE-6');
+    const [small, medium, large] = [root, tablet, desktop].map((all) => px('--page-gutter', all));
+    expect(text).toContain(
+      `\`--page-gutter\`: ${small}px, ${medium} from 768 and ${large} from 1280`
+    );
+    for (const name of ['--nav-width', '--nav-width-collapsed', '--nav-pad', '--bar-height'])
+      expect(text).toContain(`\`${name}\` ${px(name)}`);
+  });
+
+  it('R-LAYOUT-3: the card padding it gives is the tokens', () => {
+    const text = rule('R-LAYOUT-3');
+    for (const all of [root, tablet, desktop])
+      expect(text).toContain(`\`--card-pad\` ${px('--card-pad', all)} for every card`);
+    for (const all of [tablet, desktop])
+      expect(text).toContain(
+        `\`--card-pad-lg\` ${px('--card-pad-lg', all)} for dialogs and sheets, ${px('--card-pad-lg')} below 768px`
+      );
   });
 });
 
 describe('motion rules', () => {
-  const PACE_MAX = 1.25;
-
   it('R-MOTION-1: feedback takes at most 160ms', () => {
     expectBetween(
       {
@@ -446,12 +509,15 @@ describe('motion rules', () => {
   });
 
   it('R-MOTION-2: small moves take 120 to 250ms', () => {
-    const { settle, pop, snap, morph, glide } = SPRINGS;
+    const { settle, track, pop, snap, lift, bounce, morph, glide } = SPRINGS;
     expectBetween(
       {
         settle: visible(settle),
+        track: visible(track),
         pop: visible(pop),
         snap: visible(snap),
+        lift: visible(lift),
+        bounce: visible(bounce),
         morph: visible(morph),
         glide: visible(glide),
         '--dur-base': token('--dur-base')
@@ -464,8 +530,8 @@ describe('motion rules', () => {
   it('R-MOTION-3: panels take 180 to 320ms', () => {
     expectBetween(
       {
-        glide: visible(SPRINGS.glide),
-        'glide, longest': visible(SPRINGS.glide, PACE_MAX),
+        sheet: visible(SPRINGS.sheet),
+        'sheet, longest': visible(SPRINGS.sheet, PACE.max),
         '--fade-long': token('--fade-long')
       },
       180,
@@ -497,6 +563,14 @@ describe('motion rules', () => {
       expect(overshoot(spec), name).toBeLessThanOrEqual(name === 'bouncy' ? 0.1 : 0.02);
       expect(overshoot(exitSpec(spec)), `${name} exit`).toBeLessThanOrEqual(0.001);
     }
+  });
+
+  it('R-MOTION-17: the press scales it gives are the ones used', () => {
+    const { control, text, row, tile, card } = LIFT;
+    expect(rule('R-MOTION-17')).toContain(
+      `scales a control to ${control.press}, a row to ${row.press} and a card to ${card.press}`
+    );
+    expect([text.press, tile.press]).toEqual([control.press, card.press]);
   });
 });
 
