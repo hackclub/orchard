@@ -144,6 +144,8 @@
       top: 0;
       flex-direction: row;
       gap: var(--space-1);
+      margin: calc(var(--space-1) * -1);
+      padding: var(--space-1);
       overflow-x: auto;
       scroll-padding-inline: var(--space-8);
       scrollbar-width: none;
