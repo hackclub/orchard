@@ -64,6 +64,8 @@
     rest();
     open = next;
     await tick();
+    await new Promise(requestAnimationFrame);
+    if (turn !== turns) return;
     const fades = [...view.children].flatMap((layer) => layer.getAnimations());
     await Promise.allSettled(fades.map((fade) => fade.finished));
     if (turn === turns) switching = false;
