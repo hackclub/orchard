@@ -105,11 +105,14 @@
 
 <style>
   .views {
-    min-height: 13.5rem;
+    min-height: 14.5rem;
   }
   .apps {
     position: relative;
     isolation: isolate;
+  }
+  .apps,
+  .detail {
     border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--depth-sheen), var(--bg-surface);
@@ -202,6 +205,7 @@
   .detail {
     display: grid;
     gap: var(--space-4);
+    padding: var(--space-4);
   }
   .back {
     display: flex;
