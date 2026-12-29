@@ -125,7 +125,7 @@
   {/each}
 
   {#if choosing || steps.length === 0}
-    <div class="kinds" data-list-add in:appear out:depart {@attach group('dim')}>
+    <div class="kinds" data-list-add in:appear {@attach group('dim')}>
       {#each KINDS as { type, label, icon: KindIcon } (type)}
         <button type="button" class="kind" onclick={() => add(type)} {@attach lift('tile')}>
           <KindIcon size={20} aria-hidden="true" />
