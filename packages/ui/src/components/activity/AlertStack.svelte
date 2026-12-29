@@ -1,7 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { CircleAlert, Info, TriangleAlert, X } from 'lucide-svelte';
-  import { arrive, depart, press, staggerDelay } from '../../motion/index';
+  import { arrive, depart, lift, staggerDelay } from '../../motion/index';
   import { Button } from '../forms';
   import Announcer from './Announcer.svelte';
   import { fold } from './motion.svelte';
@@ -159,7 +159,7 @@
                   aria-expanded={spread}
                   aria-label="{all.length} alerts, {pinned ? 'collapse' : 'keep open'}"
                   onclick={() => (pinned = !pinned)}
-                  {@attach press('control')}
+                  {@attach lift('control')}
                 >
                   {#each counts as c (c.tone)}
                     {@const CountGlyph = ICON[c.tone]}
@@ -357,6 +357,7 @@
     corner-shape: var(--corner);
     background: color-mix(in oklab, var(--neutral-10) 7%, var(--bg-surface));
     cursor: pointer;
+    --lift-shadow: none;
     --motion-also: background-color var(--fade-color) var(--curve-out);
   }
   .counts[aria-expanded='true'] {

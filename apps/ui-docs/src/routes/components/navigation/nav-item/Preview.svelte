@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { NavItem } from '@orchardlabs/ui';
+  import { group, NavItem } from '@orchardlabs/ui';
   import { Clock, Database, Globe } from 'lucide-svelte';
 
   let place = $state('Sites');
@@ -11,8 +11,12 @@
   ];
 </script>
 
-<div class="grid w-full max-w-60 rounded-card border border-edge bg-app p-2">
+<nav
+  aria-label="Places"
+  class="grid w-full max-w-60 rounded-card border border-edge bg-app p-2"
+  {@attach group('plate')}
+>
   {#each places as item (item.label)}
     <NavItem {...item} active={place === item.label} onclick={() => (place = item.label)} />
   {/each}
-</div>
+</nav>

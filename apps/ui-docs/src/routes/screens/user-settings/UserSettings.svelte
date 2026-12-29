@@ -105,7 +105,8 @@
   const HOUR = 60 * MINUTE;
   const DAY = 24 * HOUR;
   const now = Date.now();
-  const factLink = 'underline decoration-edge underline-offset-2 hover:text-fg';
+  const factLink =
+    'inline-block rounded-control underline decoration-edge underline-offset-2 hover:text-fg';
   const hex = (color: number) => `#${color.toString(16).padStart(6, '0')}`;
   const at = (tab: string) => `/screens/user-settings?tab=${tab}`;
 
@@ -1861,14 +1862,25 @@
             />
           </span>
           {#if ready}
-            <a class={factLink} href={at('security')} onclick={follow('security')}
+            <a
+              {@attach lift('text')}
+              class={factLink}
+              href={at('security')}
+              onclick={follow('security')}
               >{passkeys.length} {passkeys.length === 1 ? 'passkey' : 'passkeys'}</a
             >
-            <a class={factLink} href={at('security')} onclick={follow('security')}
+            <a
+              {@attach lift('text')}
+              class={factLink}
+              href={at('security')}
+              onclick={follow('security')}
               >{devices.length} {devices.length === 1 ? 'device' : 'devices'}</a
             >
-            <a class={factLink} href={at('connections')} onclick={follow('connections')}
-              >GitHub {github ? 'connected' : 'not connected'}</a
+            <a
+              {@attach lift('text')}
+              class={factLink}
+              href={at('connections')}
+              onclick={follow('connections')}>GitHub {github ? 'connected' : 'not connected'}</a
             >
           {/if}
         {/snippet}

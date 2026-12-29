@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { press, shared } from '../../motion/index';
+  import { lift, press, shared } from '../../motion/index';
   import type { PageHeaderProps } from '../../contracts';
   import MiddleTruncate from '../shell/MiddleTruncate.svelte';
   import { flyout } from './float';
@@ -36,11 +36,11 @@
 
 <header class={['ph', className]} class:ph--collapse={folds}>
   {#if back?.href}
-    <a class="back" href={back.href} onclick={back.onclick} {@attach press('control')}
+    <a class="back" href={back.href} onclick={back.onclick} {@attach lift('text')}
       >{@render backFace(back.label)}</a
     >
   {:else if back}
-    <button type="button" class="back" onclick={back.onclick} {@attach press('control')}
+    <button type="button" class="back" onclick={back.onclick} {@attach lift('text')}
       >{@render backFace(back.label)}</button
     >
   {/if}

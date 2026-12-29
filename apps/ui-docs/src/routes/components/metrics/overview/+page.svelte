@@ -13,7 +13,8 @@
     Sparkline,
     Stat,
     TimeChart,
-    TopList
+    TopList,
+    lift
   } from '@orchardlabs/ui';
   import Block from '$lib/Block.svelte';
   import Page from '$lib/Page.svelte';
@@ -256,7 +257,9 @@
           <li>
             <div>
               <p class="text-body font-medium text-fg">{when}</p>
-              <p class="text-callout"><a {href}>{use}</a></p>
+              <p class="text-callout">
+                <a {href} class="inline-block rounded-control" {@attach lift('text')}>{use}</a>
+              </p>
             </div>
             {#if demo}<div class="demo">{@render demo()}</div>{/if}
           </li>
