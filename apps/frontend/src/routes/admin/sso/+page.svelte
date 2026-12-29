@@ -419,18 +419,9 @@
 <Swap key={!loaded ? 'loading' : loadError && !organizations.length ? 'error' : 'ready'}>
 	{#if !loaded}
 		<Stack>
-			<Skeleton
-				height="10rem"
-				rounded="calc(var(--radius-card) * var(--corner-scale))"
-			/>
-			<Skeleton
-				height="7rem"
-				rounded="calc(var(--radius-card) * var(--corner-scale))"
-			/>
-			<Skeleton
-				height="16rem"
-				rounded="calc(var(--radius-card) * var(--corner-scale))"
-			/>
+			<Skeleton height="10rem" rounded="calc(var(--radius-card) * var(--corner-scale))" />
+			<Skeleton height="7rem" rounded="calc(var(--radius-card) * var(--corner-scale))" />
+			<Skeleton height="16rem" rounded="calc(var(--radius-card) * var(--corner-scale))" />
 		</Stack>
 	{:else if loadError && !organizations.length}
 		<Alert tone="error" title="Couldn't load sign-in settings">

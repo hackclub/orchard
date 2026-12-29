@@ -154,7 +154,7 @@ function iconBox(rule) {
 
 function textBox(rule) {
 	if (declared(rule, 'flex-direction') === 'column') return true;
-	if (/^pre/.test(declared(rule, 'white-space') ?? '')) return true;
+	if (declared(rule, 'white-space')?.startsWith('pre')) return true;
 	const pad = declared(rule, 'padding-block') ?? declared(rule, 'padding') ?? '';
 	return DEEP_PAD.test(pad);
 }
