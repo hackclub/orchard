@@ -7,6 +7,7 @@
 	import { apiFetch, toasts } from '$lib/stores';
 	import { formatCpuMilli, formatMemoryBytes } from '$lib/quantity';
 	import {
+		CellFacts,
 		ItemLabel,
 		Alert,
 		Badge,
@@ -37,7 +38,6 @@
 		tip
 	} from '@orchardlabs/ui';
 	import { Avatar, RowList, Stack } from '$lib/components/ui';
-	import CellFacts from '$lib/components/patterns/CellFacts.svelte';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import NodePoolsPanel from '$lib/components/admin/NodePoolsPanel.svelte';
 	import { loadClusterList } from '$lib/components/admin/clusters-api';

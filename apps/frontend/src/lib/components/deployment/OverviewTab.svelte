@@ -510,6 +510,7 @@
 	.side > :global(.pods) {
 		flex: 0 0 auto;
 		min-height: var(--pods-sheet);
+		max-height: max(var(--pods-sheet), 18rem);
 	}
 	.side > :global(.usage-card) {
 		flex: 0 0 auto;

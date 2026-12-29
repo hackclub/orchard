@@ -3,6 +3,7 @@
 	import { apiFetch, toasts } from '$lib/stores';
 	import { ChevronLeft, ChevronRight, Pencil, UserCheck, UserX } from 'lucide-svelte';
 	import {
+		CellFacts,
 		ItemLabel,
 		Alert,
 		Badge,
@@ -23,7 +24,6 @@
 		tip
 	} from '@orchardlabs/ui';
 	import { Avatar, Stack } from '$lib/components/ui';
-	import CellFacts from '$lib/components/patterns/CellFacts.svelte';
 	import { plural } from '$lib/components/admin/clusters';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 

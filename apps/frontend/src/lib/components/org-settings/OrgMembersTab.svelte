@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Ban, ChevronsUpDown, Link2, Mail, Unlink, UserCheck, UserPlus, X } from 'lucide-svelte';
 	import {
+		CellFacts,
 		ItemLabel,
 		AccessMenu,
 		Badge,
@@ -18,7 +19,6 @@
 		SearchField
 	} from '@orchardlabs/ui';
 	import { Avatar } from '$lib/components/ui';
-	import CellFacts from '$lib/components/patterns/CellFacts.svelte';
 	import { apiFetch, toasts, user } from '$lib/stores';
 
 	type MemberRole = 'owner' | 'admin' | 'security_manager' | 'member' | 'guest';

@@ -28,6 +28,7 @@
 	import { queryClient } from '$lib/query';
 	import { jobQueryOptions, jobRunsQueryOptions } from '$lib/queries/jobs';
 	import {
+		CellFacts,
 		Alert,
 		Button,
 		Card,
@@ -337,7 +338,7 @@
 	{:else}
 		<div class="job-page-header">
 			<div class="job-page-header-main">
-				<a href="/{orgSlug}/jobs" class="jobs-back-link lift-text" data-lift="control">
+				<a href="/{orgSlug}/jobs" class="jobs-back-link" data-lift="text">
 					<ArrowLeft size={14} />
 					Jobs
 				</a>
@@ -408,8 +409,8 @@
 								{/if}
 							</div>
 							<a
-								class="job-overview-link lift-text"
-								data-lift="control"
+								class="job-overview-link"
+								data-lift="text"
 								href="/{orgSlug}/jobs/{jobId}/runs/{job.lastRun.id}"
 							>
 								View run →
@@ -446,7 +447,11 @@
 					>
 						{#snippet cell(run, col)}
 							{#if col.id === 'run'}
-								<span class="type-ident">#{run.number}</span>
+								<CellFacts
+									until="sm"
+									facts={[triggerName(run), relTime(run.startedAt ?? run.createdAt)]}
+									><span class="type-ident">#{run.number}</span></CellFacts
+								>
 							{:else if col.id === 'status'}
 								<JobStatusBadge status={run.status} />
 							{:else if col.id === 'trigger'}

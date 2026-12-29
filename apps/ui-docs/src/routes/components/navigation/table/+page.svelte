@@ -1,6 +1,7 @@
 <script lang="ts">
   import {
     Button,
+    CellFacts,
     IconButton,
     StatusDot,
     Table,
@@ -252,6 +253,21 @@
     <State label="Fewer columns when narrow">
       <div class="w-full min-w-0" data-testid="stepped">
         <Table columns={stepped} rows={services} label="Services that fit" />
+      </div>
+    </State>
+    <State label="Hidden columns under the name, with CellFacts">
+      <div class="w-full max-w-md min-w-0" data-testid="facts">
+        <Table columns={stepped} rows={services} label="Services with facts">
+          {#snippet cell(service, column)}
+            {#if column.id === 'name'}
+              <CellFacts facts={[service.region, service.updated]}
+                ><span class="truncate py-2">{service.name}</span></CellFacts
+              >
+            {:else}
+              {service[column.id as 'memory' | 'region' | 'updated']}
+            {/if}
+          {/snippet}
+        </Table>
       </div>
     </State>
     <State label="Loading for the first time">

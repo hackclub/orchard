@@ -40,6 +40,13 @@
   --lift-wash: var(--lift-wash-control);
 }
 
+:where([data-lift='text']) {
+  --lift-scale: var(--lift-scale-text);
+  --lift-rise: var(--lift-rise-text);
+  --lift-shadow: var(--lift-shadow-text);
+  --lift-wash: var(--lift-wash-text);
+}
+
 :where([data-lift='row']) {
   --lift-scale: var(--lift-scale-row);
   --lift-rise: var(--lift-rise-row);
@@ -63,6 +70,10 @@
 
 :where([data-lift='control'], [data-press='control']) {
   --press-scale: var(--press-scale-control);
+}
+
+:where([data-lift='text'], [data-press='text']) {
+  --press-scale: var(--press-scale-text);
 }
 
 :where([data-lift='row'], [data-press='row']) {

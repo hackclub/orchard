@@ -11,6 +11,7 @@
 	import GraftMount from '$lib/grafts/GraftMount.svelte';
 	import { graftHost } from '$lib/grafts/host.svelte';
 	import {
+		CellFacts,
 		ItemLabel,
 		Alert,
 		Button,
@@ -39,7 +40,6 @@
 		LoadingBar
 	} from '@orchardlabs/ui';
 	import { Avatar, ModalIntro } from '$lib/components/ui';
-	import CellFacts from '$lib/components/patterns/CellFacts.svelte';
 
 	const formatPods = (n: number) => `${n}`;
 

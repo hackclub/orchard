@@ -5,6 +5,7 @@
 	import { formatCpu, formatMemory, RESOURCE_PRESETS } from '$lib/presets';
 	import { RefreshCw } from 'lucide-svelte';
 	import {
+		CellFacts,
 		ItemLabel,
 		Alert,
 		Button,
@@ -21,7 +22,6 @@
 		Swap
 	} from '@orchardlabs/ui';
 	import { Stack } from '$lib/components/ui';
-	import CellFacts from '$lib/components/patterns/CellFacts.svelte';
 
 	interface Recommendation {
 		cpuMilli: number;

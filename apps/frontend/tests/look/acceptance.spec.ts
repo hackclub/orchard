@@ -217,6 +217,28 @@ test.describe('shows every card whole', () => {
 			await whole(page, 'deployment');
 		});
 	}
+
+	for (const count of [5, 30])
+		test(`the pods list scrolls inside its card with ${count} pods`, async ({ page }) => {
+			await page.route(/\/apiv1\/deployments\/[^/]+(\/pods-live)?(\?|$)/, async (route) => {
+				const response = await route.fetch();
+				const json = await response.json();
+				if (!json.pods?.length) return route.fulfill({ response });
+				const pods = Array.from({ length: count }, (_, i) => ({
+					...json.pods[0],
+					name: `${json.pods[0].name.slice(0, -5)}${String(10000 + i)}`
+				}));
+				await route.fulfill({ response, json: { ...json, pods } });
+			});
+			await show(page, 'deployment', 'light', 1440);
+			const pods = page.getByRole('region', { name: 'Pods', exact: true });
+			await expect(pods.getByRole('listitem')).toHaveCount(count);
+			await whole(page, 'deployment');
+			const board = (await page.locator('.overview-board').boundingBox())!;
+			expect(board.height).toBeLessThan(HEIGHTS[1440]);
+			await pods.getByRole('listitem').last().scrollIntoViewIfNeeded();
+			await expect(pods.getByRole('listitem').last()).toBeInViewport({ ratio: 1 });
+		});
 });
 
 test.describe('tables fit a phone', () => {
@@ -244,6 +266,8 @@ test.describe('tables fit a phone', () => {
 					room: el.parentElement!.clientWidth
 				}));
 				expect(wide).toBeLessThanOrEqual(room);
+				if (name === 'job runs')
+					await expect(table.getByText(/Schedule|Manual/).first()).toBeVisible();
 			});
 });
 
