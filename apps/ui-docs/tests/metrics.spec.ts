@@ -111,17 +111,17 @@ test('a panel grows into the window and back into its place', async ({ page }) =
 test('a name in the table keeps one series, and Alt hides it', async ({ page }) => {
   await gotoDocs(page, '/components/metrics/metric-panel');
   const name = page.getByRole('button', { name: '/menu', exact: true }).first();
-  const eye = page.getByRole('row').filter({ has: name }).getByRole('checkbox').first();
+  const eye = page.getByRole('row').filter({ has: name }).locator('.eye').first();
   await name.click();
   await expect(name).toHaveAttribute('aria-pressed', 'true');
   await name.click();
   await expect(name).toHaveAttribute('aria-pressed', 'false');
-  await expect(eye).toBeChecked();
+  await expect(eye).toHaveAccessibleName('Hide /menu');
   await name.click({ modifiers: ['Alt'] });
-  await expect(eye).not.toBeChecked();
+  await expect(eye).toHaveAccessibleName('Show /menu');
   await expect(name).toHaveAttribute('aria-pressed', 'false');
   await name.click({ modifiers: ['Alt'] });
-  await expect(eye).toBeChecked();
+  await expect(eye).toHaveAccessibleName('Hide /menu');
 });
 
 test('arrow keys read a chart and Shift measures it', async ({ page }) => {
