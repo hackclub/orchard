@@ -21,6 +21,7 @@
 		Swap
 	} from '@orchardlabs/ui';
 	import { Stack } from '$lib/components/ui';
+	import CellFacts from '$lib/components/patterns/CellFacts.svelte';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import ConnectClusterModal from '$lib/components/admin/ConnectClusterModal.svelte';
 	import {
@@ -33,13 +34,13 @@
 	import { plural, type ClusterView } from '$lib/components/admin/clusters';
 
 	const COLUMNS: TableColumn<ClusterView>[] = [
-		{ id: 'cluster', label: 'Cluster', width: 'minmax(10rem, 1fr)' },
+		{ id: 'cluster', label: 'Cluster', width: 'minmax(0, 1fr)' },
 		{ id: 'status', label: 'Status', width: '8.5rem' },
-		{ id: 'version', label: 'Kubernetes', width: '6.5rem' },
-		{ id: 'orgs', label: 'Orgs', numeric: true },
-		{ id: 'environments', label: 'Environments', numeric: true },
-		{ id: 'nodes', label: 'Nodes', numeric: true },
-		{ id: 'seen', label: 'Last seen', width: '6rem' },
+		{ id: 'version', label: 'Kubernetes', width: '6.5rem', from: 'lg' },
+		{ id: 'orgs', label: 'Orgs', numeric: true, from: 'md' },
+		{ id: 'environments', label: 'Environments', numeric: true, from: 'lg' },
+		{ id: 'nodes', label: 'Nodes', numeric: true, from: 'md' },
+		{ id: 'seen', label: 'Last seen', width: '6rem', from: 'lg' },
 		{ id: 'actions', width: '3.5rem', align: 'end' }
 	];
 
@@ -197,10 +198,17 @@
 			>
 				{#snippet cell(c, col)}
 					{#if col.id === 'cluster'}
-						<span class="name">
-							<ItemLabel title={c.name} detail={c.id} />
-							{#if c.isDefault}<Badge tone="accent">New orgs</Badge>{/if}
-						</span>
+						<CellFacts
+							facts={[
+								plural(c.counts.organizations, 'org'),
+								plural(c.counts.nodes, 'node'),
+								c.kubernetesVersion
+							]}
+							><span class="name">
+								<ItemLabel title={c.name} detail={c.id} />
+								{#if c.isDefault}<Badge tone="accent">New orgs</Badge>{/if}
+							</span></CellFacts
+						>
 					{:else if col.id === 'status'}
 						<StatusBadge meta={clusterStatus(c.status)} variant="plain" />
 					{:else if col.id === 'version'}

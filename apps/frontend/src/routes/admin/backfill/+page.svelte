@@ -21,6 +21,7 @@
 		Swap
 	} from '@orchardlabs/ui';
 	import { Stack } from '$lib/components/ui';
+	import CellFacts from '$lib/components/patterns/CellFacts.svelte';
 
 	interface Recommendation {
 		cpuMilli: number;
@@ -41,10 +42,10 @@
 	}
 
 	const COLUMNS: TableColumn<Row>[] = [
-		{ id: 'target', label: 'Target', width: 'minmax(6.5rem, 1fr)' },
-		{ id: 'owner', label: 'Organization', width: 'minmax(6.5rem, 0.6fr)' },
-		{ id: 'observed', label: 'Observed per pod', width: '8.5rem' },
-		{ id: 'size', label: 'Apply size', width: '12.5rem' },
+		{ id: 'target', label: 'Target', width: 'minmax(0, 1fr)' },
+		{ id: 'owner', label: 'Organization', width: 'minmax(6.5rem, 0.6fr)', from: 'md' },
+		{ id: 'observed', label: 'Observed per pod', width: '8.5rem', from: 'md' },
+		{ id: 'size', label: 'Apply size', width: '12.5rem', from: 'md' },
 		{ id: 'apply', width: '5.75rem', align: 'end' }
 	];
 
@@ -176,6 +177,38 @@
 	onMount(load);
 </script>
 
+{#snippet sizePicker(r: Row)}
+	{@const key = rowKey(r)}
+	<div class="size">
+		<Dropdown
+			size="sm"
+			bind:value={choices[key]}
+			ariaLabel="Size for {r.name}"
+			options={sizeOptions(r)}
+		/>
+		{#if choices[key] === 'custom'}
+			<div in:presence out:presence class="custom">
+				<Input
+					size="sm"
+					type="number"
+					min="1"
+					placeholder="CPU m"
+					aria-label="CPU in millicores for {r.name}"
+					bind:value={() => customCpu[key] ?? '', (v) => (customCpu[key] = String(v ?? ''))}
+				/>
+				<Input
+					size="sm"
+					type="number"
+					min="1"
+					placeholder="Memory MiB"
+					aria-label="Memory in MiB for {r.name}"
+					bind:value={() => customMem[key] ?? '', (v) => (customMem[key] = String(v ?? ''))}
+				/>
+			</div>
+		{/if}
+	</div>
+{/snippet}
+
 {#snippet headerActions()}
 	<Button
 		variant="ghost"
@@ -244,10 +277,17 @@
 					{#snippet cell(r, col)}
 						{@const key = rowKey(r)}
 						{#if col.id === 'target'}
-							<ItemLabel
-								title={r.name}
-								detail="{r.kind === 'database' ? 'Database' : 'App'} · {r.namespace}"
-							/>
+							<CellFacts
+								facts={[
+									r.organization?.name ?? r.project?.name,
+									r.observed &&
+										`${formatCpu(r.observed.cpuMilli)} · ${formatMemory(r.observed.memoryBytes)} per pod`
+								]}
+								><ItemLabel
+									title={r.name}
+									detail="{r.kind === 'database' ? 'Database' : 'App'} · {r.namespace}"
+								/>{#snippet more()}{@render sizePicker(r)}{/snippet}</CellFacts
+							>
 						{:else if col.id === 'owner'}
 							{#if r.organization || r.project}
 								<ItemLabel
@@ -267,38 +307,7 @@
 								<span class="quiet">No metrics</span>
 							{/if}
 						{:else if col.id === 'size'}
-							<div class="size">
-								<Dropdown
-									size="sm"
-									bind:value={choices[key]}
-									ariaLabel="Size for {r.name}"
-									options={sizeOptions(r)}
-								/>
-								{#if choices[key] === 'custom'}
-									<div in:presence out:presence class="custom">
-										<Input
-											size="sm"
-											type="number"
-											min="1"
-											placeholder="CPU m"
-											aria-label="CPU in millicores for {r.name}"
-											bind:value={
-												() => customCpu[key] ?? '', (v) => (customCpu[key] = String(v ?? ''))
-											}
-										/>
-										<Input
-											size="sm"
-											type="number"
-											min="1"
-											placeholder="Memory MiB"
-											aria-label="Memory in MiB for {r.name}"
-											bind:value={
-												() => customMem[key] ?? '', (v) => (customMem[key] = String(v ?? ''))
-											}
-										/>
-									</div>
-								{/if}
-							</div>
+							{@render sizePicker(r)}
 						{:else if status[key] === 'ok'}
 							<StatusBadge meta={statusMeta('success', 'Applied')} variant="plain" />
 						{:else}
