@@ -8,7 +8,7 @@
     type SpringName,
     type SpringSpec
   } from '../../tokens/springs';
-  import { arrive, depart, press, reflow } from '../../motion/index';
+  import { arrive, depart, lift, reflow } from '../../motion/index';
   import NumberRoll from '../content/NumberRoll.svelte';
   import { motionLevel, springTiming } from '../overlays/motion.svelte';
   import { settleDown } from '../data/list-motion';
@@ -776,7 +776,7 @@
                       <button
                         type="button"
                         class="act"
-                        {@attach press('control')}
+                        {@attach lift('control')}
                         aria-label="{labels.open} {live.title}"
                         {@attach tip(() => labels.open)}
                         onclick={() => onopen(live.id)}><ArrowUpRight size={14} /></button
@@ -786,7 +786,7 @@
                       <button
                         type="button"
                         class="act"
-                        {@attach press('control')}
+                        {@attach lift('control')}
                         aria-label="{labels.dismiss} {live.title}"
                         {@attach tip(() => labels.dismiss)}
                         onclick={() => ondismiss(live.id)}><X size={14} /></button
@@ -917,6 +917,7 @@
   }
   .face-in {
     opacity: 0;
+    transition: translate calc(var(--hover-in) * var(--motion-move)) var(--curve-out);
   }
   button.face {
     padding: 0;
@@ -928,6 +929,9 @@
     cursor: pointer;
     border-radius: calc(var(--radius-panel) * var(--corner-scale));
     corner-shape: var(--corner);
+  }
+  button.face:focus-visible .face-in {
+    translate: 0 calc(var(--lift-rise-control) * var(--motion-move) * -1);
   }
   button.face:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
@@ -1174,6 +1178,7 @@
     }
   }
   .act {
+    --lift-shadow: none;
     display: grid;
     place-items: center;
     width: 1.5rem;

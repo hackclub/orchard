@@ -25,7 +25,8 @@
     toasts,
     type TableColumn,
     type TableSort,
-    tip
+    tip,
+    lift
   } from '@orchardlabs/ui';
   import { Ban, ChevronsUpDown, Mail, Pencil, UserCheck, UserPlus, X } from 'lucide-svelte';
   import Shell from '../Shell.svelte';
@@ -48,7 +49,8 @@
   };
   type Invitation = { email: string; role: Role; image: string | null; sent: number };
 
-  const factLink = 'underline decoration-edge underline-offset-2 hover:text-fg';
+  const factLink =
+    'inline-block rounded-control underline decoration-edge underline-offset-2 hover:text-fg';
   const DAY = 86_400_000;
   const now = Date.now();
   const day = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
@@ -472,11 +474,11 @@
           <span>Owner</span>
           <span>Enterprise plan</span>
           {#if ready}
-            <a class={factLink} href="/screens/members"
+            <a {@attach lift('text')} class={factLink} href="/screens/members"
               >{members.length} {members.length === 1 ? 'member' : 'members'}</a
             >
             {#if invitations.length}
-              <a class={factLink} href="/screens/members"
+              <a {@attach lift('text')} class={factLink} href="/screens/members"
                 >{invitations.length} pending {invitations.length === 1 ? 'invite' : 'invites'}</a
               >
             {/if}

@@ -43,7 +43,8 @@
     ToggleRow,
     ToneTile,
     statusMeta,
-    toasts
+    toasts,
+    lift
   } from '@orchardlabs/ui';
   import {
     Activity,
@@ -109,7 +110,8 @@
   const MINUTE = 60_000;
   const DAY = 86_400_000;
   const now = Date.now();
-  const factLink = 'underline decoration-edge underline-offset-2 hover:text-fg';
+  const factLink =
+    'inline-block rounded-control underline decoration-edge underline-offset-2 hover:text-fg';
   const hex = (color: number) => `#${color.toString(16).padStart(6, '0')}`;
   const today = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' }).format(now);
 
@@ -1602,11 +1604,12 @@
           <span>Owner</span>
           <span>Enterprise plan</span>
           {#if ready}
-            <a class={factLink} href="/screens/members"
+            <a {@attach lift('text')} class={factLink} href="/screens/members"
               >{view === 'empty' ? '1 member' : '5 members'}</a
             >
             {#if view === 'filled'}
-              <a class={factLink} href="/screens/members">1 pending invite</a>
+              <a {@attach lift('text')} class={factLink} href="/screens/members">1 pending invite</a
+              >
             {/if}
           {/if}
         {/snippet}

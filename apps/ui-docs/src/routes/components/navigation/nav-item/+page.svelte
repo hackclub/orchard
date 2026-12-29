@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { NavItem } from '@orchardlabs/ui';
+  import { NavItem, group } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
   import { Bell, Clock, LayoutGrid, LogOut } from 'lucide-svelte';
 
@@ -37,67 +37,75 @@
 >
   <StateGrid>
     <State ground="app" label="Default"
-      ><div class="w-full min-w-0">
+      ><nav aria-label="Places" class="w-full min-w-0" {@attach group('plate')}>
         <NavItem label="Projects" href={here} icon={LayoutGrid} />
-      </div></State
+      </nav></State
     >
     <State ground="app" label="Active"
-      ><div class="w-full min-w-0">
+      ><nav aria-label="Places" class="w-full min-w-0" {@attach group('plate')}>
         <NavItem label="Projects" href={here} icon={LayoutGrid} active />
-      </div></State
+      </nav></State
     >
     <State ground="app" label="Count"
-      ><div class="w-full min-w-0">
+      ><nav aria-label="Places" class="w-full min-w-0" {@attach group('plate')}>
         <NavItem label="Jobs" href={here} icon={Clock} count={3} />
-      </div></State
+      </nav></State
     >
     <State ground="app" label="Count that needs attention"
-      ><div class="w-full min-w-0">
+      ><nav aria-label="Places" class="w-full min-w-0" {@attach group('plate')}>
         <NavItem label="Alerts" href={here} icon={Bell} count={12} countTone="danger" />
-      </div></State
+      </nav></State
     >
     <State ground="app" label="Danger"
-      ><div class="w-full min-w-0">
+      ><nav aria-label="Places" class="w-full min-w-0" {@attach group('plate')}>
         <NavItem label="Leave organization" href={here} icon={LogOut} tone="danger" />
-      </div></State
+      </nav></State
     >
     <State ground="app" label="Button"
-      ><div class="w-full min-w-0">
+      ><nav aria-label="Places" class="w-full min-w-0" {@attach group('plate')}>
         <NavItem label="Notifications" icon={Bell} active={on} onclick={() => (on = !on)} />
-      </div></State
+      </nav></State
     >
     <State ground="app" label="Long name, shown in full on hover"
-      ><div class="w-full min-w-0">
+      ><nav aria-label="Places" class="w-full min-w-0" {@attach group('plate')}>
         <NavItem
           label="background-image-processing-pipeline-us-east"
           href={here}
           icon={LayoutGrid}
           count={128}
         />
-      </div></State
+      </nav></State
     >
     <State ground="app" label="Collapsed"
-      ><div class="w-full min-w-0">
+      ><nav aria-label="Places" class="w-full min-w-0" {@attach group('plate')}>
         <NavItem label="Jobs" href={here} icon={Clock} collapsed />
-      </div></State
+      </nav></State
     >
     <State ground="app" label="Collapsed and active"
-      ><div class="w-full min-w-0">
+      ><nav aria-label="Places" class="w-full min-w-0" {@attach group('plate')}>
         <NavItem label="Projects" href={here} icon={LayoutGrid} active collapsed />
-      </div></State
+      </nav></State
     >
   </StateGrid>
 
   {#snippet good()}
-    <div class="grid w-full max-w-56 rounded-card border border-edge bg-app p-2">
+    <nav
+      aria-label="Places"
+      class="grid w-full max-w-56 rounded-card border border-edge bg-app p-2"
+      {@attach group('plate')}
+    >
       <NavItem label="Projects" icon={LayoutGrid} active />
       <NavItem label="Jobs" icon={Clock} />
-    </div>
+    </nav>
   {/snippet}
   {#snippet bad()}
-    <div class="grid w-full max-w-56 rounded-card border border-edge bg-app p-2">
+    <nav
+      aria-label="Places"
+      class="grid w-full max-w-56 rounded-card border border-edge bg-app p-2"
+      {@attach group('plate')}
+    >
       <NavItem label="View your projects" icon={LayoutGrid} active />
       <NavItem label="Manage your jobs" icon={Clock} />
-    </div>
+    </nav>
   {/snippet}
 </ComponentDoc>

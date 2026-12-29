@@ -220,13 +220,15 @@
     transition:
       background-color var(--fade-color) var(--curve-out),
       color var(--fade-color) var(--curve-out),
-      transform calc(var(--spring-snap-duration) * var(--motion-move)) var(--spring-snap);
+      transform calc(var(--spring-snap-duration) * var(--motion-move)) var(--spring-snap),
+      translate calc(var(--hover-in) * var(--motion-move)) var(--curve-out);
   }
   .toggle[aria-expanded='true'] .chevron {
     transform: rotate(90deg);
   }
   @media (hover: hover) and (pointer: fine) {
     .toggle:hover .chevron {
+      translate: 0 calc(var(--lift-rise-row) * var(--motion-move) * -1);
       background: var(--tint);
       color: var(--fg);
     }
@@ -235,6 +237,7 @@
     background: var(--tint-press);
   }
   .toggle:focus-visible .chevron {
+    translate: 0 calc(var(--lift-rise-row) * var(--motion-move) * -1);
     background: var(--tint);
     color: var(--fg);
   }

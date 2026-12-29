@@ -6,7 +6,8 @@
     SettingRow,
     SettingsList,
     SettingsRail,
-    SettingsShell
+    SettingsShell,
+    lift
   } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
 
@@ -72,8 +73,10 @@
         class="overflow-clip rounded-card border border-edge max-sm:[--page-gutter:var(--space-6)]"
       >
         <SettingsShell {groups} activeId="members" label="Member settings"
-          >{#snippet trail()}<a class="justify-self-start text-callout text-muted" href="#home"
-              >Home</a
+          >{#snippet trail()}<a
+              {@attach lift('text')}
+              class="justify-self-start rounded-control text-callout text-muted"
+              href="#home">Home</a
             >{/snippet}{#snippet header()}<PageHeader
               title="The storefront and checkout engineering organization"
             />{/snippet}{#each ['Members', 'Invites', 'Roles'] as title (title)}<Card {title}

@@ -6,7 +6,7 @@
     arrive,
     depart,
     morph,
-    press,
+    lift,
     reflow,
     springProgress,
     staggerDelay
@@ -578,7 +578,7 @@
                   <button
                     type="button"
                     class="act act--open"
-                    {@attach press('control')}
+                    {@attach lift('control')}
                     onclick={() => onopen(f.id)}>{labels.open}</button
                   >
                 {/if}
@@ -586,7 +586,7 @@
                   <button
                     type="button"
                     class="act"
-                    {@attach press('control')}
+                    {@attach lift('control')}
                     onclick={() => {
                       close(true);
                       ondismiss(f.id);
@@ -640,7 +640,7 @@
                   style:height="{STACK_H}px"
                   aria-label="{headline(other, labels)}, show details"
                   onclick={() => show(other.id)}
-                  {@attach press('card')}
+                  {@attach lift('row')}
                 >
                   {@render face(other, 'sm')}
                   <span

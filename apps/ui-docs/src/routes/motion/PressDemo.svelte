@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { press, resize } from '@orchardlabs/ui';
+  import { press, resize, lift } from '@orchardlabs/ui';
   import { ChevronRight, Minus, Plus } from 'lucide-svelte';
 
   let replicas = $state(3);
@@ -38,7 +38,7 @@
     class="line"
     aria-pressed={sleeps}
     onclick={() => (sleeps = !sleeps)}
-    {@attach press('row')}
+    {@attach lift('row')}
   >
     <span>Sleep when idle</span>
     <span class="state" data-on={sleeps || undefined}>{sleeps ? 'On' : 'Off'}</span>

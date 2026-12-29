@@ -105,7 +105,11 @@
         ? 'descending'
         : 'ascending'}
   >
-    {#if sortable}<button type="button" class="sort" onclick={() => sort(by)}
+    {#if sortable}<button
+        type="button"
+        class="sort"
+        onclick={() => sort(by)}
+        {@attach lift('control')}
         >{#if sorted?.by === by}{@const Arrow = sorted.down ? ArrowDown : ArrowUp}<Arrow
             size={12}
             aria-hidden="true"
@@ -174,6 +178,7 @@
                     <button
                       type="button"
                       class="eye"
+                      {@attach lift('control')}
                       aria-label="{hidden.includes(row.id) ? 'Show' : 'Hide'} {row.label}"
                       onclick={() => show(row.id)}
                       {@attach tip(() => (hidden.includes(row.id) ? 'Show' : 'Hide'))}
@@ -257,6 +262,7 @@
     opacity: 0.6;
   }
   .sort {
+    --lift-shadow: none;
     display: inline-flex;
     align-items: center;
     gap: 0.125rem;
@@ -286,6 +292,7 @@
     min-width: 0;
   }
   .eye {
+    --lift-shadow: none;
     position: relative;
     display: grid;
     flex-shrink: 0;
