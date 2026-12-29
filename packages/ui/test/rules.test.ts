@@ -18,6 +18,9 @@ import { parseRules, readToken, resolve, scopeVars } from './css';
 
 type Vars = Record<string, string>;
 
+const written = readFileSync(join(import.meta.dirname, '../docs/rules.md'), 'utf8');
+const rule = (id: string) => written.split('\n').find((line) => line.startsWith(`- **${id}**`))!;
+
 const SCHEMES: Scheme[] = ['light', 'dark'];
 const GROUNDS = [
   '--bg-app',
@@ -336,6 +339,33 @@ describe('size rules', () => {
       expect(px(radius), radius).toBe(cornerRadius(px(height)));
     expect(px('--radius-tile-lg')).toBe(px('--radius-card') - px('--card-pad'));
     expect(px('--radius-card')).toBe(cornerRadius(400));
+  });
+
+  it('R-RADIUS-4: corners are squircles, softer on a switcher', () => {
+    const css = readToken('semantic.css').split('@supports (corner-shape: superellipse(2))')[1];
+    const [, corner, soft] = css.match(/--corner: (.+);\s+--corner-switch: (.+);/)!;
+    const text = rule('R-RADIUS-4');
+    expect(text).toContain(`\`${corner}\``);
+    expect(text).toContain(`\`${soft}\``);
+  });
+
+  it('R-RADIUS-5: the sizes it gives are the tokens', () => {
+    const text = rule('R-RADIUS-5');
+    const list = (names: string[]) => names.map((name) => px(name));
+    const [mark, small, ...controls] = list([
+      '--radius-mark-sm',
+      '--radius-mark',
+      '--radius-control-sm',
+      '--radius-control',
+      '--radius-control-lg'
+    ]);
+    const [sm, md, lg] = list(['--radius-switch-sm', '--radius-switch', '--radius-switch-lg']);
+    expect(text).toContain(`16px mark has ${mark}, a 20 to 24px mark ${small}`);
+    expect(text).toContain(
+      `28px control ${controls[0]}, a 32 to 36px control ${controls[1]} and a 40 to 44px control ${controls[2]}`
+    );
+    expect(text).toContain(`of 28, 32 or 40px has ${sm}, ${md} or ${lg}`);
+    expect(text).toMatch(new RegExp(`a strip of 44 to 48px.* has ${px('--radius-strip')}\\.`));
   });
 
   it('R-RADIUS-3: a control radius is less than half its height', () => {

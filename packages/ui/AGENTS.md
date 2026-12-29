@@ -151,7 +151,7 @@ Work in this order: animation, interaction, curvature, spacing (DESIGN.md, part 
 </script>
 
 <ul
-  class="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4"
+  class="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-(--gap-card)"
   {@attach group('dim')}
   {@attach reflow()}
 >
@@ -162,30 +162,30 @@ Work in this order: animation, interaction, curvature, spacing (DESIGN.md, part 
         class="block rounded-card border border-edge bg-surface p-(--card-pad) shadow-(--elev-1)"
         {@attach lift('card')}
       >
-        <span {@attach shared(`name-${project.id}`)}>{project.name}</span>
+        <span {@attach shared(`title:${project.name}`)}>{project.name}</span>
       </a>
     </li>
   {/each}
 </ul>
 ```
 
-| To                               | Do this                                                                                                                                                 |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **1. Animation**                 | Nothing pops in or out, and nothing plays on first render                                                                                               |
-| Make a list animate              | Key the `{#each}`, put `in:arrive out:depart` on each row and `{@attach reflow()}` on the list. `stagger` once, for a group that arrives as a scene     |
-| Grow an overlay from its trigger | Use `Menu`, `Popover`, `Dialog` or `Sheet`. Your own panel takes `{@attach grow({ open: () => open, trigger: () => button, kind: 'popover' })}`         |
-| Change what one place shows      | `{@attach morph(() => status)}`. A box that has to fit its new content takes `resize`, a line that opens in place takes `transition:reveal`             |
-| Move a selection                 | One mark with `{@attach indicator(() => items[value])}`. `Tabs`, `SegmentedControl` and `Sidebar` have it                                               |
-| Carry something to the next page | The same `shared('name-42')` on both pages, and `onNavigate(carryShared)` once in the root layout. At most 3 travel                                     |
-| **2. Interaction**               | Everything answers the pointer, the keyboard and a press                                                                                                |
-| Lift what is one target          | `lift('card')`, or `tile`, `row`, `control` or `text`. A card with several targets stays still, its rows lift                                           |
-| Press what doesn't lift          | `press('control')`, or `press('tint')` for a menu row and for what opens an overlay                                                                     |
-| Make siblings respond            | `group('dim')` on 2 to 12 cards, `group('plate')` on a sidebar or toolbar, `group('part')` on a stack of avatars                                        |
-| Show focus                       | `lift` and `press` bring the ring. Focus is ring and lift together; ring and highlight in a menu, sidebar or toolbar; ring alone on a field (R-FOCUS-1) |
-| **3. Curvature**                 | Every corner is a squircle, and a nested one is the outer radius minus the gap                                                                          |
-| Nest corners                     | `concentric` on the parent with `--concentric-gap`, `rounded-inner` on the child. `Card` does it for what is inside                                     |
-| **4. Spacing**                   | Every distance is a named gap, a multiple of 4                                                                                                          |
-| Pick a gap                       | Ask what the two things are to each other: `--gap-related` 8, `--gap-field` 16, `--gap-group` 24, `--gap-section` 48                                    |
+| To                               | Do this                                                                                                                                                                                                                                                                                          |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **1. Animation**                 | Nothing pops in or out, and nothing plays on first render                                                                                                                                                                                                                                        |
+| Make a list animate              | Key the `{#each}`, put `in:arrive out:depart` on each row and `{@attach reflow()}` on the list. `stagger` once, for a group that arrives as a scene                                                                                                                                              |
+| Grow an overlay from its trigger | Use `Menu`, `Popover`, `Dialog` or `Sheet`. Your own panel takes `{@attach grow({ open: () => open, trigger: () => button, kind: 'popover' })}`                                                                                                                                                  |
+| Change what one place shows      | `{@attach morph(() => status)}`. A box that has to fit its new content takes `resize`, a line that opens in place takes `transition:reveal`                                                                                                                                                      |
+| Move a selection                 | One mark with `{@attach indicator(() => items[value])}`. `Tabs`, `SegmentedControl` and `Sidebar` have it                                                                                                                                                                                        |
+| Carry something to the next page | `onNavigate(carryShared)` once in the root layout. `Card`, `Page`, `ResourceHeader` and a plain `Table` cell carry the name by themselves. In a `cell` snippet or a row of your own, put `{@attach shared('title:Autumn menu')}` on the name, as `title:` and the page's title. At most 3 travel |
+| **2. Interaction**               | Everything answers the pointer, the keyboard and a press                                                                                                                                                                                                                                         |
+| Lift what is one target          | `lift('card')`, or `tile`, `row`, `control` or `text`. A card with several targets stays still, its rows lift                                                                                                                                                                                    |
+| Press what doesn't lift          | `press('control')`, or `press('tint')` for a menu row and for what opens an overlay                                                                                                                                                                                                              |
+| Make siblings respond            | `group('dim')` on 2 to 12 cards, `group('plate')` on a sidebar or toolbar, `group('part')` on a stack of avatars                                                                                                                                                                                 |
+| Show focus                       | `lift` and `press` bring the ring. Focus is ring and lift together; ring and highlight in a menu, sidebar or toolbar; ring alone on a field (R-FOCUS-6)                                                                                                                                          |
+| **3. Curvature**                 | Every corner is a squircle, and a nested one is the outer radius minus the gap                                                                                                                                                                                                                   |
+| Nest corners                     | `concentric` on the parent with `--concentric-gap`, `rounded-inner` on the child. `Card` does it for what is inside                                                                                                                                                                              |
+| **4. Spacing**                   | Every distance is a named gap, never `gap-3`                                                                                                                                                                                                                                                     |
+| Pick a gap                       | Ask what the two things are to each other: `--gap-related` 8, `--gap-field` 16, `--gap-group` 24, `--gap-section` 48                                                                                                                                                                             |
 
 ### Materials
 
@@ -284,7 +284,7 @@ Everything is a named import from `@orchardlabs/ui`. `value`, `checked` and `ope
 | `Textarea`         | `value`, `rows`, `autoGrow`, `maxlength`, `counter`                                                                                                                                                                                                                                                                                                                           |
 | `Dropdown`         | `value`, **`options`** of `{ value, label, description? }`, `placeholder`, `size` sm, md, lg. Use `list="control"` to give the list the size and corners of the button. Outside a Field, give it `ariaLabel`. `Select` with `options` opens the same list; with `<option>` inside it opens the same styled list; `SelectTrigger` is the button alone, for a menu of your own. |
 | `Checkbox`         | `checked`, `label`, `hint`, `indeterminate`, `align`. Use `align="start"` when the label wraps. Put it in a `wrap-anywhere` parent when people write the label.                                                                                                                                                                                                               |
-| `ToggleRow`        | `checked`, **`label`**, `hint`, `onchange` (gets no value; `checked` has already changed). Stack several with `gap-4`. `Switch` is the bare control.                                                                                                                                                                                                                          |
+| `ToggleRow`        | `checked`, **`label`**, `hint`, `onchange` (gets no value; `checked` has already changed). Stack several with `gap-(--gap-field)`. `Switch` is the bare control.                                                                                                                                                                                                              |
 | `Radio`            | **`options`** of `{ value, label, description? }`, `value`, **`label`** (read aloud, not shown), `variant` list or cards                                                                                                                                                                                                                                                      |
 | `SegmentedControl` | **`options`** of `{ value, label }`, **`value`**, **`label`** (read aloud, not shown, so give it a heading or a Card title), `truncate`, `focusRing`                                                                                                                                                                                                                          |
 | `Kbd`              | `keys`                                                                                                                                                                                                                                                                                                                                                                        |
@@ -616,8 +616,8 @@ A table whose rows open a Sheet. `from` drops a column while the table is narrow
 
 <Page title="Your apps">
   {#snippet actions()}<Button variant="primary">Create app</Button>{/snippet}
-  <div class="flex min-w-0 flex-col gap-3">
-    <div class="flex flex-wrap items-center gap-2">
+  <div class="flex min-w-0 flex-col gap-(--gap-row)">
+    <div class="flex flex-wrap items-center gap-(--gap-related)">
       <div class="min-w-48 flex-1">
         <SearchField label="Search apps" placeholder="menu-planner" bind:value={query} />
       </div>
@@ -858,7 +858,7 @@ One column, one card per group. Fields save with their card's button at the bott
   </form>
 
   <Card title="Email">
-    <div class="flex flex-col gap-4">
+    <div class="flex flex-col gap-(--gap-field)">
       <ToggleRow label="Failed deploys" hint="Sent once per commit" bind:checked={failed} />
       <ToggleRow label="Weekly summary" hint="Traffic and cost, on Mondays" bind:checked={weekly} />
     </div>
@@ -975,7 +975,7 @@ Numbers in one card, a chart, then the list people came for. A control that chan
   {/snippet}
 
   <Card padding="lg">
-    <div class="grid grid-cols-2 gap-6 md:grid-cols-4">
+    <div class="grid grid-cols-2 gap-(--gap-group) md:grid-cols-4">
       <Metric label="Running" value={5} detail="of 6 apps" />
       <Metric label="Failing" value={1} tone="error" detail="volunteer-rota" />
       <Metric label="Requests" value="1,276,747" detail="Since midnight" />
@@ -1159,7 +1159,7 @@ Every screen that loads something has all four states, in the same place, with t
     </Alert>
   {:else if view === 'loading'}
     <Card>
-      <div class="flex flex-col gap-4">
+      <div class="flex flex-col gap-(--gap-field)">
         {#each ['40%', '28%', '34%'] as width (width)}<Skeleton {width} height="1.25rem" />{/each}
       </div>
     </Card>
@@ -1211,7 +1211,7 @@ Undo puts back only what was removed. Restoring a copy of the whole list would a
 
 <ul class="divide-y divide-edge">
   {#each members as name (name)}
-    <li class="flex items-center justify-between gap-4 py-2">
+    <li class="flex items-center justify-between gap-(--gap-field) py-2">
       <span class="text-body">{name}</span>
       <Button size="sm" variant="ghost" aria-label="Remove {name}" onclick={() => remove(name)}>
         Remove
@@ -1268,6 +1268,6 @@ Write the words the person needs, then stop. If a sentence repeats the title, de
 ## Before you finish
 
 1. Look at every screen in light and dark, at 1280px and at 375px. Nothing scrolls sideways and nothing is cut off.
-2. Tab through it. Every control shows the focus ring and has a name (R-FOCUS-1).
+2. Tab through it. Every control has a name, shows the ring (R-FOCUS-1) and lifts or lights up (R-FOCUS-6).
 3. See each state: loading, empty, error, filled, and with a very long name.
 4. Read every word aloud against [Writing](#writing).
