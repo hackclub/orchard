@@ -1,6 +1,7 @@
 <script lang="ts">
   import './overlays.css';
   import { Popover } from 'melt/builders';
+  import { ownIds } from './own-ids';
   import type { PopoverProps } from '../../contracts';
   import { floatMotion } from './motion.svelte';
   import { MediaQuery } from 'svelte/reactivity';
@@ -58,6 +59,7 @@
     () => open
   );
 
+  const uid = $props.id();
   const popover: Popover = new Popover({
     open: () => isOpen,
     onOpenChange: (next) => (open = next),
@@ -68,6 +70,7 @@
         body?.querySelector<HTMLElement>('[data-autofocus]') ?? `#${popover.ids.popover}`
     }
   });
+  popover.ids = ownIds(popover.ids, uid);
 
   function onkeydown(e: KeyboardEvent & { currentTarget: EventTarget & HTMLDivElement }) {
     if (typeof rest.onkeydown === 'function') rest.onkeydown(e);

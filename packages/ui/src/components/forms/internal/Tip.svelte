@@ -1,6 +1,7 @@
 <script lang="ts">
   import './list.css';
   import { Tooltip } from 'melt/builders';
+  import { ownIds } from '../../overlays/own-ids';
   import type { Snippet } from 'svelte';
   import type { Placement } from '../../../contracts';
   import { grow } from '../../../motion/index';
@@ -23,6 +24,7 @@
 
   let anchor = $state<HTMLElement>();
 
+  const uid = $props.id();
   const tip = new Tooltip({
     openDelay: 500,
     forceVisible: () => shown.current(),
@@ -34,6 +36,7 @@
       shift: { padding: 8 }
     })
   });
+  tip.ids = ownIds(tip.ids, uid);
 
   const shown = presence(() => tip.open);
 
