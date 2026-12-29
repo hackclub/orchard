@@ -1,5 +1,10 @@
 <script lang="ts">
   import { untrack } from 'svelte';
+  import ChartBar from './ChartBar.svelte';
+  import ChartCanvas from './ChartCanvas.svelte';
+  import ChartNotice from './ChartNotice.svelte';
+  import ChartReset from './ChartReset.svelte';
+  import ChartTip, { type TipRow } from './ChartTip.svelte';
   import {
     areaBetween,
     barPath,
@@ -13,22 +18,55 @@
     runsOf,
     seriesColor,
     stepOf,
+    straight,
+    straightBetween,
     timeTicks,
     valueAt,
     valueScale,
     type Spot
   } from './chart';
   import { chartAxis } from './chart-axis.svelte';
+  import {
+    aligned,
+    unseen,
+    colored,
+    compareName,
+    compareOffset,
+    coverOf,
+    deltaOf,
+    deltaText,
+    describe,
+    expectedAt,
+    firstAt,
+    measureOf,
+    named as keyedBy,
+    prepared,
+    shifted,
+    spanText,
+    thin,
+    totalled,
+    gatheredDrawn,
+    reachBack,
+    keptDrawn,
+    idsOf,
+    repeats,
+    valuesOf,
+    type Drawn,
+    extentOf,
+    unusual,
+    within
+  } from './chart-data';
+  import { ChartLink, chartLink, chartsHeld, Hold } from './chart-link.svelte';
   import { appear, ChartMotion, onLost, vanish, type Frame } from './chart-motion.svelte';
-  import ChartTip, { type TipRow } from './ChartTip.svelte';
   import { arrive, depart, lift, reflow } from '../../motion/index';
-  import type { TimeChartProps } from './types';
+  import type { ChartDrag, ChartRange, ChartSeries, TimeChartProps } from './types';
   import { tip as titled } from '../overlays/tip.svelte';
 
   let {
-    series,
-    from,
-    to,
+    source: identity = undefined,
+    series: given,
+    from: start = undefined,
+    to: end = undefined,
     label,
     format,
     display = 'lines',
@@ -36,14 +74,33 @@
     legend = undefined,
     hover = $bindable(null),
     emphasis = $bindable(null),
-    events = [],
+    isolated = $bindable(null),
+    hidden = $bindable([]),
+    events: marked = [],
     findings = [],
     thresholds = [],
     bands = [],
+    expected: usually = [],
+    notes = [],
+    onnote = undefined,
+    placing = false,
+    compare: compared = undefined,
     peaks = 0,
     integer = false,
     sparse = false,
+    zoomable = undefined,
+    drag = $bindable('zoom'),
     onzoom = undefined,
+    ranges = undefined,
+    range = $bindable(null),
+    onrange = undefined,
+    live = false,
+    paused = $bindable(false),
+    status: told = 'ready',
+    onretry = undefined,
+    empty = undefined,
+    seriesCount = 0,
+    renderer = 'auto',
     class: className = ''
   }: TimeChartProps = $props();
 
@@ -55,6 +112,8 @@
   const LEAST_ZOOM = 12;
   const NEAR = 6;
   const MOST_READINGS = 5;
+  const CANVAS_AT = 3000;
+  const PAGE = 10;
   const EVENT_COLORS = {
     deploy: 'var(--status-deploy-solid)',
     error: 'var(--status-error-solid)',
@@ -66,49 +125,213 @@
   let charWidth = $state(6.6);
   let pointer = $state<{ x: number; y: number } | null>(null);
   let keyed = $state(false);
-  let drag = $state<{ from: number; to: number } | null>(null);
-  let pinned = $state<string | null>(null);
+  let origin = $state<number | null>(null);
+  let pressed = $state<ChartDrag>('zoom');
+  const touches = new Map<number, number>();
+  let spread = false;
+
+  const group = chartLink();
+  const own = new ChartLink({
+    range: () => whole,
+    onzoom: (a, b) => onzoom?.(a, b),
+    live: () => live,
+    drag: () => drag,
+    ondrag: (next) => (drag = next)
+  });
+  const link: ChartLink = group ?? own;
+  const following = $derived(group ? group.live : live);
+  const held = $derived(group ? group.paused : paused);
+
+  const status = $derived(told === 'ready' && group?.reconnecting ? 'reconnecting' : told);
+
+  const outside = chartsHeld();
+  type Shown = { series: readonly ChartSeries[] };
+  const stale = (old: Shown, now: Shown) => repeats(valuesOf(old.series), valuesOf(now.series));
+  const source = new Hold(
+    () => held && !outside,
+    () => ({ series: given, range: extentOf(given, start, end) }),
+    { key: () => link.turn, data: ({ series }) => series, stale }
+  );
+  $effect.pre(() =>
+    outside
+      ? undefined
+      : link.join(
+          () => {
+            const { series, range } = source.current;
+            return { range, step: range ? stepOf(series, range.to - range.from, sparse) : 0 };
+          },
+          () => idsOf(given),
+          () => identity
+        )
+  );
+  const drawing = new Hold<Drawn>(
+    () => keeps && following && !!link.zoom && !outside,
+    () => ({
+      series: source.current.series,
+      events: marked,
+      expected: usually,
+      against: compared
+    }),
+    {
+      key: () => link.turn,
+      data: ({ series }) => series,
+      stale,
+      extend: keptDrawn,
+      gather: (seen, now, released) =>
+        gatheredDrawn(seen, now, whole, reachBack(compared, group?.compare, whole), released)
+    }
+  );
+  const events = $derived(drawing.current.events);
+  const expected = $derived(drawing.current.expected);
+  const against = $derived(drawing.current.against);
+  const colors = new Map<string, string>();
+  const stacked = $derived(display === 'stacked' || display === 'stackedAreas');
+  const series = $derived(
+    colored(stacked ? aligned(drawing.current.series) : drawing.current.series, colors)
+  );
+  const whole = $derived(
+    group?.whole ?? source.current.range ?? { from: start ?? 0, to: end ?? 1 }
+  );
+  const keeps = $derived(zoomable ?? (!!group || !!ranges));
+  const zooms = $derived(keeps || !!onzoom);
+  const shownRange = $derived(keeps ? (link.zoom ?? whole) : whole);
+  const from = $derived(shownRange.from);
+  const to = $derived(shownRange.to);
+  const at = $derived(group ? group.hover : hover);
+  const measured = $derived(link.measured);
+
+  function pickRange(a: number, b: number, id: string | null) {
+    paused = false;
+    onrange?.(a, b, id);
+  }
+
+  function point(t: number | null) {
+    hover = t;
+    if (group) group.hover = t;
+  }
 
   const front = $derived(series.some((item) => item.id === emphasis) ? emphasis : null);
+  const alone = $derived(series.some((item) => item.id === isolated) ? isolated : null);
+  const away = $derived(
+    unseen(
+      series.map((item) => item.id),
+      alone,
+      hidden
+    )
+  );
 
   onLost(
     () => (series.length > 1 ? series.map((item) => item.id) : []),
     (lost) => {
-      if (lost(pinned)) pinned = null;
-      if (lost(emphasis)) emphasis = pinned;
+      if (lost(isolated)) isolated = null;
+      if (lost(emphasis)) emphasis = isolated;
     }
   );
 
+  let drawnAs = untrack(() => display);
+
   $effect.pre(() => {
-    void display;
+    const next = display;
     untrack(() => {
-      if (pinned === null) return;
-      pinned = null;
+      if (next === drawnAs) return;
+      drawnAs = next;
+      if (isolated === null) return;
+      isolated = null;
       emphasis = null;
     });
   });
 
   const span = $derived(Math.max(1, to - from));
+  const compare = $derived(
+    against === undefined && group?.compare
+      ? {
+          label: compareName(group.compare),
+          offset: compareOffset(group.compare, whole.to - whole.from)
+        }
+      : (against ?? null)
+  );
   const bottom = $derived(Math.max(TOP + 1, height - AXIS));
   const step = $derived(stepOf(series, span, sparse));
   const daily = $derived(isDaily(series));
   const widest = $derived(sparse ? Infinity : step * 2.5);
-  const stacked = $derived(display === 'stacked' || display === 'stackedAreas');
+  const barred = $derived(display === 'bars' || display === 'stacked');
+  const target = $derived(Math.max(120, Math.round((width || 600) * (barred ? 0.2 : 1))));
+  const dense = $derived(series.some((item) => item.points.length > target * 2));
+  const seen = $derived(series.filter((item) => !away.has(item.id)));
 
-  const layers = $derived.by(() => {
-    const base = new Map<number, number>();
+  const settled = $derived.by(() => {
+    if (!dense) return series.map((item) => item.points);
+    if (!stacked) return series.map((item) => prepared(item.points, { from, to }, target, widest));
+    const total = prepared(totalled(seen), { from, to }, target, widest);
     return series.map((item) =>
-      item.points.map(({ x, y }) => {
-        const low = stacked ? (base.get(x) ?? 0) : 0;
-        if (stacked) base.set(x, low + (y ?? 0));
-        return { x, y, low, high: low + (y ?? 0) };
+      total.map(({ x, y }) => {
+        if (y === null) return { x, y };
+        const near = item.points[firstAt(item.points, x)];
+        return { x, y: near?.x === x ? near.y : null };
       })
     );
   });
 
+  const layers = $derived.by(() => {
+    const measured = new Map<number, number>();
+    const ahead = new Map<number, number>();
+    return series.map((item, index) => {
+      const base = item.projected ? ahead : measured;
+      const stacks = stacked && !away.has(item.id);
+      return settled[index].map(({ x, y }) => {
+        const low = stacks ? (base.get(x) ?? 0) : 0;
+        if (stacks) base.set(x, low + (y ?? 0));
+        return { x, y, low, high: low + (y ?? 0) };
+      });
+    });
+  });
+
+  const ghosts = $derived.by(() => {
+    if (!compare) return [];
+    const { offset, series: other } = compare;
+    const room = { from: from - offset, to: to - offset };
+    const taken = (other ?? series).filter(
+      (item) => !away.has(item.id) && !(stacked && item.projected)
+    );
+    const picked = stacked
+      ? [{ id: 'total', points: totalled(taken), color: 'var(--text-muted)' }]
+      : taken.map((item) => {
+          const index = series.findIndex(({ id }) => id === item.id);
+          return {
+            id: item.id,
+            points: item.points,
+            color: index < 0 ? seriesColor(item, 0) : seriesColor(series[index], index)
+          };
+        });
+    return picked.map((item) => ({
+      id: item.id,
+      color: item.color,
+      points: shifted(thin(within(item.points, room.from, room.to, 1), target, widest), offset)
+    }));
+  });
+
+  const top = $derived.by(() => {
+    let most = 0;
+    if (stacked)
+      for (const [index, layer] of layers.entries())
+        for (const p of away.has(series[index].id) ? [] : layer)
+          if (p.x >= from && p.x <= to) most = Math.max(most, p.high);
+    if (!stacked)
+      for (const item of seen)
+        for (const { y } of within(item.points, from, to)) if (y !== null && y > most) most = y;
+    for (const ghost of ghosts)
+      for (const { x, y } of ghost.points)
+        if (y !== null && y > most && x >= from && x <= to) most = y;
+    for (const range of expected)
+      if (!away.has(range.seriesId))
+        for (const { x, high } of range.points)
+          if (high > most && x >= from && x <= to) most = high;
+    return most;
+  });
+
   const scale = $derived(
     valueScale(
-      layers.reduce((top, layer) => layer.reduce((most, p) => Math.max(most, p.high), top), 0),
+      top,
       thresholds.map((threshold) => threshold.value),
       integer,
       format
@@ -130,11 +353,16 @@
     to,
     max: scale.max,
     step,
-    layers: series.map((item, index) => ({ id: item.id, points: layers[index] }))
+    layers: [
+      ...series.map((item, index) => ({ id: item.id, points: layers[index] })),
+      ...ghosts.map((ghost) => ({
+        id: `before:${ghost.id}`,
+        points: ghost.points.map(({ x, y }) => ({ x, y, low: 0, high: y ?? 0 }))
+      }))
+    ]
   }));
   const view = $derived(motion.view);
   const shownSpan = $derived(Math.max(1, view.to - view.from));
-  const barred = $derived(display === 'bars' || display === 'stacked');
 
   const barWidth = $derived(
     Math.min(24, Math.max(1, (view.step / (shownSpan + view.step)) * plot * 0.72))
@@ -147,46 +375,108 @@
     from + Math.min(1, Math.max(0, (x - inset) / (plot - inset * 2))) * span;
   const inPlot = (x: number, room = 0) => x >= room && x <= plot - room;
 
+  const canvased = $derived(
+    renderer === 'canvas' ||
+      (renderer === 'auto' && layers.reduce((sum, layer) => sum + layer.length, 0) > CANVAS_AT)
+  );
+  const trace = $derived(dense ? straight : curve);
+  const fillTo = $derived(dense ? straightBetween : areaBetween);
+
+  const shownOf = <P extends { x: number }>(points: readonly P[]) =>
+    points.slice(
+      Math.max(0, firstAt(points, view.from) - 2),
+      firstAt(points, view.from + shownSpan) + 2
+    );
+
   const drawn = $derived(
-    view.layers.map((layer, index) => {
+    view.layers.slice(0, series.length).map((layer, index) => {
       const item = series[index];
-      const runs = runsOf(layer.points, sparse ? Infinity : view.step * 2.5).map((run) => ({
-        top: run.map((p): Spot => [sx(p.x), sy(p.high)]),
-        base: run.map((p): Spot => [sx(p.x), sy(p.low)])
-      }));
+      const runs = runsOf(shownOf(layer.points), sparse || dense ? Infinity : view.step * 2.5).map(
+        (run) => ({
+          top: run.map((p): Spot => [sx(p.x), sy(p.high)]),
+          base: run.map((p): Spot => [sx(p.x), sy(p.low)])
+        })
+      );
       return {
         id: item.id,
         name: item.label ?? item.id,
         color: seriesColor(item, index),
         dashed: !!item.dashed,
         points: item.points,
-        line: runs.map((run) => curve(run.top)).join(''),
-        area: display === 'lines' ? '' : runs.map((run) => areaBetween(run.top, run.base)).join(''),
+        line: runs.map((run) => trace(run.top)).join(''),
+        area: display === 'lines' ? '' : runs.map((run) => fillTo(run.top, run.base)).join(''),
         lone: runs.filter((run) => run.top.length === 1).map((run) => run.top[0]),
         bars: barred ? barsOf(index) : ''
       };
     })
   );
 
+  const pastLines = $derived(
+    ghosts.flatMap((ghost, index) => {
+      const layer = view.layers[series.length + index];
+      if (!layer) return [];
+      const runs = runsOf(shownOf(layer.points), sparse || dense ? Infinity : view.step * 2.5);
+      return [
+        {
+          id: ghost.id,
+          color: ghost.color,
+          line: runs.map((run) => trace(run.map((p): Spot => [sx(p.x), sy(p.high)]))).join('')
+        }
+      ];
+    })
+  );
+
+  const usual = $derived(
+    expected
+      .filter((item) => !away.has(item.seriesId) && series.some(({ id }) => id === item.seriesId))
+      .map((item) => {
+        const index = series.findIndex(({ id }) => id === item.seriesId);
+        const first = Math.max(0, firstAt(item.points, from) - 1);
+        const last = Math.min(item.points.length, firstAt(item.points, to) + 2);
+        const every = Math.max(1, Math.floor((last - first) / target));
+        const points = item.points.slice(first, last).filter((_, i) => i % every === 0);
+        const odd = runsOf(
+          thin(unusual(within(series[index].points, from, to, 1), item), target, widest),
+          widest
+        );
+        return {
+          ...item,
+          color: seriesColor(series[index], index),
+          area: straightBetween(
+            points.map((p): Spot => [sx(p.x), sy(p.high)]),
+            points.map((p): Spot => [sx(p.x), sy(p.low)])
+          ),
+          odd: stacked
+            ? ''
+            : odd.map((run) => trace(run.map((p): Spot => [sx(p.x), sy(p.y!)]))).join(''),
+          lone: stacked
+            ? []
+            : odd.filter((run) => run.length === 1).map(([p]): Spot => [sx(p.x), sy(p.y!)])
+        };
+      })
+  );
+
   const peaksByTime = $derived.by(() => {
     const top = new Map<number, number>();
     if (display === 'stacked')
       layers.forEach((layer, index) => {
+        if (away.has(series[index].id)) return;
         for (const p of layer) if (p.y) top.set(p.x, index);
       });
     return top;
   });
 
   function barsOf(index: number) {
-    const count = display === 'bars' ? series.length : 1;
+    const place = seen.findIndex((item) => item.id === series[index].id);
+    const count = display === 'bars' ? Math.max(1, seen.length) : 1;
     const slot = barWidth / count;
     const wide = Math.max(1, slot - (count > 1 && slot > 5 ? 2 : count > 1 && slot > 3 ? 1 : 0));
-    const shift = count > 1 ? index * slot : 0;
-    return view.layers[index].points
+    const shift = count > 1 ? Math.max(0, place) * slot : 0;
+    return shownOf(view.layers[index].points)
       .map((p) => {
         if (p.y === null) return '';
         const x = sx(p.x) - barWidth / 2 + shift;
-        const base = display === 'stacked' && index > 0;
+        const base = display === 'stacked' && place > 0;
         if (!p.y && base) return '';
         const foot = sy(p.low);
         const gap = base && foot - sy(p.high) > 4 && p.low > 0 ? 2 : 0;
@@ -201,9 +491,7 @@
     sparse
       ? []
       : emptySpans(
-          layers.flatMap((layer) =>
-            runsOf(layer, widest).map((run): Spot => [run[0].x, run[run.length - 1].x])
-          ),
+          seen.flatMap((item) => coverOf(item.points, widest)),
           from,
           to,
           Math.max(widest, span * 0.02)
@@ -230,16 +518,37 @@
       })
   );
 
-  const marks = $derived(
-    events
-      .filter((event) => event.t >= from && event.t <= to)
-      .map((event) => ({ ...event, x: sx(event.t), color: EVENT_COLORS[event.tone ?? 'neutral'] }))
-  );
+  const marks = $derived([
+    ...keyedBy(
+      [...(group?.events ?? []), ...events].filter((event) => event.t >= from && event.t <= to),
+      (event) => `event ${event.t} ${event.label}`
+    ).map((event) => ({
+      key: event.key,
+      kind: 'event' as const,
+      t: event.t,
+      label: event.label,
+      detail: [event.detail, event.actor && `by ${event.actor}`].filter(Boolean).join(', '),
+      x: sx(event.t),
+      color: EVENT_COLORS[event.tone ?? 'neutral']
+    })),
+    ...notes
+      .filter((note) => note.t >= from && note.t <= to)
+      .map((note) => ({
+        key: `note ${note.id}`,
+        kind: 'note' as const,
+        t: note.t,
+        label: note.text,
+        detail: note.author ?? '',
+        x: sx(note.t),
+        color: 'var(--accent)'
+      }))
+  ]);
 
   const rings = $derived(
     findings.flatMap((finding) => {
       const index = series.findIndex((item) => item.id === finding.seriesId);
-      const value = layers[index] && highAt(index, finding.t, step);
+      const value =
+        index < 0 || away.has(finding.seriesId) ? null : heightsAt(finding.t, step)[index];
       return value == null || finding.t < from || finding.t > to
         ? []
         : [{ ...finding, x: sx(finding.t), y: sy(value) }];
@@ -248,9 +557,11 @@
 
   const tops = $derived.by(() => {
     if (!peaks || (display !== 'lines' && display !== 'areas')) return [];
-    const first = drawn.find((item) => item.points.length > 4);
+    const first = drawn.find((item) => item.points.length > 4 && !away.has(item.id));
     if (!first) return [];
-    const known = first.points.flatMap((p) => (p.y === null ? [] : [{ x: p.x, y: p.y }]));
+    const known = within(first.points, from, to).flatMap((p) =>
+      p.y === null ? [] : [{ x: p.x, y: p.y }]
+    );
     const spots = known.map((p): Spot => [sx(p.x), sy(p.y)]);
     const values = known.map((p) => p.y);
     return peaksOf(spots, values, peaks, plot * 0.12).map((i) => ({
@@ -264,33 +575,90 @@
   const ticks = $derived(
     timeTicks(from, to, plot, daily).map((tick) => ({ ...tick, x: sx(tick.t) }))
   );
-  const cross = $derived(hover !== null && hover >= from && hover <= to ? sx(hover) : null);
+  const cross = $derived(at !== null && at >= from && at <= to ? sx(at) : null);
 
-  function highAt(index: number, t: number, tolerance: number) {
-    const point = nearestPoint(layers[index], t);
-    if (!point || point.y === null || Math.abs(point.x - t) > tolerance) return null;
-    return layers[index].find((p) => p.x === point.x)!.high;
+  function heightsAt(t: number, tolerance: number): (number | null)[] {
+    let sum = 0;
+    return series.map((item) => {
+      if (away.has(item.id)) return null;
+      const value = valueAt(item.points, t, tolerance);
+      if (value === null || !stacked) return value;
+      return (sum += value);
+    });
   }
 
-  const readings = $derived(
-    hover === null
-      ? []
-      : drawn.flatMap((item, index) => {
-          const value = valueAt(item.points, hover!, step * 0.75);
-          const high = highAt(index, hover!, step * 0.75);
-          return value === null || high === null
-            ? []
-            : [{ id: item.id, name: item.name, color: item.color, value, y: sy(high) }];
-        })
-  );
+  const readings = $derived.by(() => {
+    if (at === null || cross === null) return [];
+    const highs = heightsAt(at, step * 0.75);
+    return drawn.flatMap((item, index) => {
+      const high = highs[index];
+      const value = high === null ? null : valueAt(item.points, at, step * 0.75);
+      if (value === null || high === null) return [];
+      return [
+        {
+          id: item.id,
+          name: item.name,
+          color: item.color,
+          value,
+          y: sy(high),
+          before: past(item.id)
+        }
+      ];
+    });
+  });
+
+  function past(id: string): number | null {
+    if (!compare || at === null) return null;
+    const item = (compare.series ?? series).find((other) => other.id === id);
+    return item ? valueAt(item.points, at - compare.offset, step * 0.75) : null;
+  }
+
   const nearest = $derived(
     pointer && readings.length
       ? readings.reduce((a, b) => (Math.abs(b.y - pointer!.y) < Math.abs(a.y - pointer!.y) ? b : a))
       : null
   );
 
+  const change = (now: number | null, before: number | null) => {
+    const delta = deltaOf(now, before);
+    return delta ? deltaText(delta, format) : undefined;
+  };
+
+  const measuring = $derived.by(() => {
+    if (!measured || measured.to <= from || measured.from >= to) return null;
+    const x = sx(Math.max(from, measured.from));
+    return { x, width: Math.max(1, sx(Math.min(to, measured.to)) - x) };
+  });
+
+  const changes = $derived.by((): TipRow[] => {
+    if (!measured || !measuring) return [];
+    const ranked = seen.flatMap((item) => {
+      const result = measureOf(item.points, measured.from, measured.to);
+      return result && result.start !== null && result.end !== null
+        ? [{ item, start: result.start, end: result.end }]
+        : [];
+    });
+    const most = ranked
+      .sort((a, b) => Math.abs(b.end - b.start) - Math.abs(a.end - a.start))
+      .slice(0, MOST_READINGS);
+    return most.map(({ item, start: first, end: last }) => ({
+      kind: 'series',
+      name: item.label ?? item.id,
+      value: `${format(first)} → ${format(last)}`,
+      delta: change(last, first),
+      color: drawn.find(({ id }) => id === item.id)?.color ?? 'var(--text-muted)'
+    }));
+  });
+
+  const summed = $derived.by(() => {
+    const measured = readings.filter(
+      ({ id }) => !series.some((item) => item.id === id && item.projected)
+    );
+    return measured.length ? measured : readings;
+  });
+
   const tip = $derived.by((): TipRow[] => {
-    if (cross === null || drag || (!pointer && !keyed)) return [];
+    if (cross === null || measuring || (group && !pointer && !keyed)) return [];
     const near = (x: number, reach: number) => Math.abs(x - (pointer?.x ?? cross)) <= reach;
     const listed = readings.length > MOST_READINGS && nearest ? [nearest] : readings;
     return [
@@ -298,15 +666,51 @@
         kind: 'series' as const,
         name: reading.name,
         value: format(reading.value),
+        delta: compare ? change(reading.value, reading.before) : undefined,
         color: reading.color,
         strong: series.length > 1 && reading.id === front
       })),
+      ...(compare && listed.length === 1 && listed[0].before !== null
+        ? [
+            {
+              kind: 'before' as const,
+              name: compare.label.charAt(0).toUpperCase() + compare.label.slice(1),
+              value: format(listed[0].before),
+              delta: '',
+              color: listed[0].color
+            }
+          ]
+        : []),
+      ...(stacked && summed.length > 1
+        ? [
+            {
+              kind: 'total' as const,
+              name: 'Total',
+              value: format(summed.reduce((sum, reading) => sum + reading.value, 0)),
+              color: 'transparent'
+            }
+          ]
+        : []),
+      ...usual.flatMap((item) => {
+        const reading = readings.find(({ id }) => id === item.seriesId);
+        const span = at === null ? null : expectedAt(item, at);
+        if (!span || (reading && reading.value >= span.low && reading.value <= span.high))
+          return [];
+        return [
+          {
+            kind: 'band' as const,
+            name: item.label ?? 'Expected',
+            value: `${format(span.low)} to ${format(span.high)}`,
+            color: reading ? 'var(--status-error-solid)' : item.color
+          }
+        ];
+      }),
       ...marks
         .filter((mark) => near(mark.x, NEAR))
         .map((mark) => ({
-          kind: 'event' as const,
+          kind: mark.kind,
           name: mark.label,
-          detail: [mark.detail, mark.actor && `by ${mark.actor}`].filter(Boolean).join(', '),
+          detail: mark.detail,
           color: mark.color
         })),
       ...tinted
@@ -326,20 +730,53 @@
     ];
   });
 
-  const now = $derived(hover === null ? '' : chartTime(hover, span, step < 60_000, daily));
+  const now = $derived(at === null ? '' : chartTime(at, span, step < 60_000, daily));
   const nowWidth = $derived(now.length * charWidth + 12);
-  const spoken = $derived(
-    hover === null
-      ? 'No time picked'
-      : [now, ...readings.map((r) => `${r.name} ${format(r.value)}`)].join(', ')
+  const spokenChange = $derived(
+    measured && measuring
+      ? [
+          `${chartTime(measured.from, span, false, daily)} to ${chartTime(measured.to, span, false, daily)}`,
+          ...changes.map((row) => `${row.name} ${row.value} ${row.delta ?? ''}`)
+        ].join(', ')
+      : ''
   );
-  const named = $derived(legend ?? series.length > 1);
+  const spoken = $derived(
+    spokenChange ||
+      (at === null
+        ? 'No time picked'
+        : [now, ...readings.map((r) => `${r.name} ${format(r.value)}`)].join(', '))
+  );
+  const summary = $derived(
+    describe(
+      seen.map((item) => ({ ...item, points: settled[series.indexOf(item)] })),
+      from,
+      to,
+      format
+    )
+  );
+  const ends = $derived(
+    !following || held || barred || stacked || status !== 'ready'
+      ? []
+      : view.layers.slice(0, series.length).flatMap((layer, index) => {
+          const last = layer.points.findLast((p) => p.y !== null);
+          return !last || away.has(layer.id)
+            ? []
+            : [{ id: layer.id, x: sx(last.x), y: sy(last.high), color: drawn[index].color }];
+        })
+  );
+  const filled = $derived(
+    !empty || seen.some((item) => within(item.points, from, to).some(({ y }) => y !== null))
+  );
+  const waiting = $derived(legend !== false && !series.length && seriesCount > 1);
+  const named = $derived(!waiting && (legend ?? series.length > 1));
 
   function snap(t: number): number {
-    const points = series.flatMap((item) => nearestPoint(item.points, t) ?? []);
-    if (!points.length) return t;
-    const best = points.reduce((a, b) => (Math.abs(b.x - t) < Math.abs(a.x - t) ? b : a)).x;
-    return Math.abs(best - t) <= step * 0.75 ? best : t;
+    let best: number | null = null;
+    for (const item of seen) {
+      const near = nearestPoint(item.points, t);
+      if (near && (best === null || Math.abs(near.x - t) < Math.abs(best - t))) best = near.x;
+    }
+    return best !== null && Math.abs(best - t) <= step * 0.75 ? best : t;
   }
 
   function place(event: PointerEvent) {
@@ -350,52 +787,148 @@
     };
   }
 
+  function measure(a: number, b: number) {
+    link.measurer = uid;
+    link.measured = { from: Math.min(a, b), to: Math.max(a, b) };
+  }
+
   function move(event: PointerEvent) {
     const spot = place(event);
+    if (touches.has(event.pointerId)) touches.set(event.pointerId, spot.x);
+    if (touches.size === 2 && touches.has(event.pointerId)) {
+      const [a, b] = [...touches.values()];
+      spread = true;
+      return measure(snap(timeAt(a)), snap(timeAt(b)));
+    }
+    if (spread && event.pointerType === 'touch') return;
     pointer = spot;
     keyed = false;
-    if (drag) drag = { ...drag, to: spot.x };
-    hover = snap(timeAt(spot.x));
-    if (series.length > 1) emphasis = pinned ?? nearest?.id ?? null;
+    if (origin !== null) measure(origin, snap(timeAt(spot.x)));
+    point(snap(timeAt(spot.x)));
+    if (series.length > 1) emphasis = isolated ?? nearest?.id ?? null;
   }
 
   function leave() {
-    if (drag) return;
+    if (origin !== null) return;
     pointer = null;
     keyed = false;
-    hover = null;
-    if (series.length > 1) emphasis = pinned;
+    point(null);
+    if (series.length > 1) emphasis = isolated;
   }
 
   function down(event: PointerEvent) {
-    if (event.pointerType === 'touch') return move(event);
-    if (!onzoom || event.button !== 0) return;
-    const { x } = place(event);
-    drag = { from: x, to: x };
+    if (event.pointerType === 'touch') {
+      if (!touches.size) {
+        spread = false;
+        link.measured = null;
+      }
+      touches.set(event.pointerId, place(event).x);
+      return move(event);
+    }
+    if (event.button !== 0) return;
+    const t = snap(timeAt(place(event).x));
+    if ((event.altKey || placing) && onnote) return onnote(t);
+    const way = zooms ? link.drag : 'measure';
+    pressed = event.shiftKey && zooms ? (way === 'zoom' ? 'measure' : 'zoom') : way;
+    origin = t;
+    link.measured = null;
     (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
   }
 
-  function up() {
-    const done = drag;
-    drag = null;
-    if (!done || !onzoom || Math.abs(done.to - done.from) < LEAST_ZOOM) return;
-    onzoom(timeAt(Math.min(done.from, done.to)), timeAt(Math.max(done.from, done.to)));
+  function up(event: PointerEvent) {
+    if (touches.size) {
+      const both = touches.size === 2;
+      touches.delete(event.pointerId);
+      if (both) finish(zooms ? link.drag : 'measure');
+      else if (!spread && placing && onnote) onnote(snap(timeAt(place(event).x)));
+      if (!touches.size) spread = false;
+      return;
+    }
+    if (origin === null) return;
+    origin = null;
+    finish(pressed);
+  }
+
+  function finish(way: ChartDrag) {
+    if (!measured) return;
+    const wide = Math.abs(sx(measured.to) - sx(measured.from)) >= LEAST_ZOOM;
+    if (!wide) {
+      link.measured = null;
+      return;
+    }
+    if (way === 'zoom') enlarge(measured);
+  }
+
+  function enlarge(picked: ChartRange) {
+    link.measured = null;
+    if (keeps) announce(link.zoomTo(picked.from, picked.to));
+    else onzoom?.(picked.from, picked.to);
+  }
+
+  function announce(moved: boolean) {
+    const range = group?.range;
+    if (moved && range) onzoom?.(range.from, range.to);
+  }
+
+  function resize(by: number) {
+    const middle = at ?? (from + to) / 2;
+    const half = (span * by) / 2;
+    const next = {
+      from: Math.max(whole.from, middle - half),
+      to: Math.min(whole.to, middle + half)
+    };
+    if (next.from <= whole.from && next.to >= whole.to) announce(link.reset());
+    else announce(link.zoomTo(next.from, next.to));
+  }
+
+  function drop() {
+    origin = null;
+    spread = false;
+    touches.clear();
+    link.measured = null;
+    leave();
+  }
+
+  function times() {
+    const most = dense
+      ? [seen.reduce((a, b) => (b.points.length > a.points.length ? b : a))]
+      : seen;
+    return [...new Set(most.flatMap((item) => within(item.points, from, to).map((p) => p.x)))].sort(
+      (a, b) => a - b
+    );
   }
 
   function keydown(event: KeyboardEvent) {
-    if (event.key === 'Escape' && hover !== null) {
+    if (event.metaKey || event.ctrlKey) return;
+    if (event.key === 'Escape' && (measured || at !== null)) {
+      event.preventDefault();
       event.stopPropagation();
+      if (measured) {
+        link.measured = null;
+        return;
+      }
       return leave();
     }
-    const times = [...new Set(series.flatMap((item) => item.points.map((p) => p.x)))]
-      .filter((t) => t >= from && t <= to)
-      .sort((a, b) => a - b);
-    if (!times.length) return;
-    const last = times.length - 1;
-    const at = hover === null ? -1 : times.findIndex((t) => t >= hover!);
+    if (event.key === 'Enter' && measured && zooms) return enlarge(measured);
+    if (event.key.toLowerCase() === 'n' && onnote && at !== null) {
+      event.preventDefault();
+      return onnote(at);
+    }
+    if (keeps && ['+', '=', '-', 'Backspace'].includes(event.key)) {
+      event.preventDefault();
+      if (event.key === 'Backspace') return announce(link.back());
+      return resize(event.key === '-' ? 2 : 0.5);
+    }
+    if (!seen.length) return;
+    const all = times();
+    if (!all.length) return;
+    const last = all.length - 1;
+    const here = at === null ? -1 : all.findIndex((t) => t >= at);
     const next = {
-      ArrowRight: at < 0 ? 0 : Math.min(last, at + 1),
-      ArrowLeft: at < 0 ? last : Math.max(0, at - 1),
+      ArrowRight: here < 0 ? 0 : Math.min(last, here + 1),
+      ArrowLeft: here < 0 ? last : Math.max(0, here - 1),
+      PageDown: Math.max(0, (here < 0 ? last : here) - PAGE),
+      PageUp: Math.min(last, Math.max(0, here) + PAGE),
       Home: 0,
       End: last
     }[event.key];
@@ -403,20 +936,65 @@
     event.preventDefault();
     pointer = null;
     keyed = true;
-    hover = times[next];
+    if (event.shiftKey) {
+      anchor = measured && anchor !== null ? anchor : (at ?? all[next]);
+      measure(anchor, all[next]);
+    } else {
+      anchor = null;
+      link.measured = null;
+    }
+    point(all[next]);
   }
+
+  let anchor: number | null = null;
 
   let near: string | null = null;
   const forward = (id: string) => (emphasis = near = id);
   const back = () => {
     near = null;
-    emphasis = pinned;
+    emphasis = isolated;
   };
 
-  function pin(id: string) {
-    pinned = pinned === id ? null : id;
-    emphasis = pinned ?? near;
+  function pick(event: MouseEvent, id: string) {
+    if (event.altKey) return hide(id);
+    if (away.has(id) && alone === null) return hide(id);
+    isolated = isolated === id ? null : id;
+    emphasis = isolated ?? near;
   }
+
+  function hide(id: string) {
+    isolated = null;
+    hidden = hidden.includes(id) ? hidden.filter((other) => other !== id) : [...hidden, id];
+    emphasis = null;
+  }
+
+  const inks = $derived(
+    canvased
+      ? [
+          ...pastLines.map((item) => ({
+            id: `before:${item.id}`,
+            color: item.color,
+            line: item.line,
+            area: '',
+            bars: '',
+            lone: [],
+            dots: [2, 4],
+            shown: 0.55
+          })),
+          ...drawn.map((item) => ({
+            id: item.id,
+            color: item.color,
+            line: barred ? '' : item.line,
+            area: item.area,
+            bars: item.bars,
+            lone: item.lone,
+            dots: item.dashed ? [4, 4] : [],
+            shown: away.has(item.id) ? 0 : 1
+          }))
+        ]
+      : []
+  );
+  const weight = $derived(seen.length <= 3 ? 2 : seen.length <= 10 ? 1.75 : 1.25);
 
   function knobY(id: string, fallback: number) {
     if (cross === null || barred) return fallback;
@@ -435,9 +1013,235 @@
   }
 </script>
 
-<figure class="chart {className}" aria-label={label}>
+{#snippet ground()}
+  {#each status === 'loading' ? [] : scale.ticks as tick (tick.value)}
+    <g in:appear out:vanish>
+      <line class="rule" x1={gutter} x2={width} y1={sy(tick.value)} y2={sy(tick.value)} />
+      <text class="axis" x="0" y={sy(tick.value)} dominant-baseline="middle">{tick.text}</text>
+    </g>
+  {/each}
+
+  <svg class="window" x={gutter} width={plot} height={bottom + 1.5}>
+    {#if status !== 'loading'}
+      {#each gaps as [start, end] (start)}
+        <rect
+          x={sx(start)}
+          y={TOP}
+          width={Math.max(0, sx(end) - sx(start))}
+          height={bottom - TOP}
+          fill="url(#gap-{uid})"
+          in:appear
+          out:vanish
+        />
+      {/each}
+    {/if}
+
+    {#each limits as limit, i (i)}
+      <rect
+        class="zone tone--{limit.tone}"
+        x="0"
+        y={limit.top}
+        width={plot}
+        height={Math.max(0, limit.line - limit.top)}
+        in:appear
+        out:vanish
+      />
+    {/each}
+
+    {#each tinted as band, i (i)}
+      <g class="tone--{band.tone ?? 'error'}" in:appear out:vanish>
+        <rect class="band" x={band.x} y={TOP} width={band.width} height={bottom - TOP} />
+        <rect class="band-foot" x={band.x} y={bottom - 1} width={band.width} height="3" />
+      </g>
+    {/each}
+
+    {#each usual as item (item.seriesId)}
+      <path class="usual" d={item.area} style:--series={item.color} in:appear out:vanish />
+    {/each}
+  </svg>
+{/snippet}
+
+{#snippet marking()}
+  <svg class="window" x={gutter} width={plot} height={bottom + 1.5}>
+    {#each pastLines as item (item.id)}
+      <path
+        class="before"
+        d={item.line}
+        data-before={item.id}
+        style:--series={item.color}
+        in:appear
+        out:vanish
+      />
+    {/each}
+    {#each drawn as item (item.id)}
+      <g
+        class="series"
+        class:series--dim={front !== null && front !== item.id}
+        class:series--away={away.has(item.id)}
+        data-series={item.id}
+        style:--series={item.color}
+      >
+        <g in:appear out:vanish>
+          {#if barred}
+            <path class="bar" d={item.bars} in:appear out:vanish />
+          {:else}
+            <g in:appear out:vanish>
+              {#if display !== 'lines'}
+                <path class="area" d={item.area} in:appear out:vanish />
+              {/if}
+              <path
+                class="line"
+                class:line--dashed={item.dashed}
+                class:line--strong={front === item.id}
+                d={item.line}
+              />
+              {#each item.lone as [x, y], i (i)}
+                <circle class="dot" cx={x} cy={y} r="4" />
+              {/each}
+            </g>
+          {/if}
+        </g>
+      </g>
+    {/each}
+  </svg>
+{/snippet}
+
+{#snippet over()}
+  <g transform="translate({gutter} 0)">
+    <svg class="window" width={plot} height={bottom + 1.5}>
+      {#each usual as item (item.seriesId)}
+        <path class="odd" d={item.odd} />
+        {#each item.lone as [x, y], i (i)}
+          <circle class="odd-dot" cx={x} cy={y} r="3" />
+        {/each}
+      {/each}
+    </svg>
+    {#each limits as limit, i (i)}
+      <g in:appear out:vanish>
+        <line class="limit tone--{limit.tone}" x1="0" x2={plot} y1={limit.line} y2={limit.line} />
+        <text class="limit-name" x="4" y={limit.line - 5}>{limit.label}</text>
+      </g>
+    {/each}
+
+    {#each marks as mark (mark.key)}
+      {#if inPlot(mark.x)}
+        <g style:--series={mark.color} in:appear out:vanish>
+          <line
+            class="event"
+            class:event--near={cross !== null && Math.abs(mark.x - cross) <= NEAR}
+            x1={mark.x}
+            x2={mark.x}
+            y1={TOP - 4}
+            y2={bottom}
+          />
+          {#if mark.kind === 'note'}
+            <circle class="event-head" cx={mark.x} cy={TOP - 4} r="5" />
+          {:else}
+            <rect
+              class="event-head"
+              x={mark.x - 4}
+              y={TOP - 8}
+              width="8"
+              height="8"
+              rx="1"
+              transform="rotate(45 {mark.x} {TOP - 4})"
+            />
+          {/if}
+        </g>
+      {/if}
+    {/each}
+
+    {#each tops as peak, i (i)}
+      <g in:appear out:vanish>
+        <circle class="knob" cx={peak.x} cy={peak.y} r="4" style:--series={peak.color} />
+        <text
+          class="top"
+          x={Math.min(Math.max(peak.x, 24), plot - 24)}
+          y={Math.max(peak.y - 9, TOP + 8)}
+          text-anchor="middle">{peak.text}</text
+        >
+      </g>
+    {/each}
+
+    {#each rings as ring, i (i)}
+      {#if inPlot(ring.x)}
+        <circle class="ring" cx={ring.x} cy={ring.y} r="8" in:appear out:vanish />
+      {/if}
+    {/each}
+
+    {#each ends as item (item.id)}
+      {#if inPlot(item.x)}
+        <g style:--series={item.color} in:appear out:vanish>
+          <circle class="beat" cx={item.x} cy={item.y} r="4" data-motion="progress" />
+          <circle class="knob" cx={item.x} cy={item.y} r="4" />
+        </g>
+      {/if}
+    {/each}
+
+    {#if measuring}
+      <g in:appear out:vanish>
+        <rect
+          class="picked"
+          x={measuring.x}
+          y={TOP}
+          width={measuring.width}
+          height={bottom - TOP}
+        />
+      </g>
+    {/if}
+
+    {#if cross !== null}
+      <g in:appear out:vanish>
+        <line class="cross" x1={cross} x2={cross} y1={TOP} y2={bottom} />
+        {#if !measuring}
+          {#each readings as reading (reading.id)}
+            <circle
+              class="knob"
+              class:knob--dim={front !== null && front !== reading.id}
+              cx={cross}
+              cy={knobY(reading.id, reading.y)}
+              r="4"
+              style:--series={reading.color}
+            />
+          {/each}
+        {/if}
+      </g>
+    {/if}
+
+    {#each ticks as tick (tick.t)}
+      {#if inPlot(tick.x, 12)}
+        <g in:appear out:vanish>
+          <text
+            class="axis axis--time"
+            class:axis--under={cross !== null && Math.abs(tick.x - cross) < nowWidth / 2 + 24}
+            x={tick.x}
+            y={height - 6}
+            text-anchor="middle">{tick.text}</text
+          >
+        </g>
+      {/if}
+    {/each}
+  </g>
+{/snippet}
+
+<figure class="chart {className}" aria-label={label} aria-busy={status === 'loading' || undefined}>
+  {#if ranges}
+    <ChartBar
+      {link}
+      {label}
+      {ranges}
+      bind:range
+      bind:paused
+      from={whole.from}
+      to={whole.to}
+      live={following}
+      onrange={pickRange}
+    />
+  {/if}
   <div
     class="plot"
+    data-renderer={canvased ? 'canvas' : 'svg'}
+    style:--weight="{weight}px"
     style:height="{height}px"
     bind:clientWidth={() => width, (next) => (width = next || width)}
   >
@@ -445,9 +1249,6 @@
     {#if width > 0}
       <svg {width} {height} aria-hidden="true" in:appear>
         <defs>
-          <clipPath id="plot-{uid}"
-            ><rect x="0" y="0" width={plot} height={bottom + 1.5} /></clipPath
-          >
           <pattern
             id="gap-{uid}"
             width="6"
@@ -458,171 +1259,20 @@
             <line class="hatch" x1="0" y1="0" x2="0" y2="6" />
           </pattern>
         </defs>
-
-        {#each scale.ticks as tick (tick.value)}
-          <g in:appear out:vanish>
-            <line class="rule" x1={gutter} x2={width} y1={sy(tick.value)} y2={sy(tick.value)} />
-            <text class="axis" x="0" y={sy(tick.value)} dominant-baseline="middle">{tick.text}</text
-            >
-          </g>
-        {/each}
-
-        <g transform="translate({gutter} 0)">
-          <g clip-path="url(#plot-{uid})">
-            {#each gaps as [start, end] (start)}
-              <rect
-                x={sx(start)}
-                y={TOP}
-                width={Math.max(0, sx(end) - sx(start))}
-                height={bottom - TOP}
-                fill="url(#gap-{uid})"
-                in:appear
-                out:vanish
-              />
-            {/each}
-
-            {#each limits as limit, i (i)}
-              <rect
-                class="zone tone--{limit.tone}"
-                x="0"
-                y={limit.top}
-                width={plot}
-                height={Math.max(0, limit.line - limit.top)}
-                in:appear
-                out:vanish
-              />
-            {/each}
-
-            {#each tinted as band, i (i)}
-              <g class="tone--{band.tone ?? 'error'}" in:appear out:vanish>
-                <rect class="band" x={band.x} y={TOP} width={band.width} height={bottom - TOP} />
-                <rect class="band-foot" x={band.x} y={bottom - 1} width={band.width} height="3" />
-              </g>
-            {/each}
-
-            {#each drawn as item (item.id)}
-              <g
-                class="series"
-                class:series--dim={front !== null && front !== item.id}
-                data-series={item.id}
-                style:--series={item.color}
-              >
-                <g in:appear out:vanish>
-                  {#if barred}
-                    <path class="bar" d={item.bars} in:appear out:vanish />
-                  {:else}
-                    <g in:appear out:vanish>
-                      {#if display !== 'lines'}
-                        <path class="area" d={item.area} in:appear out:vanish />
-                      {/if}
-                      <path
-                        class="line"
-                        class:line--dashed={item.dashed}
-                        class:line--strong={front === item.id}
-                        d={item.line}
-                      />
-                      {#each item.lone as [x, y], i (i)}
-                        <circle class="dot" cx={x} cy={y} r="4" />
-                      {/each}
-                    </g>
-                  {/if}
-                </g>
-              </g>
-            {/each}
-          </g>
-
-          {#each limits as limit, i (i)}
-            <g in:appear out:vanish>
-              <line
-                class="limit tone--{limit.tone}"
-                x1="0"
-                x2={plot}
-                y1={limit.line}
-                y2={limit.line}
-              />
-              <text class="limit-name" x="4" y={limit.line - 5}>{limit.label}</text>
-            </g>
-          {/each}
-
-          {#each marks as mark (mark.t + mark.label)}
-            {#if inPlot(mark.x)}
-              <g style:--series={mark.color} in:appear out:vanish>
-                <line class="event" x1={mark.x} x2={mark.x} y1={TOP - 4} y2={bottom} />
-                <rect
-                  class="event-head"
-                  x={mark.x - 4}
-                  y={TOP - 8}
-                  width="8"
-                  height="8"
-                  rx="1"
-                  transform="rotate(45 {mark.x} {TOP - 4})"
-                />
-              </g>
-            {/if}
-          {/each}
-
-          {#each tops as top, i (i)}
-            <g in:appear out:vanish>
-              <circle class="knob" cx={top.x} cy={top.y} r="4" style:--series={top.color} />
-              <text
-                class="top"
-                x={Math.min(Math.max(top.x, 24), plot - 24)}
-                y={Math.max(top.y - 9, TOP + 8)}
-                text-anchor="middle">{top.text}</text
-              >
-            </g>
-          {/each}
-
-          {#each rings as ring, i (i)}
-            {#if inPlot(ring.x)}
-              <circle class="ring" cx={ring.x} cy={ring.y} r="8" in:appear out:vanish />
-            {/if}
-          {/each}
-
-          {#if drag}
-            <rect
-              class="picked"
-              x={Math.min(drag.from, drag.to)}
-              y={TOP}
-              width={Math.abs(drag.to - drag.from)}
-              height={bottom - TOP}
-              out:vanish
-            />
-          {/if}
-
-          {#if cross !== null}
-            <g in:appear out:vanish>
-              <line class="cross" x1={cross} x2={cross} y1={TOP} y2={bottom} />
-              {#if !drag}
-                {#each readings as reading (reading.id)}
-                  <circle
-                    class="knob"
-                    class:knob--dim={front !== null && front !== reading.id}
-                    cx={cross}
-                    cy={knobY(reading.id, reading.y)}
-                    r="4"
-                    style:--series={reading.color}
-                  />
-                {/each}
-              {/if}
-            </g>
-          {/if}
-
-          {#each ticks as tick (tick.t)}
-            {#if inPlot(tick.x, 12)}
-              <g in:appear out:vanish>
-                <text
-                  class="axis axis--time"
-                  class:axis--under={cross !== null && Math.abs(tick.x - cross) < nowWidth / 2 + 24}
-                  x={tick.x}
-                  y={height - 6}
-                  text-anchor="middle">{tick.text}</text
-                >
-              </g>
-            {/if}
-          {/each}
-        </g>
+        {@render ground()}
+        {#if !canvased}
+          {@render marking()}
+          {@render over()}
+        {/if}
       </svg>
+      {#if canvased}
+        <ChartCanvas
+          left={gutter}
+          painting={{ width: plot, height: bottom + 1.5, layers: inks, weight }}
+          {front}
+        />
+        <svg class="above" {width} {height} aria-hidden="true">{@render over()}</svg>
+      {/if}
 
       <div class="field" style:left="{gutter}px" style:width="{plot}px">
         {#if cross !== null}
@@ -639,62 +1289,88 @@
         {/if}
         <div
           class="hit"
-          class:hit--zoom={!!onzoom}
+          class:hit--zoom={zooms}
           role="slider"
           tabindex="0"
           aria-label="Time on {label}"
+          aria-describedby="{uid}-summary"
           aria-valuemin={from}
           aria-valuemax={to}
-          aria-valuenow={hover ?? to}
+          aria-valuenow={at ?? to}
           aria-valuetext={spoken}
           style:height="{bottom}px"
           onpointermove={move}
           onpointerdown={down}
           onpointerup={up}
-          onpointercancel={() => {
-            drag = null;
-            leave();
-          }}
+          onpointercancel={drop}
           onpointerleave={leave}
+          ondblclick={() => keeps && announce(link.reset())}
           onkeydown={keydown}
           onblur={leave}
         ></div>
 
-        {#if tip.length && cross !== null}<ChartTip rows={tip} at={cross} {plot} />{/if}
+        {#if keeps && link.resets}<ChartReset onclick={() => announce(link.reset())} />{/if}
+
+        {#if measuring && changes.length && link.measurer === uid}
+          <ChartTip
+            heading="{chartTime(measured!.from, span, false, daily)} – {chartTime(
+              measured!.to,
+              span,
+              false,
+              daily
+            )}"
+            aside={spanText(measured!.to - measured!.from)}
+            rows={changes}
+            at={measuring.x + measuring.width}
+            {plot}
+          />
+        {:else if tip.length && cross !== null}<ChartTip rows={tip} at={cross} {plot} />{/if}
       </div>
     {/if}
+    <ChartNotice {status} {onretry} empty={filled ? undefined : empty} foot={AXIS} />
   </div>
-  {#if named}
-    <ul class="legend" in:appear out:vanish {@attach reflow()}>
-      {#each drawn as item (item.id)}
-        <li
-          class="entry"
-          class:entry--dim={front !== null && front !== item.id}
-          in:arrive
-          out:depart
-        >
-          <button
-            type="button"
-            class="key"
-            {@attach titled(() => item.name)}
-            aria-pressed={pinned === item.id}
-            onpointerenter={() => forward(item.id)}
-            onpointerleave={back}
-            onfocus={(event) => {
-              if (event.currentTarget.matches(':focus-visible')) forward(item.id);
-            }}
-            onblur={back}
-            onclick={() => pin(item.id)}
-            {@attach lift('control')}
+  <p class="summary" id="{uid}-summary">{summary}</p>
+  <div class="names">
+    {#if waiting}
+      <div class="legend"><span class="key"></span></div>
+    {/if}
+    {#if named}
+      <ul class="legend" in:appear out:vanish {@attach reflow()}>
+        {#each drawn as item (item.id)}
+          <li
+            class="entry"
+            class:entry--dim={(front !== null && front !== item.id) || away.has(item.id)}
+            in:arrive
+            out:depart
           >
-            <span class="swatch" class:swatch--dashed={item.dashed} style:--series={item.color}
-            ></span>
-            <span class="name">{item.name}</span>
-          </button>
-        </li>
-      {/each}
-    </ul>
-  {/if}
+            <button
+              type="button"
+              class="key"
+              {@attach titled(() => item.name)}
+              aria-label={hidden.includes(item.id) ? `${item.name}, hidden` : undefined}
+              aria-pressed={isolated === item.id}
+              onpointerenter={() => forward(item.id)}
+              onpointerleave={back}
+              onfocus={(event) => {
+                if (event.currentTarget.matches(':focus-visible')) forward(item.id);
+              }}
+              onblur={back}
+              onclick={(event) => pick(event, item.id)}
+              onkeydown={(event) => {
+                if (event.key.toLowerCase() === 'h' && !event.metaKey && !event.ctrlKey)
+                  hide(item.id);
+              }}
+              {@attach lift('control')}
+            >
+              <span class="swatch" class:swatch--dashed={item.dashed} style:--series={item.color}
+              ></span>
+              <span class="name" class:name--away={hidden.includes(item.id)}>{item.name}</span>
+            </button>
+          </li>
+        {/each}
+      </ul>
+    {/if}
+  </div>
 </figure>
 
 <style>
@@ -702,6 +1378,7 @@
     transition: none;
   }
   .chart {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--gap-control);
@@ -735,6 +1412,9 @@
     inset: 0;
     display: block;
     overflow: visible;
+  }
+  .window {
+    overflow: hidden;
   }
   .probe {
     position: absolute;
@@ -770,7 +1450,10 @@
   .swatch {
     transition: opacity var(--fade-color) var(--curve-out);
   }
-  .series--dim,
+  .series--away {
+    opacity: 0;
+  }
+  .series--dim:not(.series--away),
   .knob--dim,
   .entry--dim .swatch {
     opacity: var(--dim);
@@ -778,7 +1461,7 @@
   .line {
     fill: none;
     stroke: color-mix(in oklab, var(--series) var(--line-strength), var(--text-default));
-    stroke-width: 2px;
+    stroke-width: var(--weight);
     stroke-linejoin: round;
     stroke-linecap: round;
     transition: stroke-width var(--fade-color) var(--curve-out);
@@ -793,6 +1476,41 @@
     fill: var(--series);
     fill-opacity: 0.1;
   }
+  .before {
+    fill: none;
+    stroke: var(--series);
+    stroke-width: 1.5px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 2 4;
+    opacity: 0.55;
+  }
+  .usual {
+    fill: color-mix(in oklab, var(--series) 16%, transparent);
+  }
+  .odd {
+    fill: none;
+    stroke: var(--status-error-solid);
+    stroke-width: 3px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .odd-dot {
+    fill: var(--status-error-solid);
+  }
+  .beat {
+    fill: var(--series);
+    opacity: 0.4;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: beat 1.8s ease-out infinite;
+  }
+  @keyframes beat {
+    to {
+      opacity: 0;
+      transform: scale(2.75);
+    }
+  }
   .bar,
   .dot,
   .event-head {
@@ -802,6 +1520,9 @@
     stroke: var(--series);
     stroke-width: 1;
     stroke-dasharray: 2 3;
+  }
+  .event--near {
+    stroke-dasharray: none;
   }
   .zone {
     fill: color-mix(in oklab, var(--tone) 8%, transparent);
@@ -887,8 +1608,31 @@
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
   }
+  .summary {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .above {
+    pointer-events: none;
+  }
+  .names {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .names:not(:has(> *)) {
+    display: none;
+  }
+  .names > * {
+    grid-area: 1 / 1;
+  }
   .legend {
     position: relative;
+    align-self: start;
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-1) var(--gap-control);
@@ -938,6 +1682,9 @@
     overflow-x: clip;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  .name--away {
+    text-decoration: line-through;
   }
   .swatch {
     flex-shrink: 0;

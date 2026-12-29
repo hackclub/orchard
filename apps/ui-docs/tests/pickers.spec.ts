@@ -52,6 +52,7 @@ test('access menu revokes with the keyboard and keeps focus', async ({ warmPage:
   await opener.focus();
   await page.keyboard.press('Enter');
   const menu = page.getByRole('menu', { name: 'Many sites' });
+  await expect(menu.getByRole('menuitem').first()).toBeFocused();
   await menu.getByRole('textbox', { name: 'Search sites' }).focus();
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('ArrowDown');
@@ -376,7 +377,7 @@ for (const [name, opener] of [
   });
 
 test('a removed tag leaves and the next one slides into its place', async ({ warmPage: page }) => {
-  await gotoDocs(page, at('tag-input'));
+  await gotoDocs(page, `${at('tag-input')}?tempo=1.5`);
   const spots = await page
     .getByRole('main')
     .locator('.ui-tags')

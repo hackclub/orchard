@@ -1,4 +1,4 @@
-import { readdirSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, type Page } from '@playwright/test';
 import { ENTRANCE, STATIC } from '../src/lib/still';
@@ -12,7 +12,14 @@ const folders = (path: string) =>
   readdirSync(path, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map(({ name }) => name);
-const groups = folders(root).map((group) => ({ group, names: folders(root + group) }));
+const groups = folders(root)
+  .map((group) => ({
+    group,
+    names: folders(root + group).filter((name) =>
+      existsSync(`${root}${group}/${name}/Preview.svelte`)
+    )
+  }))
+  .filter(({ names }) => names.length);
 
 const TRAVEL =
   /^(style|transform|translate|scale|rotate|offsetPath|width|height|clipPath|strokeDashoffset|top|left|right|bottom)$/;
@@ -163,7 +170,7 @@ test('the tooltip example starts and ends open however often replay is pressed',
 
 test('the motion control sets the same classes as Orchard', bothWidths, async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await gotoDocs(page, '/components/content/progress');
+  await gotoDocs(page, '/components/metrics/progress');
   const html = page.locator('html');
   const control = page.getByTestId('motion-level');
   const option = (name: string | RegExp) =>

@@ -173,7 +173,7 @@ test.describe('frame', () => {
     await page.evaluate(async () => {
       scrollTo({ top: 400, behavior: 'instant' });
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-      document.querySelector<HTMLElement>('main a[href="/components/content/progress"]')!.click();
+      document.querySelector<HTMLElement>('main a[href="/components/metrics/progress"]')!.click();
       while (location.pathname.endsWith('card')) await new Promise((r) => setTimeout(r));
       history.back();
     });
@@ -243,7 +243,7 @@ test.describe('frame', () => {
   });
 
   test('the highlight glides to the page you pick', async ({ warmPage: page }) => {
-    await gotoDocs(page, '/');
+    await gotoDocs(page, '/?tempo=1.5');
     const nav = page.getByRole('navigation', { name: 'Documentation' });
     const link = nav.getByRole('link', { name: 'Switch', exact: true });
     const frames = await record(
@@ -369,7 +369,7 @@ test.describe('frame', () => {
 
   test('a gallery preview travels into its page', async ({ page }) => {
     const open = async () => {
-      await gotoDocs(page, '/components');
+      await gotoDocs(page, '/components?tempo=2');
       const tile = page.locator('.tiles > li').filter({ hasText: 'Checkbox' }).first();
       const from = (await tile.locator('.art > *').first().boundingBox())!;
       const link = tile.getByRole('link', { name: 'Checkbox' });
@@ -401,7 +401,7 @@ test.describe('frame', () => {
   });
 
   test('code takes the place of the preview and the panel follows', async ({ warmPage: page }) => {
-    await gotoDocs(page, '/components/forms/button');
+    await gotoDocs(page, '/components/forms/button?tempo=1.5');
     const example = page.getByRole('region', { name: 'Preview', exact: true });
     const frames = await slowly(page, () =>
       record(

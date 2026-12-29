@@ -12,6 +12,12 @@
         'Each has an id, points of { x, y } with x in milliseconds, and can have a label, tone, color or dashed. A null y is a gap.'
     },
     { name: 'from, to', type: 'number', description: 'The range shown, in milliseconds.' },
+    {
+      name: 'source',
+      type: 'string',
+      description:
+        'Names what the data is about, such as the service or query. Change it together with the data. When it changes, numbers held by a zoom or a pause are dropped.'
+    },
     { name: 'label', type: 'string', description: 'What is measured.' },
     { name: 'format', type: '(value: number) => string', description: 'Writes a value.' },
     {
@@ -76,17 +82,93 @@
       description: 'The series brought forward. Can be bound.'
     },
     {
+      name: 'isolated',
+      type: 'string | null',
+      default: 'null',
+      description: 'The only series shown. A click on its name sets it. Can be bound.'
+    },
+    {
+      name: 'hidden',
+      type: 'string[]',
+      default: '[]',
+      description: 'Series switched off. Alt and a click on a name adds one. Can be bound.'
+    },
+    {
+      name: 'compare',
+      type: 'ChartCompare | null',
+      default: 'null',
+      description:
+        'An earlier period as dotted lines: { label, offset, series? }. Without series the older points are used.'
+    },
+    {
+      name: 'expected',
+      type: 'ChartExpected[]',
+      default: '[]',
+      description:
+        'The usual range of a series. What falls outside is red. expectedRange makes one.'
+    },
+    {
+      name: 'notes, onnote',
+      type: 'ChartNote[], (t: number) => void',
+      description: 'Notes on the chart, and where to add one.'
+    },
+    {
+      name: 'ranges, range, onrange',
+      type: 'ChartRangeOption[], string | null, (from, to, range) => void',
+      description: 'Presets above the chart, with zoom controls.'
+    },
+    {
+      name: 'zoomable',
+      type: 'boolean',
+      description: 'Zooms by itself. On with ranges or inside a Metric group.'
+    },
+    {
+      name: 'drag',
+      type: "'zoom' | 'measure'",
+      default: "'zoom'",
+      description: 'What a drag or two fingers do. Shift does the other. Can be bound.'
+    },
+    {
       name: 'onzoom',
       type: '(from: number, to: number) => void',
-      description: 'Lets people drag over a range.'
+      description: 'Someone dragged over a range.'
+    },
+    {
+      name: 'live, paused',
+      type: 'boolean',
+      default: 'false',
+      description: 'New points slide in, and paused holds the picture still.'
+    },
+    {
+      name: 'seriesCount',
+      type: 'number',
+      default: '0',
+      description: 'How many series to keep room for while they load.'
+    },
+    {
+      name: 'status, onretry, empty',
+      type: "'ready' | 'loading' | 'error' | 'reconnecting', () => void, string",
+      default: "'ready'",
+      description: 'Every state keeps the same size.'
+    },
+    {
+      name: 'renderer',
+      type: "'auto' | 'svg' | 'canvas'",
+      default: "'auto'",
+      description: 'Large data goes to a canvas by itself.'
     }
   ];
 
   const keys = [
     { keys: ['←', '→'], action: 'Picks the previous or next time' },
+    { keys: ['Page up', 'Page down'], action: 'Moves ten times on or back' },
     { keys: ['Home', 'End'], action: 'Picks the first or last time' },
+    { keys: ['Shift', '→'], action: 'Measures from the time picked' },
+    { keys: ['Enter'], action: 'Zooms to what is measured' },
+    { keys: ['+', '-'], action: 'Zooms in or out' },
+    { keys: ['Backspace'], action: 'Goes back one zoom' },
     { keys: ['Escape'], action: 'Stops picking' },
-    { keys: ['Enter'], action: 'On a name in the legend, keeps that series in front' }
+    { keys: ['Space'], action: 'On a name in the legend, shows only that series' }
   ];
 
   const MINUTE = 60_000;

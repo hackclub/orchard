@@ -21,7 +21,7 @@ function scalars(of: (key: Scalar) => number): Record<Scalar, number> {
 }
 
 const LIVE_GAP = 1000;
-const MOST_POINTS = 6000;
+const MOST_POINTS = 8000;
 
 function between(points: readonly Plotted[], pushes: readonly (Push | null)[], x: number) {
   if (!points.length || x < points[0].x || x > points[points.length - 1].x) return null;
@@ -186,12 +186,11 @@ export class ChartMotion {
     const live = streams(before, next);
     const rushed = live && now - this.#lastLive < LIVE_GAP * 0.9;
     if (live) this.#lastLive = now;
-    if (motionLevel() !== 'full' || document.hidden || rushed || count > MOST_POINTS)
-      return this.#rest();
+    if (motionLevel() !== 'full' || document.hidden || rushed) return this.#rest();
     const old = this.#offset;
     const shown = posed(before, old, this.#a, this.#b);
     const speeds = old && speedsOf(old, this.#aSpeed, this.#bSpeed);
-    this.#offset = offsetTo(shown, speeds, next);
+    this.#offset = offsetTo(shown, speeds, count > MOST_POINTS ? { ...next, layers: [] } : next);
     this.#a = 1;
     this.#b = 0;
     this.#aSpeed = 0;
