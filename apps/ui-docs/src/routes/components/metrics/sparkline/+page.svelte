@@ -9,6 +9,52 @@
       description: 'Oldest first. null leaves a gap.'
     },
     {
+      name: 'variant',
+      type: "'area' | 'line' | 'bar' | 'winloss'",
+      default: "'area'",
+      description: 'winloss shows only which side of base each value is on.'
+    },
+    {
+      name: 'markers',
+      type: "boolean | ('min' | 'max' | 'last')[]",
+      default: 'false',
+      description: 'Dots on the lowest, highest and newest value.'
+    },
+    {
+      name: 'band',
+      type: '[low: number, high: number]',
+      description: 'A quiet range behind the line, such as normal.'
+    },
+    {
+      name: 'previous',
+      type: '(number | null)[]',
+      description: 'An earlier period, dotted.'
+    },
+    {
+      name: 'base',
+      type: 'number',
+      default: '0',
+      description: 'Where bars start, and what wins and losses are against.'
+    },
+    {
+      name: 'delta, better',
+      type: "boolean, 'up' | 'down' | 'neither'",
+      default: 'false',
+      description: 'The change beside it, and which way is good.'
+    },
+    {
+      name: 'live',
+      type: 'boolean',
+      default: 'false',
+      description: 'A beating dot on the newest value.'
+    },
+    {
+      name: 'formatIndex',
+      type: '(index: number) => string',
+      description: 'Names the time picked. With it, a callout shows the value.'
+    },
+    { name: 'color', type: 'string', description: 'A series colour, in place of a tone.' },
+    {
       name: 'tone',
       type: "'accent' | 'neutral' | 'success' | 'warning' | 'error'",
       default: "'neutral'",
@@ -90,6 +136,26 @@
           <Button size="sm" onclick={() => (shown = [...shown].reverse())}>New values</Button>
         </div>
       </div>
+    </State>
+    <State align="fill" label="Line"><Sparkline {values} variant="line" /></State>
+    <State align="fill" label="Bars"><Sparkline {values} variant="bar" /></State>
+    <State align="fill" label="Wins and losses">
+      <Sparkline values={[3, 5, -2, 4, -1, -6, 2, 0, 7, 4]} variant="winloss" tone="success" />
+    </State>
+    <State align="fill" label="Lowest, highest and newest">
+      <Sparkline {values} markers height={32} />
+    </State>
+    <State align="fill" label="Normal range">
+      <Sparkline {values} band={[40, 70]} height={32} variant="line" />
+    </State>
+    <State align="fill" label="Against last week">
+      <Sparkline {values} previous={values.map((value, i) => value * 0.7 + i)} height={32} />
+    </State>
+    <State align="fill" label="With the change">
+      <Sparkline {values} delta better="up" tone="success" />
+    </State>
+    <State align="fill" label="Tiny">
+      <Sparkline {values} height={12} />
     </State>
   </StateGrid>
 

@@ -164,6 +164,7 @@
   .seg--grow {
     display: flex;
     width: 100%;
+    min-width: 0;
   }
   .seg--grow > .opt,
   .seg--grow > :global(.anchor) {

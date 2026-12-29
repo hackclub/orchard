@@ -54,12 +54,23 @@ function presenceOf(node: HTMLElement): Presence {
   };
 }
 
-function hold(node: HTMLElement) {
+function* fades(node: HTMLElement) {
   for (const animation of node.getAnimations()) {
     const effect = animation.effect;
     if (!(effect instanceof KeyframeEffect) || effect.target !== node) continue;
-    if (effect.getKeyframes().some((frame) => 'opacity' in frame)) animation.pause();
+    if (effect.getKeyframes().some((frame) => 'opacity' in frame)) yield { animation, effect };
   }
+}
+
+function hold(node: HTMLElement) {
+  for (const { animation } of fades(node)) animation.pause();
+}
+
+function steady(node: HTMLElement, start: 'introstart' | 'outrostart') {
+  const cover = () => {
+    for (const { effect } of fades(node)) effect.updateTiming({ fill: 'both' });
+  };
+  node.addEventListener(start, () => queueMicrotask(cover), { once: true });
 }
 
 type Pin = { position: string; left: string; top: string; width: string; height: string };
@@ -148,6 +159,7 @@ export function arrive(node: HTMLElement, { change }: ChangeOptions = {}): Trans
       easing: cubicOut,
       css: (t) => presenceCss(t, level, from)
     };
+  steady(node, 'introstart');
   const { duration, easing } = springEasing(SPRINGS.pop);
   const lags = !back && !!node.parentElement && flows.has(node.parentElement);
   return {
@@ -176,6 +188,7 @@ function departure(node: HTMLElement, change: Change | undefined): TransitionCon
       easing: cubicOut,
       css: (t) => presenceCss(t, level, ABSENT, to)
     };
+  steady(node, 'outrostart');
   const { duration, easing } = springEasing(exitSpec(SPRINGS.pop));
   return { duration: duration * tempo(), easing, css: (t) => presenceCss(t, level, ABSENT, to) };
 }

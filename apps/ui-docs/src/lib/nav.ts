@@ -31,7 +31,25 @@ export const screens: NavItem[] = [
   { href: '/screens/setup', title: 'Setup' }
 ];
 
-const GROUP_ORDER = ['forms', 'overlays', 'content', 'navigation', 'shell'];
+const GROUP_ORDER = ['forms', 'overlays', 'content', 'metrics', 'navigation', 'shell'];
+const GROUP_TITLES: Record<string, string> = { metrics: 'Metrics & charts' };
+const FIRST = ['overview'];
+
+const MOVED: Record<string, string> = Object.fromEntries(
+  [
+    'content/metric',
+    'content/progress',
+    'data/capacity-list',
+    'data/metric-panel',
+    'data/ring',
+    'data/severity-meter',
+    'data/sparkline',
+    'data/time-chart',
+    'data/top-list'
+  ].map((path) => [`/components/${path}`, `/components/metrics/${path.split('/')[1]}`])
+);
+
+export const movedTo = (pathname: string) => MOVED[pathname.replace(/\/$/, '')];
 
 export function sentenceCase(slug: string): string {
   const words = slug
@@ -49,6 +67,7 @@ function routeOf(key: string): string {
 const components = new Map<string, NavItem[]>();
 for (const key of Object.keys(componentPages)) {
   const [, , group, name] = routeOf(key).split('/');
+  if (group.startsWith('[')) continue;
   const items = components.get(group) ?? [];
   items.push({ href: routeOf(key), title: sentenceCase(name) });
   components.set(group, items);
@@ -62,8 +81,13 @@ export const componentGroups: NavGroup[] = [...components.entries()]
   })
   .map(([id, items]) => ({
     id,
-    title: sentenceCase(id),
-    items: items.sort((a, b) => a.title.localeCompare(b.title))
+    title: GROUP_TITLES[id] ?? sentenceCase(id),
+    items: items.sort(
+      (a, b) =>
+        Number(FIRST.some((name) => b.href.endsWith(`/${name}`))) -
+          Number(FIRST.some((name) => a.href.endsWith(`/${name}`))) ||
+        a.title.localeCompare(b.title)
+    )
   }));
 
 export const componentCount = componentGroups.reduce((n, g) => n + g.items.length, 0);

@@ -333,7 +333,7 @@ for (const [slug, label, marks] of [
   test(`${label} ${slug}: the selection and its ring travel together`, async ({
     warmPage: page
   }) => {
-    await gotoDocs(page, `/components/forms/${slug}`);
+    await gotoDocs(page, `/components/forms/${slug}?tempo=1.5`);
     const group = state(page, label).getByRole('radiogroup');
     const first = group.getByRole('radio').first();
     await first.evaluate((el: HTMLElement) => el.click());
