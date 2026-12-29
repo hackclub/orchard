@@ -81,7 +81,7 @@
 	<meta name="robots" content="index,follow" />
 </svelte:head>
 
-<div class="sp">
+<div class="sp page-measure">
 	{#if error}
 		<div class="sp-empty">
 			<span class="sp-empty-title">{error}</span>
@@ -180,8 +180,6 @@
 <style>
 	.sp {
 		--page-w: 44rem;
-		max-width: var(--page-w);
-		margin: 0 max(0px, round(down, (100% - var(--page-w)) / 2, var(--space-1)));
 		padding: var(--space-12) var(--space-5) var(--space-12);
 		display: flex;
 		flex-direction: column;

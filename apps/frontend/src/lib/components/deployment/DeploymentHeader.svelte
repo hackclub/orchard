@@ -174,7 +174,7 @@
 		{#if deployChip}
 			<StatusBadge meta={deployChip.meta} tone={deployChip.tone} steps={deployChip.steps} />
 		{:else if verdictChip && verdictHref}
-			<a class="dh-verdict" href={verdictHref} data-sveltekit-noscroll>
+			<a class="dh-verdict" data-lift="control" href={verdictHref} data-sveltekit-noscroll>
 				<StatusBadge meta={verdictChip} />
 			</a>
 		{:else if verdictChip}
@@ -270,7 +270,8 @@
 	<div class="dh-facts">
 		{#if primaryDomain}
 			<a
-				class="dh-domain"
+				class="dh-domain lift-text"
+				data-lift="control"
 				href={ingressUrl(primaryDomain)}
 				target="_blank"
 				rel="noopener noreferrer"
@@ -305,7 +306,9 @@
 		{#if repoLabel || _commitLead}
 			<Tooltip text={sourceTitle} delay={200}>
 				<a
-					class="dh-source"
+					class="dh-source lift-text"
+					style:--lift-rise="var(--lift-rise-control)"
+					data-lift="control"
 					href={commitUrl ?? deployment.githubRepo?.replace(/\.git$/, '') ?? undefined}
 					target="_blank"
 					rel="noopener noreferrer"
@@ -508,7 +511,7 @@
 		border-radius: var(--radius-pill);
 		color: inherit;
 		text-decoration: none;
-		transition: opacity var(--fade-in) var(--curve-out);
+		--motion-also: opacity var(--fade-in) var(--curve-out);
 	}
 	@media (hover: hover) and (pointer: fine) {
 		.dh-verdict:hover {

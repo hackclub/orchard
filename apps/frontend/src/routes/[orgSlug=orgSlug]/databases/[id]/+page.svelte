@@ -1574,7 +1574,7 @@
 	});
 </script>
 
-<div class="db-page">
+<div class="db-page page-measure">
 	{#if loading}
 		<div class="db-skeleton">
 			<div style="margin-bottom: var(--space-6);">
@@ -2101,8 +2101,6 @@
 		flex-direction: column;
 		gap: var(--space-5);
 		--page-w: 100rem;
-		max-width: var(--page-w);
-		margin: 0 max(0px, round(down, (100% - var(--page-w)) / 2, var(--space-1)));
 		padding: var(--space-6) var(--page-gutter);
 	}
 	.db-page :global(.bc) {

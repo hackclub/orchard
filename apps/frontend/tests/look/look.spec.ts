@@ -27,13 +27,16 @@ const SCREENS: Record<string, string> = {
 };
 
 const OVERVIEW = '**/apiv1/overview/orgs/ysws';
-const EMPTY = { projects: [], deployments: [], databases: [] };
+const EMPTY = {
+	organization: { id: '1543f857-7d13-440a-851e-cca398ead727', slug: 'ysws', name: 'YSWS' },
+	currentMember: { role: 'owner', synthetic: false },
+	projects: [],
+	deployments: [],
+	databases: []
+};
 
 const STATES: Record<string, (route: Route) => Promise<void>> = {
-	empty: async (route) => {
-		const response = await route.fetch();
-		await route.fulfill({ response, json: { ...(await response.json()), ...EMPTY } });
-	},
+	empty: (route) => route.fulfill({ json: EMPTY }),
 	loading: () => new Promise(() => {}),
 	error: (route) => route.fulfill({ status: 500, json: { error: 'The database is away' } })
 };

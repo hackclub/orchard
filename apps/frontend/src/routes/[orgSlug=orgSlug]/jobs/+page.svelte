@@ -136,7 +136,7 @@
 	<title>Jobs · Orchard</title>
 </svelte:head>
 
-<div class="jobs-page">
+<div class="jobs-page page-measure">
 	<div class="jobs-page-header">
 		<div>
 			<h1 class="jobs-page-title">Jobs</h1>

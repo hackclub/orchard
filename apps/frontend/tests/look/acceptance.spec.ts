@@ -60,19 +60,49 @@ async function show(
 const wide = (page: Page) =>
 	page.evaluate(() => {
 		const room = document.documentElement.clientWidth;
-		const page = document.documentElement.scrollWidth;
-		const scrolls = (el: Element) => {
-			for (let up = el.parentElement; up; up = up.parentElement)
-				if (getComputedStyle(up).overflowX !== 'visible') return true;
-			return false;
+		const name = (el: Element) => `${el.tagName.toLowerCase()}.${[...el.classList].join('.')}`;
+		const shells = [
+			document.documentElement,
+			...document.querySelectorAll('.app-shell, .app-col, .app-main')
+		]
+			.filter((el) => el.scrollWidth > el.clientWidth)
+			.map((el) => `${name(el)} is ${el.scrollWidth} wide in ${el.clientWidth}`);
+		const span = (el: Element) => {
+			const words = [...el.childNodes].filter(
+				(node) => node.nodeType === Node.TEXT_NODE && node.textContent!.trim()
+			);
+			if (!words.length) return el.getBoundingClientRect();
+			const range = document.createRange();
+			range.setStartBefore(words[0]);
+			range.setEndAfter(words.at(-1)!);
+			return range.getBoundingClientRect();
 		};
-		const over = [...document.body.querySelectorAll('*')]
+		const cutBy = (el: Element) => {
+			const { left, right } = span(el);
+			for (let up: Element | null = el; up && up !== document.body; up = up.parentElement) {
+				if (up.matches('.app-shell, .app-col, .app-main')) break;
+				const { overflowX, textOverflow } = getComputedStyle(up);
+				if (overflowX === 'visible') continue;
+				if (/auto|scroll/.test(overflowX) || textOverflow === 'ellipsis') return null;
+				const box = up.getBoundingClientRect();
+				if (right > box.right + 1 || left < box.left - 1) return name(up);
+			}
+			return right > room + 1 || left < -1 ? 'the window' : null;
+		};
+		const cut = [...document.body.querySelectorAll('*')]
 			.filter((el) => el.checkVisibility({ visibilityProperty: true, opacityProperty: true }))
-			.filter((el) => !el.closest('svg, [aria-hidden=true]') && !scrolls(el))
-			.map((el) => ({ el, box: el.getBoundingClientRect() }))
-			.filter(({ box }) => box.right > room + 0.5 || box.left < -0.5)
-			.map(({ el, box }) => `${el.tagName}.${el.className} ${box.left} to ${box.right}`);
-		return page > room ? [`the page is ${page} wide in ${room}`, ...over] : over;
+			.filter((el) => !el.closest('svg, [aria-hidden=true], [inert], .sr, .sr-only'))
+			.filter(
+				(el) =>
+					el.matches('a, button, input, select, textarea, img, [data-surface]') ||
+					[...el.childNodes].some(
+						(node) => node.nodeType === Node.TEXT_NODE && node.textContent!.trim()
+					)
+			)
+			.map((el) => ({ el, by: cutBy(el) }))
+			.filter(({ by }) => by)
+			.map(({ el, by }) => `${name(el)} "${el.textContent!.trim().slice(0, 30)}" is cut by ${by}`);
+		return [...shells, ...cut];
 	});
 
 const edges = (page: Page) =>
@@ -126,7 +156,14 @@ test.describe('fits the window and the grid', () => {
 				});
 });
 
-type Look = { ring: string; move: string; shadow: string; wash: string; plate: string };
+type Look = {
+	ring: string;
+	move: string;
+	rise: string;
+	shadow: string;
+	wash: string;
+	plate: string;
+};
 type Need = 'lift' | 'highlight' | 'ring';
 type Stop = { id: string; name: string; need: Need };
 
@@ -170,7 +207,21 @@ async function watchFocus(page: Page) {
 					.flatMap((one) => ['', '::before', '::after'].map((part) => moved(one, part)))
 					.filter(Boolean)
 					.join('|'),
-				shadow: all(({ boxShadow }) => boxShadow),
+				rise: around(el)
+					.map((one) => moved(one, ''))
+					.filter(Boolean)
+					.join('|'),
+				shadow: around(el)
+					.flatMap((one) =>
+						['', '::before', '::after'].map((part) => {
+							const { boxShadow, opacity } = getComputedStyle(one, part || undefined);
+							const halo = !part && one.closest('[data-on-media]');
+							return halo || boxShadow === 'none' || opacity === '0'
+								? ''
+								: `${boxShadow} ${opacity}`;
+						})
+					)
+					.join('|'),
 				wash: all((style) => `${style.backgroundColor} ${style.opacity}`),
 				plate: plates
 					.map((plate) => {
@@ -180,17 +231,17 @@ async function watchFocus(page: Page) {
 					.join('|')
 			};
 		};
+		const FIELDS =
+			'input:not([type=checkbox], [type=radio]), textarea, select, [role=slider], [role=log], [tabindex]:not(a, button)';
+		const ITEMS =
+			'[aria-haspopup], [role=combobox], [role=tab], [role=radio], [role=menuitem], [role=option]';
+		const GROUPS =
+			'nav, header.topbar, table, [role=tablist], [role=radiogroup], [role=toolbar], [role=menu], [role=listbox], .lv-actions, .stepper';
+		const CHOSEN = '[aria-selected=true], [aria-checked=true], [aria-current]';
 		const need = (el: Element) => {
-			if (el.matches('input, textarea, select, [role=slider], [role=log]')) return 'ring';
-			if (el.matches('[aria-selected=true], [aria-checked=true], [aria-current]')) return 'ring';
-			if (
-				el.matches('[aria-haspopup], [role=combobox], [role=tab], [role=radio]') ||
-				el.closest('.lv-actions, .stepper')
-			)
-				return 'highlight';
-			if (el.matches('[data-lift]') || el.closest('[data-lift]')) return 'lift';
-			if (el.closest('nav[aria-label=Main], header.topbar')) return 'highlight';
-			return 'ring';
+			if (el.matches(FIELDS)) return 'ring';
+			if (el.matches(ITEMS) || el.closest(GROUPS)) return el.matches(CHOSEN) ? 'ring' : 'highlight';
+			return 'lift';
 		};
 		let count = 0;
 		Object.assign(window, {
@@ -258,8 +309,8 @@ test.describe('focus', () => {
 					const wrong = stops.flatMap(({ stop: { name: what, need }, on, off }) => {
 						const changed = (keys: (keyof Look)[]) => keys.some((key) => on[key] !== off[key]);
 						if (!/[2-9]px/.test(on.ring) || !changed(['ring'])) return [`${what} has no ring`];
-						if (need === 'lift' && !changed(['move', 'shadow'])) return [`${what} doesn't lift`];
-						if (need === 'highlight' && !changed(['move', 'shadow', 'wash', 'plate']))
+						if (need === 'lift' && !changed(['rise', 'shadow'])) return [`${what} doesn't lift`];
+						if (need === 'highlight' && !changed(['rise', 'shadow', 'wash', 'plate']))
 							return [`${what} isn't highlighted`];
 						return [];
 					});
@@ -300,6 +351,13 @@ test.describe('reduced motion', () => {
 					await twice(page);
 					const on = await lookOf(page, id);
 					if (on?.move !== off.move) moved.push(`${id} moves on hover: ${off.move} to ${on?.move}`);
+					await page.mouse.down();
+					await twice(page);
+					const down = await lookOf(page, id);
+					await page.mouse.move(0, 0);
+					await page.mouse.up();
+					if (down?.move !== off.move)
+						moved.push(`${id} moves on press: ${off.move} to ${down?.move}`);
 				}
 				expect(moved).toEqual([]);
 			});
@@ -343,7 +401,7 @@ const SURFACES: Record<string, Surface> = {
 	},
 	menu: {
 		find: '.ui-menu:popover-open',
-		screen: 'dashboard',
+		screen: 'deployment',
 		widths: WIDTHS,
 		open: (page) =>
 			page
