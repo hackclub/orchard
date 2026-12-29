@@ -38,7 +38,10 @@
 
   const last = $derived(values.length - 1);
   const barred = $derived(variant === 'bar' || variant === 'winloss');
-  const shape = $derived(shapeOf(height));
+  const plain = $derived(
+    variant === 'area' && !markers && !band && !previous && !delta && !live && !color
+  );
+  const shape = $derived(shapeOf(height, plain));
   const pad = $derived((shape.pad / height) * 100);
   const zero = $derived(base ?? 0);
 
