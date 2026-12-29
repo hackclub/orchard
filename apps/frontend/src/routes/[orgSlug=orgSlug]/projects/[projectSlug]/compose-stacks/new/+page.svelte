@@ -441,8 +441,9 @@
 
 <style>
 	.cs-page {
-		max-width: 44rem;
-		margin: 0 auto;
+		--page-w: 44rem;
+		max-width: var(--page-w);
+		margin: 0 max(0px, round(down, (100% - var(--page-w)) / 2, var(--space-1)));
 		padding: var(--space-6) var(--page-gutter) var(--space-12);
 	}
 
@@ -510,10 +511,6 @@
 		line-height: var(--lh-caption);
 		font-weight: 600;
 		color: var(--surface-muted);
-		text-transform: uppercase;
-		font-feature-settings: var(--font-features-caps);
-		--rond: var(--rond-caps);
-		letter-spacing: 0.05em;
 	}
 
 	.cs-owner-row {

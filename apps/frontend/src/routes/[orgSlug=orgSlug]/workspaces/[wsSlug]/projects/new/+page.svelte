@@ -266,9 +266,7 @@
 		{:else if workspace}
 			<div class="mx-auto flex max-w-2xl flex-col gap-6">
 				<Card padding="lg">
-					<p class="text-xs uppercase type-caps tracking-wide" style="color: var(--surface-muted);">
-						Create
-					</p>
+					<p class="text-xs font-medium" style="color: var(--surface-muted);">Create</p>
 					<h1 class="mt-1 text-2xl font-bold" style="color: var(--center-channel-color);">
 						New project
 					</h1>

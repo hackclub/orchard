@@ -747,7 +747,13 @@
 	let workloadSort = $state<TableSort | null>({ id: 'verdict', dir: 'asc' });
 	const VERDICT_RANK: Record<Verdict, number> = { under: 0, over: 1, ok: 2, unknown: 3 };
 	const WORKLOAD_COLUMNS: TableColumn<ProvisioningRow>[] = [
-		{ id: 'name', label: 'Workload', sortable: true, sortValue: (r) => r.name },
+		{
+			id: 'name',
+			label: 'Workload',
+			width: 'minmax(12rem, 1fr)',
+			sortable: true,
+			sortValue: (r) => r.name
+		},
 		{
 			id: 'cpu',
 			label: 'CPU used',
@@ -782,7 +788,13 @@
 	let memberQuery = $state('');
 	let memberSort = $state<TableSort | null>({ id: 'cpu', dir: 'desc' });
 	const MEMBER_COLUMNS: TableColumn<MemberRow>[] = [
-		{ id: 'member', label: 'Member', sortable: true, sortValue: (m) => memberName(m) },
+		{
+			id: 'member',
+			label: 'Member',
+			width: 'minmax(12rem, 1fr)',
+			sortable: true,
+			sortValue: (m) => memberName(m)
+		},
 		{ id: 'role', label: 'Role', width: '7rem', sortable: true, sortValue: (m) => m.role },
 		{
 			id: 'cpu',
@@ -1272,8 +1284,9 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-5);
-		max-width: 100rem;
-		margin: 0 auto;
+		--page-w: 100rem;
+		max-width: var(--page-w);
+		margin: 0 max(0px, round(down, (100% - var(--page-w)) / 2, var(--space-1)));
 		padding: var(--space-6) var(--page-gutter);
 	}
 	.usage-bar {

@@ -39,9 +39,11 @@
 		Skeleton,
 		StepDots,
 		StepPipeline,
+		Table,
 		Tabs,
 		draftError,
-		tip
+		tip,
+		type TableColumn
 	} from '@orchardlabs/ui';
 	import MoveResourceModal from '$lib/components/MoveResourceModal.svelte';
 	import { JobStatusBadge, draftToPayload, stepToDraft } from '$lib/components/jobs';
@@ -87,6 +89,18 @@
 	const activeRun = $derived(
 		job?.lastRun && ['pending', 'running'].includes(job.lastRun.status) ? job.lastRun : null
 	);
+
+	const RUN_COLUMNS: TableColumn<JobRun>[] = [
+		{ id: 'run', label: 'Run', width: 'minmax(3.5rem, 1fr)' },
+		{ id: 'status', label: 'Status', width: '7.5rem' },
+		{ id: 'trigger', label: 'Trigger', width: 'minmax(0, 1.5fr)', from: 'sm' },
+		{ id: 'started', label: 'Started', width: '7rem', from: 'sm' },
+		{ id: 'duration', label: 'Duration', width: '5rem' },
+		{ id: 'steps', label: 'Steps', width: '5rem', from: 'md' },
+		{ id: 'actions', width: 'max-content', align: 'end' }
+	];
+	const triggerName = (run: JobRun) =>
+		run.trigger === 'cron' ? 'Schedule' : (run.triggeredBy?.name ?? 'Manual');
 
 	const runsQuery = createQuery(() => ({
 		...jobRunsQueryOptions(jobId),
@@ -411,60 +425,43 @@
 				</div>
 			</div>
 		{:else if activeTab === 'runs'}
-			<Card>
+			<Card flush>
 				{#if runs.length === 0}
 					<EmptyState title="No runs yet">
 						<Button variant="primary" loading={runningNow} onclick={runNow}>Run now</Button>
 					</EmptyState>
 				{:else}
-					<table class="job-runs-table">
-						<thead>
-							<tr>
-								<th>Run</th>
-								<th>Status</th>
-								<th>Trigger</th>
-								<th>Started</th>
-								<th>Duration</th>
-								<th>Steps</th>
-								<th></th>
-							</tr>
-						</thead>
-						<tbody>
-							{#each runs as run (run.id)}
-								<tr
-									class="job-runs-row"
-									onclick={() => goto(`/${orgSlug}/jobs/${jobId}/runs/${run.id}`)}
+					<Table
+						inset={false}
+						label="Runs"
+						columns={RUN_COLUMNS}
+						rows={runs}
+						rowKey={(run) => run.id}
+						rowHref={(run) => `/${orgSlug}/jobs/${jobId}/runs/${run.id}`}
+						rowLabel={(run) => `Run #${run.number}`}
+					>
+						{#snippet cell(run, col)}
+							{#if col.id === 'run'}
+								<span class="type-ident">#{run.number}</span>
+							{:else if col.id === 'status'}
+								<JobStatusBadge status={run.status} />
+							{:else if col.id === 'trigger'}
+								<span class="job-runs-muted" {@attach tip(() => triggerName(run))}
+									>{triggerName(run)}</span
 								>
-									<td class="type-ident">#{run.number}</td>
-									<td><JobStatusBadge status={run.status} /></td>
-									<td class="job-runs-muted">
-										{run.trigger === 'cron' ? 'Schedule' : (run.triggeredBy?.name ?? 'Manual')}
-									</td>
-									<td class="job-runs-muted" {@attach tip(() => run.startedAt ?? '')}>
-										{relTime(run.startedAt ?? run.createdAt)}
-									</td>
-									<td><LiveDuration startedAt={run.startedAt} finishedAt={run.finishedAt} /></td>
-									<td>
-										<StepDots steps={run.steps ?? []} />
-									</td>
-									<td>
-										{#if ['pending', 'running'].includes(run.status)}
-											<Button
-												variant="ghost"
-												size="sm"
-												onclick={(e: MouseEvent) => {
-													e.stopPropagation();
-													cancelRun(run.id);
-												}}
-											>
-												Cancel
-											</Button>
-										{/if}
-									</td>
-								</tr>
-							{/each}
-						</tbody>
-					</table>
+							{:else if col.id === 'started'}
+								<span class="job-runs-muted" {@attach tip(() => run.startedAt ?? '')}
+									>{relTime(run.startedAt ?? run.createdAt)}</span
+								>
+							{:else if col.id === 'duration'}
+								<LiveDuration startedAt={run.startedAt} finishedAt={run.finishedAt} />
+							{:else if col.id === 'steps'}
+								<StepDots steps={run.steps ?? []} />
+							{:else if ['pending', 'running'].includes(run.status)}
+								<Button variant="ghost" size="sm" onclick={() => cancelRun(run.id)}>Cancel</Button>
+							{/if}
+						{/snippet}
+					</Table>
 					{#if nextCursor}
 						<div class="job-runs-more">
 							<Button variant="secondary" size="sm" loading={loadingMore} onclick={loadMore}>

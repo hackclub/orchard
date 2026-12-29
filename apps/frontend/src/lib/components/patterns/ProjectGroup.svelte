@@ -38,15 +38,6 @@
 		children: Snippet;
 	} = $props();
 
-	function fadeOverflow(el: HTMLElement) {
-		const check = () => el.toggleAttribute('data-overflow', el.scrollWidth > el.clientWidth + 1);
-		const ro = new ResizeObserver(check);
-		ro.observe(el);
-		for (const child of el.children) ro.observe(child);
-		check();
-		return () => ro.disconnect();
-	}
-
 	let host = $state<HTMLElement>();
 	let iconEl = $state<HTMLElement>();
 	let mesh = $state<string | null>(background ? bakedBlur(background) : null);
@@ -109,14 +100,12 @@
 			<span class="text">
 				<span class="name" {@attach tip(() => name)} {@attach sharedPart('name', href)}>{name}</span
 				>
-				<span class="meta" {@attach fadeOverflow}>
-					{#if owner}<span class="owner">{owner}</span>{/if}
+				<span class="meta">
+					{#if owner}<span class="fact owner">{owner}</span>{/if}
 					{#each counts as c, i (i)}
-						{#if owner || i > 0}<span class="sep" aria-hidden="true"></span>{/if}<span>{c}</span>
+						<span class="fact">{c}</span>
 					{/each}
-					{#if updatedAt}<span class="sep" aria-hidden="true"></span><RelativeTime
-							date={updatedAt}
-						/>{/if}
+					{#if updatedAt}<span class="fact"><RelativeTime date={updatedAt} /></span>{/if}
 				</span>
 			</span>
 		</button>
@@ -364,8 +353,12 @@
 	}
 	.meta {
 		display: flex;
+		flex-wrap: wrap;
+		align-content: flex-start;
 		align-items: center;
-		gap: var(--gap-related);
+		gap: var(--space-4) var(--gap-related);
+		box-sizing: content-box;
+		height: 1lh;
 		min-width: 0;
 		overflow: hidden;
 		white-space: nowrap;
@@ -376,21 +369,31 @@
 		padding-block: var(--space-1);
 		margin-block: calc(var(--space-1) * -1);
 	}
-	.meta:global([data-overflow]) {
-		mask-image: linear-gradient(90deg, black calc(100% - 1.5rem), transparent);
+	@supports (text-box: trim-both cap alphabetic) {
+		.meta {
+			height: 1cap;
+		}
 	}
-	.meta > :global(*) {
+	.fact {
+		position: relative;
+		max-width: 100%;
 		text-box: trim-both cap alphabetic;
+	}
+	.fact:not(:first-child) {
+		padding-left: calc(var(--gap-related) + 2px);
+	}
+	.fact:not(:first-child)::before {
+		content: '';
+		position: absolute;
+		top: calc(50% - 1px);
+		left: 0;
+		width: 2px;
+		height: 2px;
+		border-radius: 50%;
+		background: var(--h-muted);
 	}
 	.owner {
 		color: var(--h-fg);
-	}
-	.sep {
-		width: 2px;
-		height: 2px;
-		flex-shrink: 0;
-		border-radius: 50%;
-		background: var(--h-muted);
 	}
 	.actions {
 		display: flex;
@@ -516,10 +519,13 @@
 			grid-template-columns: minmax(0, 1fr) auto;
 			grid-template-rows: minmax(0, 1fr) auto;
 			row-gap: 0;
-			padding-bottom: var(--space-4);
+			padding: 0 var(--space-3) var(--space-3);
+		}
+		.project:not(.project--compact) .toggle {
+			grid-area: 1 / 1 / 2 / 3;
 		}
 		.project:not(.project--compact) .actions {
-			grid-area: 1 / 2;
+			grid-area: 2 / 2;
 		}
 		.project:not(.project--compact) .summary {
 			grid-area: 2 / 1;
