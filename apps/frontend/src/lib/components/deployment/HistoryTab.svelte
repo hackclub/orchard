@@ -290,7 +290,7 @@
 					{@attach tip(() => verdictText(verdict))}>{verdictText(verdict)}</span
 				>
 			{:else if entry.kind === 'release' || entry.kind === 'build'}
-				{#if branch}<span>{branch}</span>{/if}
+				{#if branch}<span class="tl-clip" {@attach tip(() => branch)}>{branch}</span>{/if}
 				{#if sha}
 					{#if branch}<span aria-hidden="true">·</span>{/if}
 					{#if entry.href}
@@ -305,7 +305,7 @@
 				{/if}
 				{#if who}
 					{#if branch || sha}<span aria-hidden="true">·</span>{/if}
-					<span>{who}</span>
+					<span class="tl-clip" {@attach tip(() => who)}>{who}</span>
 				{/if}
 			{:else if entry.kind === 'pod'}
 				<span class="tl-mono">{str(entry.meta.podName)}</span>
@@ -322,7 +322,7 @@
 					>{/if}
 				{#if who}
 					{#if entry.detail}<span aria-hidden="true">·</span>{/if}
-					<span>{who}</span>
+					<span class="tl-clip" {@attach tip(() => who)}>{who}</span>
 				{/if}
 			{:else if entry.detail}
 				<span class="tl-err" {@attach tip(() => entry.detail)}>{entry.detail}</span>

@@ -174,7 +174,12 @@
 										onclick={() => onProtection(ingress)}>Add protection</Button
 									>
 								{:else}
-									<button type="button" class="guard" onclick={() => onProtection(ingress)}>
+									<button
+										type="button"
+										class="guard"
+										data-lift="control"
+										onclick={() => onProtection(ingress)}
+									>
 										<Badge tone="success"
 											><ShieldCheck size={12} strokeWidth={2.25} />{PROTECTION_LABELS[
 												protection
@@ -183,50 +188,54 @@
 									</button>
 								{/if}
 							{/if}
-							<Button
-								variant="ghost"
-								size="sm"
-								icon={ArrowUpRight}
-								label="Open {ingress.host}"
-								href={ingressUrl(ingress)}
-								target="_blank"
-								rel="noopener noreferrer"
-							/>
-							<Menu placement="bottom-end">
-								{#snippet trigger(props)}
-									<Button
-										{...props}
-										variant="ghost"
-										size="sm"
-										icon={Ellipsis}
-										label="{ingress.host} actions"
-										loading={deletingIngressId === ingress.id ||
-											(!!d && (edge?.busyId === d.ingressId || edge?.checkingId === d.ingressId))}
-									/>
-								{/snippet}
-								<MenuItem icon={Copy} onclick={() => copy(ingressUrl(ingress))}>Copy link</MenuItem>
-								{#if ingress.redirectTarget && canEditRedirect}
-									<MenuItem icon={PenLine} onclick={() => onRedirect(ingress)}
-										>Edit redirect…</MenuItem
+							<span class="pair">
+								<Button
+									variant="ghost"
+									size="sm"
+									icon={ArrowUpRight}
+									label="Open {ingress.host}"
+									href={ingressUrl(ingress)}
+									target="_blank"
+									rel="noopener noreferrer"
+								/>
+								<Menu placement="bottom-end">
+									{#snippet trigger(props)}
+										<Button
+											{...props}
+											variant="ghost"
+											size="sm"
+											icon={Ellipsis}
+											label="{ingress.host} actions"
+											loading={deletingIngressId === ingress.id ||
+												(!!d && (edge?.busyId === d.ingressId || edge?.checkingId === d.ingressId))}
+										/>
+									{/snippet}
+									<MenuItem icon={Copy} onclick={() => copy(ingressUrl(ingress))}
+										>Copy link</MenuItem
 									>
-								{/if}
-								{#if isCustom(ingress)}
-									<MenuItem icon={Globe} onclick={() => onDns(ingress)}>DNS setup…</MenuItem>
-								{/if}
-								{#if !ingress.redirectTarget && onMove}
-									<MenuItem icon={ArrowRightLeft} onclick={() => onMove(ingress)}
-										>Move to another app…</MenuItem
-									>
-								{/if}
-								{#if d && edge}
+									{#if ingress.redirectTarget && canEditRedirect}
+										<MenuItem icon={PenLine} onclick={() => onRedirect(ingress)}
+											>Edit redirect…</MenuItem
+										>
+									{/if}
+									{#if isCustom(ingress)}
+										<MenuItem icon={Globe} onclick={() => onDns(ingress)}>DNS setup…</MenuItem>
+									{/if}
+									{#if !ingress.redirectTarget && onMove}
+										<MenuItem icon={ArrowRightLeft} onclick={() => onMove(ingress)}
+											>Move to another app…</MenuItem
+										>
+									{/if}
+									{#if d && edge}
+										<MenuSeparator />
+										<EdgeMenuItems domain={d} {edge} />
+									{/if}
 									<MenuSeparator />
-									<EdgeMenuItems domain={d} {edge} />
-								{/if}
-								<MenuSeparator />
-								<MenuItem icon={Trash2} danger onclick={() => onRemove(ingress)}
-									>Remove domain</MenuItem
-								>
-							</Menu>
+									<MenuItem icon={Trash2} danger onclick={() => onRemove(ingress)}
+										>Remove domain</MenuItem
+									>
+								</Menu>
+							</span>
 						</span>
 					{/snippet}
 				</ListRow>
@@ -252,8 +261,14 @@
 	}
 	.acts {
 		display: flex;
+		flex-wrap: wrap;
+		justify-content: flex-end;
 		min-width: 0;
 		align-items: center;
+		gap: var(--space-1);
+	}
+	.pair {
+		display: inline-flex;
 		gap: var(--space-1);
 		margin-right: calc(var(--space-2) * -1);
 	}
@@ -268,14 +283,9 @@
 		margin-right: var(--space-1);
 		padding: 0;
 		border: none;
+		border-radius: var(--radius-pill);
 		background: none;
 		cursor: pointer;
-	}
-	.guard:focus-visible {
-		outline: none;
-		border-radius: calc(var(--radius-mark) * var(--corner-scale));
-		corner-shape: var(--corner);
-		box-shadow: 0 0 0 3px var(--focus-ring);
 	}
 	.empty {
 		display: flex;

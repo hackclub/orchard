@@ -88,6 +88,7 @@
     flex-shrink: 0;
     align-items: center;
     gap: var(--gap-hint);
+    max-width: 100%;
     margin-left: auto;
     color: var(--text-muted);
     font-size: var(--text-caption);
