@@ -231,17 +231,15 @@ test('turning on reduced motion halfway through a slide stops it', async ({ page
   await open(page, 'project-spotlight');
   const held = () =>
     page.evaluate(() => {
-      const slides = document
-        .getAnimations()
-        .filter((one) => {
-          const effect = one.effect as KeyframeEffect;
-          return (
-            effect.target?.matches('.art, .slide') &&
-            effect
-              .getKeyframes()
-              .some(({ transform }) => /translateX\(-?[1-9]/.test(String(transform)))
-          );
-        });
+      const slides = document.getAnimations().filter((one) => {
+        const effect = one.effect as KeyframeEffect;
+        return (
+          effect.target?.matches('.art, .slide') &&
+          effect
+            .getKeyframes()
+            .some(({ transform }) => /translateX\(-?[1-9]/.test(String(transform)))
+        );
+      });
       for (const slide of slides) slide.pause();
       return slides.length;
     });
