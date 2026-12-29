@@ -173,7 +173,12 @@ html.contrast-high .deck-host--drawer {
 :focus-visible {
 	outline: var(--focus-ring-width) solid var(--focus-ring-color);
 	outline-offset: var(--focus-ring-offset);
-	border-radius: inherit;
+}
+
+@layer base {
+	:focus-visible {
+		border-radius: inherit;
+	}
 }
 
 :focus:not(:focus-visible) {
