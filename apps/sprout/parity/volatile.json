@@ -1,0 +1,54 @@
+[
+  {
+    "pattern": "**/tmp/cache/bootsnap",
+    "reason": "Bootsnap's compile cache stores each source file's mtime in its entries"
+  },
+  {
+    "pattern": "**/__pycache__",
+    "reason": "CPython bytecode embeds the source file's mtime"
+  },
+  {
+    "pattern": "**/.next/BUILD_ID",
+    "reason": "Next.js generates a random build id per build"
+  },
+  {
+    "pattern": "**/.next/cache",
+    "reason": "Next.js build cache entries carry timestamps and random ids"
+  },
+  {
+    "pattern": "**/.next/trace",
+    "reason": "Next.js build trace records wall-clock timings"
+  },
+  {
+    "pattern": "var/log",
+    "reason": "package managers append wall-clock timestamps to their logs"
+  },
+  {
+    "pattern": "var/cache/ldconfig/aux-cache",
+    "reason": "ldconfig's aux cache records file mtimes and inode numbers"
+  },
+  {
+    "pattern": "root/.npm/_logs",
+    "reason": "npm writes one timestamped debug log per run"
+  },
+  {
+    "pattern": "root/.npm/_update-notifier-last-checked",
+    "reason": "npm stores the wall-clock time it last checked for updates"
+  },
+  {
+    "pattern": "**/tmp/local_secret.txt",
+    "reason": "Rails writes a random development secret_key_base when assets are precompiled"
+  },
+  {
+    "pattern": "usr/local/bundle/**/gem_make.out",
+    "reason": "native gem build logs record temporary directory names and compiler output order"
+  },
+  {
+    "pattern": "**/mkmf.log",
+    "reason": "mkmf logs record temporary file names and timings of each compiler probe"
+  },
+  {
+    "pattern": "var/cache/fontconfig",
+    "reason": "fontconfig caches record the mtimes of the font directories they index"
+  }
+]

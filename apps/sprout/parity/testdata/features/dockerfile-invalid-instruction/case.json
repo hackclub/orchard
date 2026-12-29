@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_test.go:testDockerfileInvalidInstruction",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "fail",
+  "notes": "Unknown instruction FNTRYPOINT must fail at parse time with a did you mean ENTRYPOINT suggestion."
+}

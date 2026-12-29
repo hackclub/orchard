@@ -1,0 +1,14 @@
+{
+  "source": "dockerfile_test.go:testBuiltinArgs",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {
+    "FOO": "foocontents",
+    "http_proxy": "hpvalue",
+    "NO_PROXY": "npvalue"
+  },
+  "secrets": {},
+  "modes": {},
+  "expect": "build",
+  "notes": "predefined proxy args are usable without ARG declaration (lowercase http_proxy visible as HTTP_PROXY) and are excluded from image history; /out = 'hpvalue::npvalue::foocontents::::bazcontent'."
+}

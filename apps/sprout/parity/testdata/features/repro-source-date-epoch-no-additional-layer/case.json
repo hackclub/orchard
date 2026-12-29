@@ -1,0 +1,15 @@
+{
+  "source": "dockerfile_test.go:testReproSourceDateEpoch",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {
+    "SOURCE_DATE_EPOCH": "1673354096"
+  },
+  "secrets": {},
+  "modes": {},
+  "expect": "build",
+  "notes": "bare FROM must add no layer under SOURCE_DATE_EPOCH (moby/buildkit#4793); original digest sha256:eeba8ef81dec46359d099c5d674009da54e088fa8f29945d4d7fb3a7a88c450e with rewrite-timestamp.",
+  "frontendAttrs": {
+    "platform": "linux/amd64"
+  }
+}

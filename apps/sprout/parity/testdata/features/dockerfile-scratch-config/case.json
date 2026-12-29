@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_test.go:testDockerfileScratchConfig",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "build",
+  "notes": "FROM scratch with only ENV yields zero layers, one empty_layer history entry ENV foo=bar, default PATH env, and non-empty os, architecture and WorkingDir."
+}

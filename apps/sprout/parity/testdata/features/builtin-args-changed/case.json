@@ -1,0 +1,13 @@
+{
+  "source": "dockerfile_test.go:testBuiltinArgs",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {
+    "FOO": "foocontents2",
+    "http_proxy": "hpvalue2"
+  },
+  "secrets": {},
+  "modes": {},
+  "expect": "build",
+  "notes": "same Dockerfile with only http_proxy and FOO set; /out = 'hpvalue2::::foocontents2::::bazcontent' and proxy values must not leak into history/config."
+}

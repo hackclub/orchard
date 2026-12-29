@@ -1,0 +1,10 @@
+{
+  "source": "dockerfile_test.go:testPlatformArgsExplicit",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {},
+  "expect": "build",
+  "notes": "FROM --platform=$BUILDPLATFORM where build and target platform are the same; TARGETPLATFORM/TARGETOS land in /out. Variant without the foreign platform attr; may be expected fallback."
+}

@@ -1,0 +1,13 @@
+{
+  "source": "dockerfile_test.go:testDockerfileAddChownArchive",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600",
+    "t.tar": "0600"
+  },
+  "expect": "build",
+  "notes": "ADD --chown=100:200 of a tar into /out/ chowns both the extracted out/foo and the created out/ directory. Archive built with bsdtar --format ustar (uid/gid 0, empty uname/gname, mtime 0) instead of Go archive/tar, so header bytes differ but the single entry foo (0644, content0) matches."
+}

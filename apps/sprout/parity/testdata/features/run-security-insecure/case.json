@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_runsecurity_test.go:testRunSecurityInsecure",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "build",
+  "notes": "RUN --security=insecure grants full capability bounding set for that step only; needs entitlement security.insecure; expected fallback."
+}

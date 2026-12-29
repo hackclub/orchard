@@ -1,0 +1,13 @@
+{
+  "source": "dockerfile_mount_test.go:testMountContext",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600",
+    "testfile": "0600"
+  },
+  "expect": "build",
+  "notes": "RUN --mount with default type=bind and no source binds the whole build context read-only."
+}

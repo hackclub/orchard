@@ -1,0 +1,5 @@
+
+FROM scratch
+ENV DIGEST=sha256:c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4
+ENV LINK=https://raw.githubusercontent.com/moby/buildkit/v0.31.1/LICENSE
+ADD --checksum=${DIGEST} ${LINK} /tmp/foo

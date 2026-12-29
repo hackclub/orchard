@@ -1,0 +1,1 @@
+{"source": "dockerfile_test.go:testEmptyStringArgInEnv", "file": "Dockerfile", "target": "", "buildArgs": {}, "secrets": {}, "modes": {"Dockerfile": "0600"}, "expect": "build", "notes": "ARG with empty default is exported to RUN env as BAR= while an ARG with no default and no value is not set at all."}

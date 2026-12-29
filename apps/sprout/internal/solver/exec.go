@@ -30,8 +30,10 @@ type mountable struct {
 
 type mountableRef struct{ m *mountable }
 
-func (r mountableRef) Mount() ([]mount.Mount, func() error, error) { return r.m.mounts, nil, nil }
-func (r mountableRef) IdentityMapping() *user.IdentityMapping      { return nil }
+func (r mountableRef) Mount() ([]mount.Mount, func() error, error) {
+	return r.m.mounts, func() error { return nil }, nil
+}
+func (r mountableRef) IdentityMapping() *user.IdentityMapping { return nil }
 
 type src struct{ m *mountable }
 

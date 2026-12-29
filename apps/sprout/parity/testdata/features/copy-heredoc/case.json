@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_heredoc_test.go:testCopyHeredoc",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "build",
+  "notes": "COPY heredocs: single file, two heredocs into a dir named by delimiter (EOF, EOF2), --chmod 777/0644 and --chown by name on heredoc sources."
+}

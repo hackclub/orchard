@@ -1,0 +1,1 @@
+{"source": "dockerfile_test.go:testEmptyWildcard", "file": "Dockerfile", "target": "", "buildArgs": {}, "secrets": {}, "modes": {"Dockerfile": "0600", "foo": "0600"}, "expect": "build", "notes": "A wildcard source that matches nothing is allowed alongside a literal source; only foo lands in /."}

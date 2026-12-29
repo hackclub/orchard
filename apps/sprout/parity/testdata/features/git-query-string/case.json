@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_addgit_test.go:testGitQueryString",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "build",
+  "notes": "ADD of a git URL using ?tag=&subdir= query parameters into a trailing-slash dest (default target only, unreferenced stages pruned); local test git server replaced by github.com/moby/buildkit; expected fallback."
+}

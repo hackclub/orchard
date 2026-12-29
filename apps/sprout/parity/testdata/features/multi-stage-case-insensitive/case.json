@@ -1,0 +1,13 @@
+{
+  "source": "dockerfile_test.go:testMultiStageCaseInsensitive",
+  "file": "Dockerfile",
+  "target": "Stage1",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600",
+    "foo": "0600"
+  },
+  "expect": "build",
+  "notes": "Stage names are case-insensitive for AS, --from and the target opt (target Stage1 selects staGE1)."
+}

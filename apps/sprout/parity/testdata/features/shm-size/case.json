@@ -1,0 +1,13 @@
+{
+  "source": "dockerfile_test.go:testShmSize",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {},
+  "expect": "build",
+  "notes": "shm-size frontend opt sizes /dev/shm in RUN (size=131072k). expected fallback",
+  "frontendAttrs": {
+    "shm-size": "134217728"
+  }
+}

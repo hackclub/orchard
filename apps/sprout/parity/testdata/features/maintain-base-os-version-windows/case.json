@@ -1,0 +1,13 @@
+{
+  "source": "dockerfile_test.go:testMaintainBaseOSVersion",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {},
+  "expect": "build",
+  "notes": "same with a windows target platform carrying an OS version, which must be recorded in the image config os.version. expected fallback",
+  "frontendAttrs": {
+    "platform": "windows(10.0.20348.1006)/amd64"
+  }
+}

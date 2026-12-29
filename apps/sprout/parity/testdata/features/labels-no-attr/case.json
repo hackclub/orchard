@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_test.go:testLabels",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "build",
+  "notes": "LABEL foo=bar on scratch as an empty_layer config-only change, without the label: frontend attr."
+}

@@ -1,0 +1,1 @@
+{"source": "dockerfile_test.go:testArgDefaultExpansion", "file": "Dockerfile", "target": "", "buildArgs": {}, "secrets": {}, "modes": {"Dockerfile": "0600"}, "expect": "fail", "notes": "Stage ARG default using ${FOO:?msg} fails with 'FOO: foo missing' when FOO has no value."}

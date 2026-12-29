@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_mount_test.go:testMountFromError",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "fail",
+  "notes": "--mount from= rejects variable expansion ('from' doesn't support variable expansion, define alias stage instead)."
+}

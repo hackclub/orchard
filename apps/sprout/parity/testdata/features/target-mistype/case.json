@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_test.go:testTargetMistype",
+  "file": "Dockerfile",
+  "target": "bulid",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "fail",
+  "notes": "unknown target must fail with 'target stage \"bulid\" could not be found (did you mean build?)'."
+}

@@ -1,0 +1,10 @@
+{
+  "source": "dockerfile_test.go:testCopyUnicodePath",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {},
+  "expect": "build",
+  "notes": "COPY of non-ASCII, percent-encoded-looking and plus-sign filenames must not be URL-decoded or normalized."
+}

@@ -1,0 +1,14 @@
+{
+  "source": "dockerfile_test.go:testDockerfileAddArchiveWildcard",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600",
+    "t.tar": "0600",
+    "b.tar": "0600"
+  },
+  "expect": "build",
+  "notes": "ADD *.tar /dest without trailing slash: multiple wildcard matches all extract into the same /dest dir (dest/foo and dest/bar). Archives built with bsdtar ustar, header bytes differ from Go archive/tar."
+}

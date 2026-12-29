@@ -1,0 +1,13 @@
+{
+  "source": "dockerfile_test.go:testAddInvalidChmod",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600",
+    "foo": "0600"
+  },
+  "expect": "fail",
+  "notes": "ADD --chmod=64a is not octal and must fail."
+}

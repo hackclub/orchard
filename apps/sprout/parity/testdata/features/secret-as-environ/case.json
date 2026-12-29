@@ -1,0 +1,14 @@
+{
+  "source": "dockerfile_secrets_test.go:testSecretAsEnviron",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {
+    "mysecret": "pw"
+  },
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "build",
+  "notes": "Secret exposed via env= only, overriding an ENV of the same name for that RUN and not creating a file."
+}

@@ -1,0 +1,1 @@
+{"source": "dockerfile_test.go:testCopyThroughSymlinkContext", "file": "Dockerfile", "target": "", "buildArgs": {}, "secrets": {}, "modes": {"Dockerfile": "0600", "sub": "0700", "sub/foo": "0600"}, "expect": "build", "notes": "COPY source path traverses a context symlink (link -> sub) in a parent component and must resolve to sub/foo."}

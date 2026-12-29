@@ -1,0 +1,16 @@
+{
+  "source": "dockerfile_parents_test.go:testCopyParents",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600",
+    "foo1": "0700",
+    "foo1/foo2": "0700",
+    "foo1/foo2/bar": "0600",
+    "foo1/foo2/baz": "0600"
+  },
+  "expect": "build",
+  "notes": "COPY --parents preserves the source parent path, including with a wildcard into a WORKDIR; expected fallback."
+}

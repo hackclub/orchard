@@ -1,0 +1,4 @@
+
+ARG SOURCE_DATE_EPOCH=1445412480
+FROM scratch
+COPY Dockerfile .

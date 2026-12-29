@@ -171,3 +171,7 @@ func (p *Progress) Status(pv *ProgressVertex, id, name string, current, total in
 	}
 	p.emit(&client.SolveStatus{Statuses: []*client.VertexStatus{st}})
 }
+
+func digestOf(parts ...string) digest.Digest {
+	return digest.FromString(h(parts...))
+}

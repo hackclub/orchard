@@ -1,0 +1,1 @@
+{"source": "dockerfile_test.go:testGlobalArgErrors", "file": "Dockerfile", "target": "", "buildArgs": {}, "secrets": {}, "modes": {"Dockerfile": "0600"}, "expect": "fail", "notes": "${VAR:?msg} in a meta ARG default errors with 'FOO: custom error' when FOO is unset."}

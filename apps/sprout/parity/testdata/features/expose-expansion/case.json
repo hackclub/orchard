@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_test.go:testExposeExpansion",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "build",
+  "notes": "EXPOSE $PORTS word-splits an ARG default into multiple ports; ExposedPorts becomes 3000/tcp, 4000/udp, 5000/tcp."
+}

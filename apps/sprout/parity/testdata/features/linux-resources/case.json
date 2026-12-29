@@ -1,0 +1,13 @@
+{
+  "source": "dockerfile_test.go:testLinuxResources",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {},
+  "expect": "build",
+  "notes": "memory frontend opt sets the RUN cgroup memory.max (cgroup v2, non-rootless). expected fallback",
+  "frontendAttrs": {
+    "memory": "67108864"
+  }
+}

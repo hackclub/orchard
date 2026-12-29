@@ -1,0 +1,13 @@
+{
+  "source": "dockerfile_test.go:testDockerignoreInvalid",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600",
+    ".dockerignore": "0600"
+  },
+  "expect": "fail",
+  "notes": "A .dockerignore containing a bare ! pattern is invalid and must fail the build promptly instead of hanging."
+}

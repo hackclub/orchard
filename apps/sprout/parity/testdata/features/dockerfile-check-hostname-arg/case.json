@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_test.go:testDockerfileCheckHostname",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {
+    "BUILDKIT_SANDBOX_HOSTNAME": "foo"
+  },
+  "secrets": {},
+  "modes": {},
+  "expect": "build",
+  "notes": "BUILDKIT_SANDBOX_HOSTNAME build-arg sets the RUN sandbox hostname. expected fallback unless sprout models it"
+}

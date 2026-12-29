@@ -1,0 +1,10 @@
+{
+  "source": "dockerfile_addchecksum_test.go:testAddChecksum",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {},
+  "expect": "fail",
+  "notes": "ADD --checksum with a bare hex digest must fail with invalid checksum digest format. expected fallback Substitution: the test HTTP server is replaced by the immutable v0.31.1 LICENSE on raw.githubusercontent.com and its sha256."
+}

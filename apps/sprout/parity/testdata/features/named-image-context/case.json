@@ -1,0 +1,13 @@
+{
+  "source": "dockerfile_test.go:testNamedImageContext",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {},
+  "expect": "build",
+  "notes": "named context replaces the busybox base with alpine (no tag/locator), so /etc/alpine-release exists. expected fallback",
+  "frontendAttrs": {
+    "context:busybox": "docker-image://alpine"
+  }
+}

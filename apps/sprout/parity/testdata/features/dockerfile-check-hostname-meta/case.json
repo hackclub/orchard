@@ -1,0 +1,13 @@
+{
+  "source": "dockerfile_test.go:testDockerfileCheckHostname",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {},
+  "expect": "build",
+  "notes": "hostname frontend opt sets the RUN sandbox hostname (/etc/hosts, $HOSTNAME, hostname). expected fallback",
+  "frontendAttrs": {
+    "hostname": "foo"
+  }
+}

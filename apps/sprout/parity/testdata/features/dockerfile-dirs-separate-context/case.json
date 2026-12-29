@@ -1,0 +1,14 @@
+{
+  "source": "dockerfile_test.go:testDockerfileDirs",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600",
+    "context/foo": "0600"
+  },
+  "context": "context",
+  "expect": "build",
+  "notes": "Same Dockerfile as dockerfile-dirs but with the context in a separate dir from the Dockerfile, so the Dockerfile itself is not in the build context."
+}

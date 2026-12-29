@@ -1,0 +1,15 @@
+{
+  "source": "dockerfile_mount_test.go:testCacheMountParallel",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "build",
+  "notes": "Two stages with nested cache mounts (/foo/bar and /foo/bar/baz) run in parallel; original loops 20 times with no-cache.",
+  "frontendAttrs": {
+    "no-cache": ""
+  }
+}

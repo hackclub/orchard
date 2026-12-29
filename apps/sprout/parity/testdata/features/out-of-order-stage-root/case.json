@@ -1,0 +1,1 @@
+{"source": "dockerfile_test.go:testOutOfOrderStage", "file": "Dockerfile", "target": "", "buildArgs": {}, "secrets": {}, "modes": {"Dockerfile": "0600"}, "expect": "fail", "notes": "COPY --from a stage defined later in the file must fail with 'cannot copy from stage ... needs to be defined before current stage'; also has a whitespace-only (tab) line."}

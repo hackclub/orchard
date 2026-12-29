@@ -1,0 +1,14 @@
+{
+  "source": "dockerfile_mount_test.go:testMountDuplicate",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600",
+    "a.txt": "0600",
+    "b.txt": "0600"
+  },
+  "expect": "build",
+  "notes": "Two bind mounts from the context in one RUN, one of the whole context and one of a single file."
+}

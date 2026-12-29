@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_mount_test.go:testMountArg",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "build",
+  "notes": "ARG variables are expanded in the --mount type value."
+}

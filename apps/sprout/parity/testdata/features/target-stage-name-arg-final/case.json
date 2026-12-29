@@ -1,0 +1,1 @@
+{"source": "dockerfile_test.go:testTargetStageNameArg", "file": "Dockerfile", "target": "", "buildArgs": {}, "secrets": {}, "modes": {"Dockerfile": "0600"}, "expect": "build", "notes": "Last stage named 'final' (indented with tabs, trailing tab-only line) is the implicit target, so TARGETSTAGE is 'final' without passing target."}

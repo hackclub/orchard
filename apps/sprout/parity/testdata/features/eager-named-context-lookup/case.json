@@ -1,0 +1,14 @@
+{
+  "source": "dockerfile_test.go:testEagerNamedContextLookup",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {},
+  "expect": "build",
+  "notes": "named contexts for unreachable stages must not be resolved; /foo='base\\n'. expected fallback",
+  "frontendAttrs": {
+    "context:notused": "docker-image://docker.io/library/nosuchimage:latest",
+    "context:busybox": "docker-image://docker.io/library/dontexist:latest"
+  }
+}

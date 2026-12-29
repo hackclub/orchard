@@ -1,0 +1,1 @@
+{"source": "dockerfile_test.go:testWorkdirUser", "file": "Dockerfile", "target": "", "buildArgs": {}, "secrets": {}, "modes": {"Dockerfile": "0600"}, "expect": "build", "notes": "WORKDIR created while USER is a named user is owned by that user's uid/gid resolved from the image's /etc/passwd."}

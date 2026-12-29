@@ -1,0 +1,15 @@
+{
+  "source": "dockerfile_test.go:testLabels",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "build",
+  "notes": "LABEL foo=bar plus a frontend label:bar=baz opt merged into Config.Labels; expected fallback if sprout does not support label: frontend attrs.",
+  "frontendAttrs": {
+    "label:bar": "baz"
+  }
+}

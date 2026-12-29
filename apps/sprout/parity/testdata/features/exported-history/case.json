@@ -1,0 +1,13 @@
+{
+  "source": "dockerfile_test.go:testExportedHistory",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600",
+    "foo": "0600"
+  },
+  "expect": "build",
+  "notes": "History is scoped to the final stage: LABEL, WORKDIR / and EXPOSE are empty_layer entries, COPY --from and RUN are layers; EXPOSE history reads EXPOSE [1234/udp 2375/tcp 5000/tcp]; RUN [\"ls\"] exec form."
+}

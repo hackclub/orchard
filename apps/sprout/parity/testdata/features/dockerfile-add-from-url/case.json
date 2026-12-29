@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_test.go:testDockerfileADDFromURL",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "build",
+  "notes": "ADD of an HTTP URL into a dir with trailing slash names the file after the URL path basename (dest/README.md); test-local http server replaced with a public raw.githubusercontent.com URL; expected fallback."
+}

@@ -1,0 +1,10 @@
+{
+  "source": "dockerfile_test.go:testHistoryError",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {},
+  "expect": "fail",
+  "notes": "COPY of a missing source into scratch must fail with an error mentioning /notexist."
+}

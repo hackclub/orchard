@@ -1,0 +1,17 @@
+{
+  "source": "dockerfile_test.go:testCopyChown",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {
+    "group": "nobody"
+  },
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600",
+    "foo": "0600",
+    "bar": "0700",
+    "bar/sub": "0600"
+  },
+  "expect": "build",
+  "notes": "COPY --chown by user name only (group defaults to the user primary group), by uid:groupname into a new dir, and via ENV/ARG expansion; names resolve from the image /etc/passwd and /etc/group."
+}

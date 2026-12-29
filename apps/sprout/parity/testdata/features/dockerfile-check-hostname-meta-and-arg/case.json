@@ -1,0 +1,15 @@
+{
+  "source": "dockerfile_test.go:testDockerfileCheckHostname",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {
+    "BUILDKIT_SANDBOX_HOSTNAME": "foo"
+  },
+  "secrets": {},
+  "modes": {},
+  "expect": "build",
+  "notes": "BUILDKIT_SANDBOX_HOSTNAME build-arg wins over the hostname frontend opt. expected fallback",
+  "frontendAttrs": {
+    "hostname": "bar"
+  }
+}

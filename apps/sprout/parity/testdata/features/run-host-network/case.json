@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_runnetwork_test.go:testRunHostNetwork",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "build",
+  "notes": "RUN --network=host; original dials a test echo server on the host, replaced with ip link show; needs entitlement network.host; expected fallback."
+}

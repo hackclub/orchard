@@ -32,11 +32,12 @@ type Evaluator interface {
 }
 
 type Client struct {
-	Opts     map[string]string
-	Locals   map[string]string
-	Resolver ImageResolver
-	Eval     Evaluator
-	Warnf    func(string)
+	Opts      map[string]string
+	Locals    map[string]string
+	Resolver  ImageResolver
+	Eval      Evaluator
+	Warnf     func(string)
+	Frontends FrontendRunner
 
 	mu       sync.Mutex
 	resolved map[string]resolution
@@ -118,12 +119,11 @@ func (c *Client) Warn(ctx context.Context, dgst digest.Digest, msg string, opts 
 }
 
 func (c *Client) Solve(ctx context.Context, req client.SolveRequest) (*client.Result, error) {
+	if req.Frontend == "gateway.v0" {
+		return c.runGateway(ctx, req)
+	}
 	if req.Frontend != "" {
-		name := req.Frontend
-		if src := req.FrontendOpt["source"]; src != "" {
-			name = src
-		}
-		return nil, &ForwardError{Frontend: name}
+		return nil, &ForwardError{Frontend: req.Frontend}
 	}
 	if len(req.FrontendInputs) > 0 || len(req.SourcePolicies) > 0 {
 		return nil, &solver.Unsupported{Reasons: []string{"frontend inputs or source policies"}}

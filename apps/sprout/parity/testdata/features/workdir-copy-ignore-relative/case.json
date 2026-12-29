@@ -1,0 +1,1 @@
+{"source": "dockerfile_test.go:testWorkdirCopyIgnoreRelative", "file": "Dockerfile", "target": "", "buildArgs": {}, "secrets": {}, "modes": {"Dockerfile": "0600"}, "expect": "build", "notes": "COPY --from source paths are resolved from the source stage root, not its WORKDIR; dest . uses the current WORKDIR (/). Trailing space after 'COPY Dockerfile /'."}

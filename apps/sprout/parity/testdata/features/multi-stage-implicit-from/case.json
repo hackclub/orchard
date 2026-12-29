@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_test.go:testMultiStageImplicitFrom",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "build",
+  "notes": "COPY --from=busybox where busybox is not a stage name implicitly pulls the image and copies /etc/passwd from it."
+}

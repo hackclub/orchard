@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_targets_test.go:testTargetsDescribeDefinition",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "build",
+  "notes": "COPY of the Dockerfile itself from the context into scratch; mode 0600 must be preserved."
+}

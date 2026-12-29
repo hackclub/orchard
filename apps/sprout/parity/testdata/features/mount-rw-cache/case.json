@@ -1,0 +1,13 @@
+{
+  "source": "dockerfile_mount_test.go:testMountRWCache",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600",
+    "cachebust": "0600"
+  },
+  "expect": "build",
+  "notes": "Lowercase instructions plus a rw bind mount from another stage's subdir; writes /unique from /dev/urandom so the output is intentionally nondeterministic (compare structure, not bytes)."
+}

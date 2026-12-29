@@ -1,0 +1,17 @@
+{
+  "source": "dockerfile_test.go:testDockerignore",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600",
+    ".dockerignore": "0600",
+    "foo": "0600",
+    "bar": "0600",
+    "baz": "0600",
+    "bay": "0600"
+  },
+  "expect": "build",
+  "notes": "COPY . . honours .dockerignore: glob ba*, negation !bay, and ignoring Dockerfile and .dockerignore themselves; only foo and bay land."
+}

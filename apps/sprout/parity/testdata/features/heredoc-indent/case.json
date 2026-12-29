@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_heredoc_test.go:testHeredocIndent",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "build",
+  "notes": "<<EOF keeps leading tabs and <<-EOF strips them, for COPY, plain RUN, shebang RUN and RUN with trailing command/redirect."
+}

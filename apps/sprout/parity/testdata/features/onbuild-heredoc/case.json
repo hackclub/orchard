@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_heredoc_test.go:testOnBuildHeredoc",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "build",
+  "notes": "ONBUILD RUN with a heredoc trigger fired in a child stage; adapted from a pushed base image to a same-file stage base because the original needs a local registry."
+}

@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_ssh_test.go:testSSHSocketParams",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "build",
+  "notes": "RUN --mount=type=ssh with mode/uid/gid on the agent socket; requires an ssh agent forwarded as the default ssh id; expected fallback."
+}

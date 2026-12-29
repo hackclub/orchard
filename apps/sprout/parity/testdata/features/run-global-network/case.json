@@ -1,0 +1,15 @@
+{
+  "source": "dockerfile_runnetwork_test.go:testRunGlobalNetwork",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "build",
+  "notes": "force-network-mode=host frontend attr with a per-RUN --network=none override; original dials a host echo server, replaced with ip link checks; needs entitlement network.host; expected fallback.",
+  "frontendAttrs": {
+    "force-network-mode": "host"
+  }
+}

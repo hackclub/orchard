@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_test.go:testUserAdditionalGids",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "build",
+  "notes": "SHELL [\"/bin/sh\", \"-euxc\"] then USER 1234, 1234:1234 and daemon; supplementary gid list must match CVE-2023-25173 semantics (primary gid included only from /etc/group)."
+}

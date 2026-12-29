@@ -1,0 +1,13 @@
+{
+  "source": "dockerfile_test.go:testWildcardRenameCache",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600",
+    "file2": "0600"
+  },
+  "expect": "fail",
+  "notes": "Context file renamed to file2: COPY file* still matches but RUN ls /files/file1 must fail, so expect is fail; original checks the cache is invalidated by the rename."
+}

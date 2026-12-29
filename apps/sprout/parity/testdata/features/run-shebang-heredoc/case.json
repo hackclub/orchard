@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_heredoc_test.go:testRunShebangHeredoc",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "build",
+  "notes": "RUN heredoc with a #! line runs via the shebang interpreter; <<-EOF strips leading tabs before the shebang is detected."
+}

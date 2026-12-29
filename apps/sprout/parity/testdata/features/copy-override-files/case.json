@@ -1,0 +1,18 @@
+{
+  "source": "dockerfile_test.go:testCopyOverrideFiles",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600",
+    "sub": "0700",
+    "sub/dir1": "0700",
+    "sub/dir1/dir2": "0700",
+    "sub/dir1/dir2/foo": "0600",
+    "files": "0700",
+    "files/foo.go": "0600"
+  },
+  "expect": "build",
+  "notes": "Repeated COPY of the same dir and same file onto an existing destination overwrites in place, then COPY files dest merges dir contents over an existing dest dir; relative dests resolve against /."
+}

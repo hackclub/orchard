@@ -1,0 +1,10 @@
+{
+  "source": "errors_test.go:testErrorsSourceMap",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {},
+  "expect": "fail",
+  "notes": "COPY of a missing context file must fail, error on line 3. Lowercase instructions, no trailing newline."
+}

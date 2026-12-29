@@ -256,6 +256,15 @@ func docopy(ctx context.Context, src, dest string, action *pb.FileActionCopy, u 
 			return fmt.Errorf("failed to stat %s: %w", action.Dest, err)
 		}
 	}
+	for _, rp := range action.RequiredPaths {
+		p, err := fs.RootPath(src, filepath.Join("/", rp))
+		if err != nil {
+			return err
+		}
+		if _, err := os.Lstat(p); err != nil {
+			return fmt.Errorf("failed to calculate checksum: %q: not found", rp)
+		}
+	}
 	xattrErrorHandler := func(dst, src, key string, err error) error { return nil }
 	ch := mapUserToChowner(u)
 	opt := []copy.Opt{

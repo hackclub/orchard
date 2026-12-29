@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_parents_test.go:testCopyRelativeParents",
+  "file": "Dockerfile",
+  "target": "wildcard",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "build",
+  "notes": "COPY --from --parents with /./ pivot points and ** wildcards, target wildcard; expected fallback."
+}

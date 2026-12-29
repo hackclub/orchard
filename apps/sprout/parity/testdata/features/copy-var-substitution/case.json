@@ -1,0 +1,13 @@
+{
+  "source": "dockerfile_test.go:testCopyVarSubstitution",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600",
+    "bar": "0600"
+  },
+  "expect": "build",
+  "notes": "COPY $FOO baz expands a legacy space-form ENV in the source path."
+}

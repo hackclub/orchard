@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_test.go:testDockerfileADDFromURL",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "build",
+  "notes": "ADD of a URL whose path is / lands as dest/__unnamed__ and takes its mtime from Last-Modified when present; test-local http server replaced with https://example.com/; expected fallback."
+}

@@ -1,0 +1,1 @@
+{"source": "dockerfile_test.go:testGlobalArg", "file": "Dockerfile", "target": "", "buildArgs": {}, "secrets": {}, "modes": {"Dockerfile": "0600"}, "expect": "fail", "notes": "Without the build-arg the FROM resolves to busybox:nosuchtag which does not exist; not asserted in the original test, added as the negative counterpart."}

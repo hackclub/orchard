@@ -1,0 +1,13 @@
+{
+  "source": "dockerfile_test.go:testDockerfileFromHTTP",
+  "file": "mydockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "mydockerfile": "0600",
+    "foo": "0600"
+  },
+  "expect": "build",
+  "notes": "Non-default Dockerfile name (filename=mydockerfile) with no leading newline; original context was a tarball served over HTTP, ported to a local context."
+}

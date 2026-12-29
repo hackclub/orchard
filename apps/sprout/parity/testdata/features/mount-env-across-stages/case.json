@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_mount_test.go:testMountEnvAcrossStages",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "build",
+  "notes": "ENV used in --mount type/id is inherited by a stage built FROM another stage."
+}

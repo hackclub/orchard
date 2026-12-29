@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_heredoc_test.go:testCopyHeredocSpecialSymbols",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "build",
+  "notes": "COPY heredoc escape handling: unquoted <<EOF interprets backslash/\\$ sequences while quoted <<\"EOF\" keeps them literal."
+}

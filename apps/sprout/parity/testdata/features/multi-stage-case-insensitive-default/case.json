@@ -1,0 +1,13 @@
+{
+  "source": "dockerfile_test.go:testMultiStageCaseInsensitive",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600",
+    "foo": "0600"
+  },
+  "expect": "build",
+  "notes": "Same Dockerfile without a target: final unnamed stage copies via --from=stage1 which matches staGE1 case-insensitively. Not a separate assertion in the original test."
+}

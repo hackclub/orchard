@@ -1,0 +1,13 @@
+{
+  "source": "dockerfile_test.go:testPlatformWithOSVersion",
+  "file": "Dockerfile",
+  "target": "base",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {},
+  "expect": "build",
+  "notes": "same with a target platform carrying an OS version, so TARGETOSVERSION=1.2.3 and TARGETPLATFORM=windows(1.2.3)/bar. expected fallback",
+  "frontendAttrs": {
+    "platform": "windows(1.2.3)/bar"
+  }
+}

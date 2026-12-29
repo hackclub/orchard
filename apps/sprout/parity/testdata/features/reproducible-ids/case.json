@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_test.go:testReproducibleIDs",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "foo": "0600"
+  },
+  "expect": "build",
+  "notes": "ENV + COPY + RUN on busybox; image config and layer digests must be reproducible across builds."
+}

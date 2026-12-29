@@ -228,7 +228,8 @@ func build(args []string, checkOnly bool) int {
 	quota := fs.String("quota", "", "evict least recently used cache above this size, e.g. 40G")
 	runcRoot := fs.String("runc-root", "", "runc state directory")
 	jsonOut := fs.String("json", "", "write a report here")
-	var buildArgs, secrets multi
+	var buildArgs, secrets, rawOpts multi
+	fs.Var(&rawOpts, "opt", "raw frontend option KEY=VALUE")
 	fs.Var(&buildArgs, "build-arg", "KEY=VALUE")
 	fs.Var(&secrets, "secret", "id=ID,env=VAR or id=ID,src=PATH")
 	fs.Parse(args)
@@ -310,6 +311,10 @@ func build(args []string, checkOnly bool) int {
 		k, v, _ := strings.Cut(kv, "=")
 		opts["build-arg:"+k] = v
 	}
+	for _, kv := range rawOpts {
+		k, v, _ := strings.Cut(kv, "=")
+		opts[k] = v
+	}
 	locals := map[string]*solver.Local{
 		"context":    {Dir: contextAbs},
 		"dockerfile": {Dir: dockerfileAbs},
@@ -324,7 +329,7 @@ func build(args []string, checkOnly bool) int {
 	}
 	var sv *solver.Solver
 	var execErr error
-	if !checkOnly {
+	{
 		rr := *runcRoot
 		if rr == "" {
 			rr = filepath.Join(*stateDir, "runc")
@@ -353,6 +358,7 @@ func build(args []string, checkOnly bool) int {
 	}}
 	if sv != nil {
 		c.Eval = evaluator{sv}
+		c.Frontends = frontendRunner{sv}
 	}
 	mark = time.Now()
 	ref, cfg, err := c.Run(ctx)
@@ -439,6 +445,12 @@ func (e evaluator) Snapshot(ctx context.Context, def *pb.Definition) (solver.FS,
 		return nil, err
 	}
 	return e.s.Snapshot(ctx, g)
+}
+
+type frontendRunner struct{ s *solver.Solver }
+
+func (f frontendRunner) RunFrontend(ctx context.Context, img gw.FrontendImage, env []string, networkNone bool, metadata []byte, stdin io.ReadCloser, stdout io.WriteCloser) error {
+	return f.s.RunFrontend(ctx, img.Ref, img.Config, env, networkNone, metadata, stdin, stdout)
 }
 
 func secs(ms int64) float64 { return float64(ms) / 1000 }

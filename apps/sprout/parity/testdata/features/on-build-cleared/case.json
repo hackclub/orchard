@@ -1,0 +1,10 @@
+{
+  "source": "dockerfile_test.go:testOnBuildCleared",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {},
+  "expect": "build",
+  "notes": "ONBUILD triggers run exactly once in the first inheriting stage and are cleared from its config, so a grandchild does not re-run them; /foo must be '11'. Adapted: the registry-pushed parent image is replaced by an in-Dockerfile stage, since ONBUILD triggers also fire when a stage inherits from another stage."
+}

@@ -1,0 +1,1 @@
+{"source": "dockerfile_test.go:testCopySocket", "file": "Dockerfile", "target": "", "buildArgs": {}, "secrets": {}, "modes": {"Dockerfile": "0600", "socket.sock": "0600"}, "expect": "build", "notes": "Context contains a unix socket socket.sock (git cannot store it; the harness must recreate it with mode 0600); COPY . / converts the socket into an empty regular file."}

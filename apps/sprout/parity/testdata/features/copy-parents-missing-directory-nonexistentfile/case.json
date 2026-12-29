@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_parents_test.go:testCopyParentsMissingDirectory",
+  "file": "Dockerfile",
+  "target": "nonexistentfile",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "fail",
+  "notes": "COPY --parents edge cases for missing sources/wildcards after pivot, target nonexistentfile; must fail with not found; expected fallback."
+}

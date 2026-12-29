@@ -1,0 +1,15 @@
+{
+  "source": "dockerfile_test.go:testDockerfileAddChownExpand",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {
+    "group": "nobody"
+  },
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600",
+    "foo": "0600"
+  },
+  "expect": "build",
+  "notes": "ADD --chown=${owner}:${group} expands a legacy space-form ENV and a build ARG, and resolves the group name nobody via the image /etc/group."
+}

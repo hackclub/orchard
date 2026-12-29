@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_test.go:testExportedHistoryFlattenArgs",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "build",
+  "notes": "Redeclared ARG foo=bar then foo=bar2: RUN history created_by flattens to RUN |2 foo=bar2 bar=123 ls /etc/ and each ARG gets its own empty history entry; original pushed to a test registry, here a plain image build."
+}

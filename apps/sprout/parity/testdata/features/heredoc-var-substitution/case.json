@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_heredoc_test.go:testHeredocVarSubstitution",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "build",
+  "notes": "ARG expansion inside COPY heredocs only when the delimiter is unquoted; RUN heredoc sees ARG as env and shell shadowing wins."
+}

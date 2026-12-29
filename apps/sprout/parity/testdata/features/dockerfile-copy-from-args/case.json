@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_test.go:testDockerfileCopyFromArgs",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "fail",
+  "notes": "COPY --from=$FOO must be rejected: variable expansion is not supported for --from."
+}
