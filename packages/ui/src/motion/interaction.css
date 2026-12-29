@@ -427,7 +427,7 @@
 :where([data-grow][data-grow-edge]) {
   --_grow-time: var(--spring-sheet-exit-duration);
   --_grow-curve: var(--spring-sheet-exit);
-  opacity: calc(1 - var(--motion-move));
+  opacity: var(--motion-move);
   scale: 1;
 }
 
@@ -476,7 +476,7 @@
   }
 
   :where([data-grow][data-grow-edge][data-open]) {
-    opacity: calc(1 - var(--motion-move));
+    opacity: var(--motion-move);
     scale: 1;
   }
 
