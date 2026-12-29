@@ -1,4 +1,4 @@
-import { expect, type Route, type TestInfo } from '@playwright/test';
+import { expect, type Page, type Route, type TestInfo } from '@playwright/test';
 import {
 	deploymentPath,
 	matches,
@@ -41,6 +41,49 @@ const STATES: Record<string, (route: Route) => Promise<void>> = {
 };
 
 const folder = (info: TestInfo) => info.config.metadata.baseline as string;
+
+const late = (page: Page, kind: string) =>
+	page.route('**/*', async (route) => {
+		if (route.request().resourceType() === kind)
+			await new Promise((arrive) => setTimeout(arrive, 1500));
+		await route.fallback();
+	});
+
+test.describe('slow connections', () => {
+	test('sign in draws its art again when the font arrives late', async ({ page }) => {
+		await signOut();
+		await prepare(page, 'light', 390);
+		await late(page, 'font');
+		await visit(page, '/');
+		const art = page.locator('canvas.vine');
+		const drawn = () => art.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
+		const arrived = await drawn();
+		await page.evaluate(
+			() =>
+				new Promise<void>((done) => {
+					document.documentElement.classList.add('redraw');
+					requestAnimationFrame(() => requestAnimationFrame(() => done()));
+				})
+		);
+		expect(arrived === (await drawn())).toBe(true);
+		await signIn();
+	});
+
+	for (const kind of ['script', 'image']) {
+		test(`a visit waits for a late ${kind}`, async ({ page }) => {
+			await signOut();
+			await prepare(page, 'light', 390);
+			await late(page, kind);
+			await visit(page, '/');
+			expect(await page.getByRole('button', { name: 'Continue', exact: true }).count()).toBe(1);
+			const missing = await page.evaluate(
+				() => [...document.images].filter((image) => !image.complete || !image.naturalWidth).length
+			);
+			expect(missing).toBe(0);
+			await signIn();
+		});
+	}
+});
 
 test.describe('theme variables', () => {
 	for (const scheme of SCHEMES) {
