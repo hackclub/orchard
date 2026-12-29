@@ -1359,6 +1359,7 @@ test('the palette highlight moves at once', async ({ warmPage: page }) => {
   await button(page, 'Browse everything').click();
   const palette = page.locator('dialog.palette');
   await expect(palette.getByRole('option').first()).toBeVisible();
+  await expect.poll(() => moving(palette)).toBe(0);
   const pill = palette.locator('.pill');
   const top = () => pill.evaluate((el) => el.getBoundingClientRect().top);
   const first = await top();

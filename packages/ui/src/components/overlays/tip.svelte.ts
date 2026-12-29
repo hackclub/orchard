@@ -18,7 +18,8 @@ type Source = {
 
 const NAMED = 'a[href], button, input, select, textarea, [role="button"], [role="img"]';
 
-const shown = $state<{ source: Source | null; text: string }>({ source: null, text: '' });
+let shownSource = $state.raw<Source | null>(null);
+let shownText = $state('');
 let hovered: Source[] = [];
 let timer: ReturnType<typeof setTimeout> | undefined;
 let mounted = false;
@@ -62,28 +63,28 @@ function show(source: Source) {
       target: document.body,
       props: {
         shown: () =>
-          shown.source && {
-            anchor: shown.source.el,
-            text: shown.text,
-            placement: shown.source.options.placement ?? 'top'
+          shownSource && {
+            anchor: shownSource.el,
+            text: shownText,
+            placement: shownSource.options.placement ?? 'top'
           }
       }
     });
   }
-  shown.text = text;
-  shown.source = source;
+  shownText = text;
+  shownSource = source;
 }
 
 function hide() {
   clearTimeout(timer);
-  shown.source = null;
+  shownSource = null;
 }
 
 function aim() {
   clearTimeout(timer);
   const source = hovered.findLast((one) => useful(one));
   if (!source) return hide();
-  if (shown.source === source) return;
+  if (shownSource === source) return;
   timer = setTimeout(() => show(source), nextDelay(source.options.delay ?? TIP_DELAY));
 }
 
@@ -99,7 +100,7 @@ export function tip(text: TipText | ((el: HTMLElement) => TipText), options: Tip
     const source: Source = { el, text: read, options };
 
     const leave = () => {
-      if (shown.source === source) hide();
+      if (shownSource === source) hide();
       if (!hovered.includes(source)) return;
       hovered = hovered.filter((one) => one !== source);
       aim();
@@ -117,7 +118,7 @@ export function tip(text: TipText | ((el: HTMLElement) => TipText), options: Tip
       if (el.matches(':focus-visible')) show(source);
     };
     const blur = () => {
-      if (shown.source === source) hide();
+      if (shownSource === source) hide();
     };
 
     el.dataset.tip = '';
@@ -145,9 +146,9 @@ export function tip(text: TipText | ((el: HTMLElement) => TipText), options: Tip
     });
 
     $effect(() => {
-      if (shown.source !== source) return;
+      if (shownSource !== source) return;
       const next = read();
-      if (next) shown.text = next;
+      if (next) shownText = next;
       else hide();
     });
 
