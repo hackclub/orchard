@@ -180,6 +180,10 @@
       color: var(--console-text, var(--text-default));
     }
   }
+  .session:not(.session--active):has(.hit:focus-visible) {
+    background: var(--console-hover, var(--bg-hover));
+    color: var(--console-text, var(--text-default));
+  }
   .session--active {
     color: var(--console-text, var(--text-default));
   }

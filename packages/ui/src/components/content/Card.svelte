@@ -222,10 +222,16 @@
     line-height: var(--lh-callout);
     color: var(--text-muted);
   }
+  .heading:has(.desc) {
+    flex-basis: 11rem;
+  }
   .actions {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    height: var(--control-sm);
+    justify-content: flex-end;
+    max-width: 100%;
+    min-height: var(--control-sm);
     gap: var(--gap-related);
     flex-shrink: 0;
     margin-left: auto;

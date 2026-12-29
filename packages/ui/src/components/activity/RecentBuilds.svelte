@@ -334,7 +334,6 @@
   }
   .row-app {
     min-width: 0;
-    margin-left: 0.25rem;
     overflow-x: clip;
     text-overflow: ellipsis;
     white-space: nowrap;

@@ -95,6 +95,16 @@
     gap: 0.125rem;
     min-width: 0;
   }
+  .ui-arow--pinned {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .ui-arow--pinned .ui-arow-main {
+    flex: 1 1 9rem;
+  }
+  .ui-arow--pinned .ui-arow-end {
+    margin-left: auto;
+  }
   .ui-arow-title {
     display: flex;
     align-items: center;
@@ -134,7 +144,13 @@
     line-height: var(--lh-callout);
     color: var(--text-muted);
   }
+  .ui-arow--pinned .ui-arow-meta {
+    flex-wrap: wrap;
+    row-gap: 0;
+    height: auto;
+  }
   .ui-arow-end {
+    position: relative;
     display: grid;
     justify-items: end;
     align-items: center;
@@ -182,7 +198,25 @@
       opacity: 0;
     }
   }
+  @media (hover: hover) and (pointer: fine) {
+    .ui-arow:not(.ui-arow--pinned, :hover, :has(:focus-visible))
+      .ui-arow-time
+      + .ui-arow-actions:not(:has(:global([aria-expanded='true']))) {
+      position: absolute;
+      right: 0;
+    }
+  }
   @media not ((hover: hover) and (pointer: fine)) {
+    .ui-arow:has(.ui-arow-actions) {
+      display: flex;
+      flex-wrap: wrap;
+    }
+    .ui-arow-main {
+      flex: 1 1 9rem;
+    }
+    .ui-arow-end {
+      margin-left: auto;
+    }
     .ui-arow-actions {
       opacity: 1;
       pointer-events: auto;
