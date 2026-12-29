@@ -1,5 +1,6 @@
 <script lang="ts">
   import { group as grouped } from '../../motion/index';
+  import { Edges } from '../data/edges.svelte';
   import { follow } from './motion.svelte';
   import type { SettingsRailProps } from './types';
 
@@ -11,6 +12,8 @@
   }: SettingsRailProps = $props();
 
   let railEl = $state<HTMLElement | undefined>(undefined);
+  const PEEK = 32;
+  const edges = new Edges();
   let lastScrolled: string | null = null;
 
   const current = () => {
@@ -32,16 +35,19 @@
     const rail = el.getBoundingClientRect();
     const link = el.querySelector(`[data-rail-id="${id}"]`)?.getBoundingClientRect();
     if (!link) return;
-    if (link.left < rail.left) el.scrollLeft += link.left - rail.left;
-    else if (link.right > rail.right)
-      el.scrollLeft += Math.min(link.right - rail.right, link.left - rail.left);
+    const [start, end] = [link.left - rail.left - PEEK, link.right - rail.right + PEEK];
+    if (start < 0) el.scrollLeft += start;
+    else if (end > 0) el.scrollLeft += Math.min(end, start);
   });
 </script>
 
 <nav
   class="rail"
+  class:rail--before={edges.left}
+  class:rail--after={edges.right}
   aria-label={label}
   bind:this={railEl}
+  {@attach edges.watch}
   {@attach grouped('plate', { rows: '[data-rail-id]' })}
 >
   <span class="here" data-rail-here aria-hidden="true" {@attach follow(current)}></span>
@@ -139,7 +145,20 @@
       flex-direction: row;
       gap: var(--space-1);
       overflow-x: auto;
+      scroll-padding-inline: var(--space-8);
       scrollbar-width: none;
+      mask-image: linear-gradient(
+        90deg,
+        transparent,
+        black var(--rail-before, 0px) calc(100% - var(--rail-after, 0px)),
+        transparent
+      );
+    }
+    .rail--before {
+      --rail-before: var(--space-8);
+    }
+    .rail--after {
+      --rail-after: var(--space-8);
     }
     .rail::-webkit-scrollbar {
       display: none;
