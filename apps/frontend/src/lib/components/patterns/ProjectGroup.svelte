@@ -42,6 +42,18 @@
 	let iconEl = $state<HTMLElement>();
 	let mesh = $state<string | null>(background ? bakedBlur(background) : null);
 	let awake = $state(false);
+	let metaEl = $state<HTMLElement>();
+
+	function droppedFacts() {
+		if (!metaEl) return undefined;
+		const facts = [...metaEl.querySelectorAll<HTMLElement>('.fact')];
+		const box = metaEl.getBoundingClientRect();
+		const dropped = facts.some(
+			(fact) =>
+				fact.scrollWidth > fact.clientWidth + 1 || fact.getBoundingClientRect().top >= box.bottom
+		);
+		return dropped && facts.map((fact) => fact.textContent?.trim()).join(' · ');
+	}
 
 	onMount(() => {
 		if (!host || !background || mesh) return;
@@ -67,18 +79,17 @@
 	aria-label={name}
 	onpointerenter={() => (awake = true)}
 >
-	{#if background}<div
-			class="backdrop"
-			class:backdrop--ready={!!mesh}
-			style:--mesh={mesh ? `url("${mesh}")` : 'none'}
-		>
-			<div class="mesh mesh--1"></div>
-			<div class="mesh mesh--2"></div>
-			<div class="mesh mesh--3"></div>
-			<div class="veil"></div>
-		</div>{/if}
-
 	<header class="head" data-on-media={background ? '' : undefined}>
+		{#if background}<div
+				class="backdrop"
+				class:backdrop--ready={!!mesh}
+				style:--mesh={mesh ? `url("${mesh}")` : 'none'}
+			>
+				<div class="mesh mesh--1"></div>
+				<div class="mesh mesh--2"></div>
+				<div class="mesh mesh--3"></div>
+				<div class="veil"></div>
+			</div>{/if}
 		<button
 			type="button"
 			class="toggle"
@@ -101,12 +112,14 @@
 			<span class="text">
 				<span class="name" {@attach tip(() => name)} {@attach sharedPart('name', href)}>{name}</span
 				>
-				<span class="meta">
+				<span class="meta" bind:this={metaEl} {@attach tip(droppedFacts)}>
 					{#if owner}<span class="fact owner">{owner}</span>{/if}
-					{#each counts as c, i (i)}
-						<span class="fact">{c}</span>
-					{/each}
-					{#if updatedAt}<span class="fact"><RelativeTime date={updatedAt} /></span>{/if}
+					<span class="rest">
+						{#each counts as c, i (i)}
+							<span class="fact">{c}</span>
+						{/each}
+						{#if updatedAt}<span class="fact"><RelativeTime date={updatedAt} /></span>{/if}
+					</span>
 				</span>
 			</span>
 		</button>
@@ -211,9 +224,8 @@
 	}
 	.backdrop {
 		position: absolute;
-		inset: 0 0 auto;
+		inset: 0;
 		z-index: -1;
-		height: var(--head-h);
 		overflow: hidden;
 		background: var(--bg-active);
 		contain: paint;
@@ -284,6 +296,8 @@
 	}
 
 	.head {
+		position: relative;
+		isolation: isolate;
 		display: flex;
 		align-items: center;
 		gap: var(--gap-row);
@@ -357,10 +371,8 @@
 	}
 	.meta {
 		display: flex;
-		flex-wrap: wrap;
-		align-content: flex-start;
-		align-items: center;
-		gap: var(--space-4) var(--gap-related);
+		align-items: flex-start;
+		gap: var(--gap-related);
 		box-sizing: content-box;
 		height: 1lh;
 		min-width: 0;
@@ -378,6 +390,12 @@
 			height: 1cap;
 		}
 	}
+	.rest {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-4) var(--gap-related);
+		min-width: 0;
+	}
 	.fact {
 		position: relative;
 		max-width: 100%;
@@ -385,9 +403,11 @@
 		text-overflow: ellipsis;
 		text-box: trim-both cap alphabetic;
 	}
+	.owner + .rest > .fact,
 	.fact:not(:first-child) {
 		padding-left: calc(var(--gap-related) + 2px);
 	}
+	.owner + .rest > .fact::before,
 	.fact:not(:first-child)::before {
 		content: '';
 		position: absolute;
@@ -399,6 +419,8 @@
 		background: var(--h-muted);
 	}
 	.owner {
+		flex: 0 1000 auto;
+		min-width: 3rem;
 		color: var(--h-fg);
 	}
 	.actions {
@@ -547,12 +569,32 @@
 		.project:not(.project--compact) .head {
 			display: grid;
 			grid-template-columns: minmax(0, 1fr) auto;
-			grid-template-rows: minmax(0, 1fr) auto;
+			grid-template-rows: minmax(auto, 1fr) auto;
 			row-gap: 0;
+			height: auto;
+			min-height: var(--head-h);
 			padding: 0 var(--space-3) var(--space-3);
 		}
 		.project:not(.project--compact) .toggle {
 			grid-area: 1 / 1 / 2 / 3;
+			padding-block: var(--space-2);
+		}
+		.project:not(.project--compact) .meta {
+			--dot: calc(var(--gap-related) + 2px);
+			flex-wrap: wrap;
+			row-gap: var(--gap-related);
+			height: auto;
+			margin-left: calc(var(--dot) * -1);
+			clip-path: inset(0 0 0 var(--dot));
+		}
+		.project:not(.project--compact) .rest {
+			display: contents;
+		}
+		.project:not(.project--compact) .fact {
+			padding-left: var(--dot);
+		}
+		.project:not(.project--compact) .owner {
+			min-width: 0;
 		}
 		.project:not(.project--compact) .actions {
 			grid-area: 2 / 2;
