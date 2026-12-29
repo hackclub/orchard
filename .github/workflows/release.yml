@@ -109,7 +109,7 @@ jobs:
       version: ${{ needs.release-please.outputs.server_v }}
 
   image-mcp:
-    needs: release-please
+    needs: [release-please, image-server]
     if: needs.release-please.outputs.server == 'true'
     permissions:
       contents: read
@@ -122,6 +122,7 @@ jobs:
       service: mcp
       dockerfile: apps/server/Dockerfile.mcp
       version: ${{ needs.release-please.outputs.server_v }}
+      shared_cache: server
 
   image-r2-proxy:
     needs: release-please
