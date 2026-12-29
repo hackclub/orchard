@@ -214,6 +214,8 @@
     cursor: default;
   }
   .step:focus-visible {
+    background: var(--bg-hover);
+    color: var(--text-default);
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: 0;
   }

@@ -73,21 +73,26 @@
   }
   .frame {
     --aside-w: 18rem;
-    width: 100%;
-    margin: 0 auto;
+    margin-inline: max(
+      0px,
+      round(down, (100% - var(--frame-w) - var(--page-gutter) * 2) / 2, var(--space-1))
+    );
     padding: var(--gap-page-title) var(--page-gutter) var(--gap-page-end);
   }
   .frame--hero {
     padding-top: 0;
   }
   .frame--narrow {
-    max-width: calc(var(--page-narrow) + var(--page-gutter) * 2);
+    --frame-w: var(--page-narrow);
+    max-width: calc(var(--frame-w) + var(--page-gutter) * 2);
   }
   .frame--default {
-    max-width: calc(var(--page-default) + var(--page-gutter) * 2);
+    --frame-w: var(--page-default);
+    max-width: calc(var(--frame-w) + var(--page-gutter) * 2);
   }
   .frame--wide {
-    max-width: calc(var(--page-wide) + var(--page-gutter) * 2);
+    --frame-w: var(--page-wide);
+    max-width: calc(var(--frame-w) + var(--page-gutter) * 2);
   }
   .head {
     display: flex;
