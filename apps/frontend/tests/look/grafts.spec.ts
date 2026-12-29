@@ -112,3 +112,19 @@ for (const width of WIDTHS) {
 		}
 	}
 }
+
+for (const width of WIDTHS)
+	test(`a graft menu opens under what was clicked at ${width}`, async ({ page }) => {
+		await signIn();
+		await prepare(page, 'light', width);
+		await visit(page, '/grove');
+		const trigger = page.getByRole('button', { name: 'All statuses', exact: true });
+		await trigger.click();
+		const menu = page.getByRole('listbox');
+		await expect(menu).toBeVisible();
+		await quiet(page);
+		const [from, to] = [await trigger.boundingBox(), await menu.boundingBox()];
+		expect(Math.abs(to!.x - from!.x)).toBeLessThanOrEqual(1);
+		expect(to!.y - from!.y - from!.height).toBeGreaterThanOrEqual(0);
+		expect(to!.y - from!.y - from!.height).toBeLessThanOrEqual(12);
+	});
