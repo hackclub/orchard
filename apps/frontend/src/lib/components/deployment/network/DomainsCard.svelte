@@ -252,6 +252,7 @@
 	}
 	.acts {
 		display: flex;
+		min-width: 0;
 		align-items: center;
 		gap: var(--space-1);
 		margin-right: calc(var(--space-2) * -1);

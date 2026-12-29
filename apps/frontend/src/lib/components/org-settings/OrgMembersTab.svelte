@@ -220,10 +220,10 @@
 	];
 
 	const inviteColumns: TableColumn<Invitation>[] = [
-		{ id: 'member', width: COLUMNS.member },
-		{ id: 'access', width: COLUMNS.access },
-		{ id: 'role', width: COLUMNS.role },
-		{ id: 'actions', width: COLUMNS.actions, align: 'end' }
+		{ id: 'member', width: 'minmax(0, 1fr)' },
+		{ id: 'access', width: COLUMNS.access, from: 'sm' },
+		{ id: 'role', width: 'clamp(5rem, 20cqi, 10rem)' },
+		{ id: 'actions', width: 'clamp(5.5rem, 22cqi, 11rem)', align: 'end' }
 	];
 
 	let search = $state('');
@@ -553,7 +553,7 @@
 	}
 	.pull {
 		display: flex;
-		margin-inline-start: calc(var(--space-3) * -1);
+		margin-inline-start: calc(var(--space-2) * -1);
 	}
 	.icons {
 		display: flex;
@@ -568,6 +568,9 @@
 	@media (max-width: 40rem) {
 		.search {
 			width: 9rem;
+		}
+		.invite {
+			width: 100%;
 		}
 	}
 </style>

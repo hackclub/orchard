@@ -1,4 +1,4 @@
-import { expect, type TestInfo } from '@playwright/test';
+import { expect, type Route, type TestInfo } from '@playwright/test';
 import {
 	deploymentPath,
 	matches,
@@ -24,6 +24,18 @@ const SCREENS: Record<string, string> = {
 	'admin home': '/admin',
 	'admin users': '/admin/users',
 	'admin clusters': '/admin/clusters'
+};
+
+const OVERVIEW = '**/apiv1/overview/orgs/ysws';
+const EMPTY = { projects: [], deployments: [], databases: [] };
+
+const STATES: Record<string, (route: Route) => Promise<void>> = {
+	empty: async (route) => {
+		const response = await route.fetch();
+		await route.fulfill({ response, json: { ...(await response.json()), ...EMPTY } });
+	},
+	loading: () => new Promise(() => {}),
+	error: (route) => route.fulfill({ status: 500, json: { error: 'The database is away' } })
 };
 
 const folder = (info: TestInfo) => info.config.metadata.baseline as string;
@@ -59,6 +71,15 @@ test.describe('screens', () => {
 					await matches(page, `${name} ${width} ${scheme}`);
 				});
 			}
+
+			for (const [state, answer] of Object.entries(STATES))
+				test(`dashboard ${state} at ${width} in ${scheme}`, async ({ page }) => {
+					await signIn();
+					await prepare(page, scheme, width);
+					await page.route(OVERVIEW, answer);
+					await visit(page, '/ysws');
+					await matches(page, `dashboard ${state} ${width} ${scheme}`);
+				});
 
 			test(`repository picker at ${width} in ${scheme}`, async ({ page }) => {
 				await signIn();

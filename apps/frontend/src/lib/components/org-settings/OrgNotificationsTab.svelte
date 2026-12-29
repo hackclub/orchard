@@ -469,6 +469,7 @@
 		--rond: var(--rond-ident);
 	}
 	.preview {
+		flex-shrink: 999;
 		min-width: 0;
 		overflow-x: clip;
 		text-overflow: ellipsis;

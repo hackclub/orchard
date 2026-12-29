@@ -110,7 +110,8 @@
 		display: inline-flex;
 		align-items: center;
 		gap: var(--space-1);
-		flex-shrink: 0;
+		flex-shrink: 99;
+		min-width: 2.25rem;
 		max-width: 45%;
 		height: 1.125rem;
 		padding: 0 var(--control-pad-sm);

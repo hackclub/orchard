@@ -701,10 +701,6 @@
 		font-weight: 600;
 		padding: 2px var(--space-2);
 		border-radius: var(--radius-pill);
-		text-transform: uppercase;
-		font-feature-settings: var(--font-features-caps);
-		--rond: var(--rond-caps);
-		letter-spacing: 0.04em;
 	}
 	.prov-pill-done {
 		background-color: color-mix(in srgb, var(--online-indicator) 18%, transparent);

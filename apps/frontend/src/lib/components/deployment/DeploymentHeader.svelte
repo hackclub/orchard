@@ -404,7 +404,7 @@
 		cursor: pointer;
 		transition: background-color var(--fade-in) var(--curve-out);
 	}
-	.dh-more-domains[aria-expanded='true'] {
+	.dh-more-domains:is(:focus-visible, [aria-expanded='true']) {
 		background: var(--bg-hover);
 		color: var(--text-default);
 	}

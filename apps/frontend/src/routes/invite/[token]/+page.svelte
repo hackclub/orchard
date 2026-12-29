@@ -334,24 +334,14 @@
 						class="flex items-center justify-between gap-4 rounded-card bg-sunken p-4 shadow-[var(--shadow-raised)]"
 					>
 						<div class="min-w-0">
-							<p
-								class="text-xs uppercase type-caps tracking-wide"
-								style="color: var(--surface-muted);"
-							>
-								Role
-							</p>
+							<p class="text-xs font-medium" style="color: var(--surface-muted);">Role</p>
 							<span class="inline-block capitalize">
 								<Badge tone={getRoleTone(invitation.role)}>{invitation.role}</Badge>
 							</span>
 						</div>
 						{#if invitation.email}
 							<div class="min-w-0 text-right">
-								<p
-									class="text-xs uppercase type-caps tracking-wide"
-									style="color: var(--surface-muted);"
-								>
-									Email
-								</p>
+								<p class="text-xs font-medium" style="color: var(--surface-muted);">Email</p>
 								<p
 									class="font-medium truncate"
 									style="color: var(--text-default);"

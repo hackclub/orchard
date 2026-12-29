@@ -1410,10 +1410,6 @@
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
 		font-weight: 600;
-		letter-spacing: 0.04em;
-		text-transform: uppercase;
-		font-feature-settings: var(--font-features-caps);
-		--rond: var(--rond-caps);
 	}
 	.metrics-badge--live {
 		background-color: var(--status-success-bg);
@@ -1598,10 +1594,6 @@
 	.metrics-card-stats dt {
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
-		text-transform: uppercase;
-		font-feature-settings: var(--font-features-caps);
-		--rond: var(--rond-caps);
-		letter-spacing: 0.06em;
 		color: var(--text-muted, rgba(140, 140, 150, 0.95));
 	}
 	.metrics-card-stats dd {
