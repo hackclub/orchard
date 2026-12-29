@@ -58,7 +58,9 @@
   let draft = $state<string | null>(null);
   let dropper = $state.raw<EyeDropper>();
   let palette = $state.raw<{ value: string; label: string; fill: string }[]>(
-    untrack(() => swatches.map(({ value: css, label: name }) => ({ value: css, label: name, fill: css })))
+    untrack(() =>
+      swatches.map(({ value: css, label: name }) => ({ value: css, label: name, fill: css }))
+    )
   );
   let ready = $state(false);
   let ground = $state<string | null>(null);
