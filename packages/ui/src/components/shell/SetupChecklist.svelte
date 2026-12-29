@@ -85,7 +85,7 @@
     height: var(--space-5);
     border-radius: 50%;
     box-shadow: var(--depth-open);
-    color: var(--on-solid);
+    color: var(--bg-surface);
   }
   .mark--success {
     background: var(--depth-gloss), var(--status-success-solid);
