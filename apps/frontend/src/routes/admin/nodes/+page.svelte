@@ -37,6 +37,7 @@
 		tip
 	} from '@orchardlabs/ui';
 	import { Avatar, RowList, Stack } from '$lib/components/ui';
+	import CellFacts from '$lib/components/patterns/CellFacts.svelte';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import NodePoolsPanel from '$lib/components/admin/NodePoolsPanel.svelte';
 	import { loadClusterList } from '$lib/components/admin/clusters-api';
@@ -93,13 +94,13 @@
 	}
 
 	const BASE_COLUMNS: TableColumn<NodeItem>[] = [
-		{ id: 'name', label: 'Name', width: 'minmax(6.5rem, 1fr)' },
-		{ id: 'cluster', label: 'Cluster', width: 'minmax(4.5rem, 7rem)' },
+		{ id: 'name', label: 'Name', width: 'minmax(0, 1fr)' },
+		{ id: 'cluster', label: 'Cluster', width: 'minmax(4.5rem, 7rem)', from: 'lg' },
 		{ id: 'status', label: 'Status', width: '7rem' },
-		{ id: 'cpu', label: 'CPU requested', width: '9rem' },
-		{ id: 'memory', label: 'Memory requested', width: '10rem' },
-		{ id: 'pods', label: 'Pods', numeric: true },
-		{ id: 'assignments', label: 'Assignments', numeric: true }
+		{ id: 'cpu', label: 'CPU requested', width: '9rem', from: 'md' },
+		{ id: 'memory', label: 'Memory requested', width: '10rem', from: 'md' },
+		{ id: 'pods', label: 'Pods', numeric: true, from: 'md' },
+		{ id: 'assignments', label: 'Assignments', numeric: true, from: 'lg' }
 	];
 
 	const LABEL_COLUMNS: TableColumn<[string, string]>[] = [
@@ -590,7 +591,14 @@
 			>
 				{#snippet cell(node, col)}
 					{#if col.id === 'name'}
-						<ItemLabel title={node.name} detail={nodeDetailLine(node)} />
+						<CellFacts
+							facts={[
+								multiCluster && !clusterFilter && clusterName(clusters, node.clusterId),
+								formatCpuMilli(node.usage.cpuMilli),
+								formatMemoryBytes(node.usage.memoryBytes),
+								plural(node.usage.pods, 'pod')
+							]}><ItemLabel title={node.name} detail={nodeDetailLine(node)} /></CellFacts
+						>
 					{:else if col.id === 'cluster'}
 						{@const name = clusterName(clusters, node.clusterId)}
 						<span class="cluster-cell" {@attach tip(() => name)}>{name}</span>
