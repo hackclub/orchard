@@ -61,6 +61,11 @@
     { id: 'updated', label: 'Updated', width: '8rem', from: 'md' }
   ];
 
+  const mixed: TableColumn<Service>[] = [
+    ...stepped,
+    { id: 'version', label: 'Version', width: '8rem', from: 'lg' }
+  ];
+
   const history = Array.from({ length: 24 }, (_, i) => ({
     build: `#${412 - i}`,
     branch: i % 5 === 3 ? 'feat/rewrite-the-image-resizing-pipeline' : 'main',
@@ -255,19 +260,31 @@
         <Table columns={stepped} rows={services} label="Services that fit" />
       </div>
     </State>
-    <State label="Hidden columns under the name, with CellFacts">
-      <div class="w-full max-w-md min-w-0" data-testid="facts">
-        <Table columns={stepped} rows={services} label="Services with facts">
-          {#snippet cell(service, column)}
-            {#if column.id === 'name'}
-              <CellFacts facts={[service.region, service.updated]}
-                ><span class="py-2 wrap-anywhere">{service.name}</span></CellFacts
-              >
-            {:else}
-              {service[column.id as 'memory' | 'region' | 'updated']}
-            {/if}
-          {/snippet}
-        </Table>
+    <State
+      label="Hidden columns under the name, with CellFacts. Each fact shows while its own column is hidden"
+    >
+      <div class="grid w-full min-w-0 gap-(--gap-field)" data-testid="facts">
+        {#each ['28rem', '36rem', '44rem'] as width (width)}
+          <div class="min-w-0" style:max-width={width}>
+            <Table columns={mixed} rows={services} label="Services with facts, {width} wide">
+              {#snippet cell(service, column)}
+                {#if column.id === 'name'}
+                  <CellFacts
+                    facts={[
+                      { text: service.region, until: 'sm' },
+                      service.updated,
+                      { text: service.image.split(':')[1], until: 'lg' }
+                    ]}><span class="py-2 wrap-anywhere">{service.name}</span></CellFacts
+                  >
+                {:else if column.id === 'version'}
+                  {service.image.split(':')[1]}
+                {:else}
+                  {service[column.id as 'memory' | 'region' | 'updated']}
+                {/if}
+              {/snippet}
+            </Table>
+          </div>
+        {/each}
       </div>
     </State>
     <State label="Loading for the first time">
