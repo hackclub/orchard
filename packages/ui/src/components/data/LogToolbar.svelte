@@ -171,6 +171,9 @@
   .own > :global(*) {
     flex-shrink: 0;
   }
+  .own > :global(:first-child) {
+    max-width: 16rem;
+  }
   .tools :global(.log-value) {
     max-width: 13rem;
   }

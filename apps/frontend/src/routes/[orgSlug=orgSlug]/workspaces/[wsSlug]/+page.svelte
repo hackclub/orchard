@@ -908,6 +908,7 @@
 
 	.ws-projects-header {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
 		gap: var(--gap-card);
@@ -924,12 +925,16 @@
 
 	.ws-projects-toolbar {
 		display: flex;
+		flex-wrap: wrap;
+		justify-content: flex-end;
+		min-width: 0;
 		align-items: center;
 		gap: var(--gap-related);
 	}
 
 	.ws-project-search-bar {
-		width: 14rem;
+		flex: 0 1 14rem;
+		min-width: 0;
 	}
 
 	.ws-search-input {

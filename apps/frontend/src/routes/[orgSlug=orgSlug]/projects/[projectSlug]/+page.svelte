@@ -1370,9 +1370,14 @@
 			min-width: 0;
 			margin-left: 0;
 		}
+		.bar-tools > :global(*) {
+			min-width: 0;
+		}
 		.bar-tools > :global(:first-child) {
 			flex: 1 1 0;
-			min-width: 0;
+		}
+		.bar-tools > :global(:first-child:not(:last-child)) {
+			min-width: 8rem;
 		}
 	}
 </style>

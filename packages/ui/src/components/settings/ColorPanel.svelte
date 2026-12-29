@@ -57,7 +57,10 @@
   let held = $state.raw<Held | null>(null);
   let draft = $state<string | null>(null);
   let dropper = $state.raw<EyeDropper>();
-  let palette = $state.raw<{ value: string; label: string; fill: string }[]>([]);
+  let palette = $state.raw<{ value: string; label: string; fill: string }[]>(
+    untrack(() => swatches.map(({ value: css, label: name }) => ({ value: css, label: name, fill: css })))
+  );
+  let ready = $state(false);
   let ground = $state<string | null>(null);
   let page = $state('#ffffff');
   let resolved = false;
@@ -93,6 +96,7 @@
     });
     ground = against ? resolveColor(against, near) : null;
     page = resolveColor('var(--bg-app)', near) ?? '#ffffff';
+    ready = true;
   }
 
   $effect(() => {
@@ -277,7 +281,9 @@
     </div>
   {/if}
 
-  {#if ratio !== null && ground}
+  {#if against && !ready}
+    <div class="contrast" aria-hidden="true"><span class="sample sample--waiting"></span></div>
+  {:else if ratio !== null && ground}
     <div class="contrast" data-contrast={passes ? 'pass' : 'fail'}>
       <span
         class="sample"
@@ -371,6 +377,9 @@
     corner-shape: var(--corner);
     box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--neutral-10) 14%, transparent);
     font-weight: var(--weight-medium);
+  }
+  .sample--waiting {
+    visibility: hidden;
   }
   .ratio {
     flex: 1;

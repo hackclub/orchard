@@ -386,6 +386,8 @@
 	.fact {
 		position: relative;
 		max-width: 100%;
+		overflow-x: clip;
+		text-overflow: ellipsis;
 		text-box: trim-both cap alphabetic;
 	}
 	.fact:not(:first-child) {
