@@ -183,6 +183,7 @@
     cursor: pointer;
   }
   .switch button[aria-pressed='true'] {
+    font-weight: var(--weight-semibold);
     color: var(--text-default);
   }
   @media (hover: hover) and (pointer: fine) {

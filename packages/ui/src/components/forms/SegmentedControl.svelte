@@ -89,7 +89,8 @@
       {@const Glyph = opt.icon}
       <Glyph size={size === 'lg' ? 20 : 16} strokeWidth={1.75} aria-hidden="true" />
     {/if}
-    {#if !iconOnly}<span class="text" {@attach opt.tip ? undefined : fullText}>{opt.label}</span
+    {#if !iconOnly}<span class="ui-held" data-label={opt.label}
+        ><span class="text" {@attach opt.tip ? undefined : fullText}>{opt.label}</span></span
       >{/if}
   </button>
 {/snippet}
@@ -196,6 +197,9 @@
     pointer-events: none;
     will-change: transform;
   }
+  .seg--icons .thumb {
+    box-shadow: var(--mark-edge), var(--depth-raised);
+  }
   .seg:has(.opt--active:active) .thumb {
     box-shadow: var(--depth-pressed);
   }
@@ -267,6 +271,9 @@
   .opt--active,
   .opt:active:not(:disabled, [aria-disabled='true']) {
     color: var(--text-default);
+  }
+  .opt--active {
+    font-weight: var(--weight-semibold);
   }
   .opt:focus-visible {
     outline: var(--focus-ring-width) solid transparent;

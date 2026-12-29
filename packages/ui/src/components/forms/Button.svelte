@@ -52,6 +52,7 @@
 
 {#snippet body()}
   <span class="hit" aria-hidden="true"></span>
+  {#if variant === 'primary'}<span class="gloss" aria-hidden="true"></span>{/if}
   {#if icon || leading}
     <span class="ui-swap mark" data-busy={loading || undefined} aria-hidden="true">
       {#if icon}{@render mark(icon)}{:else}<span class="leading">{@render leading?.()}</span>{/if}
@@ -224,9 +225,21 @@
   }
 
   .button--primary {
-    background: var(--depth-gloss), var(--accent-solid);
+    background: var(--accent-solid);
     color: var(--on-solid);
     box-shadow: var(--depth-solid);
+  }
+  .gloss {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: inherit;
+    corner-shape: inherit;
+    background: var(--depth-gloss);
+    pointer-events: none;
+  }
+  .button:is(:active, :disabled, [aria-pressed='true']):not(.button--loading) .gloss {
+    display: none;
   }
   .button--secondary {
     background-color: color-mix(in oklab, var(--neutral-10) 7%, transparent);

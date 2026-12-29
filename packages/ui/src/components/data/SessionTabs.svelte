@@ -102,7 +102,7 @@
         onclick={() => select(item.id)}
       >
         {#if Icon}<Icon size={13} aria-hidden="true" />{/if}
-        <span class="title">{item.label}</span>
+        <span class="ui-held" data-label={item.label}><span class="title">{item.label}</span></span>
       </button>
       {#if item.closable && onclose}
         <button
@@ -184,6 +184,7 @@
     color: var(--console-text, var(--text-default));
   }
   .session--active {
+    font-weight: var(--weight-semibold);
     color: var(--console-text, var(--text-default));
   }
   .session--bell {

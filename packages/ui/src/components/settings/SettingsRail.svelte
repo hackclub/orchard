@@ -67,7 +67,7 @@
           aria-current={activeId === item.id ? 'page' : undefined}
           onclick={(event) => pick(event, item.id)}
         >
-          {item.label}
+          <span class="ui-held" data-label={item.label}><span>{item.label}</span></span>
         </a>
       {/each}
     </div>

@@ -136,7 +136,7 @@
             {@const Icon = item.icon}
             <Icon size={16} strokeWidth={1.75} aria-hidden="true" />
           {/if}
-          <span>{item.label}</span>
+          <span class="ui-held" data-label={item.label}><span>{item.label}</span></span>
           {#if item.count !== undefined}<span class="count">{item.count}</span>{/if}
           {#if item.badge !== undefined}<span class="badge">{item.badge}</span>{/if}
         {/if}
@@ -304,6 +304,7 @@
   }
   .tab--active {
     color: var(--text-default);
+    font-weight: var(--weight-semibold);
   }
   .tab--disabled {
     color: var(--text-faint);
@@ -399,6 +400,7 @@
   }
 
   .count {
+    font-weight: var(--weight-medium);
     color: var(--text-muted);
     font-size: var(--text-callout);
     font-variant-numeric: tabular-nums;
