@@ -229,7 +229,9 @@
   }
   .opt--on .dot {
     background: var(--depth-gloss), var(--accent-solid);
-    box-shadow: var(--depth-solid);
+    box-shadow:
+      inset 0 0 0 1px color-mix(in oklab, var(--accent-solid), var(--accent-10) 35%),
+      var(--depth-solid);
   }
   .opt--on .dot::after {
     opacity: 1;

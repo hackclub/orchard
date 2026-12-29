@@ -300,7 +300,7 @@
   }
   .live-eta {
     flex-shrink: 0;
-    color: var(--text-faint);
+    color: var(--text-muted);
     font-size: var(--text-caption);
     font-variant-numeric: tabular-nums;
     --rond: var(--rond-data);

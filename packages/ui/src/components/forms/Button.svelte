@@ -291,7 +291,7 @@
   .button[aria-pressed='true'] {
     background: var(--float-press);
     color: var(--text-default);
-    box-shadow: var(--depth-pressed), var(--mark-edge);
+    box-shadow: var(--mark-edge), var(--depth-pressed);
   }
   @media (hover: hover) and (pointer: fine) {
     .button--primary:hover:not(:disabled) {

@@ -143,7 +143,9 @@
   .native:checked,
   .native--mixed {
     background: var(--depth-gloss), var(--accent-solid);
-    box-shadow: var(--depth-solid);
+    box-shadow:
+      inset 0 0 0 1px color-mix(in oklab, var(--accent-solid), var(--accent-10) 35%),
+      var(--depth-solid);
   }
   .choice .native[aria-invalid='true']:not(:checked, .native--mixed) {
     background-color: color-mix(in oklab, var(--red-solid) 7%, var(--bg-raised));

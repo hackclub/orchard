@@ -139,7 +139,7 @@
   --control-fill-hover: color-mix(in oklab, var(--ink) 9%, transparent);
   --control-well: color-mix(in oklab, var(--ink) 56%, var(--bg-surface));
   --control-well-hover: color-mix(in oklab, var(--ink) 66%, var(--bg-surface));
-  --mark-ring: color-mix(in oklab, var(--accent-9) 78%, transparent);
+  --mark-ring: color-mix(in oklab, var(--accent-9) 84%, transparent);
   --bone-sheen: color-mix(in oklab, var(--bg-surface) 55%, transparent);
   --island-fill: var(--neutral-10);
   --island-fg: var(--neutral-app);

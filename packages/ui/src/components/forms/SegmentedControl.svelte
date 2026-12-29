@@ -203,6 +203,9 @@
   .seg:has(.opt--active:active) .thumb {
     box-shadow: var(--depth-pressed);
   }
+  .seg--icons:has(.opt--active:active) .thumb {
+    box-shadow: var(--mark-edge), var(--depth-pressed);
+  }
   .thumb::after {
     content: '';
     position: absolute;
