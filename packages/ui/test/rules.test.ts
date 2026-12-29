@@ -256,7 +256,13 @@ describe('color rules', () => {
       SCHEMES.flatMap((scheme) =>
         [undefined, ...HUES].flatMap((hue) =>
           low(
-            ['--control-well', '--control-well-hover', '--mark-ring'],
+            [
+              '--control-well',
+              '--control-well-hover',
+              '--control-ring',
+              '--control-ring-hover',
+              '--mark-ring'
+            ],
             GROUNDS,
             3,
             vars(scheme, { hue }),
@@ -268,7 +274,7 @@ describe('color rules', () => {
     expect(root['--mark-edge']).toBe('inset 0 0 0 1px var(--mark-ring)');
     expect(vars('light', { highContrast: true })['--nav-active-shadow']).toBe('var(--mark-edge)');
     expect(vars('dark', { highContrast: true })['--nav-active-shadow']).toBe('var(--mark-edge)');
-    expect(root['--depth-open']).toContain('inset 0 0 0 1.5px var(--control-well)');
+    expect(root['--depth-open']).toContain('inset 0 0 0 1.5px var(--control-ring)');
   });
 
   it('R-COLOR-7: neutral text steps get stronger in order', () => {
