@@ -574,7 +574,7 @@ A table whose rows open a Sheet. `from` drops a column while the table is narrow
   const shown = $derived(
     apps.filter(
       (app) =>
-        app.name.includes(search.toLowerCase()) &&
+        app.name.toLowerCase().includes(search.toLowerCase()) &&
         (filter === 'all' ||
           (filter === 'failing' ? failing.includes(app.status) : app.status === filter))
     )

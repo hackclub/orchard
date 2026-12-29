@@ -120,5 +120,5 @@ Cite a rule by its ID, for example `R-PICK-1`. Every rule links its source. In t
 ## Phones
 
 - **R-COMPOSE-28** Below 900px, `Sidebar` becomes a `Sheet` from the left. Below 768px every `Popover` opens as a sheet from the bottom edge by itself, and the `Dropdown`s of a filter bar move into one behind a "Filters" button. ([Orchard guide](../AGENTS.md), [Apple](https://developer.apple.com/design/human-interface-guidelines/popovers))
-- **R-COMPOSE-29** Below 768px a side column goes under the main one, and a `Table` keeps 2 or 3 columns: give the others `from`. What's hidden stays one tap away in the row's `Sheet` or page. ([Apple](https://developer.apple.com/design/human-interface-guidelines/layout))
+- **R-COMPOSE-29** At 1024px and below a side column goes under the main one. Below 768px a `Table` keeps 2 or 3 columns: give the others `from`. What's hidden stays one tap away in the row's `Sheet` or page. ([Apple](https://developer.apple.com/design/human-interface-guidelines/layout))
 - **R-COMPOSE-30** If a `SegmentedControl` doesn't fit on one line, use a `Dropdown` there. Never wrap or scroll it. ([Primer](https://primer.style/product/components/segmented-control/guidelines/))
