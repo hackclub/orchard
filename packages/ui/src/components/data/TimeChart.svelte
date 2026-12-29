@@ -48,7 +48,7 @@
     gatheredDrawn,
     reachBack,
     keptDrawn,
-    setOf,
+    idsOf,
     type Drawn,
     extentOf,
     unusual,
@@ -156,7 +156,8 @@
             const { series, range } = source.current;
             return { range, step: range ? stepOf(series, range.to - range.from, sparse) : 0 };
           },
-          () => JSON.stringify([identity, setOf(given)])
+          () => idsOf(given),
+          () => identity
         )
   );
   const drawing = new Hold<Drawn>(
@@ -171,8 +172,8 @@
       key: () => link.turn,
       data: ({ series }) => series,
       extend: keptDrawn,
-      gather: (seen, now) =>
-        gatheredDrawn(seen, now, whole, reachBack(compared, group?.compare, whole))
+      gather: (seen, now, released) =>
+        gatheredDrawn(seen, now, whole, reachBack(compared, group?.compare, whole), released)
     }
   );
   const events = $derived(drawing.current.events);

@@ -1,4 +1,5 @@
 import { getContext, setContext, untrack } from 'svelte';
+import { sameSet } from './chart-data';
 import type { ChartDrag, ChartEvent, ChartRange } from './types';
 
 const KEY = Symbol('chart-link');
@@ -30,7 +31,9 @@ const slides = (was: ChartRange, next: ChartRange, live: boolean, step: number) 
 };
 
 type Chart = () => { range: ChartRange | null; step: number };
-type Joined = { chart: Chart; key: () => string };
+type Source = () => string | undefined;
+type Joined = { chart: Chart; ids: () => readonly string[]; source?: Source };
+type Known = { ids: Set<string>; source: string | undefined };
 
 type Base = {
   source?: () => string | undefined;
@@ -58,7 +61,7 @@ export class ChartLink {
   #drag = $state<ChartDrag>('zoom');
   #bars = $state(0);
   #charts = $state.raw<readonly Joined[]>([]);
-  #keys = new WeakMap<Joined, string>();
+  #known = new WeakMap<Joined, Known>();
   #turns = 0;
   #source: { id: string | undefined } | null = null;
   #turn = $derived.by(() => {
@@ -66,9 +69,15 @@ export class ChartLink {
     let turned = !!this.#source && this.#source.id !== id;
     this.#source = { id };
     for (const joined of this.#charts) {
-      const key = joined.key();
-      if ((this.#keys.get(joined) ?? key) !== key) turned = true;
-      this.#keys.set(joined, key);
+      const ids = joined.ids();
+      const source = joined.source?.();
+      const known = this.#known.get(joined);
+      if (known && known.source === source && sameSet(known.ids, ids)) {
+        for (const id of ids) known.ids.add(id);
+        continue;
+      }
+      if (known) turned = true;
+      this.#known.set(joined, { ids: new Set(ids), source });
     }
     if (turned) this.#turns += 1;
     return this.#turns;
@@ -112,8 +121,8 @@ export class ChartLink {
     return this.#turn;
   }
 
-  join = (chart: Chart, key = () => '') => {
-    const joined = { chart, key };
+  join = (chart: Chart, ids: Joined['ids'] = () => [], source?: Source) => {
+    const joined = { chart, ids, source };
     untrack(() => (this.#charts = [...this.#charts, joined]));
     return () => {
       this.#charts = this.#charts.filter((item) => item !== joined);
@@ -262,7 +271,7 @@ type Holding<T> = {
   key: () => unknown;
   data: (value: T) => unknown;
   extend?: (kept: T, now: T) => T;
-  gather?: (seen: T, now: T) => T;
+  gather?: (seen: T, now: T, released: boolean) => T;
 };
 
 export class Hold<T> {
@@ -284,7 +293,7 @@ export class Hold<T> {
     const { extend, gather } = this.#more ?? {};
     if (!this.#kept) this.#kept = { value: this.#release(now) };
     else if (extend) this.#kept = { value: extend(this.#kept.value, now) };
-    if (gather) this.#seen = { value: this.#seen ? gather(this.#seen.value, now) : now };
+    if (gather) this.#seen = { value: this.#seen ? gather(this.#seen.value, now, false) : now };
     return this.#kept.value;
   });
 
@@ -308,7 +317,7 @@ export class Hold<T> {
 
   #release(now: T) {
     if (!this.#seen || !this.#more?.gather) return now;
-    const value = this.#more.gather(this.#seen.value, now);
+    const value = this.#more.gather(this.#seen.value, now, true);
     this.#seen = value === now ? null : { value };
     return value;
   }

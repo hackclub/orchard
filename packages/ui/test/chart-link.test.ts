@@ -104,14 +104,18 @@ describe('chart link', () => {
   it('counts a turn when a chart shows another set, not when one joins or leaves', () => {
     const link = new ChartLink({});
     const chart = () => ({ range: null, step: 0 });
-    let key = 'web';
-    link.join(chart, () => key);
+    let ids = ['web'];
+    link.join(chart, () => ids);
     const start = link.turn;
-    const leave = link.join(chart, () => 'memory');
+    const leave = link.join(chart, () => ['memory']);
     expect(link.turn).toBe(start);
     leave();
     expect(link.turn).toBe(start);
-    key = 'billing';
+    for (const next of [['web', 'api'], [], ['api'], ['web']]) {
+      ids = next;
+      expect(link.turn).toBe(start);
+    }
+    ids = ['billing'];
     expect(link.turn).not.toBe(start);
     const next = link.turn;
     expect(link.turn).toBe(next);
@@ -124,7 +128,7 @@ describe('chart link', () => {
       if (charts)
         link.join(
           () => ({ range: null, step: 0 }),
-          () => 'cpu'
+          () => ['cpu']
         );
       const hold = new Hold(
         () => host.zoomed,

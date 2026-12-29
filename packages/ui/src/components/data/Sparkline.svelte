@@ -430,7 +430,7 @@
   .line,
   .ghost {
     fill: none;
-    stroke: var(--spark);
+    stroke: color-mix(in oklab, var(--spark) var(--line-strength), var(--text-default));
     stroke-width: var(--weight);
     stroke-linejoin: round;
     stroke-linecap: round;

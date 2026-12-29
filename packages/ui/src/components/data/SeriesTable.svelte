@@ -174,9 +174,7 @@
                     <button
                       type="button"
                       class="eye"
-                      role="checkbox"
-                      aria-label="Show {row.label}"
-                      aria-checked={!hidden.includes(row.id)}
+                      aria-label="{hidden.includes(row.id) ? 'Show' : 'Hide'} {row.label}"
                       onclick={() => show(row.id)}
                       {@attach tip(() => (hidden.includes(row.id) ? 'Show' : 'Hide'))}
                     >

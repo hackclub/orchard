@@ -122,7 +122,7 @@
   $effect.pre(() =>
     link?.join(
       () => ({ range: spans, step: latest.length > 1 ? stepOf(latest) : 0 }),
-      () => label
+      () => [label]
     )
   );
   const whole = $derived(link?.whole ?? spans ?? { from: start ?? 0, to: end ?? 1 });

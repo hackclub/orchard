@@ -998,7 +998,7 @@ One `MetricGroup` for the page. It holds the period, the comparison and the zoom
 </MetricGroup>
 ```
 
-Give the group a `source` that names what its data is about, such as the service, filter or query: `source={service}`. While a live group is zoomed or paused it holds what it shows, and a new `source` drops that at once in every chart and `Stat` inside. New series ids or labels do the same; the same ids with another service don't. A `MetricPanel` or `TimeChart` on its own takes `source` too.
+Give the group a `source` that names what its data is about, such as the service, filter or query: `source={service}`. While a live group is zoomed or paused it holds what it shows, and a new `source` drops that at once in every chart and `Stat` inside. Change `source` together with the data it names, so while the new numbers load keep the old `source`: `source={data.service}` with the service your answer came with, not the one just picked. Series that come or go, or a failed answer with none, keep what is held; ids that are all new count as another source. The same ids with another service don't. A `MetricPanel` or `TimeChart` on its own takes `source` too.
 
 Say which way is good with `better`; without it a change is grey. Pass a gap as `null`, never as 0. While numbers load give `status="loading"`, and `status="reconnecting"` when a live chart stops getting new ones; `reconnecting` on a `MetricGroup` says it on every chart.
 

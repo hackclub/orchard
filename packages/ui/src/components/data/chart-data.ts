@@ -535,12 +535,13 @@ const pointed = <P extends { x: number }, T extends { points: readonly P[] }>(ke
   points: withOlder(kept.points, now.points)
 });
 
-export const setOf = (series: readonly ChartSeries[]) =>
-  series
-    .filter(({ projected }) => !projected)
-    .map(({ id, label, tags }) => JSON.stringify([id, label, Object.entries(tags ?? {}).sort()]))
-    .sort()
-    .join();
+export const idsOf = (series: readonly ChartSeries[]) =>
+  series.filter(({ projected }) => !projected).map(({ id }) => id);
+
+export function sameSet(known: Iterable<string>, next: readonly string[]) {
+  const ids = new Set(known);
+  return !ids.size || !next.length || next.some((id) => ids.has(id));
+}
 
 function around<P extends { x: number }>(
   seen: readonly P[],
@@ -581,7 +582,8 @@ function gathered<T extends { points: readonly { x: number }[] }>(
   seen: readonly T[],
   now: readonly T[],
   name: (item: T) => string,
-  range: ChartRange
+  range: ChartRange,
+  released: boolean
 ): readonly T[] {
   if (seen === now) return now;
   const before = new Map(seen.map((item) => [name(item), item.points]));
@@ -589,7 +591,22 @@ function gathered<T extends { points: readonly { x: number }[] }>(
     const points = gatheredPoints(before.get(name(item)) ?? [], item.points, range);
     return points === item.points ? item : { ...item, points };
   });
-  return all.some((item, i) => item !== now[i]) ? all : now;
+  const known = new Set(now.map(name));
+  let [first, last] = [Infinity, -Infinity];
+  if (released)
+    for (const { points } of now) {
+      if (!points.length) continue;
+      first = Math.min(first, points[0].x);
+      last = Math.max(last, points[points.length - 1].x);
+    }
+  const missing = seen.flatMap((item) => {
+    if (known.has(name(item))) return [];
+    const points = item.points.filter(
+      ({ x }) => x >= range.from && x <= range.to && (x < first || x > last)
+    );
+    return points.length > 1 ? [{ ...item, points }] : [];
+  });
+  return missing.length || all.some((item, i) => item !== now[i]) ? [...all, ...missing] : now;
 }
 
 export type Drawn = {
@@ -612,7 +629,7 @@ function samePeriod(kept: Drawn['against'], now: Drawn['against']): now is Earli
     !!now?.series &&
     !!kept?.series &&
     kept.offset === now.offset &&
-    setOf(kept.series) === setOf(now.series)
+    sameSet(idsOf(kept.series), idsOf(now.series))
   );
 }
 
@@ -657,15 +674,27 @@ export function reachBack(
   return against === undefined && id ? compareOffset(id, range.to - range.from) : 0;
 }
 
-export function gatheredDrawn(seen: Drawn, now: Drawn, range: ChartRange, back = 0): Drawn {
+export function gatheredDrawn(
+  seen: Drawn,
+  now: Drawn,
+  range: ChartRange,
+  back = 0,
+  released = true
+): Drawn {
   const wide = { from: range.from - back, to: range.to };
-  const series = gathered(seen.series, now.series, (item) => item.id, wide);
-  const expected = gathered(seen.expected, now.expected, (item) => item.seriesId, range);
+  const series = gathered(seen.series, now.series, (item) => item.id, wide, released);
+  const expected = gathered(seen.expected, now.expected, (item) => item.seriesId, range, released);
   const events = gatheredEvents(seen.events, now.events, range);
   let { against } = now;
   if (samePeriod(seen.against, against)) {
     const shift = moved(range, against.offset);
-    const earlier = gathered(seen.against?.series ?? [], against.series, (item) => item.id, shift);
+    const earlier = gathered(
+      seen.against?.series ?? [],
+      against.series,
+      (item) => item.id,
+      shift,
+      released
+    );
     if (earlier !== against.series) against = { ...against, series: earlier };
   }
   return series === now.series &&
@@ -697,15 +726,17 @@ function joinedFigures(
     range: ChartRange
   ) => Figures['previous']
 ): Figures {
-  const { previous } = now;
-  if (!previous?.length) return points === now.points ? now : { ...now, points };
+  const known = seen.previous ?? [];
+  const previous = now.previous ?? (now.points.length ? undefined : []);
+  if (!previous || (!previous.length && !known.length))
+    return points === now.points ? now : { ...now, points };
   const offset = offsetOf(seen) ?? offsetOf(now) ?? 0;
   const window = moved(range, offset);
-  const known = seen.previous ?? [];
   const slack =
     known.length > 1 ? (known[known.length - 1].x - known[0].x) / (known.length - 1) : 0;
   const same =
-    previous[0].x >= window.from - slack && previous[previous.length - 1].x <= window.to + slack;
+    !previous.length ||
+    (previous[0].x >= window.from - slack && previous[previous.length - 1].x <= window.to + slack);
   if (!same) return { points, previous, offset: offsetOf(now) };
   const earlier = join(known, previous, window);
   return points === now.points && earlier === previous && offset === offsetOf(now)

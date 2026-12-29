@@ -51,7 +51,7 @@
     gatheredDrawn,
     reachBack,
     keptDrawn,
-    setOf,
+    idsOf,
     type Drawn,
     covered,
     extentOf,
@@ -185,8 +185,8 @@
       key: () => link.turn,
       data: ({ series }) => series,
       extend: keptDrawn,
-      gather: (seen, now) =>
-        gatheredDrawn(seen, now, whole, reachBack(comparison, link.compare, whole))
+      gather: (seen, now, released) =>
+        gatheredDrawn(seen, now, whole, reachBack(comparison, link.compare, whole), released)
     }
   );
   const events = $derived(reading.current.events);
@@ -199,7 +199,8 @@
         const { series, range } = source;
         return { range, step: range ? stepOf(series, range.to - range.from, sparse) : 0 };
       },
-      () => JSON.stringify([identity, setOf(given)])
+      () => idsOf(given),
+      () => identity
     )
   );
 

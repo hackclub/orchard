@@ -33,7 +33,7 @@
       name: 'source',
       type: 'string',
       description:
-        'Names what the data is about, such as the service or query. When it changes, numbers held by a zoom or a pause are dropped in every chart inside.'
+        'Names what the data is about, such as the service or query. Change it together with the data. When it changes, numbers held by a zoom or a pause are dropped in every chart inside.'
     },
     {
       name: 'range',

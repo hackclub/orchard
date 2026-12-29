@@ -16,7 +16,7 @@
       name: 'source',
       type: 'string',
       description:
-        'Names what the data is about, such as the service or query. When it changes, numbers held by a zoom or a pause are dropped.'
+        'Names what the data is about, such as the service or query. Change it together with the data. When it changes, numbers held by a zoom or a pause are dropped.'
     },
     { name: 'label', type: 'string', description: 'What is measured.' },
     { name: 'format', type: '(value: number) => string', description: 'Writes a value.' },

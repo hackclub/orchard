@@ -25,7 +25,8 @@ import {
   OTHER_ID,
   quantileOf,
   reaches,
-  setOf,
+  idsOf,
+  sameSet,
   shareOf,
   splitBy,
   thin,
@@ -38,7 +39,7 @@ import {
   type Drawn,
   type Figures
 } from '../src/components/data/chart-data';
-import { Hold } from '../src/components/data/chart-link.svelte';
+import { ChartLink, Hold } from '../src/components/data/chart-link.svelte';
 import type { ChartAggregate, ChartSeries } from '../src/components/data/types';
 import { OTHER_COLOR, SERIES_COLORS, timeTicks } from '../src/components/data/chart';
 
@@ -390,10 +391,86 @@ describe('zooming a live view', () => {
   it('knows a set by its series and not by their points or order', () => {
     const cart = { id: 'cart', points: minutes(0, 2) };
     const [one] = web(minutes(0, 2));
-    expect(setOf([one, cart])).toBe(setOf([cart, { ...one, points: minutes(5, 9) }]));
-    expect(setOf([one])).not.toBe(setOf([cart]));
-    expect(setOf([one])).not.toBe(setOf([{ ...one, tags: { region: 'eu' } }]));
-    expect(setOf([one])).toBe(setOf([one, { ...cart, projected: true }]));
+    const same = (a: ChartSeries[], b: ChartSeries[]) => sameSet(idsOf(a), idsOf(b));
+    expect(same([one, cart], [cart, { ...one, points: minutes(5, 9) }])).toBe(true);
+    expect(same([one], [cart])).toBe(false);
+    expect(same([one], [one, cart])).toBe(true);
+    expect(same([one, cart], [cart])).toBe(true);
+    expect(same([one], [{ ...one, label: 'web (3)', tags: { region: 'eu' } }])).toBe(true);
+    expect(same([one], [])).toBe(true);
+    expect(same([one], [cart, { ...one, projected: true }])).toBe(false);
+    expect(idsOf([one, { ...cart, projected: true }])).toEqual(['web']);
+  });
+
+  const linked = (first: ChartSeries[]) => {
+    const app = { series: first, zoomed: false, to: 20 };
+    const link = new ChartLink({});
+    link.join(
+      () => ({ range: null, step: 0 }),
+      () => idsOf(app.series)
+    );
+    const now = (): Drawn => ({ series: app.series, events: [], expected: [], against: null });
+    const more = { key: () => link.turn, data: ({ series }: Drawn) => series };
+    const paused = new Hold<Drawn>(() => app.zoomed, now, more);
+    const zoomed = new Hold<Drawn>(() => app.zoomed, now, {
+      ...more,
+      extend: keptDrawn,
+      gather: (seen, now, released) =>
+        gatheredDrawn(seen, now, { from: app.to - 20, to: app.to }, 0, released)
+    });
+    return (next: Partial<typeof app> = {}) => {
+      Object.assign(app, next);
+      const seen = [paused.current.series, zoomed.current.series];
+      return seen.map((series) => Object.fromEntries(series.map(({ id, points }) => [id, points])));
+    };
+  };
+
+  it('keeps what is held while series come, go, change name or fail to load', () => {
+    const show = linked([...web(minutes(0, 20)), ...web(minutes(0, 20), 'api')]);
+    show();
+    const held = { web: minutes(0, 20), api: minutes(0, 20) };
+    expect(show({ zoomed: true })).toEqual([held, held]);
+    for (const series of [
+      web(minutes(21, 22)),
+      [],
+      web(minutes(21, 22), 'api'),
+      [{ ...web(minutes(21, 22))[0], label: 'web (2)', tags: { version: '2' } }]
+    ])
+      expect(show({ series, to: 22 })).toEqual([held, held]);
+    const more = [...web(minutes(23, 24)), ...web(minutes(23, 24), 'cart')];
+    expect(show({ series: more, to: 24 })).toEqual([held, { ...held, cart: minutes(23, 24) }]);
+    const [, all] = show({ zoomed: false });
+    expect(all.web).toEqual(minutes(4, 24));
+    expect(all.api).toEqual(minutes(4, 22));
+    expect(all.cart).toEqual(minutes(23, 24));
+    expect(show({ series: web(minutes(25, 45), 'other'), to: 45 })[1]).toEqual({
+      other: minutes(25, 45)
+    });
+  });
+
+  it('gives the last good series back when a load fails around the reset', () => {
+    const show = linked(web(minutes(0, 20)));
+    show({ zoomed: true });
+    show({ series: [], to: 21 });
+    expect(show({ zoomed: false })[1]).toEqual({ web: minutes(1, 20) });
+    expect(show({ series: web(minutes(21, 22)), to: 22 })[1]).toEqual({ web: minutes(2, 22) });
+  });
+
+  it('lets go of a series the app took out of a whole range', () => {
+    const show = linked([...web(minutes(0, 20)), ...web(minutes(0, 20), 'api')]);
+    show({ zoomed: true });
+    show({ series: web(minutes(2, 22)), to: 22 });
+    expect(show({ zoomed: false })[1]).toEqual({ web: minutes(2, 22) });
+  });
+
+  it('keeps the numbers of a stat through an empty answer', () => {
+    const range = { from: 0, to: 20 };
+    const seen = { points: minutes(0, 20), previous: minutes(-1000, -980) };
+    for (const now of [{ points: [] }, { points: [], previous: [] }])
+      for (const join of [keptFigures, gatheredFigures])
+        expect(join(seen, now, range)).toEqual({ ...seen, offset: 1000 });
+    const off = { points: minutes(0, 20) };
+    expect(gatheredFigures(seen, off, range).previous).toBeUndefined();
   });
 
   it('joins heatmap columns without drawing one over another', () => {
