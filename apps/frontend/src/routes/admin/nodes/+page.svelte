@@ -7,6 +7,7 @@
 	import { apiFetch, toasts } from '$lib/stores';
 	import { formatCpuMilli, formatMemoryBytes } from '$lib/quantity';
 	import {
+		CellFacts,
 		ItemLabel,
 		Alert,
 		Badge,
@@ -93,13 +94,13 @@
 	}
 
 	const BASE_COLUMNS: TableColumn<NodeItem>[] = [
-		{ id: 'name', label: 'Name', width: 'minmax(6.5rem, 1fr)' },
-		{ id: 'cluster', label: 'Cluster', width: 'minmax(4.5rem, 7rem)' },
+		{ id: 'name', label: 'Name', width: 'minmax(0, 1fr)' },
+		{ id: 'cluster', label: 'Cluster', width: 'minmax(4.5rem, 7rem)', from: 'lg' },
 		{ id: 'status', label: 'Status', width: '7rem' },
-		{ id: 'cpu', label: 'CPU requested', width: '9rem' },
-		{ id: 'memory', label: 'Memory requested', width: '10rem' },
-		{ id: 'pods', label: 'Pods', numeric: true },
-		{ id: 'assignments', label: 'Assignments', numeric: true }
+		{ id: 'cpu', label: 'CPU requested', width: '9rem', from: 'md' },
+		{ id: 'memory', label: 'Memory requested', width: '10rem', from: 'md' },
+		{ id: 'pods', label: 'Pods', numeric: true, from: 'md' },
+		{ id: 'assignments', label: 'Assignments', numeric: true, from: 'lg' }
 	];
 
 	const LABEL_COLUMNS: TableColumn<[string, string]>[] = [
@@ -590,7 +591,16 @@
 			>
 				{#snippet cell(node, col)}
 					{#if col.id === 'name'}
-						<ItemLabel title={node.name} detail={nodeDetailLine(node)} />
+						<CellFacts
+							facts={[
+								multiCluster &&
+									!clusterFilter && { text: clusterName(clusters, node.clusterId), until: 'lg' },
+								formatCpuMilli(node.usage.cpuMilli),
+								formatMemoryBytes(node.usage.memoryBytes),
+								plural(node.usage.pods, 'pod'),
+								{ text: plural(node._count.assignments, 'assignment'), until: 'lg' }
+							]}><ItemLabel title={node.name} detail={nodeDetailLine(node)} /></CellFacts
+						>
 					{:else if col.id === 'cluster'}
 						{@const name = clusterName(clusters, node.clusterId)}
 						<span class="cluster-cell" {@attach tip(() => name)}>{name}</span>

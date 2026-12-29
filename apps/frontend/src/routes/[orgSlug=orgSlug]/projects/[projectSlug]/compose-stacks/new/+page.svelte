@@ -277,7 +277,7 @@
 	}
 </script>
 
-<div class="cs-page">
+<div class="cs-page page-measure">
 	{#if loading}
 		<div class="cs-loader"><Loader2 class="h-5 w-5 animate-spin" /> Loading project…</div>
 	{:else if error}
@@ -441,8 +441,7 @@
 
 <style>
 	.cs-page {
-		max-width: 44rem;
-		margin: 0 auto;
+		--page-w: 44rem;
 		padding: var(--space-6) var(--page-gutter) var(--space-12);
 	}
 
@@ -510,10 +509,6 @@
 		line-height: var(--lh-caption);
 		font-weight: 600;
 		color: var(--surface-muted);
-		text-transform: uppercase;
-		font-feature-settings: var(--font-features-caps);
-		--rond: var(--rond-caps);
-		letter-spacing: 0.05em;
 	}
 
 	.cs-owner-row {

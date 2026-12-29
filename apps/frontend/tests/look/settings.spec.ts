@@ -4,6 +4,8 @@ import { SCHEMES } from './preferences';
 import { test } from './server';
 
 const WIDTHS = [1440, 390];
+const LAPTOP = 1280;
+const ON_LAPTOPS = ['usage members', 'admin nodes'];
 const LIMITS = { threshold: 0.02, maxDiffPixels: 80 };
 const MANY = 40;
 const LONG_ORG = 'The International Consortium for Extraordinarily Long Organization Names';
@@ -197,9 +199,10 @@ const SCREENS: Record<string, Screen> = {
 	'admin cluster': { path: clusterPath, ready: '124 environments' }
 };
 
-for (const width of WIDTHS) {
+for (const width of [...WIDTHS, LAPTOP]) {
 	for (const scheme of SCHEMES) {
 		for (const [name, { path, ready, data, open }] of Object.entries(SCREENS)) {
+			if (width === LAPTOP && !ON_LAPTOPS.includes(name)) continue;
 			test(`${name} at ${width} in ${scheme}`, async ({ page }) => {
 				await signIn();
 				await prepare(page, scheme, width);
@@ -208,7 +211,7 @@ for (const width of WIDTHS) {
 				const main = page.locator('main');
 				await expect(main.getByText(ready).filter({ visible: true }).first()).toBeVisible();
 				await fitHeight(page);
-				await page.setViewportSize({ width, height: 900 });
+				await page.setViewportSize({ width, height: width === LAPTOP ? 800 : 900 });
 				await fitHeight(page);
 				await open?.(page);
 				await hideVersion(page);

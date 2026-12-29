@@ -6,10 +6,13 @@ import { PREFERENCES, SCHEMES, type Scheme } from '../../../tests/look/preferenc
 import { REPO_ROOT } from '../../../scripts/design-scan.mjs';
 import { composePalette, type SimpleThemeColors } from '../theme/generate';
 import { LEGACY_THEMES } from '../theme/legacy';
-import { generateScales } from '../theme/scales';
+import { libraryVars } from '../theme/mapping';
 import { DEFAULT_PRESET_ID, PALETTE_PRESETS, sanitizeSpec, type ThemeSpec } from '../theme/spec';
 
-type Recorded = { default: Vars; others: Record<string, Record<string, string | null>> };
+type Recorded = {
+	default: Vars;
+	others: Record<string, Record<string, string | null>>;
+};
 
 const FRONTEND = join(REPO_ROOT, 'apps/frontend');
 const LATE = '!late';
@@ -87,7 +90,7 @@ function rootVars(storage: Record<string, string>, system: Scheme): Vars {
 	for (const [name, key] of themeNames) {
 		vars[name] = palette.colors[key as keyof typeof palette.colors];
 	}
-	Object.assign(vars, generateScales(spec, scheme, palette));
+	Object.assign(vars, libraryVars({ spec, scheme, palette, contrast: high ? 'high' : 'default' }));
 	for (const sheet of sheets) {
 		for (const [name, value] of Object.entries(sheet)) {
 			if (value.endsWith(LATE)) vars[name] = value.slice(0, -LATE.length).trim();

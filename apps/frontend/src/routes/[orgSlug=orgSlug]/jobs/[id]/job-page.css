@@ -1,6 +1,5 @@
 .job-page {
-	max-width: 62rem;
-	margin: 0 auto;
+	--page-w: 62rem;
 	padding: var(--space-8) var(--page-gutter) var(--space-16);
 }
 
@@ -76,6 +75,8 @@
 
 .job-overview-link {
 	display: inline-block;
+	border-radius: calc(var(--radius-mark) * var(--corner-scale));
+	corner-shape: var(--corner);
 	margin-top: var(--space-2);
 	font-size: var(--text-footnote);
 	line-height: var(--lh-footnote);
@@ -104,50 +105,20 @@
 	color: var(--text-default);
 }
 
-.job-runs-table {
-	width: 100%;
-	border-collapse: collapse;
-	font-size: var(--text-footnote);
-	line-height: var(--lh-footnote);
+.job-runs-cancel {
+	display: flex;
 }
-
-.job-runs-table th {
-	text-align: left;
-	font-size: var(--text-micro);
-	line-height: var(--lh-micro);
-	font-weight: 600;
-	text-transform: uppercase;
-	font-feature-settings: var(--font-features-caps);
-	--rond: var(--rond-caps);
-	letter-spacing: 0.04em;
-	color: var(--surface-muted);
-	padding: var(--space-1) var(--space-3);
-	border-bottom: 1px solid var(--surface-border);
-}
-
-.job-runs-table td {
-	padding: var(--space-2) var(--space-3);
-	border-bottom: 1px solid var(--surface-border);
-	color: var(--text-default);
-}
-
-.job-runs-table tbody tr:last-child td {
-	border-bottom: none;
-}
-
-.job-runs-row {
-	cursor: pointer;
-	transition: background-color var(--fade-color) var(--curve-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-	.job-runs-row:hover {
-		background: var(--control-bg);
+@container (width < 21rem) {
+	.job-runs-cancel {
+		margin-inline: calc(var(--space-2) * -1);
 	}
 }
-
 .job-runs-muted {
+	min-width: 0;
+	overflow: hidden;
 	color: var(--surface-muted);
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 .job-runs-more {
@@ -191,4 +162,8 @@
 
 .job-run-error {
 	margin-bottom: var(--space-4);
+}
+
+.job-runs-number {
+	padding-block: var(--space-2);
 }

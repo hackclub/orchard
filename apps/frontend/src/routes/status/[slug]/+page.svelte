@@ -81,7 +81,7 @@
 	<meta name="robots" content="index,follow" />
 </svelte:head>
 
-<div class="sp">
+<div class="sp page-measure">
 	{#if error}
 		<div class="sp-empty">
 			<span class="sp-empty-title">{error}</span>
@@ -179,8 +179,7 @@
 
 <style>
 	.sp {
-		max-width: 44rem;
-		margin: 0 auto;
+		--page-w: 44rem;
 		padding: var(--space-12) var(--space-5) var(--space-12);
 		display: flex;
 		flex-direction: column;
@@ -206,10 +205,6 @@
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
 		font-weight: 600;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		font-feature-settings: var(--font-features-caps);
-		--rond: var(--rond-caps);
 		color: var(--text-faint);
 	}
 	.sp-title {
@@ -371,10 +366,6 @@
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
 		font-weight: 600;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		font-feature-settings: var(--font-features-caps);
-		--rond: var(--rond-caps);
 		color: var(--text-faint);
 	}
 	.sp-foot {

@@ -94,13 +94,16 @@
 						</span>
 					{/snippet}
 					{#snippet subtitle()}
-						<span>{why(row)} <RelativeTime date={row.deletedAt} /></span>
-						<span class="sep" aria-hidden="true">·</span>
-						{#if row.recoverableUntil}
-							<span>can be brought back until {day(row.purgeAfter)}</span>
-						{:else}
-							<span>never backed up, so it can't be brought back</span>
-						{/if}
+						<span class="why">
+							{why(row)}
+							<RelativeTime date={row.deletedAt} />
+							<span class="sep" aria-hidden="true">·</span>
+							{#if row.recoverableUntil}
+								can be brought back until {day(row.purgeAfter)}
+							{:else}
+								never backed up, so it can't be brought back
+							{/if}
+						</span>
 					{/snippet}
 					{#snippet actions()}
 						{#if row.recoverableUntil && canEdit}
@@ -132,6 +135,10 @@
 	.tile {
 		display: contents;
 		color: var(--text-faint);
+	}
+	.why {
+		white-space: normal;
+		text-wrap: pretty;
 	}
 	.sep {
 		color: var(--text-faint);

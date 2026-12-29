@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Ban, ChevronsUpDown, Link2, Mail, Unlink, UserCheck, UserPlus, X } from 'lucide-svelte';
 	import {
+		CellFacts,
 		ItemLabel,
 		AccessMenu,
 		Badge,
@@ -193,37 +194,42 @@
 		{ value: 'guest', label: 'Guests' }
 	];
 
-	const COLUMNS = {
-		member: 'minmax(12rem, 1fr)',
-		access: '9.5rem',
-		role: '10rem',
-		actions: '11rem'
-	};
+	const ACCESS_WIDTH = '9.5rem';
+	const stepAt = (width: string, from: string, to: string) =>
+		`clamp(${from}, (100cqi - ${width}) * 100, ${to})`;
 
-	const memberColumns: TableColumn<Member>[] = [
+	const canUnlink = $derived(
+		canInvite && members.some((m) => m.user.homeOrganizationId && m.user.linkedAccount)
+	);
+
+	const memberColumns: TableColumn<Member>[] = $derived([
 		{
 			id: 'member',
 			label: 'Member',
-			width: COLUMNS.member,
+			width: 'minmax(0, 1fr)',
 			sortable: true,
 			sortValue: (m) => (memberName(m) || m.user.email).toLowerCase()
 		},
-		{ id: 'access', label: 'Access', width: COLUMNS.access },
+		{ id: 'access', label: 'Access', width: ACCESS_WIDTH, from: 'md' },
 		{
 			id: 'role',
 			label: 'Role',
-			width: COLUMNS.role,
+			width: stepAt('40rem', 'clamp(6.25rem, 32cqi, 10rem)', '10rem'),
 			sortable: true,
 			sortValue: (m) => ROLE_ORDER[memberRole(m)]
 		},
-		{ id: 'actions', width: COLUMNS.actions, align: 'end' }
-	];
+		{
+			id: 'actions',
+			width: stepAt('40rem', canUnlink ? '6rem' : '3.75rem', '11rem'),
+			align: 'end'
+		}
+	]);
 
 	const inviteColumns: TableColumn<Invitation>[] = [
-		{ id: 'member', width: COLUMNS.member },
-		{ id: 'access', width: COLUMNS.access },
-		{ id: 'role', width: COLUMNS.role },
-		{ id: 'actions', width: COLUMNS.actions, align: 'end' }
+		{ id: 'member', width: 'minmax(0, 1fr)' },
+		{ id: 'access', width: ACCESS_WIDTH, from: 'sm' },
+		{ id: 'role', width: 'clamp(5rem, 20cqi, 10rem)' },
+		{ id: 'actions', width: 'clamp(5.5rem, 22cqi, 11rem)', align: 'end' }
 	];
 
 	let search = $state('');
@@ -284,6 +290,42 @@
 
 	const hasAccessColumn = $derived(members.some((m) => m.role === 'member' || m.role === 'guest'));
 </script>
+
+{#snippet access(member: Member, place: 'column' | 'name')}
+	{@const projects = member.projects ?? []}
+	{@const key = `${place}:${member.id}`}
+	{#if member.role === 'owner' || member.role === 'admin'}
+		<Tooltip text="Owners and admins can open every project">
+			<span class="quiet">All projects</span>
+		</Tooltip>
+	{:else if projects.length > 0 || key in accessOpen}
+		<span class="pull">
+			<AccessMenu
+				bind:open={() => accessOpen[key] ?? false, (open) => (accessOpen[key] = open)}
+				label="Projects {memberName(member) || member.user.email} was added to"
+				summary={memberRole(member) === 'security_manager'
+					? 'All projects'
+					: `${projects.length} ${projects.length === 1 ? 'project' : 'projects'}`}
+				empty="No projects"
+				searchPlaceholder="Search projects"
+				items={projects.map((proj) => ({
+					id: proj.projectMemberId,
+					name: proj.name,
+					role: formatRole(proj.role),
+					href: `/${organizationSlug}/projects/${proj.slug}`
+				}))}
+				revoking={revokingAccessId}
+				onrevoke={canInvite ? (item) => revokeAccess(projects, item.id) : undefined}
+			/>
+		</span>
+	{:else if memberRole(member) === 'security_manager'}
+		<Tooltip text="Security managers can see every project">
+			<span class="quiet">All projects</span>
+		</Tooltip>
+	{:else if hasAccessColumn}
+		<span class="faint">No projects</span>
+	{/if}
+{/snippet}
 
 <Card title="Members" flush>
 	{#snippet actions()}
@@ -360,51 +402,20 @@
 	>
 		{#snippet cell(member, col)}
 			{#if col.id === 'member'}
-				<ItemLabel title={memberName(member) || member.user.email} detail={memberDetail(member)}>
-					{#snippet leading()}
-						<Avatar
-							user={member.user}
-							alive
-							mood={member.user.id === $user?.id ? 'wink' : 'idle'}
-							size={32}
-						/>
-					{/snippet}
-				</ItemLabel>
+				<CellFacts indent
+					><ItemLabel title={memberName(member) || member.user.email} detail={memberDetail(member)}>
+						{#snippet leading()}
+							<Avatar
+								user={member.user}
+								alive
+								mood={member.user.id === $user?.id ? 'wink' : 'idle'}
+								size={32}
+							/>
+						{/snippet}
+					</ItemLabel>{#snippet more()}{@render access(member, 'name')}{/snippet}</CellFacts
+				>
 			{:else if col.id === 'access'}
-				{@const projects = member.projects ?? []}
-				{#if member.role === 'owner' || member.role === 'admin'}
-					<Tooltip text="Owners and admins can open every project">
-						<span class="quiet">All projects</span>
-					</Tooltip>
-				{:else if projects.length > 0 || member.id in accessOpen}
-					<span class="pull">
-						<AccessMenu
-							bind:open={
-								() => accessOpen[member.id] ?? false, (open) => (accessOpen[member.id] = open)
-							}
-							label="Projects {memberName(member) || member.user.email} was added to"
-							summary={memberRole(member) === 'security_manager'
-								? 'All projects'
-								: `${projects.length} ${projects.length === 1 ? 'project' : 'projects'}`}
-							empty="No projects"
-							searchPlaceholder="Search projects"
-							items={projects.map((proj) => ({
-								id: proj.projectMemberId,
-								name: proj.name,
-								role: formatRole(proj.role),
-								href: `/${organizationSlug}/projects/${proj.slug}`
-							}))}
-							revoking={revokingAccessId}
-							onrevoke={canInvite ? (item) => revokeAccess(projects, item.id) : undefined}
-						/>
-					</span>
-				{:else if memberRole(member) === 'security_manager'}
-					<Tooltip text="Security managers can see every project">
-						<span class="quiet">All projects</span>
-					</Tooltip>
-				{:else if hasAccessColumn}
-					<span class="faint">No projects</span>
-				{/if}
+				{@render access(member, 'column')}
 			{:else if col.id === 'role'}
 				{#if isOwner}
 					<span class="pull">
@@ -457,7 +468,9 @@
 					disabled={removingMemberId !== null}
 					onclick={() => onRemoveMember(member.id)}
 				>
-					{member.status === 'disabled' ? 'Turn on access' : 'Turn off access'}
+					<span class="word"
+						>{member.status === 'disabled' ? 'Turn on access' : 'Turn off access'}</span
+					>
 				</Button>
 			{/if}
 		{/snippet}
@@ -553,7 +566,12 @@
 	}
 	.pull {
 		display: flex;
-		margin-inline-start: calc(var(--space-3) * -1);
+		margin-inline-start: calc(var(--space-2) * -1);
+	}
+	@container (width < 40rem) {
+		.word {
+			display: none;
+		}
 	}
 	.icons {
 		display: flex;
@@ -568,6 +586,9 @@
 	@media (max-width: 40rem) {
 		.search {
 			width: 9rem;
+		}
+		.invite {
+			width: 100%;
 		}
 	}
 </style>

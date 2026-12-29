@@ -170,6 +170,7 @@ describe('lift', () => {
     expect(LIFT.card).toMatchObject({ scale: 1.02, rise: 2, press: 0.99 });
     expect(LIFT.tile).toMatchObject({ scale: 1.02, rise: 2, press: 0.99 });
     expect(LIFT.control).toMatchObject({ scale: 1, rise: 1, press: 0.96 });
+    expect(LIFT.text).toMatchObject({ scale: 1, rise: 1, shadow: 'none', press: 0.96 });
     expect(LIFT.row).toMatchObject({ scale: 1, rise: 1, press: 0.98 });
   });
 

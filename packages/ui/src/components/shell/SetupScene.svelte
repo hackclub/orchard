@@ -409,6 +409,7 @@
     inset: 0;
     z-index: 4;
     display: grid;
+    grid-template: 100% / 100%;
     place-items: center;
     pointer-events: none;
   }

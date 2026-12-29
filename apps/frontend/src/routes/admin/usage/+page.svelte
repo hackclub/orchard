@@ -5,6 +5,7 @@
 	import { springRotate } from '$lib/utils/motion.svelte';
 	import { ChevronRight, RefreshCw } from 'lucide-svelte';
 	import {
+		CellFacts,
 		ItemLabel,
 		Alert,
 		Button,
@@ -18,6 +19,7 @@
 		tip
 	} from '@orchardlabs/ui';
 	import { Avatar, Stack } from '$lib/components/ui';
+	import { plural } from '$lib/components/admin/clusters';
 
 	interface UsageRow {
 		organization: { id: string; name: string; slug: string; avatarUrl: string | null };
@@ -37,11 +39,11 @@
 		  };
 
 	const COLUMNS: TableColumn<TableRow>[] = [
-		{ id: 'name', label: 'Organization' },
+		{ id: 'name', label: 'Organization', width: 'minmax(0, 1fr)' },
 		{ id: 'cpu', label: 'CPU requested', numeric: true },
-		{ id: 'memory', label: 'Memory requested', numeric: true },
-		{ id: 'pods', label: 'Pods', numeric: true },
-		{ id: 'nodes', label: 'Nodes', numeric: true }
+		{ id: 'memory', label: 'Memory requested', numeric: true, from: 'md' },
+		{ id: 'pods', label: 'Pods', numeric: true, from: 'md' },
+		{ id: 'nodes', label: 'Nodes', numeric: true, from: 'md' }
 	];
 
 	let rows = $state<UsageRow[]>([]);
@@ -145,30 +147,37 @@
 				{#snippet cell(row, col)}
 					{#if row.kind === 'org'}
 						{#if col.id === 'name'}
-							<ItemLabel title={row.org.organization.name}>
-								{#snippet leading()}
-									<span class="lead">
-										<span
-											class="chevron"
-											class:chevron--none={row.org.byNode.length === 0}
-											{@attach springRotate(() => expanded[row.org.organization.id], {
-												rest: 0,
-												on: 90
-											})}
-										>
-											<ChevronRight size={14} aria-hidden="true" />
+							<CellFacts
+								facts={[
+									formatMemoryBytes(row.org.memoryBytes),
+									plural(row.org.pods, 'pod'),
+									plural(row.org.byNode.length, 'node')
+								]}
+								><ItemLabel title={row.org.organization.name}>
+									{#snippet leading()}
+										<span class="lead">
+											<span
+												class="chevron"
+												class:chevron--none={row.org.byNode.length === 0}
+												{@attach springRotate(() => expanded[row.org.organization.id], {
+													rest: 0,
+													on: 90
+												})}
+											>
+												<ChevronRight size={14} aria-hidden="true" />
+											</span>
+											<Avatar
+												user={{
+													id: row.org.organization.id,
+													imageUrl: row.org.organization.avatarUrl
+												}}
+												size={24}
+												shape="organization"
+											/>
 										</span>
-										<Avatar
-											user={{
-												id: row.org.organization.id,
-												imageUrl: row.org.organization.avatarUrl
-											}}
-											size={24}
-											shape="organization"
-										/>
-									</span>
-								{/snippet}
-							</ItemLabel>
+									{/snippet}
+								</ItemLabel></CellFacts
+							>
 						{:else if col.id === 'cpu'}
 							{formatCpuMilli(row.org.cpuMilli)}
 						{:else if col.id === 'memory'}
@@ -179,7 +188,10 @@
 							{row.org.byNode.length}
 						{/if}
 					{:else if col.id === 'name'}
-						<span class="node" {@attach tip(() => row.node.nodeName)}>{row.node.nodeName}</span>
+						<CellFacts facts={[formatMemoryBytes(row.node.memBytes), plural(row.node.pods, 'pod')]}
+							><span class="node" {@attach tip(() => row.node.nodeName)}>{row.node.nodeName}</span
+							></CellFacts
+						>
 					{:else if col.id === 'cpu'}
 						<span class="muted">{formatCpuMilli(row.node.cpuMilli)}</span>
 					{:else if col.id === 'memory'}

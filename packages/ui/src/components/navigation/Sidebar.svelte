@@ -431,6 +431,11 @@
     background: var(--float-hover);
   }
 
+  button.search:focus-visible {
+    background: var(--float-press);
+    color: var(--material-text);
+  }
+
   .avatar {
     display: grid;
     flex-shrink: 0;

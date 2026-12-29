@@ -290,7 +290,7 @@
 
 <svelte:head><title>{instance?.name ?? 'Template'}</title></svelte:head>
 
-<div class="ti-page">
+<div class="ti-page page-measure">
 	{#if instance}
 		<Breadcrumbs
 			crumbs={[
@@ -490,8 +490,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-5);
-		max-width: var(--page-wide);
-		margin: 0 auto;
+		--page-w: var(--page-wide);
 		padding: var(--space-6) var(--page-gutter);
 	}
 	.ti-body {

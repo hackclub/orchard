@@ -5,6 +5,7 @@
   import '../forms/internal/list.css';
   import { untrack } from 'svelte';
   import { Combobox } from 'melt/builders';
+  import { ownIds } from '../overlays/own-ids';
   import { Check, ChevronsUpDown, CornerDownLeft, Search, X } from 'lucide-svelte';
   import Spinner from '../content/Spinner.svelte';
   import { floating } from '../forms/internal/floating';
@@ -44,6 +45,7 @@
     () => combo.open
   );
 
+  const uid = $props.id();
   const combo: Combobox<string> = new Combobox<string>({
     value: () => value || undefined,
     onValueChange: (next) => {
@@ -59,6 +61,7 @@
     forceVisible: () => presented.current(),
     floatingConfig: () => floating(lock)
   });
+  combo.ids = ownIds(combo.ids, uid);
 
   const presented = presence(() => combo.open);
 

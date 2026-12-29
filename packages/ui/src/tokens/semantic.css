@@ -352,6 +352,7 @@
   --page-narrow: 48rem;
   --page-default: 64rem;
   --page-wide: 84rem;
+  --page-w: var(--page-default);
 
   --setup-field: #f4f1ea;
   --setup-paper: #fdfbf7;

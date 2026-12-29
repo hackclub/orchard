@@ -401,7 +401,7 @@
 	const moves = rowMotion(() => projectSearch);
 </script>
 
-<div class="ws-page">
+<div class="ws-page page-measure">
 	{#if error}
 		<div class="ws-error">{error}</div>
 	{/if}
@@ -820,8 +820,7 @@
 
 <style>
 	.ws-page {
-		max-width: 52rem;
-		margin: 0 auto;
+		--page-w: 52rem;
 		padding: var(--space-10) var(--page-gutter) var(--space-12);
 	}
 
@@ -909,6 +908,7 @@
 
 	.ws-projects-header {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
 		gap: var(--gap-card);
@@ -919,22 +919,22 @@
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 		font-weight: 600;
-		text-transform: uppercase;
-		font-feature-settings: var(--font-features-caps);
-		--rond: var(--rond-caps);
-		letter-spacing: 0.05em;
 		color: var(--surface-muted);
 		margin: 0;
 	}
 
 	.ws-projects-toolbar {
 		display: flex;
+		flex-wrap: wrap;
+		justify-content: flex-end;
+		min-width: 0;
 		align-items: center;
 		gap: var(--gap-related);
 	}
 
 	.ws-project-search-bar {
-		width: 14rem;
+		flex: 0 1 14rem;
+		min-width: 0;
 	}
 
 	.ws-search-input {
@@ -1084,10 +1084,6 @@
 		line-height: var(--lh-caption);
 		font-weight: 600;
 		color: var(--surface-muted);
-		text-transform: uppercase;
-		font-feature-settings: var(--font-features-caps);
-		--rond: var(--rond-caps);
-		letter-spacing: 0.05em;
 		margin: 0;
 	}
 

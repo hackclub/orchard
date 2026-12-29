@@ -14,6 +14,7 @@
 	import { apiFetch, instanceFeatures, toasts } from '$lib/stores';
 	import { formatCpuMilli, formatMemoryBytes } from '$lib/quantity';
 	import {
+		CellFacts,
 		ItemLabel,
 		Alert,
 		Button,
@@ -45,7 +46,12 @@
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import MessageLines from '$lib/components/admin/MessageLines.svelte';
 	import { loadClusterList } from '$lib/components/admin/clusters-api';
-	import { clusterName, errorLines, type ClusterView } from '$lib/components/admin/clusters';
+	import {
+		clusterName,
+		errorLines,
+		plural,
+		type ClusterView
+	} from '$lib/components/admin/clusters';
 
 	interface OrgItem {
 		id: string;
@@ -72,12 +78,12 @@
 	type CapId = 'cpu' | 'memory' | 'pods' | 'services' | 'projects' | 'environments' | 'deployments';
 
 	const BASE_COLUMNS: TableColumn<OrgItem>[] = [
-		{ id: 'organization', label: 'Organization', width: 'minmax(14rem, 1fr)' },
-		{ id: 'cluster', label: 'Cluster', width: 'minmax(5rem, 8rem)' },
-		{ id: 'members', label: 'Members', numeric: true },
-		{ id: 'projects', label: 'Projects', numeric: true },
-		{ id: 'creator', label: 'Creator', width: 'minmax(5rem, 9rem)' },
-		{ id: 'created', label: 'Created', width: '5.5rem' },
+		{ id: 'organization', label: 'Organization', width: 'minmax(min(14rem, 25cqi), 1fr)' },
+		{ id: 'cluster', label: 'Cluster', width: 'minmax(5rem, 8rem)', from: 'md' },
+		{ id: 'members', label: 'Members', numeric: true, from: 'md' },
+		{ id: 'projects', label: 'Projects', numeric: true, from: 'md' },
+		{ id: 'creator', label: 'Creator', width: 'minmax(5rem, 9rem)', from: 'md' },
+		{ id: 'created', label: 'Created', width: 'clamp(6rem, 14cqi, 7rem)', from: 'md' },
 		{ id: 'actions', width: '3.5rem', align: 'end' }
 	];
 
@@ -746,16 +752,26 @@
 			>
 				{#snippet cell(org, col)}
 					{#if col.id === 'organization'}
-						<ItemLabel title={org.name} detail={orgDetail(org)}>
-							{#snippet leading()}
-								<Avatar
-									user={org.avatarUrl ? { id: org.id, imageUrl: org.avatarUrl } : undefined}
-									seed={org.id}
-									size={32}
-									shape="organization"
-								/>
-							{/snippet}
-						</ItemLabel>
+						<CellFacts
+							indent
+							facts={[
+								multiCluster && clusterName(clusters, org.clusterId),
+								plural(org._count.members, 'member'),
+								plural(org._count.projects, 'project'),
+								`by ${creatorName(org) ?? 'System'}`,
+								{ text: 'created', date: org.createdAt }
+							]}
+							><ItemLabel title={org.name} detail={orgDetail(org)}>
+								{#snippet leading()}
+									<Avatar
+										user={org.avatarUrl ? { id: org.id, imageUrl: org.avatarUrl } : undefined}
+										seed={org.id}
+										size={32}
+										shape="organization"
+									/>
+								{/snippet}
+							</ItemLabel></CellFacts
+						>
 					{:else if col.id === 'cluster'}
 						{@const name = clusterName(clusters, org.clusterId)}
 						<span class="cell-text" {@attach tip(() => name)}>{name}</span>

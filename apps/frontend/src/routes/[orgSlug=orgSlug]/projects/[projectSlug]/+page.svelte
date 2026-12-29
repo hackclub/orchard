@@ -1012,7 +1012,7 @@
 {#if loading}
 	<Page title="Project" width="wide">
 		{#snippet hero()}
-			<div class="hero"><Skeleton height="21rem" rounded="1.5rem" /></div>
+			<div class="hero page-measure"><Skeleton height="21rem" rounded="1.5rem" /></div>
 		{/snippet}
 		<Skeleton height="16rem" rounded="1.125rem" />
 	</Page>
@@ -1030,7 +1030,7 @@
 	>
 		{#snippet hero()}
 			<div
-				class="hero"
+				class="hero page-measure"
 				{@attach carries(`/${orgSlug}/projects/${projectSlug}`, {
 					icon: '.copy--spotlight .byline-icon > *',
 					name: '.copy--spotlight h2'
@@ -1303,8 +1303,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-5);
-		max-width: calc(var(--page-wide) + 4rem);
-		margin: 0 auto;
+		--page-w: calc(var(--page-wide) + 4rem);
 		padding: var(--space-8) var(--space-8) var(--space-6);
 	}
 	.bar {
@@ -1359,7 +1358,7 @@
 	}
 	@media (max-width: 640px) {
 		.hero {
-			padding: var(--card-pad);
+			padding: var(--card-pad) var(--page-gutter);
 		}
 		.bar {
 			flex-direction: column;
@@ -1371,9 +1370,14 @@
 			min-width: 0;
 			margin-left: 0;
 		}
+		.bar-tools > :global(*) {
+			min-width: 0;
+		}
 		.bar-tools > :global(:first-child) {
 			flex: 1 1 0;
-			min-width: 0;
+		}
+		.bar-tools > :global(:first-child:not(:last-child)) {
+			min-width: 8rem;
 		}
 	}
 </style>

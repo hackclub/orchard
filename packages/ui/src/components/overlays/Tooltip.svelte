@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Tooltip } from 'melt/builders';
+  import { ownIds } from './own-ids';
   import { untrack } from 'svelte';
   import type { TooltipProps } from '../../contracts';
   import { shortcutCaps } from './keys';
@@ -18,6 +19,7 @@
   let opened = $state(false);
   let asked = $state(0);
 
+  const uid = $props.id();
   const tip = new Tooltip({
     open: () => opened || pinned,
     onOpenChange: (next) => (opened = next),
@@ -30,6 +32,7 @@
       shift: { padding: 8 }
     })
   });
+  tip.ids = ownIds(tip.ids, uid);
 
   let host = $state<HTMLElement>();
   let bubble = $state<HTMLElement>();

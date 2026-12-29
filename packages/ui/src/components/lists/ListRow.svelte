@@ -292,6 +292,11 @@
     line-height: var(--lh-callout);
     white-space: nowrap;
   }
+  .subtitle > :global(:only-child) {
+    min-width: 0;
+    overflow-x: clip;
+    text-overflow: ellipsis;
+  }
   .end {
     display: grid;
     flex-shrink: 0;
@@ -357,9 +362,22 @@
       opacity: 0;
     }
   }
+  .row--pinned .content {
+    flex-wrap: wrap;
+    align-content: center;
+    row-gap: var(--space-1);
+  }
+  .row--pinned .text {
+    flex-basis: 9rem;
+  }
   .row--pinned .end {
     display: flex;
     gap: var(--gap-related);
+    max-width: 100%;
+  }
+  .row--pinned .actions {
+    flex-shrink: 1;
+    min-width: 0;
   }
   @media not ((hover: hover) and (pointer: fine)) {
     .end {

@@ -162,7 +162,7 @@
 	const moves = rowMotion();
 </script>
 
-<div class="pg">
+<div class="pg page-measure">
 	<div class="pg-head">
 		<div>
 			<h1 class="pg-title">Workspaces</h1>
@@ -296,8 +296,7 @@
 
 <style>
 	.pg {
-		max-width: 52rem;
-		margin: 0 auto;
+		--page-w: 52rem;
 		padding: var(--space-10) var(--page-gutter) var(--space-16);
 	}
 	.pg-head {

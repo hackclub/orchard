@@ -174,7 +174,7 @@
 		{#if deployChip}
 			<StatusBadge meta={deployChip.meta} tone={deployChip.tone} steps={deployChip.steps} />
 		{:else if verdictChip && verdictHref}
-			<a class="dh-verdict" href={verdictHref} data-sveltekit-noscroll>
+			<a class="dh-verdict" data-lift="control" href={verdictHref} data-sveltekit-noscroll>
 				<StatusBadge meta={verdictChip} />
 			</a>
 		{:else if verdictChip}
@@ -271,6 +271,7 @@
 		{#if primaryDomain}
 			<a
 				class="dh-domain"
+				data-lift="text"
 				href={ingressUrl(primaryDomain)}
 				target="_blank"
 				rel="noopener noreferrer"
@@ -306,6 +307,7 @@
 			<Tooltip text={sourceTitle} delay={200}>
 				<a
 					class="dh-source"
+					data-lift="text"
 					href={commitUrl ?? deployment.githubRepo?.replace(/\.git$/, '') ?? undefined}
 					target="_blank"
 					rel="noopener noreferrer"
@@ -404,7 +406,7 @@
 		cursor: pointer;
 		transition: background-color var(--fade-in) var(--curve-out);
 	}
-	.dh-more-domains[aria-expanded='true'] {
+	.dh-more-domains:is(:focus-visible, [aria-expanded='true']) {
 		background: var(--bg-hover);
 		color: var(--text-default);
 	}
@@ -508,7 +510,7 @@
 		border-radius: var(--radius-pill);
 		color: inherit;
 		text-decoration: none;
-		transition: opacity var(--fade-in) var(--curve-out);
+		--motion-also: opacity var(--fade-in) var(--curve-out);
 	}
 	@media (hover: hover) and (pointer: fine) {
 		.dh-verdict:hover {

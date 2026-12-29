@@ -57,7 +57,13 @@
   let held = $state.raw<Held | null>(null);
   let draft = $state<string | null>(null);
   let dropper = $state.raw<EyeDropper>();
-  let palette = $state.raw<{ value: string; label: string; fill: string }[]>([]);
+  let looked = $state(false);
+  let palette = $state.raw<{ value: string; label: string; fill: string }[]>(
+    untrack(() =>
+      swatches.map(({ value: css, label: name }) => ({ value: css, label: name, fill: css }))
+    )
+  );
+  let ready = $state(false);
   let ground = $state<string | null>(null);
   let page = $state('#ffffff');
   let resolved = false;
@@ -93,6 +99,7 @@
     });
     ground = against ? resolveColor(against, near) : null;
     page = resolveColor('var(--bg-app)', near) ?? '#ffffff';
+    ready = true;
   }
 
   $effect(() => {
@@ -119,6 +126,7 @@
   onMount(() => {
     if (recentKey) loadRecent(recentKey);
     dropper = (window as { EyeDropper?: EyeDropper }).EyeDropper;
+    looked = true;
   });
 
   function pick(next: Hsva, typed: Held | null = null) {
@@ -173,14 +181,16 @@
   />
 
   <div class="mix">
-    {#if dropper}
-      <IconButton
-        icon={Pipette}
-        variant="secondary"
-        label="Pick a color from the screen"
-        {disabled}
-        onclick={drop}
-      />
+    {#if dropper || !looked}
+      <span class="dropper" class:dropper--waiting={!dropper}>
+        <IconButton
+          icon={Pipette}
+          variant="secondary"
+          label="Pick a color from the screen"
+          {disabled}
+          onclick={drop}
+        />
+      </span>
     {/if}
     <span class="now" aria-hidden="true"></span>
     <div class="sliders">
@@ -277,7 +287,9 @@
     </div>
   {/if}
 
-  {#if ratio !== null && ground}
+  {#if against && !ready}
+    <div class="contrast" aria-hidden="true"><span class="sample sample--waiting"></span></div>
+  {:else if ratio !== null && ground}
     <div class="contrast" data-contrast={passes ? 'pass' : 'fail'}>
       <span
         class="sample"
@@ -317,6 +329,13 @@
     corner-shape: var(--corner);
     background: linear-gradient(var(--picked), var(--picked)), var(--checker);
     box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--neutral-10) 14%, transparent);
+  }
+  .dropper {
+    display: flex;
+    flex-shrink: 0;
+  }
+  .dropper--waiting {
+    visibility: hidden;
   }
   .sliders {
     display: grid;
@@ -371,6 +390,9 @@
     corner-shape: var(--corner);
     box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--neutral-10) 14%, transparent);
     font-weight: var(--weight-medium);
+  }
+  .sample--waiting {
+    visibility: hidden;
   }
   .ratio {
     flex: 1;

@@ -59,6 +59,7 @@
     'section',
     'page-end'
   ];
+  const pageWidths = ['narrow', 'default', 'wide'];
   const radii = [
     'floor',
     'mark-sm',
@@ -190,6 +191,19 @@
         <span class="flex" style:gap="var(--gap-{name})">
           <span class="size-6 rounded-mark bg-active"></span>
           <span class="size-6 rounded-mark bg-active"></span>
+        </span>
+      </li>
+    {/each}
+  </ul>
+  <ul class="mt-8 grid gap-3">
+    {#each pageWidths as name (name)}
+      <li class="grid grid-cols-[7rem_minmax(0,1fr)] items-center gap-x-6">
+        <code class="font-mono text-caption text-muted">page-{name}</code>
+        <span class="rounded-mark bg-active">
+          <span
+            class="block page-measure h-6 rounded-mark bg-accent"
+            style:--page-w="calc(var(--page-{name}) / 6)"
+          ></span>
         </span>
       </li>
     {/each}

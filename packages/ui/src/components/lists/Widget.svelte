@@ -67,6 +67,7 @@
   }
   .head {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: var(--gap-row);
@@ -75,6 +76,7 @@
     align-items: baseline;
   }
   .title {
+    flex: 1 1 5rem;
     min-width: 0;
     font-size: var(--text-headline);
     line-height: var(--lh-headline);
@@ -86,6 +88,7 @@
     flex-shrink: 0;
     align-items: center;
     gap: var(--gap-hint);
+    max-width: 100%;
     margin-left: auto;
     color: var(--text-muted);
     font-size: var(--text-caption);

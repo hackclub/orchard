@@ -15,6 +15,8 @@
     children = undefined,
     actions = undefined
   }: TopBarProps = $props();
+
+  let missing = $state<string | null>();
 </script>
 
 <header
@@ -37,7 +39,10 @@
       {@render children()}
     {:else}
       <span class="topbar-org-avatar" aria-hidden="true">
-        {#if org.avatar}<RemoteImg src={org.avatar} />{:else}{initial(org.name)}{/if}
+        {#if org.avatar && org.avatar !== missing}<RemoteImg
+            src={org.avatar}
+            onerror={() => (missing = org.avatar)}
+          />{:else}{initial(org.name)}{/if}
       </span>
       <span
         class="topbar-org-name"
@@ -128,6 +133,8 @@
     }
   }
   .topbar-btn:focus-visible {
+    background: var(--float-press);
+    color: var(--material-text);
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
   }

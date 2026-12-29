@@ -38,19 +38,22 @@
 		children: Snippet;
 	} = $props();
 
-	function fadeOverflow(el: HTMLElement) {
-		const check = () => el.toggleAttribute('data-overflow', el.scrollWidth > el.clientWidth + 1);
-		const ro = new ResizeObserver(check);
-		ro.observe(el);
-		for (const child of el.children) ro.observe(child);
-		check();
-		return () => ro.disconnect();
-	}
-
 	let host = $state<HTMLElement>();
 	let iconEl = $state<HTMLElement>();
 	let mesh = $state<string | null>(background ? bakedBlur(background) : null);
 	let awake = $state(false);
+	let metaEl = $state<HTMLElement>();
+
+	function droppedFacts() {
+		if (!metaEl) return undefined;
+		const facts = [...metaEl.querySelectorAll<HTMLElement>('.fact')];
+		const box = metaEl.getBoundingClientRect();
+		const dropped = facts.some(
+			(fact) =>
+				fact.scrollWidth > fact.clientWidth + 1 || fact.getBoundingClientRect().top >= box.bottom
+		);
+		return dropped && facts.map((fact) => fact.textContent?.trim()).join(' · ');
+	}
 
 	onMount(() => {
 		if (!host || !background || mesh) return;
@@ -76,21 +79,21 @@
 	aria-label={name}
 	onpointerenter={() => (awake = true)}
 >
-	{#if background}<div
-			class="backdrop"
-			class:backdrop--ready={!!mesh}
-			style:--mesh={mesh ? `url("${mesh}")` : 'none'}
-		>
-			<div class="mesh mesh--1"></div>
-			<div class="mesh mesh--2"></div>
-			<div class="mesh mesh--3"></div>
-			<div class="veil"></div>
-		</div>{/if}
-
 	<header class="head" data-on-media={background ? '' : undefined}>
+		{#if background}<div
+				class="backdrop"
+				class:backdrop--ready={!!mesh}
+				style:--mesh={mesh ? `url("${mesh}")` : 'none'}
+			>
+				<div class="mesh mesh--1"></div>
+				<div class="mesh mesh--2"></div>
+				<div class="mesh mesh--3"></div>
+				<div class="veil"></div>
+			</div>{/if}
 		<button
 			type="button"
 			class="toggle"
+			data-lift="row"
 			aria-label={expanded ? `Collapse ${name}` : `Expand ${name}`}
 			aria-expanded={expanded}
 			onclick={() => (expanded = !expanded)}
@@ -109,14 +112,16 @@
 			<span class="text">
 				<span class="name" {@attach tip(() => name)} {@attach sharedPart('name', href)}>{name}</span
 				>
-				<span class="meta" {@attach fadeOverflow}>
-					{#if owner}<span class="owner">{owner}</span>{/if}
-					{#each counts as c, i (i)}
-						{#if owner || i > 0}<span class="sep" aria-hidden="true"></span>{/if}<span>{c}</span>
-					{/each}
-					{#if updatedAt}<span class="sep" aria-hidden="true"></span><RelativeTime
-							date={updatedAt}
-						/>{/if}
+				<span class="meta" bind:this={metaEl} {@attach tip(droppedFacts)}>
+					{#if owner}<span class="fact owner" style:min-width="min(3rem, {owner.length * 0.3}em)"
+							>{owner}</span
+						>{/if}
+					<span class="rest">
+						{#each counts as c, i (i)}
+							<span class="fact">{c}</span>
+						{/each}
+						{#if updatedAt}<span class="fact"><RelativeTime date={updatedAt} /></span>{/if}
+					</span>
 				</span>
 			</span>
 		</button>
@@ -130,11 +135,17 @@
 		{/if}
 		<div class="actions">
 			{#if onNew}
-				<button type="button" class="round" onclick={onNew} aria-label="New in {name}"
-					><Plus size={15} /></button
+				<button
+					type="button"
+					class="round"
+					data-lift="control"
+					onclick={onNew}
+					aria-label="New in {name}"><Plus size={15} /></button
 				>
 			{/if}
-			<a class="round" {href} aria-label="Open {name}"><ArrowRight size={15} /></a>
+			<a class="round" data-lift="control" {href} aria-label="Open {name}"
+				><ArrowRight size={15} /></a
+			>
 		</div>
 	</header>
 
@@ -195,10 +206,6 @@
 		width: 1.5rem;
 		height: 1.5rem;
 	}
-	.project--compact .round {
-		width: 1.75rem;
-		height: 1.75rem;
-	}
 	.project--compact .owner {
 		color: var(--h-muted);
 	}
@@ -219,9 +226,8 @@
 	}
 	.backdrop {
 		position: absolute;
-		inset: 0 0 auto;
+		inset: 0;
 		z-index: -1;
-		height: var(--head-h);
 		overflow: hidden;
 		background: var(--bg-active);
 		contain: paint;
@@ -292,6 +298,8 @@
 	}
 
 	.head {
+		position: relative;
+		isolation: isolate;
 		display: flex;
 		align-items: center;
 		gap: var(--gap-row);
@@ -324,6 +332,7 @@
 		}
 	}
 	.toggle {
+		--lift-wash: 0;
 		display: flex;
 		flex: 1;
 		align-items: center;
@@ -364,8 +373,10 @@
 	}
 	.meta {
 		display: flex;
-		align-items: center;
+		align-items: flex-start;
 		gap: var(--gap-related);
+		box-sizing: content-box;
+		height: 1lh;
 		min-width: 0;
 		overflow: hidden;
 		white-space: nowrap;
@@ -376,21 +387,42 @@
 		padding-block: var(--space-1);
 		margin-block: calc(var(--space-1) * -1);
 	}
-	.meta:global([data-overflow]) {
-		mask-image: linear-gradient(90deg, black calc(100% - 1.5rem), transparent);
+	@supports (text-box: trim-both cap alphabetic) {
+		.meta {
+			height: 1cap;
+		}
 	}
-	.meta > :global(*) {
+	.rest {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-4) var(--gap-related);
+		min-width: 0;
+	}
+	.fact {
+		position: relative;
+		max-width: 100%;
+		overflow-x: clip;
+		text-overflow: ellipsis;
 		text-box: trim-both cap alphabetic;
 	}
-	.owner {
-		color: var(--h-fg);
+	.owner + .rest > .fact,
+	.fact:not(:first-child) {
+		padding-left: calc(var(--gap-related) + 2px);
 	}
-	.sep {
+	.owner + .rest > .fact::before,
+	.fact:not(:first-child)::before {
+		content: '';
+		position: absolute;
+		top: calc(50% - 1px);
+		left: 0;
 		width: 2px;
 		height: 2px;
-		flex-shrink: 0;
 		border-radius: 50%;
 		background: var(--h-muted);
+	}
+	.owner {
+		flex: 0 1000 auto;
+		color: var(--h-fg);
 	}
 	.actions {
 		display: flex;
@@ -432,6 +464,11 @@
 		color: var(--h-fg);
 		font-weight: var(--weight-semibold);
 	}
+	.round,
+	.toggle:focus-visible .chev {
+		background: var(--h-fill);
+		color: var(--h-fg);
+	}
 	.round {
 		display: inline-flex;
 		align-items: center;
@@ -441,19 +478,38 @@
 		border: none;
 		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
 		corner-shape: var(--corner);
-		background: var(--h-fill);
-		color: var(--h-fg);
 		font: inherit;
 		font-variation-settings: 'ROND' var(--rond);
 		font-size: var(--text-callout);
 		font-weight: var(--weight-semibold);
 		text-decoration: none;
 		cursor: pointer;
-		transition: background-color var(--fade-color) var(--curve-out);
+		--motion-also: background-color var(--fade-color) var(--curve-out);
 	}
 	.round {
-		width: 2rem;
-		height: 2rem;
+		width: var(--control-md);
+		height: var(--control-md);
+	}
+	.project--compact .round {
+		width: var(--control-sm);
+		height: var(--control-sm);
+	}
+	@media (pointer: coarse) {
+		.actions {
+			gap: var(--gap-touch);
+		}
+		.project--compact .actions {
+			gap: var(--space-4);
+		}
+		.round::before {
+			content: '';
+			position: absolute;
+			inset: calc(var(--gap-touch) / -2);
+			background: none;
+		}
+		.project--compact .round::before {
+			inset: calc(var(--space-4) / -2);
+		}
 	}
 	@media (hover: hover) and (pointer: fine) {
 		.round:hover {
@@ -514,12 +570,31 @@
 		.project:not(.project--compact) .head {
 			display: grid;
 			grid-template-columns: minmax(0, 1fr) auto;
-			grid-template-rows: minmax(0, 1fr) auto;
+			grid-template-rows: minmax(auto, 1fr) auto;
 			row-gap: 0;
-			padding-bottom: var(--space-4);
+			height: auto;
+			min-height: var(--head-h);
+			padding: 0 var(--space-3) var(--space-3);
+		}
+		.project:not(.project--compact) .toggle {
+			grid-area: 1 / 1 / 2 / 3;
+			padding-block: var(--space-4) var(--space-2);
+		}
+		.project:not(.project--compact) .meta {
+			flex-wrap: wrap;
+			row-gap: var(--gap-related);
+			height: auto;
+			margin-left: calc(var(--gap-related) * -1 - 2px);
+			clip-path: inset(0 0 0 calc(var(--gap-related) + 2px));
+		}
+		.project:not(.project--compact) .rest {
+			display: contents;
+		}
+		.project:not(.project--compact) .fact {
+			padding-left: calc(var(--gap-related) + 2px);
 		}
 		.project:not(.project--compact) .actions {
-			grid-area: 1 / 2;
+			grid-area: 2 / 2;
 		}
 		.project:not(.project--compact) .summary {
 			grid-area: 2 / 1;

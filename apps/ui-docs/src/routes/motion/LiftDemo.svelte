@@ -106,6 +106,7 @@
       aria-describedby="{uid}-why"
       {@attach lift('control')}>Roll back</button
     >
+    <a href="#lift" class="link" {@attach lift('text')}>About lift</a>
     <p id="{uid}-why" class="why">No earlier deployment to roll back to</p>
   </div>
 </div>
@@ -270,6 +271,13 @@
     font-size: var(--text-callout);
     font-weight: 500;
     cursor: pointer;
+  }
+  .link {
+    align-self: center;
+    border-radius: calc(var(--radius-mark) * var(--corner-scale));
+    corner-shape: var(--corner);
+    color: var(--text-link);
+    font-size: var(--text-callout);
   }
   .control:disabled {
     color: var(--text-faint);

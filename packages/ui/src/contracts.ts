@@ -453,6 +453,24 @@ export interface TableSort {
   dir: 'asc' | 'desc';
 }
 
+export type TableStep = 'sm' | 'md' | 'lg';
+export type CellFact =
+  | string
+  | {
+      text?: string | null;
+      date?: string | number | Date | null;
+      until?: TableStep;
+    }
+  | null
+  | undefined
+  | false;
+export interface CellFactsProps {
+  until?: TableStep;
+  indent?: boolean;
+  facts?: CellFact[];
+  more?: Snippet;
+  children: Snippet;
+}
 export interface TableProps<T = unknown> {
   columns: TableColumn<T>[];
   rows: T[];
@@ -732,6 +750,7 @@ export interface ComponentContracts {
   Tooltip: TooltipProps;
   Toast: ToastProps;
   Table: TableProps;
+  CellFacts: CellFactsProps;
   EmptyState: EmptyStateProps;
   Skeleton: SkeletonProps;
   Spinner: SpinnerProps;

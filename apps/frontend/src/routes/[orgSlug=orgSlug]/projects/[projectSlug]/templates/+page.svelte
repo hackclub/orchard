@@ -164,7 +164,7 @@
 	const moves = rowMotion(() => search);
 </script>
 
-<div class="tpl-page">
+<div class="tpl-page page-measure">
 	{#if error}
 		<div class="tpl-error">{error}</div>
 	{/if}
@@ -339,8 +339,7 @@
 
 <style>
 	.tpl-page {
-		max-width: 52rem;
-		margin: 0 auto;
+		--page-w: 52rem;
 		padding: var(--space-10) var(--page-gutter) var(--space-12);
 	}
 

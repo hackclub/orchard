@@ -107,7 +107,7 @@
 	<title>{run ? `${run.jobName ?? 'Run'} #${run.number}` : 'Run'} · Orchard</title>
 </svelte:head>
 
-<div class="job-page">
+<div class="job-page page-measure">
 	{#if runQuery.isPending}
 		<Skeleton height="120px" rounded="1rem" />
 	{:else if !run}
@@ -120,6 +120,7 @@
 				<a
 					href="/{orgSlug}/jobs/{jobId}?tab=runs"
 					class="jobs-back-link"
+					data-lift="text"
 					{@attach tip(() => run.jobName ?? undefined)}
 				>
 					<ArrowLeft size={14} />

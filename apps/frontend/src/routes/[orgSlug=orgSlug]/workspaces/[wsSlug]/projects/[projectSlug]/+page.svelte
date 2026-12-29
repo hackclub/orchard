@@ -321,7 +321,7 @@
 	const moves = rowMotion(() => deploymentSearch);
 </script>
 
-<div class="pj-page">
+<div class="pj-page page-measure">
 	{#if error}
 		<div class="pj-error">{error}</div>
 	{/if}
@@ -693,8 +693,7 @@
 	}
 
 	.pj-page {
-		max-width: 52rem;
-		margin: 0 auto;
+		--page-w: 52rem;
 		padding: var(--space-10) var(--page-gutter) var(--space-12);
 	}
 
@@ -815,10 +814,6 @@
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 		font-weight: 600;
-		text-transform: uppercase;
-		font-feature-settings: var(--font-features-caps);
-		--rond: var(--rond-caps);
-		letter-spacing: 0.05em;
 		color: var(--surface-muted);
 		margin: 0;
 	}

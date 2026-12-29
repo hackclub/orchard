@@ -639,7 +639,8 @@
 	}
 
 	.setup-step-line {
-		flex: 0 0 2rem;
+		flex: 0 1 2rem;
+		min-width: var(--space-2);
 		height: 2px;
 		border-radius: calc(var(--radius-mark) * var(--corner-scale));
 		corner-shape: var(--corner);

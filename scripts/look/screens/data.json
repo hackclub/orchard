@@ -39,6 +39,38 @@
     {
       "name": "job-new",
       "path": "/ysws/jobs/new"
+    },
+    {
+      "name": "database-settings",
+      "path": "/ysws/databases/368ef229-42f2-4440-8029-84302f1703dc?tab=settings"
+    },
+    {
+      "name": "database-parameters",
+      "path": "/ysws/databases/368ef229-42f2-4440-8029-84302f1703dc?tab=settings&s=parameters"
+    },
+    {
+      "name": "database-extensions",
+      "path": "/ysws/databases/368ef229-42f2-4440-8029-84302f1703dc?tab=settings&s=extensions"
+    },
+    {
+      "name": "database-danger",
+      "path": "/ysws/databases/368ef229-42f2-4440-8029-84302f1703dc?tab=settings&s=danger"
+    },
+    {
+      "name": "database-missing",
+      "path": "/ysws/databases/00000000-0000-4000-8000-000000000000"
+    },
+    {
+      "name": "job-runs",
+      "path": "/ysws/jobs/79808685-3e65-4d66-82e0-21e9d1160bec?tab=runs"
+    },
+    {
+      "name": "job-missing",
+      "path": "/ysws/jobs/00000000-0000-4000-8000-000000000000"
+    },
+    {
+      "name": "database-security",
+      "path": "/ysws/databases/368ef229-42f2-4440-8029-84302f1703dc?tab=security"
     }
   ]
 }

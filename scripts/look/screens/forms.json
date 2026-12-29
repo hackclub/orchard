@@ -1,11 +1,48 @@
 {
   "screens": [
-    { "name": "org-settings", "path": "/ysws/settings" },
-    { "name": "user-settings", "path": "/user/settings" },
+    {
+      "name": "org-settings",
+      "path": "/ysws/settings"
+    },
+    {
+      "name": "user-settings",
+      "path": "/user/settings"
+    },
     {
       "name": "new-app-github",
       "path": "/ysws/projects/hackclub-site/deployments/new?source=github"
     },
-    { "name": "new-app-git", "path": "/ysws/projects/hackclub-site/deployments/new?source=git" }
+    {
+      "name": "new-app-git",
+      "path": "/ysws/projects/hackclub-site/deployments/new?source=git"
+    },
+    {
+      "name": "new-app-image",
+      "path": "/ysws/projects/hackclub-site/deployments/new?source=image"
+    },
+    {
+      "name": "new-database",
+      "path": "/ysws/projects/hackclub-site/databases/new"
+    },
+    {
+      "name": "new-compose",
+      "path": "/ysws/projects/hackclub-site/compose-stacks/new"
+    },
+    {
+      "name": "new-template",
+      "path": "/ysws/projects/hackclub-site/templates/new"
+    },
+    {
+      "name": "templates",
+      "path": "/ysws/projects/hackclub-site/templates"
+    },
+    {
+      "name": "new-project",
+      "path": "/ysws/projects/new"
+    },
+    {
+      "name": "new-workspace",
+      "path": "/ysws/workspaces/new"
+    }
   ]
 }

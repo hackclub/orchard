@@ -11,6 +11,7 @@
 	import GraftMount from '$lib/grafts/GraftMount.svelte';
 	import { graftHost } from '$lib/grafts/host.svelte';
 	import {
+		CellFacts,
 		ItemLabel,
 		Alert,
 		Button,
@@ -747,11 +748,18 @@
 	let workloadSort = $state<TableSort | null>({ id: 'verdict', dir: 'asc' });
 	const VERDICT_RANK: Record<Verdict, number> = { under: 0, over: 1, ok: 2, unknown: 3 };
 	const WORKLOAD_COLUMNS: TableColumn<ProvisioningRow>[] = [
-		{ id: 'name', label: 'Workload', sortable: true, sortValue: (r) => r.name },
+		{
+			id: 'name',
+			label: 'Workload',
+			width: 'minmax(0, 1fr)',
+			sortable: true,
+			sortValue: (r) => r.name
+		},
 		{
 			id: 'cpu',
 			label: 'CPU used',
 			width: '14rem',
+			from: 'lg',
 			sortable: true,
 			sortValue: (r) => r.cpuUtilization ?? -1
 		},
@@ -759,6 +767,7 @@
 			id: 'mem',
 			label: 'Memory used',
 			width: '14rem',
+			from: 'lg',
 			sortable: true,
 			sortValue: (r) => r.memoryUtilization ?? -1
 		},
@@ -782,12 +791,26 @@
 	let memberQuery = $state('');
 	let memberSort = $state<TableSort | null>({ id: 'cpu', dir: 'desc' });
 	const MEMBER_COLUMNS: TableColumn<MemberRow>[] = [
-		{ id: 'member', label: 'Member', sortable: true, sortValue: (m) => memberName(m) },
-		{ id: 'role', label: 'Role', width: '7rem', sortable: true, sortValue: (m) => m.role },
+		{
+			id: 'member',
+			label: 'Member',
+			width: 'minmax(0, 1fr)',
+			sortable: true,
+			sortValue: (m) => memberName(m)
+		},
+		{
+			id: 'role',
+			label: 'Role',
+			width: '7rem',
+			from: 'lg',
+			sortable: true,
+			sortValue: (m) => m.role
+		},
 		{
 			id: 'cpu',
 			label: 'CPU',
 			width: '13rem',
+			from: 'md',
 			sortable: true,
 			sortValue: (m) => m.usage.cpuMilli
 		},
@@ -795,6 +818,7 @@
 			id: 'mem',
 			label: 'Memory',
 			width: '13rem',
+			from: 'md',
 			sortable: true,
 			sortValue: (m) => m.usage.memoryBytes
 		},
@@ -850,7 +874,7 @@
 	</Widget>
 {/snippet}
 
-<div class="usage-page">
+<div class="usage-page page-measure">
 	<Breadcrumbs crumbs={[{ label: 'Home', href: `/${orgSlug}` }, { label: 'Usage' }]} />
 
 	<ResourceHeader title="Usage">
@@ -986,9 +1010,17 @@
 			>
 				{#snippet cell(m, col)}
 					{#if col.id === 'member'}
-						<ItemLabel title={memberName(m)} detail={m.user.email}>
-							{#snippet leading()}<Avatar user={m.user} size={32} />{/snippet}
-						</ItemLabel>
+						<CellFacts
+							indent
+							facts={[
+								{ text: formatRole(m.role), until: 'lg' },
+								`${formatCpuMilli(m.usage.cpuMilli)} of ${allowanceLabel(m.allowance.source.cpu, m.allowance.cpuMilli, formatCpuMilli)}`,
+								`${formatMemoryBytes(m.usage.memoryBytes)} of ${allowanceLabel(m.allowance.source.memory, m.allowance.memoryBytes, formatMemoryBytes)}`
+							]}
+							><ItemLabel title={memberName(m)} detail={m.user.email}>
+								{#snippet leading()}<Avatar user={m.user} size={32} />{/snippet}
+							</ItemLabel></CellFacts
+						>
 					{:else if col.id === 'role'}
 						<span class="amount muted">{formatRole(m.role)}</span>
 					{:else if col.id === 'cpu'}
@@ -1062,7 +1094,15 @@
 			>
 				{#snippet cell(r, col)}
 					{#if col.id === 'name'}
-						<ItemLabel title={r.name} detail="{r.projectName} · {r.kind}" />
+						<CellFacts
+							until="lg"
+							facts={[
+								r.actualCpuMilliP95 != null &&
+									`${formatCpuMilli(r.actualCpuMilliP95)} of ${formatCpuMilli(r.requestedCpuMilli)}`,
+								r.actualMemoryBytesP95 != null &&
+									`${formatMemoryBytes(r.actualMemoryBytesP95)} of ${formatMemoryBytes(r.requestedMemoryBytes)}`
+							]}><ItemLabel title={r.name} detail="{r.projectName} · {r.kind}" /></CellFacts
+						>
 					{:else if col.id === 'cpu'}
 						<span class="util">
 							<span class="amount"
@@ -1272,8 +1312,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-5);
-		max-width: 100rem;
-		margin: 0 auto;
+		--page-w: 100rem;
 		padding: var(--space-6) var(--page-gutter);
 	}
 	.usage-bar {

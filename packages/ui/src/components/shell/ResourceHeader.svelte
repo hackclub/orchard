@@ -120,5 +120,14 @@
       width: 100%;
       justify-content: flex-start;
     }
+    .rh--lead {
+      align-items: flex-start;
+    }
+    .rh--lead .rh-identity {
+      flex-basis: auto;
+    }
+    .rh--lead .rh-actions {
+      width: auto;
+    }
   }
 </style>
