@@ -37,6 +37,7 @@ export const test = base.extend<{ warmPage: Page; slowPage: Page }, { keptPage: 
     await use(keptPage);
     if (slowed.has(keptPage)) await pace(keptPage, 1);
     keptPage.removeAllListeners();
+    await keptPage.emulateMedia({ reducedMotion: null });
     await keptPage.context().clearPermissions();
     await keptPage.mouse.move(-1, -1);
     if (keptPage.url() !== 'about:blank')
