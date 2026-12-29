@@ -206,5 +206,11 @@
       flex-direction: column;
       align-items: stretch;
     }
+    .heading-row {
+      flex-wrap: wrap;
+    }
+    .heading {
+      flex: 1 1 12rem;
+    }
   }
 </style>
