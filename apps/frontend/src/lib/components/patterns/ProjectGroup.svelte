@@ -309,10 +309,6 @@
 	.chev--open {
 		transform: rotate(90deg);
 	}
-	.toggle:focus-visible .chev {
-		background: var(--h-fill);
-		color: var(--h-fg);
-	}
 	@media (hover: hover) and (pointer: fine) {
 		.toggle:hover .chev {
 			background: var(--h-fill);
@@ -445,6 +441,11 @@
 		color: var(--h-fg);
 		font-weight: var(--weight-semibold);
 	}
+	.round,
+	.toggle:focus-visible .chev {
+		background: var(--h-fill);
+		color: var(--h-fg);
+	}
 	.round {
 		display: inline-flex;
 		align-items: center;
@@ -454,8 +455,6 @@
 		border: none;
 		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
 		corner-shape: var(--corner);
-		background: var(--h-fill);
-		color: var(--h-fg);
 		font: inherit;
 		font-variation-settings: 'ROND' var(--rond);
 		font-size: var(--text-callout);
