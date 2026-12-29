@@ -226,6 +226,31 @@ test('a focused tile lifts under its ring', async ({ warmPage: page }) => {
   await expect.poll(async () => (await height()).f).toBeLessThan(-1);
 });
 
+test('turning on reduced motion halfway through a slide stops it', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await open(page, 'project-spotlight');
+  const held = () =>
+    page.evaluate(() => {
+      const slides = document
+        .getAnimations()
+        .filter((one) => {
+          const effect = one.effect as KeyframeEffect;
+          return (
+            effect.target?.matches('.art, .slide') &&
+            effect
+              .getKeyframes()
+              .some(({ transform }) => /translateX\(-?[1-9]/.test(String(transform)))
+          );
+        });
+      for (const slide of slides) slide.pause();
+      return slides.length;
+    });
+  await page.locator('main .pip:not(.pip--on)').first().click();
+  expect(await held()).toBeGreaterThan(0);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect.poll(held).toBe(0);
+});
+
 test('a focused tile stays put with reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page, 'shelf');

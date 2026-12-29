@@ -115,6 +115,9 @@
               });
         });
       });
+      $effect(() => {
+        if (!moving) running?.cancel();
+      });
       return () => running?.cancel();
     };
   }
@@ -146,6 +149,9 @@
                 fadeTiming('out')
               );
         });
+      });
+      $effect(() => {
+        if (!moving) running?.cancel();
       });
       return () => running?.cancel();
     };
