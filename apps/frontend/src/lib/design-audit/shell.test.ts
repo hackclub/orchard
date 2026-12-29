@@ -255,6 +255,7 @@ const APP_HOMES = [
 	]),
 	'html:root.reduce-transparency',
 	'[data-scheme]',
+	"[data-scheme='light']",
 	"[data-scheme='dark']"
 ];
 const TOKEN_HOMES = [
@@ -262,7 +263,8 @@ const TOKEN_HOMES = [
 	'html:root.dark',
 	'html:root:root',
 	...['html.contrast-high', 'html:root', 'html:root:root'].map((mode) => `${mode} [data-scheme]`),
-	...['html.contrast-high', 'html:root'].map((mode) => `${mode} [data-scheme='dark']`)
+	...['html.contrast-high', 'html:root'].map((mode) => `${mode} [data-scheme='dark']`),
+	...['thin', 'regular', 'chrome'].map((name) => `[data-material='${name}']`)
 ];
 
 const coloursOutside = (homes: string[], rules: typeof RULES) =>

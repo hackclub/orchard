@@ -238,6 +238,7 @@
 <div
   class="amount"
   class:amount--off={disabled || exhausted}
+  data-disabled={disabled || exhausted || undefined}
   role="group"
   aria-label={label}
   tabindex="-1"
@@ -552,7 +553,7 @@
     visibility: hidden;
   }
   .mark--beyond {
-    color: var(--text-faint);
+    color: var(--text-muted);
   }
   .note {
     display: grid;

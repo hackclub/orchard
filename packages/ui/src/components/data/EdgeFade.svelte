@@ -9,11 +9,11 @@
 </script>
 
 <span class="fades" style:right="{edges.barX}px" style:bottom="{edges.barY}px" aria-hidden="true">
-  <span class="fade fade--left" class:fade--on={edges.left} style:left></span>
-  <span class="fade fade--right" class:fade--on={edges.right}></span>
+  <span data-edge-fade="left" class="fade fade--left" class:fade--on={edges.left} style:left></span>
+  <span data-edge-fade="right" class="fade fade--right" class:fade--on={edges.right}></span>
   {#if vertical}
-    <span class="fade fade--top" class:fade--on={edges.top}></span>
-    <span class="fade fade--bottom" class:fade--on={edges.bottom}></span>
+    <span data-edge-fade="top" class="fade fade--top" class:fade--on={edges.top}></span>
+    <span data-edge-fade="bottom" class="fade fade--bottom" class:fade--on={edges.bottom}></span>
   {/if}
 </span>
 

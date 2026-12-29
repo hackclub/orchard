@@ -254,6 +254,9 @@
     animation: pulse 1s ease-in-out infinite alternate;
   }
   :global(html.motion-reduce) .dial--turning {
+    animation: none;
+  }
+  :global(html.motion-reduce) .dial--turning .arc {
     animation: pulse 1s ease-in-out infinite alternate;
   }
   @media (prefers-reduced-motion: reduce) {
@@ -272,6 +275,9 @@
       animation: pulse 1s ease-in-out infinite alternate;
     }
     :global(html:not(.motion-full)) .dial--turning {
+      animation: none;
+    }
+    :global(html:not(.motion-full)) .dial--turning .arc {
       animation: pulse 1s ease-in-out infinite alternate;
     }
   }

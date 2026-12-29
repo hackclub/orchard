@@ -11,9 +11,13 @@
 }
 @custom-variant dark (&:where(.dark, .dark *));
 
-:root {
+:root,
+[data-scheme] {
   --page: var(--bg-app);
   --code-ground: var(--bg-sunken);
+}
+
+:root {
   color-scheme: light;
   scroll-padding-block: calc(var(--bar-height) + var(--space-6)) var(--space-8);
 }

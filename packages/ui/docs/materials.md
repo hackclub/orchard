@@ -17,3 +17,7 @@ The rules and numbers are in [DESIGN.md](../DESIGN.md#materials). Put `data-mate
 - The border is the edge. `--elev-3` and `--elev-4` draw one too, so leave out their first layer.
 - What opens from a dialog or sheet is solid `--bg-raised`, with no material.
 - With reduced transparency, high contrast or forced colors, or without `backdrop-filter`, every material is solid `--bg-raised` with no blur.
+
+## Text on a material
+
+`data-material` also sets the text, link and status tokens for that material, so a component keeps using `--text-muted` or `--status-error` and gets the tone computed for the surface it is on. Don't put `data-material` and `data-scheme` on the same element: the theme goes on the parent.

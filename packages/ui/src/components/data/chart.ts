@@ -5,7 +5,7 @@ export type Spot = [number, number];
 const TONES: Record<ChartTone, string> = {
   neutral: 'var(--neutral-9)',
   accent: 'var(--accent-7)',
-  warning: 'var(--amber-7)',
+  warning: 'var(--status-warning-solid)',
   error: 'var(--red-7)',
   faint: 'var(--neutral-6)'
 };

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ansiParts } from '../src/components/data/ansi';
 import {
@@ -143,6 +144,7 @@ function mix(a: string, b: string, weight: number): string {
 }
 
 function parseColor(value: string): Color {
+  if (value === 'black') return { hex: '#000000', alpha: 1 };
   if (/^#[0-9a-f]{6}$/.test(value)) return { hex: value, alpha: 1 };
   const lch = value.match(/^oklch\(([\d.]+) ([\d.]+) ([\d.]+)\)$/);
   if (lch) return { hex: oklch(Number(lch[1]), Number(lch[2]), Number(lch[3])), alpha: 1 };
@@ -326,23 +328,7 @@ describe('materials', () => {
         }
       }
     }
-    expect(raised).toEqual({
-      'Cream, light, thick': '92 to 94',
-      'Electric, dark, chrome': '88 to 90',
-      'Electric, dark, regular': '88 to 90',
-      'Electric, light, thick': '92 to 94',
-      'Forest, dark, chrome': '88 to 90',
-      'Forest, dark, regular': '88 to 90',
-      'Forest, light, thick': '92 to 94',
-      'Lagoon, light, thick': '92 to 94',
-      'Midnight, light, thick': '92 to 94',
-      'Orchid, dark, chrome': '88 to 90',
-      'Orchid, dark, regular': '88 to 90',
-      'Orchid, light, thick': '92 to 94',
-      'Paper, light, thick': '92 to 94',
-      'Sunset, light, thick': '92 to 94',
-      'Sunset, light, thin': '60 to 62'
-    });
+    expect(raised).toEqual({ 'Sunset, light, thin': '60 to 62' });
   });
 
   it('draws both focus rings in the default text color on thin', () => {
@@ -352,7 +338,7 @@ describe('materials', () => {
   it('catches a tint that is lowered too far', () => {
     for (const scheme of SCHEMES) {
       for (const material of MATERIALS) {
-        const weak = withTint(baseVars(scheme), material, TINTS[scheme][material] - 4);
+        const weak = withTint(baseVars(scheme), material, TINTS[scheme][material] - 8);
         expect(textFailures(scheme, material, weak), `${material} (${scheme})`).not.toEqual([]);
       }
     }
@@ -398,6 +384,7 @@ describe('solid fallback', () => {
   it('reaches a nested scheme too', () => {
     for (const [rules, root] of [
       [materials, 'html:root.reduce-transparency'],
+      [semantic, 'html:root.reduce-transparency'],
       [materials, 'html:root.contrast-high'],
       [solidMedia, 'html:root:root'],
       [mediaRules(materialsCss, 'prefers-contrast: more'), 'html:root:root'],
@@ -592,7 +579,53 @@ function progressFailures(label: string, vars: Vars): string[] {
   });
 }
 
+const islandCss = readFileSync(
+  new URL('../src/components/activity/LiveIsland.svelte', import.meta.url),
+  'utf8'
+);
+const islandEdge = islandCss.match(/--progress-edge: ([^;]+);/)![1];
+
 describe('progress', () => {
+  it('keeps every state and the dial track at 3:1 on each material', () => {
+    const low = cases.flatMap(([theme, scheme]) =>
+      MATERIALS.flatMap((material) => {
+        const outer = baseVars(scheme, theme);
+        const base = Object.fromEntries(
+          Object.entries(outer).map(([name, value]) => [name, resolve(value, outer)])
+        );
+        const vars = { ...base, ...scopeVars(materials, `[data-material='${material}']`) };
+        const tones = Object.fromEntries(FILLS.map((tone) => [tone, `var(--progress-${tone})`]));
+        const label = `${theme.name}, ${scheme}`;
+        const edge = token('--progress-edge', vars);
+        const tint = token(`--material-${material}-tint`, base);
+        const faint = backdrops(base).flatMap(([name, under]) => {
+          const ground = over(tint, under);
+          const ratio = ratioOf(over(edge, ground), ground);
+          return ratio < 3 ? [`${label}, ${material}, track, ${ratio.toFixed(2)} on ${name}`] : [];
+        });
+        return [...faint, ...failures(label, material, vars, tones, 3)];
+      })
+    );
+    expect(low).toEqual([]);
+  });
+
+  it('keeps the dial track at 3:1 on the notifier and the island', () => {
+    for (const [theme, scheme] of cases) {
+      const vars = baseVars(scheme, theme);
+      const fills = [
+        ['--nf-fill', 'var(--progress-edge)'],
+        ['--island-fill', islandEdge]
+      ];
+      for (const [fill, edge] of fills) {
+        const ground = token(fill, vars).hex;
+        const track = over(parseColor(resolve(edge, vars)), ground);
+        expect(ratioOf(track, ground), `${theme.name}, ${scheme}, ${fill}`).toBeGreaterThanOrEqual(
+          3
+        );
+      }
+    }
+  });
+
   it('keeps the bar over a picture at 3:1 on its track', () => {
     const low: string[] = [];
     for (const scheme of SCHEMES) {

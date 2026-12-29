@@ -245,7 +245,7 @@
     opacity: 1;
   }
   .opt--off .dot {
-    opacity: 0.4;
+    opacity: var(--opacity-disabled);
   }
   @media (hover: hover) and (pointer: fine) {
     .opt:hover:not(.opt--off, .opt--on) .dot {

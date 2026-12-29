@@ -75,6 +75,7 @@
   }
   .ui-arow--selected {
     background-color: var(--bg-active);
+    box-shadow: var(--mark-edge);
   }
   @media (hover: hover) and (pointer: fine) {
     .ui-arow--selected:not(.ui-arow--pinned):hover {

@@ -42,14 +42,7 @@
       ? 'Not measured'
       : [`${percent}%`, detail].filter(Boolean).join(', ')}
   >
-    <ProgressTrack
-      shape="ring"
-      value={ratio}
-      tone={shown}
-      {size}
-      thickness={stroke}
-      class={share === null ? 'track--missing' : ''}
-    />
+    <ProgressTrack shape="ring" value={ratio} tone={shown} {size} thickness={stroke} />
     {#if children}
       <span class="center">{@render children()}</span>
     {:else if showValue && size >= 40}
@@ -82,9 +75,6 @@
   }
   .dial > :global(*) {
     grid-area: 1 / 1;
-  }
-  .dial > :global(.track--missing) {
-    opacity: 0.6;
   }
   .center {
     display: flex;

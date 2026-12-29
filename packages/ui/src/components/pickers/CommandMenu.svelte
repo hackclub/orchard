@@ -217,6 +217,9 @@
   .item:active {
     background: var(--float-press);
   }
+  .item--active {
+    box-shadow: var(--mark-edge);
+  }
   .item--active:not(:active) {
     background: var(--float-hover);
   }

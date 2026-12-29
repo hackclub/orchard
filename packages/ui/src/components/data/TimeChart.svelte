@@ -777,7 +777,7 @@
   }
   .line {
     fill: none;
-    stroke: var(--series);
+    stroke: color-mix(in oklab, var(--series) var(--line-strength), var(--text-default));
     stroke-width: 2px;
     stroke-linejoin: round;
     stroke-linecap: round;
@@ -931,6 +931,7 @@
   }
   .key[aria-pressed='true'] {
     background: var(--float-hover);
+    box-shadow: var(--mark-edge);
   }
   .name {
     min-width: 0;

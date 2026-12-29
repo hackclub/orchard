@@ -68,6 +68,7 @@
 <style>
   .rail {
     position: absolute;
+    z-index: 1;
     top: var(--log-bar, 0px);
     bottom: var(--space-3);
     width: 0.875rem;
@@ -75,6 +76,9 @@
     border: none;
     background: none;
     cursor: pointer;
+  }
+  .rail:focus-visible {
+    outline-offset: calc(var(--focus-ring-width) * -1);
   }
   .tick {
     position: absolute;

@@ -473,6 +473,8 @@
     flex: 1 1 auto;
     flex-direction: column;
     min-height: 0;
+    border-radius: var(--log-r);
+    corner-shape: var(--corner);
   }
   .scroll {
     flex: 1 1 auto;
@@ -481,13 +483,23 @@
     scroll-padding-top: var(--log-bar);
     overflow-anchor: none;
     overscroll-behavior: contain;
-    border-radius: var(--log-r);
-    corner-shape: var(--corner);
+    border-radius: inherit;
+    corner-shape: inherit;
     --scroll-thumb: color-mix(in oklab, var(--console-strong) 22%, transparent);
   }
-  .scroll:focus-visible {
+  .scroll:focus-visible,
+  .frame:has(.scroll:focus-visible)::after {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: calc(var(--focus-ring-width) * -1);
+  }
+  .frame:has(.scroll:focus-visible)::after {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    border-radius: inherit;
+    corner-shape: inherit;
+    content: '';
+    pointer-events: none;
   }
   .head,
   .body,

@@ -48,14 +48,16 @@ Terms used below:
 
 - **R-COLOR-1** [tested] Default, muted, faint and link text has at least 4.5:1 on every ground, in light, dark and high contrast. Default text has 7:1 on the resting grounds. ([R-TONE-1](../DESIGN.md), [R-TONE-2](../DESIGN.md), [R-TONE-3](../DESIGN.md), [Apple](research/apple-hig.md), [Primer](research/github-primer.md), [Carbon](research/ibm-carbon.md))
 - **R-COLOR-2** [tested] Status text has at least 4.5:1 on its own tint and on the resting grounds. ([Primer](research/github-primer.md))
-- **R-COLOR-3** [tested] Status dots, icons and fills have at least 3:1 on the resting grounds. Amber can't reach it and stay amber, so it always sits next to text or an icon. ([Carbon](research/ibm-carbon.md))
+- **R-COLOR-3** [tested] Status dots, icons and fills have at least 3:1 on the resting grounds. Amber also sits next to text or an icon. ([Carbon](research/ibm-carbon.md))
 - **R-COLOR-4** [tested] White text sits on `--{hue}-solid`, never on `--status-*-solid`, and has at least 4.5:1. ([Primer](research/github-primer.md))
 - **R-COLOR-5** [tested] With high contrast on, `--border-default` and `--border-strong` have at least 3:1 on every ground. `html.contrast-high` and `prefers-contrast: more` give the same colors, and `forced-colors` hands them to the system. ([R-TONE-5](../DESIGN.md), [Apple](research/apple-hig.md), [Carbon](research/ibm-carbon.md))
 - **R-COLOR-6** Color never carries a state alone. Example: a red dot has "Failed" beside it. ([Vercel](research/vercel-web-interface-guidelines.md), [Apple](research/apple-hig.md))
 - **R-COLOR-7** [tested] Neutral text steps get stronger in order: 8 faint, 9 muted, 10 default. ([Geist](research/vercel-geist.md))
 - **R-COLOR-8** Use a token for its named purpose only. Example: a border token is never a text color. ([Apple](research/apple-hig.md))
 - **R-COLOR-9** [tested] With high contrast on, faint text has at least 4.5:1 on every ground and is never weaker than with it off, in themes with pinned colors too. Muted text has 7:1 in the default theme. ([R-TONE-2](../DESIGN.md), [R-TONE-3](../DESIGN.md), [Apple](research/apple-hig.md))
-- **R-COLOR-10** Text has at least 4.5:1, and icons, status dots, focus rings and field edges 3:1, on what is drawn around them, in every variant and state, light and dark. Only amber beside text is excused (R-TONE-13). Disabled text is `--text-faint`, never `opacity`. `contrast.spec.ts` in the docs app measures it. ([R-TONE-14](../DESIGN.md))
+- **R-COLOR-10** Text has at least 4.5:1, and icons, status dots, focus rings and field edges 3:1, on what is drawn around them, in every variant and state, light and dark. Disabled text is `--text-faint`, never `opacity`. `contrast.spec.ts` in the docs app measures it. ([R-TONE-14](../DESIGN.md))
+- **R-COLOR-11** An area with its own theme sets `data-scheme` and nothing else, and an overlay takes the theme of the place it opened in. ([R-TONE-21](../DESIGN.md), [R-TONE-15](../DESIGN.md))
+- **R-COLOR-12** [tested] The edge of a control and the ring of a selected row have at least 3:1 on every ground. ([R-TONE-5](../DESIGN.md))
 
 ## Focus
 

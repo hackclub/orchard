@@ -1,5 +1,6 @@
 @layer base {
-  :root {
+  :root,
+  [data-scheme] {
     --scroll-thumb: color-mix(in oklab, var(--neutral-10) 22%, transparent);
     --scroll-thumb-hover: color-mix(in oklab, var(--neutral-10) 38%, transparent);
   }

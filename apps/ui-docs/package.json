@@ -10,7 +10,10 @@
     "preview": "vite preview",
     "prepare": "svelte-kit sync || echo ''",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:motion": "playwright test tests/interrupt.spec.ts tests/replay.spec.ts tests/spotlight.spec.ts",
+    "test:sweeps": "playwright test --no-deps tests/alignment.spec.ts tests/cards.spec.ts tests/contrast.spec.ts tests/layout.spec.ts",
+    "test:contrast": "playwright test contrast-audit.spec.ts"
   },
   "dependencies": {
     "@orchardlabs/ui": "workspace:*",

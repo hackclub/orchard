@@ -221,6 +221,8 @@
   .view {
     position: relative;
     min-width: 0;
+    border-radius: 0 0 var(--code-r) var(--code-r);
+    corner-shape: var(--corner);
     font-family: var(--font-mono);
     font-size: var(--code-size);
     font-weight: var(--weight-regular);
@@ -230,16 +232,26 @@
   .scroll {
     overflow: auto;
     overscroll-behavior-x: contain;
-    border-radius: 0 0 var(--code-r) var(--code-r);
-    corner-shape: var(--corner);
+    border-radius: inherit;
+    corner-shape: inherit;
     --scroll-thumb: color-mix(in oklab, var(--console-strong) 22%, transparent);
   }
-  .scroll:focus-visible {
+  .scroll:focus-visible,
+  .view:has(.scroll:focus-visible)::after {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: calc(var(--focus-ring-width) * -1);
   }
-  .view:first-child .scroll,
-  .actions--float + .view .scroll {
+  .view:has(.scroll:focus-visible)::after {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    border-radius: inherit;
+    corner-shape: inherit;
+    content: '';
+    pointer-events: none;
+  }
+  .view:first-child,
+  .actions--float + .view {
     border-radius: var(--code-r);
   }
   .actions--float + .view .source {

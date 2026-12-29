@@ -165,7 +165,9 @@
     border-radius: calc((var(--radius-switch) - 2px) * var(--corner-scale));
     corner-shape: var(--corner-switch);
     background: color-mix(in oklab, var(--bg-raised), var(--on-solid) 16%);
-    box-shadow: var(--elev-1);
+    box-shadow:
+      var(--mark-edge),
+      0 1px 2px rgb(0 0 0 / 0.1);
     will-change: translate;
     transition: translate calc(var(--spring-glide-duration) * var(--motion-move))
       var(--spring-glide);
