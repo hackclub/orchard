@@ -3,6 +3,7 @@
   import './controls.css';
   import './list.css';
   import { Popover } from 'melt/builders';
+  import { ownIds } from '../../overlays/own-ids';
   import { untrack, type Snippet } from 'svelte';
   import type { Placement, Size } from '../../../contracts';
   import { grow } from '../../../motion/index';
@@ -41,6 +42,7 @@
     () => open
   );
 
+  const uid = $props.id();
   const popover: Popover = new Popover({
     open: () => isOpen,
     onOpenChange: (next) => (open = next),
@@ -51,6 +53,7 @@
       onOpen: () => landing()
     }
   });
+  popover.ids = ownIds(popover.ids, uid);
 
   const shown = presence(() => isOpen);
   const landing = () => panel?.querySelector<HTMLElement>('[data-autofocus]') ?? panel;
