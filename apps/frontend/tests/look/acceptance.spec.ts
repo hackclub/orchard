@@ -45,6 +45,8 @@ const SCREENS: Record<string, () => string | Promise<string>> = {
 	'sign-in': () => '/'
 };
 
+const LAPTOP = { width: 1280, height: 800 };
+
 async function show(
 	page: Page,
 	name: string,
@@ -188,7 +190,6 @@ test.describe('fits the window and the grid', () => {
 });
 
 const ANNOUNCEMENTS = '**/apiv1/announcements/announcements';
-const LAPTOP = { width: 1280, height: 800 };
 
 test.describe('shows every card whole', () => {
 	const sizes = [...WIDTHS.map((width) => ({ width, height: HEIGHTS[width] })), LAPTOP];

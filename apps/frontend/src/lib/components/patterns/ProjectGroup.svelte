@@ -113,7 +113,9 @@
 				<span class="name" {@attach tip(() => name)} {@attach sharedPart('name', href)}>{name}</span
 				>
 				<span class="meta" bind:this={metaEl} {@attach tip(droppedFacts)}>
-					{#if owner}<span class="fact owner" style:--letters={owner.length}>{owner}</span>{/if}
+					{#if owner}<span class="fact owner" style:min-width="min(3rem, {owner.length * 0.3}em)"
+							>{owner}</span
+						>{/if}
 					<span class="rest">
 						{#each counts as c, i (i)}
 							<span class="fact">{c}</span>
@@ -420,7 +422,6 @@
 	}
 	.owner {
 		flex: 0 1000 auto;
-		min-width: min(3rem, var(--letters) * 0.3em);
 		color: var(--h-fg);
 	}
 	.actions {
@@ -580,21 +581,17 @@
 			padding-block: var(--space-4) var(--space-2);
 		}
 		.project:not(.project--compact) .meta {
-			--dot: calc(var(--gap-related) + 2px);
 			flex-wrap: wrap;
 			row-gap: var(--gap-related);
 			height: auto;
-			margin-left: calc(var(--dot) * -1);
-			clip-path: inset(0 0 0 var(--dot));
+			margin-left: calc(var(--gap-related) * -1 - 2px);
+			clip-path: inset(0 0 0 calc(var(--gap-related) + 2px));
 		}
 		.project:not(.project--compact) .rest {
 			display: contents;
 		}
 		.project:not(.project--compact) .fact {
-			padding-left: var(--dot);
-		}
-		.project:not(.project--compact) .owner {
-			min-width: 0;
+			padding-left: calc(var(--gap-related) + 2px);
 		}
 		.project:not(.project--compact) .actions {
 			grid-area: 2 / 2;
