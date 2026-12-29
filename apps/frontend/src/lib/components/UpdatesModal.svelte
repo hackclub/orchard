@@ -172,10 +172,6 @@
 		color: var(--text-on-accent);
 		font-size: var(--text-micro);
 		font-weight: 600;
-		letter-spacing: 0.04em;
-		text-transform: uppercase;
-		font-feature-settings: var(--font-features-caps);
-		--rond: var(--rond-caps);
 	}
 	.sheet-date {
 		font-size: var(--text-caption);

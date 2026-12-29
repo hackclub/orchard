@@ -14,7 +14,7 @@
 	},
 	"apps/frontend/src/lib/components/DeploymentMetrics.svelte": {
 		"hexColors": 3,
-		"rawControls": 12,
+		"rawControls": 8,
 		"unknownTokens": 7
 	},
 	"apps/frontend/src/lib/components/DeploymentProgress.svelte": {
@@ -153,7 +153,7 @@
 		"rawControls": 1
 	},
 	"apps/frontend/src/routes/[orgSlug=orgSlug]/jobs/[id]/job-page.css": {
-		"legacyTokens": 8
+		"legacyTokens": 4
 	},
 	"apps/frontend/src/routes/[orgSlug=orgSlug]/jobs/[id]/runs/[runId]/+page.svelte": {
 		"legacyTokens": 1

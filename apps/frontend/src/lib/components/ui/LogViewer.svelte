@@ -1090,8 +1090,10 @@
 		color: var(--console-faint, var(--text-faint));
 		transition: box-shadow var(--fade-in) var(--curve-out);
 	}
-	.lv-filter:focus-within {
-		box-shadow: inset 0 0 0 1px var(--focus-ring);
+	.lv-filter:has(.lv-query:focus-visible) {
+		outline: var(--focus-ring-width) solid var(--focus-ring-color);
+		outline-offset: calc(var(--focus-ring-width) * -1);
+		box-shadow: inset 0 0 0 1px var(--border-strong);
 	}
 	.lv-query {
 		flex: 1 1 6rem;
@@ -1159,7 +1161,7 @@
 		cursor: pointer;
 		transition: background-color var(--fade-in) var(--curve-out);
 	}
-	.lv-filters-btn[aria-expanded='true'] {
+	.lv-filters-btn:is(:focus-visible, [aria-expanded='true']) {
 		background: var(--console-hover, var(--bg-hover));
 		color: var(--console-text, var(--text-default));
 	}

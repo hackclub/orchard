@@ -48,7 +48,7 @@
 		{ id: 'role', label: 'Role', width: '5rem' },
 		{ id: 'organizations', label: 'Orgs', numeric: true },
 		{ id: 'projects', label: 'Projects', numeric: true },
-		{ id: 'created', label: 'Created', width: '5.5rem', align: 'end' },
+		{ id: 'created', label: 'Created', width: '7rem', align: 'end' },
 		{ id: 'actions', width: '5rem', align: 'end' }
 	];
 

@@ -37,7 +37,7 @@
 		  };
 
 	const COLUMNS: TableColumn<TableRow>[] = [
-		{ id: 'name', label: 'Organization' },
+		{ id: 'name', label: 'Organization', width: 'minmax(11rem, 1fr)' },
 		{ id: 'cpu', label: 'CPU requested', numeric: true },
 		{ id: 'memory', label: 'Memory requested', numeric: true },
 		{ id: 'pods', label: 'Pods', numeric: true },

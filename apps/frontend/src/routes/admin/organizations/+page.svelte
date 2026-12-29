@@ -77,7 +77,7 @@
 		{ id: 'members', label: 'Members', numeric: true },
 		{ id: 'projects', label: 'Projects', numeric: true },
 		{ id: 'creator', label: 'Creator', width: 'minmax(5rem, 9rem)' },
-		{ id: 'created', label: 'Created', width: '5.5rem' },
+		{ id: 'created', label: 'Created', width: '7rem' },
 		{ id: 'actions', width: '3.5rem', align: 'end' }
 	];
 

@@ -1043,8 +1043,9 @@ resources:
 
 <style>
 	.nt-page {
-		max-width: 48rem;
-		margin: 0 auto;
+		--page-w: 48rem;
+		max-width: var(--page-w);
+		margin: 0 max(0px, round(down, (100% - var(--page-w)) / 2, var(--space-1)));
 		padding: var(--space-10) var(--page-gutter) var(--space-16);
 	}
 
@@ -1183,10 +1184,6 @@ resources:
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 		font-weight: 600;
-		text-transform: uppercase;
-		font-feature-settings: var(--font-features-caps);
-		--rond: var(--rond-caps);
-		letter-spacing: 0.05em;
 		color: var(--surface-muted);
 		margin: 0;
 	}
