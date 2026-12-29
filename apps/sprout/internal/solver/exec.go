@@ -139,7 +139,7 @@ func (s *Solver) execKey(ctx context.Context, v *Vertex, e *pb.ExecOp, ins []*Sn
 	if err != nil {
 		return "", err
 	}
-	parts := []string{"exec", string(b)}
+	parts := []string{EngineVersion, "exec", string(b)}
 	for _, m := range e.Mounts {
 		if m.Input < 0 {
 			parts = append(parts, "-")
@@ -300,6 +300,8 @@ func (s *Solver) runExec(ctx context.Context, v *Vertex, e *pb.ExecOp, ins []*Sn
 	defer out.Close()
 	defer errw.Close()
 	tail := &tailBuffer{max: 8192}
+	ctx, span := execSpan(ctx, v.Name())
+	defer span.End()
 	_, err := s.o.Exec.Run(ctx, "", root, mounts, executor.ProcessInfo{
 		Meta:   meta,
 		Stdin:  io.NopCloser(bytes.NewReader(nil)),

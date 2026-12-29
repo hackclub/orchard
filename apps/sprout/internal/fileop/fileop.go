@@ -2,10 +2,13 @@ package fileop
 
 import (
 	"archive/tar"
+	"bufio"
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -16,8 +19,10 @@ import (
 	"github.com/containerd/continuity/fs"
 	"github.com/moby/buildkit/solver/pb"
 	"github.com/moby/go-archive"
+	"github.com/moby/go-archive/chrootarchive"
 	"github.com/moby/go-archive/compression"
 	copy "github.com/tonistiigi/fsutil/copy"
+	"github.com/ulikunitz/xz"
 	"golang.org/x/sys/unix"
 )
 
@@ -33,6 +38,7 @@ type Action struct {
 }
 
 type Spec struct {
+	XZ      bool            `json:"xz"`
 	Jail    string          `json:"jail"`
 	Dest    []mount.Mount   `json:"dest"`
 	Sources [][]mount.Mount `json:"sources"`
@@ -53,8 +59,11 @@ func Main() int {
 	return 0
 }
 
+var xzAvailable bool
+
 func run(spec Spec) error {
 	unix.Umask(0o022)
+	xzAvailable = spec.XZ
 	jail := spec.Jail
 	if err := os.MkdirAll(jail, 0o700); err != nil {
 		return err
@@ -321,6 +330,71 @@ func docopy(ctx context.Context, src, dest string, action *pb.FileActionCopy, u 
 	return nil
 }
 
+var xzMagic = []byte{0xfd, '7', 'z', 'X', 'Z', 0x00}
+
+func openArchive(path string) (io.ReadCloser, bool) {
+	fi, err := os.Lstat(path)
+	if err != nil || fi.Mode()&os.ModeType != 0 {
+		return nil, false
+	}
+	file, err := os.Open(path)
+	if err != nil {
+		return nil, false
+	}
+	br := bufio.NewReader(file)
+	head, _ := br.Peek(len(xzMagic))
+	var rdr io.ReadCloser
+	if bytes.Equal(head, xzMagic) {
+		if !xzAvailable {
+			file.Close()
+			return nil, false
+		}
+		x, err := xz.NewReader(br)
+		if err != nil {
+			file.Close()
+			return nil, false
+		}
+		rdr = readCloser{x, file}
+	} else {
+		d, err := compression.DecompressStream(br)
+		if err != nil {
+			file.Close()
+			return nil, false
+		}
+		rdr = readCloser{d, multiCloser{d, file}}
+	}
+	return rdr, true
+}
+
+type readCloser struct {
+	io.Reader
+	c io.Closer
+}
+
+func (r readCloser) Close() error { return r.c.Close() }
+
+type multiCloser []io.Closer
+
+func (m multiCloser) Close() error {
+	var first error
+	for _, c := range m {
+		if err := c.Close(); err != nil && first == nil {
+			first = err
+		}
+	}
+	return first
+}
+
+func IsArchivePath(path string) bool {
+	rdr, ok := openArchive(path)
+	if !ok {
+		return false
+	}
+	defer rdr.Close()
+	_, err := tar.NewReader(rdr).Next()
+	return err == nil
+}
+
 func unpack(srcRoot string, src string, destRoot string, dest string, ch copy.Chowner, u *copy.User, tm *time.Time) (bool, error) {
 	src, err := fs.RootPath(srcRoot, src)
 	if err != nil {
@@ -336,37 +410,14 @@ func unpack(srcRoot string, src string, destRoot string, dest string, ch copy.Ch
 	if _, err := copy.MkdirAll(dest, 0o755, ch, tm); err != nil {
 		return false, err
 	}
-	file, err := os.Open(src)
-	if err != nil {
-		return false, err
+	rdr, ok := openArchive(src)
+	if !ok {
+		return false, fmt.Errorf("reopen archive %s", src)
 	}
-	defer file.Close()
+	defer rdr.Close()
 	opts := &archive.TarOptions{BestEffortXattrs: true}
 	if u != nil {
 		opts.ChownOpts = &archive.ChownOpts{UID: u.UID, GID: u.GID}
 	}
-	return true, archive.Untar(file, dest, opts)
-}
-
-func IsArchivePath(path string) bool {
-	fi, err := os.Lstat(path)
-	if err != nil {
-		return false
-	}
-	if fi.Mode()&os.ModeType != 0 {
-		return false
-	}
-	file, err := os.Open(path)
-	if err != nil {
-		return false
-	}
-	defer file.Close()
-	rdr, err := compression.DecompressStream(file)
-	if err != nil {
-		return false
-	}
-	defer rdr.Close()
-	r := tar.NewReader(rdr)
-	_, err = r.Next()
-	return err == nil
+	return true, chrootarchive.UntarUncompressed(rdr, dest, opts)
 }

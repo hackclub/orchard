@@ -14,6 +14,7 @@ import (
 	"os/exec"
 	"os/signal"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -332,13 +333,20 @@ func build(args []string, checkOnly bool) int {
 	{
 		rr := *runcRoot
 		if rr == "" {
-			rr = filepath.Join(*stateDir, "runc")
+			rr = filepath.Join(*stateDir, "runc", strconv.Itoa(os.Getpid()))
 		}
+		defer os.RemoveAll(rr)
 		mon, err := resources.NewMonitor()
 		if err != nil {
 			return finish(exitInternal, "internal", err)
 		}
-		ex, err := runcexecutor.New(runcexecutor.Opt{Root: rr, CommandCandidates: []string{"buildkit-runc", "runc"}, ResourceMonitor: mon}, map[pb.NetMode]network.Provider{
+		os.MkdirAll(rr, 0o711)
+		stopTrace, err := solver.ServeTraceSocket(filepath.Join(rr, "otel-grpc.sock"))
+		if err != nil {
+			return finish(exitInternal, "internal", err)
+		}
+		defer stopTrace()
+		ex, err := runcexecutor.New(runcexecutor.Opt{Root: rr, CommandCandidates: []string{"buildkit-runc", "runc"}, ResourceMonitor: mon, TracingSocket: filepath.Join(rr, "otel-grpc.sock")}, map[pb.NetMode]network.Provider{
 			pb.NetMode_UNSET: network.NewHostProvider(),
 			pb.NetMode_NONE:  network.NewNoneProvider(),
 		})

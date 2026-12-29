@@ -9,6 +9,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"sync"
 	"syscall"
 
 	"github.com/moby/buildkit/identity"
@@ -20,7 +21,7 @@ import (
 )
 
 func (s *Solver) fileKey(ctx context.Context, v *Vertex, f *pb.FileOp, ins []*Snap) (string, error) {
-	parts := []string{"file"}
+	parts := []string{EngineVersion, "file"}
 	full := map[int64]bool{}
 	sel := map[int64][]string{}
 	follow := map[int64]bool{}
@@ -36,6 +37,9 @@ func (s *Solver) fileKey(ctx context.Context, v *Vertex, f *pb.FileOp, ins []*Sn
 		owners := []*pb.ChownOpt{}
 		switch act := a.Action.(type) {
 		case *pb.FileAction_Copy:
+			if act.Copy.AttemptUnpackDockerCompatibility {
+				parts = append(parts, fmt.Sprintf("xz=%v", hostHasXZ()))
+			}
 			if a.SecondaryInput >= 0 {
 				sel[a.SecondaryInput] = append(sel[a.SecondaryInput], act.Copy.Src)
 				if act.Copy.FollowSymlink {
@@ -169,6 +173,7 @@ func (s *Solver) runFile(ctx context.Context, v *Vertex, f *pb.FileOp, ins []*Sn
 		lowers = []string{d}
 	}
 	spec := fileop.Spec{
+		XZ:   hostHasXZ(),
 		Jail: filepath.Join(s.tmp, "jail-"+identity.NewID()),
 		Dest: overlay(lowers, layer, work, false),
 	}
@@ -232,4 +237,17 @@ func (s *Solver) runHelper(ctx context.Context, spec fileop.Spec) error {
 		return fmt.Errorf("%s", msg)
 	}
 	return nil
+}
+
+var (
+	xzOnce sync.Once
+	xzOK   bool
+)
+
+func hostHasXZ() bool {
+	xzOnce.Do(func() {
+		_, err := exec.LookPath("xz")
+		xzOK = err == nil
+	})
+	return xzOK
 }

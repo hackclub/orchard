@@ -380,12 +380,11 @@ func (s *Store) Shared(name string) (func(), error) {
 }
 
 func (s *Store) CleanTmp() {
-	ents, err := os.ReadDir(filepath.Join(s.Root, "tmp"))
-	if err != nil {
-		return
-	}
-	for _, e := range ents {
-		RemoveAll(filepath.Join(s.Root, "tmp", e.Name()))
+	for _, d := range []string{"tmp", "runc"} {
+		ents, _ := os.ReadDir(filepath.Join(s.Root, d))
+		for _, e := range ents {
+			RemoveAll(filepath.Join(s.Root, d, e.Name()))
+		}
 	}
 	for _, r := range s.roots() {
 		markers := map[string]bool{}

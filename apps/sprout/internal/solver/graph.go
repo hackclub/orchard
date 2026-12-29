@@ -368,6 +368,9 @@ func checkFile(v *Vertex, f *pb.FileOp, add func(*Vertex, string, ...any)) {
 			if c.Timestamp != -1 && c.Timestamp != 0 {
 				add(v, "copy with a fixed timestamp (SOURCE_DATE_EPOCH)")
 			}
+			if len(c.IncludePatterns) > 0 || len(c.RequiredPaths) > 0 {
+				add(v, "COPY --parents")
+			}
 			if c.AttemptUnpackDockerCompatibility {
 				v.needsUnpackCheck = append(v.needsUnpackCheck, i)
 			}

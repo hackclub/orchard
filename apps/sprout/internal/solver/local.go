@@ -115,7 +115,7 @@ func (s *Solver) localSnap(ctx context.Context, v *Vertex, name string, attrs ma
 		return nil, err
 	}
 	sort.Strings(src.order)
-	src.key = h("local", name, src.hashUnder([]string{""}))
+	src.key = h(EngineVersion, "local", name, src.hashUnder([]string{""}))
 	pv.Cached(true)
 	pv.Done(nil)
 	return &Snap{Key: src.key, local: src}, nil

@@ -106,7 +106,9 @@ func h(parts ...string) string {
 	return hex.EncodeToString(x.Sum(nil))
 }
 
-var emptySnap = &Snap{Key: h("scratch")}
+const EngineVersion = "sprout-engine-2"
+
+var emptySnap = &Snap{Key: h(EngineVersion, "scratch")}
 
 func (s *Solver) Solve(ctx context.Context, g *Graph) (*Snap, error) {
 	return s.edge(ctx, g.Root)
@@ -198,7 +200,7 @@ func (s *Solver) source(ctx context.Context, v *Vertex, src *pb.SourceOp) (*Snap
 			pv.Done(err)
 			return nil, err
 		}
-		snap := &Snap{Key: h("image", img.Digest.String())}
+		snap := &Snap{Key: h(EngineVersion, "image", img.Digest.String())}
 		for _, l := range img.Layers {
 			snap.Layers = append(snap.Layers, &Layer{Dir: l.Dir, Key: "base:" + l.DiffIDv.String(), Base: l})
 		}

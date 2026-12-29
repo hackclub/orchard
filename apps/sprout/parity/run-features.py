@@ -1,4 +1,4 @@
-import json, os, shutil, subprocess, sys
+import json, os, shutil, subprocess, sys, time
 
 src = sys.argv[1]
 dst = sys.argv[2]
@@ -19,6 +19,10 @@ for name in sorted(os.listdir(src)):
         p = os.path.join(work, rel)
         if os.path.lexists(p) and not os.path.islink(p):
             os.chmod(p, int(str(mode), 8))
+    now = time.time()
+    for dp, dns, fns in os.walk(work):
+        for x in dns + fns:
+            os.utime(os.path.join(dp, x), (now, now), follow_symlinks=False)
     ctx = os.path.join(work, c["context"]) if c.get("context") else work
     def lines(path, kv):
         if kv:
