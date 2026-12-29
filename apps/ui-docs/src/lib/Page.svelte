@@ -4,6 +4,7 @@
   import { Page, shared } from '@orchardlabs/ui';
   import Toc from './Toc.svelte';
   import { createToc } from './contents.svelte';
+  import { shifting } from './shifting';
 
   let { title, actions, children }: { title: string; actions?: Snippet; children: Snippet } =
     $props();
@@ -22,7 +23,7 @@
         {#if actions}<div class="actions">{@render actions()}</div>{/if}
       </div>
     {/snippet}
-    <div class="sections">{@render children()}</div>
+    <div class="sections" {@attach shifting}>{@render children()}</div>
   </Page>
   <div class="aside"><Toc {toc} /></div>
 </div>
@@ -63,7 +64,7 @@
     grid-template-columns: minmax(0, 1fr);
     gap: var(--gap-section);
   }
-  .sections > :global(:has(.view[data-resizing]) ~ *) {
+  .sections > :global([data-shifting]) {
     will-change: transform;
   }
   .aside {
