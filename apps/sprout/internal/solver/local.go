@@ -2,6 +2,7 @@ package solver
 
 import (
 	"context"
+	"crypto/sha1"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -127,11 +128,20 @@ func hashFile(p string) (string, error) {
 		return "", err
 	}
 	defer f.Close()
-	x := sha256.New()
-	if _, err := io.Copy(x, f); err != nil {
+	st, err := f.Stat()
+	if err != nil {
 		return "", err
 	}
-	return "sha256:" + hex.EncodeToString(x.Sum(nil)), nil
+	x := sha1.New()
+	fmt.Fprintf(x, "blob %d\x00", st.Size())
+	n, err := io.Copy(x, f)
+	if err != nil {
+		return "", err
+	}
+	if n != st.Size() {
+		return "", fmt.Errorf("%s changed while it was hashed", p)
+	}
+	return "git:" + hex.EncodeToString(x.Sum(nil)), nil
 }
 
 func (l *localSource) hashUnder(prefixes []string) string {

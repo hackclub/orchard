@@ -109,6 +109,8 @@ func h(parts ...string) string {
 
 const EngineVersion = "sprout-engine-2"
 
+var traceOn = os.Getenv("SPROUT_TRACE") != ""
+
 var emptySnap = &Snap{Key: h(EngineVersion, "scratch")}
 
 func (s *Solver) Solve(ctx context.Context, g *Graph) (*Snap, error) {
@@ -237,25 +239,45 @@ func (s *Solver) step(ctx context.Context, v *Vertex, base *Snap, key string, ne
 		pv.Done(nil)
 		return base.with(key, rec, createdBy), nil
 	}
-	if needs != nil {
-		for _, n := range needs() {
-			if err := s.verifySnap(n); err != nil {
-				pv.Done(err)
-				return nil, err
+	tv := time.Now()
+	verified := make(chan error, 1)
+	var verifyMs int64
+	go func() {
+		var err error
+		if needs != nil {
+			for _, n := range needs() {
+				if err = s.verifySnap(n); err != nil {
+					break
+				}
 			}
 		}
-	}
+		verifyMs = time.Since(tv).Milliseconds()
+		verified <- err
+	}()
 	dir, err := s.o.State.NewLayerDir()
 	if err != nil {
+		<-verified
 		pv.Done(err)
 		return nil, err
 	}
+	tf := time.Now()
 	if err := fn(ctx, dir, pv); err != nil {
+		<-verified
 		state.RemoveAll(dir)
 		pv.Done(err)
 		return nil, err
 	}
+	fnMs := time.Since(tf).Milliseconds()
+	if err := <-verified; err != nil {
+		state.RemoveAll(dir)
+		pv.Done(err)
+		return nil, err
+	}
+	tc := time.Now()
 	rec, err := s.o.State.Commit(key, dir, createdBy, chain)
+	if traceOn {
+		fmt.Fprintf(s.o.Log, "trace %s verify=%dms fn=%dms commit=%dms\n", createdBy, verifyMs, fnMs, time.Since(tc).Milliseconds())
+	}
 	if err != nil {
 		state.RemoveAll(dir)
 		pv.Done(err)

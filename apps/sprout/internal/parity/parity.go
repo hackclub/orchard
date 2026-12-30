@@ -190,9 +190,20 @@ func (fs *FlatFS) apply(r io.Reader) error {
 		case tar.TypeReg, tar.TypeRegA:
 			e.Type = tar.TypeReg
 			h := sha256.New()
-			n, err := io.Copy(h, tr)
-			if err != nil {
-				return err
+			var n int64
+			var err error
+			if norm, ok := Normalizers[p]; ok {
+				b, rerr := io.ReadAll(tr)
+				if rerr != nil {
+					return rerr
+				}
+				n = int64(len(b))
+				h.Write(norm.Fn(b))
+			} else {
+				n, err = io.Copy(h, tr)
+				if err != nil {
+					return err
+				}
 			}
 			e.Size = n
 			e.Sum = hex.EncodeToString(h.Sum(nil))
@@ -384,4 +395,26 @@ func FetchImage(ref string, insecure bool) (v1.Image, error) {
 func SumBytes(b []byte) string {
 	h := sha256.Sum256(b)
 	return hex.EncodeToString(h[:])
+}
+
+type Normalizer struct {
+	Reason string
+	Fn     func([]byte) []byte
+}
+
+func blankShadowDates(b []byte) []byte {
+	lines := strings.Split(string(b), "\n")
+	for i, l := range lines {
+		f := strings.Split(l, ":")
+		if len(f) >= 3 {
+			f[2] = ""
+			lines[i] = strings.Join(f, ":")
+		}
+	}
+	return []byte(strings.Join(lines, "\n"))
+}
+
+var Normalizers = map[string]Normalizer{
+	"etc/shadow":  {Reason: "useradd writes the day the account was created into the third field; only that field is blanked", Fn: blankShadowDates},
+	"etc/shadow-": {Reason: "useradd's backup copy of /etc/shadow, same date field", Fn: blankShadowDates},
 }

@@ -58,6 +58,7 @@ type report struct {
 	PackedLayers  int                 `json:"packedLayers"`
 	PackedBytes   int64               `json:"packedBytes"`
 	Timings       map[string]int64    `json:"timingsMs"`
+	FrontendMemo  bool                `json:"frontendMemo"`
 	Steps         []solver.StepReport `json:"steps"`
 }
 
@@ -155,7 +156,20 @@ func gitIndex(dir string) map[string]string {
 	if err != nil {
 		return nil
 	}
-	if attrs, _ := exec.Command("git", "-C", strings.TrimSpace(string(top)), "ls-files", "-z", "--", ":(glob)**/.gitattributes", ".gitattributes").Output(); len(bytes.TrimSpace(attrs)) > 0 {
+	root := strings.TrimSpace(string(top))
+	if attrs, _ := exec.Command("git", "-C", root, "ls-files", "-z", "--", ":(glob)**/.gitattributes", ".gitattributes").Output(); len(bytes.TrimSpace(attrs)) > 0 {
+		return nil
+	}
+	if f, _ := exec.Command("git", "-C", root, "rev-parse", "--show-object-format").Output(); strings.TrimSpace(string(f)) != "sha1" {
+		return nil
+	}
+	for _, k := range []string{"core.autocrlf", "core.eol", "core.attributesFile", "core.safecrlf"} {
+		if v, _ := exec.Command("git", "-C", root, "config", "--get", k).Output(); len(bytes.TrimSpace(v)) > 0 && strings.TrimSpace(string(v)) != "false" {
+			return nil
+		}
+	}
+	gitDir, _ := exec.Command("git", "-C", root, "rev-parse", "--absolute-git-dir").Output()
+	if b, err := os.ReadFile(filepath.Join(strings.TrimSpace(string(gitDir)), "info", "attributes")); err == nil && len(bytes.TrimSpace(b)) > 0 {
 		return nil
 	}
 	out, err := exec.Command("git", "-C", dir, "ls-files", "-s", "-z", "--", ".").Output()
@@ -383,9 +397,13 @@ func build(args []string, checkOnly bool) int {
 		c.Eval = evaluator{sv}
 		c.Frontends = frontendRunner{sv}
 	}
+	if os.Getenv("SPROUT_NO_FRONTEND_MEMO") == "" {
+		c.Memo = memoStore{st}
+	}
 	mark = time.Now()
 	ref, cfg, err := c.Run(ctx)
 	rep.Timings["frontend"] = time.Since(mark).Milliseconds()
+	rep.FrontendMemo = c.Replayed
 	if err != nil {
 		return finish(exitUnsupported, "fallback", err)
 	}
@@ -566,3 +584,8 @@ func fsckCmd(args []string) int {
 	}
 	return exitOK
 }
+
+type memoStore struct{ s *state.Store }
+
+func (m memoStore) Get(key string) ([]byte, bool) { return m.s.MemoGet(key) }
+func (m memoStore) Put(key string, b []byte)      { m.s.MemoPut(key, b) }

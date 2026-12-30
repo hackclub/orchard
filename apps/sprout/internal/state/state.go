@@ -183,10 +183,17 @@ func (s *Store) Commit(key, layerDir, createdBy, chain string) (*Record, error) 
 	if err != nil {
 		return nil, err
 	}
+	t0 := time.Now()
 	fp, err := Fingerprint(layerDir)
 	if err != nil {
 		return nil, err
 	}
+	fpMs := time.Since(t0).Milliseconds()
+	defer func(t time.Time) {
+		if os.Getenv("SPROUT_TRACE") != "" {
+			fmt.Fprintf(os.Stderr, "trace commit fingerprint=%dms sync=%dms\n", fpMs, time.Since(t).Milliseconds())
+		}
+	}(time.Now())
 	rec := &Record{Key: key, Layer: s.rel(layerDir), Empty: empty, Fingerprint: fp, Chain: chain, CreatedBy: createdBy, Created: time.Now().UTC()}
 	if err := SyncFS(layerDir); err != nil {
 		return nil, err
@@ -505,4 +512,22 @@ func (s *Store) Fsck() FsckResult {
 		}
 	}
 	return res
+}
+
+func (s *Store) MemoGet(key string) ([]byte, bool) {
+	for _, r := range s.roots() {
+		b, err := os.ReadFile(filepath.Join(r, "fm", key+".json"))
+		if err == nil {
+			return b, true
+		}
+	}
+	return nil, false
+}
+
+func (s *Store) MemoPut(key string, b []byte) {
+	dir := filepath.Join(s.writeRoot(), "fm")
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return
+	}
+	WriteAtomic(filepath.Join(dir, key+".json"), b)
 }

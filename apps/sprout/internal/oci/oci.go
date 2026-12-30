@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -38,6 +39,9 @@ type Store struct {
 
 	mu    sync.Mutex
 	locks map[string]*sync.Mutex
+
+	pullerOnce sync.Once
+	puller     *remote.Puller
 }
 
 func (s *Store) lock(k string) func() {
@@ -139,7 +143,19 @@ func (s *Store) opts(ctx context.Context) []remote.Option {
 	if kc == nil {
 		kc = authn.DefaultKeychain
 	}
-	return []remote.Option{remote.WithContext(ctx), remote.WithAuthFromKeychain(kc), remote.WithPlatform(Platform), remote.WithTransport(remote.DefaultTransport)}
+	base := []remote.Option{remote.WithAuthFromKeychain(kc), remote.WithPlatform(Platform), remote.WithTransport(remote.DefaultTransport)}
+	s.pullerOnce.Do(func() {
+		s.puller, _ = remote.NewPuller(base...)
+	})
+	out := append([]remote.Option{remote.WithContext(ctx)}, base...)
+	if s.puller != nil {
+		out = append(out, remote.Reuse(s.puller))
+	}
+	return out
+}
+
+func (s *Store) resolvedPath(top string) string {
+	return filepath.Join(s.State.Root, "images", "cfg-"+strings.ReplaceAll(top, ":", "-"))
 }
 
 func (s *Store) ResolveConfig(ctx context.Context, ref string) (string, digest.Digest, []byte, error) {
@@ -148,17 +164,28 @@ func (s *Store) ResolveConfig(ctx context.Context, ref string) (string, digest.D
 		return "", "", nil, err
 	}
 	var desc *remote.Descriptor
-	if d, ok := r.(name.Digest); ok && s.Mirrors {
-		desc, err = s.getByDigest(ctx, d)
-	} else if s.Mirrors && r.Context().RegistryStr() == name.DefaultRegistry {
-		var hd *v1.Descriptor
-		hd, err = remote.Head(r, s.opts(ctx)...)
+	var top string
+	if d, ok := r.(name.Digest); ok {
+		top = d.DigestStr()
+	} else if hd, herr := remote.Head(r, s.opts(ctx)...); herr == nil {
+		top = hd.Digest.String()
+	}
+	if top != "" {
+		if cfg, err := os.ReadFile(s.resolvedPath(top)); err == nil {
+			return r.Name(), digest.Digest(top), cfg, nil
+		}
+	}
+	if top != "" && s.Mirrors && r.Context().RegistryStr() == name.DefaultRegistry {
+		var d name.Digest
+		d, err = name.NewDigest(r.Context().Name() + "@" + top)
 		if err == nil {
-			var d name.Digest
-			d, err = name.NewDigest(r.Context().Name() + "@" + hd.Digest.String())
-			if err == nil {
-				desc, err = s.getByDigest(ctx, d)
-			}
+			desc, err = s.getByDigest(ctx, d)
+		}
+	} else if top != "" {
+		var d name.Digest
+		d, err = name.NewDigest(r.Context().Name() + "@" + top)
+		if err == nil {
+			desc, err = remote.Get(d, s.opts(ctx)...)
 		}
 	} else {
 		desc, err = remote.Get(r, s.opts(ctx)...)
@@ -174,6 +201,10 @@ func (s *Store) ResolveConfig(ctx context.Context, ref string) (string, digest.D
 	if err != nil {
 		return "", "", nil, err
 	}
+	if top != "" && desc.Digest.String() != top {
+		return "", "", nil, fmt.Errorf("resolve %s: registry served %s, expected %s", ref, desc.Digest, top)
+	}
+	state.WriteAtomic(s.resolvedPath(desc.Digest.String()), cfg)
 	return r.Name(), digest.Digest(desc.Digest.String()), cfg, nil
 }
 
@@ -497,7 +528,7 @@ func PackDir(dir, outPath string, compress string, level int) (*Layer, error) {
 		if level > 0 {
 			lvl = zstd.EncoderLevelFromZstd(level)
 		}
-		z, err := zstd.NewWriter(cw, zstd.WithEncoderLevel(lvl), zstd.WithEncoderConcurrency(4))
+		z, err := zstd.NewWriter(cw, zstd.WithEncoderLevel(lvl), zstd.WithEncoderConcurrency(runtime.NumCPU()))
 		if err != nil {
 			f.Close()
 			return nil, err

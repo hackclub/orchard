@@ -38,6 +38,11 @@ type Client struct {
 	Eval      Evaluator
 	Warnf     func(string)
 	Frontends FrontendRunner
+	Memo      MemoStore
+	Replayed  bool
+
+	rec     []Record
+	tainted bool
 
 	mu       sync.Mutex
 	resolved map[string]resolution
@@ -60,6 +65,24 @@ func (e *ForwardError) Error() string {
 var Platform = ocispecs.Platform{OS: "linux", Architecture: "amd64"}
 
 func (c *Client) Run(ctx context.Context) (*Ref, []byte, error) {
+	key := c.memoKey()
+	if c.Memo != nil {
+		if ref, cfg, ok := c.replay(ctx, key); ok {
+			c.Replayed = true
+			return ref, cfg, nil
+		}
+		c.mu.Lock()
+		c.rec, c.tainted = nil, false
+		c.mu.Unlock()
+	}
+	ref, cfg, err := c.run(ctx)
+	if err == nil && c.Memo != nil {
+		c.save(key, ref, cfg)
+	}
+	return ref, cfg, err
+}
+
+func (c *Client) run(ctx context.Context) (*Ref, []byte, error) {
 	res, err := builder.Build(ctx, c)
 	if err != nil {
 		return nil, nil, err
@@ -157,16 +180,19 @@ func (c *Client) ResolveImageConfig(ctx context.Context, ref string, opt sourcer
 	}
 	if r, ok := c.resolved[ref]; ok {
 		c.mu.Unlock()
+		c.recordResolve(ref, r.ref, r.dgst, r.config, nil)
 		return r.ref, r.dgst, r.config, nil
 	}
 	c.mu.Unlock()
 	name, dgst, cfg, err := c.Resolver.ResolveConfig(ctx, ref)
 	if err != nil {
+		c.recordResolve(ref, "", "", nil, err)
 		return "", "", nil, err
 	}
 	c.mu.Lock()
 	c.resolved[ref] = resolution{name, dgst, cfg}
 	c.mu.Unlock()
+	c.recordResolve(ref, name, dgst, cfg, nil)
 	return name, dgst, cfg, nil
 }
 
@@ -202,7 +228,7 @@ func (r *Ref) ToState() (llb.State, error) {
 	return llb.NewState(op.Output()), nil
 }
 
-func (r *Ref) localDir() (string, bool) {
+func (r *Ref) localName() (string, bool) {
 	g, err := solver.Load(r.def)
 	if err != nil {
 		return "", false
@@ -215,14 +241,23 @@ func (r *Ref) localDir() (string, bool) {
 	if !ok {
 		return "", false
 	}
-	dir, ok := r.c.Locals[name]
-	return dir, ok
+	_, ok = r.c.Locals[name]
+	return name, ok
+}
+
+func (r *Ref) localDir() (string, bool) {
+	name, ok := r.localName()
+	if !ok {
+		return "", false
+	}
+	return r.c.Locals[name], true
 }
 
 func (r *Ref) Evaluate(ctx context.Context) error {
 	if _, ok := r.localDir(); ok {
 		return nil
 	}
+	r.c.taint()
 	_, err := r.snapshot(ctx)
 	return err
 }
@@ -254,6 +289,18 @@ func (r *Ref) open(ctx context.Context, name string) (io.ReadCloser, error) {
 }
 
 func (r *Ref) ReadFile(ctx context.Context, req client.ReadRequest) ([]byte, error) {
+	name, local := r.localName()
+	if !local {
+		r.c.taint()
+	}
+	b, err := r.readFile(ctx, req)
+	if local {
+		r.c.recordRead(name, req, b, err)
+	}
+	return b, err
+}
+
+func (r *Ref) readFile(ctx context.Context, req client.ReadRequest) ([]byte, error) {
 	f, err := r.open(ctx, req.Filename)
 	if err != nil {
 		return nil, err
@@ -271,6 +318,18 @@ func (r *Ref) ReadFile(ctx context.Context, req client.ReadRequest) ([]byte, err
 }
 
 func (r *Ref) StatFile(ctx context.Context, req client.StatRequest) (*fstypes.Stat, error) {
+	name, local := r.localName()
+	if !local {
+		r.c.taint()
+	}
+	st, err := r.statFile(ctx, req)
+	if local {
+		r.c.recordStat(name, req.Path, st, err)
+	}
+	return st, err
+}
+
+func (r *Ref) statFile(ctx context.Context, req client.StatRequest) (*fstypes.Stat, error) {
 	if dir, ok := r.localDir(); ok {
 		p, err := fs.RootPath(dir, "/"+req.Path)
 		if err != nil {
