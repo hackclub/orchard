@@ -7,10 +7,12 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path"
 	"path/filepath"
 	"strings"
 	"sync"
 	"syscall"
+	"time"
 
 	"github.com/moby/buildkit/identity"
 	"github.com/moby/buildkit/solver/pb"
@@ -19,6 +21,7 @@ import (
 	"github.com/hackclub/orchard/sprout/internal/failpoint"
 	"github.com/hackclub/orchard/sprout/internal/fileop"
 	"github.com/hackclub/orchard/sprout/internal/fsx"
+	"github.com/hackclub/orchard/sprout/internal/state"
 )
 
 func (s *Solver) fileKey(ctx context.Context, v *Vertex, f *pb.FileOp, ins []*Snap) (string, error) {
@@ -98,7 +101,9 @@ func (s *Solver) file(ctx context.Context, v *Vertex, f *pb.FileOp, ins []*Snap)
 		return nil, &Unsupported{Reasons: []string{v.Name() + ": file op on a local source"}}
 	}
 	needs := func() []*Snap { return ins }
-	return s.step(ctx, v, base, key, needs, func(ctx context.Context, layer string, pv *ProgressVertex) error {
+	ckey := s.fileContentKey(ctx, f, ins)
+	safe := func(src *state.Record) bool { return s.aliasSafe(f, base, src) }
+	return s.stepAlias(ctx, v, base, key, ckey, safe, needs, func(ctx context.Context, layer string, pv *ProgressVertex) error {
 		return s.runFile(ctx, v, f, ins, base, layer)
 	})
 }
@@ -215,8 +220,12 @@ func (s *Solver) runFile(ctx context.Context, v *Vertex, f *pb.FileOp, ins []*Sn
 		spec.Actions = append(spec.Actions, act)
 	}
 	defer os.RemoveAll(spec.Jail)
+	th := time.Now()
 	if err := s.runHelper(ctx, spec); err != nil {
 		return err
+	}
+	if traceOn {
+		fmt.Fprintf(s.o.Log, "trace helper %s %dms\n", v.Name(), time.Since(th).Milliseconds())
 	}
 	failpoint.Hit("after-copy")
 	return nil
@@ -234,7 +243,14 @@ func (s *Solver) runHelper(ctx context.Context, spec fileop.Spec) error {
 	cmd.Stdout = &stderr
 	cmd.SysProcAttr = &syscall.SysProcAttr{Unshareflags: syscall.CLONE_NEWNS, Pdeathsig: syscall.SIGKILL}
 	cmd.Env = []string{"PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"}
-	if err := cmd.Run(); err != nil {
+	if traceOn {
+		cmd.Env = append(cmd.Env, "SPROUT_TRACE=1")
+	}
+	err = cmd.Run()
+	if traceOn {
+		fmt.Fprint(s.o.Log, stderr.String())
+	}
+	if err != nil {
 		msg := strings.TrimSpace(stderr.String())
 		if msg == "" {
 			msg = err.Error()
@@ -255,4 +271,223 @@ func hostHasXZ() bool {
 		xzOK = err == nil
 	})
 	return xzOK
+}
+
+func ancestors(p string) []string {
+	p = path.Clean(p)
+	var out []string
+	for q := path.Dir(p); q != "/" && q != "."; q = path.Dir(q) {
+		out = append(out, q)
+	}
+	return out
+}
+
+func (s *Solver) attrKey(snap *Snap, p string) string {
+	dirs := snap.Dirs()
+	resolved, hops, err := fsx.Resolve(dirs, p, true)
+	parts := []string{p}
+	for _, hop := range append(hops, resolved) {
+		if hop == "" {
+			continue
+		}
+		e, ok := fsx.Lookup(dirs, hop)
+		if !ok {
+			parts = append(parts, hop, "absent")
+			continue
+		}
+		st := e.Info.Sys().(*syscall.Stat_t)
+		link := ""
+		if e.Info.Mode()&os.ModeSymlink != 0 {
+			link, _ = os.Readlink(e.Real)
+		}
+		parts = append(parts, hop, fmt.Sprintf("%o:%d:%d:%s", st.Mode, st.Uid, st.Gid, link))
+	}
+	if err != nil {
+		parts = append(parts, "err", err.Error())
+	}
+	return h(parts...)
+}
+
+func (s *Solver) fileContentKey(ctx context.Context, f *pb.FileOp, ins []*Snap) string {
+	baseIdx := f.Actions[0].Input
+	var base *Snap
+	if baseIdx >= 0 {
+		base = ins[baseIdx]
+	} else {
+		base = emptySnap
+	}
+	if base.local != nil {
+		return ""
+	}
+	parts := []string{EngineVersion, "filecontent"}
+	var dests []string
+	sel := map[int64][]string{}
+	follow := map[int64]bool{}
+	names := map[int64]bool{}
+	for _, a := range f.Actions {
+		b, err := a.MarshalVT()
+		if err != nil {
+			return ""
+		}
+		parts = append(parts, string(b))
+		var p string
+		var owners []*pb.ChownOpt
+		switch act := a.Action.(type) {
+		case *pb.FileAction_Copy:
+			p = act.Copy.Dest
+			if act.Copy.AttemptUnpackDockerCompatibility {
+				parts = append(parts, fmt.Sprintf("xz=%v", hostHasXZ()))
+			}
+			if a.SecondaryInput >= 0 {
+				sel[a.SecondaryInput] = append(sel[a.SecondaryInput], act.Copy.Src)
+				if act.Copy.FollowSymlink {
+					follow[a.SecondaryInput] = true
+				}
+			}
+			owners = append(owners, act.Copy.Owner)
+		case *pb.FileAction_Mkdir:
+			p = act.Mkdir.Path
+			owners = append(owners, act.Mkdir.Owner)
+		case *pb.FileAction_Mkfile:
+			p = act.Mkfile.Path
+			owners = append(owners, act.Mkfile.Owner)
+		case *pb.FileAction_Rm:
+			if act.Rm.AllowWildcard {
+				return ""
+			}
+			p = act.Rm.Path
+		default:
+			return ""
+		}
+		if !path.IsAbs(p) || hasWildcard(p) {
+			return ""
+		}
+		dests = append(dests, path.Clean(p))
+		for _, o := range owners {
+			if o == nil {
+				continue
+			}
+			for _, u := range []*pb.UserOpt{o.User, o.Group} {
+				if u == nil {
+					continue
+				}
+				if n, ok := u.User.(*pb.UserOpt_ByName); ok {
+					names[n.ByName.Input] = true
+				}
+			}
+		}
+	}
+	for j, in := range ins {
+		idx := int64(j)
+		if len(sel[idx]) > 0 {
+			k, err := s.selectedKey(ctx, in, sel[idx], follow[idx])
+			if err != nil {
+				return ""
+			}
+			parts = append(parts, fmt.Sprintf("sel%d", j), k)
+		}
+		if names[idx] {
+			if in.local != nil {
+				return ""
+			}
+			k, err := s.selectedKey(ctx, in, []string{"/etc/passwd", "/etc/group"}, true)
+			if err != nil {
+				return ""
+			}
+			parts = append(parts, fmt.Sprintf("names%d", j), k)
+		}
+	}
+	for _, d := range dests {
+		parts = append(parts, "dest", d, s.typeKey(base, d))
+		for _, q := range ancestors(d) {
+			parts = append(parts, "parent", s.attrKey(base, q))
+		}
+	}
+	return h(parts...)
+}
+
+func (s *Solver) typeKey(snap *Snap, p string) string {
+	dirs := snap.Dirs()
+	resolved, hops, err := fsx.Resolve(dirs, p, true)
+	if err != nil {
+		return h("type", p, "unresolved", err.Error())
+	}
+	if len(hops) > 0 {
+		return h("type", p, "symlinked", snap.Key)
+	}
+	e, ok := fsx.Lookup(dirs, resolved)
+	switch {
+	case !ok:
+		return h("type", p, "absent")
+	case e.Info.IsDir():
+		return h("type", p, "dir")
+	default:
+		return h("type", p, "nondir")
+	}
+}
+
+func (s *Solver) aliasSafe(f *pb.FileOp, base *Snap, src *state.Record) bool {
+	if !src.Clean {
+		return false
+	}
+	for _, a := range f.Actions {
+		var d string
+		switch act := a.Action.(type) {
+		case *pb.FileAction_Copy:
+			d = act.Copy.Dest
+		case *pb.FileAction_Mkdir:
+			d = act.Mkdir.Path
+		case *pb.FileAction_Mkfile:
+			d = act.Mkfile.Path
+		default:
+			return false
+		}
+		d = path.Clean(d)
+		for _, l := range base.Layers {
+			if l.Empty || !fsx.Touches(l.Dir, d) {
+				continue
+			}
+			if !noDirConflicts(l.Dir, src.Dir(), d) {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+func noDirConflicts(lower, upper, dest string) bool {
+	root := filepath.Join(lower, dest)
+	ok := true
+	filepath.Walk(root, func(p string, fi os.FileInfo, err error) error {
+		if err != nil {
+			if p == root && os.IsNotExist(err) {
+				return nil
+			}
+			ok = false
+			return filepath.SkipAll
+		}
+		if fi.IsDir() {
+			return nil
+		}
+		rel, rerr := filepath.Rel(lower, p)
+		if rerr != nil {
+			ok = false
+			return filepath.SkipAll
+		}
+		if ufi, err := os.Lstat(filepath.Join(upper, rel)); err == nil && ufi.IsDir() {
+			ok = false
+			return filepath.SkipAll
+		}
+		return nil
+	})
+	if !ok {
+		return false
+	}
+	for q := path.Dir(dest); q != "/" && q != "."; q = path.Dir(q) {
+		fi, err := os.Lstat(filepath.Join(lower, q))
+		if err == nil && !fi.IsDir() {
+			return false
+		}
+	}
+	return true
 }

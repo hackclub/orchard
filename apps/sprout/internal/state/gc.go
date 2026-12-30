@@ -86,6 +86,7 @@ func (s *Store) GC(quota int64, logf func(string, ...any)) GCResult {
 	for _, b := range brs {
 		roots = append(roots, filepath.Join(s.Root, "br", b.Name()))
 	}
+	baseRefs := map[string]int{}
 	for _, root := range roots {
 		ms, _ := os.ReadDir(filepath.Join(root, "M"))
 		for _, m := range ms {
@@ -99,10 +100,13 @@ func (s *Store) GC(quota int64, logf func(string, ...any)) GCResult {
 				var rec Record
 				if json.Unmarshal(b, &rec) == nil {
 					if rec.Layer != "" {
-						e.paths = append(e.paths, s.Abs(rec.Layer))
+						e.refs = append(e.refs, s.Abs(rec.Layer))
 					}
 					for _, bl := range rec.Blobs {
-						e.paths = append(e.paths, s.Abs(bl.Path))
+						e.refs = append(e.refs, s.Abs(bl.Path))
+					}
+					for _, r := range e.refs {
+						baseRefs[r]++
 					}
 				}
 			}
@@ -125,7 +129,6 @@ func (s *Store) GC(quota int64, logf func(string, ...any)) GCResult {
 			entries = append(entries, &gcEntry{kind: "branch-cache", name: c.Name(), used: fi.ModTime(), paths: []string{p}})
 		}
 	}
-	baseRefs := map[string]int{}
 	is, _ := os.ReadDir(filepath.Join(s.Root, "images"))
 	for _, m := range is {
 		p := filepath.Join(s.Root, "images", m.Name())
@@ -181,4 +184,20 @@ func (s *Store) GC(quota int64, logf func(string, ...any)) GCResult {
 	}
 	res.After = cur
 	return res
+}
+
+func (s *Store) GCDue(every time.Duration) bool {
+	var fs unix.Statfs_t
+	if err := unix.Statfs(s.Root, &fs); err == nil && fs.Blocks > 0 && fs.Bavail*10 < fs.Blocks {
+		return true
+	}
+	fi, err := os.Stat(filepath.Join(s.Root, "gc.stamp"))
+	if err != nil {
+		return true
+	}
+	return time.Since(fi.ModTime()) > every
+}
+
+func (s *Store) MarkGC() {
+	WriteAtomic(filepath.Join(s.Root, "gc.stamp"), []byte(time.Now().UTC().Format(time.RFC3339)))
 }

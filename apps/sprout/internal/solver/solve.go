@@ -25,8 +25,7 @@ import (
 )
 
 type Local struct {
-	Dir   string
-	Index map[string]string
+	Dir string
 }
 
 type Options struct {
@@ -38,6 +37,7 @@ type Options struct {
 	Progress *Progress
 	Helper   string
 	Log      io.Writer
+	Export   Export
 }
 
 type Layer struct {
@@ -83,6 +83,8 @@ type Solver struct {
 	results map[*Vertex]*future
 	verify  map[string]*future
 	links   map[string]string
+	chain   map[*Vertex]bool
+	packs   sync.WaitGroup
 	tmp     string
 }
 
@@ -114,7 +116,57 @@ var traceOn = os.Getenv("SPROUT_TRACE") != ""
 var emptySnap = &Snap{Key: h(EngineVersion, "scratch")}
 
 func (s *Solver) Solve(ctx context.Context, g *Graph) (*Snap, error) {
+	s.mu.Lock()
+	s.chain = exportChain(g)
+	s.mu.Unlock()
 	return s.edge(ctx, g.Root)
+}
+
+func exportChain(g *Graph) map[*Vertex]bool {
+	out := map[*Vertex]bool{}
+	v := g.Root.V
+	for v != nil && !out[v] {
+		out[v] = true
+		var next int64 = -1
+		switch op := v.Op.Op.(type) {
+		case *pb.Op_Exec:
+			for _, m := range op.Exec.Mounts {
+				if m.Dest == pb.RootMount {
+					next = m.Input
+				}
+			}
+		case *pb.Op_File:
+			if len(op.File.Actions) > 0 {
+				next = op.File.Actions[0].Input
+			}
+		}
+		if next < 0 || int(next) >= len(v.Inputs) {
+			break
+		}
+		v = v.Inputs[next].V
+	}
+	return out
+}
+
+func (s *Solver) finish(v *Vertex, out *Snap) *Snap {
+	if len(out.Layers) > 0 {
+		s.prepack(v, out.Layers[len(out.Layers)-1])
+	}
+	return out
+}
+
+func (s *Solver) prepack(v *Vertex, l *Layer) {
+	s.mu.Lock()
+	on := s.chain[v]
+	s.mu.Unlock()
+	if !on || l == nil || l.Empty || l.Rec == nil || s.o.Export.Compression == "" {
+		return
+	}
+	s.packs.Add(1)
+	go func() {
+		defer s.packs.Done()
+		s.blobFor(l, s.o.Export)
+	}()
 }
 
 func (s *Solver) edge(ctx context.Context, e Edge) (*Snap, error) {
@@ -220,24 +272,44 @@ func (s *Solver) source(ctx context.Context, v *Vertex, src *pb.SourceOp) (*Snap
 type stepFn func(ctx context.Context, layerDir string, pv *ProgressVertex) error
 
 func (s *Solver) step(ctx context.Context, v *Vertex, base *Snap, key string, needs func() []*Snap, fn stepFn) (*Snap, error) {
+	return s.stepAlias(ctx, v, base, key, "", nil, needs, fn)
+}
+
+func (s *Solver) stepAlias(ctx context.Context, v *Vertex, base *Snap, key, ckey string, safe func(*state.Record) bool, needs func() []*Snap, fn stepFn) (*Snap, error) {
 	createdBy := v.Name()
 	pv := s.o.Progress.Start(v)
 	chain := base.chain()
 	if rec, err := s.lookupChain(key, chain); err == nil {
 		pv.Cached(true)
 		pv.Done(nil)
-		return base.with(key, rec, createdBy), nil
+		return s.finish(v, base.with(key, rec, createdBy)), nil
 	}
-	unlock, err := s.o.State.Lock("step-" + key[:32])
+	unlockStep, err := s.o.State.Lock("step-" + key[:32])
 	if err != nil {
 		pv.Done(err)
 		return nil, err
 	}
-	defer unlock()
+	var unlockOnce sync.Once
+	unlock := func() { unlockOnce.Do(unlockStep) }
+	handedOff := false
+	defer func() {
+		if !handedOff {
+			unlock()
+		}
+	}()
 	if rec, err := s.lookupChain(key, chain); err == nil {
 		pv.Cached(true)
 		pv.Done(nil)
-		return base.with(key, rec, createdBy), nil
+		return s.finish(v, base.with(key, rec, createdBy)), nil
+	}
+	if ckey != "" {
+		if src, err := s.o.State.LookupAlias(ckey); err == nil && safe != nil && safe(src) && s.verifyRec(src) == nil {
+			if rec, err := s.o.State.CommitAlias(key, src, createdBy, chain); err == nil {
+				pv.Cached(true)
+				pv.Done(nil)
+				return s.finish(v, base.with(key, rec, createdBy)), nil
+			}
+		}
 	}
 	tv := time.Now()
 	verified := make(chan error, 1)
@@ -276,7 +348,15 @@ func (s *Solver) step(ctx context.Context, v *Vertex, base *Snap, key string, ne
 		return nil, err
 	}
 	tc := time.Now()
-	rec, err := s.o.State.Commit(key, dir, createdBy, chain)
+	rec, err := s.o.State.CommitAsync(key, dir, createdBy, chain, func(perr error) {
+		if perr == nil && ckey != "" {
+			s.o.State.PutAlias(ckey, key)
+		}
+		unlock()
+	})
+	if err == nil {
+		handedOff = true
+	}
 	if traceOn {
 		fmt.Fprintf(s.o.Log, "trace %s verify=%dms fn=%dms commit=%dms\n", createdBy, verifyMs, fnMs, time.Since(tc).Milliseconds())
 	}
@@ -286,7 +366,7 @@ func (s *Solver) step(ctx context.Context, v *Vertex, base *Snap, key string, ne
 		return nil, err
 	}
 	pv.Done(nil)
-	return base.with(key, rec, createdBy), nil
+	return s.finish(v, base.with(key, rec, createdBy)), nil
 }
 
 func (s *Solver) lookup(key string) (*state.Record, error) {
@@ -324,19 +404,29 @@ func (b *Snap) chain() string {
 }
 
 func (s *Solver) verifySnap(n *Snap) error {
-	for _, l := range n.Layers {
-		if l.Base != nil {
-			if err := s.verifyBase(l.Base); err != nil {
-				return err
+	errs := make([]error, len(n.Layers))
+	var wg sync.WaitGroup
+	for i, l := range n.Layers {
+		if l.Base == nil && (l.Rec == nil || l.Empty) {
+			continue
+		}
+		wg.Add(1)
+		go func(i int, l *Layer) {
+			defer wg.Done()
+			if l.Base != nil {
+				errs[i] = s.verifyBase(l.Base)
+				return
 			}
-			continue
-		}
-		if l.Rec == nil || l.Empty {
-			continue
-		}
-		if err := s.verifyRec(l.Rec); err != nil {
-			s.o.State.Drop(l.Rec.Key)
-			return fmt.Errorf("%w (cache entry dropped, run the build again)", err)
+			if err := s.verifyRec(l.Rec); err != nil {
+				s.o.State.Drop(l.Rec.Key)
+				errs[i] = fmt.Errorf("%w (cache entry dropped)", err)
+			}
+		}(i, l)
+	}
+	wg.Wait()
+	for _, err := range errs {
+		if err != nil {
+			return err
 		}
 	}
 	return nil

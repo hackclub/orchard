@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -14,6 +13,7 @@ import (
 	"os/exec"
 	"os/signal"
 	"path/filepath"
+	"runtime/pprof"
 	"strconv"
 	"strings"
 	"syscall"
@@ -95,9 +95,13 @@ func inPrivateNS(fn func() int) int {
 		return fn()
 	}
 	code := runPrivate(nil)
-	if code == exitCorrupt {
+	for i := 0; i < 2 && code == exitCorrupt; i++ {
 		fmt.Fprintln(os.Stderr, "sprout: a cache entry was corrupt and has been dropped, building again")
-		code = runPrivate([]string{"SPROUT_RETRIED=1"})
+		extra := []string{}
+		if i == 1 {
+			extra = append(extra, "SPROUT_RETRIED=1")
+		}
+		code = runPrivate(extra)
 	}
 	if code == exitCorrupt {
 		code = exitInternal
@@ -151,56 +155,6 @@ func serveRegistry(args []string) {
 	log.Fatal(http.ListenAndServe(*addr, h))
 }
 
-func gitIndex(dir string) map[string]string {
-	top, err := exec.Command("git", "-C", dir, "rev-parse", "--show-toplevel").Output()
-	if err != nil {
-		return nil
-	}
-	root := strings.TrimSpace(string(top))
-	if attrs, _ := exec.Command("git", "-C", root, "ls-files", "-z", "--", ":(glob)**/.gitattributes", ".gitattributes").Output(); len(bytes.TrimSpace(attrs)) > 0 {
-		return nil
-	}
-	if f, _ := exec.Command("git", "-C", root, "rev-parse", "--show-object-format").Output(); strings.TrimSpace(string(f)) != "sha1" {
-		return nil
-	}
-	for _, k := range []string{"core.autocrlf", "core.eol", "core.attributesFile", "core.safecrlf"} {
-		if v, _ := exec.Command("git", "-C", root, "config", "--get", k).Output(); len(bytes.TrimSpace(v)) > 0 && strings.TrimSpace(string(v)) != "false" {
-			return nil
-		}
-	}
-	gitDir, _ := exec.Command("git", "-C", root, "rev-parse", "--absolute-git-dir").Output()
-	if b, err := os.ReadFile(filepath.Join(strings.TrimSpace(string(gitDir)), "info", "attributes")); err == nil && len(bytes.TrimSpace(b)) > 0 {
-		return nil
-	}
-	out, err := exec.Command("git", "-C", dir, "ls-files", "-s", "-z", "--", ".").Output()
-	if err != nil {
-		return nil
-	}
-	dirty := map[string]bool{}
-	if d, err := exec.Command("git", "-C", dir, "diff-files", "--name-only", "-z", "--relative", "--", ".").Output(); err == nil {
-		for _, p := range strings.Split(string(d), "\x00") {
-			if p != "" {
-				dirty[p] = true
-			}
-		}
-	} else {
-		return nil
-	}
-	idx := map[string]string{}
-	for _, rec := range strings.Split(string(out), "\x00") {
-		meta, p, ok := strings.Cut(rec, "\t")
-		if !ok {
-			continue
-		}
-		f := strings.Fields(meta)
-		if len(f) < 3 || f[2] != "0" || !strings.HasPrefix(f[0], "100") || dirty[p] {
-			continue
-		}
-		idx[p] = f[1]
-	}
-	return idx
-}
-
 func readSecrets(specs []string) (map[string][]byte, error) {
 	out := map[string][]byte{}
 	for _, s := range specs {
@@ -240,6 +194,12 @@ func readSecrets(specs []string) (map[string][]byte, error) {
 }
 
 func build(args []string, checkOnly bool) int {
+	if p := os.Getenv("SPROUT_CPUPROFILE"); p != "" {
+		if f, err := os.Create(p); err == nil {
+			pprof.StartCPUProfile(f)
+			defer pprof.StopCPUProfile()
+		}
+	}
 	fs := flag.NewFlagSet("build", flag.ExitOnError)
 	ctxDir := fs.String("context", ".", "build context directory")
 	dfDir := fs.String("dockerfile-dir", "", "directory holding the Dockerfile (defaults to the context)")
@@ -327,6 +287,7 @@ func build(args []string, checkOnly bool) int {
 		return finish(exitInternal, "internal", err)
 	}
 	defer release()
+	defer st.WaitPersisted()
 
 	pr := &solver.Progress{W: os.Stdout, Mode: *progress, Quiet: *quiet}
 	images := &oci.Store{State: st, Mirrors: *mirrors}
@@ -350,8 +311,6 @@ func build(args []string, checkOnly bool) int {
 		"dockerfile": {Dir: dockerfileAbs},
 	}
 	mark := time.Now()
-	locals["context"].Index = gitIndex(contextAbs)
-	rep.Timings["index"] = time.Since(mark).Milliseconds()
 
 	self, err := os.Executable()
 	if err != nil {
@@ -382,7 +341,7 @@ func build(args []string, checkOnly bool) int {
 		if err != nil {
 			execErr = err
 		}
-		sv, err = solver.New(solver.Options{State: st, Images: images, Locals: locals, Secrets: sec, Exec: ex, Progress: pr, Helper: self, Log: os.Stderr})
+		sv, err = solver.New(solver.Options{State: st, Images: images, Locals: locals, Secrets: sec, Exec: ex, Progress: pr, Helper: self, Log: os.Stderr, Export: solver.Export{Compression: *compress, Level: *level}})
 		if err != nil {
 			return finish(exitInternal, "internal", err)
 		}
@@ -509,8 +468,9 @@ func startup(st *state.Store, quota string) (func(), error) {
 	if ok {
 		st.CleanTmp()
 		if quota != "" {
-			if q, err := parseSize(quota); err == nil {
+			if q, err := parseSize(quota); err == nil && st.GCDue(10*time.Minute) {
 				st.GC(q, nil)
+				st.MarkGC()
 			}
 		}
 		unlock()

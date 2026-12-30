@@ -62,6 +62,12 @@ func Main() int {
 var xzAvailable bool
 
 func run(spec Spec) error {
+	t0 := time.Now()
+	marks := []string{}
+	mark := func(n string) { marks = append(marks, fmt.Sprintf("%s=%dms", n, time.Since(t0).Milliseconds())) }
+	if os.Getenv("SPROUT_TRACE") != "" {
+		defer func() { fmt.Fprintln(os.Stderr, "trace fileop", strings.Join(marks, " ")) }()
+	}
 	unix.Umask(0o022)
 	xzAvailable = spec.XZ
 	jail := spec.Jail
@@ -78,6 +84,7 @@ func run(spec Spec) error {
 	if err := mount.All(spec.Dest, dst); err != nil {
 		return fmt.Errorf("mount destination: %w", err)
 	}
+	mark("dest")
 	for i, ms := range spec.Sources {
 		p := filepath.Join(jail, fmt.Sprintf("src%d", i))
 		if err := os.Mkdir(p, 0o755); err != nil {
@@ -95,6 +102,7 @@ func run(spec Spec) error {
 	if err := os.Mkdir(old, 0o700); err != nil {
 		return err
 	}
+	mark("sources")
 	if err := unix.PivotRoot(jail, old); err != nil {
 		return fmt.Errorf("pivot_root: %w", err)
 	}
@@ -105,7 +113,9 @@ func run(spec Spec) error {
 		return fmt.Errorf("detach old root: %w", err)
 	}
 	os.Remove("/.old")
+	mark("pivot")
 	ctx := context.Background()
+	defer mark("actions")
 	for _, a := range spec.Actions {
 		var fa pb.FileAction
 		if err := fa.UnmarshalVT(a.Proto); err != nil {

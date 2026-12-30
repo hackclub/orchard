@@ -58,7 +58,7 @@ func (s *Solver) overlay(lowers []string, upper, work string, ro bool) []mount.M
 	}
 	opts := []string{"index=off", "redirect_dir=off", "metacopy=off"}
 	if upper != "" {
-		opts = append(opts, "upperdir="+upper, "workdir="+work)
+		opts = append(opts, "upperdir="+upper, "workdir="+work, "volatile")
 	}
 	opts = append(opts, "lowerdir="+strings.Join(rev, ":"))
 	if ro {

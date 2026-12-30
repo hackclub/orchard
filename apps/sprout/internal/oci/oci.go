@@ -325,6 +325,9 @@ func doneMarker(dir string) string { return dir + ".done" }
 
 func (s *Store) VerifyBase(l *Layer) error {
 	want, err := os.ReadFile(doneMarker(l.Dir))
+	if err == nil && !strings.HasPrefix(string(want), "v2:") {
+		err = fmt.Errorf("base layer %s has an old fingerprint", l.DiffIDv)
+	}
 	if err == nil {
 		var got string
 		got, err = state.Fingerprint(l.Dir)
@@ -505,6 +508,37 @@ func (w *hashWriter) Write(p []byte) (int, error) {
 	return w.h.Write(p)
 }
 
+type stage struct {
+	ch   chan []byte
+	done chan error
+}
+
+func newStage(depth int, fn func([]byte) error) *stage {
+	st := &stage{ch: make(chan []byte, depth), done: make(chan error, 1)}
+	go func() {
+		var err error
+		for b := range st.ch {
+			if err == nil {
+				err = fn(b)
+			}
+		}
+		st.done <- err
+	}()
+	return st
+}
+
+func (st *stage) Write(p []byte) (int, error) {
+	b := make([]byte, len(p))
+	copy(b, p)
+	st.ch <- b
+	return len(p), nil
+}
+
+func (st *stage) wait() error {
+	close(st.ch)
+	return <-st.done
+}
+
 func PackDir(dir, outPath string, compress string, level int) (*Layer, error) {
 	os.MkdirAll(filepath.Dir(outPath), 0o700)
 	tmp := fmt.Sprintf("%s.tmp%d", outPath, os.Getpid())
@@ -515,12 +549,16 @@ func PackDir(dir, outPath string, compress string, level int) (*Layer, error) {
 	defer os.Remove(tmp)
 	bw := bufio.NewWriterSize(f, 1<<20)
 	ch := &hashWriter{h: sha256.New()}
-	cw := io.MultiWriter(bw, ch)
+	out := newStage(64, func(b []byte) error {
+		ch.Write(b)
+		_, err := bw.Write(b)
+		return err
+	})
 	uh := &hashWriter{h: sha256.New()}
 	var enc io.WriteCloser
 	mt := types.OCILayerZStd
 	if compress == "gzip" {
-		g, _ := kgzip.NewWriterLevel(cw, kgzip.BestSpeed)
+		g, _ := kgzip.NewWriterLevel(out, kgzip.BestSpeed)
 		enc = g
 		mt = types.OCILayer
 	} else {
@@ -528,33 +566,39 @@ func PackDir(dir, outPath string, compress string, level int) (*Layer, error) {
 		if level > 0 {
 			lvl = zstd.EncoderLevelFromZstd(level)
 		}
-		z, err := zstd.NewWriter(cw, zstd.WithEncoderLevel(lvl), zstd.WithEncoderConcurrency(runtime.NumCPU()))
+		z, err := zstd.NewWriter(out, zstd.WithEncoderLevel(lvl), zstd.WithEncoderConcurrency(runtime.NumCPU()))
 		if err != nil {
+			out.wait()
 			f.Close()
 			return nil, err
 		}
 		enc = z
 	}
-	pr, pw := io.Pipe()
-	done := make(chan error, 1)
-	go func() {
-		_, err := io.Copy(io.MultiWriter(enc, uh), pr)
-		pr.CloseWithError(err)
-		done <- err
-	}()
-	perr := fsx.Pack(dir, pw)
-	pw.CloseWithError(perr)
-	cerr := <-done
-	if perr != nil || cerr != nil {
-		f.Close()
-		if perr != nil {
-			return nil, perr
-		}
-		return nil, cerr
+	hashU := newStage(64, func(b []byte) error {
+		uh.Write(b)
+		return nil
+	})
+	compressU := newStage(64, func(b []byte) error {
+		_, err := enc.Write(b)
+		return err
+	})
+	tee := io.MultiWriter(hashU, compressU)
+	tw := bufio.NewWriterSize(tee, 1<<20)
+	perr := fsx.Pack(dir, tw)
+	if perr == nil {
+		perr = tw.Flush()
 	}
-	if err := enc.Close(); err != nil {
-		f.Close()
-		return nil, err
+	herr := hashU.wait()
+	cerr := compressU.wait()
+	if cerr == nil {
+		cerr = enc.Close()
+	}
+	oerr := out.wait()
+	for _, e := range []error{perr, herr, cerr, oerr} {
+		if e != nil {
+			f.Close()
+			return nil, e
+		}
 	}
 	if err := bw.Flush(); err != nil {
 		f.Close()

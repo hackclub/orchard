@@ -79,6 +79,7 @@ func (s *Solver) localSnap(ctx context.Context, v *Vertex, name string, attrs ma
 		return nil, err
 	}
 	src := &localSource{name: name, dir: l.Dir, entries: map[string]*localEntry{}}
+	var toHash []*localEntry
 	opt := &fsutil.FilterOpt{IncludePatterns: inc, ExcludePatterns: exc, FollowPaths: fol}
 	err = fsutil.Walk(ctx, l.Dir, opt, func(p string, fi os.FileInfo, err error) error {
 		if err != nil {
@@ -97,20 +98,15 @@ func (s *Solver) localSnap(ctx context.Context, v *Vertex, name string, attrs ma
 			}
 			e.link = t
 		case fi.Mode().IsRegular():
-			if sum, ok := l.Index[rel]; ok {
-				e.digest = "git:" + sum
-			} else {
-				d, err := hashFile(filepath.Join(l.Dir, p))
-				if err != nil {
-					return err
-				}
-				e.digest = d
-			}
+			toHash = append(toHash, e)
 		}
 		src.entries[rel] = e
 		src.order = append(src.order, rel)
 		return nil
 	})
+	if err == nil {
+		err = hashAll(l.Dir, toHash)
+	}
 	if err != nil {
 		pv.Done(err)
 		return nil, err
@@ -120,6 +116,40 @@ func (s *Solver) localSnap(ctx context.Context, v *Vertex, name string, attrs ma
 	pv.Cached(true)
 	pv.Done(nil)
 	return &Snap{Key: src.key, local: src}, nil
+}
+
+func hashAll(dir string, ents []*localEntry) error {
+	jobs := make(chan *localEntry)
+	errs := make(chan error, 16)
+	var wg sync.WaitGroup
+	for i := 0; i < 16; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for e := range jobs {
+				d, err := hashFile(filepath.Join(dir, e.rel))
+				if err != nil {
+					select {
+					case errs <- err:
+					default:
+					}
+					continue
+				}
+				e.digest = d
+			}
+		}()
+	}
+	for _, e := range ents {
+		jobs <- e
+	}
+	close(jobs)
+	wg.Wait()
+	select {
+	case err := <-errs:
+		return err
+	default:
+		return nil
+	}
 }
 
 func hashFile(p string) (string, error) {
@@ -297,8 +327,12 @@ func (l *localSource) stat(name string) (*fstypes.Stat, error) {
 
 func (l *localSource) farm(s *Solver) (string, error) {
 	l.once.Do(func() {
+		t0 := time.Now()
 		dir := filepath.Join(s.tmp, "ctx-"+l.name)
 		l.farmDir, l.farmErr = dir, l.materialize(dir)
+		if traceOn {
+			fmt.Fprintf(s.o.Log, "trace farm %s %d entries %dms\n", l.name, len(l.order), time.Since(t0).Milliseconds())
+		}
 	})
 	return l.farmDir, l.farmErr
 }

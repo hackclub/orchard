@@ -45,7 +45,7 @@ func (s *Solver) blobFor(l *Layer, x Export) (*oci.Layer, bool, error) {
 		return nil, false, err
 	}
 	defer unlock()
-	if b := l.Rec.Blobs[kind]; b != nil {
+	if b := l.Rec.Blob(kind); b != nil {
 		if st, err := os.Stat(s.o.State.Abs(b.Path)); err == nil && st.Size() == b.Size {
 			d, _ := v1.NewHash(b.Digest)
 			u, _ := v1.NewHash(b.DiffID)
@@ -57,9 +57,13 @@ func (s *Solver) blobFor(l *Layer, x Export) (*oci.Layer, bool, error) {
 		return nil, false, fmt.Errorf("%w (cache entry dropped, run the build again)", err)
 	}
 	tmpOut := s.o.State.BlobPath("pack-" + l.Key[:32])
+	tp := time.Now()
 	ol, err := oci.PackDir(l.Dir, tmpOut, kind, x.Level)
 	if err != nil {
 		return nil, false, err
+	}
+	if traceOn {
+		fmt.Fprintf(s.o.Log, "trace pack %s %d bytes in %dms\n", l.CreatedBy, ol.SizeV, time.Since(tp).Milliseconds())
 	}
 	final := s.o.State.BlobPath(ol.Digest.String())
 	if err := os.Rename(tmpOut, final); err != nil {
@@ -78,6 +82,7 @@ func (s *Solver) blobFor(l *Layer, x Export) (*oci.Layer, bool, error) {
 
 func (s *Solver) Assemble(snap *Snap, configJSON []byte, x Export) (v1.Image, ExportStats, error) {
 	t0 := time.Now()
+	s.packs.Wait()
 	var stats ExportStats
 	if snap.local != nil {
 		return nil, stats, &Unsupported{Reasons: []string{"the build result is the raw context"}}

@@ -1,16 +1,19 @@
 package state
 
 import (
+	"bytes"
 	"crypto/rand"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
 	"sort"
+	"strings"
 	"sync"
 	"syscall"
 	"time"
@@ -23,6 +26,8 @@ import (
 type Store struct {
 	Root   string
 	Branch string
+
+	persists sync.WaitGroup
 
 	mu    sync.Mutex
 	locks map[string]*sync.Mutex
@@ -42,11 +47,14 @@ type Record struct {
 	Empty       bool             `json:"empty"`
 	Fingerprint string           `json:"fp"`
 	Chain       string           `json:"chain"`
+	Clean       bool             `json:"clean"`
 	CreatedBy   string           `json:"createdBy"`
 	Blobs       map[string]*Blob `json:"blobs,omitempty"`
 	Created     time.Time        `json:"created"`
 
-	dir string
+	dir     string
+	mu      sync.Mutex
+	pending bool
 }
 
 var ErrCorrupt = errors.New("cache entry is corrupt")
@@ -139,6 +147,10 @@ func (s *Store) Lookup(key string) (*Record, error) {
 		if err := json.Unmarshal(b, &rec); err != nil || rec.Key != key {
 			return nil, ErrCorrupt
 		}
+		if !strings.HasPrefix(rec.Fingerprint, "v2:") {
+			os.Remove(p)
+			return nil, os.ErrNotExist
+		}
 		rec.dir = s.Abs(rec.Layer)
 		if fi, err := os.Lstat(rec.dir); err != nil || !fi.IsDir() {
 			return nil, ErrCorrupt
@@ -179,42 +191,75 @@ func (s *Store) Drop(key string) {
 }
 
 func (s *Store) Commit(key, layerDir, createdBy, chain string) (*Record, error) {
+	rec, err := s.CommitAsync(key, layerDir, createdBy, chain, nil)
+	if err != nil {
+		return nil, err
+	}
+	s.persists.Wait()
+	return rec, nil
+}
+
+func (s *Store) CommitAsync(key, layerDir, createdBy, chain string, after func(error)) (*Record, error) {
 	empty, err := isEmptyDir(layerDir)
 	if err != nil {
 		return nil, err
 	}
-	t0 := time.Now()
-	fp, err := Fingerprint(layerDir)
+	fp, clean, err := FingerprintClean(layerDir)
 	if err != nil {
 		return nil, err
 	}
-	fpMs := time.Since(t0).Milliseconds()
-	defer func(t time.Time) {
-		if os.Getenv("SPROUT_TRACE") != "" {
-			fmt.Fprintf(os.Stderr, "trace commit fingerprint=%dms sync=%dms\n", fpMs, time.Since(t).Milliseconds())
+	rec := &Record{Key: key, Layer: s.rel(layerDir), Empty: empty, Fingerprint: fp, Clean: clean, Chain: chain, CreatedBy: createdBy, Created: time.Now().UTC(), dir: layerDir, pending: true}
+	s.persists.Add(1)
+	go func() {
+		defer s.persists.Done()
+		err := SyncFS(layerDir)
+		if err == nil {
+			failpoint.Hit("before-marker")
+			rec.mu.Lock()
+			err = s.writeMarkerLocked(rec)
+			rec.pending = false
+			rec.mu.Unlock()
 		}
-	}(time.Now())
-	rec := &Record{Key: key, Layer: s.rel(layerDir), Empty: empty, Fingerprint: fp, Chain: chain, CreatedBy: createdBy, Created: time.Now().UTC()}
-	if err := SyncFS(layerDir); err != nil {
-		return nil, err
-	}
-	failpoint.Hit("before-marker")
-	if err := s.writeMarker(rec); err != nil {
-		return nil, err
-	}
-	rec.dir = layerDir
+		if after != nil {
+			after(err)
+		}
+	}()
 	return rec, nil
 }
 
+func (s *Store) WaitPersisted() {
+	s.persists.Wait()
+}
+
 func (s *Store) SetBlob(rec *Record, kind string, b *Blob) error {
+	rec.mu.Lock()
+	defer rec.mu.Unlock()
 	if rec.Blobs == nil {
 		rec.Blobs = map[string]*Blob{}
 	}
 	rec.Blobs[kind] = b
-	return s.writeMarker(rec)
+	if rec.pending {
+		return nil
+	}
+	return s.writeMarkerLocked(rec)
+}
+
+func (r *Record) Blob(kind string) *Blob {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.Blobs == nil {
+		return nil
+	}
+	return r.Blobs[kind]
 }
 
 func (s *Store) writeMarker(rec *Record) error {
+	rec.mu.Lock()
+	defer rec.mu.Unlock()
+	return s.writeMarkerLocked(rec)
+}
+
+func (s *Store) writeMarkerLocked(rec *Record) error {
 	b, err := json.Marshal(rec)
 	if err != nil {
 		return err
@@ -276,52 +321,106 @@ func isEmptyDir(dir string) (bool, error) {
 }
 
 func Fingerprint(dir string) (string, error) {
+	fp, _, err := FingerprintClean(dir)
+	return fp, err
+}
+
+type fpResult struct {
+	sum   []byte
+	clean bool
+	err   error
+}
+
+func fingerprintEntry(h io.Writer, p, r string) (bool, bool, error) {
+	var st unix.Stat_t
+	if err := unix.Lstat(p, &st); err != nil {
+		return false, true, err
+	}
+	clean := true
+	fmt.Fprintf(h, "%s\x00%o\x00%d\x00%d\x00%d\x00%d\x00%d.%d\x00%d.%d\x00%d\x00", r, st.Mode, st.Uid, st.Gid, st.Size, st.Rdev, st.Mtim.Sec, st.Mtim.Nsec, st.Ctim.Sec, st.Ctim.Nsec, st.Ino)
+	if st.Mode&unix.S_IFMT == unix.S_IFCHR && st.Rdev == 0 {
+		clean = false
+	}
+	switch st.Mode & unix.S_IFMT {
+	case unix.S_IFLNK:
+		l, err := os.Readlink(p)
+		if err != nil {
+			return false, clean, err
+		}
+		fmt.Fprintf(h, "%s\x00", l)
+	case unix.S_IFDIR:
+		buf := make([]byte, 8)
+		if n, err := unix.Lgetxattr(p, "trusted.overlay.opaque", buf); err == nil {
+			fmt.Fprintf(h, "opq=%s\x00", buf[:n])
+			if n > 0 && buf[0] == 'y' {
+				clean = false
+			}
+		}
+		return true, clean, nil
+	}
+	return false, clean, nil
+}
+
+func fingerprintTree(dir, rel string, sem chan struct{}) fpResult {
+	abs := filepath.Join(dir, rel)
+	f, err := os.Open(abs)
+	if err != nil {
+		return fpResult{err: err}
+	}
+	names, err := f.Readdirnames(-1)
+	f.Close()
+	if err != nil {
+		return fpResult{err: err}
+	}
+	sort.Strings(names)
+	heads := make([][]byte, len(names))
+	subs := make([]chan fpResult, len(names))
+	clean := true
+	for i, n := range names {
+		var b bytes.Buffer
+		r := filepath.Join(rel, n)
+		isDir, c, err := fingerprintEntry(&b, filepath.Join(abs, n), r)
+		if err != nil {
+			return fpResult{err: err}
+		}
+		clean = clean && c
+		heads[i] = b.Bytes()
+		if isDir {
+			ch := make(chan fpResult, 1)
+			subs[i] = ch
+			select {
+			case sem <- struct{}{}:
+				go func(r string) {
+					ch <- fingerprintTree(dir, r, sem)
+					<-sem
+				}(r)
+			default:
+				ch <- fingerprintTree(dir, r, sem)
+			}
+		}
+	}
 	h := sha256.New()
-	var walk func(rel string) error
-	walk = func(rel string) error {
-		abs := filepath.Join(dir, rel)
-		f, err := os.Open(abs)
-		if err != nil {
-			return err
-		}
-		names, err := f.Readdirnames(-1)
-		f.Close()
-		if err != nil {
-			return err
-		}
-		sort.Strings(names)
-		for _, n := range names {
-			p := filepath.Join(abs, n)
-			var st unix.Stat_t
-			if err := unix.Lstat(p, &st); err != nil {
-				return err
+	for i := range names {
+		h.Write(heads[i])
+		if subs[i] != nil {
+			sr := <-subs[i]
+			if sr.err != nil {
+				return sr
 			}
-			r := filepath.Join(rel, n)
-			fmt.Fprintf(h, "%s\x00%o\x00%d\x00%d\x00%d\x00%d\x00%d.%d\x00%d.%d\x00%d\x00", r, st.Mode, st.Uid, st.Gid, st.Size, st.Rdev, st.Mtim.Sec, st.Mtim.Nsec, st.Ctim.Sec, st.Ctim.Nsec, st.Ino)
-			switch st.Mode & unix.S_IFMT {
-			case unix.S_IFLNK:
-				l, err := os.Readlink(p)
-				if err != nil {
-					return err
-				}
-				fmt.Fprintf(h, "%s\x00", l)
-			case unix.S_IFDIR:
-				buf := make([]byte, 8)
-				if n, err := unix.Lgetxattr(p, "trusted.overlay.opaque", buf); err == nil {
-					fmt.Fprintf(h, "opq=%s\x00", buf[:n])
-				}
-				if err := walk(r); err != nil {
-					return err
-				}
-			}
-			h.Write([]byte{'\n'})
+			clean = clean && sr.clean
+			h.Write(sr.sum)
 		}
-		return nil
+		h.Write([]byte{'\n'})
 	}
-	if err := walk(""); err != nil {
-		return "", err
+	return fpResult{sum: h.Sum(nil), clean: clean}
+}
+
+func FingerprintClean(dir string) (string, bool, error) {
+	r := fingerprintTree(dir, "", make(chan struct{}, 16))
+	if r.err != nil {
+		return "", false, r.err
 	}
-	return hex.EncodeToString(h.Sum(nil)), nil
+	return "v2:" + hex.EncodeToString(r.sum), r.clean, nil
 }
 
 func (s *Store) inproc(name string) *sync.Mutex {
@@ -401,6 +500,15 @@ func (s *Store) Shared(name string) (func(), error) {
 	}, nil
 }
 
+func (s *Store) allRoots() []string {
+	roots := []string{s.Root}
+	brs, _ := os.ReadDir(filepath.Join(s.Root, "br"))
+	for _, b := range brs {
+		roots = append(roots, filepath.Join(s.Root, "br", b.Name()))
+	}
+	return roots
+}
+
 func (s *Store) CleanTmp() {
 	for _, d := range []string{"tmp", "runc"} {
 		ents, _ := os.ReadDir(filepath.Join(s.Root, d))
@@ -408,11 +516,16 @@ func (s *Store) CleanTmp() {
 			RemoveAll(filepath.Join(s.Root, d, e.Name()))
 		}
 	}
-	for _, r := range s.roots() {
-		markers := map[string]bool{}
+	referenced := map[string]bool{}
+	roots := s.allRoots()
+	for _, r := range roots {
 		ms, _ := os.ReadDir(filepath.Join(r, "M"))
 		for _, m := range ms {
-			if filepath.Ext(m.Name()) != ".json" {
+			switch filepath.Ext(m.Name()) {
+			case ".link":
+				continue
+			case ".json":
+			default:
 				os.Remove(filepath.Join(r, "M", m.Name()))
 				continue
 			}
@@ -421,17 +534,19 @@ func (s *Store) CleanTmp() {
 				continue
 			}
 			var rec Record
-			if json.Unmarshal(b, &rec) == nil {
-				markers[filepath.Base(rec.Layer)] = true
+			if json.Unmarshal(b, &rec) == nil && rec.Layer != "" {
+				referenced[filepath.Clean(rec.Layer)] = true
 			}
 		}
+	}
+	for _, r := range roots {
 		ls, _ := os.ReadDir(filepath.Join(r, "L"))
 		for _, l := range ls {
 			n := l.Name()
-			if len(n) > 0 && n[0] == 'b' {
+			if r == s.Root && len(n) > 0 && n[0] == 'b' {
 				continue
 			}
-			if !markers[n] {
+			if !referenced[s.rel(filepath.Join(r, "L", n))] {
 				RemoveAll(filepath.Join(r, "L", n))
 			}
 		}
@@ -530,4 +645,50 @@ func (s *Store) MemoPut(key string, b []byte) {
 		return
 	}
 	WriteAtomic(filepath.Join(dir, key+".json"), b)
+}
+
+type alias struct {
+	Key string `json:"key"`
+}
+
+func (s *Store) LookupAlias(ckey string) (*Record, error) {
+	for _, r := range s.roots() {
+		b, err := os.ReadFile(filepath.Join(r, "M", "a-"+ckey+".link"))
+		if err != nil {
+			continue
+		}
+		var a alias
+		if json.Unmarshal(b, &a) != nil || a.Key == "" {
+			continue
+		}
+		rec, err := s.Lookup(a.Key)
+		if err != nil {
+			continue
+		}
+		return rec, nil
+	}
+	return nil, os.ErrNotExist
+}
+
+func (s *Store) PutAlias(ckey, key string) {
+	b, _ := json.Marshal(alias{Key: key})
+	WriteAtomic(filepath.Join(s.writeRoot(), "M", "a-"+ckey+".link"), b)
+}
+
+func (s *Store) CommitAlias(key string, src *Record, createdBy, chain string) (*Record, error) {
+	rec := &Record{Key: key, Layer: src.Layer, Empty: src.Empty, Fingerprint: src.Fingerprint, Clean: src.Clean, Chain: chain, CreatedBy: createdBy, Created: time.Now().UTC()}
+	src.mu.Lock()
+	defer src.mu.Unlock()
+	for k, b := range src.Blobs {
+		if rec.Blobs == nil {
+			rec.Blobs = map[string]*Blob{}
+		}
+		cp := *b
+		rec.Blobs[k] = &cp
+	}
+	if err := s.writeMarker(rec); err != nil {
+		return nil, err
+	}
+	rec.dir = s.Abs(rec.Layer)
+	return rec, nil
 }
