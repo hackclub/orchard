@@ -53,7 +53,7 @@ async function mainWork(page: Page, press: string, wait = 900) {
     .sort((a, b) => a.at - b.at);
   const work = tasks.filter(({ ms }) => ms > 2);
   return {
-    start: work.find(({ at }) => at <= 0)!.ms,
+    start: tasks.find(({ at }) => at <= 0)!.ms,
     moving: work.filter(({ at }) => at > 0).map(({ ms }) => ms)
   };
 }

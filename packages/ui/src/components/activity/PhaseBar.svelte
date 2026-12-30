@@ -193,16 +193,16 @@
     background: color-mix(in oklab, var(--phase), var(--bg-surface) 38%);
   }
   .sheen {
+    display: none;
     position: absolute;
     inset: 0 auto 0 0;
     width: calc((var(--end) - var(--start)) * (100% - var(--gaps) * var(--gap)));
     background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.5), transparent) no-repeat;
     background-size: 45% 100%;
-    opacity: 0;
     transform: translateX(-45%);
   }
   .segment--live .sheen {
-    opacity: 1;
+    display: block;
     animation: flow 1.8s cubic-bezier(0.4, 0, 0.3, 1) infinite;
   }
   .segment--live.segment--unknown .sheen {
@@ -216,13 +216,11 @@
     }
   }
   :global(html.motion-reduce) .segment--live .sheen {
-    opacity: 0;
-    animation: none;
+    display: none;
   }
   @media (prefers-reduced-motion: reduce) {
     :global(html:not(.motion-full)) .segment--live .sheen {
-      opacity: 0;
-      animation: none;
+      display: none;
     }
   }
 </style>
