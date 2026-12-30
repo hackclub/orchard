@@ -26,6 +26,8 @@ import { NEXT_CACHE_SUFFIX, cacheSwapScript } from './build-cache-settings';
 import { BuildCacheService } from './build-cache.service';
 import { parseRepoUrl, withCloneCredentials } from './repo-url';
 import { gitCloneScript } from './clone-script';
+import { BuildBackendRouter } from './fc/build-backend-router';
+import { sproutArgsFromBuildctl, sproutBranchKey, sproutBuildScript } from './fc/sprout-step';
 import { assertSafeBuildInputs, shellQuote } from './build-input';
 import {
   injectBuildArgsScript,
@@ -444,7 +446,8 @@ export class ImageBuilderService {
     @Optional() private readonly registryCredentials?: RegistryCredentialsService,
     @Optional() private readonly buildCache?: BuildCacheService,
     @Optional() private readonly kubernetes?: KubernetesService,
-    @Optional() private readonly clusters?: ClusterRegistryService
+    @Optional() private readonly clusters?: ClusterRegistryService,
+    @Optional() private readonly backendRouter?: BuildBackendRouter
   ) {
     this.initKubeConfig();
     logBuildPosture(this.builderPosture, this.builderRuntimeClass);
@@ -4222,12 +4225,35 @@ fi
         });
       }
     }
+    const buildctlCommand =
+      `buildctl --addr ${ImageBuilderService.FC_BUILDKIT_ADDR} ${buildctlArgs.map(renderBuildctlArg).join(' ')}` +
+      (injectGitSha ? ImageBuilderService.GIT_SHA_BUILDCTL_OPT : '');
+    const sprout =
+      buildType === 'dockerfile'
+        ? await this.sproutPlan({ deploymentId, branch, localContextUrl })
+        : null;
+    const sproutArgs = sprout ? sproutArgsFromBuildctl(buildctlArgs) : null;
     const buildScript =
       (injectGitSha ? ImageBuilderService.GIT_SHA_PREAMBLE : '') +
       (buildType === 'railpack' ? ImageBuilderService.BUILD_DIR_PREAMBLE : '') +
-      `buildctl --addr ${ImageBuilderService.FC_BUILDKIT_ADDR} ${buildctlArgs.map(renderBuildctlArg).join(' ')}` +
-      (injectGitSha ? ImageBuilderService.GIT_SHA_BUILDCTL_OPT : '') +
-      '\n';
+      (sprout && sproutArgs
+        ? sproutBuildScript({
+            sproutArgs,
+            pushRef,
+            trusted: sprout.trusted,
+            branchKey: sproutBranchKey({ deploymentId, branch }),
+            extraOpts: injectGitSha ? ImageBuilderService.GIT_SHA_BUILDCTL_OPT : '',
+            buildctlCommand
+          })
+        : buildctlCommand + '\n');
+    if (sprout && sproutArgs && deploymentId) {
+      this.appendLog(
+        deploymentId,
+        sprout.trusted
+          ? 'Building with sprout'
+          : 'Building with sprout in a private cache view (not the deployment branch)'
+      ).catch(() => {});
+    }
     steps.push({
       name: 'build',
       script: buildScript,
@@ -4250,6 +4276,42 @@ fi
       request,
       pullRef: `${this.harborRegistryPull}/${registryProject}/${imageName}:${tag}`
     };
+  }
+
+  private async sproutPlan(opts: {
+    deploymentId?: string;
+    branch?: string;
+    localContextUrl?: string;
+  }): Promise<{ trusted: boolean } | null> {
+    if (!opts.deploymentId || !this.backendRouter) return null;
+    const dep = await this.prisma.deployment
+      .findUnique({
+        where: { id: opts.deploymentId },
+        select: {
+          builderOverride: true,
+          buildType: true,
+          githubBranch: true,
+          projectId: true,
+          project: {
+            select: { slug: true, organizationId: true, organization: { select: { slug: true } } }
+          }
+        }
+      })
+      .catch(() => null);
+    if (!dep) return null;
+    const engine = await this.backendRouter
+      .pickEngine({
+        builderOverride: dep.builderOverride,
+        buildType: dep.buildType ?? 'dockerfile',
+        projectId: dep.projectId,
+        projectSlug: dep.project.slug,
+        organizationId: dep.project.organizationId,
+        organizationSlug: dep.project.organization.slug
+      })
+      .catch(() => 'buildkit' as const);
+    if (engine !== 'sprout') return null;
+    const trusted = !opts.localContextUrl && !!dep.githubBranch && dep.githubBranch === opts.branch;
+    return { trusted };
   }
 
   private async buildWithFirecracker(options: BuildJobOptions): Promise<string> {

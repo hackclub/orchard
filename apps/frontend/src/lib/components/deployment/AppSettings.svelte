@@ -34,7 +34,7 @@
 		buildFromRoot = $bindable(false),
 		buildWithDepot = $bindable(false),
 		persistentBuildCache = $bindable(false),
-		builderOverride = $bindable<'' | 'firecracker' | 'kubernetes'>(''),
+		builderOverride = $bindable<'' | 'firecracker' | 'kubernetes' | 'sprout'>(''),
 		buildOptionsDirty = $bindable(false),
 		savingAdvanced,
 		onSaveAdvanced,
@@ -114,7 +114,7 @@
 		buildFromRoot: boolean;
 		buildWithDepot: boolean;
 		persistentBuildCache: boolean;
-		builderOverride?: '' | 'firecracker' | 'kubernetes';
+		builderOverride?: '' | 'firecracker' | 'kubernetes' | 'sprout';
 		buildOptionsDirty?: boolean;
 		savingAdvanced: boolean;
 		onSaveAdvanced: () => void;

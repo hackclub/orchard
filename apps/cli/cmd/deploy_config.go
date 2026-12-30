@@ -850,8 +850,10 @@ so follow up with "orchard deploy rebuild <id>" to make it live.`,
 					body["builderOverride"] = "firecracker"
 				case "standard", "kubernetes":
 					body["builderOverride"] = "kubernetes"
+				case "sprout":
+					body["builderOverride"] = "sprout"
 				default:
-					return fmt.Errorf("--builder must be auto, fast or standard")
+					return fmt.Errorf("--builder must be auto, fast, standard or sprout")
 				}
 			}
 			if len(body) == 0 {
@@ -872,7 +874,7 @@ so follow up with "orchard deploy rebuild <id>" to make it live.`,
 	c.Flags().StringVar(&installCmd, "install-cmd", "", "railpack: override the detected install command")
 	c.Flags().StringVar(&buildCmd, "build-cmd", "", "railpack: override the detected build command")
 	c.Flags().StringVar(&outputDir, "output-dir", "", "railpack: directory of built static files")
-	c.Flags().StringVar(&builder, "builder", "", "auto|fast|standard, force or block the fast VM builder")
+	c.Flags().StringVar(&builder, "builder", "", "auto|fast|standard|sprout, force or block the fast VM builder, or use sprout (superadmin)")
 	return c
 }
 

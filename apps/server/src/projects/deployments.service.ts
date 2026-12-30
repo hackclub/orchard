@@ -3096,7 +3096,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       buildFromRoot?: boolean;
       buildWithDepot?: boolean;
       persistentBuildCache?: boolean;
-      builderOverride?: 'firecracker' | 'kubernetes' | null;
+      builderOverride?: 'firecracker' | 'kubernetes' | 'sprout' | null;
       buildType?: 'dockerfile' | 'railpack';
       dockerfilePath?: string | null;
       dockerfileTarget?: string | null;
@@ -3146,7 +3146,16 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       body.builderOverride !== null &&
       !isBuilderOverride(body.builderOverride)
     ) {
-      throw new BadRequestException('builderOverride must be "firecracker", "kubernetes" or null');
+      throw new BadRequestException(
+        'builderOverride must be "firecracker", "kubernetes", "sprout" or null'
+      );
+    }
+    if (
+      body.builderOverride === 'sprout' &&
+      deployment.builderOverride !== 'sprout' &&
+      !(await this.authz.isUnrestrictedSuperAdmin(user.id))
+    ) {
+      throw new ForbiddenException('The sprout builder is a superadmin-only setting');
     }
     const changesSuperAdminFlags =
       (buildWithDepot !== undefined && buildWithDepot !== (deployment.buildWithDepot ?? false)) ||

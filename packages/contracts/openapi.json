@@ -2036,6 +2036,79 @@
         ]
       }
     },
+    "/admin/instance-settings/sprout": {
+      "get": {
+        "description": "Auth: superadmin",
+        "operationId": "admin_instance_settings_sprout_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {},
+                  "properties": {},
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "GET /admin/instance-settings/sprout",
+        "tags": [
+          "admin"
+        ]
+      },
+      "patch": {
+        "description": "Auth: superadmin",
+        "operationId": "admin_instance_settings_sprout_update",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": {},
+                "properties": {},
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {},
+                  "properties": {},
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "PATCH /admin/instance-settings/sprout",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/admin/instance-settings/userspace-scheduling": {
       "get": {
         "description": "Auth: superadmin",
@@ -11606,6 +11679,7 @@
                       "enum": [
                         "firecracker",
                         "kubernetes",
+                        "sprout",
                         null
                       ],
                       "type": [
@@ -13174,6 +13248,7 @@
                       "enum": [
                         "firecracker",
                         "kubernetes",
+                        "sprout",
                         null
                       ],
                       "type": [
@@ -14712,6 +14787,7 @@
                       "enum": [
                         "firecracker",
                         "kubernetes",
+                        "sprout",
                         null
                       ],
                       "type": [
@@ -16208,6 +16284,7 @@
                       "enum": [
                         "firecracker",
                         "kubernetes",
+                        "sprout",
                         null
                       ],
                       "type": [
@@ -17742,6 +17819,7 @@
                       "enum": [
                         "firecracker",
                         "kubernetes",
+                        "sprout",
                         null
                       ],
                       "type": [
@@ -19255,6 +19333,7 @@
                       "enum": [
                         "firecracker",
                         "kubernetes",
+                        "sprout",
                         null
                       ],
                       "type": [
@@ -21054,6 +21133,7 @@
                       "enum": [
                         "firecracker",
                         "kubernetes",
+                        "sprout",
                         null
                       ],
                       "type": [
@@ -22856,6 +22936,7 @@
                       "enum": [
                         "firecracker",
                         "kubernetes",
+                        "sprout",
                         null
                       ],
                       "type": [
@@ -24368,6 +24449,7 @@
                       "enum": [
                         "firecracker",
                         "kubernetes",
+                        "sprout",
                         null
                       ],
                       "type": [
@@ -26024,6 +26106,7 @@
                     "enum": [
                       "firecracker",
                       "kubernetes",
+                      "sprout",
                       null
                     ],
                     "type": [
@@ -26124,6 +26207,7 @@
                       "enum": [
                         "firecracker",
                         "kubernetes",
+                        "sprout",
                         null
                       ],
                       "type": [
@@ -28044,6 +28128,7 @@
                       "enum": [
                         "firecracker",
                         "kubernetes",
+                        "sprout",
                         null
                       ],
                       "type": [
@@ -28817,6 +28902,7 @@
                       "enum": [
                         "firecracker",
                         "kubernetes",
+                        "sprout",
                         null
                       ],
                       "type": [
@@ -30811,6 +30897,7 @@
                       "enum": [
                         "firecracker",
                         "kubernetes",
+                        "sprout",
                         null
                       ],
                       "type": [
@@ -32504,6 +32591,7 @@
                       "enum": [
                         "firecracker",
                         "kubernetes",
+                        "sprout",
                         null
                       ],
                       "type": [
@@ -32953,6 +33041,7 @@
                       "enum": [
                         "firecracker",
                         "kubernetes",
+                        "sprout",
                         null
                       ],
                       "type": [
@@ -34282,6 +34371,7 @@
                       "enum": [
                         "firecracker",
                         "kubernetes",
+                        "sprout",
                         null
                       ],
                       "type": [
@@ -37255,6 +37345,7 @@
                       "enum": [
                         "firecracker",
                         "kubernetes",
+                        "sprout",
                         null
                       ],
                       "type": [
@@ -37698,6 +37789,7 @@
                       "enum": [
                         "firecracker",
                         "kubernetes",
+                        "sprout",
                         null
                       ],
                       "type": [
@@ -39301,6 +39393,7 @@
                       "enum": [
                         "firecracker",
                         "kubernetes",
+                        "sprout",
                         null
                       ],
                       "type": [
@@ -39972,6 +40065,7 @@
                       "enum": [
                         "firecracker",
                         "kubernetes",
+                        "sprout",
                         null
                       ],
                       "type": [
@@ -42535,6 +42629,7 @@
                       "enum": [
                         "firecracker",
                         "kubernetes",
+                        "sprout",
                         null
                       ],
                       "type": [
@@ -43020,6 +43115,7 @@
                       "enum": [
                         "firecracker",
                         "kubernetes",
+                        "sprout",
                         null
                       ],
                       "type": [
@@ -53300,6 +53396,7 @@
                           "enum": [
                             "firecracker",
                             "kubernetes",
+                            "sprout",
                             null
                           ],
                           "type": [
@@ -64816,6 +64913,7 @@
                         "enum": [
                           "firecracker",
                           "kubernetes",
+                          "sprout",
                           null
                         ],
                         "type": [
@@ -66477,6 +66575,7 @@
                       "enum": [
                         "firecracker",
                         "kubernetes",
+                        "sprout",
                         null
                       ],
                       "type": [
@@ -68176,6 +68275,7 @@
                       "enum": [
                         "firecracker",
                         "kubernetes",
+                        "sprout",
                         null
                       ],
                       "type": [
