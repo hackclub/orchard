@@ -46,6 +46,14 @@ const COMPONENTS = [
   { id: 'gateway', name: 'Gateway', dir: 'apps/gateway', kind: 'go', goos: ['linux'] },
   { id: 'r2-proxy', name: 'R2 proxy', dir: 'apps/r2-proxy', kind: 'go', goos: ['linux'] },
   { id: 'fc-builder', name: 'Fast builder', dir: 'apps/fc-builder', kind: 'go', goos: ['linux'] },
+  {
+    id: 'sprout',
+    name: 'Sprout builder',
+    dir: 'apps/sprout',
+    kind: 'go',
+    packages: ['./cmd/sprout'],
+    goos: ['linux']
+  },
   { id: 'registry', name: 'Template registry', dir: 'apps/registry', kind: 'go', goos: ['linux'] },
   { id: 'docs', name: 'Docs', dir: 'apps/docs', kind: 'astro', extra: ['pagefind'] },
   {
@@ -91,7 +99,7 @@ const NOTICES = [
   {
     file: 'apps/fc-builder/THIRD_PARTY_NOTICES.txt',
     title: 'the Orchard fast builder',
-    in: ['fc-builder']
+    in: ['fc-builder', 'sprout']
   },
   {
     file: 'apps/registry/THIRD_PARTY_NOTICES.txt',
