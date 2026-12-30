@@ -44,11 +44,12 @@
             >
               {#snippet leading()}
                 <span class="mark mark--{meta.kind}" role="img" aria-label={meta.label}>
-                  {#if item.done}
+                  <span class="sign" class:sign--on={meta.kind === 'success'}>
                     <Check size={12} strokeWidth={3} />
-                  {:else if item.severity === 'warning'}
+                  </span>
+                  <span class="sign" class:sign--on={meta.kind === 'warning'}>
                     <TriangleAlert size={12} strokeWidth={2.5} />
-                  {/if}
+                  </span>
                 </span>
               {/snippet}
             </ListRow>
@@ -86,6 +87,20 @@
     border-radius: 50%;
     box-shadow: var(--depth-open);
     color: var(--bg-surface);
+    transition: background-color var(--fade-long) var(--curve-out);
+  }
+  .sign {
+    display: grid;
+    grid-area: 1 / 1;
+    opacity: 0;
+    transform: scale(calc(1 - 0.2 * var(--motion-move)));
+    transition:
+      opacity var(--fade-in) var(--curve-out),
+      transform calc(var(--spring-pop-duration) * var(--motion-move)) var(--spring-pop);
+  }
+  .sign--on {
+    opacity: 1;
+    transform: none;
   }
   .mark--success {
     background: var(--depth-gloss), var(--status-success-solid);
