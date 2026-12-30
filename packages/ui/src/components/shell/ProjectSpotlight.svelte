@@ -116,7 +116,7 @@
         });
       });
       $effect(() => {
-        if (!moving) running?.cancel();
+        if (moving) return () => running?.cancel();
       });
       return () => running?.cancel();
     };
@@ -151,7 +151,7 @@
         });
       });
       $effect(() => {
-        if (!moving) running?.cancel();
+        if (moving) return () => running?.cancel();
       });
       return () => running?.cancel();
     };

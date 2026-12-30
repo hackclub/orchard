@@ -218,6 +218,8 @@
     if (physical()) {
       tween(layer, '--spot-t', '1', timing);
       tween(slash, 'opacity', '0', fade('out'));
+      tween(layer, 'opacity', '1', fade('in'));
+      tween(ghost, 'opacity', '0', fade('out'));
     } else {
       set(layer, '--spot-t', '1');
       set(slash, 'opacity', '0');

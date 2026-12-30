@@ -643,6 +643,7 @@ export async function tabThrough(page: Page, calm: boolean, start = 'header') {
     (move) => getComputedStyle(document.body).getPropertyValue('--motion-move').trim() === move,
     calm ? '0' : '1'
   );
+  await quiet(page);
   const total = await page.evaluate(([one, two]) => window.acceptance.focusFrom(one, two), [
     calm,
     start
