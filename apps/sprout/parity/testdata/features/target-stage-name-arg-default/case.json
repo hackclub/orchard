@@ -1,0 +1,10 @@
+{
+  "source": "dockerfile_test.go:testTargetStageNameArg",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": { "Dockerfile": "0600" },
+  "expect": "build",
+  "notes": "With no target and an unnamed last stage, TARGETSTAGE is 'default': second='value:default'."
+}

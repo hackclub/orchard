@@ -1,0 +1,14 @@
+{
+  "source": "dockerfile_test.go:testSourceDateEpochDockerfileDefaultOverride",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {
+    "SOURCE_DATE_EPOCH": "1700000002"
+  },
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "build",
+  "notes": "SOURCE_DATE_EPOCH build-arg overrides the Dockerfile ARG default (1700000002 wins over 1700000001)."
+}

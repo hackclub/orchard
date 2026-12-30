@@ -1,0 +1,10 @@
+{
+  "source": "dockerfile_test.go:testMaintainBaseOSVersion",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {},
+  "expect": "build",
+  "notes": "FROM scratch with ARG TARGETPLATFORM expanded inside a COPY heredoc."
+}

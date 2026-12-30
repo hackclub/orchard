@@ -1,0 +1,10 @@
+{
+  "source": "dockerfile_test.go:testOnBuildInheritedStageWithFrom",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {},
+  "expect": "build",
+  "notes": "ONBUILD COPY --from=<stage> fires in an inheriting stage and pulls in the referenced stage; /bar must be '12'."
+}

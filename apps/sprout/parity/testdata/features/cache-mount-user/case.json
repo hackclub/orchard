@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_mount_test.go:testCacheMountUser",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "build",
+  "notes": "Cache mount uid/gid/mode options set ownership and permissions of the cache dir root."
+}

@@ -1,0 +1,10 @@
+{
+  "source": "dockerfile_test.go:testEmptyDestDir",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": { "Dockerfile": "0600", "testfile": "0600" },
+  "expect": "build",
+  "notes": "COPY destination that expands to an empty string resolves to the working directory."
+}

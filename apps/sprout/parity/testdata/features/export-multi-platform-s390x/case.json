@@ -1,0 +1,17 @@
+{
+  "source": "dockerfile_test.go:testExportMultiPlatform",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600",
+    "arch-arm": "0600",
+    "arch-amd64": "0600",
+    "arch-s390x": "0600",
+    "arch-ppc64le": "0600"
+  },
+  "expect": "build",
+  "notes": "Non-host target platform linux/s390x with no RUN: image config os/arch and LABEL target=linux/s390x must match; expected fallback if sprout only builds the host platform.",
+  "frontendAttrs": { "platform": "linux/s390x" }
+}

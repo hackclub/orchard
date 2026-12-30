@@ -1018,6 +1018,15 @@
     "bodyIds": [],
     "unseeded": []
   },
+  "GET /admin/instance-settings/sprout": {
+    "class": "superadmin",
+    "auth": "superadmin",
+    "handler": "InstanceSettingsController.getSprout",
+    "params": [],
+    "queryIds": [],
+    "bodyIds": [],
+    "unseeded": []
+  },
   "GET /admin/instance-settings/userspace-scheduling": {
     "class": "superadmin",
     "auth": "superadmin",
@@ -4067,6 +4076,15 @@
     "class": "superadmin",
     "auth": "superadmin",
     "handler": "AdminResourceLimitsController.set",
+    "params": [],
+    "queryIds": [],
+    "bodyIds": [],
+    "unseeded": []
+  },
+  "PATCH /admin/instance-settings/sprout": {
+    "class": "superadmin",
+    "auth": "superadmin",
+    "handler": "InstanceSettingsController.setSprout",
     "params": [],
     "queryIds": [],
     "bodyIds": [],

@@ -1,0 +1,10 @@
+{
+  "source": "errors_test.go:testErrorsSourceMap",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {},
+  "expect": "fail",
+  "notes": "ENV with no arguments must fail at parse, error on line 2. Lowercase instructions, no trailing newline."
+}

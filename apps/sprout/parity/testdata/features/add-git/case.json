@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_addgit_test.go:testAddGit",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "build",
+  "notes": "ADD of a git URL by tag, then with ARG-expanded URL, --keep-git-dir and --chown; local test git server replaced by github.com/moby/buildkit#v0.31.1 and the commit --checksum dropped; expected fallback."
+}

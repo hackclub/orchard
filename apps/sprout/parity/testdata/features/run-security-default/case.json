@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_runsecurity_test.go:testRunSecurityDefault",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "build",
+  "notes": "Plain RUN must see BuildKit's default capability bounding set CapBnd 00000000a80425fb."
+}

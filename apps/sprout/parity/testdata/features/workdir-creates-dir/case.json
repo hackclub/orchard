@@ -1,0 +1,10 @@
+{
+  "source": "dockerfile_test.go:testWorkdirCreatesDir",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": { "Dockerfile": "0600" },
+  "expect": "build",
+  "notes": "WORKDIR on scratch creates the directory in the rootfs even when a later WORKDIR moves away from it."
+}

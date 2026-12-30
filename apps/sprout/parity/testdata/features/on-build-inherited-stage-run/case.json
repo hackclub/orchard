@@ -1,0 +1,10 @@
+{
+  "source": "dockerfile_test.go:testOnBuildInheritedStageRun",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {},
+  "expect": "build",
+  "notes": "ONBUILD RUN declared in a stage fires when a later stage uses it as its base; /bar must be '11'."
+}

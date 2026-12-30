@@ -1,0 +1,10 @@
+{
+  "source": "dockerfile_test.go:testCopyThroughSymlinkMultiStage",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": { "Dockerfile": "0600" },
+  "expect": "build",
+  "notes": "COPY --from resolves absolute and relative symlinked parent dirs inside the source stage rootfs (scoped to that root)."
+}

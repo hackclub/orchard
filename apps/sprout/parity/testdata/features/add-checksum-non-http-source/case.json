@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_addchecksum_test.go:testAddChecksum",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "foo": "0600"
+  },
+  "expect": "fail",
+  "notes": "ADD --checksum with a local context source must fail with 'checksum requires HTTP(S) or Git sources'. expected fallback"
+}

@@ -1,0 +1,10 @@
+{
+  "source": "dockerfile_chmod_non_octal_test.go:testChmodNonOctal",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {},
+  "expect": "build",
+  "notes": "COPY --chmod with symbolic modes (go-w, u=rw,g=r,o=r, a+X, u+rw,g+r,o-x,o+w) on files and directories must match chmod(1); also uses a RUN heredoc with tab-indented body."
+}

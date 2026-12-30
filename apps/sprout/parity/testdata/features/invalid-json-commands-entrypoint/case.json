@@ -1,0 +1,10 @@
+{
+  "source": "dockerfile_test.go:testInvalidJSONCommands",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": { "Dockerfile": "0600" },
+  "expect": "build",
+  "notes": "ENTRYPOINT with an invalid JSON prefix falls back to shell form: Entrypoint [/bin/sh -c '[]random string']. Original pushes to a local registry; ported as a plain image build."
+}

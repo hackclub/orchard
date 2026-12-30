@@ -116,6 +116,22 @@ export function parseFastBuilderRouting(raw: string | null | undefined): FastBui
     : null;
 }
 
+export const SPROUT_ROUTING_KEY = 'sprout_routing';
+export const SPROUT_ROUTING_ENV = 'SPROUT_ROUTING_DEFAULT';
+export const SPROUT_ROUTINGS = ['off', 'per_app', 'flag', 'all'] as const;
+export type SproutRouting = (typeof SPROUT_ROUTINGS)[number];
+
+export function parseSproutRouting(raw: string | null | undefined): SproutRouting | null {
+  const v = raw?.trim().toLowerCase();
+  return (SPROUT_ROUTINGS as readonly string[]).includes(v ?? '') ? (v as SproutRouting) : null;
+}
+
+export interface SproutRoutingState {
+  value: SproutRouting;
+  dbValue: SproutRouting | null;
+  fallback: SproutRouting;
+}
+
 export interface FastBuilderRoutingState {
   value: FastBuilderRouting;
   dbValue: FastBuilderRouting | null;
@@ -538,6 +554,17 @@ export class InstanceSettingsService implements OnModuleInit {
     const dbValue = parseFastBuilderRouting(await this.getRaw(FAST_BUILDER_ROUTING_KEY));
     const fallback = parseFastBuilderRouting(process.env[FAST_BUILDER_ROUTING_ENV]) ?? 'flag';
     return { value: dbValue ?? fallback, dbValue, fallback };
+  }
+
+  async getSproutRoutingState(): Promise<SproutRoutingState> {
+    const dbValue = parseSproutRouting(await this.getRaw(SPROUT_ROUTING_KEY));
+    const fallback = parseSproutRouting(process.env[SPROUT_ROUTING_ENV]) ?? 'off';
+    return { value: dbValue ?? fallback, dbValue, fallback };
+  }
+
+  async setSproutRouting(value: SproutRouting | null): Promise<void> {
+    if (value === null) await this.delete(SPROUT_ROUTING_KEY);
+    else await this.set(SPROUT_ROUTING_KEY, value);
   }
 
   async setFastBuilderRouting(value: FastBuilderRouting | null): Promise<void> {

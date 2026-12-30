@@ -1,0 +1,13 @@
+{
+  "source": "dockerfile_test.go:testDockerfileAddArchive",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600",
+    "t.tar.gz": "0600"
+  },
+  "expect": "build",
+  "notes": "COPY never extracts archives; /t.tar.gz is copied byte-for-byte. Archive built with bsdtar --format ustar (uid/gid 0, empty uname/gname, mtime 0) instead of Go archive/tar, so header bytes differ but the single entry foo (0644, content0) matches."
+}

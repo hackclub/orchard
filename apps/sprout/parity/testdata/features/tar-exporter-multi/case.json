@@ -1,0 +1,10 @@
+{
+  "source": "dockerfile_test.go:testTarExporterMulti",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": { "Dockerfile": "0600", "foo": "0600", "bar": "0600" },
+  "expect": "build",
+  "notes": "Automatic platform arg $TARGETOS expanded in FROM to pick a stage by name (stage-linux); original exports linux+darwin tars, ported as the default linux build only."
+}

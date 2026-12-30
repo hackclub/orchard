@@ -1,0 +1,13 @@
+{
+  "source": "dockerfile_test.go:testDockerfileDirs",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600",
+    "foo": "0600"
+  },
+  "expect": "build",
+  "notes": "COPY of a file to an explicit path and to / plus RUN writes in the default workdir; context and dockerfile share one dir."
+}

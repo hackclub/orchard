@@ -5,6 +5,7 @@ GUEST_BIN=$2
 BUILDKIT_TGZ=$3
 RAILPACK_TGZ=$4
 INIT=$5
+SPROUT_BIN=$6
 R=$(mktemp -d)
 mkdir -p "$R/etc/apk"
 cp -r /etc/apk/keys "$R/etc/apk/"
@@ -18,6 +19,7 @@ tar -xzf "$BUILDKIT_TGZ" -C "$R/usr/local" bin/buildkitd bin/buildctl bin/buildk
 ln -sf buildkit-runc "$R/usr/local/bin/runc"
 tar -xzf "$RAILPACK_TGZ" -C "$R/usr/local/bin" railpack
 install -m 0755 "$GUEST_BIN" "$R/usr/local/bin/fc-guest"
+install -m 0755 "$SPROUT_BIN" "$R/usr/local/bin/sprout"
 install -m 0755 "$INIT" "$R/init"
 for d in proc sys dev run tmp cache workspace orchard-build root; do mkdir -p "$R/$d"; done
 ln -sf /run/resolv.conf "$R/etc/resolv.conf"

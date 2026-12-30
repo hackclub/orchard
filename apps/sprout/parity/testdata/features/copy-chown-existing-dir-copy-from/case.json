@@ -1,0 +1,10 @@
+{
+  "source": "dockerfile_test.go:testCopyChownExistingDir",
+  "file": "Dockerfile",
+  "target": "copy_from",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": { "Dockerfile.web": "0600" },
+  "expect": "build",
+  "notes": "COPY --from without --chown preserves source uid/gid, creates missing dest dir as root, and copies dir/. contents into an existing dir without touching its ownership."
+}

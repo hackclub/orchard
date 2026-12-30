@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_test.go:testDockerfileFromGit",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "build",
+  "notes": "Dockerfile from the first git commit (branch first): COPY --from=build foo bar with a source path relative to the build stage root. Original context was a git repo over HTTP (#first); ported to a local context, so no fallback needed."
+}

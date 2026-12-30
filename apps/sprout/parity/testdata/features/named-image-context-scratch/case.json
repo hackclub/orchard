@@ -1,0 +1,13 @@
+{
+  "source": "dockerfile_test.go:testNamedImageContextScratch",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {},
+  "expect": "build",
+  "notes": "named context maps busybox to docker-image://scratch; COPY heredoc into it yields only /out. Dockerfile starts with a tab-only line. expected fallback",
+  "frontendAttrs": {
+    "context:busybox": "docker-image://scratch"
+  }
+}

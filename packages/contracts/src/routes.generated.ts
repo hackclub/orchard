@@ -54,6 +54,8 @@ export const routes: GeneratedRoute[] = [
   { method: 'PATCH', path: '/admin/instance-settings/public-ports', auth: 'superadmin' },
   { method: 'GET', path: '/admin/instance-settings/resource-limits', auth: 'superadmin' },
   { method: 'PATCH', path: '/admin/instance-settings/resource-limits', auth: 'superadmin' },
+  { method: 'GET', path: '/admin/instance-settings/sprout', auth: 'superadmin' },
+  { method: 'PATCH', path: '/admin/instance-settings/sprout', auth: 'superadmin' },
   { method: 'GET', path: '/admin/instance-settings/userspace-scheduling', auth: 'superadmin' },
   { method: 'PATCH', path: '/admin/instance-settings/userspace-scheduling', auth: 'superadmin' },
   { method: 'GET', path: '/admin/networking/dns', auth: 'superadmin' },

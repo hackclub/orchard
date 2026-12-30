@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_heredoc_test.go:testRunFakeHeredoc",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "build",
+  "notes": "SHELL [\"/bin/awk\"] changes the interpreter that receives the RUN heredoc body."
+}

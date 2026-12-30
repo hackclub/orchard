@@ -1,0 +1,13 @@
+{
+  "source": "dockerfile_test.go:testUlimit",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {},
+  "expect": "build",
+  "notes": "ulimit frontend opt applies to RUN; /ulimit must be 1062. expected fallback",
+  "frontendAttrs": {
+    "ulimit": "nofile=1062:1062"
+  }
+}

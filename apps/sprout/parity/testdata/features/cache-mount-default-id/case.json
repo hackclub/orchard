@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_mount_test.go:testCacheMountDefaultID",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "build",
+  "notes": "Cache mount id defaults to the target path, so same target shares and different targets do not."
+}

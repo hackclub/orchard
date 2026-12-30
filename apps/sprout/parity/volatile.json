@@ -1,0 +1,148 @@
+[
+  {
+    "pattern": "**/.next/static",
+    "reason": "Next.js names a directory here after a random build id"
+  },
+  {
+    "pattern": "**/.next/server",
+    "reason": "Next.js server chunks embed the random build id and chunk hashes that change between builds"
+  },
+  {
+    "pattern": "**/.next/*-manifest.json",
+    "reason": "Next.js manifests list the random build id and chunk hashes"
+  },
+  {
+    "pattern": "**/.next/*-manifest.js",
+    "reason": "Next.js manifests list the random build id and chunk hashes"
+  },
+  {
+    "pattern": "**/.next/BUILD_ID",
+    "reason": "Next.js generates a random build id per build"
+  },
+  {
+    "pattern": "**/.next/cache",
+    "reason": "Next.js build cache entries carry timestamps and random ids"
+  },
+  {
+    "pattern": "**/.next/trace",
+    "reason": "Next.js build trace records wall-clock timings"
+  },
+  {
+    "pattern": "**/.output",
+    "reason": "Nuxt/Nitro names its asset directory after a random build id and records the build time in nitro.json"
+  },
+  {
+    "pattern": "**/build/client",
+    "reason": "SvelteKit and React Router write a version string derived from the build time into client assets"
+  },
+  {
+    "pattern": "**/build/server",
+    "reason": "SvelteKit and React Router write a version string derived from the build time into server assets"
+  },
+  {
+    "pattern": "**/dist/client",
+    "reason": "Astro and Vite SSR builds embed build-time hashes in client assets"
+  },
+  {
+    "pattern": "**/dist/server",
+    "reason": "Astro and Vite SSR builds embed build-time hashes in server assets"
+  },
+  {
+    "pattern": "**/public/assets",
+    "reason": "Vite Ruby fingerprints assets whose bytes the build itself regenerates nondeterministically"
+  },
+  {
+    "pattern": "**/public/packs",
+    "reason": "Shakapacker fingerprints assets whose bytes the build itself regenerates nondeterministically"
+  },
+  {
+    "pattern": "**/node-compile-cache",
+    "reason": "Node's on-disk compile cache stores V8 code caches keyed by file mtimes"
+  },
+  {
+    "pattern": "**/.cache/nuxt/compile-cache",
+    "reason": "Node's on-disk compile cache stores V8 code caches keyed by file mtimes"
+  },
+  {
+    "pattern": "**/node_modules/.modules.yaml",
+    "reason": "pnpm records the install time in prunedAt"
+  },
+  {
+    "pattern": "**/node_modules/.pnpm-workspace-state*.json",
+    "reason": "pnpm records the install time"
+  },
+  {
+    "pattern": "**/tmp/cache/bootsnap",
+    "reason": "Bootsnap's caches store source mtimes and readdir order"
+  },
+  {
+    "pattern": "**/tmp/local_secret.txt",
+    "reason": "Rails writes a random development secret_key_base when assets are precompiled"
+  },
+  {
+    "pattern": "**/__pycache__",
+    "reason": "CPython bytecode embeds the source file's mtime"
+  },
+  {
+    "pattern": "usr/local/bundle/**/gem_make.out",
+    "reason": "native gem build logs record temporary directory names and compiler output order"
+  },
+  {
+    "pattern": "**/mkmf.log",
+    "reason": "mkmf logs record temporary file names of each compiler probe"
+  },
+  {
+    "pattern": "usr/local/bundle",
+    "reason": "Bundler installs gems on parallel threads and RubyGems changes the process umask while extracting, so directory modes race",
+    "modeOnly": true
+  },
+  {
+    "pattern": "usr/local/share/.cache/yarn",
+    "reason": "Yarn cache file modes differ between two BuildKit builds of the same input; the RUN that writes them also extracts gems, whose extraction flips the process umask",
+    "modeOnly": true
+  },
+  {
+    "pattern": "etc/machine-id",
+    "reason": "systemd and dbus generate a random machine id when installed"
+  },
+  {
+    "pattern": "var/lib/dbus/machine-id",
+    "reason": "dbus generates a random machine id when installed"
+  },
+  {
+    "pattern": "var/cache/fontconfig",
+    "reason": "fontconfig caches record the mtimes of the font directories they index"
+  },
+  {
+    "pattern": "var/cache/ldconfig/aux-cache",
+    "reason": "ldconfig's aux cache records file mtimes and inode numbers"
+  },
+  {
+    "pattern": "var/log",
+    "reason": "package managers append wall-clock timestamps to their logs"
+  },
+  {
+    "pattern": "root/.npm/_logs",
+    "reason": "npm writes one debug log per run, named after the wall-clock time"
+  },
+  {
+    "pattern": "root/.npm/_update-notifier-last-checked",
+    "reason": "npm stores the wall-clock time it last checked for updates"
+  },
+  {
+    "pattern": "**/*.tsbuildinfo",
+    "reason": "TypeScript's incremental build info stores file signatures keyed by mtime"
+  },
+  {
+    "pattern": "**/build/_app",
+    "reason": "SvelteKit names immutable chunks after hashes that include a build-time version string"
+  },
+  {
+    "pattern": "**/build/*.html",
+    "reason": "SvelteKit prerendered pages reference the build-time version string"
+  },
+  {
+    "pattern": "**/node_modules/.vite",
+    "reason": "Vite's dependency pre-bundle cache names chunks with hashes that change between optimize runs"
+  }
+]

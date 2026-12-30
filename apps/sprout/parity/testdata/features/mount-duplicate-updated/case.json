@@ -1,0 +1,14 @@
+{
+  "source": "dockerfile_mount_test.go:testMountDuplicate",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600",
+    "a.txt": "0600",
+    "b.txt": "0600"
+  },
+  "expect": "build",
+  "notes": "Second run of the duplicate-mount test with a.txt changed; output must reflect the new context content (cache invalidation)."
+}

@@ -1,0 +1,13 @@
+{
+  "source": "dockerfile_test.go:testWildcardRenameCache",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600",
+    "file1": "0600"
+  },
+  "expect": "build",
+  "notes": "COPY file* /files/ with a single match into a dir, then RUN ls /files/file1 succeeds."
+}

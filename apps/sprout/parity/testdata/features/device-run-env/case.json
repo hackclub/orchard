@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_rundevice_test.go:testDeviceRunEnv",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "fail",
+  "notes": "RUN --device with a required CDI device; fails unless the daemon has a CDI spec for vendor1.com/device=foo (the test installs one that injects FOO=injected); expected fallback."
+}

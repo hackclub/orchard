@@ -1,0 +1,17 @@
+{
+  "source": "dockerfile_test.go:testReproSourceDateEpoch",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {
+    "SOURCE_DATE_EPOCH": "1673354096"
+  },
+  "secrets": {},
+  "modes": {
+    "foo": "0600"
+  },
+  "expect": "build",
+  "notes": "COPY --link under SOURCE_DATE_EPOCH (moby/buildkit#4746); original digest sha256:9f75e4bdbf3d825acb36bb603ddef4a25742afb8ccb674763ffc611ae047d8a6 with rewrite-timestamp. expected fallback",
+  "frontendAttrs": {
+    "platform": "linux/amd64"
+  }
+}

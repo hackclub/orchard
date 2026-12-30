@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_runnetwork_test.go:testRunNoNetwork",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "build",
+  "notes": "RUN --network=none has no eth0 while the next RUN does (non-rootless variant of the test); expected fallback."
+}

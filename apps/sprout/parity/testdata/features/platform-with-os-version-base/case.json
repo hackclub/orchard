@@ -1,0 +1,10 @@
+{
+  "source": "dockerfile_test.go:testPlatformWithOSVersion",
+  "file": "Dockerfile",
+  "target": "base",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {},
+  "expect": "build",
+  "notes": "ARG TARGETOSVERSION (empty on linux) and TARGETPLATFORM expanded inside COPY heredocs; target=base so the reg stage is unreachable. Adapted: the registry image in stage reg is replaced by busybox."
+}

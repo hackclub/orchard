@@ -1,0 +1,15 @@
+{
+  "source": "dockerfile_test.go:testPlatformArgsExplicit",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {
+    "TARGETOS": "freebsd"
+  },
+  "secrets": {},
+  "modes": {},
+  "expect": "build",
+  "notes": "FROM --platform=$BUILDPLATFORM with a foreign target platform; TARGETPLATFORM is darwin/ppc64le and a build-arg overrides TARGETOS to freebsd. expected fallback",
+  "frontendAttrs": {
+    "platform": "darwin/ppc64le"
+  }
+}

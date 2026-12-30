@@ -1,0 +1,10 @@
+{
+  "source": "dockerfile_test.go:testOnBuildWithChildStage",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {},
+  "expect": "build",
+  "notes": "ONBUILD from the parent fires in base but not again in child that inherits from base (moby/buildkit#5578); /step1 /step2 /step3 must exist. Adapted: the registry-pushed parent image is replaced by an in-Dockerfile stage, since ONBUILD triggers also fire when a stage inherits from another stage."
+}

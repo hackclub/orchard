@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_targets_test.go:testTargetsList",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "fail",
+  "notes": "Default target is the last stage (binary FROM second) which runs RUN false; the unnamed stage must be pruned."
+}

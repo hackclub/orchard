@@ -1,0 +1,13 @@
+{
+  "source": "dockerfile_test.go:testCopyInvalidChmod",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600",
+    "foo": "0600"
+  },
+  "expect": "fail",
+  "notes": "COPY --chmod=64a is not octal and must fail: invalid chmod parameter: '64a'."
+}

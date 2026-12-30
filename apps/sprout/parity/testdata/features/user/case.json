@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_test.go:testUser",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "build",
+  "notes": "USER by name, uid, name:group, uid:gid, unknown uid:gid, supplementary groups from /etc/group, Dockerfile comments between continuation lines; final image has Config.User nobody and /rootuser, /daemonuser from a 0777 dir."
+}

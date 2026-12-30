@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_test.go:testDockerfileLowercase",
+  "file": "dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "dockerfile": "0600"
+  },
+  "expect": "build",
+  "notes": "Only a lowercase dockerfile exists; the frontend falls back to it when no filename is given (with --opt filename=dockerfile the fallback path is bypassed)."
+}

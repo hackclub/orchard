@@ -1,0 +1,13 @@
+{
+  "source": "dockerfile_test.go:testPlatformArgsImplicit",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "foo": "0600",
+    "foo2": "0600"
+  },
+  "expect": "build",
+  "notes": "FROM build-${TARGETOS} expands the implicit TARGETOS meta arg to pick a stage name; runtime.GOOS resolved to linux."
+}

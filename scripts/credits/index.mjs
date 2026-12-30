@@ -46,6 +46,14 @@ const COMPONENTS = [
   { id: 'gateway', name: 'Gateway', dir: 'apps/gateway', kind: 'go', goos: ['linux'] },
   { id: 'r2-proxy', name: 'R2 proxy', dir: 'apps/r2-proxy', kind: 'go', goos: ['linux'] },
   { id: 'fc-builder', name: 'Fast builder', dir: 'apps/fc-builder', kind: 'go', goos: ['linux'] },
+  {
+    id: 'sprout',
+    name: 'Sprout builder',
+    dir: 'apps/sprout',
+    kind: 'go',
+    packages: ['./cmd/sprout'],
+    goos: ['linux']
+  },
   { id: 'registry', name: 'Template registry', dir: 'apps/registry', kind: 'go', goos: ['linux'] },
   { id: 'docs', name: 'Docs', dir: 'apps/docs', kind: 'astro', extra: ['pagefind'] },
   {
@@ -91,7 +99,7 @@ const NOTICES = [
   {
     file: 'apps/fc-builder/THIRD_PARTY_NOTICES.txt',
     title: 'the Orchard fast builder',
-    in: ['fc-builder']
+    in: ['fc-builder', 'sprout']
   },
   {
     file: 'apps/registry/THIRD_PARTY_NOTICES.txt',
@@ -440,7 +448,10 @@ function holdersIn(rest) {
   return [
     rest
       .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-      .replace(/\s*<[^>]*>/g, '')
+      .split(/\s*<[^>]*>/)
+      .join('')
+      .split(/[<>]/)
+      .join('')
       .replace(/\s*\((https?:\/\/|mailto:|www\.)[^)]*\)/gi, '')
       .replace(/all rights reserved\.?/i, '')
       .replace(/\bthese people\b/, 'contributors')
@@ -475,12 +486,18 @@ function githubOwner(url) {
   return url.match(/^https:\/\/github\.com\/([^/]+)/)?.[1] ?? null;
 }
 
+function withoutFirst(text, pattern) {
+  const match = pattern.exec(text);
+  return match ? text.slice(0, match.index) + text.slice(match.index + match[0].length) : text;
+}
+
 function personName(person) {
   if (!person) return null;
   if (typeof person === 'string') {
     return (
-      person
-        .replace(/\s*<[^>]*>/, '')
+      withoutFirst(person, /\s*<[^>]*>/)
+        .split(/[<>]/)
+        .join('')
         .replace(/\s*\([^)]*\)/, '')
         .trim() || null
     );

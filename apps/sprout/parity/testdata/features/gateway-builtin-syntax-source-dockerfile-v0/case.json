@@ -1,0 +1,10 @@
+{
+  "source": "dockerfile_test.go:testGatewayBuiltinSyntaxSourceDockerfileV0",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {},
+  "expect": "build",
+  "notes": "# syntax= directive after a leading blank line; original test ran via gateway.v0 with source=dockerfile.v0 which ignores the directive. expected fallback"
+}

@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_mount_test.go:testMountInvalid",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "fail",
+  "notes": "Unknown --mount key typ must fail (unexpected key 'typ'); the Dockerfile lines are tab-indented as in the test."
+}

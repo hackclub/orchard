@@ -1,0 +1,10 @@
+{
+  "source": "dockerfile_test.go:testCopyChownExistingDir",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": { "Dockerfile.web": "0600" },
+  "expect": "build",
+  "notes": "COPY --from --chown into new and existing dirs: new dirs and copied contents take the chown, pre-existing dest dirs/files keep their ownership; Dockerfile is a symlink; comment lines inside RUN continuation."
+}

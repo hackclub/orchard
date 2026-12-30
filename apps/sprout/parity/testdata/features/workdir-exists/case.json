@@ -1,0 +1,10 @@
+{
+  "source": "dockerfile_test.go:testWorkdirExists",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": { "Dockerfile": "0600" },
+  "expect": "build",
+  "notes": "WORKDIR on an existing directory must not change its ownership (stays user:user while USER is root)."
+}

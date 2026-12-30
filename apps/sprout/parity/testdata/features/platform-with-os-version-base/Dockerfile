@@ -1,0 +1,12 @@
+
+FROM busybox AS reg
+
+FROM scratch AS base
+ARG TARGETOSVERSION
+COPY <<EOF /osversion
+${TARGETOSVERSION}
+EOF
+ARG TARGETPLATFORM
+COPY <<EOF /targetplatform
+${TARGETPLATFORM}
+EOF

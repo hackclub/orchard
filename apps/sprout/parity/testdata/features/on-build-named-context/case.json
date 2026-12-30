@@ -1,0 +1,10 @@
+{
+  "source": "dockerfile_test.go:testOnBuildNamedContext",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {},
+  "expect": "build",
+  "notes": "ONBUILD COPY --from references a stage that only exists in the consuming Dockerfile, adding a new graph dependency at trigger time; /bar must be 'hello'. Adapted: the OCI-layout named context 'base' is replaced by an in-Dockerfile stage carrying the ONBUILD trigger."
+}

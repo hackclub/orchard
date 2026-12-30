@@ -1,0 +1,10 @@
+{
+  "source": "dockerfile_test.go:testStepNames",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {},
+  "expect": "build",
+  "notes": "WORKDIR creates /out, RUN writes into it, then COPY --from=<stage> --chmod=0644 of a directory into scratch; original asserted progress vertex names."
+}

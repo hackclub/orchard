@@ -1,0 +1,14 @@
+{
+  "source": "dockerfile_secrets_test.go:testSecretFileParams",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {
+    "mysecret": "pw"
+  },
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "build",
+  "notes": "Secret mount with id defaulted from target basename, mode/uid/gid options, and no stub file left after the RUN."
+}

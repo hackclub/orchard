@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_targets_test.go:testTargetsList",
+  "file": "Dockerfile",
+  "target": "build",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "build",
+  "notes": "Building a named target must only run that stage, never the failing RUN false stages."
+}

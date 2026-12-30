@@ -1,0 +1,15 @@
+{
+  "source": "dockerfile_test.go:testReproSourceDateEpoch",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {
+    "SOURCE_DATE_EPOCH": "1673354096"
+  },
+  "secrets": {},
+  "modes": {},
+  "expect": "build",
+  "notes": "touch with past/future mtimes and rm across layers under SOURCE_DATE_EPOCH; base history timestamps stay intact. Original expected digest sha256:04e5d0cbee3317c79f50494cfeb4d8a728402a970ef32582ee47c62050037e3f with oci-mediatypes and rewrite-timestamp exporter attrs.",
+  "frontendAttrs": {
+    "platform": "linux/amd64"
+  }
+}

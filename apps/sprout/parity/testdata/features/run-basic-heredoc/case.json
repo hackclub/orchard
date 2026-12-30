@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_heredoc_test.go:testRunBasicHeredoc",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "build",
+  "notes": "RUN heredoc body executed as a multi-line script by the default /bin/sh -c shell."
+}

@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_mount_test.go:testMountTmpfsSize",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "build",
+  "notes": "tmpfs size=128m option on /dev/shm is visible in mount output (size=131072k)."
+}

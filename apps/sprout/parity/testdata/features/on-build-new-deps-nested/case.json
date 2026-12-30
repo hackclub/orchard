@@ -1,0 +1,10 @@
+{
+  "source": "dockerfile_test.go:testOnBuildNewDeps",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {},
+  "expect": "build",
+  "notes": "nested ONBUILD chain: a trigger uses RUN --mount=type=bind,from=<stage> whose stage itself runs another stage's ONBUILD COPY --from=<image>; /bar='foo', /bar3='bar3'. Adapted: the registry-pushed parent image is replaced by an in-Dockerfile stage, since ONBUILD triggers also fire when a stage inherits from another stage."
+}

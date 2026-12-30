@@ -1,0 +1,10 @@
+{
+  "source": "dockerfile_test.go:testOnBuildWithCacheMount",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {},
+  "expect": "build",
+  "notes": "ONBUILD RUN with a cache mount shares the cache id with a later RUN --mount=type=cache in the inheriting stage; needs a fresh cache (>> appends on reruns). Adapted: the registry-pushed parent image is replaced by an in-Dockerfile stage, since ONBUILD triggers also fire when a stage inherits from another stage."
+}

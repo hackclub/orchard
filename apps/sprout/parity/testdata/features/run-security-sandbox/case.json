@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_runsecurity_test.go:testRunSecuritySandbox",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "build",
+  "notes": "RUN --security=sandbox keeps the default capability set; expected fallback."
+}

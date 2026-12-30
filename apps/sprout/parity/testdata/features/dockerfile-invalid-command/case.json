@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_test.go:testDockerfileInvalidCommand",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "fail",
+  "notes": "Tab-indented instructions parse fine but RUN invalidcmd exits non-zero; error must mention /bin/sh -c invalidcmd and did not complete successfully."
+}

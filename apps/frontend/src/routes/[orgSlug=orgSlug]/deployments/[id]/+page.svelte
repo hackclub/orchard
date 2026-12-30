@@ -179,7 +179,7 @@
 		buildFromRoot?: boolean;
 		buildWithDepot?: boolean;
 		persistentBuildCache?: boolean;
-		builderOverride?: 'firecracker' | 'kubernetes' | null;
+		builderOverride?: 'firecracker' | 'kubernetes' | 'sprout' | null;
 		buildLogs?: string;
 		buildError?: string;
 		buildStepTimestamps?: Record<string, number> | null;
@@ -626,7 +626,7 @@
 	let buildFromRoot = $state(false);
 	let buildWithDepot = $state(false);
 	let persistentBuildCache = $state(false);
-	let builderOverride = $state<'' | 'firecracker' | 'kubernetes'>('');
+	let builderOverride = $state<'' | 'firecracker' | 'kubernetes' | 'sprout'>('');
 
 	const tailscaleEnabled = earlyAccessFlag('tailscale-integration');
 	const tailscale = new TailscaleController({

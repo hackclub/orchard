@@ -1,0 +1,10 @@
+{
+  "source": "dockerfile_test.go:testDefaultEnvWithArgs",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": { "my_arg": "override" },
+  "secrets": {},
+  "modes": { "Dockerfile": "0600", "myscript.sh": "0700" },
+  "expect": "build",
+  "notes": "Build-arg override flows into ENV expansion and %% trimming; /out expected 'my_arg=override my_arg=override my_arg=ov'."
+}

@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_mount_test.go:testMountMetaArg",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "build",
+  "notes": "Global meta ARG redeclared in a stage expands in --mount target."
+}

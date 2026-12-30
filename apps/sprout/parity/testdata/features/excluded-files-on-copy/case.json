@@ -1,0 +1,25 @@
+{
+  "source": "exclude_patterns_test.go:testExcludedFilesOnCopy",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "context/dir1/file-101.png": "0600",
+    "context/dir1/file-102.txt": "0600",
+    "context/dir1/file-103.jpeg": "0600",
+    "context/dir2/file-201.pdf": "0600",
+    "context/dir2/file-202.jpeg": "0600",
+    "context/dir2/file-203.png": "0600",
+    "context/dir3/file-301.mp3": "0600",
+    "context/dir3/file-302.mpeg": "0600",
+    "context/dir4/file-401.txt": "0600",
+    "context/dir1": "0777",
+    "context/dir2": "0777",
+    "context/dir3": "0777",
+    "context/dir4": "0777"
+  },
+  "expect": "build",
+  "notes": "COPY/ADD --exclude patterns with dir sources, wildcard sources, symlinks (incl. dangling) and an exclude-everything case; Dockerfile lives outside the context. expected fallback",
+  "context": "context"
+}

@@ -1,0 +1,10 @@
+{
+  "source": "dockerfile_test.go:testArgDefaultExpansion",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": { "BAR": "123" },
+  "secrets": {},
+  "modes": { "Dockerfile": "0600" },
+  "expect": "build",
+  "notes": "Supplying BAR directly means its default (with the ${FOO:?} error) is never evaluated."
+}

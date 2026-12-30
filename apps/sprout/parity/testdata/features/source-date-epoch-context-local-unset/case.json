@@ -1,0 +1,14 @@
+{
+  "source": "dockerfile_test.go:testSourceDateEpochContextLocalUnset",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {
+    "SOURCE_DATE_EPOCH": "context"
+  },
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "build",
+  "notes": "SOURCE_DATE_EPOCH=context with a local context yields no epoch (no rewritten timestamp). expected fallback"
+}

@@ -1,0 +1,14 @@
+{
+  "source": "dockerfile_secrets_test.go:testSecretAsEnvironWithFileMount",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {
+    "mysecret": "pw"
+  },
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "build",
+  "notes": "Secret exposed both as env= and as a file at an explicit target."
+}

@@ -1,11 +1,19 @@
 FROM golang:1.26-alpine AS build
 WORKDIR /src
-COPY go.mod go.sum ./
+COPY fc-builder/go.mod fc-builder/go.sum ./
 RUN go mod download
-COPY cmd ./cmd
-COPY internal ./internal
+COPY fc-builder/cmd ./cmd
+COPY fc-builder/internal ./internal
 ARG VERSION=dev
 RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X main.Version=${VERSION}" -o /out/ ./cmd/fc-host ./cmd/fc-guest
+
+FROM golang:1.26-alpine AS sprout
+WORKDIR /src
+COPY sprout/go.mod sprout/go.sum ./
+RUN go mod download
+COPY sprout/cmd ./cmd
+COPY sprout/internal ./internal
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/sprout ./cmd/sprout
 
 FROM alpine:3.22 AS assets
 ARG TARGETARCH
@@ -40,15 +48,16 @@ RUN set -eu; \
     install -m 0755 "release-$FIRECRACKER_VERSION-$FC_ARCH/firecracker-$FIRECRACKER_VERSION-$FC_ARCH" /out/firecracker; \
     install -m 0755 "release-$FIRECRACKER_VERSION-$FC_ARCH/jailer-$FIRECRACKER_VERSION-$FC_ARCH" /out/jailer; \
     install -m 0644 vmlinux /out/vmlinux
-COPY rootfs /rootfs-src
+COPY fc-builder/rootfs /rootfs-src
 COPY --from=build /out/fc-guest /rootfs-src/fc-guest
-RUN sh /rootfs-src/build-rootfs.sh /out/rootfs.ext4 /rootfs-src/fc-guest /dl/buildkit.tgz /dl/railpack.tgz /rootfs-src/init
+COPY --from=sprout /out/sprout /rootfs-src/sprout
+RUN sh /rootfs-src/build-rootfs.sh /out/rootfs.ext4 /rootfs-src/fc-guest /dl/buildkit.tgz /dl/railpack.tgz /rootfs-src/init /rootfs-src/sprout
 
 FROM alpine:3.22
 LABEL org.opencontainers.image.source="https://github.com/hackclub/orchard"
 RUN apk add --no-cache iproute2 iptables e2fsprogs tini ca-certificates
 COPY --from=assets /out/ /opt/fc/
 COPY --from=build /out/fc-host /usr/local/bin/fc-host
-COPY THIRD_PARTY_NOTICES.txt /THIRD_PARTY_NOTICES.txt
+COPY fc-builder/THIRD_PARTY_NOTICES.txt /THIRD_PARTY_NOTICES.txt
 EXPOSE 8080 5000
 ENTRYPOINT ["/sbin/tini", "--", "/usr/local/bin/fc-host"]

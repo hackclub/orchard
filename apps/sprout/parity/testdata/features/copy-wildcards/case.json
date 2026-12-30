@@ -1,0 +1,18 @@
+{
+  "source": "dockerfile_test.go:testCopyWildcards",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600",
+    "foo.go": "0600",
+    "bar.go": "0600",
+    "sub": "0700",
+    "sub/dir1": "0700",
+    "sub/dir1/dir2": "0700",
+    "sub/dir1/dir2/foo": "0600"
+  },
+  "expect": "build",
+  "notes": "Wildcard sources into a dir, single wildcard match to a file name, sub/* copies dir contents, mid-path wildcard sub/*/dir2/foo to dir and to file, COPY . all/, and dir sources with trailing slash, /. suffix, and bare dir name all copy contents."
+}

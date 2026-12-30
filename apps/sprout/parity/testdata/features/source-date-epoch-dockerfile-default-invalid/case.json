@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_test.go:testSourceDateEpochDockerfileDefaultInvalid",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "fail",
+  "notes": "non-numeric SOURCE_DATE_EPOCH default must fail with 'invalid SOURCE_DATE_EPOCH: not-a-timestamp'."
+}

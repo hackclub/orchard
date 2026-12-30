@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_heredoc_test.go:testRunComplexHeredoc",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "build",
+  "notes": "Multiple heredocs per RUN: piped heredocs across a line continuation and fd-redirected heredocs (3<<IN1 4<<IN2) next to the script heredoc."
+}

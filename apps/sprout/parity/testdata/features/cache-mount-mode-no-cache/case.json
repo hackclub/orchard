@@ -1,0 +1,10 @@
+{
+  "source": "dockerfile_test.go:testCacheMountModeNoCache",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {},
+  "expect": "build",
+  "notes": "RUN --mount=type=cache with mode=0773 on a fresh cache; ls -l /cache | wc -l must be 2."
+}

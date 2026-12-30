@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_mount_test.go:testMountInvalid",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "fail",
+  "notes": "Unknown RUN flag --mont must fail parsing (unknown flag: --mont, did you mean mount?)."
+}

@@ -1,0 +1,10 @@
+{
+  "source": "dockerfile_test.go:testGlobalArg",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": { "tag": "latest" },
+  "secrets": {},
+  "modes": { "Dockerfile": "0600" },
+  "expect": "build",
+  "notes": "Global ARG default is overridden by a build-arg before being expanded in the FROM image tag."
+}

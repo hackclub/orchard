@@ -1,0 +1,10 @@
+{
+  "source": "dockerfile_test.go:testOutOfOrderStage",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": { "Dockerfile": "0600" },
+  "expect": "fail",
+  "notes": "Same forward stage reference error with a file source path /d2."
+}

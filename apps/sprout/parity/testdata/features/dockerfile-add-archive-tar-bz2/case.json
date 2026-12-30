@@ -1,0 +1,13 @@
+{
+  "source": "dockerfile_test.go:testDockerfileAddArchive",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600",
+    "t.tar.bz2": "0644"
+  },
+  "expect": "build",
+  "notes": "Extension of the gzip variant to bzip2: ADD must detect bz2 by magic bytes and extract /foo. Not in the original test. Archive built with bsdtar --format ustar (uid/gid 0, empty uname/gname, mtime 0) instead of Go archive/tar, so header bytes differ but the single entry foo (0644, content0) matches."
+}

@@ -85,6 +85,7 @@ jobs:
               - '.github/workflows/**'
             fc_builder:
               - 'apps/fc-builder/**'
+              - 'apps/sprout/**'
               - '.github/workflows/**'
             registry:
               - 'apps/registry/**'
@@ -440,6 +441,35 @@ jobs:
           go-version-file: apps/fc-builder/go.mod
       - run: cd apps/fc-builder && go vet ./... && go test -race ./...
 
+  go-sprout:
+    needs: changes
+    if: needs.changes.outputs.fc_builder == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          go-version-file: apps/sprout/go.mod
+          cache-dependency-path: apps/sprout/go.sum
+      - run: cd apps/sprout && go vet ./... && go test ./internal/... -count=1
+      - name: runc from BuildKit v0.31.1
+        run: |
+          curl -fsSL -o /tmp/buildkit.tgz https://github.com/moby/buildkit/releases/download/v0.31.1/buildkit-v0.31.1.linux-amd64.tar.gz
+          echo "1fc78750d0c96bdc18799a3c0b551d6807bd4939e8cd79e357823e467451e16e  /tmp/buildkit.tgz" | sha256sum -c -
+          sudo tar -xzf /tmp/buildkit.tgz -C /usr/local bin/buildkit-runc
+      - name: e2e security and robustness
+        run: |
+          cd apps/sprout
+          go build -o /tmp/sprout ./cmd/sprout
+          go test -c -o /tmp/sprout-e2e.test ./e2e
+          go test -c -o /tmp/sprout-fsx.test ./internal/fsx
+          go test -c -o /tmp/sprout-fileop.test ./internal/fileop
+          sudo /tmp/sprout-fsx.test -test.run TestExtractRejectsTraversal -test.v
+          sudo /tmp/sprout-fileop.test -test.run FastCopy -test.v
+          sudo /tmp/sprout-fsx.test -test.run XXX -test.fuzz FuzzExtract -test.fuzztime 60s -test.fuzzcachedir /tmp/fuzzcache
+          sudo SPROUT_E2E=1 SPROUT_BIN=/tmp/sprout /tmp/sprout-e2e.test -test.v -test.timeout 40m
+
   go-registry:
     needs: changes
     if: needs.changes.outputs.registry == 'true'
@@ -547,11 +577,11 @@ jobs:
           if [ "${{ needs.changes.outputs.frontend }}" = "true" ]; then build frontend apps/frontend/Dockerfile .; fi
           if [ "${{ needs.changes.outputs.server }}" = "true" ]; then build server apps/server/Dockerfile .; build mcp apps/server/Dockerfile.mcp .; fi
           if [ "${{ needs.changes.outputs.r2_proxy }}" = "true" ]; then build r2-proxy apps/r2-proxy/Dockerfile apps/r2-proxy; fi
-          if [ "${{ needs.changes.outputs.fc_builder }}" = "true" ]; then build fc-builder apps/fc-builder/Dockerfile apps/fc-builder; fi
+          if [ "${{ needs.changes.outputs.fc_builder }}" = "true" ]; then build fc-builder apps/fc-builder/Dockerfile apps; fi
 
   ci-ok:
     if: always()
-    needs: [changes, lint, commitlint, secret-scan, audit, frontend, frontend-e2e, typecheck, server-build-test, e2e, hostctl, go-cli, go-gateway, go-r2-proxy, go-fc-builder, go-registry, landing, docs, helm-lint, validate-images]
+    needs: [changes, lint, commitlint, secret-scan, audit, frontend, frontend-e2e, typecheck, server-build-test, e2e, hostctl, go-cli, go-gateway, go-r2-proxy, go-fc-builder, go-sprout, go-registry, landing, docs, helm-lint, validate-images]
     runs-on: ubuntu-latest
     steps:
       - env:

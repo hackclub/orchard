@@ -1,0 +1,10 @@
+{
+  "source": "dockerfile_test.go:testTargetStageNameArg",
+  "file": "Dockerfile",
+  "target": "foo",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": { "Dockerfile": "0600" },
+  "expect": "build",
+  "notes": "TARGETSTAGE automatic arg is only visible after ARG TARGETSTAGE and equals the requested target name: first='value:', second='value:foo'."
+}

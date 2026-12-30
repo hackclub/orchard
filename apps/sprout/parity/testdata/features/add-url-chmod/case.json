@@ -1,0 +1,14 @@
+{
+  "source": "dockerfile_test.go:testAddURLChmod",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {
+    "mode": "400"
+  },
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "build",
+  "notes": "ADD --chmod on HTTP sources with 3-digit, 4-digit (0413) and ARG-expanded modes; RUN with tab-indented continuation lines appends stat output. Test-local http server replaced with a public raw.githubusercontent.com URL; expected fallback."
+}

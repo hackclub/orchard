@@ -1,0 +1,10 @@
+{
+  "source": "dockerfile_test.go:testEagerNamedContextLookup",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {},
+  "expect": "build",
+  "notes": "unreachable stage FROM broken (nonexistent image) is never resolved, so the build succeeds; variant without the named-context opts."
+}

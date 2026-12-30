@@ -1,0 +1,14 @@
+{
+  "source": "dockerfile_heredoc_test.go:testHeredocVarSubstitution",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {
+    "name": "sprout"
+  },
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "build",
+  "notes": "Derived variant: same Dockerfile with --build-arg name=sprout overriding the ARG default inside unquoted heredocs."
+}

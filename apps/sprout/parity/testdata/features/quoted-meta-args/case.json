@@ -1,0 +1,10 @@
+{
+  "source": "dockerfile_test.go:testQuotedMetaArgs",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": { "Dockerfile": "0600" },
+  "expect": "build",
+  "notes": "Quoted meta ARG defaults referencing earlier meta ARGs, re-declared inside a stage to inherit the global value; /out is 'bar-box-foo'."
+}

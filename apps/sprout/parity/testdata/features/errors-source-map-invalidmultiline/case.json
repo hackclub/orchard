@@ -1,0 +1,10 @@
+{
+  "source": "errors_test.go:testErrorsSourceMap",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {},
+  "expect": "fail",
+  "notes": "RUN continued over two lines fails at exec with an error range covering lines 2-3. Lowercase instructions, no trailing newline."
+}

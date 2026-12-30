@@ -1,0 +1,10 @@
+{
+  "source": "dockerfile_addchecksum_test.go:testAddChecksum",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {},
+  "expect": "build",
+  "notes": "ADD --checksum and source URL expanded from ENV. expected fallback Substitution: the test HTTP server is replaced by the immutable v0.31.1 LICENSE on raw.githubusercontent.com and its sha256."
+}

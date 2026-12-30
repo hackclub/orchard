@@ -1,0 +1,14 @@
+{
+  "source": "dockerfile_test.go:testSourceDateEpochWithoutExporter",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {
+    "SOURCE_DATE_EPOCH": "1700000001"
+  },
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "build",
+  "notes": "SOURCE_DATE_EPOCH build-arg sets image created and every history created to 1700000001 even with the exporter epoch disabled; shell-form ENTRYPOINT."
+}

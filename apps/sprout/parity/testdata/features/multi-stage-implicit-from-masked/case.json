@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_test.go:testMultiStageImplicitFrom",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "build",
+  "notes": "A stage named golang masks the golang image: COPY --from=golang must resolve to the stage, not pull the image."
+}

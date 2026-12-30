@@ -1,0 +1,10 @@
+{
+  "source": "dockerfile_test.go:testCopyLinkDotDestDir",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": { "Dockerfile": "0600", "testfile": "0600" },
+  "expect": "build",
+  "notes": "COPY --link with dest . resolved against WORKDIR; expected fallback."
+}

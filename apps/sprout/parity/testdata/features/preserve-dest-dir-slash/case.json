@@ -1,0 +1,10 @@
+{
+  "source": "dockerfile_test.go:testPreserveDestDirSlash",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": { "Dockerfile": "0600", "testfile": "0600" },
+  "expect": "build",
+  "notes": "Trailing slash on a non-existent COPY destination creates a directory and places the file inside it."
+}

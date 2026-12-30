@@ -5,7 +5,7 @@
 	import SettingsList from '$lib/components/ui/SettingsList.svelte';
 	import SettingRow from '$lib/components/ui/SettingRow.svelte';
 
-	type Builder = '' | 'firecracker' | 'kubernetes';
+	type Builder = '' | 'firecracker' | 'kubernetes' | 'sprout';
 
 	let {
 		buildFromRoot = $bindable(false),
@@ -23,11 +23,17 @@
 		onSave: () => void | Promise<void>;
 	} = $props();
 
-	const BUILDERS = [
+	const BASE_BUILDERS = [
 		{ value: '', label: 'Auto' },
 		{ value: 'firecracker', label: 'On' },
 		{ value: 'kubernetes', label: 'Off' }
 	];
+
+	const BUILDERS = $derived(
+		$isSuperAdmin || builderOverride === 'sprout'
+			? [...BASE_BUILDERS, { value: 'sprout', label: 'Sprout' }]
+			: BASE_BUILDERS
+	);
 
 	const AUTO_HINTS = {
 		all: 'Auto uses the fast builder',

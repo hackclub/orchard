@@ -1,0 +1,13 @@
+{
+  "source": "dockerfile_test.go:testDockerfileAddArchive",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600",
+    "t.tar.gz": "0600"
+  },
+  "expect": "build",
+  "notes": "ADD --unpack=false keeps the tar.gz as a plain file at /t.tar.gz; instructions are tab-indented and the file ends with a trailing tab and no final newline. Archive built with bsdtar --format ustar (uid/gid 0, empty uname/gname, mtime 0) instead of Go archive/tar, so header bytes differ but the single entry foo (0644, content0) matches. expected fallback (ADD --unpack flag)."
+}

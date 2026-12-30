@@ -1,0 +1,16 @@
+{
+  "source": "dockerfile_test.go:testCopyChmod",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {
+    "mode": "755"
+  },
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600",
+    "foo": "0600",
+    "bar": "0700"
+  },
+  "expect": "build",
+  "notes": "COPY --chmod with 4-digit, 3-digit, 0 and ARG-expanded modes; implicitly created parent dirs take the chmod mode too (/parent 0777, /parent/sub 0770)."
+}

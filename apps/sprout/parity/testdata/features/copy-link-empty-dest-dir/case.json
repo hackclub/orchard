@@ -1,0 +1,10 @@
+{
+  "source": "dockerfile_test.go:testCopyLinkEmptyDestDir",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": { "Dockerfile": "0600", "testfile": "0600" },
+  "expect": "build",
+  "notes": "COPY --link with a destination expanding to empty resolves to WORKDIR; expected fallback."
+}

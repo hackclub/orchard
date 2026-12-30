@@ -1,0 +1,10 @@
+{
+  "source": "dockerfile_test.go:testContextChangeDirToFile",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": { "Dockerfile": "0600", "foo": "0600" },
+  "expect": "build",
+  "notes": "Second half of the original test (context path foo changed from a dir to a file between builds); a single-file COPY to / must yield file foo='contents2', run after foo-as-directory builds to catch stale context caches."
+}

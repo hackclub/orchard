@@ -1,0 +1,14 @@
+{
+  "source": "dockerfile_test.go:testSymlinkDestination",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600",
+    "t.tar": "0600",
+    "foo": "0600"
+  },
+  "expect": "build",
+  "notes": "ADD extracts a tar whose only entry is a relative symlink /symlink -> ../tmp/symlink-target, then COPY foo /symlink/ must follow the dangling symlink and create /tmp/symlink-target/foo. Tar built with bsdtar ustar, header bytes differ from Go archive/tar."
+}

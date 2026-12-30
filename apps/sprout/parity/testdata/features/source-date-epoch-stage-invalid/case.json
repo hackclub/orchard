@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_test.go:testSourceDateEpochStageInvalid",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "fail",
+  "notes": "SOURCE_DATE_EPOCH naming a stage that is not source-only must fail with 'SOURCE_DATE_EPOCH stage does not meet source-only requirements'. expected fallback"
+}

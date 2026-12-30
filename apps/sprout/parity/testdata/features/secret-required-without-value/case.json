@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_secrets_test.go:testSecretRequiredWithoutValue",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "fail",
+  "notes": "required secret with no provided value must fail (secret mysecret: not found); Dockerfile has a trailing space, tab indent and no final newline."
+}

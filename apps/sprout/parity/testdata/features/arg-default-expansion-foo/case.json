@@ -1,0 +1,10 @@
+{
+  "source": "dockerfile_test.go:testArgDefaultExpansion",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": { "FOO": "123" },
+  "secrets": {},
+  "modes": { "Dockerfile": "0600" },
+  "expect": "build",
+  "notes": "Stage ARG default ${FOO:?msg} succeeds once FOO is provided."
+}

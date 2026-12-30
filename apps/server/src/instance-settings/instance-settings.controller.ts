@@ -4,6 +4,8 @@ import {
   FAST_BUILDER_ROUTINGS,
   InstanceSettingsService,
   parseFastBuilderRouting,
+  parseSproutRouting,
+  SPROUT_ROUTINGS,
   parsePortRange,
   type DatabaseToggle,
   type PortRange
@@ -128,5 +130,32 @@ export class InstanceSettingsController {
       );
     await this.settings.setFastBuilderRouting(value);
     return this.fastBuilderView();
+  }
+
+  private async sproutView() {
+    return {
+      ...(await this.settings.getSproutRoutingState()),
+      available: new FirecrackerClient().enabled,
+      flagConfigured: this.analytics.configured
+    };
+  }
+
+  @Get('sprout')
+  async getSprout() {
+    return this.sproutView();
+  }
+
+  @Patch('sprout')
+  async setSprout(@Body() body: { value?: unknown }) {
+    const value =
+      body?.value === null
+        ? null
+        : parseSproutRouting(typeof body?.value === 'string' ? body.value : null);
+    if (value === null && body?.value !== null)
+      throw new BadRequestException(
+        `value must be one of ${SPROUT_ROUTINGS.join(', ')}, or null for the default`
+      );
+    await this.settings.setSproutRouting(value);
+    return this.sproutView();
   }
 }

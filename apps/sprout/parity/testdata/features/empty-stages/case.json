@@ -1,0 +1,10 @@
+{
+  "source": "dockerfile_test.go:testEmptyStages",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {},
+  "expect": "fail",
+  "notes": "Dockerfile with only a global ARG must fail with 'dockerfile contains no stages to build'."
+}

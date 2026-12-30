@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_mount_test.go:testMountEnvVar",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "build",
+  "notes": "ENV variables are expanded in --mount target values."
+}

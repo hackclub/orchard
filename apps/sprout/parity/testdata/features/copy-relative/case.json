@@ -1,0 +1,13 @@
+{
+  "source": "dockerfile_test.go:testCopyRelative",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600",
+    "foo": "0600"
+  },
+  "expect": "build",
+  "notes": "Relative WORKDIR chaining (WORKDIR test2 after /test1, WORKDIR ..), COPY/ADD to ./, ./bar/baz (creates parents), absolute dir dest, COPY . . and ../ relative dest."
+}

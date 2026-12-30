@@ -1,0 +1,10 @@
+{
+  "source": "dockerfile_test.go:testCopyChownCreateDest",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": { "group": "user" },
+  "secrets": {},
+  "modes": { "Dockerfile": "0600" },
+  "expect": "build",
+  "notes": "COPY --chown by user/group name (resolved from image passwd/group) with ENV and ARG expansion in the flag; created dest dir takes the chown."
+}

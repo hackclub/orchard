@@ -1,0 +1,13 @@
+{
+  "source": "dockerfile_test.go:testCopyInvalidChmod",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600",
+    "foo": "0600"
+  },
+  "expect": "fail",
+  "notes": "COPY --chmod=10000 exceeds 07777 and must fail."
+}

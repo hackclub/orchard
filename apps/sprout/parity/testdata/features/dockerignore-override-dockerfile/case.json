@@ -1,0 +1,17 @@
+{
+  "source": "dockerfile_test.go:testDockerignoreOverride",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600",
+    "Dockerfile.dockerignore": "0600",
+    "Dockerfile2": "0600",
+    "Dockerfile2.dockerignore": "0600",
+    "foo": "0600",
+    "bar": "0600"
+  },
+  "expect": "build",
+  "notes": "Dockerfile.dockerignore next to the Dockerfile replaces .dockerignore and excludes bar from COPY . ."
+}

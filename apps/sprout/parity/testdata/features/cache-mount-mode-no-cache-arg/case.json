@@ -1,0 +1,15 @@
+{
+  "source": "dockerfile_test.go:testCacheMountModeNoCache",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {
+    "FOO": "def"
+  },
+  "secrets": {},
+  "modes": {},
+  "expect": "build",
+  "notes": "same cache mount with ARG override and no-cache, which also starts the cache mount empty so /out is '2'; expected fallback for no-cache if sprout does not model it.",
+  "frontendAttrs": {
+    "no-cache": ""
+  }
+}

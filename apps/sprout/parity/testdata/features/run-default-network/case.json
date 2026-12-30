@@ -1,0 +1,12 @@
+{
+  "source": "dockerfile_runnetwork_test.go:testRunDefaultNetwork",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600"
+  },
+  "expect": "build",
+  "notes": "Default RUN network has an eth0 interface (bridge/CNI provider); fails on host-network or rootless workers."
+}
