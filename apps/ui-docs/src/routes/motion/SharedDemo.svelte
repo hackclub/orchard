@@ -67,7 +67,11 @@
         All apps
       </a>
       <div class="head">
-        <span class="icon icon--lg icon--{open.color}" {@attach shared(`app-icon-${open.id}`)}>
+        <span
+          class="icon icon--lg icon--{open.color}"
+          data-tile
+          {@attach shared(`app-icon-${open.id}`)}
+        >
           <Icon size={28} aria-hidden="true" />
         </span>
         <div class="min-w-0">
@@ -90,7 +94,7 @@
         {@const Icon = app.icon}
         <li>
           <a class="app" href="?app={app.id}" data-sveltekit-noscroll {@attach lift('row')}>
-            <span class="icon icon--{app.color}" {@attach shared(`app-icon-${app.id}`)}>
+            <span class="icon icon--{app.color}" data-tile {@attach shared(`app-icon-${app.id}`)}>
               <Icon size={16} aria-hidden="true" />
             </span>
             <span class="name" {@attach shared(`app-name-${app.id}`)}>{app.name}</span>
@@ -159,13 +163,12 @@
     place-items: center;
     width: 1.75rem;
     height: 1.75rem;
-    border-radius: var(--radius-control-sm);
-    corner-shape: var(--corner-capsule);
+    border-radius: calc(var(--radius-tile) * var(--corner-scale));
+    corner-shape: var(--corner);
   }
   .icon--lg {
     width: 4rem;
     height: 4rem;
-    border-radius: calc(var(--radius-card) * var(--corner-scale));
   }
   .icon--blue {
     background: var(--blue-9);
