@@ -204,7 +204,10 @@
 		description="Decide what a group from an instance provider is allowed to create or become."
 	>
 		{#if loading}
-			<Skeleton height="6rem" rounded="var(--radius-card)" />
+			<Skeleton
+				height="6rem"
+				rounded="calc((var(--radius-card) - var(--card-pad)) * var(--corner-scale))"
+			/>
 		{:else if loadError || !policy}
 			<Alert tone="error">
 				{loadError}

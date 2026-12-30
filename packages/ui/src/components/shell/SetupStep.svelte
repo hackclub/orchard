@@ -141,8 +141,8 @@
     padding: var(--space-3);
     overflow: hidden;
     border: 1px solid var(--setup-line);
-    border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-control-lg);
+    corner-shape: var(--corner-capsule);
     background: rgba(255, 255, 255, 0.55);
     color: var(--setup-ink);
     font-feature-settings: var(--font-features-ident);

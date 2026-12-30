@@ -114,8 +114,8 @@
     place-items: center;
     height: 2.5rem;
     overflow: hidden;
-    border-radius: calc(var(--radius-control) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-control);
+    corner-shape: var(--corner-capsule);
     background: var(--bg-sunken);
     box-shadow: inset 0 0 0 0.5px var(--border-default);
     color: var(--text-faint);

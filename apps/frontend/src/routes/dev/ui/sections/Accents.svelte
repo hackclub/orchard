@@ -165,9 +165,9 @@
 	.mini-card {
 		position: relative;
 		padding: var(--space-2) var(--space-4);
-		border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
+		border-radius: calc(var(--radius-panel) * var(--corner-scale));
 		corner-shape: var(--corner);
-		background: var(--bg-surface);
+		background: var(--depth-sheen), var(--bg-surface);
 		box-shadow: var(--shadow-raised);
 		font-size: var(--text-callout);
 		font-weight: var(--weight-medium);

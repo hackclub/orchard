@@ -79,8 +79,8 @@
     min-height: calc(var(--row-list) - var(--space-1) * 2);
     margin: var(--space-1) calc(var(--space-2) * -1);
     padding-inline: var(--space-2);
-    border-radius: calc(var(--radius-control) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-control);
+    corner-shape: var(--corner-capsule);
     color: var(--text-default);
     font-size: var(--text-body);
     line-height: var(--lh-body);

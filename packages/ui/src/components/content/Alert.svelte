@@ -94,8 +94,8 @@
     justify-content: flex-end;
     gap: var(--gap-row) var(--gap-related);
     padding: var(--space-3);
-    border-radius: calc(var(--notice-r) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--notice-r);
+    corner-shape: var(--corner-capsule);
     box-shadow: inset 0 0 0 1px var(--tone-border);
     background: var(--tone-bg);
     color: var(--text-default);
@@ -104,7 +104,8 @@
       box-shadow var(--fade-color) var(--curve-out);
   }
   .notice--tall {
-    --notice-r: var(--radius-card);
+    --notice-r: calc(var(--radius-card) * var(--corner-scale));
+    corner-shape: var(--corner);
   }
   .notice--info {
     --tone-bg: var(--blue-2);
@@ -176,8 +177,8 @@
     padding: 0;
     border: 0;
     background: none;
-    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-control-sm);
+    corner-shape: var(--corner-capsule);
     color: var(--text-muted);
     cursor: pointer;
     --motion-also: background-color var(--fade-color) var(--curve-out);

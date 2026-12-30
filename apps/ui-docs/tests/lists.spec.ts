@@ -107,7 +107,7 @@ test.describe('list components', () => {
     expect(corners.rows).toHaveLength(2);
     for (const { gap, radius } of corners.rows) {
       expect(gap).toBe(4);
-      expect(radius).toBeCloseTo(corners.outer - gap * corners.scale, 1);
+      expect(radius).toBeCloseTo(corners.outer / corners.scale - gap, 1);
     }
   });
 

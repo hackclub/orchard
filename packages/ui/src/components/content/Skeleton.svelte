@@ -5,20 +5,27 @@
   let {
     width = '100%',
     height = undefined,
-    rounded = 'calc(var(--radius-mark) * var(--corner-scale))',
+    rounded = 'var(--radius-control)',
     class: className = ''
   }: SkeletonProps = $props();
 
-  const shape = $derived(/%|999|pill/.test(rounded) ? 'round' : 'var(--corner)');
+  const shape = $derived(
+    /%|999|pill|mark|control|switch|strip/.test(rounded) ? 'round' : 'var(--corner)'
+  );
+  const radius = $derived(
+    shape !== 'round' && /^var\(--radius-[\w-]+\)$/.test(rounded)
+      ? `calc(${rounded} * var(--corner-scale))`
+      : rounded
+  );
 </script>
 
 <div
   class="bone{className ? ` ${className}` : ''}"
   class:bone--line={!height}
-  style:--bone-r={rounded}
+  style:--bone-r={radius}
   style:width
   style:height
-  style:border-radius={rounded}
+  style:border-radius={radius}
   style:corner-shape={shape}
   data-allow-clip
   data-bone

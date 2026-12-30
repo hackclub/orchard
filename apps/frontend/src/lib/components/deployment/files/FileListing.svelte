@@ -476,8 +476,8 @@
 		padding: 0 var(--control-pad-sm);
 		margin: 0 calc(var(--space-2) * -1);
 		border: 0;
-		border-radius: calc(var(--radius-mark) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-mark);
+		corner-shape: var(--corner-capsule);
 		background: none;
 		color: inherit;
 		font: inherit;

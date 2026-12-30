@@ -168,13 +168,13 @@
 		--h-fill-hover: color-mix(in oklab, var(--neutral-10) 10%, transparent);
 		--h-edge: color-mix(in oklab, var(--neutral-10) 10%, transparent);
 		--h-pill: color-mix(in oklab, var(--neutral-10) 6%, transparent);
-		--item-r: var(--radius-control-lg);
-		--project-r: calc(var(--item-r) + var(--space-3));
+		--project-r: var(--radius-card);
+		--item-r: calc(var(--radius-card) - var(--space-3));
 		position: relative;
 		min-width: 0;
 		border-radius: calc(var(--project-r) * var(--corner-scale));
 		corner-shape: var(--corner);
-		background: var(--bg-raised);
+		background: var(--depth-sheen), var(--bg-raised);
 		box-shadow: var(--shadow-raised);
 		overflow: clip;
 		isolation: isolate;
@@ -476,8 +476,8 @@
 		gap: var(--space-1);
 		height: var(--control-sm);
 		border: none;
-		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 		font: inherit;
 		font-variation-settings: 'ROND' var(--rond);
 		font-size: var(--text-callout);
@@ -537,7 +537,8 @@
 		gap: var(--gap-related);
 	}
 	.project--dense {
-		--project-r: calc(var(--item-r) + var(--space-2));
+		--project-r: var(--radius-panel);
+		--item-r: calc(var(--radius-panel) - var(--space-2));
 	}
 	.project--dense .cards {
 		padding: var(--space-2);

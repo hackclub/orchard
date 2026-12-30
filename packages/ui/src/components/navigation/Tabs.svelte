@@ -136,7 +136,7 @@
             {@const Icon = item.icon}
             <Icon size={16} strokeWidth={1.75} aria-hidden="true" />
           {/if}
-          <span>{item.label}</span>
+          <span class="ui-held" data-label={item.label}><span>{item.label}</span></span>
           {#if item.count !== undefined}<span class="count">{item.count}</span>{/if}
           {#if item.badge !== undefined}<span class="badge">{item.badge}</span>{/if}
         {/if}
@@ -164,15 +164,17 @@
   }
   .tabs--pill {
     display: inline-flex;
-    border-radius: calc(var(--tabs-radius) * var(--corner-scale));
-    corner-shape: var(--corner-switch);
+    border-radius: var(--tabs-radius);
+    corner-shape: var(--corner-capsule);
     background: var(--bg-active);
+    box-shadow: var(--depth-recessed);
   }
   .tabs--toolbar {
     display: inline-flex;
-    border-radius: calc(var(--tabs-radius) * var(--corner-scale));
-    corner-shape: var(--corner-switch);
+    border-radius: var(--tabs-radius);
+    corner-shape: var(--corner-capsule);
     background: var(--fill-soft);
+    box-shadow: var(--depth-recessed);
   }
   .track {
     position: relative;
@@ -235,8 +237,8 @@
     height: var(--tab-h);
     padding: 0;
     border: none;
-    border-radius: calc(var(--radius-inner) * var(--corner-scale));
-    corner-shape: var(--corner-switch);
+    border-radius: var(--radius-inner);
+    corner-shape: var(--corner-capsule);
     background: var(--fill-soft);
     color: var(--text-muted);
     cursor: pointer;
@@ -302,6 +304,7 @@
   }
   .tab--active {
     color: var(--text-default);
+    font-weight: var(--weight-semibold);
   }
   .tab--disabled {
     color: var(--text-faint);
@@ -321,21 +324,21 @@
   .tab--pill {
     height: var(--tab-h);
     padding: 0 var(--control-pad);
-    border-radius: calc(var(--radius-inner) * var(--corner-scale));
-    corner-shape: var(--corner-switch);
+    border-radius: var(--radius-inner);
+    corner-shape: var(--corner-capsule);
   }
   .tab--toolbar {
     height: var(--tab-h);
     padding: 0 var(--control-pad);
-    border-radius: calc(var(--radius-inner) * var(--corner-scale));
-    corner-shape: var(--corner-switch);
+    border-radius: var(--radius-inner);
+    corner-shape: var(--corner-capsule);
     font-size: var(--text-callout);
   }
   .tab--underline {
     min-height: 2.25rem;
     padding: 0 var(--control-pad);
-    border-radius: calc(var(--radius-control) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-control);
+    corner-shape: var(--corner-capsule);
   }
   @media (pointer: coarse) {
     .tabs {
@@ -370,17 +373,20 @@
     pointer-events: none;
   }
   .ink--pill {
-    border-radius: calc(var(--radius-inner) * var(--corner-scale));
-    corner-shape: var(--corner-switch);
+    border-radius: var(--radius-inner);
+    corner-shape: var(--corner-capsule);
   }
   .ink--toolbar {
-    border-radius: calc(var(--radius-inner) * var(--corner-scale));
-    corner-shape: var(--corner-switch);
+    border-radius: var(--radius-inner);
+    corner-shape: var(--corner-capsule);
   }
   .ink--pill,
   .ink--toolbar {
-    background: color-mix(in oklab, var(--bg-raised), var(--on-solid) 16%);
-    box-shadow: var(--mark-edge), var(--shadow-raised);
+    background: var(--depth-sheen), color-mix(in oklab, var(--bg-raised), var(--on-solid) 16%);
+    box-shadow: var(--depth-raised);
+  }
+  .tabs:has(.tab--active:active) :is(.ink--pill, .ink--toolbar) {
+    box-shadow: var(--depth-pressed);
   }
   .ink--underline::after {
     content: '';
@@ -394,6 +400,7 @@
   }
 
   .count {
+    font-weight: var(--weight-medium);
     color: var(--text-muted);
     font-size: var(--text-callout);
     font-variant-numeric: tabular-nums;
@@ -408,8 +415,8 @@
     min-width: 1.25rem;
     height: 1.25rem;
     padding: 0 0.375rem;
-    border-radius: calc(var(--radius-mark) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-mark);
+    corner-shape: var(--corner-capsule);
     background: var(--fill-medium);
     color: var(--text-default);
     font-size: var(--text-caption);

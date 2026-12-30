@@ -89,7 +89,8 @@
       {@const Glyph = opt.icon}
       <Glyph size={size === 'lg' ? 20 : 16} strokeWidth={1.75} aria-hidden="true" />
     {/if}
-    {#if !iconOnly}<span class="text" {@attach opt.tip ? undefined : fullText}>{opt.label}</span
+    {#if !iconOnly}<span class="ui-held" data-label={opt.label}
+        ><span class="text" {@attach opt.tip ? undefined : fullText}>{opt.label}</span></span
       >{/if}
   </button>
 {/snippet}
@@ -143,7 +144,7 @@
     --seg-pad: calc(var(--space-1) / 2);
     --seg-radius: var(--radius-switch);
     --radius-inner: calc(var(--seg-radius) - var(--seg-pad));
-    --seg-inner: calc(var(--radius-inner) * var(--corner-scale));
+    --seg-inner: var(--radius-inner);
     position: relative;
     max-width: 100%;
     display: inline-flex;
@@ -152,9 +153,10 @@
     width: fit-content;
     height: var(--ctl-h);
     padding: var(--seg-pad);
-    border-radius: calc(var(--seg-radius) * var(--corner-scale));
-    corner-shape: var(--corner-switch);
+    border-radius: var(--seg-radius);
+    corner-shape: var(--corner-capsule);
     background: var(--bg-active);
+    box-shadow: var(--depth-recessed);
     isolation: isolate;
     transition: opacity var(--fade-color) var(--curve-out);
   }
@@ -188,11 +190,21 @@
     top: 0;
     left: 0;
     border-radius: var(--seg-inner);
-    corner-shape: var(--corner-switch);
-    background: color-mix(in oklab, var(--bg-raised), var(--on-solid) 16%);
-    box-shadow: var(--mark-edge), var(--elev-1);
+    corner-shape: var(--corner-capsule);
+    background: var(--depth-sheen), color-mix(in oklab, var(--bg-raised), var(--on-solid) 16%);
+    box-shadow: var(--depth-raised);
+    transition: box-shadow var(--fade-color) var(--curve-out);
     pointer-events: none;
     will-change: transform;
+  }
+  .seg--icons .thumb {
+    box-shadow: var(--mark-edge), var(--depth-raised);
+  }
+  .seg:has(.opt--active:active) .thumb {
+    box-shadow: var(--depth-pressed);
+  }
+  .seg--icons:has(.opt--active:active) .thumb {
+    box-shadow: var(--mark-edge), var(--depth-pressed);
   }
   .thumb::after {
     content: '';
@@ -220,7 +232,7 @@
     padding: 0;
     border: none;
     border-radius: var(--seg-inner);
-    corner-shape: var(--corner-switch);
+    corner-shape: var(--corner-capsule);
     background: none;
     color: var(--text-muted);
     font: inherit;
@@ -263,6 +275,9 @@
   .opt:active:not(:disabled, [aria-disabled='true']) {
     color: var(--text-default);
   }
+  .opt--active {
+    font-weight: var(--weight-semibold);
+  }
   .opt:focus-visible {
     outline: var(--focus-ring-width) solid transparent;
   }
@@ -271,7 +286,7 @@
     top: 0;
     left: 0;
     border-radius: var(--seg-inner);
-    corner-shape: var(--corner-switch);
+    corner-shape: var(--corner-capsule);
     pointer-events: none;
     will-change: transform;
   }

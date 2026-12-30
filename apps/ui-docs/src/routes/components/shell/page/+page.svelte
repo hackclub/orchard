@@ -81,7 +81,7 @@
       >
     </State>
     <State label="Own header" align="fill">
-      <Stage width={960} height={360}
+      <Stage width={960} height={380}
         ><Page title="storefront" width="wide"
           >{#snippet header()}<ResourceHeader title="storefront"
               >{#snippet facts()}shop.example.com{/snippet}</ResourceHeader

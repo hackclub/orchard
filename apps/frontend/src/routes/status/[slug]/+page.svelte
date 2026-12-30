@@ -293,7 +293,7 @@
 		overflow: hidden;
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
-		background: var(--bg-surface);
+		background: var(--depth-sheen), var(--bg-surface);
 		box-shadow: var(--shadow-raised);
 	}
 	.sp-comp {
@@ -338,8 +338,7 @@
 		height: 1.5rem;
 	}
 	.sp-bar {
-		border-radius: calc(var(--radius-floor) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-pill);
 		background: var(--status-success);
 		opacity: 0.85;
 	}

@@ -218,6 +218,8 @@
     if (physical()) {
       tween(layer, '--spot-t', '1', timing);
       tween(slash, 'opacity', '0', fade('out'));
+      tween(layer, 'opacity', '1', fade('in'));
+      tween(ghost, 'opacity', '0', fade('out'));
     } else {
       set(layer, '--spot-t', '1');
       set(slash, 'opacity', '0');
@@ -677,8 +679,8 @@
   .plate {
     position: absolute;
     inset: 0;
-    border-radius: calc(var(--radius-control) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-control);
+    corner-shape: var(--corner-capsule);
     background: var(--float-hover);
     box-shadow: inset 0 0 0 0.5px color-mix(in oklab, var(--neutral-10) 6%, transparent);
     transition: background-color var(--fade-color) var(--curve-out);
@@ -722,10 +724,10 @@
   .esc {
     position: absolute;
     padding: 0.125rem 0.375rem;
-    border-radius: calc(var(--radius-floor) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-mark-sm);
+    corner-shape: var(--corner-capsule);
     background: var(--bg-surface);
-    box-shadow: inset 0 0 0 0.5px var(--border-strong);
+    box-shadow: var(--depth-raised);
     color: var(--text-muted);
     font-family: inherit;
     font-size: var(--text-micro);
@@ -777,7 +779,7 @@
     --B: 28px;
     --gap: 0.75rem;
     --R: calc(var(--radius-panel) * var(--corner-scale));
-    --r0: calc(var(--radius-control) * var(--corner-scale));
+    --r0: calc(var(--h0) / 2);
     --w0: 16rem;
     --h0: 2rem;
     --dx: 0px;
@@ -944,8 +946,8 @@
     right: 0.375rem;
     left: 0.375rem;
     height: var(--row-table);
-    border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-control-lg);
+    corner-shape: var(--corner-capsule);
     background: var(--float-hover);
     box-shadow: var(--mark-edge);
     opacity: 0;

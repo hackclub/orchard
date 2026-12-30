@@ -403,9 +403,9 @@
   }
   .frame--grid {
     overflow: clip;
-    border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
+    border-radius: calc(var(--radius-inner, var(--radius-panel)) * var(--corner-scale));
     corner-shape: var(--corner);
-    box-shadow: inset 0 0 0 1px var(--rule);
+    box-shadow: var(--depth-recessed);
     background: var(--bg-raised);
   }
   .sheet--stack {
@@ -436,8 +436,8 @@
   .key:has(.cell--key:focus-visible) {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: calc(var(--space-1) * -1);
-    border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-control-lg);
+    corner-shape: var(--corner-capsule);
   }
   .key .cell--key:focus-visible {
     outline-color: transparent;

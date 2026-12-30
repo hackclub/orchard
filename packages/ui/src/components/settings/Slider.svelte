@@ -246,6 +246,7 @@
     margin-top: -0.125rem;
     border-radius: var(--radius-pill);
     background: var(--bg-active);
+    box-shadow: var(--depth-recessed);
     overflow: hidden;
   }
   .travel {
@@ -287,11 +288,8 @@
     height: var(--knob);
     margin: calc(var(--knob) / -2) 0 0 calc(var(--knob) / -2);
     border-radius: 50%;
-    background: white;
-    box-shadow:
-      0 0 0 0.5px color-mix(in oklab, black 14%, transparent),
-      0 1px 2px color-mix(in oklab, black 14%, transparent),
-      0 3px 8px color-mix(in oklab, black 10%, transparent);
+    background: var(--depth-knob-fill);
+    box-shadow: var(--depth-knob);
     transition: transform calc(var(--hover-out) * var(--motion-move)) var(--curve-out);
   }
   .hit--track {

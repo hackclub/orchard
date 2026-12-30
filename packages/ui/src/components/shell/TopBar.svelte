@@ -76,8 +76,8 @@
     margin: var(--topbar-top) var(--bar-inset, var(--page-gutter)) 0;
     padding: 0 var(--topbar-pad);
     border: 0;
-    border-radius: calc(var(--topbar-radius) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--topbar-radius);
+    corner-shape: var(--corner-capsule);
     box-shadow: var(--shadow-raised);
   }
   .topbar > * {
@@ -115,8 +115,8 @@
     height: var(--control-md);
     padding: 0;
     border: none;
-    border-radius: calc(var(--radius-inner) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-inner);
+    corner-shape: var(--corner-capsule);
     background: var(--fill-soft);
     color: var(--material-text-muted);
     cursor: pointer;
@@ -175,8 +175,8 @@
     width: var(--control-md);
     height: var(--control-md);
     overflow: hidden;
-    border-radius: calc(var(--radius-inner) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-inner);
+    corner-shape: var(--corner-capsule);
     background: var(--fill-medium);
     color: var(--material-text-muted);
     font-size: var(--text-body);

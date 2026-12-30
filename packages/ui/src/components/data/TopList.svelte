@@ -126,10 +126,7 @@
   .fill {
     position: absolute;
     inset: 0;
-    clip-path: inset(
-      0 calc(100% - max(4px, var(--share))) 0 0 round
-        calc(var(--radius-control-sm) * var(--corner-scale))
-    );
+    clip-path: inset(0 calc(100% - max(4px, var(--share))) 0 0 round var(--radius-control-sm));
     background: color-mix(in oklab, var(--bar) 28%, transparent);
     transition:
       background-color var(--fade-color) var(--curve-out),

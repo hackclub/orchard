@@ -24,8 +24,8 @@
     min-width: 0;
     height: 1.25rem;
     padding: 0 var(--gap-control-sm);
-    border-radius: calc(var(--radius-mark) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-mark);
+    corner-shape: var(--corner-capsule);
     font-size: var(--text-micro);
     letter-spacing: 0.01em;
     font-weight: var(--weight-medium);
@@ -40,7 +40,7 @@
   .ui-badge--sm {
     height: 1rem;
     padding: 0 var(--space-1);
-    border-radius: calc(var(--radius-mark-sm) * var(--corner-scale));
+    border-radius: var(--radius-mark-sm);
   }
   .ui-badge-text {
     text-box: trim-both cap alphabetic;

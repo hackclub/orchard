@@ -355,8 +355,8 @@
 		justify-content: center;
 		width: 1.5rem;
 		height: 1.5rem;
-		border-radius: calc(var(--radius-mark) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-mark);
+		corner-shape: var(--corner-capsule);
 		color: var(--surface-muted);
 		transition:
 			background-color var(--fade-color) var(--curve-out),

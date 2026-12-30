@@ -167,7 +167,7 @@
 		min-height: 0;
 		--console-pad: var(--space-3);
 		padding: var(--console-pad);
-		border-radius: calc((var(--console-pad) + var(--radius-control)) * var(--corner-scale));
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--console-bg);
 		box-shadow: var(--shadow-raised);
@@ -201,12 +201,10 @@
 		align-items: center;
 		gap: var(--gap-related);
 		padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
-		border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control-lg);
+		corner-shape: var(--corner-capsule);
 		background: var(--bg-surface);
-		box-shadow:
-			inset 0 0 0 0.5px var(--border-strong),
-			var(--shadow-raised);
+		box-shadow: var(--shadow-raised);
 		color: var(--text-default);
 		font-family: var(--font-sans);
 		font-size: var(--text-footnote);

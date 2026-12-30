@@ -1431,8 +1431,8 @@
 		width: 1.875rem;
 		height: 1.875rem;
 		padding: 0;
-		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 		border: 0;
 		cursor: pointer;
 		background-color: var(--fill-soft);
@@ -1497,7 +1497,7 @@
 		padding: var(--card-pad);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
-		background: var(--bg-surface);
+		background: var(--depth-sheen), var(--bg-surface);
 		box-shadow: var(--shadow-raised);
 	}
 	.metrics-card-head {
@@ -1557,7 +1557,7 @@
 	.metrics-card-skeleton {
 		width: 100%;
 		height: 100%;
-		border-radius: calc(var(--radius-mark) * var(--corner-scale));
+		border-radius: calc((var(--radius-card) - var(--card-pad)) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: linear-gradient(
 			90deg,
@@ -1614,8 +1614,8 @@
 	}
 	.metrics-foot code {
 		padding: 1px var(--space-1);
-		border-radius: calc(var(--radius-mark) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-mark);
+		corner-shape: var(--corner-capsule);
 		background: rgba(120, 120, 128, 0.1);
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
@@ -1675,7 +1675,7 @@
 		gap: var(--gap-row);
 		flex-wrap: wrap;
 		padding: var(--space-3) var(--space-3);
-		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: rgba(120, 120, 128, 0.06);
 		border: 1px solid rgba(120, 120, 128, 0.12);
@@ -1698,8 +1698,8 @@
 		line-height: var(--lh-caption);
 		font-weight: 600;
 		padding: var(--space-1) var(--space-3);
-		border-radius: calc(var(--radius-mark) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 		cursor: pointer;
 		border: 1px solid rgba(120, 120, 128, 0.2);
 		background: transparent;
@@ -1724,8 +1724,8 @@
 	.mtx-chip {
 		width: 8px;
 		height: 8px;
-		border-radius: calc(var(--radius-mark) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-mark);
+		corner-shape: var(--corner-capsule);
 		flex-shrink: 0;
 		display: inline-block;
 	}
@@ -1739,7 +1739,7 @@
 		flex-direction: column;
 		gap: var(--gap-hint);
 		padding: var(--space-2) var(--space-2);
-		border-radius: calc(var(--radius-mark) * var(--corner-scale));
+		border-radius: calc(var(--radius-panel) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--surface, white);
 		border: 1px solid rgba(120, 120, 128, 0.25);
@@ -1787,7 +1787,7 @@
 		padding: var(--card-pad);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
-		background: var(--bg-surface);
+		background: var(--depth-sheen), var(--bg-surface);
 		box-shadow: var(--shadow-raised);
 	}
 	.mtx-cell-head {
@@ -1952,7 +1952,7 @@
 	.mtx-brush-track {
 		position: relative;
 		height: var(--row-list-lg);
-		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+		border-radius: calc(var(--radius-panel) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background-color: var(--fill-quiet);
 		overflow: hidden;
@@ -2021,8 +2021,8 @@
 	.mtx-legend-swatch {
 		width: 0.625rem;
 		height: 0.625rem;
-		border-radius: calc(var(--radius-mark) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-mark);
+		corner-shape: var(--corner-capsule);
 		flex-shrink: 0;
 	}
 	.mtx-legend-name {

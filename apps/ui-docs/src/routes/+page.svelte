@@ -106,7 +106,7 @@
     padding: var(--space-3);
     border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--bg-surface);
+    background: var(--depth-sheen), var(--bg-surface);
     box-shadow: var(--elev-1);
   }
   .command code {
@@ -124,24 +124,24 @@
   .hue {
     width: 2rem;
     height: 4.5rem;
-    border-radius: calc(var(--radius-control) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-control);
+    corner-shape: var(--corner-capsule);
   }
   .track {
     container-type: inline-size;
     width: 15rem;
     max-width: 100%;
     padding: var(--space-1);
-    border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-control-lg);
+    corner-shape: var(--corner-capsule);
     background: var(--bg-active);
   }
   .puck {
     display: block;
     width: 2rem;
     height: 2rem;
-    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-control-sm);
+    corner-shape: var(--corner-capsule);
     background: var(--accent);
     transition: transform var(--spring-glide-duration) var(--spring-glide);
   }
@@ -163,7 +163,7 @@
     padding: var(--space-3) var(--space-4);
     border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--bg-surface);
+    background: var(--depth-sheen), var(--bg-surface);
     box-shadow: var(--elev-1);
     color: var(--text-muted);
   }

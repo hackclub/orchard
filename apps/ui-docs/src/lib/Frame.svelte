@@ -88,6 +88,8 @@
         <span class="thumb" aria-hidden="true"></span>
         <button
           type="button"
+          class="ui-held"
+          data-label="Preview"
           aria-pressed={!open}
           aria-label="Show preview{suffix}"
           onclick={() => show(false)}
@@ -95,6 +97,8 @@
         >
         <button
           type="button"
+          class="ui-held"
+          data-label="Code"
           aria-pressed={open}
           aria-controls={uid}
           aria-label="Show code{suffix}"
@@ -165,13 +169,14 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     height: var(--control-md);
-    border-radius: calc(var(--radius-switch) * var(--corner-scale));
-    corner-shape: var(--corner-switch);
+    border-radius: var(--radius-switch);
+    corner-shape: var(--corner-capsule);
     background: var(--bg-active);
   }
   .switch button {
     --rond: var(--rond-selected);
     z-index: 1;
+    place-content: center;
     padding: 0 var(--space-3);
     border: 0;
     border-radius: inherit;
@@ -183,6 +188,7 @@
     cursor: pointer;
   }
   .switch button[aria-pressed='true'] {
+    font-weight: var(--weight-semibold);
     color: var(--text-default);
   }
   @media (hover: hover) and (pointer: fine) {
@@ -193,12 +199,10 @@
   .thumb {
     position: absolute;
     inset: 2px 50% 2px 2px;
-    border-radius: calc((var(--radius-switch) - 2px) * var(--corner-scale));
-    corner-shape: var(--corner-switch);
-    background: color-mix(in oklab, var(--bg-raised), var(--on-solid) 16%);
-    box-shadow:
-      var(--mark-edge),
-      0 1px 2px rgb(0 0 0 / 0.1);
+    border-radius: calc(var(--radius-switch) - 2px);
+    corner-shape: var(--corner-capsule);
+    background: var(--depth-sheen), color-mix(in oklab, var(--bg-raised), var(--on-solid) 16%);
+    box-shadow: var(--depth-raised);
     will-change: translate;
     transition: translate calc(var(--spring-glide-duration) * var(--motion-move))
       var(--spring-glide);
@@ -208,7 +212,7 @@
   }
   .view {
     position: relative;
-    background: var(--bg-surface);
+    background: var(--depth-sheen), var(--bg-surface);
     box-shadow: var(--elev-1);
     border-radius: var(--frame-inner);
     corner-shape: var(--corner);
@@ -271,7 +275,7 @@
   @media (width >= 48rem) {
     .frame-box {
       --frame-pad: var(--space-2);
-      background: var(--bg-surface);
+      background: var(--depth-sheen), var(--bg-surface);
       box-shadow: var(--elev-1);
       --sheet-pad: var(--space-6);
       --panel-radius: var(--radius-card);

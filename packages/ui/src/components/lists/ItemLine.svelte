@@ -67,8 +67,8 @@
     height: var(--row-menu);
     padding: 0 var(--space-2);
     border: none;
-    border-radius: calc(var(--line-r, var(--radius-control)) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: calc(var(--line-r, var(--radius-control)));
+    corner-shape: var(--corner-capsule);
     background: none;
     color: var(--text-default);
     font: inherit;

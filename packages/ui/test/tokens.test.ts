@@ -198,16 +198,17 @@ describe('radius', () => {
     }
   });
 
-  it('keeps a mark clear of a circle at any radius scale', () => {
-    expect([radius('--radius-mark-sm') * 16, radius('--radius-mark') * 16]).toEqual([5, 6]);
+  it('keeps a mark round and a checkbox clear of a circle at any radius scale', () => {
+    expect(['mark-sm', 'mark', 'check'].map((name) => radius(`--radius-${name}`) * 16)).toEqual([
+      8, 12, 5
+    ]);
     for (const scale of [1, 1.25, 1.5, 2]) {
       for (const [name, size] of [
         ['--radius-mark-sm', 16],
-        ['--radius-mark', 20]
-      ] as const) {
-        const drawn = radius(name, scale) * 16;
-        expect(drawn / size, `${name} at ${scale}`).toBeLessThanOrEqual(0.35);
-      }
+        ['--radius-mark', 24]
+      ] as const)
+        expect(radius(name, scale) * 16, `${name} at ${scale}`).toBeGreaterThanOrEqual(size / 2);
+      expect(radius('--radius-check', scale), `check at ${scale}`).toBeLessThanOrEqual(0.35);
       const ladder = ['floor', 'mark-sm', 'mark', 'control-sm'].map((name) =>
         radius(`--radius-${name}`, scale)
       );
@@ -414,10 +415,13 @@ describe('corners', () => {
       const [, body] = theme.split(`@utility rounded-${name} {`);
       expect(body, name).toBeDefined();
       const rule = body.slice(0, body.indexOf('\n}'));
-      expect(rule).toContain(`calc(var(--radius-${name}) * var(--corner-scale, 1))`);
-      expect(rule).toContain(
-        `corner-shape: var(--corner${name.startsWith('switch') ? '-switch' : ''});`
+      const capsule = /^(?:mark|control|switch|strip)/.test(name);
+      expect(rule, name).toContain(
+        capsule
+          ? `border-radius: var(--radius-${name});`
+          : `calc(var(--radius-${name}) * var(--corner-scale, 1))`
       );
+      expect(rule, name).toContain(`corner-shape: var(--corner${capsule ? '-capsule' : ''});`);
     }
   });
 
@@ -426,9 +430,8 @@ describe('corners', () => {
     const rules = parseRules(supported.slice(0, supported.indexOf('\n}')));
     for (const selector of [':root', '[data-scheme]']) {
       expect(scopeVars(rules, selector)).toEqual({
-        '--corner': 'superellipse(2)',
-        '--corner-switch': 'superellipse(1.25)',
-        '--corner-scale': '1.6'
+        '--corner': 'superellipse(1.25)',
+        '--corner-scale': '1.16'
       });
     }
   });
@@ -441,11 +444,12 @@ describe('corners', () => {
         '--concentric-radius': outer,
         '--concentric-gap': gap
       });
-    expect(inner('var(--radius-panel)', 'var(--float-pad)')).toBe(12);
-    expect(inner('var(--radius-control)', '2px')).toBe(8);
-    expect(inner('var(--radius-sheet)', 'var(--space-2)')).toBe(20);
-    expect(inner('var(--radius-control)', 'var(--space-2)')).toBe(4);
+    expect(inner('var(--radius-panel)', 'var(--float-pad)')).toBe(18);
+    expect(inner('var(--radius-control)', '2px')).toBe(18);
+    expect(inner('var(--radius-sheet)', 'var(--space-2)')).toBe(28);
+    expect(inner('var(--radius-control)', 'var(--space-2)')).toBe(12);
     expect(inner('2px', '0px')).toBe(2);
+    expect(inner('var(--radius-control)', 'var(--space-4)')).toBe(6);
   });
 });
 
@@ -509,45 +513,44 @@ describe('elevation', () => {
   const drops = (level: number, scheme: Scheme) =>
     [
       ...resolve(`var(--elev-${level})`, allVars(scheme)).matchAll(
-        /(?<!inset )0 (\d+)px (\d+)px rgb\(0 0 0/g
+        /(?<!inset )0 (\d+)px (\d+)px (?:-\d+px )?rgb\(0 0 0/g
       )
     ].map(([, y, blur]) => [Number(y), Number(blur)]);
 
   it('has the shadows of R-ELEV-1 to R-ELEV-5, deeper in dark', () => {
     expect([0, 1, 2, 3, 4].map((level) => alphas(level, 'light'))).toEqual([
       [],
-      [0.05],
-      [0.04, 0.06],
+      [0.07, 0.14],
+      [0.06, 0.2],
       [0.04, 0.06, 0.08],
       [0.04, 0.08, 0.14]
     ]);
     expect([0, 1, 2, 3, 4].map((level) => alphas(level, 'dark'))).toEqual([
       [],
-      [0.16],
+      [0.2],
       [0.16, 0.2],
       [0.16, 0.2, 0.28],
       [0.2, 0.28, 0.4]
     ]);
   });
 
-  it('falls further with each level, on the same geometry in both themes', () => {
-    const light = [1, 2, 3, 4].map((level) => drops(level, 'light'));
-    expect([1, 2, 3, 4].map((level) => drops(level, 'dark'))).toEqual(light);
-    const reach = light.map((level) => Math.max(...level.map(([y]) => y)));
-    expect(reach).toEqual([1, 4, 16, 32]);
+  it('falls further with each level in both themes', () => {
+    const reach = (scheme: Scheme) =>
+      [1, 2, 3, 4].map((level) => Math.max(...drops(level, scheme).map(([y]) => y)));
+    expect(reach('light')).toEqual([10, 14, 16, 32]);
+    expect(reach('dark')).toEqual([1, 4, 16, 32]);
   });
 
-  it('draws one hairline and no inner glow', () => {
+  it('draws one hairline and one lit top edge', () => {
     for (const scheme of SCHEMES) {
       for (const level of [1, 2, 3, 4]) {
         const drawn = resolve(`var(--elev-${level})`, allVars(scheme));
         const rings = drawn.match(/0 0 0 1px/g) ?? [];
         expect(rings.length, `${scheme} ${level}`).toBe(1);
         const inner = drawn.match(/inset [^,]+/g) ?? [];
-        expect(inner.length).toBe(scheme === 'dark' ? 1 : 0);
-        expect(inner.every((top) => top.startsWith('inset 0 1px 0 rgb(255 255 255 / 0.0'))).toBe(
-          true
-        );
+        expect(inner, `${scheme} ${level}`).toEqual([
+          `inset 0 1px 0 rgb(255 255 255 / ${scheme === 'dark' ? '0.1' : '0.9'})`
+        ]);
       }
     }
   });

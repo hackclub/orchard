@@ -143,7 +143,7 @@
 		left: 50%;
 		width: 2.75rem;
 		height: 2.75rem;
-		border-radius: calc(var(--radius-control) * var(--corner-scale));
+		border-radius: calc(var(--radius-tile) * var(--corner-scale));
 		corner-shape: var(--corner);
 		box-shadow: var(--elev-2);
 		transform: translate(-50%, -50%);
@@ -166,8 +166,8 @@
 		align-items: center;
 		height: 1.25rem;
 		padding: 0 var(--control-pad-sm);
-		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 		background: var(--accent);
 		color: var(--text-on-accent);
 		font-size: var(--text-micro);
@@ -217,7 +217,7 @@
 		justify-content: center;
 		width: 1.75rem;
 		height: 1.75rem;
-		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+		border-radius: calc(var(--radius-tile) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--accent-subtle);
 		color: var(--accent);

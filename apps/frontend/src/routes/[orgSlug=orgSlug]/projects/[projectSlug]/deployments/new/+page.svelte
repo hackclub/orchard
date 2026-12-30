@@ -1918,7 +1918,7 @@
 	:global(.app-picture img) {
 		width: 2rem;
 		height: 2rem;
-		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+		border-radius: calc(var(--radius-tile) * var(--corner-scale));
 		corner-shape: var(--corner);
 		object-fit: cover;
 	}

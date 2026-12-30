@@ -918,8 +918,8 @@
     height: 2rem;
     padding: 0 var(--space-3);
     border: none;
-    border-radius: calc(var(--radius-control) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-control);
+    corner-shape: var(--corner-capsule);
     background: color-mix(in oklab, var(--island-fg) 14%, transparent);
     color: var(--island-fg);
     font: inherit;
@@ -1003,8 +1003,8 @@
     gap: var(--gap-row);
     padding: 0 var(--island-pad);
     border: none;
-    border-radius: calc(var(--radius-strip) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-strip);
+    corner-shape: var(--corner-capsule);
     background: var(--island-fill);
     box-shadow:
       0 0 0 0.6px var(--island-edge),
@@ -1021,8 +1021,8 @@
     top: 0;
     padding: 0;
     border: none;
-    border-radius: calc(var(--radius-strip) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-strip);
+    corner-shape: var(--corner-capsule);
     background: transparent;
     cursor: pointer;
     pointer-events: auto;

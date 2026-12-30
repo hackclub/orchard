@@ -58,3 +58,20 @@
     }
   }
 }
+
+.ui-held {
+  display: inline-grid;
+  grid-template-columns: minmax(0, max-content);
+  min-width: 0;
+}
+.ui-held > * {
+  min-width: 0;
+}
+.ui-held::after {
+  content: attr(data-label);
+  height: 0;
+  overflow: hidden;
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+  visibility: hidden;
+}

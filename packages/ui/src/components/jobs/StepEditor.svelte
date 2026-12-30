@@ -154,8 +154,8 @@
     margin-left: calc(var(--space-1) * -1);
     padding: 0 var(--space-2) 0 var(--space-1);
     border: none;
-    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-control-sm);
+    corner-shape: var(--corner-capsule);
     background: none;
     color: var(--text-muted);
     font-size: var(--text-callout);

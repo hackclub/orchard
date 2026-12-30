@@ -98,8 +98,11 @@
       bh: trigger.offsetHeight,
       w: matter.offsetWidth,
       h: sheet.offsetHeight,
-      rt: parseFloat(cs.getPropertyValue('--radius-control')) * rem || 10,
-      r: parseFloat(getComputedStyle(sheet).borderTopLeftRadius) / scale || 18
+      rt: Math.min(
+        trigger.offsetHeight / 2,
+        parseFloat(cs.getPropertyValue('--radius-control')) * rem || 18
+      ),
+      r: parseFloat(getComputedStyle(sheet).borderTopLeftRadius) / scale || 22
     };
   }
 
@@ -465,10 +468,8 @@
 <style>
   .new-menu {
     --float-pad: var(--space-1);
-    --float-r: var(--ctl-r);
-    --float-item-r: calc(
-      max(var(--radius-floor), var(--ctl-radius) - var(--float-pad)) * var(--corner-scale)
-    );
+    --float-r: calc((var(--ctl-radius) + var(--float-pad)) * var(--corner-scale));
+    --float-item-r: var(--ctl-radius);
     position: relative;
     display: inline-flex;
     flex-shrink: 0;
@@ -490,7 +491,7 @@
     padding: 0 var(--ctl-pad) 0 var(--ctl-pad-icon);
     border: none;
     border-radius: var(--ctl-r);
-    corner-shape: var(--corner);
+    corner-shape: var(--corner-capsule);
     background: none;
     color: var(--on-solid);
     font: inherit;
@@ -631,7 +632,7 @@
     padding: 0.375rem;
     border: none;
     border-radius: var(--float-item-r);
-    corner-shape: var(--corner);
+    corner-shape: var(--corner-capsule);
     background: transparent;
     color: var(--text-default);
     font: inherit;

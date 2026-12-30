@@ -91,8 +91,8 @@
     place-items: center;
     width: var(--control-md);
     height: var(--control-md);
-    border-radius: calc(var(--radius-control) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-control);
+    corner-shape: var(--corner-capsule);
     background: var(--bg-surface);
     box-shadow: inset 0 0 0 1px var(--border-default);
     color: var(--text-default);
@@ -116,8 +116,8 @@
     width: 100%;
     height: 2.5rem;
     padding: 0 var(--space-3);
-    border-radius: calc(var(--radius-control) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-control);
+    corner-shape: var(--corner-capsule);
     background: var(--bg-surface);
     box-shadow: inset 0 0 0 1px var(--border-default);
     color: var(--text-default);

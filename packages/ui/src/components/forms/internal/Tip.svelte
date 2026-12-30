@@ -84,7 +84,7 @@
     gap: var(--gap-related);
     max-width: min(18rem, calc(100vw - var(--space-4)));
     padding: calc(var(--space-1) + 1px) var(--space-2);
-    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+    border-radius: var(--radius-control-sm);
     font-size: var(--text-footnote);
     font-weight: var(--weight-medium);
     line-height: var(--lh-footnote);

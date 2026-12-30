@@ -61,11 +61,11 @@
     min-height: 3.5rem;
     margin-inline: calc(var(--arow-inset) * -1);
     padding: var(--space-1) var(--arow-inset);
-    border-radius: calc(
-      max(var(--radius-floor), var(--widget-r, var(--radius-card)) - var(--arow-inset)) *
-        var(--corner-scale)
+    border-radius: max(
+      var(--radius-floor),
+      var(--widget-r, var(--radius-card)) - var(--arow-inset)
     );
-    corner-shape: var(--corner);
+    corner-shape: var(--corner-capsule);
     transition: background-color var(--fade-color) var(--curve-out);
   }
   @media (hover: hover) and (pointer: fine) {

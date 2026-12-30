@@ -21,10 +21,7 @@
 <style>
   .settings {
     --row-inset: calc(var(--settings-pad, var(--card-pad)) - var(--space-1));
-    --row-r: calc(
-      max(var(--radius-floor), var(--section-r, var(--radius-card)) - var(--space-1)) *
-        var(--corner-scale)
-    );
+    --row-r: max(var(--radius-floor), var(--section-r, var(--radius-card)) - var(--space-1));
     container-type: inline-size;
     display: flex;
     flex-direction: column;
@@ -45,7 +42,7 @@
     min-height: var(--row-list-lg);
     padding: var(--space-3) var(--row-inset);
     border-radius: var(--row-r);
-    corner-shape: var(--corner);
+    corner-shape: var(--corner-capsule);
   }
   .settings > :global(:not([data-settings-group], [data-group-plate]))::after,
   .settings > :global([data-settings-group] > *)::after {

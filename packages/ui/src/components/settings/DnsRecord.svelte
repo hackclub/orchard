@@ -53,7 +53,7 @@
     min-width: 0;
     border-radius: var(--dns-r);
     corner-shape: var(--corner);
-    background: var(--bg-surface);
+    background: var(--depth-sheen), var(--bg-surface);
     box-shadow: var(--shadow-raised);
   }
   .dns--proxy {

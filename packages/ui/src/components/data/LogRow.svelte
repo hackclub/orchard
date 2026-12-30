@@ -163,8 +163,8 @@
     display: inline-block;
     box-sizing: border-box;
     width: 2rem;
-    border-radius: calc(var(--radius-floor) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-mark);
+    corner-shape: var(--corner-capsule);
     background: var(--level-debug);
     color: var(--console-dim);
     font-size: var(--text-micro);
@@ -212,7 +212,11 @@
     white-space: nowrap;
   }
   .mark {
-    border-radius: 2px;
+    margin-inline: calc(var(--space-1) * -1);
+    padding-inline: var(--space-1);
+    box-decoration-break: clone;
+    border-radius: var(--radius-mark);
+    corner-shape: var(--corner-capsule);
     background: color-mix(in oklab, var(--amber-7) 45%, transparent);
     color: inherit;
   }

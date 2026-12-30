@@ -1,6 +1,14 @@
 import type { CDPSession, Page } from '@playwright/test';
 
-export type Kind = 'text' | 'large text' | 'icon' | 'edge' | 'line' | 'focus ring' | 'selected';
+export type Kind =
+  | 'text'
+  | 'large text'
+  | 'icon'
+  | 'edge'
+  | 'field'
+  | 'line'
+  | 'focus ring'
+  | 'selected';
 
 export type Finding = {
   component: string;
@@ -31,6 +39,7 @@ export const NEED: Record<Kind, number> = {
   'large text': 3,
   icon: 3,
   edge: 3,
+  field: 1.3,
   line: 3,
   'focus ring': 3,
   selected: 3
@@ -415,8 +424,19 @@ async function collect(page: Page, scope: string, state: string) {
             (getComputedStyle(el).appearance === 'none' && strength(el) < 0.05)
           )
             continue;
-          const box = clip(el, [el.getBoundingClientRect()]);
-          if (box.length && box[0][2] - box[0][0] >= 10) add(el, 'edge', 'edge', box);
+          const whole = el.getBoundingClientRect();
+          const box = clip(el, [whole]);
+          if (!box.length || box[0][2] - box[0][0] < 10) continue;
+          const soft =
+            el.matches('.ui-textbox') &&
+            !el.matches('[data-audit-edge], [data-error], [aria-invalid=true]') &&
+            !el.querySelector('[aria-invalid=true]');
+          add(el, soft ? 'field' : 'edge', 'edge', box, [
+            [
+              [whole.left, whole.top],
+              [whole.right, whole.bottom]
+            ]
+          ]);
         }
         for (const svg of root.querySelectorAll<SVGSVGElement>('svg')) {
           if (!shown(svg) || svg.closest('[data-brand], [data-audit-art], .ui-avatar')) continue;
@@ -729,7 +749,10 @@ async function measure(page: Page, shapes: Shape[], clip: Clip, before?: Before)
         return { ratio: worst.ratio, color: hex(color), ground: hex(worst.under) };
       };
 
-      const edged = ([left, top, right, bottom]: number[]): Measured => {
+      const edged = ([left, top, right, bottom]: number[], [start, end]: number[][]): Measured => {
+        const cut = top - start[1] > 1 || end[1] - bottom > 1;
+        const curve = Math.min(end[1] - start[1], end[0] - start[0]) / 2;
+        const curved = (y: number) => cut && Math.min(y - start[1], end[1] - y) < curve * 0.6;
         const sides: { ratio: number; edge: Rgb; outside: Rgb }[] = [];
         const probe = (x: number, y: number, dx: number, dy: number) => {
           const from = [Math.round(x - 0.5 + dx * 3), Math.round(y - 0.5 + dy * 3)];
@@ -748,8 +771,9 @@ async function measure(page: Page, shapes: Shape[], clip: Clip, before?: Before)
         for (const part of [0.35, 0.5, 0.65]) {
           const x = left + (right - left) * part;
           const y = top + (bottom - top) * part;
-          probe(x, top, 0, -1);
-          probe(x, bottom, 0, 1);
+          if (top - start[1] <= 1) probe(x, top, 0, -1);
+          if (end[1] - bottom <= 1) probe(x, bottom, 0, 1);
+          if (curved(y)) continue;
           probe(left, y, -1, 0);
           probe(right, y, 1, 0);
         }
@@ -835,7 +859,8 @@ async function measure(page: Page, shapes: Shape[], clip: Clip, before?: Before)
         if (shape.kind === 'selected') return chosen(shape.rects);
         if (shape.kind === 'focus ring')
           return shape.points ? ringed(shape.points[0]) : answered(shape.rects[0]);
-        if (shape.kind === 'edge') return edged(shape.rects[0]);
+        if (shape.kind === 'edge' || shape.kind === 'field')
+          return edged(shape.rects[0], shape.points![0]);
         if (shape.kind === 'line') return traced(shape.points![0]);
         return drawn(shape);
       });
@@ -911,13 +936,14 @@ async function look(
   return shapes.flatMap((shape, i) => {
     const found = measured[i];
     if (!found) return [];
-    const need = shape.disabled ? LEGIBLE : NEED[shape.kind];
+    const kind = shape.kind === 'field' && theme.high ? 'edge' : shape.kind;
+    const need = shape.disabled ? LEGIBLE : NEED[kind];
     return [
       {
         component,
         state: shape.component ? `${state}, ${shape.component}` : state,
         theme: theme.name,
-        kind: shape.kind,
+        kind,
         what: shape.what,
         ratio: Math.floor(found.ratio * 100) / 100,
         need,
@@ -964,7 +990,7 @@ export const scan = (
 ) => look(page, cdp, { ...rest, state }, null, new Map());
 
 export const fails = ({ short, kind, disabled }: Finding) =>
-  !(disabled && /edge|icon|selected/.test(kind)) && short;
+  !(disabled && /edge|field|icon|selected/.test(kind)) && short;
 
 export const told = ({ ratio, need, kind, theme, state, what, color, ground, at }: Finding) =>
   `${ratio}:1 of ${need}:1, ${kind}, ${theme}, ${state}: ${what} ${color} on ${ground} at ${at}`;

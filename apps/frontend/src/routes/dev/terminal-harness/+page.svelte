@@ -79,7 +79,7 @@
 	}
 	.harness-frame {
 		border: 1px solid var(--border-default);
-		border-radius: calc(var(--radius-control) * var(--corner-scale));
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 		overflow: hidden;
 		transition:

@@ -133,8 +133,15 @@
 
   --border-default: var(--neutral-border);
   --border-strong: var(--neutral-5);
-  --control-edge: color-mix(in oklab, var(--ink) 60%, transparent);
-  --control-edge-strong: color-mix(in oklab, var(--ink) 72%, transparent);
+  --control-edge: color-mix(in oklab, var(--ink) 7%, transparent);
+  --control-edge-strong: color-mix(in oklab, var(--ink) 14%, transparent);
+  --control-fill: color-mix(in oklab, var(--ink) 6%, transparent);
+  --control-fill-hover: color-mix(in oklab, var(--ink) 9%, transparent);
+  --control-well: color-mix(in oklab, var(--ink) 56%, var(--bg-surface));
+  --control-well-hover: color-mix(in oklab, var(--ink) 66%, var(--bg-surface));
+  --control-ring: color-mix(in oklab, var(--ink) 65%, var(--bg-surface));
+  --control-ring-hover: color-mix(in oklab, var(--ink) 74%, var(--bg-surface));
+  --mark-ring: color-mix(in oklab, var(--accent-9) 84%, transparent);
   --bone-sheen: color-mix(in oklab, var(--bg-surface) 55%, transparent);
   --island-fill: var(--neutral-10);
   --island-fg: var(--neutral-app);
@@ -155,7 +162,7 @@
     var(--bg-app) 70%
   );
   --line-strength: 100%;
-  --mark-edge: inset 0 0 0 1px var(--control-edge);
+  --mark-edge: inset 0 0 0 1px var(--mark-ring);
   --scrim: rgb(0 0 0 / 0.4);
   --opacity-disabled: 0.6;
 
@@ -246,32 +253,35 @@
   --tile-md: 1.75rem;
   --tile-lg: 2.75rem;
 
-  --radius-mark-sm: 0.3125rem;
-  --radius-mark: 0.375rem;
-  --radius-control-sm: 0.5rem;
-  --radius-control: 0.625rem;
-  --radius-control-lg: 0.75rem;
-  --radius-tile-sm: 0.375rem;
-  --radius-tile-md: 0.5rem;
-  --radius-tile-lg: 0.75rem;
-  --radius-strip: 0.875rem;
-  --radius-switch-sm: 0.8125rem;
-  --radius-switch: 0.875rem;
-  --radius-switch-lg: 1.125rem;
-  --radius-card: 1.5rem;
-  --radius-panel: 1.125rem;
-  --radius-sheet: 1.75rem;
+  --radius-check: 0.3125rem;
+  --radius-mark-sm: 0.5rem;
+  --radius-mark: 0.75rem;
+  --radius-control-sm: 0.875rem;
+  --radius-control: 1.25rem;
+  --radius-control-lg: 1.375rem;
+  --radius-tile: 36%;
+  --radius-tile-sm: 0.4375rem;
+  --radius-tile-md: 0.625rem;
+  --radius-tile-lg: 1rem;
+  --radius-strip: 1.4375rem;
+  --radius-switch-sm: 0.875rem;
+  --radius-switch: 1.125rem;
+  --radius-switch-lg: 1.375rem;
+  --radius-card: 1.75rem;
+  --radius-panel: 1.5rem;
+  --radius-sheet: 2.25rem;
   --float-pad: 0.375rem;
   --float-r: calc(var(--radius-panel) * var(--corner-scale));
-  --float-item-r: calc((var(--radius-panel) - var(--float-pad)) * var(--corner-scale));
+  --float-item-r: max(var(--radius-control), var(--float-item-h) / 2);
   --float-item-h: var(--row-menu);
   --float-item-px: 0.5rem;
   --float-item-gap: var(--gap-control);
   --float-hover: color-mix(in oklab, var(--neutral-10) 7%, transparent);
   --float-press: color-mix(in oklab, var(--neutral-10) 11%, transparent);
-  --radius-floor: 0.25rem;
+  --radius-floor: 0.375rem;
   --corner: round;
-  --corner-switch: round;
+  --corner-capsule: round;
+  --corner-switch: var(--corner-capsule);
   --corner-scale: 1;
 
   --weight-regular: 450;
@@ -290,7 +300,7 @@
   --nav-active-bg: color-mix(in oklab, var(--neutral-10) 8%, transparent);
   --nav-active-fg: var(--text-default);
   --nav-active-icon: var(--accent-9);
-  --nav-active-shadow: var(--mark-edge);
+  --nav-active-shadow: var(--depth-raised);
   --material-chrome-bg: color-mix(
     in oklab,
     var(--neutral-chrome) var(--neutral-chrome-mix),
@@ -385,12 +395,12 @@
   --skullet-base: var(--skeleton-base);
   --skullet-highlight: var(--skeleton-sheen);
 
-  --radius-xs: 0.375rem;
-  --radius-sm: 0.5rem;
-  --radius-md: 0.625rem;
-  --radius-lg: 0.875rem;
-  --radius-xl: 1.125rem;
-  --radius-2xl: 1.375rem;
+  --radius-xs: 0.5rem;
+  --radius-sm: 0.75rem;
+  --radius-md: 1.125rem;
+  --radius-lg: 1.375rem;
+  --radius-xl: 1.5rem;
+  --radius-2xl: 1.75rem;
   --radius-pill: 999px;
 
   --text-hero: 3.5rem;
@@ -449,15 +459,41 @@
   --fill-medium: color-mix(in srgb, var(--ink) 10%, transparent);
 
   --elev-edge: rgb(0 0 0 / var(--edge-light));
-  --elev-top: 0 0 #0000;
+  --elev-top: inset 0 1px 0 var(--depth-light);
   --elev-ring: 0 0 0 var(--hairline) var(--elev-edge), var(--elev-top);
   --elev-bg-1: var(--bg-surface);
   --elev-bg-2: var(--bg-surface);
   --elev-bg-3: var(--bg-raised);
   --elev-bg-4: var(--bg-raised);
   --elev-0: 0 0 #0000;
-  --elev-1: var(--elev-ring), 0 1px 2px rgb(0 0 0 / 0.05);
-  --elev-2: var(--elev-ring), 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 12px rgb(0 0 0 / 0.06);
+  --depth-light: rgb(255 255 255 / 0.9);
+  --depth-light-soft: rgb(255 255 255 / 0.28);
+  --depth-sheen: linear-gradient(
+    to bottom,
+    rgb(255 255 255 / 0.5),
+    color-mix(in oklab, var(--ink) 2.5%, transparent)
+  );
+  --depth-gloss: linear-gradient(rgb(255 255 255 / 0.18), rgb(255 255 255 / 0) 60%);
+  --depth-card:
+    0 0 0 var(--hairline) var(--elev-edge), inset 0 1px 0 var(--depth-light),
+    0 1px 2px rgb(0 0 0 / 0.07), 0 10px 28px -10px rgb(0 0 0 / 0.14);
+  --depth-raised:
+    0 0 0 var(--hairline) var(--elev-edge), inset 0 1px 0 var(--depth-light),
+    0 1px 1px rgb(0 0 0 / 0.08), 0 2px 5px rgb(0 0 0 / 0.08);
+  --depth-solid:
+    inset 0 1px 0 var(--depth-light-soft), inset 0 -1px 0 rgb(0 0 0 / 0.1),
+    0 1px 2px rgb(0 0 0 / 0.18), 0 3px 8px -2px rgb(0 0 0 / 0.16);
+  --depth-knob:
+    inset 0 1px 0 rgb(255 255 255 / 1), inset 0 -1px 1px rgb(0 0 0 / 0.08),
+    0 1px 1px rgb(0 0 0 / 0.16), 0 2px 5px rgb(0 0 0 / 0.22);
+  --depth-knob-fill: linear-gradient(rgb(255 255 255), rgb(241 241 243));
+  --depth-recessed: inset 0 1px 2px rgb(0 0 0 / 0.1), inset 0 0 0 var(--hairline) rgb(0 0 0 / 0.04);
+  --depth-well: inset 0 1px 3px rgb(0 0 0 / 0.28), inset 0 0 1px rgb(0 0 0 / 0.2);
+  --depth-pressed: inset 0 1px 3px rgb(0 0 0 / 0.18), inset 0 0 0 var(--hairline) rgb(0 0 0 / 0.06);
+  --depth-open: inset 0 0 0 1.5px var(--control-ring), inset 0 2px 3px rgb(0 0 0 / 0.16);
+  --depth-open-hover: inset 0 0 0 2px var(--control-ring-hover), inset 0 2px 4px rgb(0 0 0 / 0.2);
+  --elev-1: var(--depth-card);
+  --elev-2: var(--elev-ring), 0 2px 4px rgb(0 0 0 / 0.06), 0 14px 34px -10px rgb(0 0 0 / 0.2);
   --elev-3:
     var(--elev-ring), 0 2px 4px rgb(0 0 0 / 0.04), 0 8px 16px rgb(0 0 0 / 0.06),
     0 16px 40px rgb(0 0 0 / 0.08);
@@ -526,6 +562,10 @@ html.contrast-high [data-scheme] {
   --border-default: color-mix(in oklab, var(--neutral-8) 50%, var(--neutral-7));
   --border-strong: var(--neutral-8);
   --elev-edge: var(--border-strong);
+  --control-edge: var(--border-strong);
+  --control-edge-strong: var(--text-default);
+  --mark-ring: var(--border-strong);
+  --nav-active-shadow: var(--mark-edge);
 }
 
 html.dark.contrast-high,
@@ -533,6 +573,10 @@ html.contrast-high [data-scheme='dark'] {
   --border-default: color-mix(in oklab, var(--neutral-8) 50%, var(--neutral-7));
   --border-strong: var(--neutral-8);
   --elev-edge: var(--border-strong);
+  --control-edge: var(--border-strong);
+  --control-edge-strong: var(--text-default);
+  --mark-ring: var(--border-strong);
+  --nav-active-shadow: var(--mark-edge);
 }
 
 @media (prefers-contrast: more) {
@@ -543,6 +587,10 @@ html.contrast-high [data-scheme='dark'] {
     --border-default: color-mix(in oklab, var(--neutral-8) 50%, var(--neutral-7));
     --border-strong: var(--neutral-8);
     --elev-edge: var(--border-strong);
+    --control-edge: var(--border-strong);
+    --control-edge-strong: var(--text-default);
+    --mark-ring: var(--border-strong);
+    --nav-active-shadow: var(--mark-edge);
   }
 
   html:root.dark,
@@ -550,6 +598,10 @@ html.contrast-high [data-scheme='dark'] {
     --border-default: color-mix(in oklab, var(--neutral-8) 50%, var(--neutral-7));
     --border-strong: var(--neutral-8);
     --elev-edge: var(--border-strong);
+    --control-edge: var(--border-strong);
+    --control-edge-strong: var(--text-default);
+    --mark-ring: var(--border-strong);
+    --nav-active-shadow: var(--mark-edge);
   }
 }
 
@@ -620,13 +672,29 @@ html.reduce-transparency *::after {
   --brand-field: color-mix(in oklab, var(--accent-solid) 82%, black);
 
   --elev-edge: rgb(255 255 255 / var(--edge-dark));
-  --elev-top: inset 0 1px 0 rgb(255 255 255 / 0.06);
+  --depth-light: rgb(255 255 255 / 0.1);
+  --depth-light-soft: rgb(255 255 255 / 0.24);
+  --depth-sheen: linear-gradient(rgb(255 255 255 / 0.045), rgb(255 255 255 / 0));
+  --depth-gloss: linear-gradient(rgb(255 255 255 / 0.12), rgb(255 255 255 / 0) 60%);
+  --depth-card:
+    0 0 0 var(--hairline) var(--elev-edge), inset 0 1px 0 var(--depth-light),
+    0 1px 2px rgb(0 0 0 / 0.2);
+  --depth-raised:
+    0 0 0 var(--hairline) var(--elev-edge), inset 0 1px 0 rgb(255 255 255 / 0.16),
+    0 1px 2px rgb(0 0 0 / 0.24);
+  --depth-solid: inset 0 1px 0 var(--depth-light-soft), 0 1px 2px rgb(0 0 0 / 0.24);
+  --depth-knob-fill: linear-gradient(rgb(255 255 255), rgb(228 228 231));
+  --depth-recessed:
+    inset 0 1px 2px rgb(0 0 0 / 0.28), inset 0 0 0 var(--hairline) rgb(255 255 255 / 0.05);
+  --depth-pressed:
+    inset 0 1px 3px rgb(0 0 0 / 0.36), inset 0 0 0 var(--hairline) rgb(255 255 255 / 0.05);
+  --elev-top: inset 0 1px 0 var(--depth-light);
   --elev-ring: 0 0 0 var(--hairline) var(--elev-edge), var(--elev-top);
   --elev-bg-1: var(--bg-surface);
   --elev-bg-2: color-mix(in oklab, var(--bg-surface) 97%, var(--neutral-10));
   --elev-bg-3: var(--bg-raised);
   --elev-bg-4: color-mix(in oklab, var(--bg-raised) 96%, var(--neutral-10));
-  --elev-1: var(--elev-ring), 0 1px 2px rgb(0 0 0 / 0.16);
+  --elev-1: var(--depth-card);
   --elev-2: var(--elev-ring), 0 1px 2px rgb(0 0 0 / 0.16), 0 4px 12px rgb(0 0 0 / 0.2);
   --elev-3:
     var(--elev-ring), 0 2px 4px rgb(0 0 0 / 0.16), 0 8px 16px rgb(0 0 0 / 0.2),
@@ -799,9 +867,8 @@ html.motion-reduce .lds-ellipsis div {
 @supports (corner-shape: superellipse(2)) {
   :root,
   [data-scheme] {
-    --corner: superellipse(2);
-    --corner-switch: superellipse(1.25);
-    --corner-scale: 1.6;
+    --corner: superellipse(1.25);
+    --corner-scale: 1.16;
   }
 }
 

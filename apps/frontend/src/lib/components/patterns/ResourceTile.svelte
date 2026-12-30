@@ -28,7 +28,7 @@
 	const showImage = $derived(!!image && failedSrc !== image);
 </script>
 
-<span class="tile" {@attach href ? sharedPart('icon', href) : undefined}>
+<span class="tile" data-tile {@attach href ? sharedPart('icon', href) : undefined}>
 	{#if showImage}
 		<RemoteImg src={image} class="tile-img" onerror={() => (failedSrc = image ?? null)} />
 	{:else}
@@ -45,12 +45,10 @@
 		place-items: center;
 		width: 2rem;
 		height: 2rem;
-		border-radius: calc(var(--radius-control) * var(--corner-scale));
+		border-radius: calc(var(--radius-tile) * var(--corner-scale));
 		corner-shape: var(--corner);
-		background: linear-gradient(var(--bg-surface), var(--neutral-2));
-		box-shadow:
-			inset 0 0 0 0.5px var(--border-strong),
-			0 1px 2px color-mix(in oklab, var(--neutral-10) 8%, transparent);
+		background: var(--depth-sheen), var(--bg-raised);
+		box-shadow: var(--depth-raised);
 		color: var(--text-muted);
 	}
 	.tile :global(.tile-img) {

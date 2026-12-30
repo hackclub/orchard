@@ -3,7 +3,7 @@
   import { UserRound } from 'lucide-svelte';
   import type { AvatarProps } from '../../contracts';
   import RemoteImg from '../shell/RemoteImg.svelte';
-  import { avatarInitials, logoSize } from './avatar';
+  import { avatarInitials } from './avatar';
   import { fade } from './flow';
 
   let {
@@ -28,11 +28,7 @@
   const first = $derived([...initials][0] ?? '');
   const rest = $derived(initials.slice(first.length));
   const cls = $derived(
-    [
-      'ui-avatar',
-      shape === 'organization' && `ui-avatar--logo ui-avatar--logo-${logoSize(size)}`,
-      className
-    ]
+    ['ui-avatar', shape === 'organization' && 'ui-avatar--logo', className]
       .filter(Boolean)
       .join(' ')
   );
@@ -93,21 +89,8 @@
     outline-offset: -1px;
   }
   :global(:where(.ui-avatar--logo)) {
-    --logo-r: var(--radius-control);
-    border-radius: calc(var(--logo-r) * var(--corner-scale));
+    border-radius: calc(var(--radius-tile) * var(--corner-scale));
     corner-shape: var(--corner);
-  }
-  :global(:where(.ui-avatar--logo-mark)) {
-    --logo-r: var(--radius-mark);
-  }
-  :global(:where(.ui-avatar--logo-sm)) {
-    --logo-r: var(--radius-control-sm);
-  }
-  :global(:where(.ui-avatar--logo-lg)) {
-    --logo-r: var(--radius-control-lg);
-  }
-  :global(:where(.ui-avatar--logo-xl)) {
-    --logo-r: var(--radius-card);
   }
   :global(:where(.ui-avatar--initials)) {
     display: inline-block;

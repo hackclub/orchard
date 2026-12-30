@@ -34,8 +34,8 @@
 		width: 1.75rem;
 		height: 1.75rem;
 		border: none;
-		border-radius: calc(var(--radius-mark) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 		background: none;
 		color: var(--text-muted);
 		cursor: pointer;

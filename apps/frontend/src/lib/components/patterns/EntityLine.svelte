@@ -71,8 +71,8 @@
 		gap: var(--gap-row);
 		height: var(--control-sm);
 		padding: 0 var(--control-pad-sm);
-		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 		color: var(--text-default);
 		font-size: var(--text-caption);
 		text-decoration: none;

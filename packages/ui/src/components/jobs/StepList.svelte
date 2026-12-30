@@ -150,9 +150,9 @@
     gap: var(--gap-control);
   }
   .card {
-    --step-r: var(--radius-control-lg);
-    border-radius: calc(var(--step-r) * var(--corner-scale));
-    corner-shape: var(--corner);
+    --step-r: var(--radius-strip);
+    border-radius: var(--step-r);
+    corner-shape: var(--corner-capsule);
     background: var(--fill-quiet);
     box-shadow: inset 0 0 0 1px var(--rule);
     transition: background-color var(--fade-color) var(--curve-out);
@@ -175,8 +175,8 @@
     height: calc(var(--row-list) - var(--space-1) * 2);
     padding: 0 var(--space-2);
     border: none;
-    border-radius: calc((var(--step-r) - var(--space-1)) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: calc(var(--step-r) - var(--space-1));
+    corner-shape: var(--corner-capsule);
     background: none;
     text-align: left;
     cursor: pointer;
@@ -248,6 +248,7 @@
     .kinds {
       grid-template-columns: minmax(0, 1fr);
       gap: var(--gap-control);
+      --kind-r: calc(var(--radius-card) - var(--space-4));
     }
     .toggle code,
     .summary {
@@ -261,10 +262,10 @@
     gap: var(--gap-control);
     padding: var(--card-pad-sm);
     border: none;
-    border-radius: calc(var(--radius-control) * var(--corner-scale));
+    border-radius: calc(var(--kind-r, var(--radius-panel)) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--bg-surface);
-    box-shadow: inset 0 0 0 1px var(--border-default);
+    background: var(--depth-sheen), var(--bg-surface);
+    box-shadow: var(--depth-raised);
     color: var(--text-muted);
     text-align: left;
     cursor: pointer;

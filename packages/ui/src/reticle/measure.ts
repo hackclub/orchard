@@ -4,12 +4,14 @@ export type Nesting = { radius: number; outer: number; inset: number; limit: num
 export type Issue = { rule: string; at: string; detail: string };
 
 export const STEP = 4;
-export const FLOOR = 4;
+export const FLOOR = 6;
 export const NESTED = 10;
-export const FAR = 0.9;
-export const ALLOWED_TILES: Record<number, number[]> = { 20: [6, 4], 28: [8], 44: [12, 10] };
-export const SURFACES = [18, 24, 28];
-export const STRIP = 14;
+export const FAR = 0.85;
+export const TILE_RATIO = 0.36;
+export const SURFACES = [24, 28, 36];
+export const STRIP = 23;
+export const CAPSULE = 56;
+export const SMALL = 44;
 const LARGE = 96;
 const PADS = [2, 6, 10, 14];
 const EASE = 0.75;
@@ -20,13 +22,25 @@ const SHAPES = {
   BottomRight: 'corner-bottom-right-shape',
   BottomLeft: 'corner-bottom-left-shape'
 };
-const SWITCHER = '[data-switcher], [data-switcher] *, [role="switch"], [role="switch"] *';
+const SHAPED =
+  '[data-tile], .ui-avatar, .ui-tone-tile, [type="checkbox"]:not([role="switch"]), textarea, img, video, canvas, pre, code';
 
 const px = (value: string) => parseFloat(value) || 0;
 
 export function rectOf(el: Element): Rect & { width: number; height: number } {
   const { left, top, right, bottom, width, height } = el.getBoundingClientRect();
   return { left, top, right, bottom, width, height };
+}
+
+function shut(el: Element) {
+  for (let up = el.parentElement; up; up = up.parentElement)
+    if (
+      up.clientHeight === 0 &&
+      up.scrollHeight > 0 &&
+      getComputedStyle(up).overflowY !== 'visible'
+    )
+      return true;
+  return false;
 }
 
 export function visible(el: Element) {
@@ -49,18 +63,25 @@ export function painted(el: Element) {
   );
 }
 
+const firstLineBox = (el: Element) =>
+  (getComputedStyle(el).display === 'inline' && el.getClientRects()[0]) ||
+  el.getBoundingClientRect();
+
 export function cornersOf(el: Element) {
   const style = getComputedStyle(el);
-  const { width, height } = el.getBoundingClientRect();
+  const { width, height } = firstLineBox(el);
   const round = Math.min(width, height) / 2;
-  const own = el instanceof HTMLElement && el.offsetWidth ? width / el.offsetWidth : 1;
+  const own =
+    el instanceof HTMLElement && el.offsetWidth
+      ? el.getBoundingClientRect().width / el.offsetWidth
+      : 1;
   const zoom = Math.abs(own - 1) > 0.03 ? own : 1;
   const scale = px(style.getPropertyValue('--corner-scale')) || 1;
   return (['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'] as const).map((corner) => {
     const value = style[`border${corner}Radius`].split(' ')[0];
     const drawn = value.endsWith('%') ? (px(value) / 100) * width : px(value) * zoom;
     if (!drawn) return 0;
-    if (value.endsWith('%') || drawn > 400) return round;
+    if (value === '50%' || drawn > 400) return round;
     const shape = style.getPropertyValue(SHAPES[corner]).trim();
     return Math.min(/^(round|superellipse\(1\))?$/.test(shape) ? drawn : drawn / scale, round);
   });
@@ -71,16 +92,21 @@ export function radiusOf(el: Element) {
 }
 
 export function fullyRound(el: Element) {
-  const { width, height } = el.getBoundingClientRect();
+  const { width, height } = firstLineBox(el);
   return Math.min(...cornersOf(el)) >= Math.min(width, height) / 2 - 0.5;
 }
 
+export const capsule = (el: Element) => {
+  const { width, height } = el.getBoundingClientRect();
+  return Math.min(width, height) <= CAPSULE && fullyRound(el);
+};
+
+const TILE = '[data-tile], .ui-tone-tile';
 const whole = (el: Element) => cornersOf(el).every((radius) => radius > 0);
 
 const exempt = (el: Element) => {
   const { width, height } = el.getBoundingClientRect();
   if (Math.min(width, height) <= 12) return true;
-  if (el.closest('[data-pill]')) return true;
   return fullyRound(el) && Math.abs(width - height) < 1;
 };
 
@@ -273,33 +299,23 @@ export function radiusIssues(root: Element): Issue[] {
     if (el instanceof SVGElement || el.closest('[data-reticle], [data-reticle-skip]')) continue;
     const radius = radiusOf(el);
     if (!radius || !painted(el) || !visible(el) || exempt(el)) continue;
-    const { width, height } = el.getBoundingClientRect();
+    const { width, height } = firstLineBox(el);
     const short = Math.min(width, height);
     const nest = nesting(el);
-    if (nest && !nest.ok)
+    if (nest && !nest.ok && !capsule(el) && !el.matches(TILE))
       add(
         'concentric',
         el,
         `${radius.toFixed(1)} inside ${nest.outer.toFixed(1)} at ${nest.inset.toFixed(1)}: at most ${nest.limit.toFixed(1)}`
       );
-    if (short > LARGE && whole(el) && !fitsSurface(el, radius, nest))
+    if (short > LARGE && whole(el) && !fitsSurface(el, radius, nest) && !shut(el))
       add('surface', el, `${radius.toFixed(1)}: ${SURFACES.join(', ')} or concentric`);
-    if (fullyRound(el)) add('pill', el, `round ends on ${width.toFixed(0)}x${height.toFixed(0)}`);
-    else if (short <= 44 && whole(el) && radius / short > (el.matches(SWITCHER) ? 0.5 : 0.42))
-      add(
-        'ratio',
-        el,
-        `${radius.toFixed(1)} on ${short.toFixed(0)}: ${(radius / short).toFixed(2)}`
-      );
+    if (short <= SMALL && whole(el) && !fullyRound(el) && !el.matches(SHAPED))
+      add('square', el, `${radius.toFixed(1)} on ${short.toFixed(0)}: ${(short / 2).toFixed(1)}`);
     if (el.matches('[data-tile]')) {
       const real = el instanceof HTMLElement ? el.offsetWidth : width;
-      const allowed = ALLOWED_TILES[real];
       const drawn = (radius * real) / width;
-      if (
-        !allowed ||
-        Math.abs(width - height) > 0.5 ||
-        !allowed.some((r) => Math.abs(r - drawn) < 0.5)
-      )
+      if (Math.abs(width - height) > 0.5 || Math.abs(drawn - real * TILE_RATIO) > 1)
         add('tile', el, `${width.toFixed(1)}x${height.toFixed(1)} with ${radius.toFixed(1)}`);
     }
   }

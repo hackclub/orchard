@@ -77,6 +77,100 @@ test('a live loop does not excuse the animations listed beside it', () => {
 	assert.equal(count('rawDurations', '.a { animation: spin 1s linear infinite; }', 'a.css'), 0);
 });
 
+test('a control is a capsule and a surface is a soft squircle, never the other way round', () => {
+	const css = (radius: string, shape = '') =>
+		count('rawRadii', `.a { border-radius: ${radius}; ${shape} }`, 'a.css');
+	const scaled = (name: string) => `calc(var(--radius-${name}) * var(--corner-scale))`;
+	const capsule = 'corner-shape: var(--corner-capsule);';
+	const surface = 'corner-shape: var(--corner);';
+	for (const name of ['mark', 'mark-sm', 'control', 'control-lg', 'switch', 'strip']) {
+		assert.equal(css(`var(--radius-${name})`, capsule), 0, name);
+		assert.equal(css(`var(--radius-${name})`), 1, name);
+		assert.equal(css(`var(--radius-${name})`, surface), 1, name);
+		assert.equal(css(scaled(name), surface), 1, name);
+	}
+	for (const name of ['card', 'panel', 'sheet', 'tile-md', 'check']) {
+		assert.equal(css(scaled(name), surface), 0, name);
+		assert.equal(css(scaled(name)), 1, name);
+		assert.equal(css(scaled(name), capsule), 1, name);
+		assert.equal(css(`var(--radius-${name})`), 1, name);
+	}
+	assert.equal(css('var(--radius-pill)'), 0);
+});
+
+test('an icon box is a tile, and only a control or a dot is a circle', () => {
+	const css = (rest: string, selector = '.a') =>
+		count(
+			'rawRadii',
+			`${selector} { border-radius: var(--radius-control); corner-shape: var(--corner-capsule); ${rest} }`,
+			'a.css'
+		);
+	assert.equal(css('width: 2.25rem; height: 2.25rem; background: var(--accent-subtle);'), 1);
+	assert.equal(css('width: 28px; height: 28px;'), 1);
+	assert.equal(css('width: 2.25rem; height: 2.25rem; cursor: pointer;'), 0);
+	assert.equal(css('width: 2.25rem; height: 2.25rem;', '.close-btn'), 0);
+	assert.equal(css('width: 0.625rem; height: 0.625rem;'), 0);
+	assert.equal(css('width: 4rem; height: 1.25rem;'), 0);
+	const bone =
+		'<i style="width: 2rem; height: 2rem; border-radius: var(--radius-control); corner-shape: var(--corner-capsule);"></i>';
+	assert.equal(count('rawRadii', bone), 1);
+});
+
+test('a box that holds several lines never takes a capsule corner', () => {
+	const css = (rest: string, radius = 'control') =>
+		count(
+			'rawRadii',
+			`.a { border-radius: var(--radius-${radius}); corner-shape: var(--corner-capsule); ${rest} }`,
+			'a.css'
+		);
+	assert.equal(css('display: flex; flex-direction: column; padding: var(--space-2);'), 1);
+	assert.equal(css('flex-direction: column; cursor: pointer;', 'mark'), 1);
+	assert.equal(css('white-space: pre-wrap; padding: var(--space-2);', 'mark'), 1);
+	assert.equal(css('padding: var(--space-3) var(--space-4);'), 1);
+	assert.equal(css('padding: var(--card-pad);'), 1);
+	assert.equal(css('padding: var(--space-3); cursor: pointer;'), 1);
+	assert.equal(css('padding: var(--space-2) var(--space-3); white-space: nowrap;'), 0);
+	assert.equal(css('padding: 0 var(--space-4);'), 0);
+});
+
+test('a mark radius stops at 24 px, and a taller control takes the control radius', () => {
+	const css = (rest: string, radius = 'mark') =>
+		count(
+			'rawRadii',
+			`.close-btn { border-radius: var(--radius-${radius}); corner-shape: var(--corner-capsule); ${rest} }`,
+			'a.css'
+		);
+	assert.equal(css('width: 1.5rem; height: 1.5rem;'), 0);
+	assert.equal(css('min-height: 1.5rem;', 'mark-sm'), 0);
+	assert.equal(css('width: 1.75rem; height: 1.75rem;'), 1);
+	assert.equal(css('min-height: var(--control-sm);'), 1);
+	assert.equal(css('height: var(--control-md);', 'mark-sm'), 1);
+	assert.equal(css('width: 1.75rem; height: 1.75rem;', 'control'), 0);
+	assert.equal(css('min-height: var(--control-sm);', 'control'), 0);
+});
+
+test('a wrapper follows the text area or icon tile inside it', () => {
+	const box = (inner: string, corner: string) =>
+		count(
+			'rawRadii',
+			`<div class="a" ondrop={(e) => drop(e)}>
+				${inner}
+			</div><style>.a { ${corner} }</style>`
+		);
+	const capsule = 'border-radius: var(--radius-control); corner-shape: var(--corner-capsule);';
+	const surface =
+		'border-radius: calc(var(--radius-panel) * var(--corner-scale)); corner-shape: var(--corner);';
+	for (const inner of [
+		'<Textarea rows={8} />',
+		'<textarea></textarea>',
+		'<ToneTile size={32} />'
+	]) {
+		assert.equal(box(inner, capsule), 1, inner);
+		assert.equal(box(inner, surface), 0, inner);
+	}
+	assert.equal(box('<Input />', capsule), 0);
+});
+
 test('negative times and important sizes are found', () => {
 	assert.equal(count('rawDurations', '.a { animation-delay: -200ms; }', 'a.css'), 1);
 	assert.equal(count('rawDurations', '.a { animation-delay: var(--wait-200ms); }', 'a.css'), 0);
@@ -90,7 +184,7 @@ test('tokens, hairlines and live loops pass', () => {
 		.a {
 			margin: -1px 0 0;
 			padding: var(--space-3) var(--gap-row);
-			border-radius: calc(var(--radius-control) * var(--corner-scale));
+			border-radius: calc(var(--radius-card) * var(--corner-scale));
 			corner-shape: var(--corner);
 			transition: opacity var(--fade-in) var(--curve-out);
 			animation: spin 0.8s linear infinite;

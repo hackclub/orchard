@@ -468,8 +468,8 @@
 	.ver {
 		flex-shrink: 0;
 		padding: 2px var(--space-2);
-		border-radius: calc(var(--radius-mark-sm) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-mark-sm);
+		corner-shape: var(--corner-capsule);
 		font-feature-settings: var(--font-features-ident);
 		--rond: var(--rond-ident);
 		font-size: var(--text-micro);
@@ -491,8 +491,8 @@
 	.logs-tag {
 		flex-shrink: 0;
 		padding: 2px var(--space-2);
-		border-radius: calc(var(--radius-mark-sm) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-mark);
+		corner-shape: var(--corner-capsule);
 		background: var(--bg-active);
 		color: var(--island-muted);
 		font-size: var(--text-micro);

@@ -970,8 +970,8 @@
 		display: flex;
 		gap: var(--space-1);
 		padding: 2px;
-		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 		box-shadow: var(--shadow-floating);
 		opacity: 0;
 		transition: opacity var(--fade-in) var(--curve-out);
@@ -991,8 +991,8 @@
 		height: 1.75rem;
 		padding: 0;
 		border: none;
-		border-radius: calc(var(--radius-mark) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 		background: none;
 		color: var(--text-muted);
 		cursor: pointer;
@@ -1084,8 +1084,8 @@
 		max-width: 34rem;
 		height: var(--control-md);
 		padding: 0 var(--space-1) 0 var(--space-3);
-		border-radius: calc(var(--radius-control) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 		background: var(--console-quiet, var(--fill-quiet));
 		color: var(--console-faint, var(--text-faint));
 		transition: box-shadow var(--fade-in) var(--curve-out);
@@ -1121,8 +1121,8 @@
 		height: 1.375rem;
 		padding: 0 var(--space-2) 0 var(--space-2);
 		border: none;
-		border-radius: calc(var(--radius-mark) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-mark);
+		corner-shape: var(--corner-capsule);
 		background: color-mix(in oklab, var(--accent) 14%, transparent);
 		color: var(--console-text, var(--text-default));
 		font-size: var(--text-caption);
@@ -1154,8 +1154,8 @@
 		width: 1.5rem;
 		height: 1.5rem;
 		border: none;
-		border-radius: calc(var(--radius-mark) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-mark);
+		corner-shape: var(--corner-capsule);
 		background: transparent;
 		color: var(--console-dim, var(--text-muted));
 		cursor: pointer;
@@ -1232,8 +1232,8 @@
 		height: var(--control-md);
 		padding: 0 var(--control-pad-sm);
 		border: none;
-		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 		background: none;
 		color: var(--text-default);
 		font-size: var(--text-callout);
@@ -1333,12 +1333,10 @@
 		align-items: center;
 		gap: var(--space-1);
 		padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
-		border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control-lg);
+		corner-shape: var(--corner-capsule);
 		background: var(--bg-surface);
-		box-shadow:
-			inset 0 0 0 0.5px var(--border-strong),
-			var(--shadow-raised);
+		box-shadow: var(--shadow-raised);
 		color: var(--text-default);
 		font-family: var(--font-sans);
 		font-size: var(--text-footnote);

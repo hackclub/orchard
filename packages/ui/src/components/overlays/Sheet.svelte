@@ -269,8 +269,8 @@
     height: var(--control-md);
     margin: calc(var(--space-1) * -0.5) calc(var(--space-2) * -1) calc(var(--space-1) * -0.5) auto;
     border: none;
-    border-radius: calc(var(--radius-control) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-control);
+    corner-shape: var(--corner-capsule);
     background: transparent;
     color: var(--material-text-muted);
     cursor: pointer;

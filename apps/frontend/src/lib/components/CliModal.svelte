@@ -116,7 +116,7 @@
 	}
 	.cli-block {
 		border: 1px solid var(--border-edge);
-		border-radius: calc(var(--radius-control) * var(--corner-scale));
+		border-radius: calc((var(--radius-card) - var(--card-pad)) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background-color: var(--bg-raised);
 		padding: var(--space-2) var(--space-3);

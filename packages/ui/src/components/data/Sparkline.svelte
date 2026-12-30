@@ -460,7 +460,6 @@
     position: absolute;
     right: 0;
     left: 0;
-    border-radius: 2px;
     background: color-mix(in oklab, var(--text-default) 9%, transparent);
   }
   .mark {

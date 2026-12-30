@@ -256,7 +256,7 @@
 								></div>
 								<div
 									class="skeleton"
-									style="width: 100%; height: var(--space-10); border-radius: calc(var(--radius-control) * var(--corner-scale)); corner-shape: var(--corner);"
+									style="width: 100%; height: var(--space-10); border-radius: var(--radius-control); corner-shape: var(--corner-capsule);"
 								></div>
 							</div>
 						{/each}
@@ -387,7 +387,7 @@
 		opacity: 0;
 	}
 	.np-progress {
-		border-radius: calc(var(--radius-control) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 	}
 </style>

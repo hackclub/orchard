@@ -67,6 +67,7 @@ function markup(content) {
 export const STYLE_KEYS = ['rawRadii', 'rawSpacing', 'rawSizes', 'rawDurations'];
 
 const RADIUS_PROP = /^(?:border(?:-\w+)*-radius|--(?:[\w-]*-)?(?:r|radius))$/;
+const CAPSULE = /var\(--radius-(?:mark|control|switch|strip)(?:-\w+)?\)/;
 const SPACING_PROP =
 	/^(?:(?:scroll-)?(?:padding|margin)(?:-\w+)*|(?:row-|column-)?gap|--(?:[\w-]*-)?(?:pad|gap|gutter)(?:-[xy])?)$/;
 const SIZE_PROP = /^(?:min-)?(?:height|block-size)$/;
@@ -137,16 +138,78 @@ export function cssRules(css) {
 	return rules.filter((rule) => rule.declarations.length);
 }
 
-function rawRadius(prop, value, rule) {
+const FIXED = /^(\d+\.?\d*|\.\d+)(rem|px)$/;
+const DEEP_PAD = /^var\(--(?:space-(?:[3-9]|\d\d)|card-pad(?:-\w+)?)\)/;
+const CONTROL_PX = { sm: 28, md: 32, lg: 40 };
+const MARK = /var\(--radius-mark(?:-\w+)?\)/;
+const MARK_HEIGHT = 24;
+const FIELD = /(?:input|btn|button|tab|toggle|search|trigger)\b(?!.*-icon)/;
+
+const declared = (rule, prop) => rule.declarations.find((d) => d.prop === prop)?.value;
+const interactive = (rule) => declared(rule, 'cursor') === 'pointer' || FIELD.test(rule.selector);
+
+function iconBox(rule) {
+	const width = declared(rule, 'width');
+	const size = width?.match(FIXED);
+	if (!size || width !== declared(rule, 'height') || interactive(rule)) return false;
+	return Number(size[1]) * (size[2] === 'rem' ? 16 : 1) >= 20;
+}
+
+function pixels(value = '') {
+	const fixed = value.match(FIXED);
+	if (fixed) return Number(fixed[1]) * (fixed[2] === 'rem' ? 16 : 1);
+	return CONTROL_PX[value.match(/^var\(--control-(sm|md|lg)\)$/)?.[1]] ?? 0;
+}
+
+const tallMark = (rule, value) =>
+	MARK.test(value) &&
+	['height', 'min-height', 'block-size', 'min-block-size'].some(
+		(prop) => pixels(declared(rule, prop)) > MARK_HEIGHT
+	);
+
+function textBox(rule) {
+	if (declared(rule, 'flex-direction') === 'column') return true;
+	if (declared(rule, 'white-space')?.startsWith('pre')) return true;
+	const pad = declared(rule, 'padding-block') ?? declared(rule, 'padding') ?? '';
+	return DEEP_PAD.test(pad);
+}
+
+const WRAPPED = /<(?:Textarea|textarea|ToneTile|IconTile)\b/g;
+
+function wrappersOf(content) {
+	const template = markup(content);
+	return [...template.matchAll(WRAPPED)].flatMap((match) => {
+		const before = template.slice(0, match.index).trimEnd();
+		if (!before.endsWith('>')) return [];
+		const tag = before.slice(before.lastIndexOf('<'));
+		return [...(tag.match(/^<[a-z][\s\S]*?\sclass="([^"]*)"/)?.[1].matchAll(/[\w-]+/g) ?? [])].map(
+			([name]) => name
+		);
+	});
+}
+
+const wraps = (rule, wrappers) =>
+	wrappers.some((name) =>
+		rule.selector.split(',').some((selector) => selector.trim().endsWith(`.${name}`))
+	);
+
+function rawRadius(prop, value, rule, wrappers) {
 	if (value === '50%') return false;
 	if (offGrid(value).length) return true;
 	if (/(?<![\w.-])[1-9]\d*%/.test(value)) return true;
 	if (prop.startsWith('--')) return false;
-	const token = /var\(--radius-(?!pill)/.test(value);
-	if (token && !value.includes('--corner-scale')) return true;
-	return (
-		value.includes('--corner-scale') && !rule.declarations.some((d) => d.prop === 'corner-shape')
-	);
+	const shape = rule.declarations.find((d) => d.prop === 'corner-shape')?.value;
+	const scaled = value.includes('--corner-scale');
+	if (scaled) return !shape || shape.includes('--corner-capsule') || CAPSULE.test(value);
+	if (CAPSULE.test(value))
+		return (
+			shape !== 'var(--corner-capsule)' ||
+			iconBox(rule) ||
+			textBox(rule) ||
+			tallMark(rule, value) ||
+			wraps(rule, wrappers)
+		);
+	return /var\(--radius-(?!pill)/.test(value);
 }
 
 const squareOf = (rule, value) =>
@@ -167,11 +230,12 @@ function rawDuration(prop, value) {
 		.some((item) => literals(item, TIME).length > 0 || EASING.test(item));
 }
 
-export function rawDeclarations(css) {
+export function rawDeclarations(css, wrappers = []) {
 	return cssRules(css).flatMap((rule) =>
 		rule.declarations.flatMap(({ prop, value }) => {
 			const found = (key) => [{ key, selector: rule.selector, prop, value }];
-			if (RADIUS_PROP.test(prop)) return rawRadius(prop, value, rule) ? found('rawRadii') : [];
+			if (RADIUS_PROP.test(prop))
+				return rawRadius(prop, value, rule, wrappers) ? found('rawRadii') : [];
 			if (SPACING_PROP.test(prop)) {
 				return offGrid(value).length ? found('rawSpacing') : [];
 			}
@@ -252,10 +316,11 @@ export function rawStyles(content, file = '') {
 	const classes = css
 		? [...content.matchAll(/@apply([^;]*);/g)].map((match) => match[1]).join('\n')
 		: markup(content);
+	const wrappers = css ? [] : wrappersOf(content);
 	const listed = (key, matches) =>
 		matches.map((value) => ({ key, selector: '', prop: 'class', value }));
 	return [
-		...styleSources(content, file).flatMap(rawDeclarations),
+		...styleSources(content, file).flatMap((source) => rawDeclarations(source, wrappers)),
 		...listed(
 			'rawRadii',
 			(classes.match(RADIUS_CLASS) ?? []).filter((c) => !c.includes('var(--'))

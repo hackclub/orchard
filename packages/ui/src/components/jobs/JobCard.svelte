@@ -121,7 +121,7 @@
     padding: var(--card-pad);
     border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--bg-surface);
+    background: var(--depth-sheen), var(--bg-surface);
     box-shadow: var(--shadow-raised);
   }
   .card:has(.name:focus-visible) {

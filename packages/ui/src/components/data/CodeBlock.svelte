@@ -127,8 +127,9 @@
 <style>
   .code {
     --code-gap: var(--space-1);
-    --code-r: calc(var(--radius-card) * var(--corner-scale));
-    --radius-control-sm: max(var(--radius-floor), var(--radius-card) - var(--code-gap));
+    --code-outer: var(--radius-inner, var(--radius-card));
+    --code-r: calc(var(--code-outer) * var(--corner-scale));
+    --radius-control-sm: max(var(--radius-floor), var(--code-outer) - var(--code-gap));
     position: relative;
     width: 100%;
     min-width: 0;
@@ -139,7 +140,7 @@
     background: var(--console-bg);
   }
   .code--line {
-    --code-r: calc(var(--radius-strip) * var(--corner-scale));
+    --code-r: calc(var(--radius-panel) * var(--corner-scale));
   }
   .code::after {
     position: absolute;
@@ -204,7 +205,7 @@
     margin-left: auto;
   }
   .actions--float {
-    --radius-control-sm: max(var(--radius-floor), var(--radius-card) - var(--space-2));
+    --radius-control-sm: max(var(--radius-floor), var(--code-outer) - var(--space-2));
     position: absolute;
     top: var(--space-2);
     right: var(--space-2);

@@ -126,9 +126,9 @@
     min-height: var(--row-list-lg);
     padding: var(--space-2) var(--card-pad);
     border: none;
-    border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
+    border-radius: calc(var(--radius-tile-lg) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--bg-surface);
+    background: var(--depth-sheen), var(--bg-surface);
     box-shadow: var(--shadow-raised);
     text-align: left;
   }

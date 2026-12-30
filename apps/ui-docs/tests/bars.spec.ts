@@ -8,10 +8,14 @@ function shape(el: Element) {
   const probe = document.createElement('i');
   probe.style.cssText = 'position:absolute;width:calc(1000px * var(--corner-scale))';
   document.body.append(probe);
-  const scale = probe.getBoundingClientRect().width / 1000;
+  const surface = probe.getBoundingClientRect().width / 1000;
   probe.remove();
   const { left, right, top, bottom, width, height } = el.getBoundingClientRect();
   const style = getComputedStyle(el);
+  const capsule = /^(round|superellipse\(1\))$/.test(
+    style.getPropertyValue('corner-top-left-shape')
+  );
+  const scale = capsule ? 1 : surface;
   return {
     left,
     right,

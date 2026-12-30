@@ -39,9 +39,9 @@
     height: 2.25rem;
     padding: 0 var(--space-3);
     border: none;
-    border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
-    corner-shape: var(--corner);
-    background: var(--bg-surface);
+    border-radius: var(--radius-control-lg);
+    corner-shape: var(--corner-capsule);
+    background: var(--depth-sheen), var(--bg-surface);
     box-shadow: var(--elev-1);
     color: var(--island-fg);
     font: inherit;

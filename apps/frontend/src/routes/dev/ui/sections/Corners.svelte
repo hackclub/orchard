@@ -2,9 +2,9 @@
 	import { Card, SegmentedControl, Switch, Slider } from '@orchardlabs/ui';
 	import Verdict from './Verdict.svelte';
 
-	const FLOOR = 4;
+	const FLOOR = 6;
 	const Z = 2;
-	let outerKey = $state('18');
+	let outerKey = $state('24');
 	let gap = $state(8);
 	let guides = $state(true);
 
@@ -13,7 +13,8 @@
 	const inner = $derived(Math.max(FLOOR, raw));
 	const floored = $derived(raw < FLOOR);
 
-	const supported = typeof CSS !== 'undefined' && CSS.supports('corner-shape', 'superellipse(1.4)');
+	const supported =
+		typeof CSS !== 'undefined' && CSS.supports('corner-shape', 'superellipse(1.25)');
 </script>
 
 {#snippet arcs(r1: number, c1: number, r2: number, c2: number)}
@@ -36,10 +37,10 @@
 				label="Outer radius"
 				bind:value={outerKey}
 				options={[
-					{ value: '10', label: 'Control 10' },
-					{ value: '14', label: 'Card 14' },
-					{ value: '18', label: 'Panel 18' },
-					{ value: '22', label: 'Widget 22' }
+					{ value: '20', label: 'Control 20' },
+					{ value: '24', label: 'Panel 24' },
+					{ value: '28', label: 'Card 28' },
+					{ value: '36', label: 'Sheet 36' }
 				]}
 			/>
 			<div class="flex items-center gap-3">
@@ -90,7 +91,7 @@
 <div class="grid grid-cols-2 gap-6">
 	<Card
 		title="Continuous, not circular"
-		description="Every rounded rectangle uses the superellipse at 1.25x its nominal radius. There is no visible point where the straight edge turns."
+		description="Every rounded rectangle uses the superellipse at 1.16x its nominal radius. There is no visible point where the straight edge turns."
 	>
 		<div class="grid grid-cols-3 gap-4">
 			<figure class="corner-spec">
@@ -110,7 +111,7 @@
 		</div>
 		<p class="mt-4 text-caption text-faint">
 			{supported
-				? 'This browser draws corner-shape, so --corner is superellipse(1.4) and --corner-scale is 1.25.'
+				? 'This browser draws corner-shape, so --corner is superellipse(1.25) and --corner-scale is 1.16.'
 				: 'This browser has no corner-shape, so corners fall back to round at scale 1.'}
 		</p>
 	</Card>
@@ -118,23 +119,23 @@
 	<div class="flex flex-col gap-6">
 		<Card
 			title="The floor"
-			description="When the gap beats the radius, the inner corner stops at --radius-floor (4px) instead of going sharp."
+			description="When the gap beats the radius, the inner corner stops at --radius-floor (6px) instead of going sharp."
 		>
 			<div class="grid grid-cols-2 gap-4">
-				<Verdict kind="do" note="Floored at 4px, drawn at 2x.">
+				<Verdict kind="do" note="Floored at 6px, drawn at 2x.">
 					<div
 						class="outer outer--small"
 						style:--r="calc(2 * var(--radius-control))"
-						style:--g="28px"
+						style:--g="36px"
 					>
-						<div class="inner" style:--ir="8px"></div>
+						<div class="inner" style:--ir="12px"></div>
 					</div>
 				</Verdict>
 				<Verdict kind="dont" note="Clamped to 0. Reads as a hole.">
 					<div
 						class="outer outer--small"
 						style:--r="calc(2 * var(--radius-control))"
-						style:--g="28px"
+						style:--g="36px"
 					>
 						<div class="inner" style:--ir="0px"></div>
 					</div>

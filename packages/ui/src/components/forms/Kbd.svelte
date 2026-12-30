@@ -23,12 +23,10 @@
     min-width: var(--space-5);
     height: var(--space-5);
     padding: 0 var(--space-1);
-    border-radius: calc(var(--radius-floor) * var(--corner-scale));
-    corner-shape: var(--corner);
-    background: var(--bg-raised);
-    box-shadow:
-      inset 0 0 0 1px var(--border-default),
-      inset 0 -1px 0 var(--border-default);
+    border-radius: var(--radius-mark);
+    corner-shape: var(--corner-capsule);
+    background: var(--depth-sheen), var(--bg-raised);
+    box-shadow: var(--depth-raised);
     color: var(--text-muted);
     font-family: inherit;
     font-size: var(--text-caption);

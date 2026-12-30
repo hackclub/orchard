@@ -277,8 +277,8 @@
     height: 2rem;
     padding: 0;
     border: none;
-    border-radius: calc(var(--radius-control) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-control);
+    corner-shape: var(--corner-capsule);
     background: none;
     color: var(--text-default);
     font: inherit;

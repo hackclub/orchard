@@ -170,11 +170,12 @@
     overflow: clip;
     border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--bg-surface);
+    background: var(--depth-sheen), var(--bg-surface);
     box-shadow: var(--elev-1);
   }
   .card:has(.keys):not(:has(tbody tr:nth-child(2))) {
-    border-radius: calc(var(--radius-strip) * var(--corner-scale));
+    border-radius: var(--radius-strip);
+    corner-shape: var(--corner-capsule);
   }
   table {
     width: 100%;
@@ -299,7 +300,7 @@
     padding: var(--space-6);
     border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--bg-surface);
+    background: var(--depth-sheen), var(--bg-surface);
     box-shadow: var(--elev-1);
   }
   .why {
@@ -322,8 +323,8 @@
     box-sizing: border-box;
     height: var(--space-6);
     padding-inline: var(--space-1) var(--space-2);
-    border-radius: calc(var(--radius-mark) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-mark);
+    corner-shape: var(--corner-capsule);
     font-size: var(--text-callout);
     font-weight: var(--weight-semibold);
   }

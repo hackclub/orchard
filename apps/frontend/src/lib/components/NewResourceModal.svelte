@@ -257,7 +257,7 @@
 								<div class="nr-tpl-card nr-tpl-skeleton">
 									<div
 										class="nr-bone"
-										style="width: 2.25rem; height: 2.25rem; border-radius: calc(var(--radius-control) * var(--corner-scale)); corner-shape: var(--corner); flex-shrink: 0;"
+										style="width: 2.25rem; height: 2.25rem; border-radius: calc(var(--radius-tile) * var(--corner-scale)); corner-shape: var(--corner); flex-shrink: 0;"
 									></div>
 									<div
 										style="flex: 1; display: flex; flex-direction: column; gap: var(--gap-hint);"
@@ -362,8 +362,8 @@
 		justify-content: center;
 		width: 1.75rem;
 		height: 1.75rem;
-		border-radius: calc(var(--radius-mark) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 		border: none;
 		background: none;
 		color: var(--text-muted);
@@ -397,8 +397,8 @@
 	.nr-search {
 		width: 100%;
 		padding: var(--space-2) var(--space-3) var(--space-2) var(--space-10);
-		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 		border: 1px solid var(--border-default);
 		background-color: var(--bg-app);
 		color: var(--text-default);
@@ -487,7 +487,7 @@
 		justify-content: center;
 		width: 2.5rem;
 		height: 2.5rem;
-		border-radius: calc(var(--radius-control) * var(--corner-scale));
+		border-radius: calc(var(--radius-tile) * var(--corner-scale));
 		corner-shape: var(--corner);
 		flex-shrink: 0;
 	}
@@ -523,7 +523,7 @@
 		gap: var(--gap-row);
 		padding: var(--space-3) var(--space-3);
 		border: 1px solid transparent;
-		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+		border-radius: calc(var(--radius-panel) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: none;
 		cursor: pointer;
@@ -554,8 +554,8 @@
 		);
 		background-size: 200% 100%;
 		animation: nr-shimmer 1.5s ease-in-out infinite;
-		border-radius: calc(var(--radius-mark) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-mark);
+		corner-shape: var(--corner-capsule);
 	}
 
 	@keyframes nr-shimmer {
@@ -573,7 +573,7 @@
 		justify-content: center;
 		width: 2.25rem;
 		height: 2.25rem;
-		border-radius: calc(var(--radius-control) * var(--corner-scale));
+		border-radius: calc(var(--radius-tile) * var(--corner-scale));
 		corner-shape: var(--corner);
 		flex-shrink: 0;
 	}

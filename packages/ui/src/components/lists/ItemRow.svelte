@@ -105,8 +105,8 @@
     max-width: 45%;
     height: 1.25rem;
     padding: 0 0.375rem;
-    border-radius: calc(var(--radius-mark) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-mark);
+    corner-shape: var(--corner-capsule);
     background: color-mix(in oklab, var(--neutral-10) 7%, transparent);
     color: var(--text-muted);
     font-size: var(--text-micro);

@@ -50,7 +50,7 @@
     padding: var(--widget-pad);
     border-radius: calc(var(--widget-r) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--bg-surface);
+    background: var(--depth-sheen), var(--bg-surface);
     box-shadow: var(--shadow-raised);
   }
   .widget--fill {

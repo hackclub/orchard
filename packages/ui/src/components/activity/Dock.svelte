@@ -41,7 +41,7 @@
       onclick={(e: MouseEvent) => choose(e, item)}
     >
       <span class="art">
-        <span class="glyph glyph--{item.tone ?? 'paper'}">
+        <span data-tile class="glyph glyph--{item.tone ?? 'paper'}">
           {#if busy === item.id}
             <span class="shown" in:appear out:vanish><Spinner size={22} /></span>
           {:else if item.image}
@@ -108,7 +108,7 @@
     isolation: isolate;
     border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--bg-surface);
+    background: var(--depth-sheen), var(--bg-surface);
     box-shadow: var(--elev-1);
     transition: transform calc(var(--hover-out) * var(--motion-move)) var(--curve-out);
   }
@@ -155,7 +155,7 @@
     place-items: center;
     width: 3.5rem;
     height: 3.5rem;
-    border-radius: calc(var(--radius-card) * var(--corner-scale));
+    border-radius: calc(var(--radius-tile) * var(--corner-scale));
     corner-shape: var(--corner);
     box-shadow: var(--elev-2);
   }
@@ -210,7 +210,6 @@
     .glyph {
       width: 2.75rem;
       height: 2.75rem;
-      border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
     }
     .tag {
       top: var(--space-2);

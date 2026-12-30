@@ -17,10 +17,8 @@
 .ui-list {
   --list-pad: var(--space-1);
   --float-pad: var(--list-pad);
-  --float-r: var(--ctl-r);
-  --float-item-r: calc(
-    max(var(--radius-floor), var(--ctl-radius) - var(--list-pad)) * var(--corner-scale)
-  );
+  --float-r: calc((var(--ctl-radius) + var(--list-pad)) * var(--corner-scale));
+  --float-item-r: var(--ctl-radius);
   --float-item-h: var(--ctl-h);
   --float-item-px: calc(var(--ctl-pad) - var(--list-pad));
   --float-item-gap: var(--ctl-gap);
@@ -125,10 +123,8 @@
 
 .ui-popover.ui-popover--menu.ui-popover--control {
   --float-pad: var(--space-1);
-  --float-r: calc(var(--float-radius) * var(--corner-scale));
-  --float-item-r: calc(
-    max(var(--radius-floor), var(--float-radius) - var(--float-pad)) * var(--corner-scale)
-  );
+  --float-r: calc((var(--float-radius) + var(--float-pad)) * var(--corner-scale));
+  --float-item-r: var(--float-radius);
 }
 
 .ui-popover.ui-popover--menu.ui-popover--control.ui-popover--lg {

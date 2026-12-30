@@ -741,9 +741,7 @@
             </li>
             {#each ports.filter((item) => item.port && item.reach !== 'internal') as item (item.id)}
               <li class="flex min-w-0 items-center gap-3">
-                <ToneTile tone="info" size={24} class="[--tile-r:0.375rem]"
-                  ><Globe size={13} /></ToneTile
-                >
+                <ToneTile tone="info" size={24}><Globe size={13} /></ToneTile>
                 {@render made(
                   `Port ${item.port}`,
                   REACHES.find((reach) => reach.value === item.reach)?.label ?? ''
@@ -752,9 +750,7 @@
             {/each}
             {#each volumes as item (item.id)}
               <li class="flex min-w-0 items-center gap-3">
-                <ToneTile tone="neutral" size={24} class="[--tile-r:0.375rem]"
-                  ><HardDrive size={13} /></ToneTile
-                >
+                <ToneTile tone="neutral" size={24}><HardDrive size={13} /></ToneTile>
                 {@render made(item.name.trim() || 'volume', 'Storage')}
               </li>
             {/each}

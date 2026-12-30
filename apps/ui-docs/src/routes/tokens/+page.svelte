@@ -72,6 +72,7 @@
     'card',
     'sheet'
   ];
+  const capsule = (name: string) => /^(mark|control|strip)/.test(name);
   const elevations = [0, 1, 2, 3, 4];
   const durations = ['dur-fast', 'dur-base'];
 
@@ -132,7 +133,7 @@
           {#each set.names as name (name)}
             <li class="flex items-center gap-2">
               <span
-                class="size-5 shrink-0 rounded-floor border border-edge-strong"
+                class="size-5 shrink-0 rounded-mark border border-edge-strong"
                 style:background="var(--{name})"
               ></span>
               <code class="min-w-0 truncate font-mono text-caption text-muted">{name}</code>
@@ -216,8 +217,10 @@
       <li class="grid gap-2">
         <span
           class="block h-24 border border-edge-strong bg-surface"
-          style:border-radius="calc(var(--radius-{name}) * var(--corner-scale))"
-          style:corner-shape="var(--corner)"
+          style:border-radius={capsule(name)
+            ? `var(--radius-${name})`
+            : `calc(var(--radius-${name}) * var(--corner-scale))`}
+          style:corner-shape="var({capsule(name) ? '--corner-capsule' : '--corner'})"
         ></span>
         <code class="font-mono text-caption text-muted">radius-{name}</code>
       </li>
@@ -289,8 +292,7 @@
     display: block;
     width: 1.5rem;
     height: 1.5rem;
-    border-radius: calc(var(--radius-tile-sm) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: 50%;
     background: var(--accent);
     transition: transform var(--ease-out);
   }

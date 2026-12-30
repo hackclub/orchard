@@ -98,8 +98,8 @@
     align-items: center;
     gap: var(--gap-hint);
     padding: var(--space-1) var(--space-2);
-    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-control-sm);
+    corner-shape: var(--corner-capsule);
     color: var(--material-text);
     font-size: var(--text-caption);
     line-height: var(--lh-caption);

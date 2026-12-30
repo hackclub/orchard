@@ -98,7 +98,7 @@
 {/snippet}
 
 {#snippet orgFace()}
-  <span class="avatar avatar--org">
+  <span class="avatar avatar--org" data-tile>
     {#if org.avatar}<RemoteImg src={org.avatar} eager />{:else}{initial(org.name)}{/if}
   </span>
   <span class="words">
@@ -294,7 +294,7 @@
     --cell: calc(var(--nav-width-collapsed) - var(--nav-pad) * 2);
     --row: var(--nav-row-h, var(--row-menu));
     --glide: calc(var(--spring-glide-duration) * var(--motion-move)) var(--spring-glide);
-    --nav-radius: calc((var(--radius-panel) - var(--nav-pad)) * var(--corner-scale));
+    --nav-radius: var(--radius-control-lg);
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
@@ -313,7 +313,7 @@
     transition: width var(--glide);
   }
   .bar--drawer {
-    --nav-radius: calc((var(--radius-sheet) - var(--space-4)) * var(--corner-scale));
+    --nav-radius: var(--radius-control-lg);
     border-radius: var(--sidebar-radius, calc(var(--radius-sheet) * var(--corner-scale)));
   }
   .bar--collapsed {
@@ -364,7 +364,7 @@
     margin: 0;
     border: none;
     border-radius: var(--nav-radius);
-    corner-shape: var(--corner);
+    corner-shape: var(--corner-capsule);
     background: none;
     color: inherit;
     font: inherit;
@@ -442,8 +442,8 @@
     width: 1.5rem;
     height: 1.5rem;
     overflow: hidden;
-    border-radius: calc(var(--radius-mark) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-mark);
+    corner-shape: var(--corner-capsule);
     background: var(--neutral-solid);
     color: var(--on-solid);
     font-size: var(--text-caption);
@@ -452,7 +452,8 @@
   .avatar--org {
     width: 1.75rem;
     height: 1.75rem;
-    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+    border-radius: calc(var(--radius-tile) * var(--corner-scale));
+    corner-shape: var(--corner);
     background: var(--accent-solid);
     color: var(--on-solid);
     font-size: var(--text-callout);
@@ -477,8 +478,8 @@
     height: 1rem;
     box-sizing: border-box;
     padding: 0 var(--space-1);
-    border-radius: calc(var(--radius-mark) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-mark);
+    corner-shape: var(--corner-capsule);
     background: var(--accent-solid);
     box-shadow: 0 0 0 1.5px var(--bg-sunken);
     color: var(--on-solid);
@@ -610,7 +611,7 @@
     top: 0;
     left: 0;
     border-radius: var(--nav-radius);
-    corner-shape: var(--corner);
+    corner-shape: var(--corner-capsule);
     background: var(--nav-active-bg);
     box-shadow: var(--nav-active-shadow);
     pointer-events: none;
@@ -680,7 +681,7 @@
     padding: 0;
     border: none;
     border-radius: var(--nav-radius);
-    corner-shape: var(--corner);
+    corner-shape: var(--corner-capsule);
     background: none;
     color: var(--material-text-muted);
     transition:

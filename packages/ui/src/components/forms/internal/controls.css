@@ -1,7 +1,7 @@
 :where(.ui-control) {
   --ctl-h: var(--control-md);
   --ctl-radius: var(--radius-control);
-  --ctl-r: calc(var(--ctl-radius) * var(--corner-scale));
+  --ctl-r: var(--ctl-radius);
   --ctl-pad: var(--control-pad);
   --ctl-pad-icon: var(--control-pad-sm);
   --ctl-icon: 1rem;
@@ -47,11 +47,11 @@
 .ui-textbox {
   border: none;
   border-radius: var(--ctl-r);
-  corner-shape: var(--corner);
-  background-color: color-mix(in oklab, var(--neutral-10) 4%, transparent);
+  corner-shape: var(--corner-capsule);
+  background-color: var(--control-fill);
   box-shadow:
     inset 0 0 0 1px var(--ctl-edge),
-    0 0 0 0 transparent;
+    var(--depth-recessed);
   color: var(--text-default);
   transition:
     background-color var(--fade-color) var(--curve-out),
@@ -61,9 +61,10 @@
 
 @media (hover: hover) and (pointer: fine) {
   .ui-textbox:hover:not(:disabled, [data-disabled]) {
+    background-color: var(--control-fill-hover);
     box-shadow:
       inset 0 0 0 1px var(--ctl-edge-strong),
-      0 0 0 0 transparent;
+      var(--depth-recessed);
   }
 }
 
@@ -78,14 +79,14 @@
   background-color: var(--bg-raised);
   box-shadow:
     inset 0 0 0 1px var(--ctl-edge-strong),
-    var(--ctl-focus-shadow, 0 2px 6px rgb(0 0 0 / 0.08));
+    var(--ctl-focus-shadow, var(--depth-recessed));
 }
 
 .ui-textbox[data-error] {
   background-color: color-mix(in oklab, var(--red-solid) 7%, transparent);
   box-shadow:
     inset 0 0 0 1px var(--status-error),
-    0 0 0 0 transparent;
+    var(--depth-recessed);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -93,7 +94,7 @@
     background-color: color-mix(in oklab, var(--red-solid) 7%, transparent);
     box-shadow:
       inset 0 0 0 1px var(--status-error),
-      0 0 0 0 transparent;
+      var(--depth-recessed);
   }
 }
 
@@ -102,7 +103,7 @@
   background-color: var(--bg-raised);
   box-shadow:
     inset 0 0 0 1px var(--status-error),
-    var(--ctl-focus-shadow, 0 2px 6px rgb(0 0 0 / 0.08));
+    var(--ctl-focus-shadow, var(--depth-recessed));
 }
 
 .ui-textbox:disabled,
@@ -121,10 +122,8 @@
   height: calc(var(--ctl-h) - var(--space-2));
   padding: 0;
   border: none;
-  border-radius: calc(
-    max(var(--radius-floor), var(--ctl-radius) - var(--space-1)) * var(--corner-scale)
-  );
-  corner-shape: var(--corner);
+  border-radius: calc(max(var(--radius-floor), var(--ctl-radius) - var(--space-1)));
+  corner-shape: var(--corner-capsule);
   background: none;
   color: var(--text-muted);
   cursor: pointer;

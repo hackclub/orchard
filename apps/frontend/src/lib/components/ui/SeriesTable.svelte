@@ -109,8 +109,8 @@
 		min-height: 1.5rem;
 		margin-inline: calc(var(--space-2) * -1);
 		padding-inline: var(--space-2);
-		border-radius: calc(var(--radius-mark) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-mark);
+		corner-shape: var(--corner-capsule);
 		outline: none;
 	}
 	.series--findings .row {

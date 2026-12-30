@@ -95,7 +95,7 @@
 		"rawControls": 1
 	},
 	"apps/frontend/src/lib/components/deployment/observe/LogsView.svelte": {
-		"unknownTokens": 2
+		"unknownTokens": 1
 	},
 	"apps/frontend/src/lib/components/deployment/observe/RequestsView.svelte": {
 		"rawControls": 1

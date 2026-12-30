@@ -422,7 +422,7 @@
 			{#each Array(3) as _, i (i)}
 				<div
 					class="skeleton h-7"
-					style="width: 5.5rem; border-radius: calc(var(--radius-control-sm) * var(--corner-scale)); corner-shape: var(--corner);"
+					style="width: 5.5rem; border-radius: var(--radius-control); corner-shape: var(--corner-capsule);"
 				></div>
 			{/each}
 		</div>
@@ -837,7 +837,7 @@
 
 	.ws-error {
 		padding: var(--space-3) var(--space-4);
-		border-radius: calc(var(--radius-control) * var(--corner-scale));
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 		font-size: var(--text-callout);
 		line-height: var(--lh-callout);
@@ -893,8 +893,8 @@
 		align-items: center;
 		gap: var(--gap-related);
 		padding: var(--space-2) var(--space-3);
-		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 		color: var(--surface-muted);
@@ -940,8 +940,8 @@
 	.ws-search-input {
 		width: 100%;
 		padding: var(--space-2) var(--space-3);
-		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 		border: 1px solid var(--surface-border);
 		background-color: var(--bg-app);
 		color: var(--center-channel-color);
@@ -975,7 +975,7 @@
 		cursor: pointer;
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
-		background: var(--bg-surface);
+		background: var(--depth-sheen), var(--bg-surface);
 		box-shadow: var(--shadow-raised);
 		--motion-also: box-shadow var(--fade-color) var(--curve-out);
 	}
@@ -996,7 +996,7 @@
 		justify-content: center;
 		width: 3rem;
 		height: 3rem;
-		border-radius: calc(var(--radius-control) * var(--corner-scale));
+		border-radius: calc(var(--radius-tile) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background-color: color-mix(in srgb, var(--sidebar-text-active-border) 12%, transparent);
 		color: var(--sidebar-text-active-border);
@@ -1065,7 +1065,7 @@
 		padding: var(--card-pad);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
-		background: var(--bg-surface);
+		background: var(--depth-sheen), var(--bg-surface);
 		box-shadow: var(--shadow-raised);
 	}
 
@@ -1165,8 +1165,8 @@
 		align-items: center;
 		gap: var(--gap-related);
 		padding: var(--space-2) var(--space-4);
-		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 		font-weight: 600;
@@ -1239,8 +1239,8 @@
 		background: none;
 		color: var(--surface-muted);
 		padding: var(--space-2);
-		border-radius: calc(var(--radius-mark) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 	}
 
 	@media (hover: hover) and (pointer: fine) {

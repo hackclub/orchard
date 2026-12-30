@@ -104,7 +104,7 @@
 	}
 	.payload {
 		padding: var(--card-pad-sm);
-		border-radius: calc(var(--radius-control) * var(--corner-scale));
+		border-radius: calc((var(--radius-card) - var(--card-pad)) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--bg-sunken);
 		color: var(--text-default);

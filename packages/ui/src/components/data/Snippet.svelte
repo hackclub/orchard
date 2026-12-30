@@ -43,8 +43,8 @@
     width: 100%;
     min-width: 0;
     padding: var(--snippet-gap) var(--snippet-gap) var(--snippet-gap) var(--space-3);
-    border-radius: calc(var(--snippet-r) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--snippet-r);
+    corner-shape: var(--corner-capsule);
     background: var(--console-bg);
     box-shadow: inset 0 0 0 1px var(--console-edge);
   }

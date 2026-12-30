@@ -369,8 +369,8 @@ for (const [name, opener] of [
           scale: parseFloat(style.getPropertyValue('--corner-scale'))
         };
       });
-    expect(look.list).toBe(look.trigger);
-    expect(look.option / look.scale).toBeCloseTo(Math.max(4, look.list / look.scale - look.pad), 1);
+    expect(look.list / look.scale).toBeCloseTo(look.trigger + look.pad, 1);
+    expect(look.option).toBeCloseTo(look.trigger, 1);
     expect(look.seen[0].scale).toBeLessThan(0.97);
     expect(Math.abs(look.seen[0].gap - 8)).toBeLessThan(2);
     expect(look.seen.at(-1)!.scale).toBeCloseTo(1, 2);

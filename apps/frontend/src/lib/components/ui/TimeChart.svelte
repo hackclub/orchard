@@ -835,12 +835,10 @@
 		gap: var(--gap-hint);
 		max-width: 18rem;
 		padding: var(--space-1) var(--space-2);
-		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+		border-radius: calc(var(--radius-panel) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--bg-raised);
-		box-shadow:
-			inset 0 0 0 0.5px var(--border-strong),
-			var(--shadow-floating);
+		box-shadow: var(--shadow-floating);
 		color: var(--text-default);
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);

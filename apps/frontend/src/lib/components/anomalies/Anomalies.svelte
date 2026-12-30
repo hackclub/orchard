@@ -125,7 +125,7 @@
 		place-items: center;
 		width: 1.75rem;
 		height: 1.75rem;
-		border-radius: calc(var(--radius-control) * var(--corner-scale));
+		border-radius: calc(var(--radius-tile) * var(--corner-scale));
 		corner-shape: var(--corner);
 		flex-shrink: 0;
 		color: var(--row-tone);
@@ -172,8 +172,8 @@
 		line-height: var(--lh-caption);
 		font-weight: 600;
 		padding: var(--space-1) var(--space-3);
-		border-radius: calc(var(--radius-control) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 		border: 1px solid color-mix(in srgb, var(--row-tone) 30%, var(--border-default));
 		color: var(--row-tone);
 		text-decoration: none;

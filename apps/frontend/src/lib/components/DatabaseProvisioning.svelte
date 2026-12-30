@@ -474,7 +474,7 @@
 		justify-content: center;
 		width: 2.25rem;
 		height: 2.25rem;
-		border-radius: calc(var(--radius-control) * var(--corner-scale));
+		border-radius: calc(var(--radius-tile) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background-color: color-mix(in srgb, var(--color-primary-600) 14%, transparent);
 		color: var(--color-primary-600);
@@ -544,7 +544,7 @@
 		padding: var(--card-pad);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
-		background: var(--bg-surface);
+		background: var(--depth-sheen), var(--bg-surface);
 		box-shadow: var(--shadow-raised);
 	}
 	.prov-error {
@@ -560,7 +560,7 @@
 		overflow: hidden;
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
-		background: var(--bg-surface);
+		background: var(--depth-sheen), var(--bg-surface);
 		box-shadow: var(--shadow-raised);
 	}
 
@@ -628,7 +628,7 @@
 		color: var(--text-default);
 		background-color: color-mix(in srgb, var(--border-default) 40%, transparent);
 		padding: var(--space-2) var(--space-2);
-		border-radius: calc(var(--radius-mark) * var(--corner-scale));
+		border-radius: calc((var(--radius-card) - var(--card-pad)) * var(--corner-scale));
 		corner-shape: var(--corner);
 		white-space: pre-wrap;
 		word-break: break-word;
@@ -642,7 +642,7 @@
 		overflow: hidden;
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
-		background: var(--bg-surface);
+		background: var(--depth-sheen), var(--bg-surface);
 		box-shadow: var(--shadow-raised);
 	}
 	.prov-panel-warning {
@@ -752,7 +752,7 @@
 		justify-content: center;
 		width: 1.75rem;
 		height: 1.75rem;
-		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+		border-radius: calc(var(--radius-tile) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background-color: color-mix(in srgb, var(--away-indicator) 15%, transparent);
 		color: var(--away-indicator);
@@ -833,8 +833,8 @@
 		line-height: var(--lh-micro);
 		font-weight: 600;
 		padding: 2px var(--space-2);
-		border-radius: calc(var(--radius-mark) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-mark);
+		corner-shape: var(--corner-capsule);
 		border: 1px solid color-mix(in srgb, var(--border-default) 80%, transparent);
 		background: transparent;
 		color: var(--text-muted);

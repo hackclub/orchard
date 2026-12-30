@@ -18,8 +18,8 @@
 		flex-shrink: 0;
 		height: var(--control-md);
 		padding: 2px;
-		border-radius: calc(var(--radius-control) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 		background: var(--bg-active);
 	}
 	.part {
@@ -36,7 +36,7 @@
 		background: var(--border-strong);
 	}
 	.ui-control-group :global(:is(.button, .trigger)) {
-		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 	}
 </style>

@@ -135,7 +135,7 @@
     min-width: 0;
   }
   .float {
-    --area-r: var(--radius-control);
+    --area-r: calc(var(--radius-panel) - var(--space-2));
     width: 17.5rem;
     max-width: 100%;
     padding: var(--space-1);
@@ -152,7 +152,7 @@
     padding: 0;
     border: none;
     border-radius: var(--ctl-r);
-    corner-shape: var(--corner);
+    corner-shape: var(--corner-capsule);
     background:
       linear-gradient(var(--color), var(--color)),
       repeating-conic-gradient(#b5b5b5 0 25%, #fff 0 50%) 0 0 / 0.5rem 0.5rem;

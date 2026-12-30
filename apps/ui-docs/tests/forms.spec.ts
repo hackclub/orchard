@@ -206,13 +206,10 @@ for (const [label, height, at] of [
     await expect(list).toBeVisible();
     const option = await list.getByRole('option').first().evaluate(look);
     const outer = await list.evaluate(look);
-    expect(outer.radius).toBe(trigger.radius);
-    expect(outer.corner).toBe(trigger.corner);
     expect(outer.pad).toBe(4);
-    expect(option.radius / outer.scale).toBeCloseTo(
-      Math.max(4, outer.radius / outer.scale - outer.pad),
-      1
-    );
+    expect(outer.radius / outer.scale).toBeCloseTo(trigger.radius + outer.pad, 1);
+    expect(outer.corner).not.toBe(trigger.corner);
+    expect(option.radius).toBeCloseTo(trigger.radius, 1);
     expect(option.corner).toBe(trigger.corner);
     expect(option.fontSize).toBe(trigger.fontSize);
     await expect(list.getByRole('option').first()).toHaveCSS('min-height', `${height}px`);

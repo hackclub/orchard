@@ -57,8 +57,8 @@
     gap: 0.125rem;
     height: 1.25rem;
     padding: 0 0.375rem 0 0.25rem;
-    border-radius: calc(var(--radius-mark) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-mark);
+    corner-shape: var(--corner-capsule);
     background: color-mix(in oklab, var(--tone) 12%, transparent);
     color: var(--tone);
     font-size: var(--text-footnote);

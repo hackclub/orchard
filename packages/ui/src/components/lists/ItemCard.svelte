@@ -101,7 +101,7 @@
     padding: var(--card-pad);
     border-radius: calc(var(--item-r, var(--radius-card)) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--bg-raised);
+    background: var(--depth-sheen), var(--bg-raised);
     box-shadow: var(--shadow-raised);
   }
   .card--interactive:is(:has(> .hit:focus-visible), :has(:global([aria-expanded='true']))) {

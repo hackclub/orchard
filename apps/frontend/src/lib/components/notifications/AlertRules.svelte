@@ -338,7 +338,7 @@
 	}
 	.tile {
 		display: inline-flex;
-		border-radius: calc(var(--radius-control) * var(--corner-scale));
+		border-radius: calc(var(--radius-tile-md) * var(--corner-scale));
 		corner-shape: var(--corner);
 	}
 	.sep {

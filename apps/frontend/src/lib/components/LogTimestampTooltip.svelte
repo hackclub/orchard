@@ -148,7 +148,7 @@
 		min-width: 15rem;
 		max-width: min(24rem, calc(100vw - 1rem));
 		padding: var(--space-2) var(--space-3);
-		border-radius: calc(var(--radius-control) * var(--corner-scale));
+		border-radius: calc(var(--radius-panel) * var(--corner-scale));
 		corner-shape: var(--corner);
 		box-shadow: var(--elev-4);
 		pointer-events: none;
@@ -172,8 +172,8 @@
 
 	.log-tip-zone {
 		padding: 0 var(--space-1);
-		border-radius: calc(var(--radius-mark) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-mark);
+		corner-shape: var(--corner-capsule);
 		background: var(--fill-soft);
 		color: var(--text-muted);
 		font-feature-settings: var(--font-features-ident);

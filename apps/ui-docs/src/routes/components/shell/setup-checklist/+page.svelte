@@ -58,6 +58,9 @@
     <State label="All done" align="fill">
       <SetupChecklist items={items.map((item) => ({ ...item, done: true }))} />
     </State>
+    <State label="Nowhere to go" align="fill">
+      <SetupChecklist items={items.map(({ href: _, ...item }) => item)} />
+    </State>
     <State label="Loading" align="fill">
       <SetupChecklist items={[]} loading />
     </State>

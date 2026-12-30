@@ -121,9 +121,7 @@
     --group-r: var(--radius-card);
     --head-pad: var(--card-pad);
     --head-r: calc((var(--group-r) - var(--head-pad)) * var(--corner-scale));
-    --control-r: calc(
-      min(var(--radius-control), var(--group-r) - var(--head-pad)) * var(--corner-scale)
-    );
+    --control-r: var(--radius-control);
     --group-pad: var(--space-2);
     --tray-pad: var(--space-2);
     --head-h: calc(var(--tile-lg) + var(--head-pad) * 2);
@@ -137,7 +135,7 @@
     min-width: 0;
     border-radius: calc(var(--group-r) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--bg-raised);
+    background: var(--depth-sheen), var(--bg-raised);
     box-shadow: var(--shadow-raised);
     overflow: clip;
   }
@@ -215,7 +213,7 @@
     width: var(--control-md);
     height: var(--control-md);
     border-radius: var(--control-r);
-    corner-shape: var(--corner);
+    corner-shape: var(--corner-capsule);
     color: var(--quiet);
     transition:
       background-color var(--fade-color) var(--curve-out),

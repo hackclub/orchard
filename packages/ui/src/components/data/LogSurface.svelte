@@ -296,8 +296,8 @@
     margin-inline: auto;
     padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
     --radius-control-sm: max(var(--radius-floor), var(--radius-control-lg) - var(--space-1));
-    border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-control-lg);
+    corner-shape: var(--corner-capsule);
     background: var(--bg-surface);
     box-shadow: var(--shadow-floating);
     color: var(--text-default);

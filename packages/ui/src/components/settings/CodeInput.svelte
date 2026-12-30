@@ -133,8 +133,8 @@
     place-items: center;
     height: 3rem;
     min-width: 0;
-    border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-control-lg);
+    corner-shape: var(--corner-capsule);
     background: color-mix(in oklab, var(--neutral-10) 6%, transparent);
     box-shadow: inset 0 0 0 0.5px color-mix(in oklab, var(--neutral-10) 6%, transparent);
     font-feature-settings: var(--font-features-ident);

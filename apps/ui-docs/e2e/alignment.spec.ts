@@ -164,7 +164,7 @@ test('gallery tiles are even, centred and whole', everyMode, async ({ warmPage: 
   if (!isNarrow(page)) expect(new Set(tiles.map((tile) => tile.height)).size).toBe(1);
 });
 
-test('controls of one height share one squircle corner', async ({ warmPage: page }) => {
+test('controls of one height share one round corner', async ({ warmPage: page }) => {
   await gotoDocs(page, '/components?view=all');
   const corners = await page
     .locator('main :is(.button, .control, .trigger, .select)')
@@ -186,7 +186,8 @@ test('controls of one height share one squircle corner', async ({ warmPage: page
           cornerShape?: string;
         };
         if (borderTopLeftRadius === '0px' && backgroundColor === 'rgba(0, 0, 0, 0)') continue;
-        const corner = `${borderTopLeftRadius} ${cornerShape ?? ''}`;
+        const drawn = Math.min(height / 2, parseFloat(borderTopLeftRadius));
+        const corner = `${drawn} ${cornerShape ?? ''}`;
         found[height] ??= [];
         if (!found[height].includes(corner)) found[height].push(corner);
       }
@@ -194,7 +195,7 @@ test('controls of one height share one squircle corner', async ({ warmPage: page
     });
   expect(Object.keys(corners)).toEqual(['28', '32', '40']);
   for (const [height, found] of Object.entries(corners))
-    expect(found, `${height}px`).toHaveLength(1);
+    expect(found, `${height}px`).toEqual([expect.stringMatching(`^${Number(height) / 2} `)]);
 });
 
 test('icons sit level with their text', async ({ warmPage: page }) => {

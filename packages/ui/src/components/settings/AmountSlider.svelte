@@ -360,8 +360,8 @@
     outline: none;
   }
   .amount:focus-visible {
-    border-radius: calc(var(--radius-control) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-control);
+    corner-shape: var(--corner-capsule);
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
   }
@@ -403,8 +403,8 @@
     height: 2rem;
     padding: 0 var(--control-pad);
     border: none;
-    border-radius: calc(var(--radius-control) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-control);
+    corner-shape: var(--corner-capsule);
     background: var(--fill-quiet);
     color: var(--text-default);
     font: inherit;

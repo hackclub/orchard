@@ -198,11 +198,8 @@
   }
   .live,
   .row {
-    border-radius: calc(
-      max(var(--radius-floor), var(--widget-r) - var(--widget-pad) + var(--space-2)) *
-        var(--corner-scale)
-    );
-    corner-shape: var(--corner);
+    border-radius: max(var(--radius-floor), var(--widget-r) - var(--widget-pad) + var(--space-2));
+    corner-shape: var(--corner-capsule);
   }
   .live-top {
     display: flex;
@@ -303,7 +300,7 @@
   }
   .live-eta {
     flex-shrink: 0;
-    color: var(--text-faint);
+    color: var(--text-muted);
     font-size: var(--text-caption);
     font-variant-numeric: tabular-nums;
     --rond: var(--rond-data);

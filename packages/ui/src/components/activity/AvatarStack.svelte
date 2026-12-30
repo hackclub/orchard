@@ -81,8 +81,7 @@
     box-shadow: 0 0 0 var(--gap) var(--bg-surface);
   }
   .more {
-    border-radius: calc(26% * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: 50%;
     background: var(--bg-active);
     color: var(--text-muted);
     font-size: max(0.6875rem, calc(var(--size) * 0.4));

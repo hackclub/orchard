@@ -139,7 +139,7 @@
     padding: var(--space-1);
     border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--bg-surface);
+    background: var(--depth-sheen), var(--bg-surface);
     box-shadow: var(--shadow-raised);
     text-align: left;
     cursor: pointer;
@@ -219,7 +219,7 @@
     padding: var(--card-pad);
     border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--bg-surface);
+    background: var(--depth-sheen), var(--bg-surface);
     box-shadow: var(--shadow-raised);
     text-align: left;
     cursor: pointer;
@@ -247,8 +247,8 @@
     width: 100%;
     height: 2.5rem;
     padding: 0 var(--space-3);
-    border-radius: calc(var(--radius-control) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-control);
+    corner-shape: var(--corner-capsule);
     text-align: left;
     cursor: pointer;
   }
@@ -263,8 +263,8 @@
   .control {
     height: var(--control-md);
     padding: 0 var(--control-pad);
-    border-radius: calc(var(--radius-control) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-control);
+    corner-shape: var(--corner-capsule);
     background: var(--bg-surface);
     box-shadow: inset 0 0 0 1px var(--border-default);
     color: var(--text-default);
@@ -274,8 +274,8 @@
   }
   .link {
     align-self: center;
-    border-radius: calc(var(--radius-mark) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-mark);
+    corner-shape: var(--corner-capsule);
     color: var(--text-link);
     font-size: var(--text-callout);
   }

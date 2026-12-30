@@ -187,10 +187,8 @@
   :global(.ui-menu.ui-access) {
     --access-radius: var(--radius-control);
     --float-pad: var(--space-1);
-    --float-r: calc(var(--access-radius) * var(--corner-scale));
-    --float-item-r: calc(
-      max(var(--radius-floor), var(--access-radius) - var(--float-pad)) * var(--corner-scale)
-    );
+    --float-r: calc((var(--access-radius) + var(--float-pad)) * var(--corner-scale));
+    --float-item-r: var(--access-radius);
     width: min(20rem, calc(100vw - var(--space-4)));
   }
   :global(.ui-menu.ui-access--sm) {

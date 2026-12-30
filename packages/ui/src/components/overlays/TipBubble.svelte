@@ -99,8 +99,8 @@
     max-width: min(18rem, calc(100vw - var(--space-4)));
     margin: 0;
     padding: var(--space-1) var(--space-2);
-    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: var(--radius-control-sm);
+    corner-shape: var(--corner-capsule);
     font-family: var(--font-sans);
     font-size: var(--text-caption);
     font-weight: var(--weight-medium);

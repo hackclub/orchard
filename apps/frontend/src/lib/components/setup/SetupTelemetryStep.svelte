@@ -113,7 +113,7 @@
 	:global(.tele-payload) {
 		margin-top: var(--space-3);
 		padding: var(--space-3) var(--space-3);
-		border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 		border: 1px solid var(--setup-line);
 		background: rgba(255, 255, 255, 0.55);

@@ -97,8 +97,8 @@
 	}
 	.swatch {
 		height: var(--control-md);
-		border-radius: calc(var(--radius-mark) * var(--corner-scale));
-		corner-shape: var(--corner);
+		border-radius: var(--radius-control);
+		corner-shape: var(--corner-capsule);
 		box-shadow: inset 0 0 0 0.5px color-mix(in oklab, var(--neutral-10) 10%, transparent);
 	}
 	.radius {

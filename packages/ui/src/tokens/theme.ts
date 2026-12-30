@@ -1,4 +1,4 @@
-import { CORNER, TILE, cornerRadius, switcherRadius } from './corner';
+import { CORNER, TILE, cornerRadius, tileRadius } from './corner';
 import { materialVars } from './materials';
 import { generateScales } from './scales';
 import {
@@ -41,34 +41,34 @@ export const DEFAULT_THEME: UiTheme = {
 const sized = (px: number) => cornerRadius(px) / 16;
 
 const RADII = {
+  check: CORNER.check / 16,
   'mark-sm': sized(16),
-  mark: sized(TILE.sm),
+  mark: sized(24),
   'control-sm': sized(28),
-  control: sized(32),
-  'control-lg': sized(40),
-  'tile-sm': sized(TILE.sm),
-  'tile-md': sized(TILE.md),
-  'tile-lg': (CORNER.card - CORNER.inset) / 16,
-  strip: sized(48),
-  'switch-sm': switcherRadius(28) / 16,
-  switch: switcherRadius(32) / 16,
-  'switch-lg': switcherRadius(40) / 16,
+  control: sized(40),
+  'control-lg': sized(44),
+  'tile-sm': tileRadius(TILE.sm) / 16,
+  'tile-md': tileRadius(TILE.md) / 16,
+  'tile-lg': tileRadius(TILE.lg) / 16,
+  strip: sized(46),
+  'switch-sm': sized(28),
+  switch: sized(36),
+  'switch-lg': sized(44),
   card: CORNER.card / 16,
   panel: CORNER.panel / 16,
   sheet: CORNER.sheet / 16,
   floor: CORNER.floor / 16,
-  xs: 0.375,
-  sm: 0.5,
-  md: 0.625,
-  lg: 0.875,
-  xl: 1.125,
-  '2xl': 1.375
+  xs: 0.5,
+  sm: 0.75,
+  md: 1.125,
+  lg: 1.375,
+  xl: 1.5,
+  '2xl': 1.75
 };
 
 const RADIUS_CAPS: Record<string, number> = {
-  floor: 0.3125,
-  'mark-sm': 0.34375,
-  mark: 0.4375
+  check: 0.35,
+  floor: 0.5
 };
 
 const radiusVars = (): Record<string, string> =>

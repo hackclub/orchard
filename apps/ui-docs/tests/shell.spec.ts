@@ -226,6 +226,77 @@ test('a focused tile lifts under its ring', async ({ warmPage: page }) => {
   await expect.poll(async () => (await height()).f).toBeLessThan(-1);
 });
 
+test('turning on reduced motion halfway through a slide stops it', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await open(page, 'project-spotlight');
+  const held = () =>
+    page.evaluate(() => {
+      const slides = document.getAnimations().filter((one) => {
+        const effect = one.effect as KeyframeEffect;
+        return (
+          effect.target?.matches('.art, .slide') &&
+          effect
+            .getKeyframes()
+            .some(({ transform }) => /translateX\(-?[1-9]/.test(String(transform)))
+        );
+      });
+      for (const slide of slides) slide.pause();
+      return slides.length;
+    });
+  await page.locator('main .pip:not(.pip--on)').first().click();
+  expect(await held()).toBeGreaterThan(0);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect.poll(held).toBe(0);
+});
+
+test('a new slide still fades in with reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, 'project-spotlight');
+  await expect(page.locator('html')).toHaveClass(/motion-reduce/);
+  const fades = await page
+    .locator('main .pip:not(.pip--on)')
+    .first()
+    .evaluate(async (pip) => {
+      (pip as HTMLElement).click();
+      await new Promise((next) => requestAnimationFrame(() => requestAnimationFrame(next)));
+      const art = pip.closest('section')!.querySelectorAll('.art--on');
+      return [...art].flatMap((one) =>
+        one.getAnimations().map(({ effect }) => {
+          const frames = (effect as KeyframeEffect).getKeyframes();
+          return frames.map(({ opacity, transform }) => `${opacity} ${transform}`).join(' to ');
+        })
+      );
+    });
+  expect(fades).toContain('0 none to 1 none');
+});
+
+test('search reopened while it closes is shown in full motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, 'spotlight-search');
+  const html = page.locator('html');
+  await expect(html).toHaveClass(/motion-reduce/);
+  const field = page.locator('.layer input.field').first();
+  const layer = page.locator('.layer:has(input.field)').first();
+  const opacity = () => layer.evaluate((el) => Number(getComputedStyle(el).opacity));
+  await field.focus();
+  await expect.poll(opacity).toBe(1);
+  await field.evaluate(async (el: HTMLElement) => {
+    const over = el.closest('.layer')!;
+    el.blur();
+    while (!over.getAnimations().length) await new Promise(requestAnimationFrame);
+    for (const one of over.getAnimations()) {
+      one.pause();
+      one.currentTime = Number(one.effect!.getComputedTiming().endTime) - 1;
+    }
+  });
+  expect(await opacity()).toBeLessThan(0.1);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(html).not.toHaveClass(/motion-reduce/);
+  await field.focus();
+  await expect(layer).toHaveAttribute('data-floating', 'true');
+  await expect.poll(opacity).toBe(1);
+});
+
 test('a focused tile stays put with reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page, 'shelf');

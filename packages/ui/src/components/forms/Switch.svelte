@@ -69,11 +69,9 @@
     height: calc(var(--thumb) + var(--inset) * 2);
     padding: 0;
     border: none;
-    --track-r: calc((var(--thumb) + var(--inset) * 2) * 0.45);
-    border-radius: calc(var(--track-r) * var(--corner-scale));
-    corner-shape: var(--corner);
-    background-color: var(--neutral-5);
-    box-shadow: inset 0 0 0 1px var(--neutral-7);
+    border-radius: var(--radius-pill);
+    background-color: var(--control-well);
+    box-shadow: var(--depth-well);
     cursor: pointer;
     vertical-align: middle;
   }
@@ -83,10 +81,11 @@
   }
   .switch[aria-checked='true'] {
     background-color: var(--green-7);
-    box-shadow: none;
   }
   .switch[aria-invalid='true'] {
-    box-shadow: 0 0 0 1.5px var(--status-error);
+    box-shadow:
+      var(--depth-well),
+      0 0 0 1.5px var(--status-error);
   }
   .switch:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
@@ -109,12 +108,9 @@
     left: var(--inset);
     width: var(--thumb);
     height: var(--thumb);
-    border-radius: calc((var(--track-r) - var(--inset)) * var(--corner-scale));
-    corner-shape: var(--corner);
-    background: white;
-    box-shadow:
-      0 1px 2px rgb(0 0 0 / 0.2),
-      0 2px 6px rgb(0 0 0 / 0.1);
+    border-radius: 50%;
+    background: var(--depth-knob-fill);
+    box-shadow: var(--depth-knob);
     transform-origin: left center;
     transition: transform calc(var(--spring-glide-duration) * var(--motion-move))
       var(--spring-glide);

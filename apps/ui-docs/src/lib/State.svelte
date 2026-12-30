@@ -35,7 +35,7 @@
     padding: var(--space-6);
     border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--bg-surface);
+    background: var(--depth-sheen), var(--bg-surface);
     box-shadow: var(--elev-1);
   }
   figure[data-ground='app'] {

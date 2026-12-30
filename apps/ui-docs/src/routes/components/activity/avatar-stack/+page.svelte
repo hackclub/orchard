@@ -49,7 +49,8 @@
     <State label="Your own avatar">
       <AvatarStack people={people.slice(0, 3)} size={28}>
         {#snippet avatar(person)}
-          <span class="grid size-full place-items-center rounded-sm bg-active text-caption text-fg"
+          <span
+            class="grid size-full place-items-center rounded-full bg-active text-caption text-fg"
             >{person.name?.[0]}</span
           >
         {/snippet}
