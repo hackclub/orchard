@@ -448,8 +448,10 @@ function holdersIn(rest) {
   return [
     rest
       .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-      .replace(/\s*<[^>]*>/g, '')
-      .replace(/[<>]/g, '')
+      .split(/\s*<[^>]*>/)
+      .join('')
+      .split(/[<>]/)
+      .join('')
       .replace(/\s*\((https?:\/\/|mailto:|www\.)[^)]*\)/gi, '')
       .replace(/all rights reserved\.?/i, '')
       .replace(/\bthese people\b/, 'contributors')
@@ -484,13 +486,18 @@ function githubOwner(url) {
   return url.match(/^https:\/\/github\.com\/([^/]+)/)?.[1] ?? null;
 }
 
+function withoutFirst(text, pattern) {
+  const match = pattern.exec(text);
+  return match ? text.slice(0, match.index) + text.slice(match.index + match[0].length) : text;
+}
+
 function personName(person) {
   if (!person) return null;
   if (typeof person === 'string') {
     return (
-      person
-        .replace(/\s*<[^>]*>/, '')
-        .replace(/[<>]/g, '')
+      withoutFirst(person, /\s*<[^>]*>/)
+        .split(/[<>]/)
+        .join('')
         .replace(/\s*\([^)]*\)/, '')
         .trim() || null
     );

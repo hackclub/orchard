@@ -9283,10 +9283,10 @@ Copyright The containerd Authors
 The rest of LICENSE is word for word the text printed under github.com/containerd/console v1.0.5.
 
 ================================================================================
-github.com/containerd/containerd/v2 v2.2.4
+github.com/containerd/containerd/v2 v2.2.10
 Ships in: Sprout builder
 Project: https://github.com/containerd/containerd
-Source for this version: https://proxy.golang.org/github.com/containerd/containerd/v2/@v/v2.2.4.zip
+Source for this version: https://proxy.golang.org/github.com/containerd/containerd/v2/@v/v2.2.10.zip
 License: Apache-2.0
 
 Copyright The containerd Authors
@@ -10380,10 +10380,10 @@ ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ================================================================================
-github.com/go-logr/logr v1.4.3
+github.com/go-logr/logr v1.4.4
 Ships in: Sprout builder
 Project: https://github.com/go-logr/logr
-Source for this version: https://proxy.golang.org/github.com/go-logr/logr/@v/v1.4.3.zip
+Source for this version: https://proxy.golang.org/github.com/go-logr/logr/@v/v1.4.4.zip
 License: Apache-2.0
 
 The rest of LICENSE is word for word the text printed under @kubernetes/client-node 0.21.0.
@@ -11944,10 +11944,10 @@ License: Apache-2.0
 The rest of LICENSE is word for word the text printed under @datadog/libdatadog-extras 0.21.0.
 
 ================================================================================
-github.com/moby/go-archive v0.2.0
+github.com/moby/go-archive v0.3.3
 Ships in: Sprout builder
 Project: https://github.com/moby/go-archive
-Source for this version: https://proxy.golang.org/github.com/moby/go-archive/@v/v0.2.0.zip
+Source for this version: https://proxy.golang.org/github.com/moby/go-archive/@v/v0.3.3.zip
 License: Apache-2.0
 
 The rest of LICENSE is word for word the text printed under @datadog/libdatadog-extras 0.21.0.
@@ -11973,7 +11973,7 @@ Copyright 2013-2018 Docker, Inc.
 The rest of LICENSE is word for word the text printed under github.com/containerd/console v1.0.5.
 
 Copyright 2012-2017 Docker, Inc.
-The rest of NOTICE is word for word the text printed under github.com/containerd/containerd/v2 v2.2.4.
+The rest of NOTICE is word for word the text printed under github.com/containerd/containerd/v2 v2.2.10.
 
 ================================================================================
 github.com/moby/profiles/seccomp v0.2.3
@@ -11996,10 +11996,10 @@ Copyright 2013 Suryandaru Triandana <syndtr@gmail.com>
 The rest of LICENSE is word for word the text printed under dotenv 16.6.1.
 
 ================================================================================
-github.com/moby/sys/mount v0.3.5-0.20260529155943-fc52b7222d0b
+github.com/moby/sys/mount v0.3.5
 Ships in: Sprout builder
 Project: https://github.com/moby/sys
-Source for this version: https://proxy.golang.org/github.com/moby/sys/mount/@v/v0.3.5-0.20260529155943-fc52b7222d0b.zip
+Source for this version: https://proxy.golang.org/github.com/moby/sys/mount/@v/v0.3.5.zip
 License: Apache-2.0
 
 The rest of LICENSE is word for word the text printed under @datadog/libdatadog-extras 0.21.0.
@@ -12032,10 +12032,10 @@ License: Apache-2.0
 The rest of LICENSE is word for word the text printed under @datadog/libdatadog-extras 0.21.0.
 
 ================================================================================
-github.com/moby/sys/user v0.4.0
+github.com/moby/sys/user v0.5.1
 Ships in: Sprout builder
 Project: https://github.com/moby/sys
-Source for this version: https://proxy.golang.org/github.com/moby/sys/user/@v/v0.4.0.zip
+Source for this version: https://proxy.golang.org/github.com/moby/sys/user/@v/v0.5.1.zip
 License: Apache-2.0
 
 The rest of LICENSE is word for word the text printed under @datadog/libdatadog-extras 0.21.0.
@@ -13163,10 +13163,10 @@ Copyright (c) 2013 Ben Johnson
 The rest of LICENSE is word for word the text printed under @borewit/text-codec 0.1.1.
 
 ================================================================================
-go.opentelemetry.io/auto/sdk v1.2.1
+go.opentelemetry.io/auto/sdk v1.2.2
 Ships in: Sprout builder
 Project: https://pkg.go.dev/go.opentelemetry.io/auto/sdk
-Source for this version: https://proxy.golang.org/go.opentelemetry.io/auto/sdk/@v/v1.2.1.zip
+Source for this version: https://proxy.golang.org/go.opentelemetry.io/auto/sdk/@v/v1.2.2.zip
 License: Apache-2.0
 
 The rest of LICENSE is word for word the text printed under @datadog/libdatadog-extras 0.21.0.
@@ -13431,60 +13431,70 @@ Copyright 2009 The Go Authors.
 The rest of LICENSE is word for word the text printed under go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc v0.69.0.
 
 ================================================================================
-go.opentelemetry.io/otel v1.44.0
+go.opentelemetry.io/otel v1.48.0
 Ships in: Sprout builder
 Project: https://pkg.go.dev/go.opentelemetry.io/otel
-Source for this version: https://proxy.golang.org/go.opentelemetry.io/otel/@v/v1.44.0.zip
+Source for this version: https://proxy.golang.org/go.opentelemetry.io/otel/@v/v1.48.0.zip
 License: Apache-2.0 AND BSD-3-Clause
 
 Copyright 2009 The Go Authors.
 The rest of LICENSE is word for word the text printed under go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc v0.69.0.
 
 ================================================================================
-go.opentelemetry.io/otel/exporters/otlp/otlptrace v1.44.0
+go.opentelemetry.io/otel/exporters/otlp/otlptrace v1.48.0
 Ships in: Sprout builder
 Project: https://pkg.go.dev/go.opentelemetry.io/otel/exporters/otlp/otlptrace
-Source for this version: https://proxy.golang.org/go.opentelemetry.io/otel/exporters/otlp/otlptrace/@v/v1.44.0.zip
+Source for this version: https://proxy.golang.org/go.opentelemetry.io/otel/exporters/otlp/otlptrace/@v/v1.48.0.zip
 License: Apache-2.0 AND BSD-3-Clause
 
 Copyright 2009 The Go Authors.
 The rest of LICENSE is word for word the text printed under go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc v0.69.0.
 
 ================================================================================
-go.opentelemetry.io/otel/metric v1.44.0
+go.opentelemetry.io/otel/log v1.48.0
+Ships in: Sprout builder
+Project: https://pkg.go.dev/go.opentelemetry.io/otel/log
+Source for this version: https://proxy.golang.org/go.opentelemetry.io/otel/log/@v/v1.48.0.zip
+License: Apache-2.0 AND BSD-3-Clause
+
+Copyright 2009 The Go Authors.
+The rest of LICENSE is word for word the text printed under go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc v0.69.0.
+
+================================================================================
+go.opentelemetry.io/otel/metric v1.48.0
 Ships in: Sprout builder
 Project: https://pkg.go.dev/go.opentelemetry.io/otel/metric
-Source for this version: https://proxy.golang.org/go.opentelemetry.io/otel/metric/@v/v1.44.0.zip
+Source for this version: https://proxy.golang.org/go.opentelemetry.io/otel/metric/@v/v1.48.0.zip
 License: Apache-2.0 AND BSD-3-Clause
 
 Copyright 2009 The Go Authors.
 The rest of LICENSE is word for word the text printed under go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc v0.69.0.
 
 ================================================================================
-go.opentelemetry.io/otel/sdk v1.44.0
+go.opentelemetry.io/otel/sdk v1.48.0
 Ships in: Sprout builder
 Project: https://pkg.go.dev/go.opentelemetry.io/otel/sdk
-Source for this version: https://proxy.golang.org/go.opentelemetry.io/otel/sdk/@v/v1.44.0.zip
+Source for this version: https://proxy.golang.org/go.opentelemetry.io/otel/sdk/@v/v1.48.0.zip
 License: Apache-2.0 AND BSD-3-Clause
 
 Copyright 2009 The Go Authors.
 The rest of LICENSE is word for word the text printed under go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc v0.69.0.
 
 ================================================================================
-go.opentelemetry.io/otel/trace v1.44.0
+go.opentelemetry.io/otel/trace v1.48.0
 Ships in: Sprout builder
 Project: https://pkg.go.dev/go.opentelemetry.io/otel/trace
-Source for this version: https://proxy.golang.org/go.opentelemetry.io/otel/trace/@v/v1.44.0.zip
+Source for this version: https://proxy.golang.org/go.opentelemetry.io/otel/trace/@v/v1.48.0.zip
 License: Apache-2.0 AND BSD-3-Clause
 
 Copyright 2009 The Go Authors.
 The rest of LICENSE is word for word the text printed under go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc v0.69.0.
 
 ================================================================================
-go.opentelemetry.io/proto/otlp v1.10.0
+go.opentelemetry.io/proto/otlp v1.11.0
 Ships in: Sprout builder
 Project: https://pkg.go.dev/go.opentelemetry.io/proto/otlp
-Source for this version: https://proxy.golang.org/go.opentelemetry.io/proto/otlp/@v/v1.10.0.zip
+Source for this version: https://proxy.golang.org/go.opentelemetry.io/proto/otlp/@v/v1.11.0.zip
 License: Apache-2.0
 
 The rest of LICENSE is word for word the text printed under @datadog/libdatadog-extras 0.21.0.
@@ -13535,30 +13545,30 @@ Copyright 2011-2016 Canonical Ltd.
 The rest of NOTICE is word for word the text printed under github.com/in-toto/attestation v1.2.0.
 
 ================================================================================
-golang.org/x/crypto v0.52.0
+golang.org/x/crypto v0.57.0
 Ships in: Sprout builder
 Project: https://pkg.go.dev/golang.org/x/crypto
-Source for this version: https://proxy.golang.org/golang.org/x/crypto/@v/v0.52.0.zip
+Source for this version: https://proxy.golang.org/golang.org/x/crypto/@v/v0.57.0.zip
 License: BSD-3-Clause
 
 Copyright 2009 The Go Authors.
 The rest of LICENSE is word for word the text printed under Go standard library 1.26.11.
 
 ================================================================================
-golang.org/x/mod v0.39.0
+golang.org/x/mod v0.41.0
 Ships in: Sprout builder
 Project: https://pkg.go.dev/golang.org/x/mod
-Source for this version: https://proxy.golang.org/golang.org/x/mod/@v/v0.39.0.zip
+Source for this version: https://proxy.golang.org/golang.org/x/mod/@v/v0.41.0.zip
 License: BSD-3-Clause
 
 Copyright 2009 The Go Authors.
 The rest of LICENSE is word for word the text printed under Go standard library 1.26.11.
 
 ================================================================================
-golang.org/x/net v0.55.0
+golang.org/x/net v0.60.0
 Ships in: Sprout builder
 Project: https://pkg.go.dev/golang.org/x/net
-Source for this version: https://proxy.golang.org/golang.org/x/net/@v/v0.55.0.zip
+Source for this version: https://proxy.golang.org/golang.org/x/net/@v/v0.60.0.zip
 License: BSD-3-Clause
 
 Copyright 2009 The Go Authors.
@@ -13615,10 +13625,10 @@ Copyright 2009 The Go Authors.
 The rest of LICENSE is word for word the text printed under Go standard library 1.26.11.
 
 ================================================================================
-golang.org/x/text v0.37.0
+golang.org/x/text v0.42.0
 Ships in: Sprout builder
 Project: https://pkg.go.dev/golang.org/x/text
-Source for this version: https://proxy.golang.org/golang.org/x/text/@v/v0.37.0.zip
+Source for this version: https://proxy.golang.org/golang.org/x/text/@v/v0.42.0.zip
 License: BSD-3-Clause
 
 Copyright 2009 The Go Authors.
@@ -13635,17 +13645,17 @@ Copyright 2009 The Go Authors.
 The rest of LICENSE is word for word the text printed under Go standard library 1.26.11.
 
 ================================================================================
-google.golang.org/genproto/googleapis/api v0.0.0-20260526163538-3dc84a4a5aaa
+google.golang.org/genproto/googleapis/api v0.0.0-20260921155816-b14227669459
 Ships in: Sprout builder
 Project: https://pkg.go.dev/google.golang.org/genproto/googleapis/api
-Source for this version: https://proxy.golang.org/google.golang.org/genproto/googleapis/api/@v/v0.0.0-20260526163538-3dc84a4a5aaa.zip
+Source for this version: https://proxy.golang.org/google.golang.org/genproto/googleapis/api/@v/v0.0.0-20260921155816-b14227669459.zip
 License: Apache-2.0
 
 The rest of LICENSE is word for word the text printed under @datadog/libdatadog-extras 0.21.0.
 
 ================================================================================
 google.golang.org/genproto/googleapis/rpc v0.0.0-20260526163538-3dc84a4a5aaa
-Ships in: Terraform provider, Sprout builder
+Ships in: Terraform provider
 Project: https://pkg.go.dev/google.golang.org/genproto/googleapis/rpc
 Source for this version: https://proxy.golang.org/google.golang.org/genproto/googleapis/rpc/@v/v0.0.0-20260526163538-3dc84a4a5aaa.zip
 License: Apache-2.0
@@ -13653,10 +13663,19 @@ License: Apache-2.0
 The rest of LICENSE is word for word the text printed under @datadog/libdatadog-extras 0.21.0.
 
 ================================================================================
-google.golang.org/grpc v1.81.1
+google.golang.org/genproto/googleapis/rpc v0.0.0-20260921155816-b14227669459
 Ships in: Sprout builder
+Project: https://pkg.go.dev/google.golang.org/genproto/googleapis/rpc
+Source for this version: https://proxy.golang.org/google.golang.org/genproto/googleapis/rpc/@v/v0.0.0-20260921155816-b14227669459.zip
+License: Apache-2.0
+
+The rest of LICENSE is word for word the text printed under @datadog/libdatadog-extras 0.21.0.
+
+================================================================================
+google.golang.org/grpc v1.83.2
+Ships in: Terraform provider
 Project: https://pkg.go.dev/google.golang.org/grpc
-Source for this version: https://proxy.golang.org/google.golang.org/grpc/@v/v1.81.1.zip
+Source for this version: https://proxy.golang.org/google.golang.org/grpc/@v/v1.83.2.zip
 License: Apache-2.0
 
 The rest of LICENSE is word for word the text printed under @datadog/libdatadog-extras 0.21.0.
@@ -13665,10 +13684,10 @@ Copyright 2014 gRPC authors.
 The rest of NOTICE.txt is word for word the text printed under github.com/in-toto/attestation v1.2.0.
 
 ================================================================================
-google.golang.org/grpc v1.83.2
-Ships in: Terraform provider
+google.golang.org/grpc v1.86.0
+Ships in: Sprout builder
 Project: https://pkg.go.dev/google.golang.org/grpc
-Source for this version: https://proxy.golang.org/google.golang.org/grpc/@v/v1.83.2.zip
+Source for this version: https://proxy.golang.org/google.golang.org/grpc/@v/v1.86.0.zip
 License: Apache-2.0
 
 The rest of LICENSE is word for word the text printed under @datadog/libdatadog-extras 0.21.0.
