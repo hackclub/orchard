@@ -1,6 +1,7 @@
 package solver
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -17,17 +18,22 @@ type Progress struct {
 	Mode  string
 	Quiet bool
 
+	origin time.Time
+
 	mu    sync.Mutex
+	held  bool
+	buf   bytes.Buffer
 	steps []StepReport
 	seq   int
 	ids   map[digest.Digest]int
 }
 
 type StepReport struct {
-	Name   string `json:"name"`
-	Cached bool   `json:"cached"`
-	Ms     int64  `json:"ms"`
-	Error  string `json:"error,omitempty"`
+	Name    string `json:"name"`
+	Cached  bool   `json:"cached"`
+	StartMs int64  `json:"startMs"`
+	Ms      int64  `json:"ms"`
+	Error   string `json:"error,omitempty"`
 }
 
 type ProgressVertex struct {
@@ -51,22 +57,26 @@ func (p *Progress) emit(st *client.SolveStatus) {
 	}
 	p.mu.Lock()
 	defer p.mu.Unlock()
+	var w io.Writer = p.W
+	if p.held {
+		w = &p.buf
+	}
 	if p.Mode == "rawjson" {
 		b, _ := json.Marshal(st)
-		p.W.Write(append(b, '\n'))
+		w.Write(append(b, '\n'))
 		return
 	}
 	for _, v := range st.Vertexes {
 		id := p.id(v.Digest)
 		switch {
 		case v.Completed != nil && v.Error != "":
-			fmt.Fprintf(p.W, "#%d ERROR: %s\n", id, v.Error)
+			fmt.Fprintf(w, "#%d ERROR: %s\n", id, v.Error)
 		case v.Completed != nil && v.Cached:
-			fmt.Fprintf(p.W, "#%d %s\n#%d CACHED\n", id, v.Name, id)
+			fmt.Fprintf(w, "#%d %s\n#%d CACHED\n", id, v.Name, id)
 		case v.Completed != nil:
-			fmt.Fprintf(p.W, "#%d DONE %.1fs\n", id, v.Completed.Sub(*v.Started).Seconds())
+			fmt.Fprintf(w, "#%d DONE %.1fs\n", id, v.Completed.Sub(*v.Started).Seconds())
 		case v.Started != nil:
-			fmt.Fprintf(p.W, "#%d %s\n", id, v.Name)
+			fmt.Fprintf(w, "#%d %s\n", id, v.Name)
 		}
 	}
 	for _, l := range st.Logs {
@@ -76,10 +86,26 @@ func (p *Progress) emit(st *client.SolveStatus) {
 		id := p.id(l.Vertex)
 		for _, line := range strings.SplitAfter(string(l.Data), "\n") {
 			if line != "" {
-				fmt.Fprintf(p.W, "#%d %s", id, strings.TrimSuffix(line, "\n")+"\n")
+				fmt.Fprintf(w, "#%d %s", id, strings.TrimSuffix(line, "\n")+"\n")
 			}
 		}
 	}
+}
+
+func (p *Progress) Hold() {
+	p.mu.Lock()
+	p.held = true
+	p.mu.Unlock()
+}
+
+func (p *Progress) Release() {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.held && p.W != nil {
+		p.W.Write(p.buf.Bytes())
+	}
+	p.buf.Reset()
+	p.held = false
 }
 
 func (p *Progress) id(d digest.Digest) int {
@@ -133,7 +159,7 @@ func (pv *ProgressVertex) Done(err error) {
 	}
 	pv.p.emit(&client.SolveStatus{Vertexes: []*client.Vertex{vx}})
 	pv.p.mu.Lock()
-	rep := StepReport{Name: pv.name, Cached: pv.cached, Ms: now.Sub(pv.started).Milliseconds()}
+	rep := StepReport{Name: pv.name, Cached: pv.cached, StartMs: pv.started.Sub(pv.p.origin).Milliseconds(), Ms: now.Sub(pv.started).Milliseconds()}
 	if err != nil {
 		rep.Error = err.Error()
 	}
@@ -175,3 +201,5 @@ func (p *Progress) Status(pv *ProgressVertex, id, name string, current, total in
 func digestOf(parts ...string) digest.Digest {
 	return digest.FromString(h(parts...))
 }
+
+func (p *Progress) SetOrigin(t time.Time) { p.origin = t }

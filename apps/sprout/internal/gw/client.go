@@ -65,16 +65,20 @@ func (e *ForwardError) Error() string {
 var Platform = ocispecs.Platform{OS: "linux", Architecture: "amd64"}
 
 func (c *Client) Run(ctx context.Context) (*Ref, []byte, error) {
-	key := c.memoKey()
 	if c.Memo != nil {
-		if ref, cfg, ok := c.replay(ctx, key); ok {
+		if ref, cfg, ok := c.replay(ctx); ok {
 			c.Replayed = true
 			return ref, cfg, nil
 		}
-		c.mu.Lock()
-		c.rec, c.tainted = nil, false
-		c.mu.Unlock()
 	}
+	return c.RunFresh(ctx)
+}
+
+func (c *Client) RunFresh(ctx context.Context) (*Ref, []byte, error) {
+	key := c.memoKey()
+	c.mu.Lock()
+	c.rec, c.tainted = nil, false
+	c.mu.Unlock()
 	ref, cfg, err := c.run(ctx)
 	if err == nil && c.Memo != nil {
 		c.save(key, ref, cfg)

@@ -43,7 +43,13 @@ def sprout(name, tag, df):
         r = json.load(open(rep))
     except Exception:
         r = {"outcome": "noreport"}
-    run_ms = sum(s["ms"] for s in r.get("steps") or [] if " RUN " in s["name"] and not s["cached"])
+    spans = sorted((s["startMs"], s["startMs"] + s["ms"]) for s in r.get("steps") or [] if " RUN " in s["name"] and not s["cached"])
+    run_ms, end = 0, -1
+    for a, b in spans:
+        if b <= end:
+            continue
+        run_ms += b - max(a, end)
+        end = b
     out = {"code": p.returncode, "wall": wall, "cloneMs": clone_ms, "runMs": run_ms, "overhead": wall - run_ms,
            "timingsMs": r.get("timingsMs"), "frontendMemo": r.get("frontendMemo"), "packedBytes": r.get("packedBytes"),
            "uploadedBytes": r.get("uploadedBytes"), "outcome": r.get("outcome")}
@@ -130,6 +136,9 @@ def main():
             commit(edit, lock, "deps")
             res["bkdeps"] = buildkit(name, "bkdeps", df)
             res["deps"] = sprout(name, "deps", df)
+            commit(edit, lock, "deps2")
+            res["deps2"] = sprout(name, "deps2", df)
+            res["bkdeps2"] = buildkit(name, "bkdeps2", df)
         print(json.dumps(res), flush=True)
         cleanup()
 

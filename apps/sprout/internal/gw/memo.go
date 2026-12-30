@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"os"
 	"sort"
 	"strings"
 	"sync"
@@ -169,44 +170,86 @@ func (c *Client) answer(ctx context.Context, r Record) string {
 	return "unknown record " + r.Kind
 }
 
-func (c *Client) replay(ctx context.Context, key string) (*Ref, []byte, bool) {
-	b, ok := c.Memo.Get(key)
+type Speculation struct {
+	Ref      *Ref
+	Config   []byte
+	resolves []Record
+	c        *Client
+}
+
+func (c *Client) Speculate(ctx context.Context) (*Speculation, bool) {
+	if c.Memo == nil {
+		return nil, false
+	}
+	b, ok := c.Memo.Get(c.memoKey())
 	if !ok {
-		return nil, nil, false
+		if os.Getenv("SPROUT_MEMO_DEBUG") != "" {
+			fmt.Fprintf(os.Stderr, "memo absent\n")
+		}
+		return nil, false
 	}
 	var m memo
 	if err := json.Unmarshal(b, &m); err != nil || len(m.Def) == 0 {
-		return nil, nil, false
+		return nil, false
 	}
 	c.mu.Lock()
 	if c.resolved == nil {
 		c.resolved = map[string]resolution{}
 	}
 	c.mu.Unlock()
+	sp := &Speculation{Config: m.Config, c: c}
+	for _, r := range m.Records {
+		if r.Kind == "resolve" {
+			sp.resolves = append(sp.resolves, r)
+			continue
+		}
+		if a := c.answer(ctx, r); a != r.Answer {
+			if os.Getenv("SPROUT_MEMO_DEBUG") != "" {
+				fmt.Fprintf(os.Stderr, "memo miss %+v got %s\n", r, a)
+			}
+			return nil, false
+		}
+	}
+	var def pb.Definition
+	if err := def.UnmarshalVT(m.Def); err != nil {
+		return nil, false
+	}
+	sp.Ref = &Ref{c: c, def: &def}
+	return sp, true
+}
+
+func (sp *Speculation) Validate(ctx context.Context) bool {
 	var wg sync.WaitGroup
 	seen := map[string]bool{}
-	for _, r := range m.Records {
-		if r.Kind != "resolve" || seen[r.Ref] {
+	for _, r := range sp.resolves {
+		if seen[r.Ref] {
 			continue
 		}
 		seen[r.Ref] = true
 		wg.Add(1)
 		go func(r Record) {
 			defer wg.Done()
-			c.answer(ctx, r)
+			sp.c.answer(ctx, r)
 		}(r)
 	}
 	wg.Wait()
-	for _, r := range m.Records {
-		if c.answer(ctx, r) != r.Answer {
-			return nil, nil, false
+	for _, r := range sp.resolves {
+		if a := sp.c.answer(ctx, r); a != r.Answer {
+			if os.Getenv("SPROUT_MEMO_DEBUG") != "" {
+				fmt.Fprintf(os.Stderr, "memo miss %+v got %s\n", r, a)
+			}
+			return false
 		}
 	}
-	var def pb.Definition
-	if err := def.UnmarshalVT(m.Def); err != nil {
+	return true
+}
+
+func (c *Client) replay(ctx context.Context) (*Ref, []byte, bool) {
+	sp, ok := c.Speculate(ctx)
+	if !ok || !sp.Validate(ctx) {
 		return nil, nil, false
 	}
-	return &Ref{c: c, def: &def}, m.Config, true
+	return sp.Ref, sp.Config, true
 }
 
 func (c *Client) save(key string, ref *Ref, cfg []byte) {

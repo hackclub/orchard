@@ -20,6 +20,7 @@ import (
 	"time"
 
 	"github.com/google/go-containerregistry/pkg/registry"
+	"github.com/moby/buildkit/executor"
 	"github.com/moby/buildkit/executor/resources"
 	"github.com/moby/buildkit/executor/runcexecutor"
 	"github.com/moby/buildkit/solver/pb"
@@ -59,6 +60,7 @@ type report struct {
 	PackedBytes   int64               `json:"packedBytes"`
 	Timings       map[string]int64    `json:"timingsMs"`
 	FrontendMemo  bool                `json:"frontendMemo"`
+	Speculated    bool                `json:"speculated"`
 	Steps         []solver.StepReport `json:"steps"`
 }
 
@@ -290,6 +292,7 @@ func build(args []string, checkOnly bool) int {
 	defer st.WaitPersisted()
 
 	pr := &solver.Progress{W: os.Stdout, Mode: *progress, Quiet: *quiet}
+	pr.SetOrigin(t0)
 	images := &oci.Store{State: st, Mirrors: *mirrors}
 	opts := map[string]string{
 		"filename": *file,
@@ -316,7 +319,7 @@ func build(args []string, checkOnly bool) int {
 	if err != nil {
 		return finish(exitInternal, "internal", err)
 	}
-	var sv *solver.Solver
+	var ex executor.Executor
 	var execErr error
 	{
 		rr := *runcRoot
@@ -334,56 +337,114 @@ func build(args []string, checkOnly bool) int {
 			return finish(exitInternal, "internal", err)
 		}
 		defer stopTrace()
-		ex, err := runcexecutor.New(runcexecutor.Opt{Root: rr, CommandCandidates: []string{"buildkit-runc", "runc"}, ResourceMonitor: mon, TracingSocket: filepath.Join(rr, "otel-grpc.sock")}, map[pb.NetMode]network.Provider{
+		ex, execErr = runcexecutor.New(runcexecutor.Opt{Root: rr, CommandCandidates: []string{"buildkit-runc", "runc"}, ResourceMonitor: mon, TracingSocket: filepath.Join(rr, "otel-grpc.sock")}, map[pb.NetMode]network.Provider{
 			pb.NetMode_UNSET: network.NewHostProvider(),
 			pb.NetMode_NONE:  network.NewNoneProvider(),
 		})
-		if err != nil {
-			execErr = err
-		}
-		sv, err = solver.New(solver.Options{State: st, Images: images, Locals: locals, Secrets: sec, Exec: ex, Progress: pr, Helper: self, Log: os.Stderr, Export: solver.Export{Compression: *compress, Level: *level}})
-		if err != nil {
-			return finish(exitInternal, "internal", err)
-		}
-		defer sv.Close()
 	}
+	newSolver := func(p *solver.Progress, images *oci.Store) (*solver.Solver, error) {
+		return solver.New(solver.Options{State: st, Images: images, Locals: locals, Secrets: sec, Exec: ex, Progress: p, Helper: self, Log: os.Stderr, Export: solver.Export{Compression: *compress, Level: *level}})
+	}
+	var sv *solver.Solver
+	defer func() {
+		if sv != nil {
+			sv.Close()
+		}
+	}()
 	c := &gw.Client{Opts: opts, Locals: map[string]string{"context": contextAbs, "dockerfile": dockerfileAbs}, Resolver: images, Warnf: func(m string) {
 		if *progress == "plain" {
 			fmt.Fprintln(os.Stderr, "warning:", m)
 		}
 	}}
-	if sv != nil {
-		c.Eval = evaluator{sv}
-		c.Frontends = frontendRunner{sv}
-	}
+	c.Eval = evaluator{&sv}
+	c.Frontends = frontendRunner{&sv}
 	if os.Getenv("SPROUT_NO_FRONTEND_MEMO") == "" {
 		c.Memo = memoStore{st}
 	}
-	mark = time.Now()
-	ref, cfg, err := c.Run(ctx)
-	rep.Timings["frontend"] = time.Since(mark).Milliseconds()
-	rep.FrontendMemo = c.Replayed
-	if err != nil {
-		return finish(exitUnsupported, "fallback", err)
+
+	var snap *solver.Snap
+	var cfg []byte
+	var solveErr error
+	solved, tried := false, false
+	if !checkOnly && execErr == nil && os.Getenv("SPROUT_NO_SPECULATE") == "" {
+		mark = time.Now()
+		tried = true
+		if sp, ok := c.Speculate(ctx); ok {
+			if g, err := solver.Load(sp.Ref.Definition()); err == nil && g.Check(map[string]bool{"context": true, "dockerfile": true}) == nil {
+				spr := &solver.Progress{W: pr.W, Mode: pr.Mode, Quiet: pr.Quiet}
+				spr.SetOrigin(t0)
+				spr.Hold()
+				ssv, err := newSolver(spr, &oci.Store{State: st, Mirrors: *mirrors})
+				if err != nil {
+					return finish(exitInternal, "internal", err)
+				}
+				sctx, scancel := context.WithCancel(ctx)
+				type solveResult struct {
+					snap *solver.Snap
+					err  error
+				}
+				done := make(chan solveResult, 1)
+				go func() {
+					sn, err := ssv.Solve(sctx, g)
+					done <- solveResult{sn, err}
+				}()
+				valid := sp.Validate(ctx)
+				rep.Timings["frontend"] = time.Since(mark).Milliseconds()
+				if valid {
+					spr.Release()
+					r := <-done
+					scancel()
+					sv, pr, snap, cfg, solveErr, solved = ssv, spr, r.snap, sp.Config, r.err, true
+					c.Replayed = true
+					rep.Speculated = true
+				} else {
+					scancel()
+					<-done
+					ssv.Wait()
+					ssv.Close()
+				}
+			}
+		}
 	}
-	g, err := solver.Load(ref.Definition())
-	if err != nil {
-		return finish(exitUnsupported, "fallback", err)
+	if !solved {
+		var err error
+		if sv, err = newSolver(pr, images); err != nil {
+			return finish(exitInternal, "internal", err)
+		}
+		mark = time.Now()
+		var ref *gw.Ref
+		if tried {
+			ref, cfg, err = c.RunFresh(ctx)
+		} else {
+			ref, cfg, err = c.Run(ctx)
+		}
+		rep.Timings["frontend"] += time.Since(mark).Milliseconds()
+		rep.FrontendMemo = c.Replayed
+		if err != nil {
+			return finish(exitUnsupported, "fallback", err)
+		}
+		g, err := solver.Load(ref.Definition())
+		if err != nil {
+			return finish(exitUnsupported, "fallback", err)
+		}
+		if err := g.Check(map[string]bool{"context": true, "dockerfile": true}); err != nil {
+			return finish(exitUnsupported, "fallback", err)
+		}
+		if checkOnly {
+			return finish(exitOK, "supported", nil)
+		}
+		if execErr != nil {
+			return finish(exitInternal, "internal", execErr)
+		}
+		mark = time.Now()
+		snap, solveErr = sv.Solve(ctx, g)
+		rep.Timings["build"] = time.Since(mark).Milliseconds()
+	} else {
+		rep.FrontendMemo = true
+		rep.Timings["build"] = time.Since(mark).Milliseconds() - rep.Timings["frontend"]
 	}
-	if err := g.Check(map[string]bool{"context": true, "dockerfile": true}); err != nil {
-		return finish(exitUnsupported, "fallback", err)
-	}
-	if checkOnly {
-		return finish(exitOK, "supported", nil)
-	}
-	if execErr != nil {
-		return finish(exitInternal, "internal", execErr)
-	}
-	mark = time.Now()
-	snap, err := sv.Solve(ctx, g)
 	rep.Steps = pr.Steps()
-	rep.Timings["build"] = time.Since(mark).Milliseconds()
-	if err != nil {
+	if err := solveErr; err != nil {
 		var ee *solver.ExecError
 		var u *solver.Unsupported
 		switch {
@@ -439,7 +500,7 @@ func build(args []string, checkOnly bool) int {
 	return finish(exitOK, "built", nil)
 }
 
-type evaluator struct{ s *solver.Solver }
+type evaluator struct{ s **solver.Solver }
 
 func (e evaluator) Snapshot(ctx context.Context, def *pb.Definition) (solver.FS, error) {
 	g, err := solver.Load(def)
@@ -449,13 +510,13 @@ func (e evaluator) Snapshot(ctx context.Context, def *pb.Definition) (solver.FS,
 	if err := g.Check(map[string]bool{"context": true, "dockerfile": true}); err != nil {
 		return nil, err
 	}
-	return e.s.Snapshot(ctx, g)
+	return (*e.s).Snapshot(ctx, g)
 }
 
-type frontendRunner struct{ s *solver.Solver }
+type frontendRunner struct{ s **solver.Solver }
 
 func (f frontendRunner) RunFrontend(ctx context.Context, img gw.FrontendImage, env []string, networkNone bool, metadata []byte, stdin io.ReadCloser, stdout io.WriteCloser) error {
-	return f.s.RunFrontend(ctx, img.Ref, img.Config, env, networkNone, metadata, stdin, stdout)
+	return (*f.s).RunFrontend(ctx, img.Ref, img.Config, env, networkNone, metadata, stdin, stdout)
 }
 
 func secs(ms int64) float64 { return float64(ms) / 1000 }

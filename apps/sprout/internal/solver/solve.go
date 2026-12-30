@@ -563,3 +563,7 @@ func sortedKeys(m map[string]string) []string {
 	sort.Strings(out)
 	return out
 }
+
+func (s *Solver) Wait() {
+	s.packs.Wait()
+}
