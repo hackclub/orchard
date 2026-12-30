@@ -192,10 +192,15 @@ func TestDiskFull(t *testing.T) {
 
 func usage(state string) int64 {
 	var total int64
+	seen := map[[2]uint64]bool{}
 	filepath.Walk(state, func(_ string, fi os.FileInfo, err error) error {
 		if err == nil {
 			if st, ok := fi.Sys().(*syscall.Stat_t); ok {
-				total += st.Blocks * 512
+				k := [2]uint64{uint64(st.Dev), st.Ino}
+				if !seen[k] {
+					seen[k] = true
+					total += st.Blocks * 512
+				}
 			}
 		}
 		return nil

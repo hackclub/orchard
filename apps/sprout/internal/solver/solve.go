@@ -12,12 +12,12 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 
 	"github.com/moby/buildkit/executor"
 	"github.com/moby/buildkit/solver/pb"
 	fstypes "github.com/tonistiigi/fsutil/types"
-	"golang.org/x/sys/unix"
 
 	"github.com/hackclub/orchard/sprout/internal/fsx"
 	"github.com/hackclub/orchard/sprout/internal/oci"
@@ -427,7 +427,7 @@ func (l *layerFS) Stat(name string) (*fstypes.Stat, error) {
 
 func StatOf(name string, fi os.FileInfo) *fstypes.Stat {
 	st := &fstypes.Stat{Path: name, Mode: uint32(fi.Mode()), Size: fi.Size(), ModTime: fi.ModTime().UnixNano()}
-	if sys, ok := fi.Sys().(*unix.Stat_t); ok {
+	if sys, ok := fi.Sys().(*syscall.Stat_t); ok {
 		st.Uid, st.Gid = sys.Uid, sys.Gid
 	}
 	return st

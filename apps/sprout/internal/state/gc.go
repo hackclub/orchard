@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"syscall"
 	"time"
 
 	"golang.org/x/sys/unix"
@@ -28,16 +29,26 @@ type gcEntry struct {
 }
 
 func du(p string) int64 {
+	return duSeen(p, map[[2]uint64]bool{})
+}
+
+func duSeen(p string, seen map[[2]uint64]bool) int64 {
 	var total int64
 	filepath.Walk(p, func(_ string, fi os.FileInfo, err error) error {
 		if err != nil {
 			return nil
 		}
-		if st, ok := fi.Sys().(*unix.Stat_t); ok {
-			total += st.Blocks * 512
-		} else {
+		st, ok := fi.Sys().(*syscall.Stat_t)
+		if !ok {
 			total += fi.Size()
+			return nil
 		}
+		k := [2]uint64{uint64(st.Dev), st.Ino}
+		if seen[k] {
+			return nil
+		}
+		seen[k] = true
+		total += st.Blocks * 512
 		return nil
 	})
 	return total
@@ -70,26 +81,49 @@ func (s *Store) GC(quota int64, logf func(string, ...any)) GCResult {
 	}
 	target := quota * 8 / 10
 	var entries []*gcEntry
-	ms, _ := os.ReadDir(filepath.Join(s.Root, "M"))
-	for _, m := range ms {
-		p := filepath.Join(s.Root, "M", m.Name())
-		fi, err := os.Stat(p)
-		if err != nil {
-			continue
-		}
-		e := &gcEntry{kind: "step", name: m.Name(), used: fi.ModTime(), paths: []string{p}}
-		if b, err := os.ReadFile(p); err == nil {
-			var rec Record
-			if json.Unmarshal(b, &rec) == nil {
-				if rec.Layer != "" {
-					e.paths = append(e.paths, s.Abs(rec.Layer))
-				}
-				for _, bl := range rec.Blobs {
-					e.paths = append(e.paths, s.Abs(bl.Path))
+	roots := []string{s.Root}
+	brs, _ := os.ReadDir(filepath.Join(s.Root, "br"))
+	for _, b := range brs {
+		roots = append(roots, filepath.Join(s.Root, "br", b.Name()))
+	}
+	for _, root := range roots {
+		ms, _ := os.ReadDir(filepath.Join(root, "M"))
+		for _, m := range ms {
+			p := filepath.Join(root, "M", m.Name())
+			fi, err := os.Stat(p)
+			if err != nil {
+				continue
+			}
+			e := &gcEntry{kind: "step", name: m.Name(), used: fi.ModTime(), paths: []string{p}}
+			if b, err := os.ReadFile(p); err == nil {
+				var rec Record
+				if json.Unmarshal(b, &rec) == nil {
+					if rec.Layer != "" {
+						e.paths = append(e.paths, s.Abs(rec.Layer))
+					}
+					for _, bl := range rec.Blobs {
+						e.paths = append(e.paths, s.Abs(bl.Path))
+					}
 				}
 			}
+			entries = append(entries, e)
 		}
-		entries = append(entries, e)
+		cs, _ := os.ReadDir(filepath.Join(root, "cache"))
+		for _, c := range cs {
+			p := filepath.Join(root, "cache", c.Name())
+			fi, err := os.Stat(p)
+			if err != nil {
+				continue
+			}
+			if root == s.Root {
+				if !strings.HasSuffix(c.Name(), ".ready") {
+					continue
+				}
+				entries = append(entries, &gcEntry{kind: "cache", name: c.Name(), used: fi.ModTime(), paths: []string{p, strings.TrimSuffix(p, ".ready")}})
+				continue
+			}
+			entries = append(entries, &gcEntry{kind: "branch-cache", name: c.Name(), used: fi.ModTime(), paths: []string{p}})
+		}
 	}
 	baseRefs := map[string]int{}
 	is, _ := os.ReadDir(filepath.Join(s.Root, "images"))
@@ -115,28 +149,8 @@ func (s *Store) GC(quota int64, logf func(string, ...any)) GCResult {
 		}
 		entries = append(entries, e)
 	}
-	cs, _ := os.ReadDir(filepath.Join(s.Root, "cache"))
-	for _, c := range cs {
-		if !strings.HasSuffix(c.Name(), ".ready") {
-			continue
-		}
-		p := filepath.Join(s.Root, "cache", c.Name())
-		fi, err := os.Stat(p)
-		if err != nil {
-			continue
-		}
-		entries = append(entries, &gcEntry{kind: "cache", name: c.Name(), used: fi.ModTime(), paths: []string{p, strings.TrimSuffix(p, ".ready")}})
-	}
-	bs, _ := os.ReadDir(filepath.Join(s.Root, "br"))
-	for _, b := range bs {
-		p := filepath.Join(s.Root, "br", b.Name())
-		fi, err := os.Stat(p)
-		if err != nil {
-			continue
-		}
-		entries = append(entries, &gcEntry{kind: "branch", name: b.Name(), used: fi.ModTime(), paths: []string{p}})
-	}
 	sort.Slice(entries, func(i, j int) bool { return entries[i].used.Before(entries[j].used) })
+	seen := map[[2]uint64]bool{}
 	cur := total
 	for _, e := range entries {
 		if cur <= target {
@@ -151,8 +165,12 @@ func (s *Store) GC(quota int64, logf func(string, ...any)) GCResult {
 			}
 		}
 		for _, p := range paths {
-			freed += du(p)
+			n := duSeen(p, seen)
+			freed += n
 			RemoveAll(p)
+			if logf != nil && n > 0 {
+				logf("  %s %d", p, n)
+			}
 		}
 		cur -= freed
 		res.Evicted++
