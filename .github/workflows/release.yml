@@ -152,7 +152,7 @@ jobs:
     with:
       service: fc-builder
       dockerfile: apps/fc-builder/Dockerfile
-      context: apps/fc-builder
+      context: apps
       version: ${{ needs.release-please.outputs.fc_builder_v }}
 
   image-registry:
