@@ -250,3 +250,21 @@ test('with reduced motion dismissed things fade where they are', async ({ page }
   expect(seen.loft).toBe(false);
   expect(seen.travel).toBeLessThan(1);
 });
+
+test('what is left stays inside the card while it closes the gap', async ({ page }) => {
+  const live = await openLive(page);
+  await slowly(page, 0.15);
+  const room = await live.evaluate(async (root) => {
+    const card = root.querySelectorAll('.matter > .blob:last-child .piece')[1];
+    const last = [...root.querySelectorAll('.note')].at(-1)!;
+    const left = () => card.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom;
+    const rooms = [left()];
+    root.querySelector<HTMLElement>('.live [aria-label^="Dismiss"]')!.click();
+    for (let i = 0; i < 180; i++) {
+      await new Promise(requestAnimationFrame);
+      rooms.push(left());
+    }
+    return rooms;
+  });
+  expect(Math.min(...room)).toBeGreaterThan(room[0] - 4);
+});
