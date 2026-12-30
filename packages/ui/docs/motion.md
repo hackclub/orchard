@@ -106,7 +106,8 @@ The interaction tokens are generated with the curves, from `src/tokens/springs.t
 | Press on buttons, segments, steppers, checkboxes, cards    | `press` scale: 0.96 controls, 0.98 rows, 0.99 cards                                              |
 | Press on popover triggers, disclosure summary, menu rows   | tint only. The popover measures its trigger, and menu rows close on release                      |
 | Switch, checkbox, radio                                    | the thumb moves on `glide`, the mark appears on `pop`                                            |
-| Toast, `Notifier`, `LiveIsland`                            | `bounce` for the shape, `expand` when the notifier opens, `morph` for the content inside it      |
+| Toast, `Notifier`                                          | `bounce` for the shape, `expand` when the notifier opens, `morph` for the content inside it      |
+| `LiveIsland`                                               | `glide` as it appears and opens, `settle` as it closes and leaves. Old content is gone before new content fades in on `pop` |
 | Progress, capacity and phase bars                          | the fill grows on `glide`; with no value yet, a dimmed segment travels                           |
 | Counts, percentages and elapsed time that update           | `NumberRoll`: only the digits that changed cross-fade in place                                   |
 | Status, build steps, pods, rows arriving from the cluster  | as if the person did it, but only while nobody is on that list. Logs are instant                 |

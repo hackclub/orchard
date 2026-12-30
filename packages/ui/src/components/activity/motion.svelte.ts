@@ -1,12 +1,14 @@
 import { untrack } from 'svelte';
 import type { TransitionConfig } from 'svelte/transition';
 import { springProgress } from '../../motion/index';
-import { ARRIVE, EASE, STAGGER, tempo } from '../../tokens/springs';
+import { renewed } from '../../motion/renewed';
+import { ARRIVE, EASE, FADE, MORPH_BLUR, STAGGER, tempo } from '../../tokens/springs';
 import { motionLevel, springTiming } from '../overlays/motion.svelte';
 import { shareRoom } from '../overlays/room.svelte';
 
 const SWEEP = 340;
 const LEAVE = 'leave';
+const SWAP_SCALE = 0.96;
 
 function fade(el: HTMLElement) {
   el.animate({ opacity: [0, 1] }, { ...springTiming('glide'), fill: 'backwards' });
@@ -60,6 +62,42 @@ export function arrivals() {
         waiting = next;
       });
     };
+}
+
+export function swapOut(node: HTMLElement): TransitionConfig {
+  return renewed(() => {
+    const level = motionLevel();
+    const { opacity, filter } = getComputedStyle(node);
+    const seen = Number(opacity);
+    const blur = Number(/blur\(([\d.]+)px\)/.exec(filter)?.[1] ?? 0);
+    node.ariaHidden = 'true';
+    return {
+      duration: level === 'off' ? 0 : FADE.out * tempo(),
+      css: (t) =>
+        `opacity: ${(seen * t).toFixed(4)}` +
+        (level === 'full'
+          ? `; filter: blur(${(MORPH_BLUR + (blur - MORPH_BLUR) * t).toFixed(2)}px)`
+          : '')
+    };
+  });
+}
+
+export function swapIn(_node: HTMLElement): TransitionConfig {
+  const level = motionLevel();
+  if (level === 'off') return { duration: 0 };
+  const delay = FADE.out * tempo();
+  if (level === 'reduced')
+    return { delay, duration: FADE.in * tempo(), css: (t) => `opacity: ${t.toFixed(4)}` };
+  const { duration, at } = springProgress('pop');
+  return {
+    delay,
+    duration,
+    css: (t) => {
+      const k = at(t * duration);
+      const seen = Math.min(1, Math.max(0, k));
+      return `opacity: ${seen.toFixed(4)}; filter: blur(${((1 - seen) * MORPH_BLUR).toFixed(2)}px); transform: scale(${(SWAP_SCALE + (1 - SWAP_SCALE) * k).toFixed(4)})`;
+    }
+  };
 }
 
 export function fold(

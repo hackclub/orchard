@@ -2,23 +2,14 @@
   import { tip } from '../overlays/tip.svelte';
   import { onMount, tick, untrack } from 'svelte';
   import type { TransitionConfig } from 'svelte/transition';
-  import {
-    arrive,
-    depart,
-    morph,
-    lift,
-    reflow,
-    springProgress,
-    staggerDelay
-  } from '../../motion/index';
-  import { EASE, FADE, MORPH_BLUR, STAGGER, tempo, type SpringName } from '../../tokens/springs';
+  import { arrive, depart, lift, reflow, springProgress, staggerDelay } from '../../motion/index';
+  import { FADE, MORPH_BLUR, STAGGER, tempo, type SpringName } from '../../tokens/springs';
   import { Spring, motionLevel, shake, springTiming } from '../overlays/motion.svelte';
   import ActivityMark from './ActivityMark.svelte';
   import ActivityMeter from './ActivityMeter.svelte';
   import Announcer from './Announcer.svelte';
-  import NumberRoll from '../content/NumberRoll.svelte';
   import PhaseBar from './PhaseBar.svelte';
-  import { islandRoom } from './motion.svelte';
+  import { islandRoom, swapIn, swapOut } from './motion.svelte';
   import { LABELS, announcements, clock, elapsed, headline, stateOf, timed } from './phase';
   import { renewed } from '../../motion/renewed';
   import type { LiveActivity, LiveIslandProps } from './types';
@@ -45,21 +36,27 @@
   const BUD_R = 18;
   const BUD_GAP = 8;
   const CARD = 352;
-  const PILL_R = 14;
-  const CARD_R = 18;
   const MIN_PILL = 208;
   const MAX_PILL = 288;
-  const BLUR = 5;
   const RISE = 28;
   const SHAKE = 7;
   const STACK_H = 52;
   const STACK_GAP = 8;
-  const SHEET_LEAD = 70;
+  const FACE_FROM = 0.88;
+  const FACE_GONE = 0.33;
+  const SHEET_FROM = 0.5;
+  const SHEET_FULL = 0.95;
+  const SHEET_SCALE = 0.96;
+  const SPARE = 64;
+  const SLAB = 100;
+  const NECK_IN = 8;
+  const NECK_PLUMP = 1.3;
+  const CHEER = 1.07;
+  const CHEER_OPEN = 1.02;
+  const REST = 160;
   const TOP = 12;
   const PAD = 8;
   const BAR = 10;
-
-  const uid = $props.id();
 
   let ready = $state(false);
   let windowWidth = $state(CANVAS);
@@ -74,7 +71,9 @@
 
   let root = $state<HTMLElement>();
   let stage = $state<HTMLElement>();
-  let tint = $state<SVGPathElement>();
+  let tint = $state<HTMLElement>();
+  let cornerW = $state(56);
+  let moving = $state(false);
   let sheet = $state<HTMLElement>();
   let list = $state<HTMLElement>();
   let hitMain = $state<HTMLButtonElement>();
@@ -109,6 +108,7 @@
     const half = STACK_GAP + STACK_H / 2;
     return Math.max(1, Math.floor((room - half) / step)) * step + half;
   });
+  const cardTall = $derived(sheetH + SPARE);
   const openH = $derived(sheetH + Math.min(stackH, stackRoom));
   const shownFocused = $derived.by(() => (heldFocused = focused ?? heldFocused));
 
@@ -126,24 +126,20 @@
     return t * t * (3 - 2 * t);
   };
 
-  function squircle(x: number, y: number, w: number, h: number, r: number) {
-    const m = Math.max(0, Math.min(w, h) / 2);
-    const rr = clamp(r, 0, m);
-    const p = Math.min(rr * 1.5, m);
-    const a = p > 0 ? (4 * p - 2.343 * rr) / (3 * p) : 0;
-    const c = p * a;
-    const n = (v: number) => Math.round(v * 100) / 100;
+  const px = (v: number) => `${Math.round(v * 100) / 100}px`;
+  const sc = (v: number) => Math.max(0, v).toFixed(4);
+
+  function plate(x: number, w: number, h: number, r: number) {
+    const k = sc((2 * r) / cornerW);
+    const [right, bottom] = [px(x + w - 2 * r), px(h - 2 * r)];
     return [
-      `M${n(x + p)} ${n(y)}`,
-      `H${n(x + w - p)}`,
-      `C${n(x + w - p + c)} ${n(y)} ${n(x + w)} ${n(y + p - c)} ${n(x + w)} ${n(y + p)}`,
-      `V${n(y + h - p)}`,
-      `C${n(x + w)} ${n(y + h - p + c)} ${n(x + w - p + c)} ${n(y + h)} ${n(x + w - p)} ${n(y + h)}`,
-      `H${n(x + p)}`,
-      `C${n(x + p - c)} ${n(y + h)} ${n(x)} ${n(y + h - p + c)} ${n(x)} ${n(y + h - p)}`,
-      `V${n(y + p)}`,
-      `C${n(x)} ${n(y + p - c)} ${n(x + p - c)} ${n(y)} ${n(x + p)} ${n(y)}Z`
-    ].join('');
+      `translate(${px(x)}, ${px(r)}) scale(${sc(w / SLAB)}, ${sc((h - 2 * r) / SLAB)})`,
+      `translate(${px(x + r)}, 0) scale(${sc((w - 2 * r) / SLAB)}, ${sc(h / SLAB)})`,
+      `translate(${px(x)}, 0) scale(${k})`,
+      `translate(${right}, 0) scale(${k})`,
+      `translate(${px(x)}, ${bottom}) scale(${k})`,
+      `translate(${right}, ${bottom}) scale(${k})`
+    ];
   }
 
   const geo = $derived.by(() => {
@@ -157,31 +153,52 @@
     const baseW = lerp(DOT, pillW.current, t1);
     const w = lerp(baseW, CARD_W, e);
     const h = lerp(baseH, cardH.current, e);
-    const r = lerp(Math.min(baseH / 2, PILL_R), CARD_R, clamp(e));
+    const r = Math.min(w / 2, h / 2, lerp(baseH / 2, cornerW / 2, clamp(e)));
     const mx = CX - (s * (BUD_GAP + 2 * BUD_R)) / 2;
     const right = mx + w / 2;
     const br = BUD_R * Math.min(1, t1) * lerp(0.55, 1, clamp(s));
     const bx = right - br + s * (BUD_GAP + 2 * br);
     const stretch = full ? Math.sin(Math.PI * clamp(s, 0, 1.3)) * 0.16 : 0;
-    const rx = br * (1 + stretch);
-    const ry = br * (1 - stretch * 0.5);
+    const cy = baseH / 2;
+    const gap = bx - br - right;
+    const neck = br * 1.4 * (1 - smooth(0.3, 0.78, s)) * NECK_PLUMP;
+    const side = CX - CARD_W / 2;
+    const tall = cardTall;
+    const [clipL, clipR, clipY] = [mx - w / 2 - side, mx + w / 2 - side - CARD_W, h - tall];
+    const seen = clamp((e - SHEET_FROM) / (SHEET_FULL - SHEET_FROM));
+    const size = full ? lerp(SHEET_SCALE, 1, seen) : 1;
     return {
-      d: squircle(mx - w / 2, 0, w, h, r),
+      plate: plate(mx - w / 2, w, h, r),
+      card: e > 0.5,
       mx,
-      right,
-      cy: baseH / 2,
+      cy,
       br,
       bx,
-      budD: squircle(bx - rx, baseH / 2 - ry, rx * 2, ry * 2, (br * PILL_R) / BUD_R),
-      neck: br * 1.4 * (1 - smooth(0.3, 0.78, s)),
+      faceL: mx - baseW / 2,
+      faceR: mx + baseW / 2,
+      budAt: `translate(${px(bx - BUD_R)}, ${px(cy - BUD_R)}) scale(${sc((br * (1 + stretch)) / BUD_R)}, ${sc((br * (1 - stretch * 0.5)) / BUD_R)})`,
+      neckAt: `translate(${px(right - NECK_IN)}, ${px(cy - neck / 2)}) scale(${sc((gap + NECK_IN * 2) / SLAB)}, ${sc(neck / SLAB)})`,
+      necked: full && s > 0.02 && neck > 0.5 && gap > -NECK_IN,
       bud: s > 0.01 && br > 0.5,
-      goo: full && s > 0.02 && s < 0.98,
+      tall,
+      clipA: `translate(${px(clipR)}, ${px(clipY)})`,
+      clipB: `translate(${px(clipL - clipR)}, 0)`,
+      sheetAt: `translate(${px(-clipL)}, ${px(-clipY)}) scale(${size.toFixed(4)})`,
+      sheetAlpha: seen,
+      sheetBlur: full && seen < 1 ? `blur(${((1 - seen) * MORPH_BLUR).toFixed(2)}px)` : 'none',
       budAlpha: clamp((s - 0.45) / 0.4) * clamp(t1),
-      faceAlpha: clamp((t1 - 0.6) / 0.4) * clamp(1 - e * 3),
+      faceAlpha: clamp((t1 - FACE_FROM) / (1 - FACE_FROM)) * clamp(1 - e / FACE_GONE),
       rise: full ? -(1 - t2) * RISE : 0,
       alpha: full ? t2 : clamp(p),
       gone: p < 0.002 && activities.length === 0
     };
+  });
+
+  $effect(() => {
+    void geo;
+    moving = true;
+    const id = setTimeout(() => (moving = false), REST);
+    return () => clearTimeout(id);
   });
 
   function drive(spring: Spring, target: number, name: SpringName) {
@@ -190,22 +207,22 @@
 
   $effect(() => {
     const target = activities.length ? 1 : 0;
-    untrack(() => presence.to(target, 'bounce', inline && !ready));
+    untrack(() => presence.to(target, target ? 'glide' : 'settle', inline && !ready));
   });
 
   $effect(() => {
     const target = pillTarget;
-    untrack(() => drive(pillW, target, 'morph'));
+    untrack(() => drive(pillW, target, 'glide'));
   });
 
   $effect(() => {
     const target = open ? 1 : 0;
-    untrack(() => drive(grow, target, 'bounce'));
+    untrack(() => drive(grow, target, target ? 'glide' : 'settle'));
   });
 
   $effect(() => {
     const target = budOut ? 1 : 0;
-    const name = target ? 'pop' : open ? 'settle' : 'bounce';
+    const name = target ? 'pop' : open ? 'settle' : 'glide';
     untrack(() => drive(split, target, name));
   });
 
@@ -251,7 +268,7 @@
         clearTimeout(timers.get(id));
         timers.delete(id);
         if (status === 'success') {
-          if (before) flash('success');
+          if (before) cheer();
           timers.set(
             id,
             setTimeout(() => {
@@ -276,13 +293,13 @@
 
   function flash(kind: 'success' | 'error') {
     tone = kind;
-    tint?.animate(
-      { opacity: [0.55, 0] },
-      {
-        duration: FADE.long * tempo(),
-        easing: EASE.out
-      }
-    );
+    tint?.animate({ opacity: [0.55, 0] }, springTiming('cinematic'));
+  }
+
+  function cheer() {
+    flash('success');
+    if (motionLevel() !== 'full') return;
+    stage?.animate({ scale: [String(open ? CHEER_OPEN : CHEER), '1'] }, springTiming('bouncy'));
   }
 
   function show(id: string | undefined) {
@@ -387,35 +404,6 @@
     });
   });
 
-  function sheetMotion(el: HTMLElement) {
-    let anim: Animation | null = null;
-    $effect(() => {
-      const shown = open;
-      untrack(() => {
-        const full = motionLevel() === 'full';
-        const turned = !!anim;
-        const style = getComputedStyle(el);
-        const opacity = turned ? Number(style.opacity) : 0;
-        const from = !turned ? `blur(${MORPH_BLUR}px)` : style.filter;
-        const filter = from === 'none' ? 'blur(0px)' : from;
-        anim?.cancel();
-        const to = shown ? 1 : 0;
-        anim = el.animate(
-          full
-            ? { opacity: [opacity, to], filter: [filter, `blur(${shown ? 0 : MORPH_BLUR}px)`] }
-            : { opacity: [opacity, to] },
-          shown
-            ? {
-                ...springTiming('pop'),
-                delay: turned ? 0 : SHEET_LEAD * tempo(),
-                fill: 'backwards'
-              }
-            : { ...springTiming('settle'), fill: 'forwards' }
-        );
-      });
-    });
-  }
-
   onMount(() => {
     const raf = requestAnimationFrame(() => (ready = true));
     return () => {
@@ -430,6 +418,31 @@
   {#if mark}{@render mark(activity, size)}{:else}
     <ActivityMark title={activity.title} image={activity.image} icon={activity.icon} {size} />
   {/if}
+{/snippet}
+
+{#snippet body()}
+  {#each geo.plate as at, i (i)}
+    <span class="piece {i < 2 ? 'slab' : 'corner'}" style:transform={at}></span>
+  {/each}
+{/snippet}
+
+{#snippet saying(a: LiveActivity)}
+  <span class="face-app face-app--{a.status}" {@attach tip(() => headline(a, labels))}
+    >{headline(a, labels)}</span
+  >
+  {#if a.status === 'running' && a.phase}
+    <span class="cell face-step"
+      >{#key a.phase}<span class="face-phase" in:swapIn out:swapOut>{a.phase}</span>{/key}</span
+    >
+  {/if}
+{/snippet}
+
+{#snippet meter(a: LiveActivity)}
+  {#key `${a.id}:${a.status}`}
+    <span in:swapIn out:swapOut
+      ><ActivityMeter value={a.progress} tone={a.tone} status={a.status} /></span
+    >
+  {/key}
 {/snippet}
 
 <svelte:window bind:innerWidth={windowWidth} bind:innerHeight={windowHeight} />
@@ -447,154 +460,164 @@
   style:--pill-max="{pillMax}px"
 >
   {#if announce}<Announcer events={announcements(activities, labels)} />{/if}
+  <span class="ruler" aria-hidden="true" bind:offsetWidth={cornerW}></span>
   <div
     class="lift"
     bind:this={stage}
     style:transform="translateY({geo.rise}px)"
     style:opacity={geo.alpha}
+    style:transform-origin="{geo.mx}px {PILL_H / 2}px"
+    data-moving={moving || undefined}
   >
     <div class="swell" data-hover={(hovered && !open && motionLevel() === 'full') || undefined}>
-      <svg class="canvas" width={CW} height={CH} viewBox="0 0 {CW} {CH}" aria-hidden="true">
-        <defs>
-          <filter
-            id="goo-{uid}"
-            filterUnits="userSpaceOnUse"
-            x={geo.right - 60}
-            y={-BLUR * 3}
-            width={geo.bx - geo.right + geo.br * 2 + 90}
-            height={PILL_H + BLUR * 6}
-            color-interpolation-filters="sRGB"
+      <div class="canvas" class:canvas--card={geo.card} aria-hidden="true">
+        {@render body()}
+        {#if geo.necked}
+          <svg
+            class="piece neck"
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+            style:transform={geo.neckAt}
           >
-            <feGaussianBlur in="SourceGraphic" stdDeviation={BLUR} result="blur" />
-            <feColorMatrix
-              in="blur"
-              type="matrix"
-              values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -10"
-            />
-          </filter>
-        </defs>
-        {#if geo.goo}
-          <g class="shape" filter="url(#goo-{uid})">
-            <path d={geo.d} />
-            <path d={geo.budD} />
-            {#if geo.neck > 0.5}
-              <rect
-                x={geo.right - geo.br}
-                y={geo.cy - geo.neck / 2}
-                width={Math.max(0, geo.bx - geo.right + geo.br)}
-                height={geo.neck}
-                rx={geo.neck / 2}
-              />
-            {/if}
-          </g>
+            <path d="M0 0C34 38 66 38 100 0V100C66 62 34 62 0 100Z" />
+          </svg>
         {/if}
-        <path class="shape" d={geo.d} />
-        {#if geo.bud}
-          <path class="shape" d={geo.budD} />
-        {/if}
-        <path class="tint tint--{tone}" d={geo.d} bind:this={tint} />
-      </svg>
+        {#if geo.bud}<span class="piece bud" style:transform={geo.budAt}></span>{/if}
+        <span class="tint tint--{tone}" bind:this={tint}>{@render body()}</span>
+      </div>
 
-      <div class="main-layer" style:clip-path="path('{geo.d}')">
-        <div
-          class="face"
-          style:height="{PILL_H}px"
-          style:transform="translateX({geo.mx - CX}px)"
-          style:opacity={geo.faceAlpha}
-        >
-          {#if shownPrimary}
-            {@const a = shownPrimary}
+      <div class="main-layer">
+        {#if shownPrimary}
+          {@const a = shownPrimary}
+          <div
+            class="face"
+            style:transform="translate({px(geo.faceL)}, {px(geo.cy - PILL_H / 2)})"
+            style:opacity={geo.faceAlpha}
+          >
             <div class="face-row" data-status={a.status} {@attach measure((w) => (faceW = w))}>
-              <span class="face-mark" {@attach morph(() => a.id)}>{@render face(a, 'sm')}</span>
-              <span
-                class="face-text"
-                {@attach morph(() => `${a.id}:${headline(a, labels)}:${a.phase}:${a.status}`)}
+              <span class="face-mark cell"
+                >{#key a.id}<span in:swapIn out:swapOut>{@render face(a, 'sm')}</span>{/key}</span
               >
-                <span class="face-app face-app--{a.status}" {@attach tip(() => headline(a, labels))}
-                  >{headline(a, labels)}</span
-                >
-                {#if a.status === 'running' && a.phase}
-                  <span class="face-phase">{a.phase}</span>
-                {/if}
-              </span>
-              <ActivityMeter value={a.progress} tone={a.tone} status={a.status} />
+              <span class="cell face-cell"
+                >{#key `${a.id}:${a.status}:${headline(a, labels)}`}<span
+                    class="face-text"
+                    in:swapIn
+                    out:swapOut>{@render saying(a)}</span
+                  >{/key}</span
+              >
             </div>
-          {/if}
-        </div>
+          </div>
+          <span
+            class="face-meter cell"
+            style:transform="translate({px(geo.faceR)}, {px(geo.cy - PILL_H / 2)})"
+            style:opacity={geo.faceAlpha}>{@render meter(a)}</span
+          >
+        {/if}
 
         {#if shownFocused && (open || grow.current > 0.02)}
           {@const f = shownFocused}
           <div
-            class="sheet"
-            class:sheet--live={open}
-            role="dialog"
-            aria-label={headline(f, labels)}
-            tabindex="-1"
-            inert={!open}
-            bind:this={sheet}
+            class="clip"
             style:left="{CX - CARD_W / 2}px"
             style:width="{CARD_W}px"
-            {@attach sheetMotion}
-            {@attach measure((_, h) => (sheetH = h))}
+            style:height="{geo.tall}px"
+            style:transform={geo.clipA}
           >
-            <div class="sheet-head">
-              <span class="face-mark" {@attach morph(() => f.id)}>{@render face(f, 'md')}</span>
-              <span class="sheet-who" {@attach morph(() => f.id)}>
-                <span class="sheet-app" {@attach tip(() => f.title)}>{f.title}</span>
-                {#if f.context}<span class="sheet-project" {@attach tip(() => f.context)}
-                    >{f.context}</span
-                  >{/if}
-              </span>
-              <span class="sheet-state sheet-state--{f.status}">
-                <span class="line" {@attach morph(() => stateOf(f, labels), { size: true })}
-                  >{stateOf(f, labels)}</span
-                >
-                {#if timed(f)}<span class="sheet-clock"
-                    ><NumberRoll value={clock(elapsed(f, now))} /></span
-                  >{/if}
-                <ActivityMeter value={f.progress} tone={f.tone} status={f.status} />
-              </span>
-            </div>
-            {#if f.phases?.length}
-              <PhaseBar
-                phases={f.phases}
-                {now}
-                running={f.status === 'running'}
-                failed={f.status === 'error'}
-                progress={f.status === 'running' ? f.progress : undefined}
-                unknown={f.status === 'running' && f.progress == null}
-              />
-            {/if}
-            {#if f.message || f.detail}
-              <p class="sheet-msg line" {@attach morph(() => `${f.message}:${f.detail}`)}>
-                {f.message ?? ''}{#if f.detail}<span class="sheet-detail"
-                    >{f.message ? ' · ' : ''}{f.detail}</span
-                  >{/if}
-              </p>
-            {/if}
-            {#if onopen || ondismiss}
-              <div class="sheet-actions">
-                {#if onopen}
-                  <button
-                    type="button"
-                    class="act act--open"
-                    {@attach lift('control')}
-                    onclick={() => onopen(f.id)}>{labels.open}</button
+            <div class="clip" style:transform={geo.clipB}>
+              <div
+                class="sheet"
+                class:sheet--live={open}
+                role="dialog"
+                aria-label={headline(f, labels)}
+                tabindex="-1"
+                inert={!open}
+                bind:this={sheet}
+                style:transform={geo.sheetAt}
+                style:opacity={geo.sheetAlpha}
+                style:filter={geo.sheetBlur}
+                {@attach measure((_, h) => (sheetH = h))}
+              >
+                <div class="sheet-head">
+                  <span class="face-mark cell"
+                    >{#key f.id}<span in:swapIn out:swapOut>{@render face(f, 'md')}</span
+                      >{/key}</span
+                  >
+                  <span class="cell sheet-names"
+                    >{#key f.id}<span class="sheet-who" in:swapIn out:swapOut>
+                        <span class="sheet-app" {@attach tip(() => f.title)}>{f.title}</span>
+                        {#if f.context}<span class="sheet-project" {@attach tip(() => f.context)}
+                            >{f.context}</span
+                          >{/if}
+                      </span>{/key}</span
+                  >
+                  <span class="sheet-state">
+                    <span class="cell cell--end"
+                      >{#key `${f.id}:${f.status}:${stateOf(f, labels)}`}<span
+                          class="line sheet-word sheet-word--{f.status}"
+                          in:swapIn
+                          out:swapOut>{stateOf(f, labels)}</span
+                        >{/key}</span
+                    >
+                    {#if timed(f)}<span class="sheet-clock">{clock(elapsed(f, now))}</span>{/if}
+                    <span class="cell">{@render meter(f)}</span>
+                  </span>
+                </div>
+                {#if f.phases?.length}
+                  <span class="cell"
+                    >{#key f.id}<span in:swapIn out:swapOut
+                        ><PhaseBar
+                          phases={f.phases}
+                          {now}
+                          running={f.status === 'running'}
+                          failed={f.status === 'error'}
+                          progress={f.status === 'running' ? f.progress : undefined}
+                          unknown={f.status === 'running' && f.progress == null}
+                        /></span
+                      >{/key}</span
                   >
                 {/if}
-                {#if ondismiss}
-                  <button
-                    type="button"
-                    class="act"
-                    {@attach lift('control')}
-                    onclick={() => {
-                      close(true);
-                      ondismiss(f.id);
-                    }}>{f.status === 'running' ? labels.cancel : labels.dismiss}</button
-                  >
+                {#if f.message || f.detail}
+                  <div class="cell">
+                    {#key `${f.id}:${f.message}:${f.detail}`}<p
+                        class="sheet-msg line"
+                        in:swapIn
+                        out:swapOut
+                      >
+                        {f.message ?? ''}{#if f.detail}<span class="sheet-detail"
+                            >{f.message ? ' · ' : ''}{f.detail}</span
+                          >{/if}
+                      </p>{/key}
+                  </div>
+                {/if}
+                {#if onopen || ondismiss}
+                  <div class="sheet-actions">
+                    {#if onopen}
+                      <button
+                        type="button"
+                        class="act act--open"
+                        {@attach lift('control')}
+                        onclick={() => onopen(f.id)}>{labels.open}</button
+                      >
+                    {/if}
+                    {#if ondismiss}
+                      {@const word = f.status === 'running' ? labels.cancel : labels.dismiss}
+                      <button
+                        type="button"
+                        class="act"
+                        {@attach lift('control')}
+                        onclick={() => {
+                          close(true);
+                          ondismiss(f.id);
+                        }}
+                        ><span class="cell cell--mid"
+                          >{#key word}<span in:swapIn out:swapOut>{word}</span>{/key}</span
+                        ></button
+                      >
+                    {/if}
+                  </div>
                 {/if}
               </div>
-            {/if}
+            </div>
           </div>
         {/if}
       </div>
@@ -608,8 +631,10 @@
             BUD_R})"
           style:opacity={geo.budAlpha}
         >
-          <span class="face-mark" {@attach morph(() => shownSecondary.id)}
-            >{@render face(shownSecondary, 'sm')}</span
+          <span class="face-mark cell"
+            >{#key shownSecondary.id}<span in:swapIn out:swapOut
+                >{@render face(shownSecondary, 'sm')}</span
+              >{/key}</span
           >
           {#if hidden}<span class="bud-more" aria-hidden="true">+{hidden}</span>{/if}
         </div>
@@ -643,16 +668,14 @@
                   {@attach lift('row')}
                 >
                   {@render face(other, 'sm')}
-                  <span
-                    class="face-text"
-                    {@attach morph(() => `${other.id}:${stateOf(other, labels)}`)}
+                  <span class="cell face-cell"
+                    >{#key `${other.status}:${headline(other, labels)}`}<span
+                        class="face-text"
+                        in:swapIn
+                        out:swapOut>{@render saying(other)}</span
+                      >{/key}</span
                   >
-                    <span class="face-app face-app--{other.status}">{headline(other, labels)}</span>
-                    {#if other.status === 'running' && other.phase}
-                      <span class="face-phase">{other.phase}</span>
-                    {/if}
-                  </span>
-                  <ActivityMeter value={other.progress} tone={other.tone} status={other.status} />
+                  <span class="cell">{@render meter(other)}</span>
                 </button>
               </li>
             {/each}
@@ -745,24 +768,64 @@
   }
   .canvas {
     position: absolute;
-    inset: 0;
-    display: block;
-    overflow: visible;
+    top: 0;
+    left: 0;
     filter: drop-shadow(0 0 0.6px var(--island-edge)) drop-shadow(0 8px 18px var(--island-shadow));
   }
-  .shape,
-  .shape :global(*) {
+  .piece {
+    position: absolute;
+    top: 0;
+    left: 0;
+    background: var(--island-paint, var(--island-fill));
+    transform-origin: 0 0;
+  }
+  .lift[data-moving] :is(.piece, .clip, .face, .face-meter, .sheet) {
+    will-change: transform;
+  }
+  .slab {
+    width: 100px;
+    height: 100px;
+  }
+  .ruler,
+  .corner {
+    width: calc(var(--radius-card) * var(--corner-scale) * 2);
+    height: calc(var(--radius-card) * var(--corner-scale) * 2);
+  }
+  .ruler {
+    position: absolute;
+    visibility: hidden;
+  }
+  .corner {
+    border-radius: 50%;
+    corner-shape: var(--corner-capsule);
+  }
+  .canvas--card .corner {
+    corner-shape: var(--corner);
+  }
+  .bud {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    transform-origin: center;
+  }
+  .neck {
+    width: 100px;
+    height: 100px;
+    background: none;
     fill: var(--island-fill);
   }
   .tint {
+    position: absolute;
+    top: 0;
+    left: 0;
     opacity: 0;
     pointer-events: none;
   }
   .tint--success {
-    fill: var(--green-7);
+    --island-paint: var(--green-7);
   }
   .tint--error {
-    fill: var(--red-7);
+    --island-paint: var(--red-7);
   }
 
   .main-layer {
@@ -770,31 +833,49 @@
     inset: 0;
     color: var(--island-fg);
   }
-  .face {
+  .cell {
+    display: grid;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cell > :global(*) {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+  .cell--end {
+    justify-items: end;
+  }
+  .cell--mid {
+    place-items: center;
+  }
+  .face,
+  .face-meter {
     position: absolute;
     top: 0;
     left: 0;
-    display: grid;
-    place-items: center;
-    width: 100%;
+  }
+  .face-meter {
+    margin: 0.625rem 0 0 -1.75rem;
   }
   .face-row {
-    grid-area: 1 / 1;
     display: flex;
+    box-sizing: border-box;
     align-items: center;
     gap: var(--gap-related);
+    width: max-content;
     min-width: var(--pill-min);
     max-width: var(--pill-max);
     height: 2.25rem;
-    padding-inline: 0.375rem 0.75rem;
+    padding-inline: 0.375rem calc(1.75rem + var(--gap-related));
+  }
+  .face-cell {
+    flex: 1;
   }
   .face-mark {
-    display: grid;
     flex-shrink: 0;
   }
   .face-text {
     display: flex;
-    flex: 1;
     align-items: baseline;
     gap: 0.375rem;
     min-width: 0;
@@ -822,15 +903,31 @@
     color: var(--island-bad);
     font-weight: var(--weight-semibold);
   }
-  .face-phase {
+  .face-step {
     flex-shrink: 0;
     max-width: min(9rem, calc(100% - 0.375rem));
+  }
+  .face-phase {
     color: var(--island-muted);
     font-size: var(--text-callout);
+  }
+  .clip {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: clip;
+    border-radius: calc(var(--radius-card) * var(--corner-scale));
+    corner-shape: var(--corner);
+    pointer-events: none;
   }
   .sheet {
     position: absolute;
     top: 0;
+    left: 0;
+    box-sizing: border-box;
+    width: 100%;
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
@@ -839,7 +936,7 @@
     outline: none;
   }
   .sheet:focus-visible {
-    border-radius: calc(var(--radius-panel) * var(--corner-scale));
+    border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: calc(var(--focus-ring-width) * -1);
@@ -852,9 +949,11 @@
     align-items: center;
     gap: var(--gap-row);
   }
+  .sheet-names {
+    flex: 1;
+  }
   .sheet-who {
     display: flex;
-    flex: 1;
     flex-direction: column;
     gap: var(--gap-related);
     min-width: 0;
@@ -884,14 +983,16 @@
     color: var(--island-muted);
     font-size: var(--text-callout);
   }
-  .sheet-state--success {
+  .sheet-word--success {
     color: var(--island-ok);
   }
-  .sheet-state--error {
+  .sheet-word--error {
     color: var(--island-bad);
     font-weight: var(--weight-semibold);
   }
   .sheet-clock {
+    min-width: 3ch;
+    text-align: end;
     text-box: trim-both cap alphabetic;
     color: var(--island-muted);
     font-variant-numeric: tabular-nums;
@@ -1003,7 +1104,7 @@
     gap: var(--gap-row);
     padding: 0 var(--island-pad);
     border: none;
-    border-radius: var(--radius-strip);
+    border-radius: var(--radius-card);
     corner-shape: var(--corner-capsule);
     background: var(--island-fill);
     box-shadow:
