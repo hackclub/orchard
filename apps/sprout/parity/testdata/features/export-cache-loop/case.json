@@ -1,1 +1,10 @@
-{"source": "dockerfile_test.go:testExportCacheLoop", "file": "Dockerfile", "target": "", "buildArgs": {}, "secrets": {}, "modes": {"Dockerfile": "0600", "hello.txt": "0600"}, "expect": "build", "notes": "Lowercase 'as' stage names, WORKDIR inherited across stages, COPY --from a sibling stage using an absolute path into a relative dest; original is a cache export test, ported for the image result only."}
+{
+  "source": "dockerfile_test.go:testExportCacheLoop",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": { "Dockerfile": "0600", "hello.txt": "0600" },
+  "expect": "build",
+  "notes": "Lowercase 'as' stage names, WORKDIR inherited across stages, COPY --from a sibling stage using an absolute path into a relative dest; original is a cache export test, ported for the image result only."
+}

@@ -1,1 +1,10 @@
-{"source": "dockerfile_test.go:testWorkdirSourceDateEpochReproducible", "file": "Dockerfile", "target": "", "buildArgs": {"SOURCE_DATE_EPOCH": "1673364896"}, "secrets": {}, "modes": {"Dockerfile": "0600"}, "expect": "build", "notes": "WORKDIR-created directory must get a SOURCE_DATE_EPOCH-clamped mtime so the image digest is reproducible across builds."}
+{
+  "source": "dockerfile_test.go:testWorkdirSourceDateEpochReproducible",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": { "SOURCE_DATE_EPOCH": "1673364896" },
+  "secrets": {},
+  "modes": { "Dockerfile": "0600" },
+  "expect": "build",
+  "notes": "WORKDIR-created directory must get a SOURCE_DATE_EPOCH-clamped mtime so the image digest is reproducible across builds."
+}

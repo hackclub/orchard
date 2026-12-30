@@ -1,1 +1,10 @@
-{"source": "dockerfile_test.go:testCopyFollowAllSymlinks", "file": "Dockerfile", "target": "", "buildArgs": {}, "secrets": {}, "modes": {"Dockerfile": "0600", "bar": "0600", "foo": "0700"}, "expect": "build", "notes": "COPY of a directory keeps a contained symlink (foo/sub -> ../bar) as a symlink, while COPY naming the symlink itself as source follows it to the file it points to (buildkit#1197)."}
+{
+  "source": "dockerfile_test.go:testCopyFollowAllSymlinks",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": { "Dockerfile": "0600", "bar": "0600", "foo": "0700" },
+  "expect": "build",
+  "notes": "COPY of a directory keeps a contained symlink (foo/sub -> ../bar) as a symlink, while COPY naming the symlink itself as source follows it to the file it points to (buildkit#1197)."
+}

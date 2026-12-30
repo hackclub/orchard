@@ -262,7 +262,9 @@ func (s *Solver) step(ctx context.Context, v *Vertex, base *Snap, key string, ne
 	}
 	tf := time.Now()
 	if err := fn(ctx, dir, pv); err != nil {
-		<-verified
+		if verr := <-verified; verr != nil {
+			err = verr
+		}
 		state.RemoveAll(dir)
 		pv.Done(err)
 		return nil, err

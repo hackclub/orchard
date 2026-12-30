@@ -1,1 +1,10 @@
-{"source": "dockerfile_test.go:testMultiArgs", "file": "Dockerfile", "target": "", "buildArgs": {}, "secrets": {}, "modes": {"Dockerfile": "0600"}, "expect": "build", "notes": "Multiple key=value pairs per ARG line, both global and in-stage, with quoted values containing spaces; /out is 'foo bar:box-foo:123 456'."}
+{
+  "source": "dockerfile_test.go:testMultiArgs",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": { "Dockerfile": "0600" },
+  "expect": "build",
+  "notes": "Multiple key=value pairs per ARG line, both global and in-stage, with quoted values containing spaces; /out is 'foo bar:box-foo:123 456'."
+}

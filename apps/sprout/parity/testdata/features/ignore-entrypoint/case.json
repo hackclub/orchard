@@ -1,1 +1,10 @@
-{"source": "dockerfile_test.go:testIgnoreEntrypoint", "file": "Dockerfile", "target": "", "buildArgs": {}, "secrets": {}, "modes": {"Dockerfile": "0600"}, "expect": "build", "notes": "RUN exec form must not be prefixed by the image ENTRYPOINT; final config keeps ENTRYPOINT [/nosuchcmd]."}
+{
+  "source": "dockerfile_test.go:testIgnoreEntrypoint",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": { "Dockerfile": "0600" },
+  "expect": "build",
+  "notes": "RUN exec form must not be prefixed by the image ENTRYPOINT; final config keeps ENTRYPOINT [/nosuchcmd]."
+}

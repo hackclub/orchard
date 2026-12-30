@@ -1,1 +1,10 @@
-{"source": "dockerfile_test.go:testSymlinkedDockerfile", "file": "Dockerfile", "target": "", "buildArgs": {}, "secrets": {}, "modes": {"Dockerfile.web": "0600"}, "expect": "build", "notes": "Dockerfile is a symlink to Dockerfile.web in the dockerfile local; the frontend must follow it. Config-only scratch image with legacy ENV."}
+{
+  "source": "dockerfile_test.go:testSymlinkedDockerfile",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": { "Dockerfile.web": "0600" },
+  "expect": "build",
+  "notes": "Dockerfile is a symlink to Dockerfile.web in the dockerfile local; the frontend must follow it. Config-only scratch image with legacy ENV."
+}

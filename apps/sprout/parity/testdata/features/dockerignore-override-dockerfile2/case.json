@@ -1,1 +1,17 @@
-{"source": "dockerfile_test.go:testDockerignoreOverride", "file": "Dockerfile2", "target": "", "buildArgs": {}, "secrets": {}, "modes": {"Dockerfile": "0600", "Dockerfile.dockerignore": "0600", "Dockerfile2": "0600", "Dockerfile2.dockerignore": "0600", "foo": "0600", "bar": "0600"}, "expect": "build", "notes": "Per-Dockerfile ignore file is chosen by the filename opt: Dockerfile2.dockerignore excludes foo, not bar."}
+{
+  "source": "dockerfile_test.go:testDockerignoreOverride",
+  "file": "Dockerfile2",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": {
+    "Dockerfile": "0600",
+    "Dockerfile.dockerignore": "0600",
+    "Dockerfile2": "0600",
+    "Dockerfile2.dockerignore": "0600",
+    "foo": "0600",
+    "bar": "0600"
+  },
+  "expect": "build",
+  "notes": "Per-Dockerfile ignore file is chosen by the filename opt: Dockerfile2.dockerignore excludes foo, not bar."
+}

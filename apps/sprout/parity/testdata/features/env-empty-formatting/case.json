@@ -1,1 +1,10 @@
-{"source": "dockerfile_test.go:testEnvEmptyFormatting", "file": "Dockerfile", "target": "", "buildArgs": {}, "secrets": {}, "modes": {"Dockerfile": "0600"}, "expect": "build", "notes": "Legacy ENV key value form with a literal %s must not be treated as a format verb anywhere in config or exec env."}
+{
+  "source": "dockerfile_test.go:testEnvEmptyFormatting",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": { "Dockerfile": "0600" },
+  "expect": "build",
+  "notes": "Legacy ENV key value form with a literal %s must not be treated as a format verb anywhere in config or exec env."
+}

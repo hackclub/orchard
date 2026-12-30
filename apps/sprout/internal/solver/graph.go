@@ -261,7 +261,7 @@ func checkExec(v *Vertex, e *pb.ExecOp, add func(*Vertex, string, ...any)) {
 	if len(m.ValidExitCodes) > 0 {
 		add(v, "valid exit codes")
 	}
-	if e.Network != pb.NetMode_UNSET {
+	if e.Network != pb.NetMode_UNSET && e.Network != pb.NetMode_NONE {
 		add(v, "RUN --network=%s", strings.ToLower(e.Network.String()))
 	}
 	if e.Security != pb.SecurityMode_SANDBOX {

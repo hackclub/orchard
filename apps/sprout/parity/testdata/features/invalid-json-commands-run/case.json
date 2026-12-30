@@ -1,1 +1,10 @@
-{"source": "dockerfile_test.go:testInvalidJSONCommands", "file": "Dockerfile", "target": "", "buildArgs": {}, "secrets": {}, "modes": {"Dockerfile": "0600"}, "expect": "fail", "notes": "RUN with a JSON array followed by trailing text is parsed as shell form and the shell command fails; error output contains 'this is invalid'."}
+{
+  "source": "dockerfile_test.go:testInvalidJSONCommands",
+  "file": "Dockerfile",
+  "target": "",
+  "buildArgs": {},
+  "secrets": {},
+  "modes": { "Dockerfile": "0600" },
+  "expect": "fail",
+  "notes": "RUN with a JSON array followed by trailing text is parsed as shell form and the shell command fails; error output contains 'this is invalid'."
+}
