@@ -238,7 +238,7 @@ type Timed = { e2eLate: () => Promise<string[]> };
 const late = (page: Page) => page.evaluate(() => (window as unknown as Timed).e2eLate());
 
 async function atRest(page: Page, before: Pose[]) {
-  await expect.poll(() => unsettled(page), { timeout: 3000 }).toEqual([]);
+  await expect.poll(() => unsettled(page), { timeout: 3000, intervals: [150] }).toEqual([]);
   await expect.poll(() => poses(page), { timeout: 2000 }).toEqual(before);
 }
 
