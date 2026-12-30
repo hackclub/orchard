@@ -45,6 +45,11 @@ test(
 test('Dragging the area changes the color all the way', async ({ warmPage: page }) => {
   const { button, panel, hex } = await open(page);
   const area = panel.locator('.area');
+  await expect
+    .poll(() =>
+      area.evaluate((el) => el.getBoundingClientRect().width - (el as HTMLElement).offsetWidth)
+    )
+    .toBeCloseTo(0, 1);
   const box = (await area.boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
