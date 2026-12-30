@@ -1,7 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
 import { gotoDocs } from '../e2e/helpers';
 
-type Seen = { shown: number; cut: number; travel: number; bright: number; loft: boolean };
+type Seen = {
+  shown: number;
+  cut: number;
+  travel: number;
+  bright: number;
+  loft: boolean;
+};
 
 type Watch = Window & { e2eSeen?: Seen; e2eDone?: boolean };
 
@@ -57,7 +63,9 @@ async function watch(page: Page, selector: string) {
 }
 
 async function result(page: Page) {
-  await page.waitForFunction(() => (window as Watch).e2eDone, undefined, { timeout: 20_000 });
+  await page.waitForFunction(() => (window as Watch).e2eDone, undefined, {
+    timeout: 20_000
+  });
   return page.evaluate(() => (window as Watch).e2eSeen!);
 }
 
@@ -77,7 +85,9 @@ async function openLive(page: Page) {
 
 test('a dismissed notification flies out whole', async ({ page }) => {
   await openLive(page);
-  await page.addStyleTag({ content: '.sheet { overflow: hidden auto !important; }' });
+  await page.addStyleTag({
+    content: '.sheet { overflow: hidden auto !important; }'
+  });
   await slowly(page);
   await watch(page, '#leaving-row');
   await page
@@ -91,7 +101,9 @@ test('a dismissed notification flies out whole', async ({ page }) => {
 
 test('a dragged notification is never cut by its card', async ({ page }) => {
   await openLive(page);
-  await page.addStyleTag({ content: '.sheet { overflow: hidden auto !important; }' });
+  await page.addStyleTag({
+    content: '.sheet { overflow: hidden auto !important; }'
+  });
   const row = page.locator('#leaving-row');
   const box = (await row.boundingBox())!;
   const next = page.locator('.notifier:not(.notifier--inline) .live:not([data-stand])').nth(1);
@@ -267,4 +279,33 @@ test('what is left stays inside the card while it closes the gap', async ({ page
     return rooms;
   });
   expect(Math.min(...room)).toBeGreaterThan(room[0] - 4);
+});
+
+test('a notification dismissed while the card still opens keeps the rest inside', async ({
+  page
+}) => {
+  await gotoDocs(page, 'components/activity/notifier');
+  await page.getByRole('button', { name: 'Play three deploys' }).click();
+  const live = page.locator('.notifier:not(.notifier--inline)');
+  await expect(live.locator('.bud-face')).toHaveCount(2);
+  await page.waitForTimeout(800);
+  await slowly(page, 0.2);
+  const room = await live.evaluate(async (root) => {
+    const frame = () => new Promise(requestAnimationFrame);
+    const piece = () => root.querySelectorAll('.matter > .blob:last-child .piece')[1];
+    root.querySelector<HTMLElement>('.head-face')!.click();
+    await frame();
+    const opening = piece().getAnimations()[0];
+    while (Number(opening.currentTime) < 450) await frame();
+    const last = [...root.querySelectorAll('.note')].at(-1)!;
+    const left = () => piece().getBoundingClientRect().bottom - last.getBoundingClientRect().bottom;
+    const rooms = [left()];
+    root.querySelector<HTMLElement>('.live [aria-label^="Dismiss"]')!.click();
+    for (let i = 0; i < 180; i++) {
+      await frame();
+      rooms.push(left());
+    }
+    return rooms;
+  });
+  expect(Math.min(...room)).toBeGreaterThan(8);
 });

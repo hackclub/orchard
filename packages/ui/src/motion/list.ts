@@ -424,24 +424,29 @@ export function reflow() {
       const speeds = moves.map(({ child }) => momentum(child, 'translate')?.velocity ?? [0, 0]);
       moves.forEach(({ child, from }, index) => {
         const [vx = 0, vy = 0] = speeds[index];
+        const start = {
+          x: { value: from.x, velocity: vx },
+          y: { value: from.y, velocity: vy }
+        };
+        const rests = vx === 0 && vy === 0;
         const trip = flight(
           { x: { from: from.x, to: 0, velocity: vx }, y: { from: from.y, to: 0, velocity: vy } },
           plan.spring,
-          { distance: Math.hypot(from.x, from.y) }
+          {
+            distance: Math.hypot(from.x, from.y),
+            lead: rests
+              ? { ms: (plan.delay + rippleDelay(index)) * tempo(), at: () => start }
+              : undefined
+          }
         );
         running.get(child)?.cancel();
-        const rests = vx === 0 && vy === 0;
         const animation = child.animate(
           {
             translate: trip.frames.x.map(
               (x, i) => `${x.toFixed(2)}px ${trip.frames.y[i].toFixed(2)}px`
             )
           },
-          {
-            duration: trip.duration,
-            delay: rests ? (plan.delay + rippleDelay(index)) * tempo() : 0,
-            fill: 'backwards'
-          }
+          trip.duration
         );
         running.set(child, animation);
       });

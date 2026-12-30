@@ -2,7 +2,16 @@
   import { onMount, untrack } from 'svelte';
   import { ArrowUpRight, Check, CircleAlert, Info, TriangleAlert, X } from 'lucide-svelte';
   import { ARRIVE, RIPPLE, tempo, type SpringName } from '../../tokens/springs';
-  import { arrive, depart, flight, lift, reflow, swipe, type Flight } from '../../motion/index';
+  import {
+    arrive,
+    depart,
+    flight,
+    lift,
+    reflow,
+    swipe,
+    type Flight,
+    type Lead
+  } from '../../motion/index';
   import NumberRoll from '../content/NumberRoll.svelte';
   import { motionLevel, springTiming } from '../overlays/motion.svelte';
   import { settleDown } from '../data/list-motion';
@@ -53,7 +62,6 @@
     size?: Rect;
     anim?: Animation;
     trip?: Flight<Side>;
-    lag: number;
     applied: boolean;
     faceApplied: boolean;
     faceOn: boolean;
@@ -251,7 +259,6 @@
     return (el: HTMLElement) => {
       const blob: Blob = blobs.get(id) ?? {
         pieces: [],
-        lag: 0,
         from: untrack(() => dot),
         to: untrack(() => dot),
         applied: false,
@@ -292,10 +299,23 @@
     const an = b.anim;
     if (!an || !b.trip || an.playState === 'finished' || an.playState === 'idle')
       return { rect: b.to, speed: STILL };
-    const now = b.trip.at((Number(an.currentTime) || 0) - b.lag);
+    const now = b.trip.at(Number(an.currentTime) || 0);
     const pick = (key: 'value' | 'velocity') =>
       Object.fromEntries(SIDES.map((side) => [side, now[side][key]])) as Rect;
     return { rect: pick('value'), speed: pick('velocity') };
+  }
+
+  function carryOver(b: Blob): Lead<Side> {
+    const { anim, trip, to } = b;
+    const since = Number(anim?.currentTime) || 0;
+    const runs = trip && anim?.playState === 'running';
+    const rest = Object.fromEntries(
+      SIDES.map((side) => [side, { value: to[side], velocity: 0 }])
+    ) as Record<Side, { value: number; velocity: number }>;
+    return {
+      ms: (ARRIVE.lag + RIPPLE.step * RIPPLE.cap) * tempo(),
+      at: (ms) => (runs ? trip.at(since + ms) : rest)
+    };
   }
 
   function moving(id?: string) {
@@ -508,23 +528,18 @@
     if (!ready || motionLevel() !== 'full')
       return moveStill(id, b, t, (appearing || !!start) && !isDot(to), vanishing);
     const name = springFor(from, to, t);
+    const closes = !start && wears('sheet', b.to) && wears('sheet', to) && to.h < b.to.h;
     const trip = flight(
       Object.fromEntries(
         SIDES.map((side) => [side, { from: from[side], to: to[side], velocity: speed[side] }])
       ) as Record<Side, { from: number; to: number; velocity: number }>,
-      name
+      name,
+      { lead: closes ? carryOver(b) : undefined }
     );
     const rects = trip.frames.x.map(
       (_, i) => Object.fromEntries(SIDES.map((side) => [side, trip.frames[side][i]])) as Rect
     );
-    const closes = wears('sheet', from) && wears('sheet', to) && to.h < from.h && !speed.h;
-    b.lag = closes ? (ARRIVE.lag + RIPPLE.step * RIPPLE.cap) * tempo() : 0;
-    const timing = {
-      duration: trip.duration,
-      delay: b.lag,
-      easing: 'linear',
-      fill: 'backwards' as const
-    };
+    const timing = { duration: trip.duration, easing: 'linear' };
     b.from = from;
     b.to = to;
     b.trip = trip;

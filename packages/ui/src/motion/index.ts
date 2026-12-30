@@ -31,7 +31,7 @@ export {
   type Toward
 } from './list';
 export { indicator, type IndicatorOptions } from './indicator.svelte';
-export { flight, type Flight, type FlightOptions, type Leg } from './flight';
+export { flight, type Flight, type FlightOptions, type Lead, type Leg } from './flight';
 export {
   carryOn,
   momentum,

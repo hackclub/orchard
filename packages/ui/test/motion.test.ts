@@ -176,7 +176,12 @@ describe('lift', () => {
     expect(LIFT.card).toMatchObject({ scale: 1.02, rise: 2, press: 0.99 });
     expect(LIFT.tile).toMatchObject({ scale: 1.02, rise: 2, press: 0.99 });
     expect(LIFT.control).toMatchObject({ scale: 1, rise: 1, press: 0.96 });
-    expect(LIFT.text).toMatchObject({ scale: 1, rise: 1, shadow: 'none', press: 0.96 });
+    expect(LIFT.text).toMatchObject({
+      scale: 1,
+      rise: 1,
+      shadow: 'none',
+      press: 0.96
+    });
     expect(LIFT.row).toMatchObject({ scale: 1, rise: 1, press: 0.98 });
   });
 
@@ -209,7 +214,12 @@ describe('lift', () => {
 describe('group', () => {
   it('dims groups of 2 to 12 only', () => {
     expect([1, 2, 12, 13].map(dims)).toEqual([false, true, true, false]);
-    expect(NEIGHBOR).toMatchObject({ dim: 0.92, dimMedia: 0.85, scale: 0.99, grace: 80 });
+    expect(NEIGHBOR).toMatchObject({
+      dim: 0.92,
+      dimMedia: 0.85,
+      scale: 0.99,
+      grace: 80
+    });
   });
 
   it('maps one box onto another', () => {
@@ -226,16 +236,25 @@ describe('grow', () => {
   it('starts a popover and a dialog at the centre of the trigger', () => {
     const trigger = { left: 100, top: 100, width: 80, height: 32 };
     for (const kind of ['popover', 'dialog', 'sheet'] as const)
-      expect(growOrigin(panel, trigger, kind, SCREEN)).toEqual({ x: -260, y: -184 });
+      expect(growOrigin(panel, trigger, kind, SCREEN)).toEqual({
+        x: -260,
+        y: -184
+      });
   });
 
   it('starts a menu and a tooltip at the nearest edge or corner', () => {
     const above = { left: 420, top: 260, width: 80, height: 32 };
     expect(growOrigin(panel, above, 'menu', SCREEN)).toEqual({ x: 60, y: 0 });
     const corner = { left: 300, top: 260, width: 80, height: 32 };
-    expect(growOrigin(panel, corner, 'tooltip', SCREEN)).toEqual({ x: 0, y: 0 });
+    expect(growOrigin(panel, corner, 'tooltip', SCREEN)).toEqual({
+      x: 0,
+      y: 0
+    });
     const right = { left: 730, top: 380, width: 40, height: 40 };
-    expect(growOrigin(panel, right, 'menu', SCREEN)).toEqual({ x: 320, y: 100 });
+    expect(growOrigin(panel, right, 'menu', SCREEN)).toEqual({
+      x: 320,
+      y: 100
+    });
   });
 
   it('falls back to its own centre without a trigger on screen', () => {
@@ -296,7 +315,10 @@ describe('lists', () => {
   });
 
   it('arrives from 0.94 and never from nothing', () => {
-    expect(presencePose(0, 'full')).toEqual({ opacity: 0, scale: ARRIVE.start });
+    expect(presencePose(0, 'full')).toEqual({
+      opacity: 0,
+      scale: ARRIVE.start
+    });
     expect(presencePose(1, 'full')).toEqual({ opacity: 1, scale: 1 });
     expect(presencePose(1.02, 'full').opacity).toBe(1);
     expect(presenceCss(0.5, 'full')).toBe('opacity: 0.5000; scale: 0.9700');
@@ -307,7 +329,10 @@ describe('lists', () => {
     expect(presencePose(0, 'full', half)).toEqual(half);
     expect(presencePose(1, 'full', half)).toEqual({ opacity: 1, scale: 1 });
     expect(presencePose(1, 'full', undefined, half)).toEqual(half);
-    expect(presencePose(0, 'full', undefined, half)).toEqual({ opacity: 0, scale: ARRIVE.start });
+    expect(presencePose(0, 'full', undefined, half)).toEqual({
+      opacity: 0,
+      scale: ARRIVE.start
+    });
     expect(presenceCss(1, 'reduced', undefined, half)).toBe('opacity: 0.4000');
   });
 
@@ -356,8 +381,14 @@ describe('lists', () => {
   it('moves a sibling from where it is drawn, not from where it was laid out', () => {
     const was = { x: 0, y: 120 };
     const now = { x: 0, y: 80 };
-    expect(flipOffset(was, now, { x: 0, y: 0 }, 'full')).toEqual({ x: 0, y: 40 });
-    expect(flipOffset(was, now, { x: 0, y: 12 }, 'full')).toEqual({ x: 0, y: 52 });
+    expect(flipOffset(was, now, { x: 0, y: 0 }, 'full')).toEqual({
+      x: 0,
+      y: 40
+    });
+    expect(flipOffset(was, now, { x: 0, y: 12 }, 'full')).toEqual({
+      x: 0,
+      y: 52
+    });
     expect(flipOffset(now, now, { x: 0, y: 0 }, 'full')).toBeNull();
   });
 
@@ -391,6 +422,17 @@ describe('physics', () => {
     expect(fromBounce(0.4, -0.2).damping).toBe(1.25);
   });
 
+  it('lets a flight finish what it was doing before it turns', () => {
+    const first = flight({ y: { from: 0, to: 100 } }, 'expand');
+    const since = 100;
+    const ahead = { ms: 80, at: (ms: number) => first.at(since + ms) };
+    const next = flight({ y: { from: 0, to: 20 } }, 'glide', { lead: ahead });
+    for (const ms of [0, 40, 80])
+      expect(next.at(ms).y.value).toBeCloseTo(first.at(since + ms).y.value, 0);
+    expect(next.frames.y.at(-1)).toBe(20);
+    expect(next.duration).toBeCloseTo((next.frames.y.length - 1) * next.step, 6);
+  });
+
   it('starts a flight at the speed it is given and lands on its target', () => {
     const still = flight({ y: { from: 0, to: 100 } }, 'expand');
     expect(still.at(0).y).toEqual({ value: 0, velocity: 0 });
@@ -407,15 +449,29 @@ describe('physics', () => {
   });
 
   it('leaves without bounce when nothing pushed it', () => {
-    const { frames } = flight({ x: { from: 0, to: 200 } }, 'bouncy', { exit: true });
+    const { frames } = flight({ x: { from: 0, to: 200 } }, 'bouncy', {
+      exit: true
+    });
     expect(Math.max(...frames.x)).toBeLessThanOrEqual(200);
   });
 
   it('reads a move with its units', () => {
-    expect(parseMove('translate', '0px 40%')).toEqual({ numbers: [0, 40], units: ['px', '%'] });
-    expect(parseMove('translate', '12px')).toEqual({ numbers: [12, 0], units: ['px', 'px'] });
-    expect(parseMove('scale', 'none')).toEqual({ numbers: [1, 1], units: ['', ''] });
-    expect(parseMove('scale', '0.9')).toEqual({ numbers: [0.9, 0.9], units: ['', ''] });
+    expect(parseMove('translate', '0px 40%')).toEqual({
+      numbers: [0, 40],
+      units: ['px', '%']
+    });
+    expect(parseMove('translate', '12px')).toEqual({
+      numbers: [12, 0],
+      units: ['px', 'px']
+    });
+    expect(parseMove('scale', 'none')).toEqual({
+      numbers: [1, 1],
+      units: ['', '']
+    });
+    expect(parseMove('scale', '0.9')).toEqual({
+      numbers: [0.9, 0.9],
+      units: ['', '']
+    });
     expect(parseMove('translate', 'calc(50% - 4px)')).toBeNull();
   });
 
@@ -468,8 +524,18 @@ describe('shared', () => {
   const page = { left: 320, top: 96, width: 64, height: 64 };
 
   it('starts the part where it was, at the size it was', () => {
-    expect(sharedStart(card, page, SCREEN, 'full')).toEqual({ x: -280, y: 104, sx: 0.5, sy: 0.5 });
-    expect(sharedStart(page, card, SCREEN, 'full')).toEqual({ x: 280, y: -104, sx: 2, sy: 2 });
+    expect(sharedStart(card, page, SCREEN, 'full')).toEqual({
+      x: -280,
+      y: 104,
+      sx: 0.5,
+      sy: 0.5
+    });
+    expect(sharedStart(page, card, SCREEN, 'full')).toEqual({
+      x: 280,
+      y: -104,
+      sx: 2,
+      sy: 2
+    });
   });
 
   it('only fades when one end is missing, off screen or already in place', () => {
@@ -528,7 +594,10 @@ describe('reduced motion', () => {
       'utf8'
     );
     const moves = [...css.matchAll(/^\s*(transform|scale|translate|rotate):\s*([^;]+);/gm)].map(
-      ([, property, value]) => ({ property, value: value.replace(/\s+/g, ' ') })
+      ([, property, value]) => ({
+        property,
+        value: value.replace(/\s+/g, ' ')
+      })
     );
     expect(moves.length).toBeGreaterThan(15);
     const still = new Set(['1', '0 0', 'none']);

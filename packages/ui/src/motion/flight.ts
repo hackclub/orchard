@@ -2,7 +2,12 @@ import { SPRINGS, exitSpec, physics, type SpringName } from '../tokens/springs';
 import { pace } from '../motion';
 import { stepSpring, type SpringState } from './spring';
 
-export type Leg = { from: number; to: number; velocity?: number; grain?: number };
+export type Leg = {
+  from: number;
+  to: number;
+  velocity?: number;
+  grain?: number;
+};
 
 export type Flight<K extends string> = {
   duration: number;
@@ -11,7 +16,17 @@ export type Flight<K extends string> = {
   at(ms: number): Record<K, SpringState>;
 };
 
-export type FlightOptions = { exit?: boolean; distance?: number; step?: number };
+export type Lead<K extends string> = {
+  ms: number;
+  at(ms: number): Record<K, SpringState>;
+};
+
+export type FlightOptions<K extends string = string> = {
+  exit?: boolean;
+  distance?: number;
+  step?: number;
+  lead?: Lead<K>;
+};
 
 const LONGEST = 3000;
 const FRAME = 1000 / 60;
@@ -19,20 +34,28 @@ const FRAME = 1000 / 60;
 export function flight<K extends string>(
   legs: Record<K, Leg>,
   name: SpringName,
-  { exit = false, distance, step = FRAME }: FlightOptions = {}
+  { exit = false, distance, step: longest = FRAME, lead }: FlightOptions<K> = {}
 ): Flight<K> {
   const base = exit ? exitSpec(SPRINGS[name]) : SPRINGS[name];
   const spring = physics({ ...base, response: base.response * pace(distance) });
   const keys = Object.keys(legs) as K[];
+  const wait = lead ? Math.ceil(lead.ms / longest) : 0;
+  const step = lead && wait ? lead.ms / wait : longest;
+  const before = lead ? Array.from({ length: wait + 1 }, (_, i) => lead.at(i * step)) : [];
   const states = Object.fromEntries(
-    keys.map((key) => [key, [{ value: legs[key].from, velocity: legs[key].velocity ?? 0 }]])
+    keys.map((key) => [
+      key,
+      lead
+        ? before.map((state) => state[key])
+        : [{ value: legs[key].from, velocity: legs[key].velocity ?? 0 }]
+    ])
   ) as Record<K, SpringState[]>;
   const settled = (key: K) => {
     const { to, grain = 0.1 } = legs[key];
     const { value, velocity } = states[key].at(-1)!;
     return Math.abs(value - to) < grain && Math.abs(velocity) < grain * 20;
   };
-  let duration = 0;
+  let duration = wait * step;
   while (duration < LONGEST && !keys.every(settled)) {
     for (const key of keys)
       states[key].push(stepSpring(states[key].at(-1)!, legs[key].to, spring, step / 1000));
