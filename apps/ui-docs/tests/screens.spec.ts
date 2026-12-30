@@ -425,7 +425,7 @@ const undoFromPile = (page: Page, title: string) =>
     await expect(toast).not.toHaveAttribute('data-behind', { timeout: 500 });
     await toast.hover({ timeout: 1000 });
     await expect(toast.locator('.content')).toHaveAttribute('data-visible', { timeout: 500 });
-    await toast.getByRole('button', { name: 'Undo' }).click({ timeout: 1000 });
+    await toast.getByRole('button', { name: 'Undo' }).press('Enter', { timeout: 1000 });
   }).toPass({ timeout: 15_000 });
 
 test('jobs keeps one entry when a deleted job is made again', async ({ warmPage: page }) => {
