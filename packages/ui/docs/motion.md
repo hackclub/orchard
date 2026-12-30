@@ -70,6 +70,10 @@ How each piece behaves:
 - `swipe` follows the pointer in the directions it is given and gives a little in the others. Let go, it goes by where the item would come to rest: far enough and it flies off and calls `ondismiss`, otherwise it springs back. While it moves it is above the page, so no container cuts it, and `--loft-fill` gives it a background there. Pair it with `out:depart`, and keep a button that does the same. If the item isn't removed within 700 ms it comes back.
 - `reveal` is for a single line. A keyed list uses `arrive`, `depart` and `reflow`.
 
+When a person dismisses a row by keyboard, focus goes to the next row's Dismiss button, then the previous one's, then back to where it came from. `Notifier`, `AlertStack`, `List` and `ItemGroup` do this themselves.
+
+Move with `transform` and `opacity`. An animated `height`, `clip-path` or `filter: blur()` is drawn on the main thread every frame, so keep a blur short and small. `setTempo` keeps between 0.05 and 20.
+
 For a component of your own that these don't cover: `drive` runs a spring you can turn around, `flight` gives the frames of one or more springs from a place and a speed, `peek` and `carryOn` keep the speed of a CSS transition whose target changes, `loft` and `unloft` lift an element above the page and put it back, `springTiming` and `springProgress` give a spring to `animate` or a Svelte transition, `motionLevel` says `full`, `reduced` or `off`, `pace` slows a long move, `freezePage` holds the page still, and `growOrigin`, `liftScale`, `dims` and `staggerDelay` are the numbers behind the pieces above.
 
 Everything can be interrupted: a state change is a CSS transition that starts from the current value, and what travels is a spring that keeps its speed.

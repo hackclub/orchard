@@ -93,6 +93,21 @@ export function swipe(options: SwipeOptions) {
       if (still) land();
     });
 
+    const back = (velocity: Swipe) => {
+      const at = motion.values;
+      if (motionLevel() !== 'full') {
+        motion.jump({ x: 0, y: 0 });
+        land();
+        return;
+      }
+      if (at.x === 0 && at.y === 0) {
+        land();
+        return;
+      }
+      motion.kick(velocity);
+      motion.to({ x: 0, y: 0 }, options.back ?? 'bounce');
+    };
+
     const release = () => {
       const moved = axis;
       active = -1;
@@ -151,21 +166,6 @@ export function swipe(options: SwipeOptions) {
         last = { x: event.clientX, y: event.clientY, at: event.timeStamp };
       }
       motion.jump({ [axis]: swipeOffset(base[axis] + by[axis], axis, sides) });
-    };
-
-    const back = (velocity: Swipe) => {
-      const at = motion.values;
-      if (motionLevel() !== 'full') {
-        motion.jump({ x: 0, y: 0 });
-        land();
-        return;
-      }
-      if (at.x === 0 && at.y === 0) {
-        land();
-        return;
-      }
-      motion.kick(velocity);
-      motion.to({ x: 0, y: 0 }, options.back ?? 'bounce');
     };
 
     const away = (side: SwipeSide, velocity: Swipe) => {

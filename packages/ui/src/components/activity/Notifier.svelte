@@ -201,12 +201,20 @@
 
   $effect(() => {
     if (!inline || !root) return;
-    const seen = new IntersectionObserver((entries) => (away = !entries.at(-1)!.isIntersecting), {
-      rootMargin: '100%'
+    const { style } = root;
+    const near = new IntersectionObserver((all) => (away = !all.at(-1)!.isIntersecting), {
+      rootMargin: '50px'
     });
-    seen.observe(root);
+    const far = new IntersectionObserver(
+      (all) => style.setProperty('--matter', all.at(-1)!.isIntersecting ? 'visible' : 'hidden'),
+      { rootMargin: '100%' }
+    );
+    near.observe(root);
+    far.observe(root);
     return () => {
-      seen.disconnect();
+      near.disconnect();
+      far.disconnect();
+      style.removeProperty('--matter');
       away = false;
     };
   });
@@ -470,20 +478,18 @@
   }
 
   function worn(b: Blob) {
-    const read = (el: Element, pseudo?: string) => getComputedStyle(el, pseudo).opacity;
-    return b.face && b.faceIn
-      ? { opacity: read(b.faceIn), veil: read(b.face, '::before') }
-      : undefined;
+    if (!b.faceIn) return undefined;
+    const { opacity, filter } = getComputedStyle(b.faceIn);
+    return { opacity, filter };
   }
 
   function fadeFace(b: Blob, on: boolean, was: ReturnType<typeof worn>, delay = 0) {
     b.faceOn = on;
     const { face, faceIn: el } = b;
     if (!el || !face || !was) return;
-    const { opacity: cur, veil } = was;
+    const { opacity: cur, filter } = was;
     face.inert = !on;
     stop(el, 'fade');
-    stop(face, 'veil');
     el.style.opacity = on ? '1' : '0';
     if (on) face.style.visibility = '';
     if (!ready || motionLevel() === 'off') {
@@ -494,22 +500,19 @@
       ...(on ? { ...springTiming('glide'), delay } : springTiming('settle')),
       fill: 'backwards'
     };
-    const fade = play(el, 'fade', { opacity: [cur, on ? '1' : '0'] }, timing);
-    if (!on)
-      fade.finished.then(
-        () => (face.style.visibility = 'hidden'),
-        () => {}
-      );
-    if (motionLevel() !== 'full') return;
-    const start = on && cur === '0' ? '1' : veil;
-    play(
-      face,
-      'veil',
-      { opacity: [start, on ? '0' : '1'] },
-      {
-        ...timing,
-        pseudoElement: '::before'
-      }
+    const frames: PropertyIndexedKeyframes = { opacity: [cur, on ? '1' : '0'] };
+    if (motionLevel() === 'full') {
+      const blur = on && cur === '0' ? 'blur(4px)' : filter === 'none' ? 'blur(0px)' : filter;
+      frames.filter = [blur, on ? 'blur(0px)' : 'blur(4px)'];
+    }
+    const fade = play(el, 'fade', frames, timing);
+    const shape = b.anim?.finished.catch(() => {});
+    Promise.all([fade.finished, shape]).then(
+      () => {
+        if (plays.get(el)?.get('fade') !== fade) return;
+        if (!on) face.style.visibility = 'hidden';
+      },
+      () => {}
     );
   }
 
@@ -710,7 +713,7 @@
   function blurIn(el: HTMLElement, delay = 0) {
     if (!ready || motionLevel() === 'off') return;
     const frames: PropertyIndexedKeyframes =
-      motionLevel() === 'full' && !open
+      motionLevel() === 'full'
         ? { opacity: [0, 1], filter: ['blur(4px)', 'blur(0px)'] }
         : { opacity: [0, 1] };
     el.animate(frames, { ...springTiming('glide'), delay, fill: 'backwards' });
@@ -737,7 +740,7 @@
           const drop = () => (headFaces = headFaces.filter((face) => face.key !== key));
           if (!ready || motionLevel() === 'off') return drop();
           const frames: PropertyIndexedKeyframes =
-            motionLevel() === 'full' && !open
+            motionLevel() === 'full'
               ? { opacity: [1, 0], filter: ['blur(0px)', 'blur(4px)'] }
               : { opacity: [1, 0] };
           leave(el, frames, drop);
@@ -1014,8 +1017,8 @@
     animation: none !important;
   }
   @media screen {
-    .notifier--away > .matter {
-      visibility: hidden;
+    .notifier--inline > .matter {
+      visibility: var(--matter, visible);
     }
   }
   .notifier--inline > :is(.matter, .faces) {
@@ -1080,17 +1083,6 @@
     outline: none;
     transform-origin: 0 0;
   }
-  .face::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    backdrop-filter: blur(4px);
-    border-radius: inherit;
-    corner-shape: inherit;
-    pointer-events: none;
-    z-index: 1;
-  }
   .face-in {
     opacity: 0;
     transition: translate calc(var(--hover-in) * var(--motion-move)) var(--curve-out);
@@ -1111,6 +1103,7 @@
   }
   .faces :is(.face:global([data-moving]), .sheet-window:global([data-moving]) .face):focus-visible {
     outline-color: transparent;
+    transition: none;
   }
   button.face:focus-visible {
     transition: outline-color var(--fade-in) var(--curve-out);
