@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
   import { ArrowUpRight, Check, CircleAlert, Info, TriangleAlert, X } from 'lucide-svelte';
-  import { tempo, type SpringName } from '../../tokens/springs';
+  import { ARRIVE, RIPPLE, tempo, type SpringName } from '../../tokens/springs';
   import { arrive, depart, flight, lift, reflow, swipe, type Flight } from '../../motion/index';
   import NumberRoll from '../content/NumberRoll.svelte';
   import { motionLevel, springTiming } from '../overlays/motion.svelte';
@@ -53,6 +53,7 @@
     size?: Rect;
     anim?: Animation;
     trip?: Flight<Side>;
+    lag: number;
     applied: boolean;
     faceApplied: boolean;
     faceOn: boolean;
@@ -250,6 +251,7 @@
     return (el: HTMLElement) => {
       const blob: Blob = blobs.get(id) ?? {
         pieces: [],
+        lag: 0,
         from: untrack(() => dot),
         to: untrack(() => dot),
         applied: false,
@@ -290,7 +292,7 @@
     const an = b.anim;
     if (!an || !b.trip || an.playState === 'finished' || an.playState === 'idle')
       return { rect: b.to, speed: STILL };
-    const now = b.trip.at(Number(an.currentTime) || 0);
+    const now = b.trip.at((Number(an.currentTime) || 0) - b.lag);
     const pick = (key: 'value' | 'velocity') =>
       Object.fromEntries(SIDES.map((side) => [side, now[side][key]])) as Rect;
     return { rect: pick('value'), speed: pick('velocity') };
@@ -515,7 +517,14 @@
     const rects = trip.frames.x.map(
       (_, i) => Object.fromEntries(SIDES.map((side) => [side, trip.frames[side][i]])) as Rect
     );
-    const timing = { duration: trip.duration, easing: 'linear', fill: 'backwards' as const };
+    const closes = wears('sheet', from) && wears('sheet', to) && to.h < from.h && !speed.h;
+    b.lag = closes ? (ARRIVE.lag + RIPPLE.step * RIPPLE.cap) * tempo() : 0;
+    const timing = {
+      duration: trip.duration,
+      delay: b.lag,
+      easing: 'linear',
+      fill: 'backwards' as const
+    };
     b.from = from;
     b.to = to;
     b.trip = trip;
