@@ -79,14 +79,15 @@ for (const outcome of ['deploy', 'failure'])
     await expect(island).toContainText('Queued');
     await island.locator('.hit--main').click();
     await expect(island).toContainText(outcome === 'deploy' ? 'Deployed' : 'Failed');
+    const rest = () =>
+      island.locator('.run').evaluate((run) => {
+        const well = run.closest('.well')!.getBoundingClientRect();
+        const caps = [...run.querySelectorAll('.cap')].map((cap) => cap.getBoundingClientRect());
+        return { end: well.right - caps.at(-1)!.right, top: caps[0].top - well.top };
+      });
+    await expect.poll(async () => (await rest()).end).toBeCloseTo(2, 0);
+    expect((await rest()).top).toBeCloseTo(2, 0);
     await page.waitForTimeout(500);
-    const rest = await island.locator('.run').evaluate((run) => {
-      const well = run.closest('.well')!.getBoundingClientRect();
-      const caps = [...run.querySelectorAll('.cap')].map((cap) => cap.getBoundingClientRect());
-      return { end: well.right - caps.at(-1)!.right, top: caps[0].top - well.top };
-    });
-    expect(rest.end).toBeCloseTo(2, 0);
-    expect(rest.top).toBeCloseTo(2, 0);
     await page.keyboard.press('Escape');
     await page.waitForTimeout(400);
     const seen = await seenBy(page);

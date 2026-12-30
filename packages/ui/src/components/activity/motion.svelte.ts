@@ -1,14 +1,12 @@
 import { untrack } from 'svelte';
 import type { TransitionConfig } from 'svelte/transition';
 import { springProgress } from '../../motion/index';
-import { renewed } from '../../motion/renewed';
 import { ARRIVE, EASE, FADE, MORPH_BLUR, STAGGER, tempo } from '../../tokens/springs';
 import { motionLevel, springTiming } from '../overlays/motion.svelte';
 import { shareRoom } from '../overlays/room.svelte';
 
 const SWEEP = 340;
 const LEAVE = 'leave';
-const SWAP_SCALE = 0.96;
 const SWAP_CLEAR = 32;
 
 function fade(el: HTMLElement) {
@@ -66,21 +64,20 @@ export function arrivals() {
 }
 
 export function swapOut(node: HTMLElement): TransitionConfig {
-  return renewed(() => {
-    const level = motionLevel();
-    const { opacity, filter } = getComputedStyle(node);
-    const seen = Number(opacity);
-    const blur = Number(/blur\(([\d.]+)px\)/.exec(filter)?.[1] ?? 0);
-    node.ariaHidden = 'true';
-    return {
-      duration: level === 'off' ? 0 : FADE.out * tempo(),
-      css: (t) =>
-        `opacity: ${(seen * t).toFixed(4)}` +
-        (level === 'full'
-          ? `; filter: blur(${(MORPH_BLUR + (blur - MORPH_BLUR) * t).toFixed(2)}px)`
-          : '')
-    };
-  });
+  const level = motionLevel();
+  node.ariaHidden = 'true';
+  if (level === 'off') return { duration: 0 };
+  const { opacity, filter } = getComputedStyle(node);
+  const duration = FADE.out * tempo();
+  const gone = node.animate(
+    {
+      opacity: [opacity, 0],
+      ...(level === 'full' && { filter: [filter, `blur(${MORPH_BLUR}px)`] })
+    },
+    { duration, fill: 'forwards' }
+  );
+  gone.startTime = document.timeline.currentTime;
+  return { duration };
 }
 
 export function swapIn(_node: HTMLElement): TransitionConfig {
@@ -94,9 +91,8 @@ export function swapIn(_node: HTMLElement): TransitionConfig {
     delay,
     duration,
     css: (t) => {
-      const k = at(t * duration);
-      const seen = Math.min(1, Math.max(0, k));
-      return `opacity: ${seen.toFixed(4)}; filter: blur(${((1 - seen) * MORPH_BLUR).toFixed(2)}px); transform: scale(${(SWAP_SCALE + (1 - SWAP_SCALE) * k).toFixed(4)})`;
+      const seen = Math.min(1, Math.max(0, at(t * duration)));
+      return `opacity: ${seen.toFixed(4)}; filter: blur(${((1 - seen) * MORPH_BLUR).toFixed(2)}px)`;
     }
   };
 }

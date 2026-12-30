@@ -119,3 +119,25 @@ test('a dialog opens without holding a slow computer up once it moves', async ({
   expect(work.peak).toBeLessThan(START / 2);
   expect(work.usual).toBeLessThan(FRAME);
 });
+
+test('the live island opens and dismisses without holding a slow computer up', async ({ page }) => {
+  test.setTimeout(90_000);
+  const island = '.island:not(.island--inline)';
+  const opens: Work[] = [];
+  const dismisses: Work[] = [];
+  for (let i = 0; i < TRIES; i++) {
+    await gotoDocs(page, 'components/activity/live-island');
+    await page.addStyleTag({ content: '.island--inline { display: none; }' });
+    await page.getByRole('button', { name: 'Play a failure', exact: true }).click();
+    await expect(page.locator(island)).toContainText('Storefront failed', { timeout: 8000 });
+    await page.waitForTimeout(900);
+    opens.push(whole(await mainWork(page, `${island} .hit--main`)));
+    await expect(page.locator(`${island} .sheet`)).toBeVisible();
+    dismisses.push(whole(await mainWork(page, `${island} .sheet-actions .act:last-child`)));
+    await expect(page.locator(`${island} .sheet`)).toHaveCount(0);
+  }
+  for (const work of [calmest(opens), calmest(dismisses)]) {
+    expect(work.peak).toBeLessThan(START);
+    expect(work.usual).toBeLessThan(FRAME);
+  }
+});
