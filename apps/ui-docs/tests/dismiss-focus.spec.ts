@@ -118,3 +118,15 @@ test('dismissing an alert from elsewhere leaves focus alone', async ({ page }) =
   await expect.poll(async () => (await labelsOf(buttons)).includes(gone)).toBe(false);
   await expect(add).toBeFocused();
 });
+
+test('Tab goes through a folded alert stack and out again', async ({ page }) => {
+  await gotoDocs(page, 'components/activity/alert-stack');
+  const folded = page.getByRole('figure').filter({ hasText: 'Several, at rest' });
+  await folded.getByRole('button').first().focus();
+  await expect(folded.locator('.alerts')).toHaveClass(/alerts--open/);
+  await folded.locator('.note').last().getByRole('button').last().focus();
+  await page.keyboard.press('Tab');
+  await expect(folded.locator('.alerts')).not.toHaveClass(/alerts--open/);
+  await expect(folded.locator(':focus')).toHaveCount(0);
+  await expect(page.locator('.alerts :focus')).toHaveCount(1);
+});

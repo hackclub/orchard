@@ -86,6 +86,10 @@ export function keepFocus(rest?: () => HTMLElement | undefined, first?: string) 
         order = itemsOf(list);
         return;
       }
+      if (held.isConnected && held.matches('[aria-hidden="true"]')) {
+        forget();
+        return;
+      }
       if (layer && showing(layer)) return;
       const gone = held;
       const { activeElement } = document;
