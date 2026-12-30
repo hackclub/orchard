@@ -20,7 +20,7 @@
 </script>
 
 <div class="grid w-full justify-items-center gap-6" bind:this={stage}>
-  <div class="h-10 w-full"><Notifier inline activities={cycle.activities} hold={60_000} /></div>
+  <div class="h-10 w-full"><Notifier inline activities={cycle.activities} /></div>
   <IconButton
     icon={cycle.paused ? Play : Pause}
     label={cycle.paused ? 'Play the demo' : 'Pause the demo'}
