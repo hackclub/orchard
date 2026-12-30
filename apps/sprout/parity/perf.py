@@ -116,6 +116,13 @@ def main():
             commit(edit, f, "edit")
             res["editFile"] = f
             res["edit"] = sprout(name, "edit", df)
+            if res["edit"]["code"] == 0 and os.environ.get("EDITCHECK", "1") == "1":
+                bk = buildkit(name, "bkedit", df)
+                if bk["code"] == 0:
+                    p = subprocess.run(["sprout", "compare", "--a", f"{REG}/perf/{name.lower()}:bkedit", "--b", f"{REG}/perf/{name.lower()}:edit",
+                                        "--volatile", "/lab/volatile.json", "--trust-volatile", "--json", os.path.join(OUT, name, "editcmp.json")],
+                                       capture_output=True, text=True)
+                    res["editParity"] = {"code": p.returncode, "summary": p.stdout.split("\n")[0]}
         lock = next((l for l in LOCKFILES if os.path.exists(os.path.join(edit, l))), None)
         if lock and os.environ.get("DEPS", "1") == "1":
             res["lockfile"] = lock
@@ -124,6 +131,12 @@ def main():
             res["bkdeps"] = buildkit(name, "bkdeps", df)
             res["deps"] = sprout(name, "deps", df)
         print(json.dumps(res), flush=True)
+        cleanup()
+
+
+def cleanup():
+    subprocess.run("pkill -x registry; sleep 1; rm -rf /var/lib/registry/*; (nohup registry serve /etc/sprout-registry.yml > /var/log/reg.log 2>&1 &); buildctl prune --all >/dev/null 2>&1; sleep 1",
+                   shell=True)
 
 
 main()

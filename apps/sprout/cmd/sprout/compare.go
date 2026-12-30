@@ -18,11 +18,17 @@ func compare(args []string) int {
 	out := fs.String("json", "", "write the result here")
 	noiseFile := fs.String("noise", "", "compare result of two BuildKit builds of the same input; only paths that differ there may be ignored")
 	max := fs.Int("max", 40, "diffs to print")
+	trust := fs.Bool("trust-volatile", false, "excuse documented volatile patterns without BuildKit noise evidence")
 	fs.Parse(args)
 	rules, err := parity.LoadVolatile(*volatile)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "volatile:", err)
 		return exitUsage
+	}
+	if *trust && rules != nil {
+		for _, e := range rules.Entries {
+			e.Inherent = true
+		}
 	}
 	ia, err := parity.FetchImage(*a, *insecure)
 	if err != nil {
