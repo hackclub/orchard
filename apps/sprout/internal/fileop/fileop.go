@@ -333,6 +333,14 @@ func docopy(ctx context.Context, src, dest string, action *pb.FileActionCopy, u 
 				continue
 			}
 		}
+		if fastCopyOK(action) {
+			if done, err := fastCopy(ctx, src, s, dest, destPath, ch, timestampToTime(action.Timestamp), fastMode(action), action.DirCopyContents, action.FollowSymlink); done {
+				if err != nil {
+					return err
+				}
+				continue
+			}
+		}
 		if err := copy.Copy(ctx, src, s, dest, destPath, opt...); err != nil {
 			return err
 		}

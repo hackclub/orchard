@@ -464,7 +464,9 @@ jobs:
           go build -o /tmp/sprout ./cmd/sprout
           go test -c -o /tmp/sprout-e2e.test ./e2e
           go test -c -o /tmp/sprout-fsx.test ./internal/fsx
+          go test -c -o /tmp/sprout-fileop.test ./internal/fileop
           sudo /tmp/sprout-fsx.test -test.run TestExtractRejectsTraversal -test.v
+          sudo /tmp/sprout-fileop.test -test.run FastCopy -test.v
           sudo /tmp/sprout-fsx.test -test.run XXX -test.fuzz FuzzExtract -test.fuzztime 60s -test.fuzzcachedir /tmp/fuzzcache
           sudo SPROUT_E2E=1 SPROUT_BIN=/tmp/sprout /tmp/sprout-e2e.test -test.v -test.timeout 40m
 
