@@ -68,8 +68,8 @@
 >
   <div class="row">
     {#if lead}
-      <div class="lead" class:lead--fills={!panel} bind:offsetWidth={leadWidth}>
-        {@render lead()}
+      <div class="lead" class:lead--fills={!panel}>
+        <div class="lead-own" bind:offsetWidth={leadWidth}>{@render lead()}</div>
       </div>
     {/if}
     {#if panel}
@@ -148,6 +148,7 @@
     min-height: var(--control-sm);
   }
   .lead {
+    display: flex;
     flex: 0 0 auto;
     min-width: 0;
     max-width: max(35%, 100% - 26rem);
@@ -155,6 +156,10 @@
   .lead--fills {
     flex: 1 1 0;
     max-width: none;
+  }
+  .lead-own {
+    flex: 0 1 auto;
+    min-width: 0;
   }
   .search {
     display: flex;

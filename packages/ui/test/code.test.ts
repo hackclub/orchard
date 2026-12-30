@@ -220,6 +220,12 @@ describe('toolbar', () => {
     for (let i = 1; i < shown.length; i++) expect(shown[i]).toBeGreaterThanOrEqual(shown[i - 1]);
   });
 
+  it('counts long tabs only up to the room they may take', () => {
+    const fit = (lead: number) => fitActions(actions.slice(1), { ...room, width: 816, lead });
+    expect(fit(384)).toBe(3);
+    expect(fit(732)).toBe(fit(384));
+  });
+
   it('gives words more room than an icon', () => {
     expect(actionWidth(actions[1])).toBeGreaterThan(actionWidth(actions[2]));
   });
