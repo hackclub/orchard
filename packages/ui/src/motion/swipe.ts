@@ -1,6 +1,7 @@
 import { tempo, type SpringName } from '../tokens/springs';
 import { motionLevel } from '../motion';
 import { project, rubberBand } from './momentum';
+import { isLofted, loft, unloft } from './loft';
 import { drive } from './spring';
 
 export type SwipeSide = 'left' | 'right' | 'up' | 'down';
@@ -79,12 +80,17 @@ export function swipe(options: SwipeOptions) {
     let flown = false;
     let kept: ReturnType<typeof setTimeout> | undefined;
 
+    const land = () => {
+      delete el.dataset.swiping;
+      if (!options.moves) unloft(el);
+    };
+
     const mover = () => options.moves?.() ?? el;
     const motion = drive({ x: 0, y: 0 }, ({ x, y }, moving) => {
       const node = mover();
       const still = !moving && active === -1 && x === 0 && y === 0;
       node.style.translate = still ? '' : `${x.toFixed(2)}px ${y.toFixed(2)}px`;
-      if (still) delete el.dataset.swiping;
+      if (still) land();
     });
 
     const down = (event: PointerEvent) => {
@@ -123,6 +129,7 @@ export function swipe(options: SwipeOptions) {
         el.setPointerCapture(active);
         window.getSelection()?.removeAllRanges();
       }
+      if (!options.moves && !isLofted(el)) loft(el, true);
       el.dataset.swiping = '';
       swallow = true;
       const dt = event.timeStamp - last.at;
@@ -141,10 +148,11 @@ export function swipe(options: SwipeOptions) {
       const at = motion.values;
       if (motionLevel() !== 'full') {
         motion.jump({ x: 0, y: 0 });
+        land();
         return;
       }
       if (at.x === 0 && at.y === 0) {
-        delete el.dataset.swiping;
+        land();
         return;
       }
       motion.kick(velocity);
@@ -209,6 +217,7 @@ export function swipe(options: SwipeOptions) {
     return () => {
       clearTimeout(kept);
       motion.stop();
+      unloft(el);
       el.removeEventListener('pointerdown', down);
       el.removeEventListener('pointermove', move);
       el.removeEventListener('pointerup', up);

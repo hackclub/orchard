@@ -109,7 +109,14 @@ export const GROW = { start: 0.9, popover: 0.72, dialog: 0.84 } as const;
 
 export const ARRIVE = { start: 0.94, from: 12, lag: 50 } as const;
 
-export const LEAVE = { scale: 0.86, share: 0.5, most: 28, throw: 320 } as const;
+export const LEAVE = {
+  scale: 0.86,
+  share: 0.5,
+  most: 48,
+  throw: 320,
+  fade: { from: 0.4, to: 0.95 },
+  done: 0.985
+} as const;
 
 export const RIPPLE = { step: 8, cap: 4 } as const;
 

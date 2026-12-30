@@ -1,6 +1,6 @@
 import { cubicOut } from 'svelte/easing';
 import type { TransitionConfig } from 'svelte/transition';
-import { motionLevel, springProgress, springTiming, type MotionLevel } from '../motion';
+import { motionLevel, springTiming, type MotionLevel } from '../motion';
 import {
   ARRIVE,
   EASE,
@@ -12,6 +12,7 @@ import {
   type SpringName
 } from '../tokens/springs';
 import { flight } from './flight';
+import { giveRoom, isLofted, loft, unloft } from './loft';
 import type { Point } from './geometry';
 import { momentum } from './momentum';
 import { morphLook, morphTime } from './morph.svelte';
@@ -31,6 +32,17 @@ export type Presence = { opacity: number; scale: number; x?: number; y?: number 
 export const ABSENT: Presence = { opacity: 0, scale: ARRIVE.start };
 
 export const PRESENT: Presence = { opacity: 1, scale: 1 };
+
+type Pin = {
+  lofted?: boolean;
+  position: string;
+  left: string;
+  top: string;
+  width: string;
+  height: string;
+};
+
+const pins = new WeakMap<HTMLElement, Pin>();
 
 const between = (from: number, to: number, t: number) => from + (to - from) * t;
 
@@ -91,23 +103,28 @@ function voyage(
   to: Required<Presence>,
   speeds: Speeds,
   name: SpringName,
-  exit: boolean
+  leaving: boolean
 ) {
   const trip = flight(
     {
       scale: { from: from.scale, to: to.scale, velocity: speeds.scale, grain: 0.001 },
       x: { from: from.x, to: to.x, velocity: speeds.x },
-      y: { from: from.y, to: to.y, velocity: speeds.y }
+      y: { from: from.y, to: to.y, velocity: speeds.y },
+      gone: { from: 0, to: 1, grain: 0.002 }
     },
     name,
-    { exit }
+    { distance: Math.hypot(to.x - from.x, to.y - from.y) }
   );
-  const fade = (exit ? FADE.out : FADE.in) * tempo();
+  const fade = FADE.in * tempo();
+  const { from: start, to: end } = LEAVE.fade;
+  const last = trip.frames.gone.findIndex((share) => share >= LEAVE.done);
+  const duration = leaving && last > 0 ? last * trip.step : trip.duration;
   return {
-    duration: Math.max(trip.duration, fade),
+    duration: leaving ? duration : Math.max(duration, fade),
     css(ms: number) {
-      const { scale, x, y } = trip.at(ms);
-      const opacity = between(from.opacity, to.opacity, Math.min(1, ms / fade));
+      const { scale, x, y, gone } = trip.at(ms);
+      const faded = leaving ? (gone.value - start) / (end - start) : ms / fade;
+      const opacity = between(from.opacity, to.opacity, Math.min(1, Math.max(0, faded)));
       return `opacity: ${opacity.toFixed(4)}; scale: ${scale.value.toFixed(4)}; translate: ${x.value.toFixed(2)}px ${y.value.toFixed(2)}px`;
     }
   };
@@ -163,10 +180,6 @@ function steady(node: HTMLElement, start: 'introstart' | 'outrostart') {
   node.addEventListener(start, () => queueMicrotask(cover), { once: true });
 }
 
-type Pin = { position: string; left: string; top: string; width: string; height: string };
-
-const pins = new WeakMap<HTMLElement, Pin>();
-
 type Flow = { changed(leaving: boolean): void };
 
 const flows = new WeakMap<Element, Flow>();
@@ -201,6 +214,12 @@ function placesIn(parent: Element) {
 
 function pin(node: HTMLElement) {
   if (pins.has(node)) return;
+  if (isLofted(node)) {
+    pins.set(node, { lofted: true, position: '', left: '', top: '', width: '', height: '' });
+    giveRoom(node);
+    node.dataset.leaving = '';
+    return;
+  }
   const { position, left, top, width, height } = node.style;
   const set = getComputedStyle(node).position;
   if (set === 'absolute' || set === 'fixed') return;
@@ -222,7 +241,11 @@ function unpin(node: HTMLElement) {
   const saved = pins.get(node);
   if (!saved) return false;
   pins.delete(node);
-  Object.assign(node.style, saved);
+  if (saved.lofted) unloft(node);
+  else {
+    const { position, left, top, width, height } = saved;
+    Object.assign(node.style, { position, left, top, width, height });
+  }
   delete node.dataset.leaving;
   return true;
 }
@@ -234,8 +257,14 @@ function dissolveCss(t: number, level: MotionLevel) {
 
 export function arrive(node: HTMLElement, { change }: ChangeOptions = {}): TransitionConfig {
   const back = pins.has(node);
-  const from = back ? presenceOf(node) : ABSENT;
+  const from: Presence = back ? presenceOf(node) : { ...ABSENT };
+  const seen = isLofted(node) ? node.getBoundingClientRect() : null;
   if (unpin(node) && node.parentElement) flows.get(node.parentElement)?.changed(false);
+  if (seen) {
+    const rests = node.getBoundingClientRect();
+    from.x = (from.x ?? 0) + seen.left - rests.left;
+    from.y = (from.y ?? 0) + seen.top - rests.top;
+  }
   const level = motionLevel();
   if (level === 'off') return { duration: 0 };
   if (change === 'content')
@@ -272,6 +301,7 @@ function departure(node: HTMLElement, { change, toward }: DepartOptions): Transi
   const size = { width: node.offsetWidth, height: node.offsetHeight };
   const seam = seamOf(size, besideOf(node), !node.previousElementSibling);
   hold(node);
+  if (level === 'full' && toward) loft(node);
   pin(node);
   if (node.parentElement) flows.get(node.parentElement)?.changed(true);
   if (change === 'content')
@@ -292,21 +322,21 @@ function departure(node: HTMLElement, { change, toward }: DepartOptions): Transi
       css: (t) => `opacity: ${Math.min(to.opacity, t * 2).toFixed(4)}`
     };
   if (toward) {
-    const { duration, at } = springProgress('sheet', { exit: true });
-    const end = awayTo(node, toward);
-    return {
-      duration,
-      css: (t) => {
-        const p = at((1 - t) * duration);
-        return `opacity: ${(to.opacity * Math.min(1, (1 - p) * 4)).toFixed(4)}; translate: ${(to.x + end.x * p).toFixed(2)}px ${(to.y + end.y * p).toFixed(2)}px`;
-      }
-    };
+    const by = awayTo(node, toward);
+    const trip = voyage(
+      to,
+      { opacity: 0, scale: PRESENT.scale, x: to.x + by.x, y: to.y + by.y },
+      speeds,
+      'smooth',
+      true
+    );
+    return { duration: trip.duration, css: (t) => trip.css((1 - t) * trip.duration) };
   }
   const trip = voyage(
     to,
     { opacity: 0, scale: LEAVE.scale, x: home.x + seam.x, y: home.y + seam.y },
     speeds,
-    'pop',
+    'settle',
     true
   );
   return { duration: trip.duration, css: (t) => trip.css((1 - t) * trip.duration) };
@@ -367,7 +397,8 @@ export function reflow() {
 
     const items = () =>
       [...el.children].filter(
-        (child): child is HTMLElement => child instanceof HTMLElement && !pins.has(child)
+        (child): child is HTMLElement =>
+          child instanceof HTMLElement && !pins.has(child) && !isLofted(child)
       );
     const measure = () => {
       last = new Map(items().map((child) => [child, { x: child.offsetLeft, y: child.offsetTop }]));

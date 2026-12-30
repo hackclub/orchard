@@ -95,6 +95,11 @@
     return spread ? staggerDelay(i) : staggerDelay(sorted.length - 1 - i) / 2;
   }
 
+  function flyOff(node: HTMLElement, id: string) {
+    if (sorted.some((alert) => alert.id === id)) return { duration: 0 };
+    return depart(node, { toward: 'left' });
+  }
+
   function enter(e: PointerEvent) {
     if (e.pointerType === 'touch') return;
     clearTimeout(leaveTimer);
@@ -146,7 +151,7 @@
           aria-hidden={!spread && i > 0 ? 'true' : undefined}
           inert={!spread && i > 0}
           in:arrive
-          out:depart={{ toward: 'left' }}
+          out:flyOff|global={alert.id}
           {@attach swipe({
             sides: () => ['left'],
             enabled: () => !!alert.dismissible && !!ondismiss && (spread || i === 0),

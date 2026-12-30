@@ -4,7 +4,7 @@ import { flight, type FlightOptions, type Leg } from './flight';
 
 export type Moved = 'translate' | 'scale' | 'transform' | 'width' | 'height';
 
-export type Momentum = { numbers: number[]; velocity: number[] };
+export type Momentum = { numbers: number[]; velocity: number[]; animation?: Animation };
 
 const PEEK = 8;
 const STILL = 0.001;
@@ -56,11 +56,12 @@ export function momentum(el: Element, property: Moved): Momentum | null {
   const here = parseMove(property, style[property]);
   if (!here) return null;
   const back = Math.min(PEEK, now - Number(animation.effect?.getTiming().delay ?? 0));
-  if (back < 1) return { numbers: here.numbers, velocity: here.numbers.map(() => 0) };
+  if (back < 1) return { numbers: here.numbers, velocity: here.numbers.map(() => 0), animation };
   animation.currentTime = now - back;
   const before = parseMove(property, style[property]);
   animation.currentTime = now;
   return {
+    animation,
     numbers: here.numbers,
     velocity: here.numbers.map((number, i) =>
       before && before.units[i] === here.units[i] ? ((number - before.numbers[i]) / back) * 1000 : 0
@@ -95,7 +96,7 @@ export function carryOn(
     const property = animation.transitionProperty as Moved;
     const had = taken.get(property);
     const effect = animation.effect;
-    if (!had || !(effect instanceof KeyframeEffect)) continue;
+    if (!had || had.animation === animation || !(effect instanceof KeyframeEffect)) continue;
     const [first, last] = [effect.getKeyframes()[0], effect.getKeyframes().at(-1)];
     const from = parseMove(property, String(first?.[property]));
     const to = parseMove(property, String(last?.[property]));

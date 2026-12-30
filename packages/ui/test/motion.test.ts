@@ -438,7 +438,7 @@ describe('physics', () => {
 
   it('slips a leaving row into the gap its neighbours close', () => {
     expect(seamOf({ width: 300, height: 40 }, 'y')).toEqual({ x: 0, y: -20 });
-    expect(seamOf({ width: 300, height: 400 }, 'y')).toEqual({ x: 0, y: -28 });
+    expect(seamOf({ width: 300, height: 400 }, 'y')).toEqual({ x: 0, y: -48 });
     expect(seamOf({ width: 40, height: 40 }, 'x')).toEqual({ x: -20, y: 0 });
     expect(seamOf({ width: 300, height: 100 }, 'y', true).y).toBeCloseTo(-7, 5);
     expect([0, 1, 4, 9].map(rippleDelay)).toEqual([0, 8, 32, 32]);
