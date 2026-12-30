@@ -125,7 +125,7 @@ func newState(t *testing.T) string {
 }
 
 func refFor(t *testing.T) string {
-	n := strings.ToLower(strings.NewReplacer("/", "-", "_", "-").Replace(t.Name()))
+	n := strings.ToLower(strings.NewReplacer("/", "-", "_", "-", "@", "-").Replace(t.Name()))
 	return fmt.Sprintf("%s/e2e/%s:%s", reg, n, randHex(4))
 }
 

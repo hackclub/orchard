@@ -132,5 +132,17 @@
   {
     "pattern": "**/*.tsbuildinfo",
     "reason": "TypeScript's incremental build info stores file signatures keyed by mtime"
+  },
+  {
+    "pattern": "**/build/_app",
+    "reason": "SvelteKit names immutable chunks after hashes that include a build-time version string"
+  },
+  {
+    "pattern": "**/build/*.html",
+    "reason": "SvelteKit prerendered pages reference the build-time version string"
+  },
+  {
+    "pattern": "**/node_modules/.vite",
+    "reason": "Vite's dependency pre-bundle cache names chunks with hashes that change between optimize runs"
   }
 ]

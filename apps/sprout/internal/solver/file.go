@@ -176,7 +176,7 @@ func (s *Solver) runFile(ctx context.Context, v *Vertex, f *pb.FileOp, ins []*Sn
 	spec := fileop.Spec{
 		XZ:   hostHasXZ(),
 		Jail: filepath.Join(s.tmp, "jail-"+identity.NewID()),
-		Dest: overlay(lowers, layer, work, false),
+		Dest: s.overlay(lowers, layer, work, false),
 	}
 	slot := map[int64]int{}
 	for _, a := range f.Actions {

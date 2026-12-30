@@ -33,6 +33,8 @@ for name in sorted(os.listdir(src)):
     lines(os.path.join(ctx, ".parity-secrets"), c.get("secrets"))
     lines(os.path.join(ctx, ".parity-opts"), c.get("frontendAttrs"))
     env = dict(os.environ, DFDIR=work, BK2=os.environ.get("BK2", "1"))
+    if c.get("freshCache") or "cache mount" in c.get("notes", "").lower() or "type=cache" in open(os.path.join(work, c.get("file") or "Dockerfile")).read():
+        env["FRESH"] = "1"
     out = subprocess.run(["run-case", "f-" + name, ctx, c.get("file") or "Dockerfile", c.get("target") or ""], env=env, capture_output=True, text=True)
     line = out.stdout.strip().splitlines()[-1] if out.stdout.strip() else "{}"
     try:

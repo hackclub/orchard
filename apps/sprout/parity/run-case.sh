@@ -49,9 +49,15 @@ bk() {
   local rc=$?
   echo "$rc $(( ($(date +%s%N) - t0) / 1000000 ))"
 }
+if [ "${FRESH:-0}" = 1 ]; then
+  buildctl prune --filter type==exec.cachemount >/dev/null 2>&1
+  state=/tmp/fresh-state-$name
+  rm -rf "$state"
+fi
 read bkrc bkms < <(bk bk)
 bk2rc=-1; bk2ms=0
 if [ "${BK2:-1}" = "1" ] && [ "$bkrc" = 0 ]; then
+  [ "${FRESH:-0}" = 1 ] && buildctl prune --filter type==exec.cachemount >/dev/null 2>&1
   read bk2rc bk2ms < <(bk bk2 --no-cache)
 fi
 noise=-1
@@ -62,7 +68,7 @@ fi
 sprout check --context "$ctx" --dockerfile-dir "$dfdir" --file "$file" "${stflag[@]}" "${sargs[@]}" --state "$state" --json "$r/check.json" > "$r/check.log" 2>&1
 ckrc=$?
 t0=$(date +%s%N)
-timeout 1800 sprout build --context "$ctx" --dockerfile-dir "$dfdir" --file "$file" "${stflag[@]}" "${sargs[@]}" "${secs[@]}" --state "$state" --trusted --push "$reg/p/$name:s" --insecure --json "$r/sprout.json" > "$r/s.log" 2>&1
+timeout 1800 sprout build --context "$ctx" --dockerfile-dir "$dfdir" --file "$file" "${stflag[@]}" "${sargs[@]}" "${secs[@]}" --state "$state" --quota "${QUOTA:-12G}" --trusted --push "$reg/p/$name:s" --insecure --json "$r/sprout.json" > "$r/s.log" 2>&1
 src=$?
 sms=$(( ($(date +%s%N) - t0) / 1000000 ))
 cmp=-1

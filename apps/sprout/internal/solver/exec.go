@@ -9,6 +9,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -42,7 +43,7 @@ func (s src) Mount(ctx context.Context, readonly bool) (executor.MountableRef, e
 	return mountableRef{s.m}, nil
 }
 
-func overlay(lowers []string, upper, work string, ro bool) []mount.Mount {
+func (s *Solver) overlay(lowers []string, upper, work string, ro bool) []mount.Mount {
 	if upper == "" && len(lowers) == 1 {
 		opts := []string{"rbind"}
 		if ro {
@@ -50,6 +51,7 @@ func overlay(lowers []string, upper, work string, ro bool) []mount.Mount {
 		}
 		return []mount.Mount{{Type: "bind", Source: lowers[0], Options: opts}}
 	}
+	lowers = s.shortLowers(lowers)
 	rev := make([]string, len(lowers))
 	for i, l := range lowers {
 		rev[len(lowers)-1-i] = l
@@ -63,6 +65,37 @@ func overlay(lowers []string, upper, work string, ro bool) []mount.Mount {
 		opts = append(opts, "ro")
 	}
 	return []mount.Mount{{Type: "overlay", Source: "overlay", Options: opts}}
+}
+
+func (s *Solver) shortLowers(lowers []string) []string {
+	n := 0
+	for _, l := range lowers {
+		n += len(l) + 1
+	}
+	if n < 2048 {
+		return lowers
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.links == nil {
+		s.links = map[string]string{}
+	}
+	dir := filepath.Join(s.tmp, "lf")
+	os.MkdirAll(dir, 0o755)
+	out := make([]string, len(lowers))
+	for i, l := range lowers {
+		short, ok := s.links[l]
+		if !ok {
+			short = filepath.Join(dir, strconv.FormatInt(int64(len(s.links)), 36))
+			os.Remove(short)
+			if err := os.Symlink(l, short); err != nil {
+				return lowers
+			}
+			s.links[l] = short
+		}
+		out[i] = short
+	}
+	return out
 }
 
 func (s *Solver) emptyDir() (string, error) {
@@ -90,9 +123,9 @@ func (s *Solver) readonlyView(snap *Snap) ([]mount.Mount, error) {
 		dirs = []string{d}
 	}
 	if len(dirs) == 1 {
-		return overlay(dirs, "", "", true), nil
+		return s.overlay(dirs, "", "", true), nil
 	}
-	return overlay(dirs, "", "", true), nil
+	return s.overlay(dirs, "", "", true), nil
 }
 
 func (s *Solver) scratchUpper() (string, string, error) {
@@ -128,7 +161,7 @@ func (s *Solver) writableView(snap *Snap) ([]mount.Mount, error) {
 		}
 		dirs = []string{d}
 	}
-	return overlay(dirs, up, wk, false), nil
+	return s.overlay(dirs, up, wk, false), nil
 }
 
 func (s *Solver) execKey(ctx context.Context, v *Vertex, e *pb.ExecOp, ins []*Snap) (string, error) {
@@ -198,7 +231,7 @@ func (s *Solver) runExec(ctx context.Context, v *Vertex, e *pb.ExecOp, ins []*Sn
 		}
 		lowers = []string{d}
 	}
-	root := executor.Mount{Src: src{&mountable{mounts: overlay(lowers, layer, work, false)}}, Dest: "/"}
+	root := executor.Mount{Src: src{&mountable{mounts: s.overlay(lowers, layer, work, false)}}, Dest: "/"}
 	var mounts []executor.Mount
 	var cleanups []func()
 	defer func() {

@@ -82,6 +82,7 @@ type Solver struct {
 	mu      sync.Mutex
 	results map[*Vertex]*future
 	verify  map[string]*future
+	links   map[string]string
 	tmp     string
 }
 
