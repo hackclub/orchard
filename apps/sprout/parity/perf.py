@@ -102,6 +102,7 @@ def prepare(name):
 def main():
     os.makedirs(OUT, exist_ok=True)
     for name in sys.argv[1:]:
+        cleanup()
         os.makedirs(os.path.join(OUT, name), exist_ok=True)
         df = "Dockerfile"
         res = {"name": name}
