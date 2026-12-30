@@ -130,3 +130,25 @@ test('the island is a capsule closed and a card open', async ({ page }) => {
   await expect.poll(corner).toBeCloseTo(card, 0);
   expect(card).toBeGreaterThanOrEqual(28);
 });
+
+test('a long phase is cut short before it pushes the name out', async ({ page }) => {
+  await gotoDocs(page, PAGE);
+  const sheet = page.locator('.island--inline .sheet').last();
+  await sheet.locator('.sheet-word').evaluate((word) => {
+    word.textContent = 'Waiting for the west region builder to have room for this';
+  });
+  const seen = await sheet.evaluate((sheet) => {
+    const at = (name: string) => sheet.querySelector(name)!.getBoundingClientRect();
+    const word = sheet.querySelector('.sheet-word')!;
+    return {
+      name: at('.sheet-names').width,
+      gap: at('.sheet-word').left - at('.sheet-names').right,
+      room: sheet.getBoundingClientRect().right - at('.sheet-state').right,
+      cut: word.scrollWidth > word.clientWidth
+    };
+  });
+  expect(seen.name).toBeGreaterThan(60);
+  expect(seen.gap).toBeGreaterThanOrEqual(0);
+  expect(seen.room).toBeGreaterThanOrEqual(0);
+  expect(seen.cut).toBe(true);
+});

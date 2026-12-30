@@ -637,7 +637,13 @@ test('a long name leaves room for the phase on a phone', async ({ page }) => {
     const long = await pill.locator(title).evaluate(read);
     const next = await pill
       .locator(text)
-      .evaluate((el) => el.parentElement!.nextElementSibling!.getBoundingClientRect().left);
+      .evaluate(
+        (el) =>
+          (
+            el.closest('.main-layer')?.querySelector('.face-meter') ??
+            el.parentElement!.nextElementSibling!
+          ).getBoundingClientRect().left
+      );
     expect(phase.cut).toBeLessThanOrEqual(0.5);
     expect(phase.left).toBeGreaterThanOrEqual(long.right);
     expect(phase.right).toBeLessThanOrEqual(next);

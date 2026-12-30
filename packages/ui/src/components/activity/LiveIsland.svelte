@@ -49,6 +49,7 @@
   const SHEET_FULL = 0.95;
   const SHEET_SCALE = 0.96;
   const SPARE = 64;
+  const SHOWS = 0.35;
   const SLAB = 100;
   const NECK_IN = 8;
   const NECK_PLUMP = 1.3;
@@ -66,7 +67,7 @@
   let now = $state(Date.now());
   let focusId = $state<string | null>(null);
   let hovered = $state(false);
-  let faceW = $state(MIN_PILL);
+  let faceW = $state(0);
   let sheetH = $state(132);
   let tone = $state<'success' | 'error'>('success');
 
@@ -148,8 +149,8 @@
   const geo = $derived.by(() => {
     const full = motionLevel() === 'full';
     const p = presence.current;
-    const t1 = full ? Math.max(0, (p - 0.35) / 0.65) : 1;
-    const t2 = full ? clamp(p / 0.35) : 1;
+    const t1 = full ? Math.max(0, (p - SHOWS) / (1 - SHOWS)) : 1;
+    const t2 = full ? clamp(p / SHOWS) : 1;
     const e = grow.current;
     const s = split.current;
     const baseH = lerp(DOT, PILL_H, t1);
@@ -167,7 +168,11 @@
     const neck = br * 1.4 * (1 - smooth(0.3, 0.78, s)) * NECK_PLUMP;
     const side = CX - CARD_W / 2;
     const tall = cardTall;
-    const [clipL, clipR, clipY] = [mx - w / 2 - side, mx + w / 2 - side - CARD_W, h - tall];
+    const [clipL, clipR, clipY] = [
+      mx - w / 2 - side,
+      mx + w / 2 - side - CARD_W,
+      Math.min(0, h - tall)
+    ];
     const seen = clamp((e - SHEET_FROM) / (SHEET_FULL - SHEET_FROM));
     const size = full ? lerp(SHEET_SCALE, 1, seen) : 1;
     return {
@@ -213,9 +218,12 @@
     untrack(() => presence.to(target, target ? 'glide' : 'settle', inline && !ready));
   });
 
+  let sized = false;
   $effect(() => {
     const target = pillTarget;
-    untrack(() => drive(pillW, target, 'glide'));
+    const still = !sized || motionLevel() !== 'full';
+    untrack(() => pillW.to(target, 'glide', still || presence.current < SHOWS));
+    sized = faceW > 0;
   });
 
   $effect(() => {
@@ -587,7 +595,7 @@
                 {/if}
                 {#if f.message || f.detail}
                   <div class="cell">
-                    {#key `${f.id}:${f.message}:${f.detail}`}<p
+                    {#key `${f.id}:${f.status}:${f.message}`}<p
                         class="sheet-msg line"
                         in:swapIn
                         out:swapOut
@@ -854,6 +862,9 @@
   .cell--end {
     justify-items: end;
   }
+  .cell--end > .line {
+    max-width: 100%;
+  }
   .cell--mid {
     place-items: center;
   }
@@ -987,6 +998,8 @@
   .sheet-state {
     display: flex;
     flex: 1 0 auto;
+    max-width: 60%;
+    margin-left: auto;
     align-items: center;
     gap: 0.375rem;
     color: var(--island-muted);
