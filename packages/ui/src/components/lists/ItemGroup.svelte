@@ -135,7 +135,7 @@
     min-width: 0;
     border-radius: calc(var(--group-r) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--depth-sheen), var(--bg-raised);
+    background: var(--bg-raised);
     box-shadow: var(--shadow-raised);
     overflow: clip;
   }
@@ -226,7 +226,6 @@
   }
   @media (hover: hover) and (pointer: fine) {
     .toggle:hover .chevron {
-      translate: 0 calc(var(--lift-rise-row) * var(--motion-move) * -1);
       background: var(--tint);
       color: var(--fg);
     }
@@ -235,7 +234,6 @@
     background: var(--tint-press);
   }
   .toggle:focus-visible .chevron {
-    translate: 0 calc(var(--lift-rise-row) * var(--motion-move) * -1);
     background: var(--tint);
     color: var(--fg);
   }

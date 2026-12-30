@@ -213,6 +213,7 @@ export interface DnsEntry {
   type: string;
   name: string;
   value: string;
+  ttl?: string | number;
   proxied?: boolean | null;
 }
 

@@ -10,6 +10,7 @@ import {
   HOVER,
   LIFT,
   LIFT_GROWTH,
+  PRESS_DIM,
   NEIGHBOR,
   REDUCED,
   SPRINGS,
@@ -54,7 +55,6 @@ function interaction(): string[] {
   for (const [kind, spec] of Object.entries(LIFT)) {
     lines.push(
       `--lift-scale-${kind}: ${spec.scale};`,
-      `--lift-rise-${kind}: ${spec.rise}px;`,
       `--lift-shadow-${kind}: ${spec.shadow};`,
       `--lift-wash-${kind}: ${spec.wash};`,
       `--press-scale-${kind}: ${spec.press};`
@@ -62,6 +62,7 @@ function interaction(): string[] {
   }
   lines.push(
     `--lift-growth: ${LIFT_GROWTH}px;`,
+    `--press-dim: ${PRESS_DIM};`,
     `--wash-hover: ${WASH.hover};`,
     `--wash-press: ${WASH.press};`,
     `--hover-in: ${timed(HOVER.in)};`,

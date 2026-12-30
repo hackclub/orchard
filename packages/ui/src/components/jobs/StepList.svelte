@@ -264,8 +264,8 @@
     border: none;
     border-radius: calc(var(--kind-r, var(--radius-panel)) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--depth-sheen), var(--bg-surface);
-    box-shadow: var(--depth-raised);
+    background: var(--bg-surface);
+    box-shadow: var(--shadow-raised);
     color: var(--text-muted);
     text-align: left;
     cursor: pointer;

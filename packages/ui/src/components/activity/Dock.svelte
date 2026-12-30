@@ -108,7 +108,7 @@
     isolation: isolate;
     border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--depth-sheen), var(--bg-surface);
+    background: var(--bg-surface);
     box-shadow: var(--elev-1);
     transition: transform calc(var(--hover-out) * var(--motion-move)) var(--curve-out);
   }
@@ -124,8 +124,7 @@
     transition: opacity var(--hover-out) var(--curve-out);
   }
   .tile {
-    --raised: translateY(calc(var(--lift-rise-tile) * var(--motion-move) * -1))
-      scale(calc(1 + (var(--lift-scale-tile) - 1) * var(--motion-move)));
+    --raised: scale(calc(1 + (var(--lift-scale-tile) - 1) * var(--motion-move)));
   }
   @media (hover: hover) and (pointer: fine) {
     .tile:hover .art {

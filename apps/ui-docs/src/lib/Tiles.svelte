@@ -46,7 +46,7 @@
     padding: var(--space-1);
     border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--depth-sheen), var(--bg-surface);
+    background: var(--bg-surface);
     box-shadow: var(--elev-1);
   }
   .art {
@@ -88,12 +88,10 @@
   }
   .tile:has(a:focus-visible) {
     --_scale: min(var(--lift-scale), var(--lift-cap, 2));
-    --_rise: var(--lift-rise);
     --_shadow: 1;
   }
   .tile:has(a:active) {
     --_scale: var(--press-scale);
-    --_rise: 0px;
     --_shadow: 0;
     --_time: var(--spring-press-duration);
     --_curve: var(--spring-press);

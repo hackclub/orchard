@@ -69,15 +69,13 @@
   }
   .tasks :global(.row:has(.mark--success) > .face) {
     background: var(--control-fill);
-    box-shadow: var(--depth-recessed);
   }
   .tasks :global(.row--interactive > .face) {
-    background: var(--depth-sheen), var(--bg-raised);
-    box-shadow: var(--depth-raised);
+    background: var(--bg-raised);
+    box-shadow: var(--shadow-raised);
   }
   .tasks :global(.row--interactive > .face:active) {
     background: var(--bg-raised);
-    box-shadow: var(--depth-pressed);
   }
   .mark {
     display: grid;
@@ -85,7 +83,7 @@
     width: var(--space-5);
     height: var(--space-5);
     border-radius: 50%;
-    box-shadow: var(--depth-open);
+    box-shadow: var(--ring-open);
     color: var(--bg-surface);
     transition: background-color var(--fade-long) var(--curve-out);
   }
@@ -103,11 +101,9 @@
     transform: none;
   }
   .mark--success {
-    background: var(--depth-gloss), var(--status-success-solid);
-    box-shadow: var(--depth-solid);
+    background: var(--status-success-solid);
   }
   .mark--warning {
-    background: var(--depth-gloss), var(--status-warning-solid);
-    box-shadow: var(--depth-solid);
+    background: var(--status-warning-solid);
   }
 </style>

@@ -236,7 +236,7 @@ html {
 .btn {
 	@apply inline-flex items-center justify-center gap-2 rounded-control px-3 text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none;
 	min-height: var(--control-md);
-	letter-spacing: 0.01em;
+	letter-spacing: -0.006em;
 	line-height: 1.25;
 	transition:
 		transform var(--spring-lift-duration) var(--spring-lift),
@@ -252,14 +252,11 @@ html {
 	@apply focus-visible:ring-primary-500;
 	background-color: var(--accent);
 	color: var(--text-on-accent);
-	box-shadow: var(--elev-1);
 }
 
 @media (hover: hover) and (pointer: fine) {
 	.btn-primary:hover {
 		background-color: var(--button-hover-bg);
-		box-shadow: var(--elev-2);
-		transform: translateY(calc(var(--lift-rise-control) * var(--motion-move) * -1));
 	}
 }
 
@@ -303,23 +300,19 @@ html {
 	@apply focus-visible:ring-red-500;
 	color: var(--text-on-danger);
 	background-color: color-mix(in srgb, var(--error-text-color) 90%, #000);
-	box-shadow: var(--elev-1);
 }
 
 @media (hover: hover) and (pointer: fine) {
 	.btn-danger:hover {
 		background-color: var(--error-text-color);
-		box-shadow: var(--elev-2);
-		transform: translateY(calc(var(--lift-rise-control) * var(--motion-move) * -1));
 	}
 }
 
-.btn-primary:active,
-.btn-danger:active {
+.btn:active {
+	opacity: var(--press-dim);
 	transform: scale(calc(1 + (var(--press-scale-control) - 1) * var(--motion-move)));
 	transition-duration: var(--spring-press-duration);
 	transition-timing-function: var(--spring-press);
-	box-shadow: var(--elev-1);
 }
 
 .btn-sm {
@@ -477,7 +470,7 @@ html {
 	border: none;
 	border-radius: var(--radius-control);
 	corner-shape: var(--corner-capsule);
-	background: var(--depth-sheen), var(--bg-raised);
+	background: var(--bg-raised);
 	box-shadow: var(--shadow-raised);
 	color: var(--text-default);
 	font-size: var(--text-body);

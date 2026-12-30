@@ -47,8 +47,8 @@
 		height: 2rem;
 		border-radius: calc(var(--radius-tile) * var(--corner-scale));
 		corner-shape: var(--corner);
-		background: var(--depth-sheen), var(--bg-raised);
-		box-shadow: var(--depth-raised);
+		background: var(--bg-raised);
+		box-shadow: var(--shadow-raised);
 		color: var(--text-muted);
 	}
 	.tile :global(.tile-img) {

@@ -385,7 +385,6 @@
 	@media (hover: hover) and (pointer: fine) {
 		.nw-btn-primary:hover:not(:disabled) {
 			opacity: 0.95;
-			transform: translateY(calc(var(--lift-rise-control) * var(--motion-move) * -1));
 			box-shadow: var(--elev-2);
 		}
 	}

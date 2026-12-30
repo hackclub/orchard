@@ -258,7 +258,7 @@ export function staggerDelay(index: number, stride = STAGGER_STRIDE): number {
  * the fade-in on live DOM. */
 const staggeredEls = new WeakSet<Element>();
 
-const HOVER_LIFT = -2;
+const HOVER_LIFT = 0;
 const HOVER_EASE = { duration: 0.12, ease: 'easeOut' };
 const finePointer = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
 const PRESS_SCALE = 0.97;

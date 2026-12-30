@@ -1,12 +1,10 @@
 :where([data-lift], [data-press]) {
   --lift-scale: 1;
-  --lift-rise: 0px;
   --lift-shadow: none;
   --lift-wash: 0;
   --press-scale: 1;
   --press-wash: 0;
   --_scale: 1;
-  --_rise: 0px;
   --_shadow: 0;
   --_wash: 0;
   --_time: var(--hover-out);
@@ -15,8 +13,8 @@
   --_near-delay: 0s;
   position: relative;
   isolation: isolate;
-  transform: translateY(calc(var(--_rise) * var(--motion-move) * -1))
-    scale(calc(1 + (var(--_scale) - 1) * var(--motion-move)));
+  transform: scale(calc(1 + (var(--_scale) - 1) * var(--motion-move)));
+  transform-origin: center;
 }
 
 :where([data-group='dim'], [data-group='part']) > :where(*) {
@@ -35,35 +33,30 @@
 
 :where([data-lift='control']) {
   --lift-scale: var(--lift-scale-control);
-  --lift-rise: var(--lift-rise-control);
   --lift-shadow: var(--lift-shadow-control);
   --lift-wash: var(--lift-wash-control);
 }
 
 :where([data-lift='text']) {
   --lift-scale: var(--lift-scale-text);
-  --lift-rise: var(--lift-rise-text);
   --lift-shadow: var(--lift-shadow-text);
   --lift-wash: var(--lift-wash-text);
 }
 
 :where([data-lift='row']) {
   --lift-scale: var(--lift-scale-row);
-  --lift-rise: var(--lift-rise-row);
   --lift-shadow: var(--lift-shadow-row);
   --lift-wash: var(--lift-wash-row);
 }
 
 :where([data-lift='tile']) {
   --lift-scale: var(--lift-scale-tile);
-  --lift-rise: var(--lift-rise-tile);
   --lift-shadow: var(--lift-shadow-tile);
   --lift-wash: var(--lift-wash-tile);
 }
 
 :where([data-lift='card']) {
   --lift-scale: var(--lift-scale-card);
-  --lift-rise: var(--lift-rise-card);
   --lift-shadow: var(--lift-shadow-card);
   --lift-wash: var(--lift-wash-card);
 }
@@ -102,8 +95,7 @@
   corner-shape: inherit;
   background: var(--float-press);
   opacity: var(--_wash);
-  transform: scale(calc(1 / (1 + (var(--_scale) - 1) * var(--motion-move))))
-    translateY(calc(var(--_rise) * var(--motion-move)));
+  transform: scale(calc(1 / (1 + (var(--_scale) - 1) * var(--motion-move))));
   transition:
     opacity var(--_time) var(--_curve),
     transform calc(var(--_time) * var(--motion-move)) var(--_curve);
@@ -162,7 +154,6 @@
 
 :where([data-lift]):where(:focus-visible) {
   --_scale: min(var(--lift-scale), var(--lift-cap, 2));
-  --_rise: var(--lift-rise);
   --_shadow: 1;
   --_wash: calc(var(--lift-wash) / var(--wash-press));
   --_time: var(--spring-lift-duration);
@@ -174,7 +165,6 @@
     --_time: var(--hover-in);
     --_curve: var(--curve-out);
     --_scale: min(var(--lift-scale), var(--lift-cap, 2));
-    --_rise: var(--lift-rise);
     --_shadow: 1;
     --_wash: calc(var(--lift-wash) / var(--wash-press));
   }
@@ -197,7 +187,6 @@
       )
   ) {
     --_scale: var(--press-scale);
-    --_rise: 0px;
     --_shadow: 0;
     --_wash: max(
       calc(var(--lift-wash) / var(--wash-press)),
@@ -228,7 +217,6 @@
     )
   ) {
     --_scale: var(--press-scale);
-    --_rise: 0px;
     --_shadow: 0;
     --_wash: max(
       calc(var(--lift-wash) / var(--wash-press)),
@@ -242,7 +230,6 @@
 
 :where([data-lift], [data-press]):where(:disabled, [aria-disabled='true']) {
   --_scale: 1;
-  --_rise: 0px;
   --_shadow: 0;
   --_wash: 0;
 }
@@ -298,10 +285,6 @@
     --_near-delay: var(--neighbor-grace);
     opacity: var(--_dim);
     scale: calc(1 - (1 - var(--neighbor-scale)) * var(--motion-move));
-  }
-
-  :where([data-group='part']) > :where(:hover) {
-    translate: 0 calc(var(--neighbor-shift) * var(--motion-move) * -1);
   }
 
   :where([data-group='part']) > :where(:hover + *) {

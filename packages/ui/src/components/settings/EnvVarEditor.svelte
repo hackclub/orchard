@@ -405,7 +405,6 @@
     overflow: clip;
     border-radius: calc(var(--radius-inner, var(--radius-panel)) * var(--corner-scale));
     corner-shape: var(--corner);
-    box-shadow: var(--depth-recessed);
     background: var(--bg-raised);
   }
   .sheet--stack {

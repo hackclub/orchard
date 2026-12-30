@@ -36,7 +36,7 @@
   .list--inset {
     border-radius: calc(var(--list-r) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--depth-sheen), var(--bg-surface);
+    background: var(--bg-surface);
     box-shadow: var(--shadow-raised);
   }
   .list:not(:has(> :global([role='listitem'] ~ [role='listitem']))) {

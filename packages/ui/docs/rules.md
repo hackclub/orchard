@@ -16,7 +16,7 @@ Terms used below:
 
 - **R-LAYOUT-1** Highlights never touch. Where one row can be selected while another is hovered, keep at least 4px between rows. Example: sidebar rows with `gap-1`. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 - **R-LAYOUT-2** A block shares one text column: every line in it starts at the same x. Status dots and their labels line up down a list. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
-- **R-LAYOUT-3** [tested] Padding is the same on all sides of a card: `--card-pad` 12 for every card, `--card-pad-lg` 24 for dialogs and sheets, 16 below 768px. It's never less than the gap between the things inside. ([R-MEASURE-3](../DESIGN.md))
+- **R-LAYOUT-3** [tested] Padding is the same on all sides of a card: `--card-pad` 20 for every card, `--card-pad-lg` 24 for dialogs and sheets. It comes from the radius: at least radius x 0.6, on the 4px step. It's never less than the gap between the things inside. ([R-INSET-3](../DESIGN.md))
 - **R-LAYOUT-4** A card title sits 12px above its content. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 - **R-LAYOUT-5** No bordered card inside a bordered card. Nest only raised cards in a sunken tray. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 - **R-LAYOUT-6** Size to content. A one-line note gets a one-line card. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
@@ -104,9 +104,9 @@ Terms used below:
 
 ## Elevation
 
-- **R-ELEVATION-1** Height is one of five levels: `--elev-0` for the page, `--elev-1` for a card at rest, `--elev-2` for a lifted card, `--elev-3` for what floats and `--elev-4` for dialogs and sheets. Each has a hairline edge, a lit top line of 1px and black shadows. In dark, height comes from a lighter ground and the lit line first. ([R-ELEV-1](../DESIGN.md), [R-ELEV-5](../DESIGN.md))
+- **R-ELEVATION-1** Height is one of five levels: `--elev-0` for the page, `--elev-1` for a card at rest, `--elev-2` for a lifted card, `--elev-3` for what floats and `--elev-4` for dialogs and sheets. Each has a hairline edge and black shadows, and nothing is lit from above. In dark, height comes from a lighter ground first. ([R-ELEV-1](../DESIGN.md), [R-ELEV-5](../DESIGN.md))
 - **R-ELEVATION-2** A thing rises one level at a time. Example: a hovered card goes from 1 to 2. ([R-ELEV-7](../DESIGN.md))
-- **R-ELEVATION-3** What can be pressed is raised, with `--depth-raised` or `--depth-solid`, and sinks to `--depth-pressed` while it is held. What holds something is recessed, with `--depth-recessed` or `--depth-well`. Never write a shadow of your own. ([R-DEPTH-1](../DESIGN.md), [R-DEPTH-11](../DESIGN.md))
+- **R-ELEVATION-3** Surfaces, fields and buttons are flat. Only a small physical control uses `--depth-*`: `Switch`, `Slider`, `SegmentedControl`, `Tabs`, `Stepper` and `ParamField`. Never write a shadow of your own. ([R-DEPTH-1](../DESIGN.md), [R-DEPTH-5](../DESIGN.md))
 
 ## Motion
 
@@ -126,7 +126,7 @@ Terms used below:
 - **R-MOTION-14** A menu, dropdown or popover opens from the side it is attached to, a menu on `snap` and a popover on `bounce`, and closes back toward it. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 - **R-MOTION-15** The highlight inside an open menu is instant. The selection in tabs and segmented controls glides. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 - **R-MOTION-16** When content swaps, old and new cross-fade in place with a 3px blur, and the container settles to its new size on `morph`. The live island and its phase bar are the exception: the old leaves before the new arrives, so two states never show at once. ([R-MOVE-7](../DESIGN.md)) ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
-- **R-MOTION-17** [tested] A press scales a control to 0.96, a row to 0.98 and a card to 0.99. A popover trigger and a menu row only change tint. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
+- **R-MOTION-17** [tested] A press scales a control to 0.96, a row to 0.98 and a card to 0.98. A popover trigger and a menu row only change tint. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 - **R-MOTION-18** The first render is still. Only an arrival screen, like sign in, staggers its parts in. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 
 ## Reduced motion

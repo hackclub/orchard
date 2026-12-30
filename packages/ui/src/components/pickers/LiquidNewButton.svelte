@@ -480,7 +480,6 @@
   }
 
   .trigger {
-    --lift-rise: 0px;
     position: relative;
     z-index: 2;
     display: inline-grid;
@@ -528,11 +527,7 @@
   }
   .skin--accent {
     background: var(--accent-solid);
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.16);
     transition: background-color var(--fade-color) var(--curve-out);
-  }
-  .new-menu[data-drawn] .skin--accent {
-    box-shadow: none;
   }
   @media (hover: hover) and (pointer: fine) {
     .trigger[aria-expanded='false']:hover .skin--accent {

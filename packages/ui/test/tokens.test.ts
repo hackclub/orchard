@@ -316,17 +316,20 @@ function pixels(value: string): number {
   const sum = value
     .replace(/\bcalc\(/g, '(')
     .replace(/\b(min|max)\(/g, 'Math.$1(')
+    .replace(/\bround\(\s*up,/g, 'up(')
     .replace(/([\d.]+)rem\b/g, (_, n: string) => String(Number(n) * 16))
     .replace(/([\d.]+)px\b/g, '$1');
-  expect(sum, value).toMatch(/^(?:Math\.(?:min|max)|[\d.\s()+*,/-])+$/);
-  return Number(new Function(`return ${sum}`)());
+  expect(sum, value).toMatch(/^(?:Math\.(?:min|max)|up\(|[\d.\s()+*,/-])+$/);
+  return Number(
+    new Function('up', `return ${sum}`)((n: number, step: number) => Math.ceil(n / step) * step)
+  );
 }
 
 const size = (name: string, vars = allVars('light')) => pixels(resolve(`var(${name})`, vars));
 
 describe('spacing', () => {
   const SPACING =
-    /^--(space-\d+|gap-.+|control-(pad.*|sm|md|lg)|card-pad.*|row-.+|page-.+|nav-(width.*|pad)|bar-height|float-(pad|item-(h|px|gap)))$/;
+    /^--(space-\d+|gap-.+|control-(pad.*|sm|md|lg)|card-pad.*|inset-(?!ratio).+|row-.+|page-.+|nav-(width.*|pad)|bar-height|float-(pad|item-(h|px|gap)))$/;
   const OFF_GRID = { '--gap-control-sm': 6, '--float-pad': 6 };
   const screens = {
     phone: {},
@@ -369,8 +372,12 @@ describe('spacing', () => {
       '--control-pad-sm': 8,
       '--control-pad': 12,
       '--control-pad-lg': 16,
-      '--card-pad-sm': 12,
-      '--card-pad': 12,
+      '--card-pad-sm': 20,
+      '--card-pad': 20,
+      '--inset-strip': 16,
+      '--inset-panel': 16,
+      '--inset-card': 20,
+      '--inset-sheet': 24,
       '--row-menu': 36,
       '--row-table': 40,
       '--row-list': 48,
@@ -398,7 +405,7 @@ describe('spacing', () => {
       at('--page-gutter', tablet),
       at('--page-gutter', tablet, desktop)
     ]).toEqual([16, 24, 32]);
-    expect([at('--card-pad-lg'), at('--card-pad-lg', tablet)]).toEqual([16, 24]);
+    expect([at('--card-pad-lg'), at('--card-pad-lg', tablet)]).toEqual([24, 24]);
     for (const name of ['--row-menu', '--row-table', '--row-list', '--row-list-lg']) {
       expect(at(name, touch), name).toBeGreaterThanOrEqual(44);
     }
@@ -520,37 +527,35 @@ describe('elevation', () => {
   it('has the shadows of R-ELEV-1 to R-ELEV-5, deeper in dark', () => {
     expect([0, 1, 2, 3, 4].map((level) => alphas(level, 'light'))).toEqual([
       [],
-      [0.07, 0.14],
-      [0.06, 0.2],
+      [0.03],
+      [0.04, 0.09],
       [0.04, 0.06, 0.08],
       [0.04, 0.08, 0.14]
     ]);
     expect([0, 1, 2, 3, 4].map((level) => alphas(level, 'dark'))).toEqual([
       [],
-      [0.2],
-      [0.16, 0.2],
+      [],
+      [0.16, 0.26],
       [0.16, 0.2, 0.28],
       [0.2, 0.28, 0.4]
     ]);
   });
 
-  it('falls further with each level in both themes', () => {
+  it('lifts evenly on every side and floats further with each level', () => {
     const reach = (scheme: Scheme) =>
-      [1, 2, 3, 4].map((level) => Math.max(...drops(level, scheme).map(([y]) => y)));
-    expect(reach('light')).toEqual([10, 14, 16, 32]);
-    expect(reach('dark')).toEqual([1, 4, 16, 32]);
+      [1, 2, 3, 4].map((level) => Math.max(0, ...drops(level, scheme).map(([y]) => y)));
+    expect(reach('light')).toEqual([1, 0, 16, 32]);
+    expect(reach('dark')).toEqual([0, 0, 16, 32]);
   });
 
-  it('draws one hairline and one lit top edge', () => {
+  it('draws one hairline and nothing lit', () => {
     for (const scheme of SCHEMES) {
       for (const level of [1, 2, 3, 4]) {
         const drawn = resolve(`var(--elev-${level})`, allVars(scheme));
         const rings = drawn.match(/0 0 0 1px/g) ?? [];
         expect(rings.length, `${scheme} ${level}`).toBe(1);
         const inner = drawn.match(/inset [^,]+/g) ?? [];
-        expect(inner, `${scheme} ${level}`).toEqual([
-          `inset 0 1px 0 rgb(255 255 255 / ${scheme === 'dark' ? '0.1' : '0.9'})`
-        ]);
+        expect(inner, `${scheme} ${level}`).toEqual([]);
       }
     }
   });

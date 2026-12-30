@@ -56,7 +56,7 @@ Everything is exported from `@orchardlabs/ui` and from `@orchardlabs/ui/motion`.
 
 How each piece behaves:
 
-- `lift` takes its scale, rise, shadow and press from its kind. A card or tile never grows more than 4 px on a side. The ring comes with it on `:focus-visible`. The element needs a corner radius and must not clip: the lifted shadow is drawn on `::after`, and `::before` holds the wash and keeps the hit area still. Clip an inner element instead.
+- `lift` takes its scale, shadow and press from its kind, and grows from its center. A card or tile never grows more than 4 px on a side. The ring comes with it on `:focus-visible`. The element needs a corner radius and must not clip: the lifted shadow is drawn on `::after`, and `::before` holds the wash and keeps the hit area still. Clip an inner element instead.
 - Hover ends when the pointer leaves: 140 ms in on `--hover-in`, 120 ms out on `--hover-out`, no spring and no delay. Nothing follows the pointer. Use the same two tokens for a hover style of your own, inside `@media (hover: hover) and (pointer: fine)`.
 - `press` on its own brings the ring and a wash on `:focus-visible`. It is part of `lift`: add `press('tint')` to a lifted element that opens an overlay. A `tint` trigger with `aria-expanded="true"` keeps a wash while its overlay is open.
 - `group('dim')` waits 80 ms before it dims, so a passing pointer changes nothing, and comes back at once. `{ media: true }` is for tiles without text. A group of more than 12 dims nothing. An `li` is a wrapper: the element inside it is the one in use. A disabled element, alone or inside its `li`, never dims and never makes the others dim.
@@ -80,7 +80,7 @@ Everything can be interrupted: a state change is a CSS transition that starts fr
 
 With `motion-reduce`, `motion-off` or `prefers-reduced-motion`, `--motion-move` is 0: nothing scales, moves or glides. Hover, focus and press still answer with the shadow, the ring and a wash, neighbors still dim, and what arrives or leaves fades.
 
-The interaction tokens are generated with the curves, from `src/tokens/springs.ts`: `--lift-scale-*`, `--lift-rise-*`, `--lift-shadow-*`, `--press-scale-*`, `--hover-in`, `--hover-out`, `--neighbor-dim`, `--neighbor-scale`, `--neighbor-shift`, `--neighbor-grace`, `--stagger-step`, `--stagger-cap`, `--grow-start` and `--arrive-start`.
+The interaction tokens are generated with the curves, from `src/tokens/springs.ts`: `--lift-scale-*`, `--lift-shadow-*`, `--press-scale-*`, `--hover-in`, `--hover-out`, `--neighbor-dim`, `--neighbor-scale`, `--neighbor-shift`, `--neighbor-grace`, `--stagger-step`, `--stagger-cap`, `--grow-start` and `--arrive-start`.
 
 ## What moves
 

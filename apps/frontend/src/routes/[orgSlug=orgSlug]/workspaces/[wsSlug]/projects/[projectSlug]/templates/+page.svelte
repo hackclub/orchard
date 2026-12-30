@@ -623,7 +623,7 @@
 		cursor: pointer;
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
-		background: var(--depth-sheen), var(--bg-surface);
+		background: var(--bg-surface);
 		box-shadow: var(--shadow-raised);
 	}
 
@@ -766,7 +766,6 @@
 	@media (hover: hover) and (pointer: fine) {
 		.tpl-btn-primary:hover {
 			opacity: 0.95;
-			transform: translateY(calc(var(--lift-rise-control) * var(--motion-move) * -1));
 			box-shadow: var(--elev-2);
 		}
 	}

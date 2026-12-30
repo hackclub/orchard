@@ -77,15 +77,17 @@ export type LiftKind = 'control' | 'text' | 'row' | 'tile' | 'card';
 
 export type PressKind = LiftKind | 'tint';
 
-export type LiftSpec = { scale: number; rise: number; shadow: string; wash: number; press: number };
+export type LiftSpec = { scale: number; shadow: string; wash: number; press: number };
 
 export const LIFT: Record<LiftKind, LiftSpec> = {
-  control: { scale: 1, rise: 1, shadow: 'var(--shadow-raised)', wash: 0, press: 0.96 },
-  text: { scale: 1, rise: 1, shadow: 'none', wash: 0, press: 0.96 },
-  row: { scale: 1, rise: 1, shadow: 'none', wash: 0.07, press: 0.98 },
-  tile: { scale: 1.02, rise: 2, shadow: 'var(--shadow-lifted)', wash: 0, press: 0.99 },
-  card: { scale: 1.02, rise: 2, shadow: 'var(--shadow-lifted)', wash: 0, press: 0.99 }
+  control: { scale: 1, shadow: 'none', wash: 0, press: 0.96 },
+  text: { scale: 1, shadow: 'none', wash: 0, press: 0.96 },
+  row: { scale: 1, shadow: 'none', wash: 0.07, press: 0.98 },
+  tile: { scale: 1.015, shadow: 'var(--shadow-lifted)', wash: 0, press: 0.98 },
+  card: { scale: 1.015, shadow: 'var(--shadow-lifted)', wash: 0, press: 0.98 }
 };
+
+export const PRESS_DIM = 0.7;
 
 export const LIFT_GROWTH = 4;
 

@@ -170,7 +170,7 @@
     overflow: clip;
     border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--depth-sheen), var(--bg-surface);
+    background: var(--bg-surface);
     box-shadow: var(--elev-1);
   }
   .card:has(.keys):not(:has(tbody tr:nth-child(2))) {
@@ -300,7 +300,7 @@
     padding: var(--space-6);
     border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--depth-sheen), var(--bg-surface);
+    background: var(--bg-surface);
     box-shadow: var(--elev-1);
   }
   .why {

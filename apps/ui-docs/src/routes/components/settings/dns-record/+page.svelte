@@ -6,7 +6,7 @@
     {
       name: 'records',
       type: 'DnsEntry[]',
-      description: 'Each has a type, name, value and an optional proxied flag.'
+      description: 'Each has a type, name and value, and an optional ttl and proxied flag.'
     },
     {
       name: 'label',
@@ -43,7 +43,9 @@
     <State align="fill" label="With proxy"
       ><DnsRecord
         label="Proxied record"
-        records={[{ type: 'CNAME', name: 'www', value: 'apps.example.com', proxied: true }]}
+        records={[
+          { type: 'CNAME', name: 'www', value: 'apps.example.com', ttl: 'Auto', proxied: true }
+        ]}
       /></State
     >
     <State align="fill" label="Long values"

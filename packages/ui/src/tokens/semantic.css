@@ -59,9 +59,27 @@
   --control-pad: var(--space-3);
   --control-pad-lg: var(--space-4);
 
-  --card-pad-sm: var(--space-3);
-  --card-pad: var(--space-3);
-  --card-pad-lg: var(--space-4);
+  --inset-ratio: 0.6;
+  --inset-strip: max(
+    var(--space-3),
+    round(up, calc(var(--radius-strip) * var(--inset-ratio)), var(--space-1))
+  );
+  --inset-panel: max(
+    var(--space-3),
+    round(up, calc(var(--radius-panel) * var(--inset-ratio)), var(--space-1))
+  );
+  --inset-card: max(
+    var(--space-3),
+    round(up, calc(var(--radius-card) * var(--inset-ratio)), var(--space-1))
+  );
+  --inset-sheet: max(
+    var(--space-4),
+    round(up, calc(var(--radius-sheet) * var(--inset-ratio)), var(--space-1))
+  );
+
+  --card-pad-sm: var(--inset-card);
+  --card-pad: var(--inset-card);
+  --card-pad-lg: max(var(--space-4), var(--inset-sheet));
 
   --row-menu: 2.25rem;
   --row-table: 2.5rem;
@@ -78,7 +96,6 @@
 
 @media (width >= 48rem) {
   html:root {
-    --card-pad-lg: var(--space-6);
     --page-gutter: var(--space-6);
   }
 }
@@ -235,7 +252,6 @@
 
   --shadow-raised: var(--elev-1);
   --shadow-glass: var(--elev-3);
-  --bevel-glass: var(--elev-top);
   --rim-glass: linear-gradient(var(--elev-edge), var(--elev-edge));
   --shadow-lifted: var(--elev-2);
   --shadow-floating: var(--elev-3);
@@ -300,7 +316,7 @@
   --nav-active-bg: color-mix(in oklab, var(--neutral-10) 8%, transparent);
   --nav-active-fg: var(--text-default);
   --nav-active-icon: var(--accent-9);
-  --nav-active-shadow: var(--depth-raised);
+  --nav-active-shadow: none;
   --material-chrome-bg: color-mix(
     in oklab,
     var(--neutral-chrome) var(--neutral-chrome-mix),
@@ -308,8 +324,6 @@
   );
   --material-chrome-edge: color-mix(in oklab, var(--neutral-10) 9%, transparent);
   --on-solid: oklch(1 0 0);
-  --solid-sheen: linear-gradient(oklch(1 0 0 / 0.16), oklch(1 0 0 / 0));
-  --solid-edge: oklch(1 0 0 / 0.28);
   --on-media: oklch(1 0 0);
   --on-media-muted: oklch(1 0 0 / 0.88);
   --on-media-warning: color-mix(in oklab, var(--amber-7) 70%, var(--on-media));
@@ -459,41 +473,29 @@
   --fill-medium: color-mix(in srgb, var(--ink) 10%, transparent);
 
   --elev-edge: rgb(0 0 0 / var(--edge-light));
-  --elev-top: inset 0 1px 0 var(--depth-light);
-  --elev-ring: 0 0 0 var(--hairline) var(--elev-edge), var(--elev-top);
+  --elev-ring: 0 0 0 var(--hairline) var(--elev-edge);
   --elev-bg-1: var(--bg-surface);
   --elev-bg-2: var(--bg-surface);
   --elev-bg-3: var(--bg-raised);
   --elev-bg-4: var(--bg-raised);
   --elev-0: 0 0 #0000;
-  --depth-light: rgb(255 255 255 / 0.9);
-  --depth-light-soft: rgb(255 255 255 / 0.28);
-  --depth-sheen: linear-gradient(
-    to bottom,
-    rgb(255 255 255 / 0.5),
-    color-mix(in oklab, var(--ink) 2.5%, transparent)
-  );
-  --depth-gloss: linear-gradient(rgb(255 255 255 / 0.18), rgb(255 255 255 / 0) 60%);
-  --depth-card:
-    0 0 0 var(--hairline) var(--elev-edge), inset 0 1px 0 var(--depth-light),
-    0 1px 2px rgb(0 0 0 / 0.07), 0 10px 28px -10px rgb(0 0 0 / 0.14);
+  --depth-sheen: linear-gradient(rgb(255 255 255 / 0.5), rgb(255 255 255 / 0));
   --depth-raised:
-    0 0 0 var(--hairline) var(--elev-edge), inset 0 1px 0 var(--depth-light),
-    0 1px 1px rgb(0 0 0 / 0.08), 0 2px 5px rgb(0 0 0 / 0.08);
-  --depth-solid:
-    inset 0 1px 0 var(--depth-light-soft), inset 0 -1px 0 rgb(0 0 0 / 0.1),
-    0 1px 2px rgb(0 0 0 / 0.18), 0 3px 8px -2px rgb(0 0 0 / 0.16);
-  --depth-knob:
-    inset 0 1px 0 rgb(255 255 255 / 1), inset 0 -1px 1px rgb(0 0 0 / 0.08),
-    0 1px 1px rgb(0 0 0 / 0.16), 0 2px 5px rgb(0 0 0 / 0.22);
+    0 0 0 var(--hairline) var(--elev-edge), inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 1px 1px rgb(0 0 0 / 0.05), 0 1px 3px rgb(0 0 0 / 0.06);
+  --depth-recessed:
+    inset 0 1px 2px rgb(0 0 0 / 0.08), inset 0 0 0 var(--hairline) rgb(0 0 0 / 0.04);
+  --depth-well: inset 0 1px 2px rgb(0 0 0 / 0.14);
+  --depth-knob: 0 1px 1px rgb(0 0 0 / 0.12), 0 2px 5px rgb(0 0 0 / 0.2);
   --depth-knob-fill: linear-gradient(rgb(255 255 255), rgb(241 241 243));
-  --depth-recessed: inset 0 1px 2px rgb(0 0 0 / 0.1), inset 0 0 0 var(--hairline) rgb(0 0 0 / 0.04);
-  --depth-well: inset 0 1px 3px rgb(0 0 0 / 0.28), inset 0 0 1px rgb(0 0 0 / 0.2);
-  --depth-pressed: inset 0 1px 3px rgb(0 0 0 / 0.18), inset 0 0 0 var(--hairline) rgb(0 0 0 / 0.06);
-  --depth-open: inset 0 0 0 1.5px var(--control-ring), inset 0 2px 3px rgb(0 0 0 / 0.16);
-  --depth-open-hover: inset 0 0 0 2px var(--control-ring-hover), inset 0 2px 4px rgb(0 0 0 / 0.2);
-  --elev-1: var(--depth-card);
-  --elev-2: var(--elev-ring), 0 2px 4px rgb(0 0 0 / 0.06), 0 14px 34px -10px rgb(0 0 0 / 0.2);
+  --field-depth: 0 0 #0000;
+  --select-sheen: none;
+  --select-depth: 0 0 #0000;
+  --select-fill: color-mix(in oklab, var(--ink) 8%, transparent);
+  --ring-open: inset 0 0 0 1.5px var(--control-ring);
+  --ring-open-hover: inset 0 0 0 2px var(--control-ring-hover);
+  --elev-1: var(--elev-ring), 0 1px 2px rgb(0 0 0 / 0.03);
+  --elev-2: var(--elev-ring), 0 0 4px rgb(0 0 0 / 0.04), 0 0 20px rgb(0 0 0 / 0.09);
   --elev-3:
     var(--elev-ring), 0 2px 4px rgb(0 0 0 / 0.04), 0 8px 16px rgb(0 0 0 / 0.06),
     0 16px 40px rgb(0 0 0 / 0.08);
@@ -672,30 +674,20 @@ html.reduce-transparency *::after {
   --brand-field: color-mix(in oklab, var(--accent-solid) 82%, black);
 
   --elev-edge: rgb(255 255 255 / var(--edge-dark));
-  --depth-light: rgb(255 255 255 / 0.1);
-  --depth-light-soft: rgb(255 255 255 / 0.24);
   --depth-sheen: linear-gradient(rgb(255 255 255 / 0.045), rgb(255 255 255 / 0));
-  --depth-gloss: linear-gradient(rgb(255 255 255 / 0.12), rgb(255 255 255 / 0) 60%);
-  --depth-card:
-    0 0 0 var(--hairline) var(--elev-edge), inset 0 1px 0 var(--depth-light),
-    0 1px 2px rgb(0 0 0 / 0.2);
   --depth-raised:
-    0 0 0 var(--hairline) var(--elev-edge), inset 0 1px 0 rgb(255 255 255 / 0.16),
-    0 1px 2px rgb(0 0 0 / 0.24);
-  --depth-solid: inset 0 1px 0 var(--depth-light-soft), 0 1px 2px rgb(0 0 0 / 0.24);
+    0 0 0 var(--hairline) var(--elev-edge), inset 0 1px 0 rgb(255 255 255 / 0.1),
+    0 1px 2px rgb(0 0 0 / 0.2);
   --depth-knob-fill: linear-gradient(rgb(255 255 255), rgb(228 228 231));
   --depth-recessed:
-    inset 0 1px 2px rgb(0 0 0 / 0.28), inset 0 0 0 var(--hairline) rgb(255 255 255 / 0.05);
-  --depth-pressed:
-    inset 0 1px 3px rgb(0 0 0 / 0.36), inset 0 0 0 var(--hairline) rgb(255 255 255 / 0.05);
-  --elev-top: inset 0 1px 0 var(--depth-light);
-  --elev-ring: 0 0 0 var(--hairline) var(--elev-edge), var(--elev-top);
+    inset 0 1px 2px rgb(0 0 0 / 0.22), inset 0 0 0 var(--hairline) rgb(255 255 255 / 0.05);
+  --elev-ring: 0 0 0 var(--hairline) var(--elev-edge);
   --elev-bg-1: var(--bg-surface);
   --elev-bg-2: color-mix(in oklab, var(--bg-surface) 97%, var(--neutral-10));
   --elev-bg-3: var(--bg-raised);
   --elev-bg-4: color-mix(in oklab, var(--bg-raised) 96%, var(--neutral-10));
-  --elev-1: var(--depth-card);
-  --elev-2: var(--elev-ring), 0 1px 2px rgb(0 0 0 / 0.16), 0 4px 12px rgb(0 0 0 / 0.2);
+  --elev-1: var(--elev-ring);
+  --elev-2: var(--elev-ring), 0 0 4px rgb(0 0 0 / 0.16), 0 0 18px rgb(0 0 0 / 0.26);
   --elev-3:
     var(--elev-ring), 0 2px 4px rgb(0 0 0 / 0.16), 0 8px 16px rgb(0 0 0 / 0.2),
     0 16px 40px rgb(0 0 0 / 0.28);

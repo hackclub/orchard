@@ -174,7 +174,7 @@
 		min-width: 0;
 		border-radius: calc(var(--project-r) * var(--corner-scale));
 		corner-shape: var(--corner);
-		background: var(--depth-sheen), var(--bg-raised);
+		background: var(--bg-raised);
 		box-shadow: var(--shadow-raised);
 		overflow: clip;
 		isolation: isolate;

@@ -123,7 +123,7 @@
     min-width: 0;
     border-radius: calc(var(--card-outer) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--depth-sheen), var(--bg-surface);
+    background: var(--bg-surface);
     box-shadow: var(--shadow-raised);
   }
   .panel {
@@ -297,14 +297,12 @@
   }
   .section--interactive:has(> .hit:focus-visible) {
     --_scale: min(var(--lift-scale), var(--lift-cap, 2));
-    --_rise: var(--lift-rise);
     --_shadow: 1;
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
   }
   .section--interactive:has(> .hit:active) {
     --_scale: var(--press-scale);
-    --_rise: 0px;
     --_shadow: 0;
     --_wash: calc(1 - var(--motion-move));
     --_time: var(--spring-press-duration);
