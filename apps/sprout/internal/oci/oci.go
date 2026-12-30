@@ -2,6 +2,7 @@ package oci
 
 import (
 	"bufio"
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -549,52 +550,52 @@ func PackDir(dir, outPath string, compress string, level int) (*Layer, error) {
 	defer os.Remove(tmp)
 	bw := bufio.NewWriterSize(f, 1<<20)
 	ch := &hashWriter{h: sha256.New()}
-	out := newStage(64, func(b []byte) error {
-		ch.Write(b)
-		_, err := bw.Write(b)
-		return err
-	})
+	sink := io.MultiWriter(ch, bw)
 	uh := &hashWriter{h: sha256.New()}
-	var enc io.WriteCloser
 	mt := types.OCILayerZStd
+	var compressFrame func(dst, src []byte) ([]byte, error)
 	if compress == "gzip" {
-		g, _ := kgzip.NewWriterLevel(out, kgzip.BestSpeed)
-		enc = g
 		mt = types.OCILayer
+		compressFrame = func(dst, src []byte) ([]byte, error) {
+			buf := bytes.NewBuffer(dst)
+			g, _ := kgzip.NewWriterLevel(buf, kgzip.BestSpeed)
+			if _, err := g.Write(src); err != nil {
+				return nil, err
+			}
+			if err := g.Close(); err != nil {
+				return nil, err
+			}
+			return buf.Bytes(), nil
+		}
 	} else {
 		lvl := zstd.SpeedFastest
 		if level > 0 {
 			lvl = zstd.EncoderLevelFromZstd(level)
 		}
-		z, err := zstd.NewWriter(out, zstd.WithEncoderLevel(lvl), zstd.WithEncoderConcurrency(runtime.NumCPU()))
+		z, err := zstd.NewWriter(nil, zstd.WithEncoderLevel(lvl), zstd.WithEncoderConcurrency(runtime.NumCPU()))
 		if err != nil {
-			out.wait()
 			f.Close()
 			return nil, err
 		}
-		enc = z
+		defer z.Close()
+		compressFrame = func(dst, src []byte) ([]byte, error) {
+			return z.EncodeAll(src, dst), nil
+		}
 	}
+	fw := newFramer(sink, compressFrame)
 	hashU := newStage(64, func(b []byte) error {
 		uh.Write(b)
 		return nil
 	})
-	compressU := newStage(64, func(b []byte) error {
-		_, err := enc.Write(b)
-		return err
-	})
-	tee := io.MultiWriter(hashU, compressU)
+	tee := io.MultiWriter(hashU, fw)
 	tw := bufio.NewWriterSize(tee, 1<<20)
 	perr := fsx.Pack(dir, tw)
 	if perr == nil {
 		perr = tw.Flush()
 	}
 	herr := hashU.wait()
-	cerr := compressU.wait()
-	if cerr == nil {
-		cerr = enc.Close()
-	}
-	oerr := out.wait()
-	for _, e := range []error{perr, herr, cerr, oerr} {
+	cerr := fw.Close()
+	for _, e := range []error{perr, herr, cerr} {
 		if e != nil {
 			f.Close()
 			return nil, e
