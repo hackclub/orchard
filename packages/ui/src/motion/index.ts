@@ -42,6 +42,7 @@ export {
   type Momentum,
   type Moved
 } from './momentum';
+export { isLofted, loft, unloft } from './loft';
 export { swipe, type SwipeOptions, type SwipeSide } from './swipe';
 export { morph, morphing, type MorphOptions } from './morph.svelte';
 export { renewed } from './renewed';

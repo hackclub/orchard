@@ -34,6 +34,12 @@
       description: 'How they are drawn.'
     },
     {
+      name: 'stacked',
+      type: 'boolean',
+      default: 'true',
+      description: 'Piles them up until someone points at, focuses or taps them.'
+    },
+    {
       name: 'label',
       type: 'string',
       default: 'Notifications',

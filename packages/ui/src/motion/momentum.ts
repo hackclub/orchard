@@ -15,8 +15,13 @@ export type Parsed = { numbers: number[]; units: string[] };
 export function parseMove(property: Moved, value: string): Parsed | null {
   if (property === 'transform') {
     try {
-      const { a, b, c, d, e, f, is2D } = new DOMMatrix(value === 'none' ? '' : value);
-      return is2D ? { numbers: [a, b, c, d, e, f], units: Array(6).fill('') } : null;
+      const matrix = new DOMMatrix(value === 'none' ? '' : value);
+      const { a, b, c, d, e, f } = matrix;
+      const { m13, m14, m23, m24, m31, m32, m33, m34, m43, m44 } = matrix;
+      const deep = [m13, m14, m23, m24, m31, m32, m34, m43].some((part) => part !== 0);
+      return !deep && m33 === 1 && m44 === 1
+        ? { numbers: [a, b, c, d, e, f], units: Array(6).fill('') }
+        : null;
     } catch {
       return null;
     }

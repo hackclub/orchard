@@ -1143,6 +1143,7 @@
   }
   .live:global([data-loft]) {
     --loft-fill: var(--nf-fill);
+    transition: none;
     box-shadow: var(--shadow-floating);
   }
   @media (hover: hover) and (pointer: fine) {
