@@ -93,7 +93,15 @@ export function swipe(options: SwipeOptions) {
       if (still) land();
     });
 
+    const release = () => {
+      const moved = axis;
+      active = -1;
+      axis = null;
+      if (moved) back({ x: 0, y: 0 });
+    };
+
     const down = (event: PointerEvent) => {
+      if (active === event.pointerId) release();
       if (active !== -1 || flown || event.button !== 0 || options.enabled?.() === false) return;
       if ((event.target as Element).closest(PRESSES)) return;
       active = event.pointerId;
@@ -112,6 +120,7 @@ export function swipe(options: SwipeOptions) {
 
     const move = (event: PointerEvent) => {
       if (event.pointerId !== active) return;
+      if (!(event.buttons & 1)) return release();
       const by = { x: event.clientX - start.x, y: event.clientY - start.y };
       const sides = options.sides();
       if (!axis) {

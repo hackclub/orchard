@@ -5,7 +5,7 @@ import { drive, type Drive } from './spring';
 
 type Travel = Drive<'x' | 'y' | 'sx' | 'sy'>;
 
-type Entry = { key: string; el: HTMLElement; travel?: Travel };
+type Entry = { key: string; el: HTMLElement; travel?: Travel; rest?: () => void };
 
 type Snapshot = { box: Box; velocity: Point & { sx: number; sy: number } };
 
@@ -104,7 +104,10 @@ export function sharedStart(
 
 function travel(entry: Entry, from: Snapshot, level: MotionLevel) {
   const { el } = entry;
-  const start = sharedStart(from.box, el.getBoundingClientRect(), viewport(), level);
+  entry.travel?.stop();
+  entry.rest?.();
+  const to = el.getBoundingClientRect();
+  const start = sharedStart(from.box, to, viewport(), level);
   if (!start) return false;
   const inline = getComputedStyle(el).display === 'inline';
   const paint = (v: SharedStart, moving: boolean) => {
@@ -114,6 +117,7 @@ function travel(entry: Entry, from: Snapshot, level: MotionLevel) {
       el.style.transformOrigin = '';
       if (inline) el.style.display = '';
       delete el.dataset.sharedMoving;
+      entry.rest = undefined;
       return;
     }
     el.style.translate = `${v.x.toFixed(2)}px ${v.y.toFixed(2)}px`;
@@ -122,16 +126,16 @@ function travel(entry: Entry, from: Snapshot, level: MotionLevel) {
   if (inline) el.style.display = 'inline-block';
   el.style.transformOrigin = '0 0';
   el.dataset.sharedMoving = '';
-  entry.travel?.stop();
   const motion = drive(start, paint, 0.002);
   entry.travel = motion;
+  entry.rest = () => paint(start, false);
   paint(start, true);
-  const to = el.getBoundingClientRect();
+  const { offsetWidth = to.width, offsetHeight = to.height } = el;
   motion.kick({
     x: from.velocity.x,
     y: from.velocity.y,
-    sx: from.velocity.sx / Math.max(1, to.width),
-    sy: from.velocity.sy / Math.max(1, to.height)
+    sx: from.velocity.sx / Math.max(1, offsetWidth),
+    sy: from.velocity.sy / Math.max(1, offsetHeight)
   });
   motion.to({ x: 0, y: 0, sx: 1, sy: 1 }, 'expand', Math.hypot(start.x, start.y));
   return true;

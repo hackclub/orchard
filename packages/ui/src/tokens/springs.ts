@@ -124,6 +124,8 @@ export const PACE = { near: 240, far: 720, max: 1.25 } as const;
 
 export const SHARED_MAX = 3;
 
+export const TEMPO_RANGE = { min: 0.05, max: 20 } as const;
+
 let runtimeTempo = TEMPO;
 
 export function tempo() {
@@ -131,9 +133,9 @@ export function tempo() {
 }
 
 export function setTempo(value: number) {
-  runtimeTempo = value;
+  runtimeTempo = value > 0 ? Math.min(TEMPO_RANGE.max, Math.max(TEMPO_RANGE.min, value)) : TEMPO;
   if (typeof document !== 'undefined') {
-    document.documentElement.style.setProperty('--tempo', String(value));
+    document.documentElement.style.setProperty('--tempo', String(runtimeTempo));
   }
 }
 

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { pace, springTiming, type MotionLevel } from '../src/motion';
 import { fitTransform, inset, localBox, onScreen, unscale } from '../src/motion/geometry';
 import { dims } from '../src/motion/group';
@@ -18,9 +18,9 @@ import {
 } from '../src/motion/list';
 import { flight } from '../src/motion/flight';
 import { parseMove, project, rubberBand } from '../src/motion/momentum';
-import { swipeOffset, swipeSide } from '../src/motion/swipe';
+import { swipe, swipeOffset, swipeSide } from '../src/motion/swipe';
 import { resizeFrames } from '../src/motion/resize';
-import { sharedStart } from '../src/motion/shared';
+import { carryShared, shared, sharedStart } from '../src/motion/shared';
 import { atRest, stepSpring } from '../src/motion/spring';
 import {
   ARRIVE,
@@ -31,10 +31,13 @@ import {
   NEIGHBOR,
   SPRINGS,
   STAGGER,
+  TEMPO,
   exitSpec,
   fromBounce,
   physics,
   sampleSpring,
+  setTempo,
+  tempo,
   type SpringSpec
 } from '../src/tokens/springs';
 import { mediaRules, parseRules, readToken, scopeVars } from './css';
@@ -159,7 +162,8 @@ describe('spring maths', () => {
     expect(mid.value).toBeLessThan(95);
     expect(mid.velocity).toBeGreaterThan(0);
     const next = stepSpring(mid, 0, spring, 1 / 240);
-    expect(Math.abs(next.value - mid.value)).toBeLessThan(3);
+    expect(next.value - mid.value).toBeGreaterThan(0);
+    expect(next.value - mid.value).toBeLessThan(mid.velocity / 240);
     expect(next.velocity).toBeGreaterThan(0);
     expect(next.velocity).toBeLessThan(mid.velocity);
     expect(run(mid.value, mid.velocity, 0, SPRINGS.glide, 1500).value).toBeCloseTo(0, 1);
@@ -564,5 +568,173 @@ describe('reduced motion', () => {
     expect(vars['--stagger-step']).toBe('calc(30ms * var(--tempo))');
     expect(vars['--stagger-cap']).toBe('5');
     expect(vars['--grow-start']).toBe('0.9');
+  });
+});
+
+describe('any tempo', () => {
+  afterEach(() => setTempo(TEMPO));
+
+  it('comes to rest however fast or slow', () => {
+    for (const value of [0.001, 0.01, 0.15, 1, 8, 1e9]) {
+      setTempo(value);
+      for (const spec of Object.values(SPRINGS)) {
+        let state = { value: 0, velocity: 400 };
+        const spring = physics(spec);
+        for (let i = 0; i < 60 * 60 && !atRest(state, 100); i++) {
+          state = stepSpring(state, 100, spring, 1 / 30);
+          expect(Math.abs(state.value)).toBeLessThan(5000);
+        }
+        expect(atRest(state, 100)).toBe(true);
+      }
+    }
+  });
+
+  it('keeps to a pace that can be drawn', () => {
+    for (const value of [Number.NaN, 0, -1]) {
+      setTempo(value);
+      expect(tempo()).toBe(TEMPO);
+    }
+    setTempo(Infinity);
+    expect(tempo()).toBe(20);
+    setTempo(0.0001);
+    expect(tempo()).toBe(0.05);
+  });
+
+  it('gives a flight the time it needs', () => {
+    setTempo(8);
+    const { frames } = flight({ x: { from: 0, to: 100 } }, 'expand');
+    expect(Math.abs(frames.x.at(-2)! - 100)).toBeLessThan(0.1);
+  });
+});
+
+describe('moves in a page', () => {
+  let frames: ((now: number) => void)[] = [];
+  let now = 0;
+
+  function tick(times: number) {
+    for (let i = 0; i < times; i++) {
+      now += 1000 / 60;
+      for (const frame of frames.splice(0)) frame(now);
+    }
+  }
+
+  function stage() {
+    frames = [];
+    now = 0;
+    const page = {
+      documentElement: { classList: { contains: (name: string) => name === 'motion-full' } },
+      querySelector: () => null,
+      body: null
+    };
+    vi.stubGlobal('document', page);
+    vi.stubGlobal('window', { innerWidth: 1440, innerHeight: 900, getSelection: () => null });
+    vi.stubGlobal('innerWidth', 1440);
+    vi.stubGlobal('innerHeight', 900);
+    vi.stubGlobal('getComputedStyle', () => ({ display: 'block' }));
+    vi.stubGlobal('requestAnimationFrame', (frame: (now: number) => void) => frames.push(frame));
+    vi.stubGlobal('cancelAnimationFrame', () => (frames = []));
+  }
+
+  function block(place: { left: number; top: number; width: number; height: number }) {
+    const heard: Record<string, (event: unknown) => void> = {};
+    const style: Record<string, string> = { translate: '', scale: '' };
+    const el = {
+      place,
+      style,
+      heard,
+      dataset: {} as Record<string, string>,
+      isConnected: true,
+      closest: () => null,
+      hasPointerCapture: () => true,
+      addEventListener: (name: string, run: (event: unknown) => void) => (heard[name] = run),
+      removeEventListener: () => {},
+      get offsetWidth() {
+        return el.place.width;
+      },
+      get offsetHeight() {
+        return el.place.height;
+      },
+      getBoundingClientRect() {
+        const [x = 0, y = 0] = style.translate.split(' ').map((part) => parseFloat(part) || 0);
+        const [sx, sy] = style.scale ? style.scale.split(' ').map(Number) : [1, 1];
+        return {
+          left: el.place.left + x,
+          top: el.place.top + y,
+          width: el.place.width * sx,
+          height: el.place.height * sy
+        };
+      }
+    };
+    return el;
+  }
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('carries a shared part on from where it is when the page changes mid-move', async () => {
+    stage();
+    const el = block({ left: 0, top: 0, width: 50, height: 50 });
+    const leave = shared('app')(el as unknown as HTMLElement);
+    const go = async (place: typeof el.place) => {
+      const before = el.getBoundingClientRect();
+      const change = Promise.resolve().then(() => (el.place = place));
+      carryShared({ complete: change });
+      await change;
+      await Promise.resolve();
+      return before;
+    };
+    const near = (a: typeof el.place, b: typeof el.place) => {
+      for (const side of ['left', 'top', 'width', 'height'] as const)
+        expect(Math.abs(a[side] - b[side])).toBeLessThan(1);
+    };
+    near(await go({ left: 400, top: 200, width: 200, height: 100 }), el.getBoundingClientRect());
+    tick(6);
+    const last = el.getBoundingClientRect();
+    tick(1);
+    const speed = el.getBoundingClientRect().width - last.width;
+    expect(speed).toBeGreaterThan(1);
+    const before = await go({ left: 700, top: 300, width: 400, height: 300 });
+    near(before, el.getBoundingClientRect());
+    tick(1);
+    const step = el.getBoundingClientRect().width - before.width;
+    expect(step).toBeGreaterThan(speed * 0.7);
+    expect(step).toBeLessThan(speed * 2.5);
+    tick(400);
+    expect(el.getBoundingClientRect()).toEqual(el.place);
+    leave();
+  });
+
+  it('lets go of a row when the button came up somewhere else', () => {
+    stage();
+    const el = block({ left: 0, top: 0, width: 300, height: 40 });
+    const gone: string[] = [];
+    swipe({
+      sides: () => ['left'],
+      ondismiss: (side) => gone.push(side),
+      moves: () => el as never
+    })(el as unknown as HTMLElement);
+    const send = (name: string, clientX: number, buttons: number) =>
+      el.heard[name]({
+        type: name,
+        pointerId: 1,
+        button: 0,
+        buttons,
+        clientX,
+        clientY: 0,
+        timeStamp: (now += 16),
+        target: { closest: () => null }
+      });
+    send('pointerdown', 100, 1);
+    send('pointermove', 97, 1);
+    send('pointermove', 20, 0);
+    expect(el.dataset.swiping).toBeUndefined();
+    send('pointerup', 0, 0);
+    expect(gone).toEqual([]);
+    send('pointerdown', 100, 1);
+    send('pointerdown', 100, 1);
+    send('pointermove', 40, 1);
+    expect(el.dataset.swiping).toBe('');
+    send('pointermove', -200, 1);
+    send('pointerup', -200, 0);
+    expect(gone).toEqual(['left']);
   });
 });

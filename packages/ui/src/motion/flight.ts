@@ -1,4 +1,4 @@
-import { SPRINGS, exitSpec, physics, type SpringName } from '../tokens/springs';
+import { SPRINGS, exitSpec, physics, tempo, type SpringName } from '../tokens/springs';
 import { pace } from '../motion';
 import { stepSpring, type SpringState } from './spring';
 
@@ -56,7 +56,8 @@ export function flight<K extends string>(
     return Math.abs(value - to) < grain && Math.abs(velocity) < grain * 20;
   };
   let duration = wait * step;
-  while (duration < LONGEST && !keys.every(settled)) {
+  const longestTrip = LONGEST * Math.max(1, tempo());
+  while (duration < longestTrip && !keys.every(settled)) {
     for (const key of keys)
       states[key].push(stepSpring(states[key].at(-1)!, legs[key].to, spring, step / 1000));
     duration += step;
