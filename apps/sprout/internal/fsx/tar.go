@@ -8,6 +8,7 @@ import (
 	"io/fs"
 	"os"
 	"path"
+	"path/filepath"
 	"sort"
 	"strings"
 	"syscall"
@@ -53,6 +54,9 @@ func Extract(r io.Reader, dir string) error {
 			return err
 		}
 		rel := cleanRel(hdr.Name)
+		if within, err := filepath.Rel(dir, filepath.Join(dir, rel)); err != nil || within == ".." || strings.HasPrefix(within, ".."+string(filepath.Separator)) {
+			return unsafeLayer("entry %q leaves the layer", hdr.Name)
+		}
 		if rel == "" {
 			if hdr.Typeflag == tar.TypeDir {
 				continue
