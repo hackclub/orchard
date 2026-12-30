@@ -449,6 +449,7 @@ function holdersIn(rest) {
     rest
       .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
       .replace(/\s*<[^>]*>/g, '')
+      .replace(/[<>]/g, '')
       .replace(/\s*\((https?:\/\/|mailto:|www\.)[^)]*\)/gi, '')
       .replace(/all rights reserved\.?/i, '')
       .replace(/\bthese people\b/, 'contributors')
@@ -489,6 +490,7 @@ function personName(person) {
     return (
       person
         .replace(/\s*<[^>]*>/, '')
+        .replace(/[<>]/g, '')
         .replace(/\s*\([^)]*\)/, '')
         .trim() || null
     );
