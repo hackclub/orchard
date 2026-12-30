@@ -1,7 +1,16 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { CircleAlert, Info, TriangleAlert, X } from 'lucide-svelte';
-  import { arrive, depart, lift, staggerDelay } from '../../motion/index';
+  import {
+    arrive,
+    carryOn,
+    depart,
+    lift,
+    peek,
+    staggerDelay,
+    swipe,
+    type Carried
+  } from '../../motion/index';
   import { Button } from '../forms';
   import Announcer from './Announcer.svelte';
   import { fold } from './motion.svelte';
@@ -66,6 +75,21 @@
     return () => clearTimeout(timer);
   });
 
+  let section = $state<HTMLElement>();
+  let speeds: [Element, Carried][] = [];
+  const cards = () => [...(section?.querySelectorAll(':scope > .note') ?? [])];
+
+  $effect.pre(() => {
+    void [spread, sorted];
+    speeds = untrack(() => cards().map((card) => [card, peek(card, ['transform'])]));
+  });
+
+  $effect(() => {
+    void [spread, sorted];
+    for (const [card, taken] of speeds) carryOn(card, taken, 'glide');
+    speeds = [];
+  });
+
   function delay(i: number) {
     if (!fanning) return 0;
     return spread ? staggerDelay(i) : staggerDelay(sorted.length - 1 - i) / 2;
@@ -94,6 +118,7 @@
 {#if sorted.length}
   <div class="frame" transition:fold>
     <section
+      bind:this={section}
       class="alerts"
       class:alerts--open={spread}
       class:alerts--many={many}
@@ -121,7 +146,12 @@
           aria-hidden={!spread && i > 0 ? 'true' : undefined}
           inert={!spread && i > 0}
           in:arrive
-          out:depart
+          out:depart={{ toward: 'left' }}
+          {@attach swipe({
+            sides: () => ['left'],
+            enabled: () => !!alert.dismissible && !!ondismiss && (spread || i === 0),
+            ondismiss: () => ondismiss?.(alert.id)
+          })}
         >
           <span class="icon"><Glyph size={16} aria-hidden="true" /></span>
           <p class="text" {@attach tip(() => alert.hint)}>
@@ -236,6 +266,7 @@
       0 0 0 var(--hairline) color-mix(in oklab, var(--tone) 28%, var(--border-default)),
       0 1px 2px rgb(0 0 0 / 0.05);
     transform-origin: 50% 0;
+    touch-action: pan-y;
     transition:
       transform calc(var(--spring-glide-duration) * var(--motion-move)) var(--spring-glide)
         var(--fan, 0ms),

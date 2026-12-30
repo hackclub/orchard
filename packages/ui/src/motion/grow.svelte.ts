@@ -9,6 +9,7 @@ import {
   type Point,
   type Viewport
 } from './geometry';
+import { carryOn, peek } from './momentum';
 
 export type GrowKind = 'menu' | 'popover' | 'tooltip' | 'dialog' | 'sheet';
 
@@ -24,10 +25,10 @@ export type GrowOptions = {
 
 export const GROW_SPRING: Record<GrowKind, SpringName> = {
   menu: 'snap',
-  popover: 'snap',
+  popover: 'bounce',
   tooltip: 'snap',
-  dialog: 'sheet',
-  sheet: 'sheet'
+  dialog: 'expand',
+  sheet: 'expand'
 };
 
 export function growSpring(kind: GrowKind, edge?: GrowEdge): SpringName {
@@ -120,14 +121,18 @@ export function grow(options: GrowOptions) {
         if (open === shown) return;
         shown = open;
         run += 1;
+        const speeds = peek(el);
+        const spring = growSpring(kind, edge);
         if (open) {
           el.dataset.open = '';
           place();
+          carryOn(el, speeds, spring);
           return;
         }
         place();
         delete el.dataset.open;
         void el.offsetWidth;
+        carryOn(el, speeds, spring, { exit: true });
         settled(run);
       });
     });

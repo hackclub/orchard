@@ -1,30 +1,38 @@
 import { cubicOut } from 'svelte/easing';
 import type { TransitionConfig } from 'svelte/transition';
-import { motionLevel, springTiming, type MotionLevel } from '../motion';
+import { motionLevel, springProgress, springTiming, type MotionLevel } from '../motion';
 import {
   ARRIVE,
   EASE,
   FADE,
-  SPRINGS,
+  LEAVE,
+  RIPPLE,
   STAGGER,
-  exitSpec,
-  springEasing,
   tempo,
   type SpringName
 } from '../tokens/springs';
+import { flight } from './flight';
 import type { Point } from './geometry';
+import { momentum } from './momentum';
 import { morphLook, morphTime } from './morph.svelte';
 import { renewed } from './renewed';
+import { wasThrown } from './swipe';
 
 export type Change = 'content' | 'layout';
 
 export type ChangeOptions = { change?: Change };
 
-export type Presence = { opacity: number; scale: number };
+export type Toward = 'up' | 'down' | 'left' | 'right';
+
+export type DepartOptions = ChangeOptions & { toward?: Toward };
+
+export type Presence = { opacity: number; scale: number; x?: number; y?: number };
 
 export const ABSENT: Presence = { opacity: 0, scale: ARRIVE.start };
 
 export const PRESENT: Presence = { opacity: 1, scale: 1 };
+
+const between = (from: number, to: number, t: number) => from + (to - from) * t;
 
 export function presencePose(
   t: number,
@@ -33,25 +41,107 @@ export function presencePose(
   to: Presence = PRESENT
 ): Presence {
   const at = Math.min(1, Math.max(0, t));
-  const opacity = from.opacity + (to.opacity - from.opacity) * at;
+  const opacity = between(from.opacity, to.opacity, at);
   if (level !== 'full') return { opacity, scale: 1 };
-  return { opacity, scale: from.scale + (to.scale - from.scale) * t };
+  const pose: Presence = { opacity, scale: between(from.scale, to.scale, t) };
+  for (const axis of ['x', 'y'] as const) {
+    if (from[axis] === undefined && to[axis] === undefined) continue;
+    pose[axis] = between(from[axis] ?? 0, to[axis] ?? 0, t);
+  }
+  return pose;
 }
 
 export function presenceCss(t: number, level: MotionLevel, from?: Presence, to?: Presence) {
   const pose = presencePose(t, level, from, to);
   const opacity = `opacity: ${pose.opacity.toFixed(4)}`;
-  return level === 'full' ? `${opacity}; scale: ${pose.scale.toFixed(4)}` : opacity;
+  if (level !== 'full') return opacity;
+  const moves = pose.x !== undefined || pose.y !== undefined;
+  const travel = moves
+    ? `; translate: ${(pose.x ?? 0).toFixed(2)}px ${(pose.y ?? 0).toFixed(2)}px`
+    : '';
+  return `${opacity}; scale: ${pose.scale.toFixed(4)}${travel}`;
 }
 
-function presenceOf(node: HTMLElement): Presence {
+function presenceOf(node: HTMLElement): Required<Presence> {
   const style = getComputedStyle(node);
   const opacity = parseFloat(style.opacity);
   const scale = style.scale === 'none' ? 1 : parseFloat(style.scale);
   return {
     opacity: Number.isFinite(opacity) ? opacity : 1,
-    scale: Number.isFinite(scale) ? scale : 1
+    scale: Number.isFinite(scale) ? scale : 1,
+    ...shift(node)
   };
+}
+
+type Speeds = { scale: number; x: number; y: number };
+
+const STILL: Speeds = { scale: 0, x: 0, y: 0 };
+
+function speedsOf(node: HTMLElement): Speeds {
+  const travel = momentum(node, 'translate')?.velocity ?? [];
+  return {
+    scale: momentum(node, 'scale')?.velocity[0] ?? 0,
+    x: travel[0] ?? 0,
+    y: travel[1] ?? 0
+  };
+}
+
+function voyage(
+  from: Required<Presence>,
+  to: Required<Presence>,
+  speeds: Speeds,
+  name: SpringName,
+  exit: boolean
+) {
+  const trip = flight(
+    {
+      scale: { from: from.scale, to: to.scale, velocity: speeds.scale, grain: 0.001 },
+      x: { from: from.x, to: to.x, velocity: speeds.x },
+      y: { from: from.y, to: to.y, velocity: speeds.y }
+    },
+    name,
+    { exit }
+  );
+  const fade = (exit ? FADE.out : FADE.in) * tempo();
+  return {
+    duration: Math.max(trip.duration, fade),
+    css(ms: number) {
+      const { scale, x, y } = trip.at(ms);
+      const opacity = between(from.opacity, to.opacity, Math.min(1, ms / fade));
+      return `opacity: ${opacity.toFixed(4)}; scale: ${scale.value.toFixed(4)}; translate: ${x.value.toFixed(2)}px ${y.value.toFixed(2)}px`;
+    }
+  };
+}
+
+function besideOf(node: HTMLElement): 'x' | 'y' {
+  const flat = [node.nextElementSibling, node.previousElementSibling].some(
+    (other) =>
+      other instanceof HTMLElement &&
+      !pins.has(other) &&
+      other.offsetTop === node.offsetTop &&
+      other.offsetLeft !== node.offsetLeft
+  );
+  return flat ? 'x' : 'y';
+}
+
+export function seamOf(
+  size: { width: number; height: number },
+  axis: 'x' | 'y',
+  first = false
+): Point {
+  const side = axis === 'x' ? size.width : size.height;
+  const share = first ? (1 - LEAVE.scale) / 2 : LEAVE.share;
+  const by = -Math.min(LEAVE.most, side * share);
+  return axis === 'x' ? { x: by, y: 0 } : { x: 0, y: by };
+}
+
+function awayTo(node: HTMLElement, toward: Toward): Point {
+  const { left, right, top, bottom } = node.getBoundingClientRect();
+  const screen = document.documentElement;
+  if (toward === 'left') return { x: -Math.max(right, LEAVE.most), y: 0 };
+  if (toward === 'right') return { x: Math.max(screen.clientWidth - left, LEAVE.most), y: 0 };
+  if (toward === 'up') return { x: 0, y: -Math.max(bottom, LEAVE.most) };
+  return { x: 0, y: Math.max(innerHeight - top, LEAVE.most) };
 }
 
 function* fades(node: HTMLElement) {
@@ -160,20 +250,27 @@ export function arrive(node: HTMLElement, { change }: ChangeOptions = {}): Trans
       css: (t) => presenceCss(t, level, from)
     };
   steady(node, 'introstart');
-  const { duration, easing } = springEasing(SPRINGS.pop);
+  const home = homeOf(node);
+  const by = ARRIVE.from / LEAVE.share;
+  const seam = seamOf({ width: by, height: by }, besideOf(node));
+  const start = back ? { ...home, ...from } : { ...ABSENT, x: home.x + seam.x, y: home.y + seam.y };
+  const trip = voyage(start, { ...PRESENT, ...home }, back ? speedsOf(node) : STILL, 'pop', false);
   const lags = !back && !!node.parentElement && flows.has(node.parentElement);
   return {
     delay: lags ? ARRIVE.lag * tempo() : 0,
-    duration: duration * tempo(),
-    easing,
-    css: (t) => presenceCss(t, level, from)
+    duration: trip.duration,
+    css: (t) => trip.css(t * trip.duration)
   };
 }
 
-function departure(node: HTMLElement, change: Change | undefined): TransitionConfig {
+function departure(node: HTMLElement, { change, toward }: DepartOptions): TransitionConfig {
   const level = motionLevel();
   const to = presenceOf(node);
   if (level === 'off') return { duration: 0 };
+  const home = homeOf(node);
+  const speeds = level === 'full' ? speedsOf(node) : STILL;
+  const size = { width: node.offsetWidth, height: node.offsetHeight };
+  const seam = seamOf(size, besideOf(node), !node.previousElementSibling);
   hold(node);
   pin(node);
   if (node.parentElement) flows.get(node.parentElement)?.changed(true);
@@ -189,12 +286,34 @@ function departure(node: HTMLElement, change: Change | undefined): TransitionCon
       css: (t) => presenceCss(t, level, ABSENT, to)
     };
   steady(node, 'outrostart');
-  const { duration, easing } = springEasing(exitSpec(SPRINGS.pop));
-  return { duration: duration * tempo(), easing, css: (t) => presenceCss(t, level, ABSENT, to) };
+  if (wasThrown(node))
+    return {
+      duration: LEAVE.throw * tempo(),
+      css: (t) => `opacity: ${Math.min(to.opacity, t * 2).toFixed(4)}`
+    };
+  if (toward) {
+    const { duration, at } = springProgress('sheet', { exit: true });
+    const end = awayTo(node, toward);
+    return {
+      duration,
+      css: (t) => {
+        const p = at((1 - t) * duration);
+        return `opacity: ${(to.opacity * Math.min(1, (1 - p) * 4)).toFixed(4)}; translate: ${(to.x + end.x * p).toFixed(2)}px ${(to.y + end.y * p).toFixed(2)}px`;
+      }
+    };
+  }
+  const trip = voyage(
+    to,
+    { opacity: 0, scale: LEAVE.scale, x: home.x + seam.x, y: home.y + seam.y },
+    speeds,
+    'pop',
+    true
+  );
+  return { duration: trip.duration, css: (t) => trip.css((1 - t) * trip.duration) };
 }
 
-export function depart(node: HTMLElement, { change }: ChangeOptions = {}): TransitionConfig {
-  return renewed(() => departure(node, change));
+export function depart(node: HTMLElement, options: DepartOptions = {}): TransitionConfig {
+  return renewed(() => departure(node, options));
 }
 
 export function flipOffset(was: Point, now: Point, current: Point, level: MotionLevel) {
@@ -214,11 +333,28 @@ export function reflowPlan(cause: ReflowCause): { spring: SpringName; delay: num
   };
 }
 
+export function rippleDelay(index: number) {
+  return Math.min(Math.max(0, index), RIPPLE.cap) * RIPPLE.step;
+}
+
 function shift(node: HTMLElement): Point {
   const value = getComputedStyle(node).translate;
   if (!value || value === 'none') return { x: 0, y: 0 };
-  const [x = 0, y = 0] = value.split(' ').map((part) => parseFloat(part) || 0);
+  const sizes = [node.offsetWidth, node.offsetHeight];
+  const [x = 0, y = 0] = value.split(' ').map((part, i) => {
+    const number = parseFloat(part) || 0;
+    return part.endsWith('%') ? (number / 100) * sizes[i] : number;
+  });
   return { x, y };
+}
+
+const homes = new WeakMap<HTMLElement, Point>();
+
+function homeOf(node: HTMLElement): Point {
+  if (momentum(node, 'translate')) return homes.get(node) ?? { x: 0, y: 0 };
+  const home = shift(node);
+  homes.set(node, home);
+  return home;
 }
 
 export function reflow() {
@@ -254,18 +390,30 @@ export function reflow() {
         else running.get(child)?.cancel();
       }
       last = next;
-      for (const { child, from } of moves) {
+      const speeds = moves.map(({ child }) => momentum(child, 'translate')?.velocity ?? [0, 0]);
+      moves.forEach(({ child, from }, index) => {
+        const [vx = 0, vy = 0] = speeds[index];
+        const trip = flight(
+          { x: { from: from.x, to: 0, velocity: vx }, y: { from: from.y, to: 0, velocity: vy } },
+          plan.spring,
+          { distance: Math.hypot(from.x, from.y) }
+        );
         running.get(child)?.cancel();
+        const rests = vx === 0 && vy === 0;
         const animation = child.animate(
-          { translate: [`${from.x}px ${from.y}px`, '0px 0px'] },
           {
-            ...springTiming(plan.spring, { distance: Math.hypot(from.x, from.y), level }),
-            delay: plan.delay * tempo(),
+            translate: trip.frames.x.map(
+              (x, i) => `${x.toFixed(2)}px ${trip.frames.y[i].toFixed(2)}px`
+            )
+          },
+          {
+            duration: trip.duration,
+            delay: rests ? (plan.delay + rippleDelay(index)) * tempo() : 0,
             fill: 'backwards'
           }
         );
         running.set(child, animation);
-      }
+      });
     };
 
     const queue = () => {

@@ -2,11 +2,12 @@
   import './overlays.css';
   import { onMount, untrack } from 'svelte';
   import { FADE, tempo } from '../../tokens/springs';
+  import { carryOn, peek, swipe, type Carried, type SwipeSide } from '../../motion/index';
   import type { ToastColor } from '../../contracts';
   import Glyph, { type GlyphName } from './Glyph.svelte';
   import Spinner from './Spinner.svelte';
   import { Spring, shake } from './motion.svelte';
-  import { TOAST_HEIGHT } from './stack';
+  import { TOAST_HEIGHT, TOAST_SHRINK } from './stack';
   import { TOAST_DURATION } from './toast';
   import type { Toast, ToastLook, ToastSource } from './types';
   import { tip } from './tip.svelte';
@@ -21,9 +22,13 @@
     urgent = false,
     offset = 0,
     tucked = false,
+    depth = 0,
+    leaves = undefined,
+    cover = undefined,
     settled = false,
     room = Infinity,
     onheight = undefined,
+    onwidth = undefined,
     ongone = undefined,
     onrelease = undefined
   }: {
@@ -36,9 +41,13 @@
     urgent?: boolean;
     offset?: number;
     tucked?: boolean;
+    depth?: number;
+    leaves?: 'edge' | 'stack';
+    cover?: number;
     settled?: boolean;
     room?: number;
     onheight?: (height: number) => void;
+    onwidth?: (width: number) => void;
     ongone?: () => void;
     onrelease?: () => void;
   } = $props();
@@ -54,8 +63,6 @@
   const PAD = 12;
   const DESC_TOP = 38;
   const OPEN_MAX = 300;
-  const SWIPE_MAX = 20;
-  const SWIPE_DISMISS = 30;
   const CLOSE = 28;
   const OPEN_SHIFT = 10;
   const EXPAND_AFTER = 0.025;
@@ -80,9 +87,8 @@
   let contentH = $state(0);
   let inner = $state<HTMLElement>();
   let content = $state<HTMLElement>();
-  let drag = $state(0);
   let descNatural = $state(0);
-  let dragging = $state(false);
+  let natural = $state(TOAST_HEIGHT);
 
   const progress = new Spring(0);
   const pill = new Spring(H);
@@ -98,13 +104,13 @@
     store.lifetime?.(toast) ?? toast.duration ?? (loading ? 0 : TOAST_DURATION)
   );
   const closable = $derived(life === 0 && !loading);
-  const open = $derived(
-    hasMore &&
-      !loading &&
-      !toast.exiting &&
-      !tucked &&
-      (hovered || focused || (auto && (closable || !stackHovered)))
-  );
+  const behind = $derived(depth > 0 && !toast.exiting);
+  let wasOpen = false;
+  const open = $derived.by(() => {
+    if (toast.exiting) return untrack(() => wasOpen);
+    if (!hasMore || loading || tucked || behind) return false;
+    return hovered || focused || (auto && (closable || !stackHovered));
+  });
 
   const openH = $derived(look !== 'tab' ? DESC_TOP + contentH : Math.max(MIN_OPEN, H + contentH));
   const p = $derived(progress.current);
@@ -183,7 +189,36 @@
 
   $effect(() => {
     const target = open ? openH : H;
+    wasOpen = open;
     untrack(() => onheight?.(target));
+  });
+
+  $effect(() => {
+    const target = open ? Math.max(natural, targetW) : natural;
+    untrack(() => onwidth?.(target));
+  });
+
+  let route = $state<'edge' | 'stack'>('edge');
+
+  $effect.pre(() => {
+    if (toast.exiting) route = untrack(() => leaves) ?? 'edge';
+  });
+
+  let speeds: Carried = new Map();
+
+  $effect.pre(() => {
+    void [offset, depth, tucked, toast.exiting, ready];
+    untrack(() => {
+      if (root) speeds = peek(root);
+    });
+  });
+
+  $effect(() => {
+    const exit = tucked || !!toast.exiting;
+    void [offset, depth, ready];
+    untrack(() => {
+      if (root) carryOn(root, speeds, 'bounce', { exit });
+    });
   });
 
   const seen = $derived(ready && !settled && !tucked && !toast.exiting);
@@ -212,14 +247,16 @@
 
   function measurePill() {
     if (!inner) return;
-    const natural = inner.scrollWidth + INSET + TAIL + trailing;
-    pill.to(Math.min(width, natural), 'bounce', !ready);
+    natural = Math.min(width, inner.scrollWidth + INSET + TAIL + trailing);
+    pill.to(behind && cover ? Math.min(width, cover) : natural, 'bounce', !ready);
   }
 
   $effect(() => {
     if (!inner) return;
     void trailing;
     void width;
+    void behind;
+    void cover;
     untrack(measurePill);
     const ro = new ResizeObserver(measurePill);
     ro.observe(inner);
@@ -253,29 +290,10 @@
     if (toast.exiting && root?.contains(document.activeElement)) untrack(() => onrelease?.());
   });
 
-  let startY: number | null = null;
-
-  function onpointerdown(e: PointerEvent) {
-    if (toast.exiting || (e.target as HTMLElement).closest('button')) return;
-    startY = e.clientY;
-    dragging = true;
-    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-  }
-
-  function onpointermove(e: PointerEvent) {
-    if (startY === null) return;
-    const dy = e.clientY - startY;
-    drag = Math.sign(dy) * Math.min(Math.abs(dy), SWIPE_MAX);
-  }
-
-  function onpointerup(e: PointerEvent) {
-    if (startY === null) return;
-    const dy = e.clientY - startY;
-    startY = null;
-    dragging = false;
-    drag = 0;
-    if (Math.abs(dy) > SWIPE_DISMISS) store.remove(toast.id);
-  }
+  const toEdge = $derived<SwipeSide>(expand === 'top' ? 'down' : 'up');
+  const sides = $derived<SwipeSide[]>(
+    align === 'center' ? ['left', 'right', toEdge] : [align, toEdge]
+  );
 
   function onkeydown(e: KeyboardEvent) {
     if (e.key === 'Escape') store.remove(toast.id);
@@ -286,7 +304,8 @@
   bind:this={root}
   class="toast"
   data-ready={ready || undefined}
-  data-exiting={toast.exiting || undefined}
+  data-exiting={toast.exiting ? route : undefined}
+  data-behind={behind || undefined}
   data-tucked={tucked || undefined}
   data-held={stackHovered || undefined}
   data-align={align}
@@ -301,23 +320,23 @@
   style:--text-end="{TEXT_END}px"
   style:--h="{height}px"
   style:--offset="{offset}px"
+  style:--drop="{open ? openH : H}px"
+  style:--depth-scale={1 - depth * TOAST_SHRINK}
+  style:--centre="{shapeX + shapeW / 2}px"
   style:--trailing="{trailing}px"
   onpointerenter={() => (hovered = true)}
   onpointerleave={() => (hovered = false)}
   onfocusin={() => (focused = true)}
   onfocusout={() => (focused = false)}
-  {onpointerdown}
-  {onpointermove}
-  {onpointerup}
-  onpointercancel={onpointerup}
   {onkeydown}
+  {@attach swipe({
+    sides: () => sides,
+    enabled: () => !toast.exiting && !tucked,
+    moves: () => drawn,
+    ondismiss: () => store.remove(toast.id)
+  })}
 >
-  <div
-    bind:this={drawn}
-    class="drag"
-    class:drag--live={dragging}
-    style:transform="translateY({drag}px)"
-  >
+  <div bind:this={drawn} class="drag">
     {#if single}
       <div
         class="plate ui-plate"
@@ -482,15 +501,19 @@
     touch-action: none;
     outline: none;
     opacity: 0;
-    translate: 0 calc(var(--place) - var(--space-4) * var(--away) * var(--motion-move));
+    --beyond: calc((var(--drop) + var(--edge, 0.75rem) + var(--space-2)) * var(--away) * -1);
+    translate: 0 calc(var(--place) + (var(--beyond) - var(--place)) * var(--motion-move));
     scale: calc(1 - (1 - var(--grow-start)) * var(--motion-move));
+    transform-origin: var(--centre) var(--far);
   }
   .toast[data-edge='top'] {
     --away: -1;
+    --far: 0;
     bottom: 0;
   }
   .toast[data-edge='bottom'] {
     --away: 1;
+    --far: 100%;
     top: 0;
   }
   .toast[data-align='left'] {
@@ -505,7 +528,7 @@
   .toast[data-ready] {
     opacity: 1;
     translate: 0 var(--place);
-    scale: 1;
+    scale: var(--depth-scale);
     transition:
       translate calc(var(--spring-bounce-duration) * var(--motion-move)) var(--spring-bounce),
       scale calc(var(--spring-bounce-duration) * var(--motion-move)) var(--spring-bounce),
@@ -514,7 +537,6 @@
   .toast[data-ready][data-tucked],
   .toast[data-ready][data-exiting] {
     opacity: 0;
-    translate: 0 calc(var(--place) - var(--space-4) * var(--away) * var(--motion-move));
     scale: calc(1 - (1 - var(--grow-start)) * var(--motion-move));
     pointer-events: none;
     transition:
@@ -523,23 +545,39 @@
       scale calc(var(--spring-bounce-exit-duration) * var(--motion-move)) var(--spring-bounce-exit),
       opacity var(--fade-out) var(--curve-in);
   }
-  .toast[data-held]:not([data-tucked], [data-exiting])::before {
+  .toast[data-ready][data-exiting='edge'] {
+    translate: 0 calc(var(--place) + (var(--beyond) - var(--place)) * var(--motion-move));
+    transition-delay: 0s, 0s, calc(var(--fade-out) * var(--motion-move));
+  }
+  .toast[data-ready][data-exiting='stack'] {
+    transition-delay: 0s, 0s, calc(var(--fade-out) * 0.5 * var(--motion-move));
+  }
+  .toast[data-ready]:global([data-thrown]) {
+    translate: 0 var(--place);
+    scale: var(--depth-scale);
+    transition-delay: 0s, 0s, calc(var(--fade-out) * 1.5 * var(--motion-move));
+  }
+  .toast[data-held]:not([data-tucked], [data-exiting], [data-behind])::before {
     content: '';
     position: absolute;
     inset: 0 0 calc(var(--space-3) * -1);
   }
-  .toast[data-held][data-edge='top']:not([data-tucked], [data-exiting])::before {
+  .toast[data-held][data-edge='top']:not([data-tucked], [data-exiting], [data-behind])::before {
     inset: calc(var(--space-3) * -1) 0 0;
   }
 
   .drag {
     position: absolute;
     inset: 0;
-    transition: transform calc(var(--spring-glide-duration) * var(--motion-move))
-      var(--spring-glide);
   }
-  .drag--live {
-    transition: none;
+  .header,
+  .close {
+    transition: opacity var(--fade-in) var(--curve-out);
+  }
+  .toast[data-behind] :is(.header, .close) {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--fade-out) var(--curve-in);
   }
 
   .plate {
@@ -689,6 +727,7 @@
     transition:
       background-color var(--fade-color) var(--curve-out),
       color var(--fade-color) var(--curve-out),
+      opacity var(--fade-in) var(--curve-out),
       scale var(--spring-press-duration) var(--spring-press);
   }
   .close:active,

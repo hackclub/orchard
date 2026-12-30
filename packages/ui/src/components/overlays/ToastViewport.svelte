@@ -12,7 +12,8 @@
     look = 'capsule',
     label = 'Notifications',
     shortcut = 'F8',
-    urgent = ['error']
+    urgent = ['error'],
+    stacked = true
   }: ToastViewportProps = $props();
 
   const POSITIONS: ToastPosition[] = [
@@ -29,6 +30,7 @@
   let region = $state<HTMLElement>();
   let hovered = $state<ToastPosition | null>(null);
   let focused = $state<ToastPosition | null>(null);
+  let touched = $state<ToastPosition | null>(null);
   let origin: HTMLElement | null = null;
   let jumped = false;
 
@@ -44,6 +46,8 @@
   const orderTouches = createTouchOrder();
   const touchedAt = $derived(orderTouches($store));
   const heights = $state<Record<string, number>>({});
+  const widths = $state<Record<string, number>>({});
+  const opened = (pos: ToastPosition) => hovered === pos || focused === pos || touched === pos;
   let windowHeight = $state(0);
   const roomFor = $derived(
     Math.max(TOAST_LIMIT, Math.floor((windowHeight - EDGE * 2) / (TOAST_HEIGHT + TOAST_GAP)))
@@ -55,9 +59,22 @@
           list,
           touchedAt,
           (id) => heights[id],
-          hovered === pos || focused === pos ? roomFor : TOAST_LIMIT
+          opened(pos) ? roomFor : TOAST_LIMIT,
+          !stacked || opened(pos)
         )
       ])
+    )
+  );
+
+  const covers = $derived(
+    new Map(
+      [...groups].map(([pos, list]) => {
+        const front = list.findLast((toast) => {
+          const place = places.get(toast.id);
+          return !toast.exiting && !place?.tucked && place?.depth === 0;
+        });
+        return [pos, front && widths[front.id]];
+      })
     )
   );
 
@@ -68,11 +85,12 @@
       .join(' ')
   );
 
-  const held = $derived(hovered !== null || focused !== null);
+  const held = $derived(hovered !== null || focused !== null || touched !== null);
 
   $effect.pre(() => {
     if (hovered && !groups.has(hovered)) hovered = null;
     if (focused && !groups.has(focused)) focused = null;
+    if (touched && !groups.has(touched)) touched = null;
   });
 
   $effect(() => {
@@ -81,6 +99,26 @@
     pause();
     return resume;
   });
+
+  $effect(() => {
+    if (!touched) return;
+    const pos = touched;
+    const outside = (e: PointerEvent) => {
+      const inside = region?.querySelector(`[data-position='${pos}']`);
+      if (!inside?.contains(e.target as Node)) touched = null;
+    };
+    window.addEventListener('pointerdown', outside, true);
+    return () => window.removeEventListener('pointerdown', outside, true);
+  });
+
+  function onenter(e: PointerEvent, pos: ToastPosition) {
+    if (e.pointerType !== 'touch') hovered = pos;
+  }
+
+  function ontap(e: MouseEvent, pos: ToastPosition) {
+    if ((e as PointerEvent).pointerType !== 'touch') return;
+    if (!(e.target as Element).closest('button')) touched = pos;
+  }
 
   $effect(() => {
     store.hold?.(waiting ? waiting.split(' ') : []);
@@ -160,7 +198,8 @@
         class="viewport"
         role="presentation"
         data-position={pos}
-        onpointerenter={() => (hovered = pos)}
+        onpointerenter={(e) => onenter(e, pos)}
+        onclick={(e) => ontap(e, pos)}
         onpointerleave={() => (hovered = null)}
         onfocusin={(e) => onfocusin(e, pos)}
         {onfocusout}
@@ -173,12 +212,19 @@
             {look}
             expand={pos.startsWith('top') ? 'bottom' : 'top'}
             align={pos.endsWith('left') ? 'left' : pos.endsWith('center') ? 'center' : 'right'}
-            stackHovered={hovered === pos || focused === pos}
+            stackHovered={opened(pos)}
             urgent={urgent.includes(toast.color)}
             offset={places.get(toast.id)?.offset}
             tucked={places.get(toast.id)?.tucked}
+            depth={places.get(toast.id)?.depth}
+            leaves={places.get(toast.id)?.leaves}
+            cover={covers.get(pos)}
+            onwidth={(width) => (widths[toast.id] = width)}
             onheight={(height) => (heights[toast.id] = height)}
-            ongone={() => delete heights[toast.id]}
+            ongone={() => {
+              delete heights[toast.id];
+              delete widths[toast.id];
+            }}
             onrelease={release}
           />
         {/each}

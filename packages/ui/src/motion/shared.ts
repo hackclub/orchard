@@ -7,7 +7,7 @@ type Travel = Drive<'x' | 'y' | 'sx' | 'sy'>;
 
 type Entry = { key: string; el: HTMLElement; travel?: Travel };
 
-type Snapshot = { box: Box; velocity: Point };
+type Snapshot = { box: Box; velocity: Point & { sx: number; sy: number } };
 
 export type SharedStart = { x: number; y: number; sx: number; sy: number };
 
@@ -126,8 +126,14 @@ function travel(entry: Entry, from: Snapshot, level: MotionLevel) {
   const motion = drive(start, paint, 0.002);
   entry.travel = motion;
   paint(start, true);
-  motion.kick({ x: from.velocity.x, y: from.velocity.y });
-  motion.to({ x: 0, y: 0, sx: 1, sy: 1 }, 'glide', Math.hypot(start.x, start.y));
+  const to = el.getBoundingClientRect();
+  motion.kick({
+    x: from.velocity.x,
+    y: from.velocity.y,
+    sx: from.velocity.sx / Math.max(1, to.width),
+    sy: from.velocity.sy / Math.max(1, to.height)
+  });
+  motion.to({ x: 0, y: 0, sx: 1, sy: 1 }, 'expand', Math.hypot(start.x, start.y));
   return true;
 }
 
@@ -144,10 +150,16 @@ function capture(run: number, layer: boolean) {
       mark(entry.el, entry.key, run);
       layers += 1;
     }
-    const speed = entry.travel?.moving() ? entry.travel.velocities() : { x: 0, y: 0 };
+    const speed = entry.travel?.moving() ? entry.travel.velocities() : { x: 0, y: 0, sx: 0, sy: 0 };
+    const { offsetWidth = 0, offsetHeight = 0 } = entry.el;
     taken.set(entry.key, {
       box: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
-      velocity: { x: speed.x, y: speed.y }
+      velocity: {
+        x: speed.x,
+        y: speed.y,
+        sx: speed.sx * offsetWidth,
+        sy: speed.sy * offsetHeight
+      }
     });
   }
   return taken;

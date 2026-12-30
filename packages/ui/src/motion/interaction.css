@@ -410,8 +410,9 @@
 :where([data-grow]) {
   --_grow-time: var(--spring-snap-exit-duration);
   --_grow-curve: var(--spring-snap-exit);
+  --_grow-start: var(--grow-start);
   opacity: 0;
-  scale: calc(1 - (1 - var(--grow-start)) * var(--motion-move));
+  scale: calc(1 - (1 - var(--_grow-start)) * var(--motion-move));
   pointer-events: none;
   transition:
     opacity var(--fade-out) var(--curve-in),
@@ -419,9 +420,16 @@
     translate var(--_grow-time) var(--_grow-curve);
 }
 
+:where([data-grow='popover']) {
+  --_grow-start: var(--grow-start-popover);
+  --_grow-time: var(--spring-bounce-exit-duration);
+  --_grow-curve: var(--spring-bounce-exit);
+}
+
 :where([data-grow='dialog'], [data-grow='sheet']) {
-  --_grow-time: var(--spring-sheet-exit-duration);
-  --_grow-curve: var(--spring-sheet-exit);
+  --_grow-start: var(--grow-start-dialog);
+  --_grow-time: var(--spring-expand-exit-duration);
+  --_grow-curve: var(--spring-expand-exit);
 }
 
 :where([data-grow][data-grow-edge]) {
@@ -460,11 +468,17 @@
     translate var(--_grow-time) var(--_grow-curve);
 }
 
-:where(
-  [data-grow='dialog'][data-open],
-  [data-grow='sheet'][data-open],
-  [data-grow][data-grow-edge][data-open]
-) {
+:where([data-grow='popover'][data-open]) {
+  --_grow-time: var(--spring-bounce-duration);
+  --_grow-curve: var(--spring-bounce);
+}
+
+:where([data-grow='dialog'][data-open], [data-grow='sheet'][data-open]) {
+  --_grow-time: var(--spring-expand-duration);
+  --_grow-curve: var(--spring-expand);
+}
+
+:where([data-grow][data-grow-edge][data-open]) {
   --_grow-time: var(--spring-sheet-duration);
   --_grow-curve: var(--spring-sheet);
 }
@@ -472,7 +486,7 @@
 @starting-style {
   :where([data-grow][data-open]) {
     opacity: 0;
-    scale: calc(1 - (1 - var(--grow-start)) * var(--motion-move));
+    scale: calc(1 - (1 - var(--_grow-start)) * var(--motion-move));
   }
 
   :where([data-grow][data-grow-edge][data-open]) {
@@ -501,8 +515,16 @@
   position: relative;
 }
 
+:where([data-swiping]) {
+  user-select: none;
+}
+
 :where([data-resizing]) {
   overflow: clip;
+}
+
+:where([data-resizing][data-spills]) {
+  overflow: visible;
 }
 
 :where([data-resizing='grid']) {

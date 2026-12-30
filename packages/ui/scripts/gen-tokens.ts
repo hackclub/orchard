@@ -75,6 +75,8 @@ function interaction(): string[] {
     `--stagger-cap: ${STAGGER.cap};`,
     `--stagger-rise: ${STAGGER.rise}px;`,
     `--grow-start: ${GROW.start};`,
+    `--grow-start-popover: ${GROW.popover};`,
+    `--grow-start-dialog: ${GROW.dialog};`,
     `--arrive-start: ${ARRIVE.start};`,
     `--arrive-lag: ${timed(ARRIVE.lag)};`
   );
