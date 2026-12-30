@@ -77,7 +77,7 @@ for (const path of [
   });
 
 for (const [play, end, result, moved] of [
-  ['Play a deploy', 6000, 'Storefront deployed', []],
+  ['Play a deploy', 6000, 'Storefront deployed', ['DIV lift scale']],
   ['Play a failure', 3600, 'Storefront failed', ['DIV lift translate']]
 ] as const)
   test(`${play}: the island changes its words in place`, async ({ page }) => {

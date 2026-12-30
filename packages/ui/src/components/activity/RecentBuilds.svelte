@@ -9,7 +9,16 @@
   import ActivityMark from './ActivityMark.svelte';
   import PhaseBar from './PhaseBar.svelte';
   import { arrivals, sweepIn } from './motion.svelte';
-  import { ago, clock, phaseAt, phaseColor, phaseMiddle, phaseShares, phaseTime } from './phase';
+  import {
+    PHASE_BAR,
+    ago,
+    clock,
+    phaseAt,
+    phaseColor,
+    phaseMiddle,
+    phaseShares,
+    phaseTime
+  } from './phase';
   import type { ActivityPhase, RecentBuild, RecentBuildsProps } from './types';
   import { tip } from '../overlays/tip.svelte';
 
@@ -60,9 +69,18 @@
 
   const shares = $derived(phaseShares(phases.map((phase) => phaseTime(phase, now))));
 
+  const { inset } = PHASE_BAR;
+
   function pick(e: PointerEvent) {
     const { left, width } = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    hovered = phases[phaseAt(shares, e.clientX - left, width)]?.id ?? null;
+    hovered = phases[phaseAt(shares, e.clientX - left - inset, width - inset * 2)]?.id ?? null;
+  }
+
+  let swept = false;
+  function sweepOnce(bar: HTMLElement) {
+    if (swept) return;
+    swept = true;
+    sweepIn(bar);
   }
 
   function swap(el: HTMLElement) {
@@ -96,7 +114,8 @@
       caret.style.opacity = '0';
       return;
     }
-    const middle = phaseMiddle(shares, phases.indexOf(focused), caret.parentElement!.clientWidth);
+    const room = caret.parentElement!.clientWidth - inset * 2;
+    const middle = inset + phaseMiddle(shares, phases.indexOf(focused), room);
     caret.style.transform = `translateX(${middle}px)`;
     caret.style.opacity = '1';
   });
@@ -140,15 +159,17 @@
         {/if}
       </span>
       {#if phases.length > 1 && total > 0}
-        <span class="phase-track" {@attach hoverTrack}>
-          <PhaseBar
-            {phases}
-            {now}
-            running={live}
-            failed={featured.status.kind === 'error'}
-            chosen={hovered}
-            enter={sweepIn}
-          />
+        <span class="phase-track" style:--bar="{PHASE_BAR.height}px" {@attach hoverTrack}>
+          {#key featuredId}
+            <PhaseBar
+              {phases}
+              {now}
+              running={live}
+              failed={featured.status.kind === 'error'}
+              chosen={hovered}
+              enter={sweepOnce}
+            />
+          {/key}
           <span class="caret" aria-hidden="true" bind:this={caret}></span>
         </span>
       {/if}
@@ -267,7 +288,7 @@
   }
   .caret {
     position: absolute;
-    top: calc(0.5rem + var(--progress-height) + 3px);
+    top: calc(0.5rem + var(--bar) + 3px);
     left: -3px;
     width: 6px;
     height: 3px;

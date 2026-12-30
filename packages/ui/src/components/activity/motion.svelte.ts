@@ -1,12 +1,13 @@
 import { untrack } from 'svelte';
 import type { TransitionConfig } from 'svelte/transition';
 import { springProgress } from '../../motion/index';
-import { ARRIVE, EASE, STAGGER, tempo } from '../../tokens/springs';
+import { ARRIVE, EASE, FADE, MORPH_BLUR, STAGGER, tempo } from '../../tokens/springs';
 import { motionLevel, springTiming } from '../overlays/motion.svelte';
 import { shareRoom } from '../overlays/room.svelte';
 
 const SWEEP = 340;
 const LEAVE = 'leave';
+const SWAP_CLEAR = 32;
 
 function fade(el: HTMLElement) {
   el.animate({ opacity: [0, 1] }, { ...springTiming('glide'), fill: 'backwards' });
@@ -60,6 +61,36 @@ export function arrivals() {
         waiting = next;
       });
     };
+}
+
+export function swapOut(node: HTMLElement): TransitionConfig {
+  const level = motionLevel();
+  node.ariaHidden = 'true';
+  if (level === 'off') return { duration: 0 };
+  const { opacity, filter } = getComputedStyle(node);
+  const duration = FADE.out * tempo();
+  const frames: PropertyIndexedKeyframes = { opacity: [opacity, '0'] };
+  if (level === 'full') frames.filter = [filter, `blur(${MORPH_BLUR}px)`];
+  const gone = node.animate(frames, { duration, fill: 'forwards' });
+  gone.startTime = document.timeline.currentTime;
+  return { duration };
+}
+
+export function swapIn(_node: HTMLElement): TransitionConfig {
+  const level = motionLevel();
+  if (level === 'off') return { duration: 0 };
+  const delay = (FADE.out + SWAP_CLEAR) * tempo();
+  if (level === 'reduced')
+    return { delay, duration: FADE.in * tempo(), css: (t) => `opacity: ${t.toFixed(4)}` };
+  const { duration, at } = springProgress('pop');
+  return {
+    delay,
+    duration,
+    css: (t) => {
+      const seen = Math.min(1, Math.max(0, at(t * duration)));
+      return `opacity: ${seen.toFixed(4)}; filter: blur(${((1 - seen) * MORPH_BLUR).toFixed(2)}px)`;
+    }
+  };
 }
 
 export function fold(
