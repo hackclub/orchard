@@ -187,6 +187,12 @@ describe('phase bar', () => {
     expect(phaseShares([0, 0], 0.5)).toEqual([0.25, 0.25]);
     const [short] = phaseShares([1, 100_000]);
     expect(short).toBeGreaterThan(0.02);
+    const early = phaseShares([1200, 60_000], 0.2);
+    expect(early[0]).toBeCloseTo(0.03);
+    expect(early[0] + early[1]).toBeCloseTo(0.2);
+    const crowd = phaseShares([1, 1, 2000, 100_000, 1], 0.16);
+    expect(Math.min(...crowd)).toBeGreaterThanOrEqual(0.03);
+    expect(crowd.reduce((sum, share) => sum + share, 0)).toBeCloseTo(0.16);
   });
 
   it('finds the phase under the pointer', () => {

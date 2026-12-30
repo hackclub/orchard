@@ -8,6 +8,7 @@
   import ActivityMark from './ActivityMark.svelte';
   import ActivityMeter from './ActivityMeter.svelte';
   import Announcer from './Announcer.svelte';
+  import NumberRoll from '../content/NumberRoll.svelte';
   import PhaseBar from './PhaseBar.svelte';
   import { islandRoom, swapIn, swapOut } from './motion.svelte';
   import { LABELS, announcements, clock, elapsed, headline, stateOf, timed } from './phase';
@@ -126,10 +127,12 @@
     return t * t * (3 - 2 * t);
   };
 
-  const px = (v: number) => `${Math.round(v * 100) / 100}px`;
+  const round = (v: number) => Math.round(v * 10) / 10;
+  const px = (v: number) => `${round(v)}px`;
   const sc = (v: number) => Math.max(0, v).toFixed(4);
 
-  function plate(x: number, w: number, h: number, r: number) {
+  function plate(...at: [number, number, number, number]) {
+    const [x, w, h, r] = at.map(round);
     const k = sc((2 * r) / cornerW);
     const [right, bottom] = [px(x + w - 2 * r), px(h - 2 * r)];
     return [
@@ -226,9 +229,13 @@
     untrack(() => drive(split, target, name));
   });
 
+  let measured = false;
   $effect(() => {
     const target = sheetH;
-    untrack(() => cardH.to(target, 'morph', grow.current < 0.01 || motionLevel() !== 'full'));
+    untrack(() =>
+      cardH.to(target, 'morph', !measured || grow.current < 0.01 || motionLevel() !== 'full')
+    );
+    measured = !!sheet;
   });
 
   $effect(() => {
@@ -558,7 +565,9 @@
                           out:swapOut>{stateOf(f, labels)}</span
                         >{/key}</span
                     >
-                    {#if timed(f)}<span class="sheet-clock">{clock(elapsed(f, now))}</span>{/if}
+                    {#if timed(f)}<span class="sheet-clock"
+                        ><NumberRoll value={clock(elapsed(f, now))} /></span
+                      >{/if}
                     <span class="cell">{@render meter(f)}</span>
                   </span>
                 </div>
@@ -950,7 +959,7 @@
     gap: var(--gap-row);
   }
   .sheet-names {
-    flex: 1;
+    flex: 0 1 auto;
   }
   .sheet-who {
     display: flex;
@@ -977,11 +986,14 @@
   }
   .sheet-state {
     display: flex;
-    flex-shrink: 0;
+    flex: 1 0 auto;
     align-items: center;
     gap: 0.375rem;
     color: var(--island-muted);
     font-size: var(--text-callout);
+  }
+  .sheet-state > .cell--end {
+    flex: 1;
   }
   .sheet-word--success {
     color: var(--island-ok);
@@ -991,8 +1003,6 @@
     font-weight: var(--weight-semibold);
   }
   .sheet-clock {
-    min-width: 3ch;
-    text-align: end;
     text-box: trim-both cap alphabetic;
     color: var(--island-muted);
     font-variant-numeric: tabular-nums;

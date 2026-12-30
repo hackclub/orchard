@@ -3,7 +3,8 @@
   import type { ProgressTone } from '../../contracts';
   import ProgressTrack from '../content/ProgressTrack.svelte';
   import { swapIn, swapOut } from './motion.svelte';
-  import { clock, phaseShares, phaseTime, phaseTone } from './phase';
+  import { motionLevel, springTiming } from '../../motion/index';
+  import { PHASE_BAR, clock, phaseShares, phaseTime, phaseTone } from './phase';
   import type { ActivityPhase } from './types';
 
   let {
@@ -26,8 +27,9 @@
     enter?: Attachment<HTMLElement>;
   } = $props();
 
-  type Birth = { from: number; gaps: number };
-  type Laid = { ids: string[]; end: number; run: number; births: Map<string, Birth> };
+  type Span = { left: number; right: number };
+
+  const FLOW = 'flow';
 
   const timed = $derived(phases.map((phase) => ({ phase, ms: phaseTime(phase, now) })));
   const shares = $derived(
@@ -41,16 +43,75 @@
   const ends = $derived(shares.map((_, i) => shares.slice(0, i + 1).reduce((a, b) => a + b, 0)));
   const gaps = $derived(phases.length - 1);
 
-  let last: Laid | undefined;
-  const laid = $derived.by(() => {
+  const layout = $derived(`${ends.join(' ')} ${phases.map(({ id }) => id).join(' ')}`);
+
+  let flow = $state<HTMLElement>();
+  let known: string[] = [];
+  const run = $derived.by(() => {
     const ids = phases.map(({ id }) => id);
-    const kept = last?.ids.every((id) => ids.includes(id)) ?? true;
-    const births = new Map(kept ? last?.births : undefined);
-    if (last && kept)
-      for (const id of ids)
-        if (!last.ids.includes(id)) births.set(id, { from: last.end, gaps: last.ids.length - 1 });
-    return (last = { ids, end: share, run: (last?.run ?? 0) + (kept ? 0 : 1), births });
+    const kept = known.every((id) => ids.includes(id));
+    known = ids;
+    return kept ? runs : ++runs;
   });
+  let runs = 0;
+  let before: { flow: HTMLElement; ids: string[]; spans: Span[] } | undefined;
+  let laid: string[] = [];
+
+  function spans(el: HTMLElement): Span[] {
+    const box = el.getBoundingClientRect();
+    const scale = box.width / el.offsetWidth || 1;
+    return [...el.querySelectorAll('.cap')].map((cap) => ({
+      left: (cap.firstElementChild!.getBoundingClientRect().left - box.left) / scale,
+      right: (cap.getBoundingClientRect().right - box.left) / scale
+    }));
+  }
+
+  const place = ({ left, right }: Span, width: number) => [
+    `translateX(${(right - width).toFixed(2)}px)`,
+    `translateX(${(left - right + width).toFixed(2)}px)`
+  ];
+
+  $effect.pre(() => {
+    void layout;
+    before =
+      flow && laid.length && motionLevel() !== 'off'
+        ? { flow, ids: laid, spans: spans(flow) }
+        : undefined;
+  });
+
+  $effect(() => {
+    void layout;
+    const from = before;
+    before = undefined;
+    laid = phases.map(({ id }) => id);
+    if (!flow || from?.flow !== flow) return;
+    const full = motionLevel() === 'full';
+    const width = flow.offsetWidth;
+    const caps = [...flow.querySelectorAll<HTMLElement>('.cap')];
+    for (const cap of caps)
+      for (const el of [cap, cap.firstElementChild!])
+        for (const old of el.getAnimations()) if (old.id === FLOW) old.cancel();
+    const to = spans(flow);
+    const old = laid.map((id) => from.spans[from.ids.indexOf(id)]);
+    if (full && old.every((span, i) => span && far(span, to[i]) < 0.5)) return;
+    let end = 0;
+    caps.forEach((cap, i) => {
+      if (!full) {
+        if (!old[i]) cap.animate({ opacity: [0, 1] }, springTiming('glide'));
+        return;
+      }
+      const born = end + (i ? PHASE_BAR.gap : 0);
+      const start = old[i] ?? { left: born, right: born };
+      end = start.right;
+      const [a, b] = [place(start, width), place(to[i], width)];
+      [cap, cap.firstElementChild!].forEach((el, k) => {
+        el.animate({ transform: [a[k], b[k]] }, springTiming('glide')).id = FLOW;
+      });
+    });
+  });
+
+  const far = (a: Span, b: Span) =>
+    Math.max(Math.abs(a.left - b.left), Math.abs(a.right - b.right));
 
   const toneOf = (phase: ActivityPhase): ProgressTone =>
     failed && phase.id === current ? 'error' : phaseTone(phase.tone);
@@ -59,18 +120,19 @@
 {#if phases.length}
   <span
     class="bar"
+    style:--track-height="{PHASE_BAR.height}px"
+    style:--inset="{PHASE_BAR.inset}px"
+    style:--gap="{PHASE_BAR.gap}px"
     role="img"
     aria-label={timed.map(({ phase, ms }) => `${phase.label} ${clock(ms)}`).join(', ')}
   >
     <ProgressTrack value={running ? share : 1} tone={failed ? 'error' : 'neutral'}>
-      {#key laid.run}
+      {#key run}
         <span class="run" in:swapIn out:swapOut>
-          <span class="flow" class:flow--chosen={chosen !== null} {@attach enter}>
+          <span class="flow" class:flow--chosen={chosen !== null} bind:this={flow} {@attach enter}>
             {#each phases as phase, i (phase.id)}
-              {@const birth = laid.births.get(phase.id)}
               <span
                 class="segment"
-                class:segment--born={birth}
                 class:segment--live={running && phase.id === current}
                 class:segment--unknown={unknown}
                 class:segment--on={phase.id === chosen}
@@ -79,8 +141,6 @@
                 style:--end={ends[i]}
                 style:--index={i}
                 style:--gaps={gaps}
-                style:--from={birth?.from}
-                style:--from-gaps={birth?.gaps}
                 ><span class="cap" data-allow-clip
                   ><span class="ink"><span class="sheen" data-allow-clip></span></span></span
                 ></span
@@ -95,9 +155,6 @@
 
 <style>
   .bar {
-    --track-height: 0.5rem;
-    --inset: 2px;
-    --gap: 2px;
     display: block;
   }
   .run,
@@ -112,11 +169,10 @@
     --room: calc(100% - var(--gaps) * var(--gap));
     --left: calc(var(--start) * var(--room) + var(--index) * var(--gap));
     --right: calc(var(--end) * var(--room) + var(--index) * var(--gap));
-    --born: calc(var(--from) * (100% - var(--from-gaps) * var(--gap)) + var(--index) * var(--gap));
     position: absolute;
     inset: 0;
     pointer-events: none;
-    transform-origin: left center;
+    transform-origin: var(--left) center;
   }
   .cap,
   .ink {
@@ -127,25 +183,11 @@
   .cap {
     overflow: hidden;
     transform: translateX(calc(var(--right) - 100%));
-    transition:
-      transform calc(var(--spring-glide-duration) * var(--motion-move)) var(--spring-glide),
-      opacity var(--fade-in) var(--curve-out);
   }
   .ink {
     background: var(--phase);
     transform: translateX(calc(var(--left) - var(--right) + 100%));
-    transition:
-      transform calc(var(--spring-glide-duration) * var(--motion-move)) var(--spring-glide),
-      background-color var(--fade-color) var(--curve-out);
-  }
-  @starting-style {
-    .segment--born .cap {
-      opacity: 0;
-      transform: translateX(calc(var(--born) - 100%));
-    }
-    .segment--born .ink {
-      transform: translateX(100%);
-    }
+    transition: background-color var(--fade-color) var(--curve-out);
   }
   .flow--chosen .segment:not(.segment--on) .ink {
     background: color-mix(in oklab, var(--phase), var(--bg-surface) 38%);

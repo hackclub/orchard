@@ -94,15 +94,24 @@ export function announce(said: Announced[], events: Announcement[], key: () => n
   return [...kept, ...fresh.map((event) => ({ ...event, key: key() }))];
 }
 
+export const PHASE_BAR = { height: 8, inset: 2, gap: 2 } as const;
+
 const LEAST = 0.03;
 
 export function phaseShares(times: readonly number[], progress = 1) {
   const room = Math.min(1, Math.max(LEAST * times.length, progress));
   const total = times.reduce((sum, ms) => sum + ms, 0);
   if (!(total > 0)) return times.map(() => room / times.length);
-  const weights = times.map((ms) => Math.max(ms, total * LEAST));
-  const heavy = weights.reduce((sum, weight) => sum + weight, 0);
-  return weights.map((weight) => (weight / heavy) * room);
+  const short = new Set<number>();
+  for (;;) {
+    const long = times.reduce((sum, ms, i) => (short.has(i) ? sum : sum + ms), 0);
+    const left = room - LEAST * short.size;
+    const shares = times.map((ms, i) => (short.has(i) ? LEAST : (ms / long) * left));
+    const under = shares.flatMap((share, i) => (!short.has(i) && share < LEAST ? [i] : []));
+    if (!under.length || short.size + under.length >= times.length)
+      return under.length ? times.map(() => room / times.length) : shares;
+    for (const i of under) short.add(i);
+  }
 }
 
 export function phaseSpans(shares: readonly number[], width: number, gap = 2) {

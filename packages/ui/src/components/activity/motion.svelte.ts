@@ -9,6 +9,7 @@ import { shareRoom } from '../overlays/room.svelte';
 const SWEEP = 340;
 const LEAVE = 'leave';
 const SWAP_SCALE = 0.96;
+const SWAP_CLEAR = 32;
 
 function fade(el: HTMLElement) {
   el.animate({ opacity: [0, 1] }, { ...springTiming('glide'), fill: 'backwards' });
@@ -85,7 +86,7 @@ export function swapOut(node: HTMLElement): TransitionConfig {
 export function swapIn(_node: HTMLElement): TransitionConfig {
   const level = motionLevel();
   if (level === 'off') return { duration: 0 };
-  const delay = FADE.out * tempo();
+  const delay = (FADE.out + SWAP_CLEAR) * tempo();
   if (level === 'reduced')
     return { delay, duration: FADE.in * tempo(), css: (t) => `opacity: ${t.toFixed(4)}` };
   const { duration, at } = springProgress('pop');
