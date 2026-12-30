@@ -12,10 +12,11 @@ const stays = (item: HTMLElement) => item.isConnected && !item.closest('[inert]'
 
 const showing = (layer: HTMLElement) => layer.isConnected && layer.checkVisibility();
 
-function controlIn(item: HTMLElement) {
+function controlIn(item: HTMLElement, first?: string) {
   const controls = [...item.querySelectorAll<HTMLElement>(CONTROL)];
   if (item.matches(CONTROL)) controls.unshift(item);
-  return controls.find((control) => control.tabIndex >= 0 && usable(control));
+  const open = controls.filter((control) => control.tabIndex >= 0 && usable(control));
+  return open.find((control) => first && control.matches(first)) ?? open[0];
 }
 
 function itemsOf(list: HTMLElement) {
@@ -43,7 +44,7 @@ function waitForRelease() {
   );
 }
 
-export function keepFocus(rest?: () => HTMLElement | undefined) {
+export function keepFocus(rest?: () => HTMLElement | undefined, first?: string) {
   return (list: HTMLElement) => {
     let held: HTMLElement | undefined;
     let control: HTMLElement | undefined;
@@ -69,7 +70,7 @@ export function keepFocus(rest?: () => HTMLElement | undefined) {
         ...now.slice(0, at).reverse()
       ];
       for (const item of near) {
-        const next = controlIn(item);
+        const next = controlIn(item, first);
         if (next) return next;
       }
       const other = rest?.();
@@ -93,12 +94,12 @@ export function keepFocus(rest?: () => HTMLElement | undefined) {
         activeElement !== document.body &&
         !gone.contains(activeElement) &&
         !layer?.contains(activeElement);
-      if (!elsewhere && list.isConnected && !list.closest('[inert]')) {
-        const target = land(gone);
-        forget();
-        target.focus();
-        waitForRelease();
-      } else forget();
+      const stands = list.isConnected && !list.closest('[inert]');
+      const target = elsewhere ? undefined : stands ? land(gone) : rest?.();
+      forget();
+      if (!target || (!stands && !usable(target))) return;
+      target.focus();
+      waitForRelease();
     };
 
     function closed() {
@@ -157,6 +158,7 @@ export function keepFocus(rest?: () => HTMLElement | undefined) {
     changed.observe(list, { childList: true, subtree: true, attributeFilter: ['inert'] });
     return () => {
       clearTimeout(timer);
+      if (changed.takeRecords().length) settle();
       forget();
       changed.disconnect();
       document.removeEventListener('focusin', focused);

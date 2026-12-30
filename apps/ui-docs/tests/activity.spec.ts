@@ -664,8 +664,10 @@ function dismissOne(box: Locator, time = 1200) {
           if (frame.opacity !== undefined) note(seen.faded, String(frame.opacity));
       note(seen.next, Math.round(next.getBoundingClientRect().top - top));
       note(seen.recent, Math.round(recent.getBoundingClientRect().top - top));
-      const { height, bottom } = sheet.getBoundingClientRect();
-      note(tall, Math.round(height));
+      const { bottom } = (
+        sheet.closest('.sheet-window[data-moving]') ?? sheet
+      ).getBoundingClientRect();
+      note(tall, Math.round(bottom - top));
       drift.push(
         Math.abs(bottom - Math.max(...pieces.map((el) => el.getBoundingClientRect().bottom)))
       );

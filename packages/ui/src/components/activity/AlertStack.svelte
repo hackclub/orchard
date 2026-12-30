@@ -12,6 +12,7 @@
     type Carried
   } from '../../motion/index';
   import { Button } from '../forms';
+  import { keepFocus } from '../lists/focus';
   import Announcer from './Announcer.svelte';
   import { fold } from './motion.svelte';
   import { alertEvents } from './phase';
@@ -76,6 +77,7 @@
   });
 
   let section = $state<HTMLElement>();
+  let before: HTMLElement | undefined;
   let speeds: [Element, Carried][] = [];
   const cards = () => [...(section?.querySelectorAll(':scope > .note') ?? [])];
 
@@ -133,10 +135,15 @@
       style:--count={sorted.length}
       onpointerenter={enter}
       onpointerleave={leave}
-      onfocusin={() => (focused = true)}
+      onfocusin={(e) => {
+        focused = true;
+        if (e.relatedTarget instanceof HTMLElement && !section?.contains(e.relatedTarget))
+          before = e.relatedTarget;
+      }}
       onfocusout={(e) => {
         if (!(e.currentTarget as HTMLElement).contains(e.relatedTarget as Node)) focused = false;
       }}
+      {@attach keepFocus(() => before, '.end button')}
     >
       <span class="pad" aria-hidden="true"></span>
       {#each sorted as alert, i (alert.id)}

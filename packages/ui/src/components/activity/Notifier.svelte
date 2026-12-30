@@ -12,6 +12,7 @@
     type Flight,
     type Lead
   } from '../../motion/index';
+  import { keepFocus } from '../lists/focus';
   import NumberRoll from '../content/NumberRoll.svelte';
   import { motionLevel, springTiming } from '../overlays/motion.svelte';
   import { settleDown } from '../data/list-motion';
@@ -57,6 +58,7 @@
     neck?: HTMLElement;
     face?: HTMLElement;
     faceIn?: HTMLElement;
+    window?: HTMLElement;
     from: Rect;
     to: Rect;
     size?: Rect;
@@ -97,12 +99,15 @@
   let budShown = $state.raw<ShownBud[]>([]);
   let headFaces = $state<HeadFace[]>([]);
   let now = $state(Date.now());
+  let away = $state(false);
   let windowWidth = $state(1024);
   let windowHeight = $state(768);
   let ownWidth = $state(1024);
   let root = $state<HTMLElement>();
   let headButton = $state<HTMLButtonElement>();
   let sheetEl = $state<HTMLElement>();
+
+  let before: HTMLElement | undefined;
 
   const blobs = new Map<string, Blob>();
   const plays = new WeakMap<Element, Map<string, Animation>>();
@@ -158,7 +163,9 @@
     });
   });
 
-  const ticking = $derived(open || activities.some((activity) => activity.status === 'running'));
+  const ticking = $derived(
+    !away && (open || activities.some((activity) => activity.status === 'running'))
+  );
 
   $effect.pre(() => {
     if (!ticking) return;
@@ -191,6 +198,18 @@
   });
 
   islandRoom(() => (inline || !activities.length ? 0 : (open ? sheetH : PILL) + GAP + 4));
+
+  $effect(() => {
+    if (!inline || !root) return;
+    const seen = new IntersectionObserver((entries) => (away = !entries.at(-1)!.isIntersecting), {
+      rootMargin: '100%'
+    });
+    seen.observe(root);
+    return () => {
+      seen.disconnect();
+      away = false;
+    };
+  });
 
   function openSheet() {
     if (!activities.length) return;
@@ -274,6 +293,7 @@
       } else {
         blob.face = el;
         blob.faceIn = el.querySelector<HTMLElement>('.face-in') ?? el;
+        blob.window = el.closest<HTMLElement>('.sheet-window') ?? undefined;
       }
       schedule();
       return () => {
@@ -342,22 +362,41 @@
     ];
   }
 
-  function faceOf(id: string, rc: Rect, size: Rect): { transform: string; clipPath?: string } {
-    if (id === 'sheet') {
-      const scale = Math.max(0.001, rc.w / size.w);
-      const cut = Math.max(0, size.h - rc.h / scale);
-      const round = Math.min(rc.r, rc.h / 2) / scale;
-      return {
-        transform: `translate(${px(rc.x)}, ${px(rc.y)}) scale(${sc(scale)})`,
-        clipPath: `inset(0px 0px ${px(cut)} 0px round ${px(round)})`
-      };
-    }
+  function faceOf(id: string, rc: Rect, size: Rect): string {
+    if (id === 'sheet')
+      return `translate(${px(rc.x)}, ${px(rc.y)}) scale(${sc(Math.max(0.001, rc.w / size.w))})`;
     const scale = Math.min(1, rc.w / size.w);
     const grown = id === 'head' ? (rc.h - PILL) / Math.max(1, sheetH - PILL) : 0;
     const open = Math.min(1, Math.max(0, grown * 2));
     const x = rc.x + lerp((rc.w - size.w * scale) / 2, HEAD_IN, open);
     const y = rc.y + (grown > 0 ? HEAD_IN * open : (rc.h - size.h * scale) / 2);
-    return { transform: `translate(${px(x)}, ${px(y)}) scale(${sc(scale)})` };
+    return `translate(${px(x)}, ${px(y)}) scale(${sc(scale)})`;
+  }
+
+  function slide(b: Blob, rects: Rect[], size: Rect, timing: KeyframeAnimationOptions) {
+    const { face, window: pane } = b;
+    if (!face || !pane) return undefined;
+    const scales = rects.map((rc) => Math.max(0.001, rc.w / size.w));
+    const tall = Math.ceil(Math.max(size.h, ...rects.map((rc, i) => rc.h / scales[i])));
+    pane.style.height = px(tall);
+    pane.dataset.moving = '';
+    play(
+      face,
+      'shape',
+      { transform: rects.map((rc, i) => `translateY(${px(tall - rc.h / scales[i])})`) },
+      timing
+    );
+    return play(
+      pane,
+      'shape',
+      {
+        transform: rects.map(
+          (rc, i) =>
+            `translate(${px(rc.x)}, ${px(rc.y + rc.h - tall * scales[i])}) scale(${sc(scales[i])})`
+        )
+      },
+      timing
+    );
   }
 
   function stop(el: Element, id: string) {
@@ -380,6 +419,11 @@
     return animation;
   }
 
+  function rest(mover: HTMLElement) {
+    delete mover.dataset.moving;
+    if (mover.matches('.sheet-window')) mover.style.height = '';
+  }
+
   function wears(id: string, rc: Rect) {
     return id === 'sheet' && Math.abs(rc.w - cardW) < 1;
   }
@@ -394,14 +438,13 @@
       el.style.transform = tf[i];
     });
     if (b.face) {
+      const mover = b.window ?? b.face;
       stop(b.face, 'shape');
-      stop(b.face, 'cut');
-      delete b.face.dataset.moving;
+      stop(mover, 'shape');
+      rest(mover);
       const size = b.size ?? rc;
       const still = motionLevel() !== 'full' && !id.startsWith('bud:');
-      const pose = faceOf(id, still ? size : rc, size);
-      b.face.style.transform = pose.transform;
-      b.face.style.clipPath = still || wears(id, rc) ? '' : (pose.clipPath ?? '');
+      mover.style.transform = faceOf(id, still ? size : rc, size);
       b.face.style.width = px(size.w);
       b.face.style.height = px(size.h);
     }
@@ -426,27 +469,48 @@
     );
   }
 
-  function fadeFace(b: Blob, on: boolean, delay = 0) {
+  function worn(b: Blob) {
+    const read = (el: Element, pseudo?: string) => getComputedStyle(el, pseudo).opacity;
+    return b.face && b.faceIn
+      ? { opacity: read(b.faceIn), veil: read(b.face, '::before') }
+      : undefined;
+  }
+
+  function fadeFace(b: Blob, on: boolean, was: ReturnType<typeof worn>, delay = 0) {
     b.faceOn = on;
-    const el = b.faceIn;
-    if (b.face) b.face.inert = !on;
-    if (!el) return;
-    const cur = Number(getComputedStyle(el).opacity);
+    const { face, faceIn: el } = b;
+    if (!el || !face || !was) return;
+    const { opacity: cur, veil } = was;
+    face.inert = !on;
     stop(el, 'fade');
+    stop(face, 'veil');
     el.style.opacity = on ? '1' : '0';
-    if (!ready || motionLevel() === 'off') return;
-    const blur = motionLevel() === 'full';
-    const kf: PropertyIndexedKeyframes = on
-      ? blur
-        ? { opacity: [cur, 1], filter: ['blur(4px)', 'blur(0px)'] }
-        : { opacity: [cur, 1] }
-      : blur
-        ? { opacity: [cur, 0], filter: ['blur(0px)', 'blur(4px)'] }
-        : { opacity: [cur, 0] };
-    play(el, 'fade', kf, {
+    if (on) face.style.visibility = '';
+    if (!ready || motionLevel() === 'off') {
+      if (!on) face.style.visibility = 'hidden';
+      return;
+    }
+    const timing: KeyframeAnimationOptions = {
       ...(on ? { ...springTiming('glide'), delay } : springTiming('settle')),
       fill: 'backwards'
-    });
+    };
+    const fade = play(el, 'fade', { opacity: [cur, on ? '1' : '0'] }, timing);
+    if (!on)
+      fade.finished.then(
+        () => (face.style.visibility = 'hidden'),
+        () => {}
+      );
+    if (motionLevel() !== 'full') return;
+    const start = on && cur === '0' ? '1' : veil;
+    play(
+      face,
+      'veil',
+      { opacity: [start, on ? '0' : '1'] },
+      {
+        ...timing,
+        pseudoElement: '::before'
+      }
+    );
   }
 
   function neckFrames(a: Rect, trip: Flight<Side>, detach: boolean): Keyframe[] {
@@ -551,28 +615,22 @@
       if (i === 0) b.anim = an;
     });
     if (b.face) {
+      const mover = b.window ?? b.face;
       stop(b.face, 'shape');
-      stop(b.face, 'cut');
+      stop(mover, 'shape');
       const size = b.size ?? to;
-      const poses = rects.map((rect) => faceOf(id, rect, size));
-      const end = poses.at(-1)!;
+      mover.style.transform = faceOf(id, to, size);
       b.face.style.width = px(size.w);
       b.face.style.height = px(size.h);
-      b.face.style.transform = end.transform;
-      const face = b.face;
-      const an = play(face, 'shape', { transform: poses.map((pose) => pose.transform) }, timing);
+      const an =
+        slide(b, rects, size, timing) ??
+        play(mover, 'shape', { transform: rects.map((rect) => faceOf(id, rect, size)) }, timing);
       if (!b.pieces.length) b.anim = an;
-      face.dataset.moving = '';
+      mover.dataset.moving = '';
       an.finished.then(
-        () => delete face.dataset.moving,
+        () => rest(mover),
         () => {}
       );
-      if (end.clipPath) {
-        const steady = wears(id, from) && wears(id, to);
-        b.face.style.clipPath = wears(id, to) ? '' : end.clipPath;
-        if (steady) play(face, 'cut', { height: trip.frames.h.map((h) => px(h)) }, timing);
-        else play(face, 'cut', { clipPath: poses.map((pose) => pose.clipPath!) }, timing);
-      }
     }
     if (appearing) fadeGroup(b, true);
     if (vanishing) fadeGroup(b, false, 'pop', VANISH_LEAD * tempo());
@@ -599,23 +657,28 @@
     if (!sameRect(b.to, t.rect)) move(id, b, t);
   }
 
-  function applyFace(b: Blob, t: Target) {
-    if (!b.faceApplied) {
-      b.faceApplied = true;
-      b.faceOn = false;
-      if (b.faceIn) b.faceIn.style.opacity = '0';
-      if (b.face) b.face.inert = true;
-    }
-    if (t.face !== b.faceOn) fadeFace(b, t.face, (b.group ? FACE_LEAD : FACE_LEAD_ALONE) * tempo());
+  function hideFace(b: Blob) {
+    if (b.faceApplied || !b.face) return;
+    b.faceApplied = true;
+    b.faceOn = false;
+    if (b.faceIn) b.faceIn.style.opacity = '0';
+    b.face.inert = true;
+    b.face.style.visibility = 'hidden';
   }
 
   function apply() {
-    for (const [id, target] of plan) {
+    const shown = [...plan].flatMap(([id, target]) => {
       const blob = blobs.get(id);
-      if (!blob) continue;
+      return blob ? [{ id, blob, target }] : [];
+    });
+    for (const { blob } of shown) hideFace(blob);
+    const turning = shown
+      .filter(({ blob, target }) => blob.face && target.face !== blob.faceOn)
+      .map(({ blob, target }) => ({ blob, on: target.face, was: worn(blob) }));
+    for (const { id, blob, target } of shown)
       if (blob.group || (blob.face && id === 'sheet')) applyShape(id, blob, target);
-      if (blob.face) applyFace(blob, target);
-    }
+    for (const { blob, on, was } of turning)
+      fadeFace(blob, on, was, (blob.group ? FACE_LEAD : FACE_LEAD_ALONE) * tempo());
   }
 
   function measure(set: (el: HTMLElement) => void) {
@@ -647,7 +710,7 @@
   function blurIn(el: HTMLElement, delay = 0) {
     if (!ready || motionLevel() === 'off') return;
     const frames: PropertyIndexedKeyframes =
-      motionLevel() === 'full'
+      motionLevel() === 'full' && !open
         ? { opacity: [0, 1], filter: ['blur(4px)', 'blur(0px)'] }
         : { opacity: [0, 1] };
     el.animate(frames, { ...springTiming('glide'), delay, fill: 'backwards' });
@@ -674,7 +737,7 @@
           const drop = () => (headFaces = headFaces.filter((face) => face.key !== key));
           if (!ready || motionLevel() === 'off') return drop();
           const frames: PropertyIndexedKeyframes =
-            motionLevel() === 'full'
+            motionLevel() === 'full' && !open
               ? { opacity: [1, 0], filter: ['blur(0px)', 'blur(4px)'] }
               : { opacity: [1, 0] };
           leave(el, frames, drop);
@@ -734,7 +797,12 @@
 <div
   class="notifier {className}"
   class:notifier--inline={inline}
+  class:notifier--away={away}
   bind:this={root}
+  onfocusin={(e) => {
+    if (e.relatedTarget instanceof HTMLElement && !root?.contains(e.relatedTarget))
+      before = e.relatedTarget;
+  }}
   bind:clientWidth={ownWidth}
   style:left={inline ? undefined : `calc(50% + ${offsetLeft / 2}px)`}
   style:height={inline ? `${open ? sheetH : PILL}px` : undefined}
@@ -813,104 +881,112 @@
       </span>
     </button>
 
-    <div
-      class="face sheet"
-      class:sheet--scrolls={contentH > sheetMax}
-      id="{uid}-sheet"
-      role="dialog"
-      aria-label="Activity"
-      tabindex="-1"
-      bind:this={sheetEl}
-      {@attach part('sheet', 'face')}
-    >
-      <div class="face-in sheet-in" {@attach measureSheet}>
-        <ul class="lives" {@attach reflow()}>
-          {#each activities as live (live.id)}
-            <li
-              class="live"
-              in:arrive
-              out:depart={{ toward: 'left' }}
-              {@attach swipe({
-                sides: () => (inline ? ['left'] : ['left', 'right']),
-                enabled: () => !!ondismiss,
-                ondismiss: () => ondismiss?.(live.id)
-              })}
-            >
-              <div class="live-top">
-                {@render glyph(live)}
-                <span class="who">
-                  <span class="live-title line" {@attach tip(() => live.title)}>{live.title}</span>
-                  {#if live.context}
-                    <span class="context line" {@attach tip(() => live.context)}
-                      >{live.context}</span
+    <div class="sheet-window">
+      <div
+        class="face sheet"
+        class:sheet--scrolls={contentH > sheetMax}
+        id="{uid}-sheet"
+        role="dialog"
+        aria-label="Activity"
+        tabindex="-1"
+        bind:this={sheetEl}
+        {@attach part('sheet', 'face')}
+      >
+        <div class="face-in sheet-in" {@attach measureSheet}>
+          <ul
+            class="lives"
+            {@attach reflow()}
+            {@attach keepFocus(() => (activities.length ? sheetEl : before), '.act--dismiss')}
+          >
+            {#each activities as live (live.id)}
+              <li
+                class="live"
+                in:arrive
+                out:depart={{ toward: 'left' }}
+                {@attach swipe({
+                  sides: () => (inline ? ['left'] : ['left', 'right']),
+                  enabled: () => !!ondismiss,
+                  ondismiss: () => ondismiss?.(live.id)
+                })}
+              >
+                <div class="live-top">
+                  {@render glyph(live)}
+                  <span class="who">
+                    <span class="live-title line" {@attach tip(() => live.title)}>{live.title}</span
                     >
-                  {/if}
-                </span>
-                <span class="state line" data-tone={live.status}>{stateOf(live, labels)}</span>
-                {#if timed(live)}
-                  <span class="live-clock"><NumberRoll value={clock(elapsed(live, now))} /></span>
-                {/if}
-                {#if onopen || ondismiss}
-                  <span class="acts">
-                    {#if onopen}
-                      <button
-                        type="button"
-                        class="act"
-                        {@attach lift('control')}
-                        aria-label="{labels.open} {live.title}"
-                        {@attach tip(() => labels.open)}
-                        onclick={() => onopen(live.id)}><ArrowUpRight size={14} /></button
-                      >
-                    {/if}
-                    {#if ondismiss}
-                      <button
-                        type="button"
-                        class="act"
-                        {@attach lift('control')}
-                        aria-label="{labels.dismiss} {live.title}"
-                        {@attach tip(() => labels.dismiss)}
-                        onclick={() => ondismiss(live.id)}><X size={14} /></button
+                    {#if live.context}
+                      <span class="context line" {@attach tip(() => live.context)}
+                        >{live.context}</span
                       >
                     {/if}
                   </span>
-                {/if}
-              </div>
-              {#if live.phases?.length}
-                <div class="phases">
-                  <PhaseBar
-                    phases={live.phases}
-                    {now}
-                    running={live.status === 'running'}
-                    failed={live.status === 'error'}
-                    progress={live.status === 'success' ? 1 : live.progress}
-                    unknown={live.progress == null}
-                  />
+                  <span class="state line" data-tone={live.status}>{stateOf(live, labels)}</span>
+                  {#if timed(live)}
+                    <span class="live-clock"><NumberRoll value={clock(elapsed(live, now))} /></span>
+                  {/if}
+                  {#if onopen || ondismiss}
+                    <span class="acts">
+                      {#if onopen}
+                        <button
+                          type="button"
+                          class="act"
+                          {@attach lift('control')}
+                          aria-label="{labels.open} {live.title}"
+                          {@attach tip(() => labels.open)}
+                          onclick={() => onopen(live.id)}><ArrowUpRight size={14} /></button
+                        >
+                      {/if}
+                      {#if ondismiss}
+                        <button
+                          type="button"
+                          class="act act--dismiss"
+                          {@attach lift('control')}
+                          aria-label="{labels.dismiss} {live.title}"
+                          {@attach tip(() => labels.dismiss)}
+                          onclick={() => ondismiss(live.id)}><X size={14} /></button
+                        >
+                      {/if}
+                    </span>
+                  {/if}
                 </div>
-              {/if}
-              {#if live.message || live.detail}
-                <p class="message line">
-                  {live.message ?? ''}{#if live.detail}<span class="detail"
-                      >{live.message ? ' · ' : ''}{live.detail}</span
-                    >{/if}
-                </p>
-              {/if}
-            </li>
-          {/each}
-        </ul>
-        {#if notes.length}
-          <div class="recent" in:arrive out:depart {@attach settleDown}>
-            <span class="caption line" id="{uid}-recent">{recentLabel}</span>
-            <ul class="notes" aria-labelledby="{uid}-recent" {@attach reflow()}>
-              {#each notes as note (note.id)}
-                <li class="note" in:arrive out:depart>
-                  {@render toneGlyph(note.tone, true)}
-                  <span class="note-title line" {@attach tip(() => note.title)}>{note.title}</span>
-                  <span class="ago line">{ago(note.at, now)}</span>
-                </li>
-              {/each}
-            </ul>
-          </div>
-        {/if}
+                {#if live.phases?.length}
+                  <div class="phases">
+                    <PhaseBar
+                      phases={live.phases}
+                      {now}
+                      running={live.status === 'running'}
+                      failed={live.status === 'error'}
+                      progress={live.status === 'success' ? 1 : live.progress}
+                      unknown={live.progress == null}
+                    />
+                  </div>
+                {/if}
+                {#if live.message || live.detail}
+                  <p class="message line">
+                    {live.message ?? ''}{#if live.detail}<span class="detail"
+                        >{live.message ? ' · ' : ''}{live.detail}</span
+                      >{/if}
+                  </p>
+                {/if}
+              </li>
+            {/each}
+          </ul>
+          {#if notes.length}
+            <div class="recent" in:arrive out:depart {@attach settleDown}>
+              <span class="caption line" id="{uid}-recent">{recentLabel}</span>
+              <ul class="notes" aria-labelledby="{uid}-recent" {@attach reflow()}>
+                {#each notes as note (note.id)}
+                  <li class="note" in:arrive out:depart>
+                    {@render toneGlyph(note.tone, true)}
+                    <span class="note-title line" {@attach tip(() => note.title)}>{note.title}</span
+                    >
+                    <span class="ago line">{ago(note.at, now)}</span>
+                  </li>
+                {/each}
+              </ul>
+            </div>
+          {/if}
+        </div>
       </div>
     </div>
   </div>
@@ -933,6 +1009,14 @@
     top: auto;
     z-index: auto;
     width: 100%;
+  }
+  .notifier--away :global(*) {
+    animation: none !important;
+  }
+  @media screen {
+    .notifier--away > .matter {
+      visibility: hidden;
+    }
   }
   .notifier--inline > :is(.matter, .faces) {
     left: 50%;
@@ -996,6 +1080,17 @@
     outline: none;
     transform-origin: 0 0;
   }
+  .face::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    backdrop-filter: blur(4px);
+    border-radius: inherit;
+    corner-shape: inherit;
+    pointer-events: none;
+    z-index: 1;
+  }
   .face-in {
     opacity: 0;
     transition: translate calc(var(--hover-in) * var(--motion-move)) var(--curve-out);
@@ -1014,7 +1109,7 @@
   button.face:focus-visible .face-in {
     translate: 0 calc(var(--lift-rise-control) * var(--motion-move) * -1);
   }
-  .faces .face:global([data-moving]):focus-visible {
+  .faces :is(.face:global([data-moving]), .sheet-window:global([data-moving]) .face):focus-visible {
     outline-color: transparent;
   }
   button.face:focus-visible {
@@ -1134,6 +1229,18 @@
     place-items: center;
   }
 
+  .sheet-window {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--card-w);
+    transform-origin: 0 0;
+  }
+  .sheet-window:global([data-moving]) {
+    overflow: clip;
+    border-radius: calc(var(--radius-panel) * var(--corner-scale));
+    corner-shape: var(--corner);
+  }
   .sheet {
     width: var(--card-w);
     max-height: var(--sheet-max, none);

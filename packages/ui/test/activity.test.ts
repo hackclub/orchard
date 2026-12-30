@@ -1,6 +1,6 @@
 import { createRawSnippet, type Component } from 'svelte';
 import { render } from 'svelte/server';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
   AlertStack,
   AvatarStack,
@@ -13,7 +13,7 @@ import {
   type StackAlert
 } from '../src/components/activity';
 import type { Announced } from '../src/components/activity/types';
-import { shareRoom } from '../src/components/activity/motion.svelte';
+import { shareRoom, takenRoom } from '../src/components/overlays/room.svelte';
 import {
   LABELS,
   ago,
@@ -156,23 +156,15 @@ describe('alerts read out', () => {
 });
 
 describe('room for the islands', () => {
-  afterEach(() => vi.unstubAllGlobals());
-
   it('keeps the largest and lets go when none is left', () => {
-    const set = new Map<string, string>();
-    const style = {
-      setProperty: (name: string, value: string) => set.set(name, value),
-      removeProperty: (name: string) => set.delete(name)
-    };
-    vi.stubGlobal('document', { documentElement: { style } });
     const [notifier, island] = [Symbol(), Symbol()];
     shareRoom(notifier, 48);
     shareRoom(island, 200);
-    expect(set.get('--island-room')).toBe('200px');
+    expect(takenRoom()).toBe(200);
     shareRoom(island, 0);
-    expect(set.get('--island-room')).toBe('48px');
+    expect(takenRoom()).toBe(48);
     shareRoom(notifier, 0);
-    expect(set.size).toBe(0);
+    expect(takenRoom()).toBe(0);
   });
 });
 

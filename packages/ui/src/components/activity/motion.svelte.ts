@@ -3,6 +3,7 @@ import type { TransitionConfig } from 'svelte/transition';
 import { springProgress } from '../../motion/index';
 import { ARRIVE, EASE, STAGGER, tempo } from '../../tokens/springs';
 import { motionLevel, springTiming } from '../overlays/motion.svelte';
+import { shareRoom } from '../overlays/room.svelte';
 
 const SWEEP = 340;
 const LEAVE = 'leave';
@@ -101,16 +102,6 @@ export function stay(el: HTMLElement) {
   if (!exit) return;
   exit.onfinish = null;
   exit.cancel();
-}
-
-const rooms = new Map<symbol, number>();
-
-export function shareRoom(owner: symbol, room: number) {
-  if (room > 0) rooms.set(owner, room);
-  else rooms.delete(owner);
-  const { style } = document.documentElement;
-  if (rooms.size) style.setProperty('--island-room', `${Math.max(...rooms.values())}px`);
-  else style.removeProperty('--island-room');
 }
 
 export function islandRoom(height: () => number) {

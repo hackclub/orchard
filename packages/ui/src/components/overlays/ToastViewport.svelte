@@ -2,6 +2,7 @@
   import type { ToastPosition } from '../../contracts';
   import { tabbables } from './focus';
   import ToastItem from './ToastItem.svelte';
+  import { takenRoom } from './room.svelte';
   import { isTextField, matchesShortcut, typesText } from './keys';
   import { TOAST_GAP, TOAST_HEIGHT, TOAST_LIMIT, createTouchOrder, stackToasts } from './stack';
   import { DEFAULT_POSITION, toasts } from './toast';
@@ -210,6 +211,7 @@
         class="viewport"
         role="presentation"
         data-position={pos}
+        style:--island-room={pos.startsWith('top') && takenRoom() ? `${takenRoom()}px` : undefined}
         onpointerenter={(e) => onenter(e, pos)}
         onclick={(e) => ontap(e, pos)}
         onpointerleave={onleave}
