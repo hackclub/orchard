@@ -258,7 +258,7 @@ export function morphHeight(
       distance: Math.abs(next - from)
     });
     const mine = outer.animate(
-      { height: trip.frames.height.map((height) => `${Math.max(0, height).toFixed(2)}px`) },
+      trip.frames.height.map((height) => ({ height: `${Math.max(0, height).toFixed(2)}px` })),
       trip.duration
     );
     current = mine;
