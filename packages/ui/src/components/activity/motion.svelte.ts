@@ -69,13 +69,9 @@ export function swapOut(node: HTMLElement): TransitionConfig {
   if (level === 'off') return { duration: 0 };
   const { opacity, filter } = getComputedStyle(node);
   const duration = FADE.out * tempo();
-  const gone = node.animate(
-    {
-      opacity: [opacity, 0],
-      ...(level === 'full' && { filter: [filter, `blur(${MORPH_BLUR}px)`] })
-    },
-    { duration, fill: 'forwards' }
-  );
+  const frames: PropertyIndexedKeyframes = { opacity: [opacity, '0'] };
+  if (level === 'full') frames.filter = [filter, `blur(${MORPH_BLUR}px)`];
+  const gone = node.animate(frames, { duration, fill: 'forwards' });
   gone.startTime = document.timeline.currentTime;
   return { duration };
 }
