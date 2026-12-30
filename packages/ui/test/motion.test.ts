@@ -11,9 +11,14 @@ import {
   presenceCss,
   presencePose,
   reflowPlan,
+  rippleDelay,
+  seamOf,
   staggerDelay,
   staggerFrames
 } from '../src/motion/list';
+import { flight } from '../src/motion/flight';
+import { parseMove, project, rubberBand } from '../src/motion/momentum';
+import { swipeOffset, swipeSide } from '../src/motion/swipe';
 import { resizeFrames } from '../src/motion/resize';
 import { sharedStart } from '../src/motion/shared';
 import { atRest, stepSpring } from '../src/motion/spring';
@@ -27,6 +32,7 @@ import {
   SPRINGS,
   STAGGER,
   exitSpec,
+  fromBounce,
   physics,
   sampleSpring,
   type SpringSpec
@@ -59,17 +65,17 @@ describe('springs', () => {
   it('match the table in DESIGN.md', () => {
     const table: [keyof typeof CURVES, number, number, number, number][] = [
       ['press', 0.12, 1, 91, 0],
-      ['settle', 0.17, 1, 128, 0],
+      ['settle', 0.2, 1, 152, 0],
       ['track', 0.18, 1, 136, 0],
-      ['snap', 0.22, 0.88, 136, 0.003],
-      ['pop', 0.24, 0.78, 125, 0.02],
-      ['glide', 0.28, 0.92, 185, 0.001],
-      ['lift', 0.3, 0.86, 179, 0.005],
+      ['snap', 0.24, 0.85, 141, 0.006],
+      ['pop', 0.26, 0.75, 130, 0.028],
+      ['glide', 0.3, 0.82, 168, 0.011],
+      ['lift', 0.3, 0.78, 157, 0.02],
       ['morph', 0.3, 1, 227, 0],
-      ['bounce', 0.3, 0.8, 162, 0.015],
-      ['sheet', 0.36, 0.9, 230, 0.001],
-      ['bouncy', 0.32, 0.6, 266, 0.095],
-      ['cinematic', 0.7, 0.86, 417, 0.005]
+      ['bounce', 0.34, 0.75, 170, 0.028],
+      ['sheet', 0.38, 0.9, 243, 0.001],
+      ['bouncy', 0.34, 0.7, 157, 0.046],
+      ['cinematic', 0.7, 0.84, 402, 0.008]
     ];
     expect(Object.keys(CURVES).sort()).toEqual(table.map(([name]) => name).sort());
     for (const [name, response, damping, visible, over] of table) {
@@ -83,14 +89,14 @@ describe('springs', () => {
     const css = scopeVars(parseRules(readToken('springs.css')), ':root');
     for (const [name, spec] of Object.entries(SPRINGS)) {
       const exit = exitSpec(spec);
-      expect(exit.response, name).toBeCloseTo(spec.response * 0.65, 5);
+      expect(exit.response, name).toBeCloseTo(spec.response * 0.6, 5);
       expect(exit.damping, name).toBeGreaterThanOrEqual(1);
       expect(overshoot(exit), name).toBeLessThan(0.001);
       for (const suffix of ['', '-duration', '-exit', '-exit-duration'])
         expect(css[`--spring-${name}${suffix}`], `--spring-${name}${suffix}`).toBeTruthy();
     }
-    expect(exitSpec(SPRINGS.snap).response).toBeCloseTo(0.143, 3);
-    expect(exitSpec(SPRINGS.sheet).response).toBeCloseTo(0.234, 3);
+    expect(exitSpec(SPRINGS.snap).response).toBeCloseTo(0.144, 3);
+    expect(exitSpec(SPRINGS.sheet).response).toBeCloseTo(0.228, 3);
   });
 
   it('pace a long move a little slower, never more than 1.25', () => {
@@ -100,13 +106,13 @@ describe('springs', () => {
     expect(pace(480)).toBeCloseTo(1.125, 5);
     expect(pace(720)).toBe(1.25);
     expect(pace(4000)).toBe(1.25);
-    expect(SPRINGS.glide.response * pace(4000)).toBeCloseTo(0.35, 5);
+    expect(SPRINGS.glide.response * pace(4000)).toBeCloseTo(0.375, 5);
   });
 
   it('time a spring for each tier', () => {
     const full = springTiming('glide', { level: 'full' });
     expect(full.easing).toMatch(/^linear\(/);
-    expect(full.duration).toBeGreaterThan(185);
+    expect(full.duration).toBeGreaterThan(168);
     expect(springTiming('glide', { level: 'full', exit: true }).duration).toBeLessThan(
       full.duration
     );
@@ -264,15 +270,15 @@ describe('grow', () => {
     expect(first.left - 140).toBeCloseTo((panel.left - 140) * GROW.start, 6);
   });
 
-  it('opens overlays on snap and dialogs and sheets on sheet', () => {
+  it('opens menus on snap, popovers on bounce and dialogs on expand', () => {
     expect(GROW_SPRING).toEqual({
       menu: 'snap',
-      popover: 'snap',
+      popover: 'bounce',
       tooltip: 'snap',
-      dialog: 'sheet',
-      sheet: 'sheet'
+      dialog: 'expand',
+      sheet: 'expand'
     });
-    expect(GROW.start).toBe(0.9);
+    expect(GROW).toEqual({ start: 0.9, popover: 0.72, dialog: 0.84 });
   });
 });
 
@@ -288,11 +294,11 @@ describe('lists', () => {
     });
   });
 
-  it('arrives from 0.96 and never from nothing', () => {
+  it('arrives from 0.94 and never from nothing', () => {
     expect(presencePose(0, 'full')).toEqual({ opacity: 0, scale: ARRIVE.start });
     expect(presencePose(1, 'full')).toEqual({ opacity: 1, scale: 1 });
     expect(presencePose(1.02, 'full').opacity).toBe(1);
-    expect(presenceCss(0.5, 'full')).toBe('opacity: 0.5000; scale: 0.9800');
+    expect(presenceCss(0.5, 'full')).toBe('opacity: 0.5000; scale: 0.9700');
   });
 
   it('turns a row around from the opacity and scale it has', () => {
@@ -331,10 +337,10 @@ describe('lists', () => {
   });
 
   it('opens an edge panel on sheet whatever its kind', () => {
-    expect(growSpring('popover')).toBe('snap');
+    expect(growSpring('popover')).toBe('bounce');
     expect(growSpring('menu')).toBe('snap');
     expect(growSpring('popover', 'bottom')).toBe('sheet');
-    expect(growSpring('sheet')).toBe('sheet');
+    expect(growSpring('sheet')).toBe('expand');
     const css = readFileSync(
       join(import.meta.dirname, '..', 'src', 'motion', 'interaction.css'),
       'utf8'
@@ -371,6 +377,71 @@ describe('lists', () => {
       spring: 'glide',
       delay: 0
     });
+  });
+});
+
+describe('physics', () => {
+  it('names four springs by response and bounce, the way SwiftUI does', () => {
+    expect(SPRINGS.smooth).toEqual(fromBounce(0.3, 0));
+    expect(SPRINGS.snappy).toEqual(fromBounce(0.24, 0.15));
+    expect(SPRINGS.bouncy).toEqual(fromBounce(0.34, 0.3));
+    expect(SPRINGS.expand).toEqual(fromBounce(0.42, 0.25));
+    expect(fromBounce(0.4, 0.25)).toEqual({ response: 0.4, damping: 0.75 });
+    expect(fromBounce(0.4, -0.2).damping).toBe(1.25);
+  });
+
+  it('starts a flight at the speed it is given and lands on its target', () => {
+    const still = flight({ y: { from: 0, to: 100 } }, 'expand');
+    expect(still.at(0).y).toEqual({ value: 0, velocity: 0 });
+    expect(still.frames.y.at(-1)).toBe(100);
+    expect(Math.max(...still.frames.y)).toBeGreaterThan(102);
+    expect(Math.max(...still.frames.y)).toBeLessThan(104);
+    const turned = still.at(80).y;
+    const back = flight({ y: { from: turned.value, to: 0, velocity: turned.velocity } }, 'glide');
+    expect(back.at(0).y.velocity).toBe(turned.velocity);
+    expect(back.frames.y[1]).toBeGreaterThan(turned.value);
+    expect(back.frames.y.at(-1)).toBe(0);
+    const cold = flight({ y: { from: turned.value, to: 0 } }, 'glide');
+    expect(cold.frames.y[1]).toBeLessThan(turned.value);
+  });
+
+  it('leaves without bounce when nothing pushed it', () => {
+    const { frames } = flight({ x: { from: 0, to: 200 } }, 'bouncy', { exit: true });
+    expect(Math.max(...frames.x)).toBeLessThanOrEqual(200);
+  });
+
+  it('reads a move with its units', () => {
+    expect(parseMove('translate', '0px 40%')).toEqual({ numbers: [0, 40], units: ['px', '%'] });
+    expect(parseMove('translate', '12px')).toEqual({ numbers: [12, 0], units: ['px', 'px'] });
+    expect(parseMove('scale', 'none')).toEqual({ numbers: [1, 1], units: ['', ''] });
+    expect(parseMove('scale', '0.9')).toEqual({ numbers: [0.9, 0.9], units: ['', ''] });
+    expect(parseMove('translate', 'calc(50% - 4px)')).toBeNull();
+  });
+
+  it('dismisses by where a swipe would land, not by where it was let go', () => {
+    const size = { width: 300, height: 40 };
+    const sides = ['right', 'down'] as const;
+    expect(project(1000)).toBeCloseTo(99, 5);
+    expect(swipeSide({ x: 30, y: 0 }, { x: 900, y: 0 }, size, sides)).toBe('right');
+    expect(swipeSide({ x: 30, y: 0 }, { x: 0, y: 0 }, size, sides)).toBeNull();
+    expect(swipeSide({ x: 120, y: 0 }, { x: 0, y: 0 }, size, sides)).toBe('right');
+    expect(swipeSide({ x: 120, y: 0 }, { x: -400, y: 0 }, size, sides)).toBeNull();
+    expect(swipeSide({ x: -200, y: 0 }, { x: -900, y: 0 }, size, sides)).toBeNull();
+  });
+
+  it('follows the finger on a free side and pulls back on the others', () => {
+    expect(swipeOffset(80, 'x', ['right'])).toBe(80);
+    expect(swipeOffset(-80, 'x', ['right'])).toBeGreaterThan(-48);
+    expect(swipeOffset(-80, 'x', ['right'])).toBeLessThan(-10);
+    expect(rubberBand(1e6, 48)).toBeLessThan(48);
+  });
+
+  it('slips a leaving row into the gap its neighbours close', () => {
+    expect(seamOf({ width: 300, height: 40 }, 'y')).toEqual({ x: 0, y: -20 });
+    expect(seamOf({ width: 300, height: 400 }, 'y')).toEqual({ x: 0, y: -28 });
+    expect(seamOf({ width: 40, height: 40 }, 'x')).toEqual({ x: -20, y: 0 });
+    expect(seamOf({ width: 300, height: 100 }, 'y', true).y).toBeCloseTo(-7, 5);
+    expect([0, 1, 4, 9].map(rippleDelay)).toEqual([0, 8, 32, 32]);
   });
 });
 

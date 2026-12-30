@@ -26,9 +26,23 @@ export {
   stagger,
   staggerDelay,
   type Change,
-  type ChangeOptions
+  type ChangeOptions,
+  type DepartOptions,
+  type Toward
 } from './list';
 export { indicator, type IndicatorOptions } from './indicator.svelte';
+export { flight, type Flight, type FlightOptions, type Leg } from './flight';
+export {
+  carryOn,
+  momentum,
+  peek,
+  project,
+  rubberBand,
+  type Carried,
+  type Momentum,
+  type Moved
+} from './momentum';
+export { swipe, type SwipeOptions, type SwipeSide } from './swipe';
 export { morph, morphing, type MorphOptions } from './morph.svelte';
 export { renewed } from './renewed';
 export { resize, type ResizeAxis, type ResizeOptions } from './resize';
