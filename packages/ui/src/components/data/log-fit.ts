@@ -8,6 +8,8 @@ const DIGIT = 7.5;
 const VALUE_CHROME = 44;
 const NAMED_CHROME = 42;
 const VALUE_MAX = 208;
+const LEAD_SHARE = 0.35;
+const LEAD_SPARE = 416;
 
 export function actionWidth(action: LogAction) {
   if (action.value !== undefined)
@@ -20,9 +22,11 @@ export function fitActions(
   room: { width: number; lead: number; tools: number; search: boolean; expand: boolean }
 ): number {
   if (!room.width) return actions.length;
+  const row = room.width - INSET * 2;
+  const lead = Math.min(room.lead, Math.max(row * LEAD_SHARE, row - LEAD_SPARE));
   const taken =
     INSET * 2 +
-    (room.lead ? room.lead + INSET : 0) +
+    (lead ? lead + INSET : 0) +
     (room.search ? FIELD + GAP + CONTROL + INSET : 0) +
     (room.tools ? room.tools + GAP : 0) +
     (room.expand ? CONTROL + GAP : 0);

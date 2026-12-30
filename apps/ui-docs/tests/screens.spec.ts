@@ -241,6 +241,38 @@ test('database is deleted, and comes back', async ({ warmPage: page }) => {
   await expect(stage(page).getByRole('button', { name: 'Connect' })).toBeVisible();
 });
 
+test('database console opens with its actions in place', async ({ warmPage: page }) => {
+  await open(page, 'database');
+  await show(page, 'Loading');
+  const actions = stage(page).locator('.toolbar .tools');
+  await expect(actions).toHaveCount(0);
+  const seen = await page.evaluate(async () => {
+    const sets = new Set<string>();
+    const look = () => {
+      const tools = document.querySelector('[data-screen] .toolbar .tools');
+      if (!tools) return;
+      const names = [...tools.querySelectorAll('button')].map(
+        (el) => el.getAttribute('aria-label') ?? el.textContent!.trim()
+      );
+      sets.add(names.join(', '));
+    };
+    const watch = new MutationObserver(look);
+    watch.observe(document.body, { subtree: true, childList: true });
+    [...document.querySelectorAll<HTMLElement>('[role="radio"]')]
+      .find((el) => el.textContent?.trim() === 'Empty')!
+      .click();
+    for (let frame = 0; frame < 20; frame++) {
+      await new Promise(requestAnimationFrame);
+      look();
+    }
+    watch.disconnect();
+    return [...sets];
+  });
+  expect(seen).toHaveLength(1);
+  expect(seen[0]).toContain('Download');
+  expect(seen[0]).not.toContain('More');
+});
+
 test('database takes its first backup', async ({ warmPage: page }) => {
   await open(page, 'database');
   await show(page, 'Empty');
