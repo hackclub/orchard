@@ -2,7 +2,7 @@ import { motionLevel, type MotionLevel } from '../motion';
 import { tempo } from '../tokens/springs';
 import { flight, type Leg } from './flight';
 import { momentum } from './momentum';
-import { reflowPlan, type Change, type ReflowCause } from './list';
+import { reflowPlan, rippleDelay, type Change, type ReflowCause } from './list';
 
 export type ResizeAxis = 'height' | 'width' | 'both';
 
@@ -111,7 +111,10 @@ export function resize(options: ResizeOptions = {}) {
         ),
         {
           duration: trip.duration,
-          delay: speeds.width || speeds.height ? 0 : plan.delay * tempo(),
+          delay:
+            speeds.width || speeds.height
+              ? 0
+              : (plan.delay + (leaves ? rippleDelay(el.children.length) : 0)) * tempo(),
           fill: 'backwards'
         }
       );

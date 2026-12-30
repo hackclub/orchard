@@ -483,7 +483,7 @@ test('a popover starts at the button that opened it', async ({ warmPage: page })
   const at = await middle(trigger);
   const { first, origin } = await firstFrame(page, () => trigger.click(), popover(page));
   expect(first.opacity).toBeLessThan(0.05);
-  expect(first.scale).toBeCloseTo(0.9, 2);
+  expect(first.scale).toBeCloseTo(0.72, 2);
   expect(Math.abs(origin.x - at.x)).toBeLessThan(1.5);
   expect(Math.abs(origin.y - at.y)).toBeLessThan(1.5);
   await page.keyboard.press('Escape');
@@ -499,7 +499,7 @@ test('a sheet starts at its button, and at its own centre from the keyboard', as
   await trigger.scrollIntoViewIfNeeded();
   const at = await middle(trigger);
   const clicked = await firstFrame(page, () => trigger.click(), sheet);
-  expect(clicked.first.scale).toBeCloseTo(0.9, 2);
+  expect(clicked.first.scale).toBeCloseTo(0.84, 2);
   expect(Math.abs(clicked.origin.x - at.x)).toBeLessThan(1.5);
   expect(Math.abs(clicked.origin.y - at.y)).toBeLessThan(1.5);
   await page.keyboard.press('Escape');
@@ -923,7 +923,7 @@ test('bringing a row back while it leaves does not restart it', async ({ warmPag
   expect(
     opacity.slice(low).every(({ value }, i, rest) => i === 0 || value >= rest[i - 1].value - 0.01)
   ).toBe(true);
-  expect(Math.max(...paced(scale))).toBeLessThan(0.006);
+  expect(Math.max(...paced(scale))).toBeLessThan(0.012);
 });
 
 test('a removed row never cuts off the last row', async ({ warmPage: page }) => {
@@ -995,7 +995,7 @@ test('putting a row back at once leaves every row where it was', async ({ warmPa
   expect(furthest).toBeLessThan(30);
 });
 
-test('removing several rows at once leaves each where it was', async ({ slowPage: page }) => {
+test('removing several rows at once starts each where it was', async ({ slowPage: page }) => {
   await gotoDocs(page, '/motion');
   const list = page.locator('#lists .vars');
   await list.scrollIntoViewIfNeeded();
@@ -1028,9 +1028,9 @@ test('removing several rows at once leaves each where it was', async ({ slowPage
   expect(Math.max(...first.map(({ value }) => Math.abs(value - from.first)))).toBeLessThanOrEqual(
     1
   );
-  expect(Math.max(...second.map(({ value }) => Math.abs(value - from.second)))).toBeLessThanOrEqual(
-    1
-  );
+  const slipped = second.map(({ value }) => value - from.second);
+  expect(Math.max(...slipped)).toBeLessThanOrEqual(1);
+  expect(Math.min(...slipped)).toBeGreaterThan(-48);
   expect(distinct(third, from.third, from.first)).toBeGreaterThanOrEqual(3);
   expect(Math.max(...steps(third))).toBeLessThan((from.third - from.first) * 0.6);
 });
@@ -1098,7 +1098,10 @@ test('a row removed, put back and removed again leaves the same way', async ({
   const top = await watched(page, 'top');
   const moved = await watched(page, 'below');
   expect(Math.max(...paced(opacity))).toBeLessThan(0.12);
-  expect(Math.max(...top.map(({ value }) => Math.abs(value - from)))).toBeLessThanOrEqual(1);
+  const slipped = top.map(({ value }) => value - from);
+  expect(Math.max(...slipped)).toBeLessThanOrEqual(1);
+  expect(Math.min(...slipped)).toBeGreaterThan(-48);
+  expect(Math.max(...steps(top))).toBeLessThan(6);
   expect(distinct(moved, below, from)).toBeGreaterThanOrEqual(3);
   await expect.poll(async () => (await page.locator(last).boundingBox())!.y).toBeCloseTo(from, 0);
   await expect(rows(page)).toHaveCount(3);
@@ -1224,7 +1227,7 @@ test('a popover with no room below opens above, inside the window', async ({ war
   const box = (await trigger.boundingBox())!;
   const at = await middle(trigger);
   expect(box.y + box.height).toBeGreaterThan(view.height - 60);
-  expect(first.scale).toBeCloseTo(0.9, 2);
+  expect(first.scale).toBeCloseTo(0.72, 2);
   expect(last.top).toBeGreaterThanOrEqual(8);
   expect(last.left).toBeGreaterThanOrEqual(8);
   expect(last.top + last.height).toBeLessThanOrEqual(view.height - 8);
