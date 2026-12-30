@@ -274,6 +274,7 @@ describe('grow', () => {
     expect(GROW_SPRING).toEqual({
       menu: 'snap',
       popover: 'bounce',
+      palette: 'snap',
       tooltip: 'snap',
       dialog: 'expand',
       sheet: 'expand'

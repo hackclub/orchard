@@ -96,6 +96,7 @@
   let sheetEl = $state<HTMLElement>();
 
   const blobs = new Map<string, Blob>();
+  const plays = new WeakMap<Element, Map<string, Animation>>();
 
   const labels = $derived({ ...LABELS, ...words });
   const room = $derived((inline ? ownWidth : windowWidth) - SIDE * 2);
@@ -338,7 +339,23 @@
   }
 
   function stop(el: Element, id: string) {
-    for (const a of el.getAnimations()) if (a.id === id) a.cancel();
+    const own = plays.get(el);
+    own?.get(id)?.cancel();
+    own?.delete(id);
+  }
+
+  function play(
+    el: Element,
+    id: string,
+    frames: Keyframe[] | PropertyIndexedKeyframes,
+    timing: KeyframeAnimationOptions
+  ) {
+    const animation = el.animate(frames, timing);
+    animation.id = id;
+    const own = plays.get(el) ?? new Map<string, Animation>();
+    own.set(id, animation);
+    plays.set(el, own);
+    return animation;
   }
 
   function wears(id: string, rc: Rect) {
@@ -356,6 +373,7 @@
     });
     if (b.face) {
       stop(b.face, 'shape');
+      stop(b.face, 'cut');
       delete b.face.dataset.moving;
       const size = b.size ?? rc;
       const still = motionLevel() !== 'full' && !id.startsWith('bud:');
@@ -374,7 +392,9 @@
     stop(el, 'fade');
     el.style.opacity = on ? '1' : '0';
     if (!ready || motionLevel() === 'off') return undefined;
-    const an = el.animate(
+    return play(
+      el,
+      'fade',
       { opacity: [cur, on ? '1' : '0'] },
       {
         ...springTiming(on ? name : 'settle'),
@@ -382,8 +402,6 @@
         fill: 'backwards'
       }
     );
-    an.id = 'fade';
-    return an;
   }
 
   function fadeFace(b: Blob, on: boolean, delay = 0) {
@@ -403,11 +421,10 @@
       : blur
         ? { opacity: [cur, 0], filter: ['blur(0px)', 'blur(4px)'] }
         : { opacity: [cur, 0] };
-    const an = el.animate(kf, {
+    play(el, 'fade', kf, {
       ...(on ? { ...springTiming('glide'), delay } : springTiming('settle')),
       fill: 'backwards'
     });
-    an.id = 'fade';
   }
 
   function neckFrames(a: Rect, trip: Flight<Side>, detach: boolean): Keyframe[] {
@@ -434,10 +451,10 @@
     const attach = t.attached && !overlaps(from, t.anchor);
     if (!detach && !attach) return;
     stop(b.neck, 'neck');
-    b.neck.animate(neckFrames(t.anchor, trip, detach), {
+    play(b.neck, 'neck', neckFrames(t.anchor, trip, detach), {
       duration: trip.duration,
       easing: 'linear'
-    }).id = 'neck';
+    });
   }
 
   function springFor(from: Rect, to: Rect, t: Target): SpringName {
@@ -506,12 +523,12 @@
     b.pieces.forEach((el, i) => {
       stop(el, 'shape');
       el.style.transform = shapes.at(-1)![i];
-      const an = el.animate({ transform: shapes.map((shape) => shape[i]) }, timing);
-      an.id = 'shape';
+      const an = play(el, 'shape', { transform: shapes.map((shape) => shape[i]) }, timing);
       if (i === 0) b.anim = an;
     });
     if (b.face) {
       stop(b.face, 'shape');
+      stop(b.face, 'cut');
       const size = b.size ?? to;
       const poses = rects.map((rect) => faceOf(id, rect, size));
       const end = poses.at(-1)!;
@@ -519,8 +536,7 @@
       b.face.style.height = px(size.h);
       b.face.style.transform = end.transform;
       const face = b.face;
-      const an = face.animate({ transform: poses.map((pose) => pose.transform) }, timing);
-      an.id = 'shape';
+      const an = play(face, 'shape', { transform: poses.map((pose) => pose.transform) }, timing);
       if (!b.pieces.length) b.anim = an;
       face.dataset.moving = '';
       an.finished.then(
@@ -530,9 +546,8 @@
       if (end.clipPath) {
         const steady = wears(id, from) && wears(id, to);
         b.face.style.clipPath = wears(id, to) ? '' : end.clipPath;
-        if (steady)
-          b.face.animate({ height: trip.frames.h.map((h) => px(h)) }, timing).id = 'shape';
-        else b.face.animate({ clipPath: poses.map((pose) => pose.clipPath!) }, timing).id = 'shape';
+        if (steady) play(face, 'cut', { height: trip.frames.h.map((h) => px(h)) }, timing);
+        else play(face, 'cut', { clipPath: poses.map((pose) => pose.clipPath!) }, timing);
       }
     }
     if (appearing) fadeGroup(b, true);
