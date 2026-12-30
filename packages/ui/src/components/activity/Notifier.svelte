@@ -790,7 +790,7 @@
             <li
               class="live"
               in:arrive
-              out:depart
+              out:depart={{ toward: 'left' }}
               {@attach swipe({
                 sides: () => (inline ? ['left'] : ['left', 'right']),
                 enabled: () => !!ondismiss,
@@ -1140,6 +1140,10 @@
   }
   .live:focus-within {
     background: var(--nf-wash);
+  }
+  .live:global([data-loft]) {
+    --loft-fill: var(--nf-fill);
+    box-shadow: var(--shadow-floating);
   }
   @media (hover: hover) and (pointer: fine) {
     .live:hover {
