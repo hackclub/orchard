@@ -26,6 +26,7 @@
   ];
 
   const EDGE = 12;
+  const LINGER = 300;
 
   let region = $state<HTMLElement>();
   let hovered = $state<ToastPosition | null>(null);
@@ -33,6 +34,7 @@
   let touched = $state<ToastPosition | null>(null);
   let origin: HTMLElement | null = null;
   let jumped = false;
+  let leaving: ReturnType<typeof setTimeout> | undefined;
 
   const groups = $derived.by(() => {
     const map = new Map<ToastPosition, Toast[]>();
@@ -112,7 +114,14 @@
   });
 
   function onenter(e: PointerEvent, pos: ToastPosition) {
-    if (e.pointerType !== 'touch') hovered = pos;
+    if (e.pointerType === 'touch') return;
+    clearTimeout(leaving);
+    hovered = pos;
+  }
+
+  function onleave() {
+    clearTimeout(leaving);
+    leaving = setTimeout(() => (hovered = null), LINGER);
   }
 
   function ontap(e: MouseEvent, pos: ToastPosition) {
@@ -126,7 +135,10 @@
 
   $effect(() => {
     const { hold } = store;
-    return () => hold?.([]);
+    return () => {
+      clearTimeout(leaving);
+      hold?.([]);
+    };
   });
 
   function onfocusin(e: FocusEvent, pos: ToastPosition) {
@@ -200,7 +212,7 @@
         data-position={pos}
         onpointerenter={(e) => onenter(e, pos)}
         onclick={(e) => ontap(e, pos)}
-        onpointerleave={() => (hovered = null)}
+        onpointerleave={onleave}
         onfocusin={(e) => onfocusin(e, pos)}
         {onfocusout}
         {onkeydown}
