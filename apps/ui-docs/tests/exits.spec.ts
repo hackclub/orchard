@@ -159,3 +159,94 @@ test('new data while alerts fan out does not make them jump', async ({ page }) =
   const usual = Math.max(...steps.slice(5, 79).map(Math.abs));
   expect(Math.max(...steps.slice(79, 90).map(Math.abs))).toBeLessThan(usual * 2 + 0.5);
 });
+
+for (const [name, id] of [
+  ['first', 1],
+  ['last', 4]
+] as const)
+  test(`the ${name} row of a list leaves whole`, async ({ page }) => {
+    await gotoDocs(page, 'motion');
+    const row = page.locator(`[data-row="${id}"]`);
+    await row.scrollIntoViewIfNeeded();
+    await slowly(page, 0.2);
+    await watch(page, `[data-row="${id}"]`);
+    await row
+      .getByRole('button')
+      .first()
+      .evaluate((button: HTMLElement) => button.click());
+    const seen = await result(page);
+    expect(seen.shown).toBeGreaterThan(3);
+    expect(seen.cut).toBeLessThanOrEqual(1);
+    expect(seen.travel).toBeGreaterThan(4);
+  });
+
+test('a swiped toast flies out and a short pull springs back', async ({ page }) => {
+  await gotoDocs(page, 'components/overlays/toast');
+  await page.getByRole('button', { name: 'Show error' }).click();
+  const toast = page
+    .getByRole('region', { name: 'Notifications' })
+    .locator('.toast[data-ready]:not([data-exiting])');
+  await expect(toast).toHaveCount(1);
+  await page.waitForTimeout(600);
+  const box = (await toast.boundingBox())!;
+  const drawn = toast.locator('.drag');
+  const [x, y] = [box.x + box.width - 60, box.y + box.height / 2];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 20, y, { steps: 4 });
+  await page.waitForTimeout(100);
+  await page.mouse.up();
+  await expect(toast).toHaveCount(1);
+  await expect.poll(async () => (await drawn.boundingBox())!.x).toBeCloseTo(box.x, 0);
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 120, y, { steps: 5 });
+  await page.mouse.up();
+  await expect(toast).toHaveCount(0);
+});
+
+test('the notifier keeps its speed when it is closed while opening', async ({ page }) => {
+  await gotoDocs(page, 'components/activity/notifier');
+  await page.getByRole('button', { name: 'Play three deploys' }).click();
+  const live = page.locator('.notifier:not(.notifier--inline)');
+  await expect(live.locator('.bud-face')).toHaveCount(2);
+  await page.waitForTimeout(800);
+  await slowly(page, 0.1);
+  const grown = await live.evaluate(async (root) => {
+    const slab = root.querySelectorAll('.matter > .blob:last-child .piece')[1];
+    const height = () => slab.getBoundingClientRect().height;
+    const start = height();
+    root.querySelector<HTMLElement>('.head-face')!.click();
+    const frame = () => new Promise(requestAnimationFrame);
+    for (let i = 0; i < 400 && height() < start + 60; i++) await frame();
+    const turned = height();
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
+    let most = turned;
+    const jumps: number[] = [];
+    let before = turned;
+    for (let i = 0; i < 90; i++) {
+      await frame();
+      const now = height();
+      jumps.push(Math.abs(now - before));
+      most = Math.max(most, now);
+      before = now;
+    }
+    return { turned, most, end: before, jump: Math.max(...jumps) };
+  });
+  expect(grown.most).toBeGreaterThan(grown.turned + 5);
+  expect(grown.end).toBeLessThan(grown.most);
+  expect(grown.jump).toBeLessThan(20);
+});
+
+test('with reduced motion dismissed things fade where they are', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openLive(page);
+  await slowly(page, 0.1);
+  await watch(page, '#leaving-row');
+  await page
+    .locator('#leaving-row [aria-label^="Dismiss"]')
+    .evaluate((button: HTMLElement) => button.click());
+  const seen = await result(page);
+  expect(seen.loft).toBe(false);
+  expect(seen.travel).toBeLessThan(1);
+});
