@@ -24,6 +24,7 @@ export {
   resize,
   reveal,
   shared,
-  stagger
+  stagger,
+  swipe
 } from './motion/index';
 export type * from './contracts';

@@ -11,7 +11,7 @@ import {
 } from './geometry';
 import { carryOn, peek } from './momentum';
 
-export type GrowKind = 'menu' | 'popover' | 'tooltip' | 'dialog' | 'sheet';
+export type GrowKind = 'menu' | 'popover' | 'palette' | 'tooltip' | 'dialog' | 'sheet';
 
 export type GrowEdge = 'top' | 'right' | 'bottom' | 'left';
 
@@ -26,6 +26,7 @@ export type GrowOptions = {
 export const GROW_SPRING: Record<GrowKind, SpringName> = {
   menu: 'snap',
   popover: 'bounce',
+  palette: 'snap',
   tooltip: 'snap',
   dialog: 'expand',
   sheet: 'expand'
@@ -38,6 +39,7 @@ export function growSpring(kind: GrowKind, edge?: GrowEdge): SpringName {
 const NEAREST: Record<GrowKind, boolean> = {
   menu: true,
   popover: false,
+  palette: false,
   tooltip: true,
   dialog: false,
   sheet: false
