@@ -15,6 +15,7 @@ type Pose = Record<string, string>;
 
 const TIMER = 5000;
 const IDLE = 1000;
+const CALM_READS = 4;
 const STILL = 0.001;
 const FRAME = 50;
 
@@ -238,7 +239,12 @@ type Timed = { e2eLate: () => Promise<string[]> };
 const late = (page: Page) => page.evaluate(() => (window as unknown as Timed).e2eLate());
 
 async function atRest(page: Page, before: Pose[]) {
-  await expect.poll(() => unsettled(page), { timeout: 3000 }).toEqual([]);
+  await expect(async () => {
+    for (let read = 0; read < CALM_READS; read++) {
+      expect(await unsettled(page)).toEqual([]);
+      await page.waitForTimeout(80);
+    }
+  }).toPass({ timeout: 4000, intervals: [50] });
   await expect.poll(() => poses(page), { timeout: 2000 }).toEqual(before);
 }
 

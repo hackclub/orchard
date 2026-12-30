@@ -704,6 +704,13 @@ const GROWN: Grown[] = [
   }
 ];
 
+const SMALL: Record<string, number> = {
+  dialog: 0.84,
+  'confirm dialog': 0.84,
+  sheet: 0.84,
+  popover: 0.72
+};
+
 for (const grown of GROWN) {
   test(`${grown.name} grows out of what opened it and goes back there`, async ({
     warmPage: page
@@ -733,7 +740,7 @@ for (const grown of GROWN) {
           };
 
     expect(first.opacity).toBe(0);
-    expect(first.scale).toBeCloseTo(0.9, 2);
+    expect(first.scale).toBeCloseTo(SMALL[grown.name] ?? 0.9, 2);
     expect(full.scale).toBe(1);
     expect(full.opacity).toBe(1);
     const start = originOf(first, full);
@@ -749,7 +756,7 @@ for (const grown of GROWN) {
     expect(entrance).toBeGreaterThan(150);
     expect(exit).toBeGreaterThan(100);
     expect(exit).toBeLessThan(entrance);
-    expect(last.scale).toBeCloseTo(0.9, 2);
+    expect(last.scale).toBeCloseTo(SMALL[grown.name] ?? 0.9, 2);
     expect(last.opacity).toBeLessThan(0.05);
     const end = originOf(last, full);
     expect(Math.abs(end.x - expected.x)).toBeLessThan(2);
@@ -884,10 +891,10 @@ for (const [name, path, opener, selector, closes] of TOGGLED) {
       expect(after, `toggle ${i + 1} left it on screen`).not.toBeNull();
       if (!before) {
         expect(after!.opacity, `toggle ${i + 1} started faded`).toBe(0);
-        expect(after!.scale, `toggle ${i + 1} started small`).toBeCloseTo(0.9, 2);
+        expect(after!.scale, `toggle ${i + 1} started small`).toBeCloseTo(SMALL[name] ?? 0.9, 2);
         continue;
       }
-      if (before.scale > 0.9 && before.scale < 1) midway += 1;
+      if (before.scale > (SMALL[name] ?? 0.9) && before.scale < 1) midway += 1;
       expect(Math.abs(after!.scale - before.scale), `toggle ${i + 1} jumped`).toBeLessThan(0.005);
       expect(Math.abs(after!.opacity - before.opacity), `toggle ${i + 1} flashed`).toBeLessThan(
         0.02
@@ -1304,7 +1311,9 @@ test('a dialog resizes smoothly between steps and still returns to its trigger',
   await expect.poll(() => morph.evaluate((el) => el.getAnimations().length)).toBe(0);
   const after = await morph.evaluate((el) => el.getBoundingClientRect().height);
   expect(after - before).toBeGreaterThan(40);
-  expect(resize.frames.map((frame) => parseFloat(String(frame.height)))).toEqual([before, after]);
+  const heights = resize.frames.map((frame) => parseFloat(String(frame.height)));
+  expect(heights[0]).toBeCloseTo(before, 1);
+  expect(heights.at(-1)).toBeCloseTo(after, 1);
   expect(resize.duration).toBeGreaterThan(150);
   await expect(dialog.getByRole('button', { name: 'Check records' })).toBeInViewport({ ratio: 1 });
 
@@ -1316,7 +1325,7 @@ test('a dialog resizes smoothly between steps and still returns to its trigger',
   await expect.poll(() => caught(page, dialog)).toBeGreaterThan(0);
   const last = await pose(dialog);
   const end = originOf(last, full);
-  expect(last.scale).toBeCloseTo(0.9, 2);
+  expect(last.scale).toBeCloseTo(0.84, 2);
   expect(Math.abs(end.x - centre.x)).toBeLessThan(2);
   expect(Math.abs(end.y - centre.y)).toBeLessThan(2);
   await release(page);
@@ -1355,7 +1364,9 @@ test('the palette resizes at once while typing and smoothly when results load', 
   await expect.poll(async () => (await recorded(page, 'morph')).length).toBeGreaterThan(0);
   const resizes = await recorded(page, 'morph');
   const grew = resizes.at(-1)!;
-  const [from, to] = grew.frames.map((frame) => parseFloat(String(frame.height)));
+  const grown = grew.frames.map((frame) => parseFloat(String(frame.height)));
+  const from = grown[0];
+  const to = grown.at(-1)!;
   expect(to - from).toBeGreaterThan(40);
   expect(grew.duration).toBeGreaterThan(150);
   expect(to).toBeGreaterThan(short + 40);
@@ -1412,7 +1423,8 @@ test('a toast arrives from its screen edge on a spring and leaves quicker', asyn
   const full = await pose(toast);
   expect(first.scale).toBeCloseTo(0.9, 2);
   expect(first.opacity).toBe(0);
-  expect(Math.abs(first.shift - full.shift)).toBe(16);
+  expect(Math.abs(first.shift - full.shift)).toBe(60);
+  expect(first.top).toBeGreaterThanOrEqual(page.viewportSize()!.height);
   expect(full.scale).toBe(1);
   expect(full.opacity).toBe(1);
   expect(curve).toContain('linear(');
@@ -1443,6 +1455,11 @@ test('dismissing the middle of three toasts lets the others close the gap', asyn
     await button(page, 'Show error').click();
     await expect(live).toHaveCount(i + 1);
   }
+  await expect.poll(() => still(live)).toBe(true);
+  const rest = await tops(live);
+  expect(rest[1] - rest[0]).toBe(10);
+  await live.last().hover();
+  await expect.poll(async () => (await tops(live))[1] - (await tops(live))[0]).toBe(52);
   await expect.poll(() => still(live)).toBe(true);
   const before = await tops(live);
   expect(before[1] - before[0]).toBe(52);
@@ -1498,9 +1515,9 @@ test('a new toast pushes the others along', async ({ warmPage: page }) => {
   await expect.poll(() => still(live)).toBe(true);
   const after = await tops(live);
 
-  expect(start - after[0]).toBe(52);
+  expect(start - after[0]).toBe(10);
   expect(after[1]).toBe(start);
-  expect(path.every((step) => step > 0 && step < 52)).toBe(true);
+  expect(path.every((step) => step > 0 && step < 10)).toBe(true);
   expect(rising(path)).toBe(true);
 });
 
@@ -1691,7 +1708,7 @@ test('with reduced motion toasts fade in place and the stack jumps', async ({ pa
   await page.evaluate(() => (window as Held).e2ePin?.());
   expect(await lasts(live.first(), 'translate')).toBeLessThan(1);
   await release(page);
-  await expect.poll(async () => full.top - (await pose(live.first())).top).toBe(52);
+  await expect.poll(async () => full.top - (await pose(live.first())).top).toBe(10);
 });
 
 test('focus goes back to the trigger the moment a dialog starts to close', async ({

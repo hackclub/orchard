@@ -9,8 +9,9 @@ import {
   type Point,
   type Viewport
 } from './geometry';
+import { carryOn, peek } from './momentum';
 
-export type GrowKind = 'menu' | 'popover' | 'tooltip' | 'dialog' | 'sheet';
+export type GrowKind = 'menu' | 'popover' | 'palette' | 'tooltip' | 'dialog' | 'sheet';
 
 export type GrowEdge = 'top' | 'right' | 'bottom' | 'left';
 
@@ -24,10 +25,11 @@ export type GrowOptions = {
 
 export const GROW_SPRING: Record<GrowKind, SpringName> = {
   menu: 'snap',
-  popover: 'snap',
+  popover: 'bounce',
+  palette: 'snap',
   tooltip: 'snap',
-  dialog: 'sheet',
-  sheet: 'sheet'
+  dialog: 'expand',
+  sheet: 'expand'
 };
 
 export function growSpring(kind: GrowKind, edge?: GrowEdge): SpringName {
@@ -37,6 +39,7 @@ export function growSpring(kind: GrowKind, edge?: GrowEdge): SpringName {
 const NEAREST: Record<GrowKind, boolean> = {
   menu: true,
   popover: false,
+  palette: false,
   tooltip: true,
   dialog: false,
   sheet: false
@@ -120,14 +123,18 @@ export function grow(options: GrowOptions) {
         if (open === shown) return;
         shown = open;
         run += 1;
+        const speeds = peek(el);
+        const spring = growSpring(kind, edge);
         if (open) {
           el.dataset.open = '';
           place();
+          carryOn(el, speeds, spring);
           return;
         }
         place();
         delete el.dataset.open;
         void el.offsetWidth;
+        carryOn(el, speeds, spring, { exit: true });
         settled(run);
       });
     });

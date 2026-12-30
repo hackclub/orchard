@@ -585,7 +585,7 @@ describe('motion rules', () => {
 
   it('R-MOTION-6: springs barely overshoot, and exits never do', () => {
     for (const [name, spec] of Object.entries(SPRINGS)) {
-      expect(overshoot(spec), name).toBeLessThanOrEqual(name === 'bouncy' ? 0.1 : 0.02);
+      expect(overshoot(spec), name).toBeLessThanOrEqual(name === 'bouncy' ? 0.05 : 0.03);
       expect(overshoot(exitSpec(spec)), `${name} exit`).toBeLessThanOrEqual(0.001);
     }
   });

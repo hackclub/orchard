@@ -3,7 +3,6 @@ import { pace } from '../motion';
 
 export type SpringState = { value: number; velocity: number };
 
-const MAX_STEP = 0.004;
 const MAX_FRAME = 1 / 30;
 const FIRST_FRAME = 1 / 60;
 
@@ -13,15 +12,36 @@ export function stepSpring(
   spring: PhysicalSpring,
   seconds: number
 ): SpringState {
-  let { value, velocity } = state;
-  for (let left = seconds; left > 1e-9;) {
-    const dt = Math.min(MAX_STEP, left);
-    const pull = -spring.stiffness * (value - target) - spring.damping * velocity;
-    velocity += (pull / spring.mass) * dt;
-    value += velocity * dt;
-    left -= dt;
+  const { value, velocity } = state;
+  if (!(seconds > 0)) return { value, velocity };
+  const off = value - target;
+  const drag = spring.damping / (2 * spring.mass);
+  const pull = spring.stiffness / spring.mass;
+  const bend = drag ** 2 - pull;
+  const lean = velocity + drag * off;
+  if (Math.abs(bend) < pull * 1e-6) {
+    const fade = Math.exp(-drag * seconds);
+    return {
+      value: target + (off + lean * seconds) * fade,
+      velocity: (velocity - drag * lean * seconds) * fade
+    };
   }
-  return { value, velocity };
+  if (bend < 0) {
+    const turn = Math.sqrt(-bend);
+    const fade = Math.exp(-drag * seconds);
+    const cos = Math.cos(turn * seconds) * fade;
+    const sin = (Math.sin(turn * seconds) * fade) / turn;
+    return {
+      value: target + off * cos + lean * sin,
+      velocity: velocity * cos - (pull * off + drag * velocity) * sin
+    };
+  }
+  const split = Math.sqrt(bend);
+  const [slow, fast] = [split - drag, -split - drag];
+  const a = (velocity - fast * off) / (2 * split);
+  const b = off - a;
+  const [near, far] = [a * Math.exp(slow * seconds), b * Math.exp(fast * seconds)];
+  return { value: target + near + far, velocity: slow * near + fast * far };
 }
 
 export function atRest(state: SpringState, target: number, precision = 0.01) {

@@ -5,9 +5,9 @@ import { drive, type Drive } from './spring';
 
 type Travel = Drive<'x' | 'y' | 'sx' | 'sy'>;
 
-type Entry = { key: string; el: HTMLElement; travel?: Travel };
+type Entry = { key: string; el: HTMLElement; travel?: Travel; rest?: () => void };
 
-type Snapshot = { box: Box; velocity: Point };
+type Snapshot = { box: Box; velocity: Point & { sx: number; sy: number } };
 
 export type SharedStart = { x: number; y: number; sx: number; sy: number };
 
@@ -104,7 +104,10 @@ export function sharedStart(
 
 function travel(entry: Entry, from: Snapshot, level: MotionLevel) {
   const { el } = entry;
-  const start = sharedStart(from.box, el.getBoundingClientRect(), viewport(), level);
+  entry.travel?.stop();
+  entry.rest?.();
+  const to = el.getBoundingClientRect();
+  const start = sharedStart(from.box, to, viewport(), level);
   if (!start) return false;
   const inline = getComputedStyle(el).display === 'inline';
   const paint = (v: SharedStart, moving: boolean) => {
@@ -114,6 +117,7 @@ function travel(entry: Entry, from: Snapshot, level: MotionLevel) {
       el.style.transformOrigin = '';
       if (inline) el.style.display = '';
       delete el.dataset.sharedMoving;
+      entry.rest = undefined;
       return;
     }
     el.style.translate = `${v.x.toFixed(2)}px ${v.y.toFixed(2)}px`;
@@ -122,12 +126,18 @@ function travel(entry: Entry, from: Snapshot, level: MotionLevel) {
   if (inline) el.style.display = 'inline-block';
   el.style.transformOrigin = '0 0';
   el.dataset.sharedMoving = '';
-  entry.travel?.stop();
   const motion = drive(start, paint, 0.002);
   entry.travel = motion;
+  entry.rest = () => paint(start, false);
   paint(start, true);
-  motion.kick({ x: from.velocity.x, y: from.velocity.y });
-  motion.to({ x: 0, y: 0, sx: 1, sy: 1 }, 'glide', Math.hypot(start.x, start.y));
+  const { offsetWidth = to.width, offsetHeight = to.height } = el;
+  motion.kick({
+    x: from.velocity.x,
+    y: from.velocity.y,
+    sx: from.velocity.sx / Math.max(1, offsetWidth),
+    sy: from.velocity.sy / Math.max(1, offsetHeight)
+  });
+  motion.to({ x: 0, y: 0, sx: 1, sy: 1 }, 'expand', Math.hypot(start.x, start.y));
   return true;
 }
 
@@ -144,10 +154,16 @@ function capture(run: number, layer: boolean) {
       mark(entry.el, entry.key, run);
       layers += 1;
     }
-    const speed = entry.travel?.moving() ? entry.travel.velocities() : { x: 0, y: 0 };
+    const speed = entry.travel?.moving() ? entry.travel.velocities() : { x: 0, y: 0, sx: 0, sy: 0 };
+    const { offsetWidth = 0, offsetHeight = 0 } = entry.el;
     taken.set(entry.key, {
       box: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
-      velocity: { x: speed.x, y: speed.y }
+      velocity: {
+        x: speed.x,
+        y: speed.y,
+        sx: speed.sx * offsetWidth,
+        sy: speed.sy * offsetHeight
+      }
     });
   }
   return taken;

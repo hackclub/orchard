@@ -1,14 +1,18 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
   import { ArrowUpRight, Check, CircleAlert, Info, TriangleAlert, X } from 'lucide-svelte';
+  import { ARRIVE, RIPPLE, tempo, type SpringName } from '../../tokens/springs';
   import {
-    SPRINGS,
-    sampleSpring,
-    tempo,
-    type SpringName,
-    type SpringSpec
-  } from '../../tokens/springs';
-  import { arrive, depart, lift, reflow } from '../../motion/index';
+    arrive,
+    depart,
+    flight,
+    lift,
+    reflow,
+    swipe,
+    type Flight,
+    type Lead
+  } from '../../motion/index';
+  import { keepFocus } from '../lists/focus';
   import NumberRoll from '../content/NumberRoll.svelte';
   import { motionLevel, springTiming } from '../overlays/motion.svelte';
   import { settleDown } from '../data/list-motion';
@@ -37,6 +41,7 @@
 
   type Rect = { x: number; y: number; w: number; h: number; r: number };
   type ShownBud = { id: string; live: LiveActivity; leaving: boolean };
+  type Side = keyof Rect;
   type HeadFace = { key: string; live: LiveActivity };
   type Target = {
     rect: Rect;
@@ -53,11 +58,12 @@
     neck?: HTMLElement;
     face?: HTMLElement;
     faceIn?: HTMLElement;
+    window?: HTMLElement;
     from: Rect;
     to: Rect;
     size?: Rect;
     anim?: Animation;
-    spec?: SpringSpec;
+    trip?: Flight<Side>;
     applied: boolean;
     faceApplied: boolean;
     faceOn: boolean;
@@ -76,9 +82,10 @@
   const CARD = 368;
   const MAX_BUDS = 2;
   const NOTES = 4;
-  const STEP = 1000 / 120;
+  const HEAD_IN = 10;
   const FACE_LEAD = 60;
-  const FACE_LEAD_ALONE = 90;
+  const FACE_LEAD_ALONE = 40;
+  const VANISH_LEAD = 60;
   const SWAP_LEAD = 40;
 
   const ICONS = { success: Check, error: CircleAlert, warning: TriangleAlert, info: Info };
@@ -92,6 +99,7 @@
   let budShown = $state.raw<ShownBud[]>([]);
   let headFaces = $state<HeadFace[]>([]);
   let now = $state(Date.now());
+  let away = $state(false);
   let windowWidth = $state(1024);
   let windowHeight = $state(768);
   let ownWidth = $state(1024);
@@ -99,7 +107,10 @@
   let headButton = $state<HTMLButtonElement>();
   let sheetEl = $state<HTMLElement>();
 
+  let before: HTMLElement | undefined;
+
   const blobs = new Map<string, Blob>();
+  const plays = new WeakMap<Element, Map<string, Animation>>();
 
   const labels = $derived({ ...LABELS, ...words });
   const room = $derived((inline ? ownWidth : windowWidth) - SIDE * 2);
@@ -118,18 +129,18 @@
   const notes = $derived(recent.slice(0, NOTES));
 
   const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-  const lerpRect = (a: Rect, b: Rect, t: number): Rect => ({
-    x: lerp(a.x, b.x, t),
-    y: lerp(a.y, b.y, t),
-    w: lerp(a.w, b.w, t),
-    h: lerp(a.h, b.h, t),
-    r: lerp(a.r, b.r, t)
-  });
-  const sameRect = (a: Rect, b: Rect) =>
-    (['x', 'y', 'w', 'h', 'r'] as const).every((side) => Math.abs(a[side] - b[side]) < 0.25);
+  const SIDES: Side[] = ['x', 'y', 'w', 'h', 'r'];
+  const STILL: Rect = { x: 0, y: 0, w: 0, h: 0, r: 0 };
+  const sameRect = (a: Rect, b: Rect) => SIDES.every((side) => Math.abs(a[side] - b[side]) < 0.25);
   const isDot = (rect: Rect) => rect.w <= DOT + 0.5 && rect.h <= DOT + 0.5;
   const overlaps = (rect: Rect, anchor: Rect) => rect.x < anchor.x + anchor.w - 0.5;
-  const dot: Rect = { x: -DOT / 2, y: (PILL - DOT) / 2, w: DOT, h: DOT, r: DOT / 2 };
+  const dot: Rect = $derived({
+    x: -DOT / 2,
+    y: inline ? (PILL - DOT) / 2 : -TOP - DOT * 2,
+    w: DOT,
+    h: DOT,
+    r: DOT / 2
+  });
 
   function under(anchor: Rect): Rect {
     const size = Math.max(4, Math.min(BUD, anchor.h) - 6);
@@ -152,7 +163,9 @@
     });
   });
 
-  const ticking = $derived(open || activities.some((activity) => activity.status === 'running'));
+  const ticking = $derived(
+    !away && (open || activities.some((activity) => activity.status === 'running'))
+  );
 
   $effect.pre(() => {
     if (!ticking) return;
@@ -186,6 +199,26 @@
 
   islandRoom(() => (inline || !activities.length ? 0 : (open ? sheetH : PILL) + GAP + 4));
 
+  $effect(() => {
+    if (!inline || !root) return;
+    const { style } = root;
+    const near = new IntersectionObserver((all) => (away = !all.at(-1)!.isIntersecting), {
+      rootMargin: '50px'
+    });
+    const far = new IntersectionObserver(
+      (all) => style.setProperty('--matter', all.at(-1)!.isIntersecting ? 'visible' : 'hidden'),
+      { rootMargin: '100%' }
+    );
+    near.observe(root);
+    far.observe(root);
+    return () => {
+      near.disconnect();
+      far.disconnect();
+      style.removeProperty('--matter');
+      away = false;
+    };
+  });
+
   function openSheet() {
     if (!activities.length) return;
     now = Date.now();
@@ -208,7 +241,7 @@
     const card: Rect = { x: -cardW / 2, y: 0, w: cardW, h: sheetH, r: rmax };
     const head = !on ? dot : open ? card : closed;
     out.set('head', { rect: head, size: closed, face: on && !open, attached: false });
-    out.set('sheet', { rect: head, face: on && open, attached: false });
+    out.set('sheet', { rect: head, size: card, face: on && open, attached: false });
     let place = 0;
     for (const bud of budShown) {
       const tucked = bud.leaving || !on || open;
@@ -223,6 +256,7 @@
       if (!tucked) place++;
       out.set(`bud:${bud.id}`, {
         rect: tucked ? tuck : rect,
+        size: { ...rect, w: BUD, h: BUD },
         face: !tucked,
         attached: tucked,
         anchor: head,
@@ -252,8 +286,8 @@
     return (el: HTMLElement) => {
       const blob: Blob = blobs.get(id) ?? {
         pieces: [],
-        from: dot,
-        to: dot,
+        from: untrack(() => dot),
+        to: untrack(() => dot),
         applied: false,
         faceApplied: false,
         faceOn: false,
@@ -267,6 +301,7 @@
       } else {
         blob.face = el;
         blob.faceIn = el.querySelector<HTMLElement>('.face-in') ?? el;
+        blob.window = el.closest<HTMLElement>('.sheet-window') ?? undefined;
       }
       schedule();
       return () => {
@@ -288,33 +323,32 @@
     };
   }
 
-  const curves = new Map<string, number[]>();
-  function pointsOf(spec: SpringSpec) {
-    const scale = Math.round(tempo() * 20) / 20;
-    const key = `${spec.response}:${spec.damping}:${scale}`;
-    let pts = curves.get(key);
-    if (!pts) {
-      pts = sampleSpring(spec, STEP, scale).points;
-      curves.set(key, pts);
-    }
-    return pts;
+  function current(b: Blob): { rect: Rect; speed: Rect } {
+    const an = b.anim;
+    if (!an || !b.trip || an.playState === 'finished' || an.playState === 'idle')
+      return { rect: b.to, speed: STILL };
+    const now = b.trip.at(Number(an.currentTime) || 0);
+    const pick = (key: 'value' | 'velocity') =>
+      Object.fromEntries(SIDES.map((side) => [side, now[side][key]])) as Rect;
+    return { rect: pick('value'), speed: pick('velocity') };
   }
 
-  function currentRect(b: Blob): Rect {
-    const an = b.anim;
-    if (!an || !b.spec || an.playState === 'finished' || an.playState === 'idle') return b.to;
-    const t = Number(an.currentTime) || 0;
-    if (t <= 0) return b.from;
-    const pts = pointsOf(b.spec);
-    const x = t / STEP;
-    const i = Math.floor(x);
-    if (i >= pts.length - 1) return b.to;
-    return lerpRect(b.from, b.to, pts[i] + (pts[i + 1] - pts[i]) * (x - i));
+  function carryOver(b: Blob): Lead<Side> {
+    const { anim, trip, to } = b;
+    const since = Number(anim?.currentTime) || 0;
+    const runs = trip && anim?.playState === 'running';
+    const rest = Object.fromEntries(
+      SIDES.map((side) => [side, { value: to[side], velocity: 0 }])
+    ) as Record<Side, { value: number; velocity: number }>;
+    return {
+      ms: (ARRIVE.lag + RIPPLE.step * RIPPLE.cap) * tempo(),
+      at: (ms) => (runs ? trip.at(since + ms) : rest)
+    };
   }
 
   function moving(id?: string) {
     const b = id ? blobs.get(id) : undefined;
-    return !!b?.anim && b.anim.playState === 'running' && !sameRect(currentRect(b), b.to);
+    return !!b?.anim && b.anim.playState === 'running' && !sameRect(current(b).rect, b.to);
   }
 
   const px = (v: number) => `${Math.round(v * 100) / 100}px`;
@@ -336,14 +370,73 @@
     ];
   }
 
-  const placeOf = (rc: Rect, size: Rect) =>
-    `translate(${px(rc.x + (rc.w - size.w) / 2)}, ${px(rc.y + (rc.h - size.h) / 2)})`;
-
-  function stop(el: Element, id: string) {
-    for (const a of el.getAnimations()) if (a.id === id) a.cancel();
+  function faceOf(id: string, rc: Rect, size: Rect): string {
+    if (id === 'sheet')
+      return `translate(${px(rc.x)}, ${px(rc.y)}) scale(${sc(Math.max(0.001, rc.w / size.w))})`;
+    const scale = Math.min(1, rc.w / size.w);
+    const grown = id === 'head' ? (rc.h - PILL) / Math.max(1, sheetH - PILL) : 0;
+    const open = Math.min(1, Math.max(0, grown * 2));
+    const x = rc.x + lerp((rc.w - size.w * scale) / 2, HEAD_IN, open);
+    const y = rc.y + (grown > 0 ? HEAD_IN * open : (rc.h - size.h * scale) / 2);
+    return `translate(${px(x)}, ${px(y)}) scale(${sc(scale)})`;
   }
 
-  function snap(b: Blob, rc: Rect) {
+  function slide(b: Blob, rects: Rect[], size: Rect, timing: KeyframeAnimationOptions) {
+    const { face, window: pane } = b;
+    if (!face || !pane) return undefined;
+    const scales = rects.map((rc) => Math.max(0.001, rc.w / size.w));
+    const tall = Math.ceil(Math.max(size.h, ...rects.map((rc, i) => rc.h / scales[i])));
+    pane.style.height = px(tall);
+    pane.dataset.moving = '';
+    play(
+      face,
+      'shape',
+      { transform: rects.map((rc, i) => `translateY(${px(tall - rc.h / scales[i])})`) },
+      timing
+    );
+    return play(
+      pane,
+      'shape',
+      {
+        transform: rects.map(
+          (rc, i) =>
+            `translate(${px(rc.x)}, ${px(rc.y + rc.h - tall * scales[i])}) scale(${sc(scales[i])})`
+        )
+      },
+      timing
+    );
+  }
+
+  function stop(el: Element, id: string) {
+    const own = plays.get(el);
+    own?.get(id)?.cancel();
+    own?.delete(id);
+  }
+
+  function play(
+    el: Element,
+    id: string,
+    frames: Keyframe[] | PropertyIndexedKeyframes,
+    timing: KeyframeAnimationOptions
+  ) {
+    const animation = el.animate(frames, timing);
+    animation.id = id;
+    const own = plays.get(el) ?? new Map<string, Animation>();
+    own.set(id, animation);
+    plays.set(el, own);
+    return animation;
+  }
+
+  function rest(mover: HTMLElement) {
+    delete mover.dataset.moving;
+    if (mover.matches('.sheet-window')) mover.style.height = '';
+  }
+
+  function wears(id: string, rc: Rect) {
+    return id === 'sheet' && Math.abs(rc.w - cardW) < 1;
+  }
+
+  function snap(id: string, b: Blob, rc: Rect) {
     b.from = rc;
     b.to = rc;
     b.anim = undefined;
@@ -353,88 +446,112 @@
       el.style.transform = tf[i];
     });
     if (b.face) {
+      const mover = b.window ?? b.face;
       stop(b.face, 'shape');
+      stop(mover, 'shape');
+      rest(mover);
       const size = b.size ?? rc;
-      b.face.style.transform = placeOf(rc, size);
+      const still = motionLevel() !== 'full' && !id.startsWith('bud:');
+      mover.style.transform = faceOf(id, still ? size : rc, size);
       b.face.style.width = px(size.w);
       b.face.style.height = px(size.h);
     }
   }
 
-  function fadeGroup(b: Blob, on: boolean, name: SpringName = 'pop') {
+  function fadeGroup(b: Blob, on: boolean, name: SpringName = 'pop', delay = 0) {
     const el = b.group;
     if (!el) return undefined;
     const cur = getComputedStyle(el).opacity;
     stop(el, 'fade');
     el.style.opacity = on ? '1' : '0';
     if (!ready || motionLevel() === 'off') return undefined;
-    const an = el.animate({ opacity: [cur, on ? '1' : '0'] }, springTiming(on ? name : 'settle'));
-    an.id = 'fade';
-    return an;
+    return play(
+      el,
+      'fade',
+      { opacity: [cur, on ? '1' : '0'] },
+      {
+        ...springTiming(on ? name : 'settle'),
+        delay,
+        fill: 'backwards'
+      }
+    );
   }
 
-  function fadeFace(b: Blob, on: boolean, delay = 0) {
+  function worn(b: Blob) {
+    if (!b.faceIn) return undefined;
+    const { opacity, filter } = getComputedStyle(b.faceIn);
+    return { opacity, filter };
+  }
+
+  function fadeFace(b: Blob, on: boolean, was: ReturnType<typeof worn>, delay = 0) {
     b.faceOn = on;
-    const el = b.faceIn;
-    if (b.face) b.face.inert = !on;
-    if (!el) return;
-    const cur = Number(getComputedStyle(el).opacity);
+    const { face, faceIn: el } = b;
+    if (!el || !face || !was) return;
+    const { opacity: cur, filter } = was;
+    face.inert = !on;
     stop(el, 'fade');
     el.style.opacity = on ? '1' : '0';
-    if (!ready || motionLevel() === 'off') return;
-    const blur = motionLevel() === 'full';
-    const kf: PropertyIndexedKeyframes = on
-      ? blur
-        ? { opacity: [cur, 1], filter: ['blur(4px)', 'blur(0px)'] }
-        : { opacity: [cur, 1] }
-      : blur
-        ? { opacity: [cur, 0], filter: ['blur(0px)', 'blur(4px)'] }
-        : { opacity: [cur, 0] };
-    const an = el.animate(kf, {
+    if (on) face.style.visibility = '';
+    if (!ready || motionLevel() === 'off') {
+      if (!on) face.style.visibility = 'hidden';
+      return;
+    }
+    const timing: KeyframeAnimationOptions = {
       ...(on ? { ...springTiming('glide'), delay } : springTiming('settle')),
       fill: 'backwards'
-    });
-    an.id = 'fade';
+    };
+    const frames: PropertyIndexedKeyframes = { opacity: [cur, on ? '1' : '0'] };
+    if (motionLevel() === 'full') {
+      const blur = on && cur === '0' ? 'blur(4px)' : filter === 'none' ? 'blur(0px)' : filter;
+      frames.filter = [blur, on ? 'blur(0px)' : 'blur(4px)'];
+    }
+    const fade = play(el, 'fade', frames, timing);
+    const shape = b.anim?.finished.catch(() => {});
+    Promise.all([fade.finished, shape]).then(
+      () => {
+        if (plays.get(el)?.get('fade') !== fade) return;
+        if (!on) face.style.visibility = 'hidden';
+      },
+      () => {}
+    );
   }
 
-  function neckFrames(a: Rect, from: Rect, to: Rect, detach: boolean, pts: number[]): Keyframe[] {
-    const last = pts.length - 1;
-    const stride = Math.max(1, Math.ceil(last / 48));
-    const idx: number[] = [];
-    for (let i = 0; i < last; i += stride) idx.push(i);
-    idx.push(last);
+  function neckFrames(a: Rect, trip: Flight<Side>, detach: boolean): Keyframe[] {
+    const last = trip.frames.x.length - 1;
     let broken = false;
-    return idx.map((i) => {
-      const b = lerpRect(from, to, pts[i]);
-      const gap = b.x - (a.x + a.w);
-      const span = Math.min(a.h, b.h);
+    return trip.frames.x.map((x, i) => {
+      const [y, h] = [trip.frames.y[i], trip.frames.h[i]];
+      const gap = x - (a.x + a.w);
+      const span = Math.min(a.h, h);
       let k = gap <= 0 ? 1 : 1 - gap / (GAP * (detach ? 0.9 : 1));
       if (detach && k <= 0) broken = true;
       k = broken ? 0 : Math.min(1, Math.max(0, k));
       const width = Math.max(1, span * (0.16 + 0.5 * k));
       const length = Math.max(1, gap + OV * 2);
-      const middle = (a.y + a.h / 2 + b.y + b.h / 2) / 2;
+      const middle = (a.y + a.h / 2 + y + h / 2) / 2;
       const transform = `translate(${px(a.x + a.w - OV)}, ${px(middle - width / 2)}) scale(${sc(length / 100)}, ${sc(width / 100)})`;
       return { offset: i / last, transform, opacity: k > 0 ? 1 : 0 };
     });
   }
 
-  function neck(b: Blob, t: Target, from: Rect, to: Rect, spec: SpringSpec) {
+  function neck(b: Blob, t: Target, from: Rect, to: Rect, trip: Flight<Side>) {
     if (!b.neck || !t.anchor || moving('head')) return;
     const detach = !t.attached && overlaps(from, t.anchor) && !overlaps(to, t.anchor);
     const attach = t.attached && !overlaps(from, t.anchor);
     if (!detach && !attach) return;
-    const pts = pointsOf(spec);
     stop(b.neck, 'neck');
-    b.neck.animate(neckFrames(t.anchor, from, to, detach, pts), {
-      duration: (pts.length - 1) * STEP,
+    play(b.neck, 'neck', neckFrames(t.anchor, trip, detach), {
+      duration: trip.duration,
       easing: 'linear'
-    }).id = 'neck';
+    });
   }
 
   function springFor(from: Rect, to: Rect, t: Target): SpringName {
-    if (t.leaving) return 'settle';
-    if (isDot(from) || isDot(to) || to.h > from.h + 4) return 'bounce';
+    if (t.leaving || isDot(to)) return 'smooth';
+    if (isDot(from)) return 'bounce';
+    if (Math.abs(to.w - from.w) < 1 && Math.abs(to.h - from.h) > 1)
+      return to.h > from.h ? 'glide' : 'settle';
+    if (to.h > from.h + 4) return 'expand';
     if (to.h < from.h - 4) return 'glide';
     return t.anchor && overlaps(from, t.anchor) && !t.attached ? 'bounce' : 'glide';
   }
@@ -451,7 +568,7 @@
   function moveStill(id: string, b: Blob, t: Target, appearing: boolean, vanishing: boolean) {
     const reduced = ready && motionLevel() === 'reduced';
     if (!reduced || !(t.leaving || vanishing)) {
-      snap(b, t.rect);
+      snap(id, b, t.rect);
       if (reduced && appearing) fadeGroup(b, true, 'glide');
       else if (b.group) b.group.style.opacity = isDot(t.rect) ? '0' : '1';
       if (t.leaving) settleLeave(id, b);
@@ -461,7 +578,7 @@
     b.to = t.rect;
     an?.finished.then(
       () => {
-        if (b.to === t.rect) snap(b, t.rect);
+        if (b.to === t.rect) snap(id, b, t.rect);
       },
       () => {}
     );
@@ -469,43 +586,58 @@
   }
 
   function move(id: string, b: Blob, t: Target, start?: Rect) {
-    const from = start ?? currentRect(b);
+    const now = current(b);
+    const from = start ?? now.rect;
+    const speed = start ? STILL : now.speed;
     const to = t.rect;
     const appearing = isDot(from) && !isDot(to);
     const vanishing = isDot(to) && !isDot(from);
     if (!ready || motionLevel() !== 'full')
       return moveStill(id, b, t, (appearing || !!start) && !isDot(to), vanishing);
     const name = springFor(from, to, t);
-    const timing = { ...springTiming(name), fill: 'backwards' as const };
+    const closes = !start && wears('sheet', b.to) && wears('sheet', to) && to.h < b.to.h;
+    const trip = flight(
+      Object.fromEntries(
+        SIDES.map((side) => [side, { from: from[side], to: to[side], velocity: speed[side] }])
+      ) as Record<Side, { from: number; to: number; velocity: number }>,
+      name,
+      { lead: closes ? carryOver(b) : undefined }
+    );
+    const rects = trip.frames.x.map(
+      (_, i) => Object.fromEntries(SIDES.map((side) => [side, trip.frames[side][i]])) as Rect
+    );
+    const timing = { duration: trip.duration, easing: 'linear' };
     b.from = from;
     b.to = to;
-    b.spec = SPRINGS[name];
-    const before = shapeOf(from);
-    const after = shapeOf(to);
+    b.trip = trip;
+    const shapes = rects.map(shapeOf);
     b.pieces.forEach((el, i) => {
       stop(el, 'shape');
-      el.style.transform = after[i];
-      const an = el.animate([{ transform: before[i] }, { transform: after[i] }], timing);
-      an.id = 'shape';
+      el.style.transform = shapes.at(-1)![i];
+      const an = play(el, 'shape', { transform: shapes.map((shape) => shape[i]) }, timing);
       if (i === 0) b.anim = an;
     });
     if (b.face) {
+      const mover = b.window ?? b.face;
       stop(b.face, 'shape');
+      stop(mover, 'shape');
       const size = b.size ?? to;
-      const [start, end] = [placeOf(from, size), placeOf(to, size)];
+      mover.style.transform = faceOf(id, to, size);
       b.face.style.width = px(size.w);
       b.face.style.height = px(size.h);
-      b.face.style.transform = end;
-      b.face.animate([{ transform: start }, { transform: end }], timing).id = 'shape';
-    }
-    if (id === 'head' && sheetEl) {
-      stop(sheetEl, 'height');
-      if (Math.abs(from.w - to.w) < 1)
-        sheetEl.animate({ height: [px(from.h), px(to.h)] }, timing).id = 'height';
+      const an =
+        slide(b, rects, size, timing) ??
+        play(mover, 'shape', { transform: rects.map((rect) => faceOf(id, rect, size)) }, timing);
+      if (!b.pieces.length) b.anim = an;
+      mover.dataset.moving = '';
+      an.finished.then(
+        () => rest(mover),
+        () => {}
+      );
     }
     if (appearing) fadeGroup(b, true);
-    if (vanishing) fadeGroup(b, false);
-    neck(b, t, from, to, b.spec);
+    if (vanishing) fadeGroup(b, false, 'pop', VANISH_LEAD * tempo());
+    neck(b, t, from, to, trip);
     if (t.leaving) settleLeave(id, b, b.anim);
   }
 
@@ -514,7 +646,7 @@
     if (!b.applied) {
       b.applied = true;
       const birth = inline && !ready ? t.rect : (t.birth ?? (ready ? t.rect : dot));
-      snap(b, birth);
+      snap(id, b, birth);
       const faded = isDot(birth) || (ready && motionLevel() === 'reduced');
       if (b.group) b.group.style.opacity = faded ? '0' : '1';
       if (!sameRect(birth, t.rect) || faded) move(id, b, t, birth);
@@ -528,23 +660,28 @@
     if (!sameRect(b.to, t.rect)) move(id, b, t);
   }
 
-  function applyFace(b: Blob, t: Target) {
-    if (!b.faceApplied) {
-      b.faceApplied = true;
-      b.faceOn = false;
-      if (b.faceIn) b.faceIn.style.opacity = '0';
-      if (b.face) b.face.inert = true;
-    }
-    if (t.face !== b.faceOn) fadeFace(b, t.face, (b.group ? FACE_LEAD : FACE_LEAD_ALONE) * tempo());
+  function hideFace(b: Blob) {
+    if (b.faceApplied || !b.face) return;
+    b.faceApplied = true;
+    b.faceOn = false;
+    if (b.faceIn) b.faceIn.style.opacity = '0';
+    b.face.inert = true;
+    b.face.style.visibility = 'hidden';
   }
 
   function apply() {
-    for (const [id, target] of plan) {
+    const shown = [...plan].flatMap(([id, target]) => {
       const blob = blobs.get(id);
-      if (!blob) continue;
-      if (blob.group) applyShape(id, blob, target);
-      if (blob.face) applyFace(blob, target);
-    }
+      return blob ? [{ id, blob, target }] : [];
+    });
+    for (const { blob } of shown) hideFace(blob);
+    const turning = shown
+      .filter(({ blob, target }) => blob.face && target.face !== blob.faceOn)
+      .map(({ blob, target }) => ({ blob, on: target.face, was: worn(blob) }));
+    for (const { id, blob, target } of shown)
+      if (blob.group || (blob.face && id === 'sheet')) applyShape(id, blob, target);
+    for (const { blob, on, was } of turning)
+      fadeFace(blob, on, was, (blob.group ? FACE_LEAD : FACE_LEAD_ALONE) * tempo());
   }
 
   function measure(set: (el: HTMLElement) => void) {
@@ -663,7 +800,12 @@
 <div
   class="notifier {className}"
   class:notifier--inline={inline}
+  class:notifier--away={away}
   bind:this={root}
+  onfocusin={(e) => {
+    if (e.relatedTarget instanceof HTMLElement && !root?.contains(e.relatedTarget))
+      before = e.relatedTarget;
+  }}
   bind:clientWidth={ownWidth}
   style:left={inline ? undefined : `calc(50% + ${offsetLeft / 2}px)`}
   style:height={inline ? `${open ? sheetH : PILL}px` : undefined}
@@ -742,95 +884,112 @@
       </span>
     </button>
 
-    <div
-      class="face sheet"
-      class:sheet--scrolls={contentH > sheetMax}
-      id="{uid}-sheet"
-      role="dialog"
-      aria-label="Activity"
-      tabindex="-1"
-      bind:this={sheetEl}
-      {@attach part('sheet', 'face')}
-    >
-      <div class="face-in sheet-in" {@attach measureSheet}>
-        <ul class="lives" {@attach reflow()}>
-          {#each activities as live (live.id)}
-            <li class="live" in:arrive out:depart>
-              <div class="live-top">
-                {@render glyph(live)}
-                <span class="who">
-                  <span class="live-title line" {@attach tip(() => live.title)}>{live.title}</span>
-                  {#if live.context}
-                    <span class="context line" {@attach tip(() => live.context)}
-                      >{live.context}</span
+    <div class="sheet-window">
+      <div
+        class="face sheet"
+        class:sheet--scrolls={contentH > sheetMax}
+        id="{uid}-sheet"
+        role="dialog"
+        aria-label="Activity"
+        tabindex="-1"
+        bind:this={sheetEl}
+        {@attach part('sheet', 'face')}
+      >
+        <div class="face-in sheet-in" {@attach measureSheet}>
+          <ul
+            class="lives"
+            {@attach reflow()}
+            {@attach keepFocus(() => (activities.length ? sheetEl : before), '.act--dismiss')}
+          >
+            {#each activities as live (live.id)}
+              <li
+                class="live"
+                in:arrive
+                out:depart={{ toward: 'left' }}
+                {@attach swipe({
+                  sides: () => (inline ? ['left'] : ['left', 'right']),
+                  enabled: () => !!ondismiss,
+                  ondismiss: () => ondismiss?.(live.id)
+                })}
+              >
+                <div class="live-top">
+                  {@render glyph(live)}
+                  <span class="who">
+                    <span class="live-title line" {@attach tip(() => live.title)}>{live.title}</span
                     >
-                  {/if}
-                </span>
-                <span class="state line" data-tone={live.status}>{stateOf(live, labels)}</span>
-                {#if timed(live)}
-                  <span class="live-clock"><NumberRoll value={clock(elapsed(live, now))} /></span>
-                {/if}
-                {#if onopen || ondismiss}
-                  <span class="acts">
-                    {#if onopen}
-                      <button
-                        type="button"
-                        class="act"
-                        {@attach lift('control')}
-                        aria-label="{labels.open} {live.title}"
-                        {@attach tip(() => labels.open)}
-                        onclick={() => onopen(live.id)}><ArrowUpRight size={14} /></button
-                      >
-                    {/if}
-                    {#if ondismiss}
-                      <button
-                        type="button"
-                        class="act"
-                        {@attach lift('control')}
-                        aria-label="{labels.dismiss} {live.title}"
-                        {@attach tip(() => labels.dismiss)}
-                        onclick={() => ondismiss(live.id)}><X size={14} /></button
+                    {#if live.context}
+                      <span class="context line" {@attach tip(() => live.context)}
+                        >{live.context}</span
                       >
                     {/if}
                   </span>
-                {/if}
-              </div>
-              {#if live.phases?.length}
-                <div class="phases">
-                  <PhaseBar
-                    phases={live.phases}
-                    {now}
-                    running={live.status === 'running'}
-                    failed={live.status === 'error'}
-                    progress={live.status === 'success' ? 1 : live.progress}
-                    unknown={live.progress == null}
-                  />
+                  <span class="state line" data-tone={live.status}>{stateOf(live, labels)}</span>
+                  {#if timed(live)}
+                    <span class="live-clock"><NumberRoll value={clock(elapsed(live, now))} /></span>
+                  {/if}
+                  {#if onopen || ondismiss}
+                    <span class="acts">
+                      {#if onopen}
+                        <button
+                          type="button"
+                          class="act"
+                          {@attach lift('control')}
+                          aria-label="{labels.open} {live.title}"
+                          {@attach tip(() => labels.open)}
+                          onclick={() => onopen(live.id)}><ArrowUpRight size={14} /></button
+                        >
+                      {/if}
+                      {#if ondismiss}
+                        <button
+                          type="button"
+                          class="act act--dismiss"
+                          {@attach lift('control')}
+                          aria-label="{labels.dismiss} {live.title}"
+                          {@attach tip(() => labels.dismiss)}
+                          onclick={() => ondismiss(live.id)}><X size={14} /></button
+                        >
+                      {/if}
+                    </span>
+                  {/if}
                 </div>
-              {/if}
-              {#if live.message || live.detail}
-                <p class="message line">
-                  {live.message ?? ''}{#if live.detail}<span class="detail"
-                      >{live.message ? ' · ' : ''}{live.detail}</span
-                    >{/if}
-                </p>
-              {/if}
-            </li>
-          {/each}
-        </ul>
-        {#if notes.length}
-          <div class="recent" in:arrive out:depart {@attach settleDown}>
-            <span class="caption line" id="{uid}-recent">{recentLabel}</span>
-            <ul class="notes" aria-labelledby="{uid}-recent" {@attach reflow()}>
-              {#each notes as note (note.id)}
-                <li class="note" in:arrive out:depart>
-                  {@render toneGlyph(note.tone, true)}
-                  <span class="note-title line" {@attach tip(() => note.title)}>{note.title}</span>
-                  <span class="ago line">{ago(note.at, now)}</span>
-                </li>
-              {/each}
-            </ul>
-          </div>
-        {/if}
+                {#if live.phases?.length}
+                  <div class="phases">
+                    <PhaseBar
+                      phases={live.phases}
+                      {now}
+                      running={live.status === 'running'}
+                      failed={live.status === 'error'}
+                      progress={live.status === 'success' ? 1 : live.progress}
+                      unknown={live.progress == null}
+                    />
+                  </div>
+                {/if}
+                {#if live.message || live.detail}
+                  <p class="message line">
+                    {live.message ?? ''}{#if live.detail}<span class="detail"
+                        >{live.message ? ' · ' : ''}{live.detail}</span
+                      >{/if}
+                  </p>
+                {/if}
+              </li>
+            {/each}
+          </ul>
+          {#if notes.length}
+            <div class="recent" in:arrive out:depart {@attach settleDown}>
+              <span class="caption line" id="{uid}-recent">{recentLabel}</span>
+              <ul class="notes" aria-labelledby="{uid}-recent" {@attach reflow()}>
+                {#each notes as note (note.id)}
+                  <li class="note" in:arrive out:depart>
+                    {@render toneGlyph(note.tone, true)}
+                    <span class="note-title line" {@attach tip(() => note.title)}>{note.title}</span
+                    >
+                    <span class="ago line">{ago(note.at, now)}</span>
+                  </li>
+                {/each}
+              </ul>
+            </div>
+          {/if}
+        </div>
       </div>
     </div>
   </div>
@@ -853,6 +1012,14 @@
     top: auto;
     z-index: auto;
     width: 100%;
+  }
+  .notifier--away :global(*) {
+    animation: none !important;
+  }
+  @media screen {
+    .notifier--inline > .matter {
+      visibility: var(--matter, visible);
+    }
   }
   .notifier--inline > :is(.matter, .faces) {
     left: 50%;
@@ -914,6 +1081,7 @@
     left: 0;
     pointer-events: auto;
     outline: none;
+    transform-origin: 0 0;
   }
   .face-in {
     opacity: 0;
@@ -933,7 +1101,12 @@
   button.face:focus-visible .face-in {
     translate: 0 calc(var(--lift-rise-control) * var(--motion-move) * -1);
   }
+  .faces :is(.face:global([data-moving]), .sheet-window:global([data-moving]) .face):focus-visible {
+    outline-color: transparent;
+    transition: none;
+  }
   button.face:focus-visible {
+    transition: outline-color var(--fade-in) var(--curve-out);
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
   }
@@ -1049,17 +1222,27 @@
     place-items: center;
   }
 
+  .sheet-window {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--card-w);
+    transform-origin: 0 0;
+  }
+  .sheet-window:global([data-moving]) {
+    overflow: clip;
+    border-radius: calc(var(--radius-panel) * var(--corner-scale));
+    corner-shape: var(--corner);
+  }
   .sheet {
     width: var(--card-w);
     max-height: var(--sheet-max, none);
-    overflow: hidden;
     overscroll-behavior: contain;
-    transform: translateX(calc(var(--card-w) / -2));
     border-radius: calc(var(--radius-panel) * var(--corner-scale));
     corner-shape: var(--corner);
   }
   .sheet--scrolls {
-    overflow-y: auto;
+    overflow: hidden auto;
   }
   .sheet:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
@@ -1089,12 +1272,18 @@
     flex-direction: column;
     gap: var(--gap-related);
     padding: var(--space-2);
+    touch-action: pan-y;
     border-radius: calc(var(--live-r) * var(--corner-scale));
     corner-shape: var(--corner);
     transition: background-color var(--fade-color) var(--curve-out);
   }
   .live:focus-within {
     background: var(--nf-wash);
+  }
+  .live:global([data-loft]) {
+    --loft-fill: var(--nf-fill);
+    transition: none;
+    box-shadow: var(--shadow-floating);
   }
   @media (hover: hover) and (pointer: fine) {
     .live:hover {

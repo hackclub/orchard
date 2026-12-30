@@ -1,6 +1,8 @@
-import { motionLevel, springTiming, type MotionLevel } from '../motion';
+import { motionLevel, type MotionLevel } from '../motion';
 import { tempo } from '../tokens/springs';
-import { reflowPlan, type Change, type ReflowCause } from './list';
+import { flight, type Leg } from './flight';
+import { momentum } from './momentum';
+import { reflowPlan, rippleDelay, type Change, type ReflowCause } from './list';
 
 export type ResizeAxis = 'height' | 'width' | 'both';
 
@@ -71,6 +73,7 @@ export function resize(options: ResizeOptions = {}) {
       const shown = read();
       const next = natural();
       const plan = resizePlan(cause, options.change);
+      const leaves = cause.leaving;
       cause.added = cause.removed = cause.leaving = false;
       if (!next || !shown) return;
       if (
@@ -81,25 +84,47 @@ export function resize(options: ResizeOptions = {}) {
         return;
       const from = running ? shown : (last ?? next);
       last = next;
+      const speed = (side: 'width' | 'height') =>
+        running ? (momentum(el, side)?.velocity[0] ?? 0) : 0;
+      const speeds = { width: speed('width'), height: speed('height') };
       running?.cancel();
       running = undefined;
       delete el.dataset.resizing;
+      delete el.dataset.spills;
       if (windowChanged) return;
       const level = motionLevel();
       const frames = resizeFrames(from, next, axis, level);
       if (!frames) return;
       el.dataset.resizing = getComputedStyle(el).display.includes('grid') ? 'grid' : '';
-      const mine = el.animate(frames.keyframes, {
-        ...springTiming(plan.spring, { distance: frames.distance, level }),
-        delay: plan.delay * tempo(),
-        fill: 'backwards'
-      });
+      if (leaves) el.dataset.spills = '';
+      const legs: Record<string, Leg> = {};
+      for (const side of ['width', 'height'] as const)
+        if (side in frames.keyframes[0])
+          legs[side] = { from: from[side], to: next[side], velocity: speeds[side] };
+      const trip = flight(legs, plan.spring, { distance: frames.distance });
+      const mine = el.animate(
+        Object.fromEntries(
+          Object.entries(trip.frames).map(([side, sizes]) => [
+            side,
+            sizes.map((size) => `${Math.max(0, size).toFixed(2)}px`)
+          ])
+        ),
+        {
+          duration: trip.duration,
+          delay:
+            speeds.width || speeds.height
+              ? 0
+              : (plan.delay + (leaves ? rippleDelay(el.children.length) : 0)) * tempo(),
+          fill: 'backwards'
+        }
+      );
       running = mine;
       mine.finished
         .then(() => {
           if (running !== mine) return;
           running = undefined;
           delete el.dataset.resizing;
+          delete el.dataset.spills;
         })
         .catch(() => {});
     };
@@ -151,6 +176,7 @@ export function resize(options: ResizeOptions = {}) {
       cancelAnimationFrame(clear);
       running?.cancel();
       delete el.dataset.resizing;
+      delete el.dataset.spills;
     };
   };
 }

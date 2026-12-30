@@ -1,4 +1,5 @@
 import { get, writable } from 'svelte/store';
+import { tempo } from '../../tokens/springs';
 import type { ToastColor, ToastPosition } from '../../contracts';
 import type { Toast } from './types';
 
@@ -89,7 +90,10 @@ export function createToastStore(options: ToastStoreOptions = {}) {
     const target = get(store).find((t) => t.id === id);
     if (!target || target.exiting) return;
     store.update((list) => list.map((t) => (t.id === id ? { ...t, exiting: true } : t)));
-    setTimeout(() => store.update((list) => list.filter((t) => t.id !== id)), TOAST_EXIT_MS);
+    setTimeout(
+      () => store.update((list) => list.filter((t) => t.id !== id)),
+      TOAST_EXIT_MS * tempo()
+    );
   }
 
   function clear() {

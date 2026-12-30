@@ -1,6 +1,6 @@
 import type { TransitionConfig } from 'svelte/transition';
 import { cubicOut } from 'svelte/easing';
-import { arrive, depart, motionLevel, renewed, springTiming } from '../../motion/index';
+import { arrive, depart, flight, momentum, motionLevel, renewed } from '../../motion/index';
 import { ARRIVE, FADE, tempo } from '../../tokens/springs';
 
 const frozen = new WeakMap<HTMLElement, string>();
@@ -47,13 +47,15 @@ export function settleDown(el: HTMLElement) {
     if (Math.abs(by) < 0.5 || 'leaving' in el.dataset) return;
     const { translate } = getComputedStyle(el);
     const from = by + (parseFloat(translate.split(' ')[1]) || 0);
+    const velocity = momentum(el, 'translate')?.velocity[1] ?? 0;
     running?.cancel();
     if (motionLevel() !== 'full') return;
+    const trip = flight({ y: { from, to: 0, velocity } }, by > 0 ? 'settle' : 'glide');
     running = el.animate(
-      { translate: [`0px ${from}px`, '0px 0px'] },
+      { translate: trip.frames.y.map((y) => `0px ${y.toFixed(2)}px`) },
       {
-        ...springTiming(by > 0 ? 'settle' : 'glide'),
-        delay: by > 0 ? ARRIVE.lag * tempo() : 0,
+        duration: trip.duration,
+        delay: by > 0 && !velocity ? ARRIVE.lag * tempo() : 0,
         fill: 'backwards'
       }
     );

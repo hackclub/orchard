@@ -170,6 +170,8 @@ export function indicator(
       if (stick) ride();
     });
     content.observe(track, { childList: true, subtree: true, characterData: true });
+    const turns = stick ? ['introstart', 'outrostart'] : [];
+    for (const turn of turns) track.addEventListener(turn, ride, true);
 
     $effect(() => {
       const el = active();
@@ -184,6 +186,7 @@ export function indicator(
       document.fonts.removeEventListener('loadingdone', onfonts);
       cancelAnimationFrame(clear);
       cancelAnimationFrame(riding);
+      for (const turn of turns) track.removeEventListener(turn, ride, true);
       content.disconnect();
       sizes.disconnect();
       motion.stop();

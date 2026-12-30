@@ -12,31 +12,50 @@ export type CurveName =
   | 'bounce'
   | 'cinematic';
 
-export type SpringName = CurveName | 'smooth' | 'snappy' | 'interactive';
+export type PhysicalName = 'smooth' | 'snappy' | 'bouncy' | 'expand';
+
+export type SpringName = CurveName | PhysicalName | 'interactive';
 
 export type SpringSpec = { response: number; damping: number };
 
 export const TEMPO = 1;
 
+export const PHYSICAL: Record<PhysicalName, { response: number; bounce: number }> = {
+  smooth: { response: 0.3, bounce: 0 },
+  snappy: { response: 0.24, bounce: 0.15 },
+  bouncy: { response: 0.34, bounce: 0.3 },
+  expand: { response: 0.42, bounce: 0.25 }
+};
+
+export function fromBounce(response: number, bounce: number): SpringSpec {
+  return {
+    response,
+    damping: Number((bounce >= 0 ? 1 - bounce : 1 / (1 + bounce)).toFixed(4))
+  };
+}
+
+const physical = (name: PhysicalName) => fromBounce(PHYSICAL[name].response, PHYSICAL[name].bounce);
+
 export const CURVES: Record<CurveName, SpringSpec> = {
-  snap: { response: 0.22, damping: 0.88 },
-  pop: { response: 0.24, damping: 0.78 },
-  settle: { response: 0.17, damping: 1 },
-  glide: { response: 0.28, damping: 0.92 },
+  snap: physical('snappy'),
+  pop: { response: 0.26, damping: 0.75 },
+  settle: { response: 0.2, damping: 1 },
+  glide: { response: 0.3, damping: 0.82 },
   press: { response: 0.12, damping: 1 },
   track: { response: 0.18, damping: 1 },
-  lift: { response: 0.3, damping: 0.86 },
-  sheet: { response: 0.36, damping: 0.9 },
-  bouncy: { response: 0.32, damping: 0.6 },
-  morph: { response: 0.3, damping: 1 },
-  bounce: { response: 0.3, damping: 0.8 },
-  cinematic: { response: 0.7, damping: 0.86 }
+  lift: { response: 0.3, damping: 0.78 },
+  sheet: { response: 0.38, damping: 0.9 },
+  bouncy: physical('bouncy'),
+  morph: physical('smooth'),
+  bounce: { response: 0.34, damping: 0.75 },
+  cinematic: { response: 0.7, damping: 0.84 }
 };
 
 export const SPRINGS: Record<SpringName, SpringSpec> = {
   ...CURVES,
-  smooth: CURVES.glide,
+  smooth: physical('smooth'),
   snappy: CURVES.snap,
+  expand: physical('expand'),
   interactive: CURVES.press
 };
 
@@ -52,7 +71,7 @@ export const MORPH_BLUR = 3;
 
 export const REDUCED = { spring: 150, fade: 90 } as const;
 
-export const EXIT_SCALE = 0.65;
+export const EXIT_SCALE = 0.6;
 
 export type LiftKind = 'control' | 'text' | 'row' | 'tile' | 'card';
 
@@ -86,13 +105,26 @@ export const NEIGHBOR = {
 
 export const STAGGER = { step: 30, cap: 5, rise: 4 } as const;
 
-export const GROW = { start: 0.9 } as const;
+export const GROW = { start: 0.9, popover: 0.72, dialog: 0.84 } as const;
 
-export const ARRIVE = { start: 0.96, lag: 50 } as const;
+export const ARRIVE = { start: 0.94, from: 12, lag: 50 } as const;
+
+export const LEAVE = {
+  scale: 0.86,
+  share: 0.5,
+  most: 48,
+  throw: 320,
+  fade: { from: 0.4, to: 0.95 },
+  done: 0.985
+} as const;
+
+export const RIPPLE = { step: 8, cap: 4 } as const;
 
 export const PACE = { near: 240, far: 720, max: 1.25 } as const;
 
 export const SHARED_MAX = 3;
+
+export const TEMPO_RANGE = { min: 0.05, max: 20 } as const;
 
 let runtimeTempo = TEMPO;
 
@@ -101,9 +133,9 @@ export function tempo() {
 }
 
 export function setTempo(value: number) {
-  runtimeTempo = value;
+  runtimeTempo = value > 0 ? Math.min(TEMPO_RANGE.max, Math.max(TEMPO_RANGE.min, value)) : TEMPO;
   if (typeof document !== 'undefined') {
-    document.documentElement.style.setProperty('--tempo', String(value));
+    document.documentElement.style.setProperty('--tempo', String(runtimeTempo));
   }
 }
 
@@ -125,11 +157,15 @@ export function exitSpec(spec: SpringSpec): SpringSpec {
   return { response: spec.response * EXIT_SCALE, damping: Math.max(1, spec.damping) };
 }
 
-export function samplePhysics({ mass, stiffness, damping }: PhysicalSpring, stepMs = 1000 / 120) {
+export function samplePhysics(
+  { mass, stiffness, damping }: PhysicalSpring,
+  stepMs = 1000 / 120,
+  velocity = 0
+) {
   const dt = stepMs / 1000;
   const points: number[] = [];
   let x = 0;
-  let v = 0;
+  let v = velocity;
   let t = 0;
   while (t < 3) {
     points.push(x);

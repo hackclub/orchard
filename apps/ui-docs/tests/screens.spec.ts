@@ -416,6 +416,18 @@ test('sign in takes the code that was sent and no other', async ({ warmPage: pag
   await expect(page).toHaveURL(/\/screens\/your-apps$/);
 });
 
+const undoFromPile = (page: Page, title: string) =>
+  expect(async () => {
+    const pile = page.getByRole('region', { name: 'Notifications' });
+    const front = pile.locator('.toast:not([data-behind], [data-exiting], [data-tucked])').last();
+    const toast = pile.getByRole('group', { name: title });
+    await front.hover({ timeout: 1000 });
+    await expect(toast).not.toHaveAttribute('data-behind', { timeout: 500 });
+    await toast.hover({ timeout: 1000 });
+    await expect(toast.locator('.content')).toHaveAttribute('data-visible', { timeout: 500 });
+    await toast.getByRole('button', { name: 'Undo' }).press('Enter', { timeout: 1000 });
+  }).toPass({ timeout: 15_000 });
+
 test('jobs keeps one entry when a deleted job is made again', async ({ warmPage: page }) => {
   await open(page, 'jobs');
   const actions = stage(page).getByRole('button', { name: 'Actions for nightly-sync' });
@@ -428,12 +440,7 @@ test('jobs keeps one entry when a deleted job is made again', async ({ warmPage:
   await dialog.getByRole('textbox', { name: 'Command' }).fill('bin/sync');
   await dialog.getByRole('button', { name: 'Create job' }).click();
   await expect(actions).toHaveCount(1);
-  const deleted = page.getByRole('group', { name: 'Deleted "nightly-sync"' });
-  await expect(async () => {
-    await deleted.hover({ timeout: 1000 });
-    await expect(deleted.locator('.content')).toHaveAttribute('data-visible', { timeout: 500 });
-    await deleted.getByRole('button', { name: 'Undo' }).click({ timeout: 1000 });
-  }).toPass({ timeout: 15_000 });
+  await undoFromPile(page, 'Deleted "nightly-sync"');
   await expect(page.getByText('Deleted "nightly-sync"')).toHaveCount(0);
   await expect(actions).toHaveCount(1);
   await expect(stage(page).getByText('bin/sync')).toBeVisible();
@@ -467,7 +474,7 @@ test('members keeps one entry when a canceled invitation is sent again', async (
   await email.fill('New-Hire@example.test');
   await email.press('Enter');
   await expect(resend).toHaveCount(1);
-  await page.getByRole('button', { name: 'Undo' }).click();
+  await undoFromPile(page, 'Invitation canceled');
   await expect(page.getByText('Invitation canceled')).toHaveCount(0);
   await expect(resend).toHaveCount(1);
 });

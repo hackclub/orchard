@@ -395,7 +395,7 @@
       open: () => open,
       onClosed: closed,
       land: () => input?.focus({ preventScroll: true }),
-      kind: 'popover',
+      kind: 'palette',
       opener: () => origin?.(),
       origin: () => (openedFrom() ? (origin?.() ?? null) : null)
     })}

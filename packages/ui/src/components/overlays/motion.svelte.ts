@@ -3,6 +3,8 @@ import { cubicInOut } from 'svelte/easing';
 import type { TransitionConfig } from 'svelte/transition';
 import { freezePage } from '../../motion/freeze';
 import { motionLevel as pageLevel, pace, springProgress, type MotionLevel } from '../../motion';
+import { flight } from '../../motion/flight';
+import { momentum } from '../../motion/momentum';
 import { grow, type GrowEdge, type GrowKind } from '../../motion/grow.svelte';
 import {
   EASE,
@@ -246,14 +248,18 @@ export function morphHeight(
     }
     const from = current ? outer.getBoundingClientRect().height : last;
     last = next;
+    const velocity = current ? (momentum(outer, 'height')?.velocity[0] ?? 0) : 0;
     current?.cancel();
     current = null;
     delete outer.dataset.morphing;
     if (motionLevel() !== 'full' || instant()) return;
     outer.dataset.morphing = '';
+    const trip = flight({ height: { from, to: next, velocity } }, curve(), {
+      distance: Math.abs(next - from)
+    });
     const mine = outer.animate(
-      [{ height: `${from}px` }, { height: `${next}px` }],
-      springTiming(curve(), { distance: Math.abs(next - from) })
+      trip.frames.height.map((height) => ({ height: `${Math.max(0, height).toFixed(2)}px` })),
+      trip.duration
     );
     current = mine;
     mine.finished

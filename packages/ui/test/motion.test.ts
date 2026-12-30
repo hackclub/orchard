@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { pace, springTiming, type MotionLevel } from '../src/motion';
 import { fitTransform, inset, localBox, onScreen, unscale } from '../src/motion/geometry';
 import { dims } from '../src/motion/group';
@@ -11,11 +11,16 @@ import {
   presenceCss,
   presencePose,
   reflowPlan,
+  rippleDelay,
+  seamOf,
   staggerDelay,
   staggerFrames
 } from '../src/motion/list';
+import { flight } from '../src/motion/flight';
+import { parseMove, project, rubberBand } from '../src/motion/momentum';
+import { swipe, swipeOffset, swipeSide } from '../src/motion/swipe';
 import { resizeFrames } from '../src/motion/resize';
-import { sharedStart } from '../src/motion/shared';
+import { carryShared, shared, sharedStart } from '../src/motion/shared';
 import { atRest, stepSpring } from '../src/motion/spring';
 import {
   ARRIVE,
@@ -26,9 +31,13 @@ import {
   NEIGHBOR,
   SPRINGS,
   STAGGER,
+  TEMPO,
   exitSpec,
+  fromBounce,
   physics,
   sampleSpring,
+  setTempo,
+  tempo,
   type SpringSpec
 } from '../src/tokens/springs';
 import { mediaRules, parseRules, readToken, scopeVars } from './css';
@@ -59,17 +68,17 @@ describe('springs', () => {
   it('match the table in DESIGN.md', () => {
     const table: [keyof typeof CURVES, number, number, number, number][] = [
       ['press', 0.12, 1, 91, 0],
-      ['settle', 0.17, 1, 128, 0],
+      ['settle', 0.2, 1, 152, 0],
       ['track', 0.18, 1, 136, 0],
-      ['snap', 0.22, 0.88, 136, 0.003],
-      ['pop', 0.24, 0.78, 125, 0.02],
-      ['glide', 0.28, 0.92, 185, 0.001],
-      ['lift', 0.3, 0.86, 179, 0.005],
+      ['snap', 0.24, 0.85, 141, 0.006],
+      ['pop', 0.26, 0.75, 130, 0.028],
+      ['glide', 0.3, 0.82, 168, 0.011],
+      ['lift', 0.3, 0.78, 157, 0.02],
       ['morph', 0.3, 1, 227, 0],
-      ['bounce', 0.3, 0.8, 162, 0.015],
-      ['sheet', 0.36, 0.9, 230, 0.001],
-      ['bouncy', 0.32, 0.6, 266, 0.095],
-      ['cinematic', 0.7, 0.86, 417, 0.005]
+      ['bounce', 0.34, 0.75, 170, 0.028],
+      ['sheet', 0.38, 0.9, 243, 0.001],
+      ['bouncy', 0.34, 0.7, 157, 0.046],
+      ['cinematic', 0.7, 0.84, 402, 0.008]
     ];
     expect(Object.keys(CURVES).sort()).toEqual(table.map(([name]) => name).sort());
     for (const [name, response, damping, visible, over] of table) {
@@ -83,14 +92,14 @@ describe('springs', () => {
     const css = scopeVars(parseRules(readToken('springs.css')), ':root');
     for (const [name, spec] of Object.entries(SPRINGS)) {
       const exit = exitSpec(spec);
-      expect(exit.response, name).toBeCloseTo(spec.response * 0.65, 5);
+      expect(exit.response, name).toBeCloseTo(spec.response * 0.6, 5);
       expect(exit.damping, name).toBeGreaterThanOrEqual(1);
       expect(overshoot(exit), name).toBeLessThan(0.001);
       for (const suffix of ['', '-duration', '-exit', '-exit-duration'])
         expect(css[`--spring-${name}${suffix}`], `--spring-${name}${suffix}`).toBeTruthy();
     }
-    expect(exitSpec(SPRINGS.snap).response).toBeCloseTo(0.143, 3);
-    expect(exitSpec(SPRINGS.sheet).response).toBeCloseTo(0.234, 3);
+    expect(exitSpec(SPRINGS.snap).response).toBeCloseTo(0.144, 3);
+    expect(exitSpec(SPRINGS.sheet).response).toBeCloseTo(0.228, 3);
   });
 
   it('pace a long move a little slower, never more than 1.25', () => {
@@ -100,13 +109,13 @@ describe('springs', () => {
     expect(pace(480)).toBeCloseTo(1.125, 5);
     expect(pace(720)).toBe(1.25);
     expect(pace(4000)).toBe(1.25);
-    expect(SPRINGS.glide.response * pace(4000)).toBeCloseTo(0.35, 5);
+    expect(SPRINGS.glide.response * pace(4000)).toBeCloseTo(0.375, 5);
   });
 
   it('time a spring for each tier', () => {
     const full = springTiming('glide', { level: 'full' });
     expect(full.easing).toMatch(/^linear\(/);
-    expect(full.duration).toBeGreaterThan(185);
+    expect(full.duration).toBeGreaterThan(168);
     expect(springTiming('glide', { level: 'full', exit: true }).duration).toBeLessThan(
       full.duration
     );
@@ -153,7 +162,8 @@ describe('spring maths', () => {
     expect(mid.value).toBeLessThan(95);
     expect(mid.velocity).toBeGreaterThan(0);
     const next = stepSpring(mid, 0, spring, 1 / 240);
-    expect(Math.abs(next.value - mid.value)).toBeLessThan(3);
+    expect(next.value - mid.value).toBeGreaterThan(0);
+    expect(next.value - mid.value).toBeLessThan(mid.velocity / 240);
     expect(next.velocity).toBeGreaterThan(0);
     expect(next.velocity).toBeLessThan(mid.velocity);
     expect(run(mid.value, mid.velocity, 0, SPRINGS.glide, 1500).value).toBeCloseTo(0, 1);
@@ -264,15 +274,16 @@ describe('grow', () => {
     expect(first.left - 140).toBeCloseTo((panel.left - 140) * GROW.start, 6);
   });
 
-  it('opens overlays on snap and dialogs and sheets on sheet', () => {
+  it('opens menus on snap, popovers on bounce and dialogs on expand', () => {
     expect(GROW_SPRING).toEqual({
       menu: 'snap',
-      popover: 'snap',
+      popover: 'bounce',
+      palette: 'snap',
       tooltip: 'snap',
-      dialog: 'sheet',
-      sheet: 'sheet'
+      dialog: 'expand',
+      sheet: 'expand'
     });
-    expect(GROW.start).toBe(0.9);
+    expect(GROW).toEqual({ start: 0.9, popover: 0.72, dialog: 0.84 });
   });
 });
 
@@ -288,11 +299,11 @@ describe('lists', () => {
     });
   });
 
-  it('arrives from 0.96 and never from nothing', () => {
+  it('arrives from 0.94 and never from nothing', () => {
     expect(presencePose(0, 'full')).toEqual({ opacity: 0, scale: ARRIVE.start });
     expect(presencePose(1, 'full')).toEqual({ opacity: 1, scale: 1 });
     expect(presencePose(1.02, 'full').opacity).toBe(1);
-    expect(presenceCss(0.5, 'full')).toBe('opacity: 0.5000; scale: 0.9800');
+    expect(presenceCss(0.5, 'full')).toBe('opacity: 0.5000; scale: 0.9700');
   });
 
   it('turns a row around from the opacity and scale it has', () => {
@@ -331,10 +342,10 @@ describe('lists', () => {
   });
 
   it('opens an edge panel on sheet whatever its kind', () => {
-    expect(growSpring('popover')).toBe('snap');
+    expect(growSpring('popover')).toBe('bounce');
     expect(growSpring('menu')).toBe('snap');
     expect(growSpring('popover', 'bottom')).toBe('sheet');
-    expect(growSpring('sheet')).toBe('sheet');
+    expect(growSpring('sheet')).toBe('expand');
     const css = readFileSync(
       join(import.meta.dirname, '..', 'src', 'motion', 'interaction.css'),
       'utf8'
@@ -371,6 +382,82 @@ describe('lists', () => {
       spring: 'glide',
       delay: 0
     });
+  });
+});
+
+describe('physics', () => {
+  it('names four springs by response and bounce, the way SwiftUI does', () => {
+    expect(SPRINGS.smooth).toEqual(fromBounce(0.3, 0));
+    expect(SPRINGS.snappy).toEqual(fromBounce(0.24, 0.15));
+    expect(SPRINGS.bouncy).toEqual(fromBounce(0.34, 0.3));
+    expect(SPRINGS.expand).toEqual(fromBounce(0.42, 0.25));
+    expect(fromBounce(0.4, 0.25)).toEqual({ response: 0.4, damping: 0.75 });
+    expect(fromBounce(0.4, -0.2).damping).toBe(1.25);
+  });
+
+  it('lets a flight finish what it was doing before it turns', () => {
+    const first = flight({ y: { from: 0, to: 100 } }, 'expand');
+    const since = 100;
+    const ahead = { ms: 80, at: (ms: number) => first.at(since + ms) };
+    const next = flight({ y: { from: 0, to: 20 } }, 'glide', { lead: ahead });
+    for (const ms of [0, 40, 80])
+      expect(next.at(ms).y.value).toBeCloseTo(first.at(since + ms).y.value, 0);
+    expect(next.frames.y.at(-1)).toBe(20);
+    expect(next.duration).toBeCloseTo((next.frames.y.length - 1) * next.step, 6);
+  });
+
+  it('starts a flight at the speed it is given and lands on its target', () => {
+    const still = flight({ y: { from: 0, to: 100 } }, 'expand');
+    expect(still.at(0).y).toEqual({ value: 0, velocity: 0 });
+    expect(still.frames.y.at(-1)).toBe(100);
+    expect(Math.max(...still.frames.y)).toBeGreaterThan(102);
+    expect(Math.max(...still.frames.y)).toBeLessThan(104);
+    const turned = still.at(80).y;
+    const back = flight({ y: { from: turned.value, to: 0, velocity: turned.velocity } }, 'glide');
+    expect(back.at(0).y.velocity).toBe(turned.velocity);
+    expect(back.frames.y[1]).toBeGreaterThan(turned.value);
+    expect(back.frames.y.at(-1)).toBe(0);
+    const cold = flight({ y: { from: turned.value, to: 0 } }, 'glide');
+    expect(cold.frames.y[1]).toBeLessThan(turned.value);
+  });
+
+  it('leaves without bounce when nothing pushed it', () => {
+    const { frames } = flight({ x: { from: 0, to: 200 } }, 'bouncy', { exit: true });
+    expect(Math.max(...frames.x)).toBeLessThanOrEqual(200);
+  });
+
+  it('reads a move with its units', () => {
+    expect(parseMove('translate', '0px 40%')).toEqual({ numbers: [0, 40], units: ['px', '%'] });
+    expect(parseMove('translate', '12px')).toEqual({ numbers: [12, 0], units: ['px', 'px'] });
+    expect(parseMove('scale', 'none')).toEqual({ numbers: [1, 1], units: ['', ''] });
+    expect(parseMove('scale', '0.9')).toEqual({ numbers: [0.9, 0.9], units: ['', ''] });
+    expect(parseMove('translate', 'calc(50% - 4px)')).toBeNull();
+  });
+
+  it('dismisses by where a swipe would land, not by where it was let go', () => {
+    const size = { width: 300, height: 40 };
+    const sides = ['right', 'down'] as const;
+    expect(project(1000)).toBeCloseTo(99, 5);
+    expect(swipeSide({ x: 30, y: 0 }, { x: 900, y: 0 }, size, sides)).toBe('right');
+    expect(swipeSide({ x: 30, y: 0 }, { x: 0, y: 0 }, size, sides)).toBeNull();
+    expect(swipeSide({ x: 120, y: 0 }, { x: 0, y: 0 }, size, sides)).toBe('right');
+    expect(swipeSide({ x: 120, y: 0 }, { x: -400, y: 0 }, size, sides)).toBeNull();
+    expect(swipeSide({ x: -200, y: 0 }, { x: -900, y: 0 }, size, sides)).toBeNull();
+  });
+
+  it('follows the finger on a free side and pulls back on the others', () => {
+    expect(swipeOffset(80, 'x', ['right'])).toBe(80);
+    expect(swipeOffset(-80, 'x', ['right'])).toBeGreaterThan(-48);
+    expect(swipeOffset(-80, 'x', ['right'])).toBeLessThan(-10);
+    expect(rubberBand(1e6, 48)).toBeLessThan(48);
+  });
+
+  it('slips a leaving row into the gap its neighbours close', () => {
+    expect(seamOf({ width: 300, height: 40 }, 'y')).toEqual({ x: 0, y: -20 });
+    expect(seamOf({ width: 300, height: 400 }, 'y')).toEqual({ x: 0, y: -48 });
+    expect(seamOf({ width: 40, height: 40 }, 'x')).toEqual({ x: -20, y: 0 });
+    expect(seamOf({ width: 300, height: 100 }, 'y', true).y).toBeCloseTo(-7, 5);
+    expect([0, 1, 4, 9].map(rippleDelay)).toEqual([0, 8, 32, 32]);
   });
 });
 
@@ -481,5 +568,173 @@ describe('reduced motion', () => {
     expect(vars['--stagger-step']).toBe('calc(30ms * var(--tempo))');
     expect(vars['--stagger-cap']).toBe('5');
     expect(vars['--grow-start']).toBe('0.9');
+  });
+});
+
+describe('any tempo', () => {
+  afterEach(() => setTempo(TEMPO));
+
+  it('comes to rest however fast or slow', () => {
+    for (const value of [0.001, 0.01, 0.15, 1, 8, 1e9]) {
+      setTempo(value);
+      for (const spec of Object.values(SPRINGS)) {
+        let state = { value: 0, velocity: 400 };
+        const spring = physics(spec);
+        for (let i = 0; i < 60 * 60 && !atRest(state, 100); i++) {
+          state = stepSpring(state, 100, spring, 1 / 30);
+          expect(Math.abs(state.value)).toBeLessThan(5000);
+        }
+        expect(atRest(state, 100)).toBe(true);
+      }
+    }
+  });
+
+  it('keeps to a pace that can be drawn', () => {
+    for (const value of [Number.NaN, 0, -1]) {
+      setTempo(value);
+      expect(tempo()).toBe(TEMPO);
+    }
+    setTempo(Infinity);
+    expect(tempo()).toBe(20);
+    setTempo(0.0001);
+    expect(tempo()).toBe(0.05);
+  });
+
+  it('gives a flight the time it needs', () => {
+    setTempo(8);
+    const { frames } = flight({ x: { from: 0, to: 100 } }, 'expand');
+    expect(Math.abs(frames.x.at(-2)! - 100)).toBeLessThan(0.1);
+  });
+});
+
+describe('moves in a page', () => {
+  let frames: ((now: number) => void)[] = [];
+  let now = 0;
+
+  function tick(times: number) {
+    for (let i = 0; i < times; i++) {
+      now += 1000 / 60;
+      for (const frame of frames.splice(0)) frame(now);
+    }
+  }
+
+  function stage() {
+    frames = [];
+    now = 0;
+    const page = {
+      documentElement: { classList: { contains: (name: string) => name === 'motion-full' } },
+      querySelector: () => null,
+      body: null
+    };
+    vi.stubGlobal('document', page);
+    vi.stubGlobal('window', { innerWidth: 1440, innerHeight: 900, getSelection: () => null });
+    vi.stubGlobal('innerWidth', 1440);
+    vi.stubGlobal('innerHeight', 900);
+    vi.stubGlobal('getComputedStyle', () => ({ display: 'block' }));
+    vi.stubGlobal('requestAnimationFrame', (frame: (now: number) => void) => frames.push(frame));
+    vi.stubGlobal('cancelAnimationFrame', () => (frames = []));
+  }
+
+  function block(place: { left: number; top: number; width: number; height: number }) {
+    const heard: Record<string, (event: unknown) => void> = {};
+    const style: Record<string, string> = { translate: '', scale: '' };
+    const el = {
+      place,
+      style,
+      heard,
+      dataset: {} as Record<string, string>,
+      isConnected: true,
+      closest: () => null,
+      hasPointerCapture: () => true,
+      addEventListener: (name: string, run: (event: unknown) => void) => (heard[name] = run),
+      removeEventListener: () => {},
+      get offsetWidth() {
+        return el.place.width;
+      },
+      get offsetHeight() {
+        return el.place.height;
+      },
+      getBoundingClientRect() {
+        const [x = 0, y = 0] = style.translate.split(' ').map((part) => parseFloat(part) || 0);
+        const [sx, sy] = style.scale ? style.scale.split(' ').map(Number) : [1, 1];
+        return {
+          left: el.place.left + x,
+          top: el.place.top + y,
+          width: el.place.width * sx,
+          height: el.place.height * sy
+        };
+      }
+    };
+    return el;
+  }
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('carries a shared part on from where it is when the page changes mid-move', async () => {
+    stage();
+    const el = block({ left: 0, top: 0, width: 50, height: 50 });
+    const leave = shared('app')(el as unknown as HTMLElement);
+    const go = async (place: typeof el.place) => {
+      const before = el.getBoundingClientRect();
+      const change = Promise.resolve().then(() => (el.place = place));
+      carryShared({ complete: change });
+      await change;
+      await Promise.resolve();
+      return before;
+    };
+    const near = (a: typeof el.place, b: typeof el.place) => {
+      for (const side of ['left', 'top', 'width', 'height'] as const)
+        expect(Math.abs(a[side] - b[side])).toBeLessThan(1);
+    };
+    near(await go({ left: 400, top: 200, width: 200, height: 100 }), el.getBoundingClientRect());
+    tick(6);
+    const last = el.getBoundingClientRect();
+    tick(1);
+    const speed = el.getBoundingClientRect().width - last.width;
+    expect(speed).toBeGreaterThan(1);
+    const before = await go({ left: 700, top: 300, width: 400, height: 300 });
+    near(before, el.getBoundingClientRect());
+    tick(1);
+    const step = el.getBoundingClientRect().width - before.width;
+    expect(step).toBeGreaterThan(speed * 0.7);
+    expect(step).toBeLessThan(speed * 2.5);
+    tick(400);
+    expect(el.getBoundingClientRect()).toEqual(el.place);
+    leave();
+  });
+
+  it('lets go of a row when the button came up somewhere else', () => {
+    stage();
+    const el = block({ left: 0, top: 0, width: 300, height: 40 });
+    const gone: string[] = [];
+    swipe({
+      sides: () => ['left'],
+      ondismiss: (side) => gone.push(side),
+      moves: () => el as never
+    })(el as unknown as HTMLElement);
+    const send = (name: string, clientX: number, buttons: number) =>
+      el.heard[name]({
+        type: name,
+        pointerId: 1,
+        button: 0,
+        buttons,
+        clientX,
+        clientY: 0,
+        timeStamp: (now += 16),
+        target: { closest: () => null }
+      });
+    send('pointerdown', 100, 1);
+    send('pointermove', 97, 1);
+    send('pointermove', 20, 0);
+    expect(el.dataset.swiping).toBeUndefined();
+    send('pointerup', 0, 0);
+    expect(gone).toEqual([]);
+    send('pointerdown', 100, 1);
+    send('pointerdown', 100, 1);
+    send('pointermove', 40, 1);
+    expect(el.dataset.swiping).toBe('');
+    send('pointermove', -200, 1);
+    send('pointerup', -200, 0);
+    expect(gone).toEqual(['left']);
   });
 });
