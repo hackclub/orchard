@@ -18,9 +18,10 @@
     },
     {
       name: 'collapse',
-      type: 'boolean',
+      type: "boolean | 'wrap'",
       default: 'true',
-      description: 'Turn off to keep the actions in the row at every width.'
+      description:
+        "Turn off to keep the actions in the row at every width. 'wrap' moves them to their own row under the header when it is narrow, so every action stays in view."
     },
     {
       name: 'collapseLabel',
@@ -75,6 +76,16 @@
         <PageHeader
           title="flavortown"
           description="Three services and two databases in us-east"
+          {actions}
+        />
+      </div>
+    </State>
+    <State label="In a narrow column, with the actions wrapped under the header">
+      <div class="w-full max-w-80 min-w-0" data-testid="wrapped">
+        <PageHeader
+          title="flavortown"
+          description="Three services and two databases in us-east"
+          collapse="wrap"
           {actions}
         />
       </div>

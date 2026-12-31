@@ -1188,7 +1188,7 @@
 					status={failed && heroStatus.tone === 'error'
 						? undefined
 						: statusMeta(heroStatus.tone, heroStatus.label, heroStatus.tone === 'progress')}
-					collapseLabel="Project actions"
+					collapse="wrap"
 				>
 					{#snippet icon()}
 						<AppIcon name={shown.name} kind="project" icon={shown.icon ?? null} size="md" />

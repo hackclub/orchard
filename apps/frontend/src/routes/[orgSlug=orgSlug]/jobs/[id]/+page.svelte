@@ -435,6 +435,7 @@
 		description="{job.projectName}{job.description ? ` · ${job.description}` : ''}"
 		badge={beside}
 		meta={below}
+		collapse="wrap"
 	>
 		{#snippet actions()}
 			{#if job.scheduleCron}

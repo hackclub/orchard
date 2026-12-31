@@ -440,7 +440,7 @@
 
 {#snippet actions()}
   {#if setup.length}
-    <div class="@max-[40rem]:order-1 @max-[40rem]:-ml-2 @max-[40rem]:basis-full">
+    <div class="@max-[30rem]:order-1 @max-[30rem]:-ml-2 @max-[30rem]:basis-full">
       <Popover placement="bottom-end" label="Finish setting up" class="w-88">
         {#snippet trigger(attrs)}
           <Button {...attrs} variant="ghost" aria-label="Set up, {setup.length} left">
@@ -597,21 +597,14 @@
   <div class="@container h-full">
     <PageLayout fill>
       {#snippet header()}
-        <div
-          class="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-3 @max-[40rem]:grid-cols-1"
-        >
-          <div class="col-span-full min-w-0">
-            <Breadcrumbs
-              crumbs={[
-                { label: 'Home', href: '/screens/your-apps' },
-                { label: 'hackclub-site', href: '/screens/project' },
-                { label: name }
-              ]}
-            />
-          </div>
-          <PageHeader title={name} badge={badges} />
-          <div class="flex min-w-0 flex-wrap items-center gap-2">{@render actions()}</div>
-        </div>
+        <Breadcrumbs
+          crumbs={[
+            { label: 'Home', href: '/screens/your-apps' },
+            { label: 'hackclub-site', href: '/screens/project' },
+            { label: name }
+          ]}
+        />
+        <PageHeader title={name} badge={badges} {actions} collapse="wrap" />
         <Tabs class="max-w-full self-start" label="App sections" tabs={sections} value="observe" />
       {/snippet}
       <div class="flex min-h-0 min-w-0 flex-1 flex-col gap-2">

@@ -1313,7 +1313,7 @@
     title={project.name}
     description={[project.owner, project.description].filter(Boolean).join(' · ')}
     status={ready && failing.length ? undefined : statusMeta(health.tone, health.status)}
-    collapseLabel="Project actions"
+    collapse="wrap"
   >
     {#snippet icon()}
       <AppIcon name={project.name} kind="project" icon={project.image} size="md" />

@@ -117,8 +117,8 @@
 	</Menu>
 {/snippet}
 
-<div class="head" {@attach placeholder ? undefined : carries($page.url.pathname, { name: 'h1' })}>
-	<PageHeader title={database.name} badge={identity}>
+<div {@attach placeholder ? undefined : carries($page.url.pathname, { name: 'h1' })}>
+	<PageHeader title={database.name} badge={identity} actions={tools} collapse="wrap">
 		{#snippet icon()}
 			<ResourceTile kind="database" href={placeholder ? undefined : $page.url.pathname} />
 		{/snippet}
@@ -126,29 +126,9 @@
 			<span class="facts facts--below">{factList.join(' · ')}</span>
 		{/snippet}
 	</PageHeader>
-	<div class="tools">{@render tools()}</div>
 </div>
 
 <style>
-	.head {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto;
-		align-items: center;
-		gap: var(--space-3) var(--gap-row);
-		min-width: 0;
-	}
-	.tools {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: var(--gap-related);
-		min-width: 0;
-	}
-	@container (max-width: 40rem) {
-		.head {
-			grid-template-columns: minmax(0, 1fr);
-		}
-	}
 	.facts {
 		min-width: 0;
 		overflow: hidden;

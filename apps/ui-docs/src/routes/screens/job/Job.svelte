@@ -622,6 +622,7 @@
           description={view !== 'error' && !deleted
             ? `${job.project}${job.description ? ` · ${job.description}` : ''}`
             : undefined}
+          collapse="wrap"
         >
           {#snippet badge()}
             <span class="hidden @[40rem]:contents">{@render facts()}</span>
