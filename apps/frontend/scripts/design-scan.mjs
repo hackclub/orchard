@@ -230,7 +230,8 @@ function rawSize(value, rule) {
 function rawType(prop, value) {
 	if (STOCK_TEXT.test(value)) return true;
 	if (prop === 'font-weight') return /^\d+$/.test(value);
-	return literals(value, LENGTH).length > 0 && !/var\(--|cq[a-z]+\b/.test(value);
+	if (prop === 'font' && /(?<![\w.-])[1-9]\d{2}(?=\s)/.test(value)) return true;
+	return literals(value, LENGTH).length > 0;
 }
 
 function rawDuration(prop, value) {
