@@ -560,8 +560,6 @@
     flex-shrink: 0;
   }
   .byline :global(.icon),
-  .app :global(.icon) {
-  }
   .owner {
     min-width: 0;
     overflow-x: clip;

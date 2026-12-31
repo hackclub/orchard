@@ -74,7 +74,7 @@
           {@attach press('tint')}
           {@attach hint(() => (open ? null : collapseLabel), 'bottom')}
         >
-          <Icon icon={Ellipsis} text="title-3" />
+          <Icon icon={Ellipsis} text="body" />
         </button>
         <div
           id="{id}-actions"
@@ -235,8 +235,7 @@
     height: var(--control-md);
     padding: 0;
     border: none;
-    border-radius: var(--radius-control);
-    corner-shape: var(--corner-capsule);
+    border-radius: 50%;
     background: var(--float-hover);
     color: var(--text-default);
     cursor: pointer;

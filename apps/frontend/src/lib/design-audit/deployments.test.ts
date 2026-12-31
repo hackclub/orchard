@@ -80,7 +80,7 @@ const KEPT: Record<string, Kept> = {
 			reason: 'old names, most of which app.css now points at library tokens'
 		},
 		'deployments/[id]/deployment-page.css': {
-			count: 49,
+			count: 48,
 			reason: 'old names, most of which app.css now points at library tokens'
 		}
 	},

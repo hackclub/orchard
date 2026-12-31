@@ -119,8 +119,7 @@
   height: calc(var(--ctl-h) - var(--space-2));
   padding: 0;
   border: none;
-  border-radius: calc(max(var(--radius-floor), var(--ctl-radius) - var(--space-1)));
-  corner-shape: var(--corner-capsule);
+  border-radius: 50%;
   background: none;
   color: var(--text-muted);
   cursor: pointer;
@@ -133,6 +132,11 @@
   .ui-inset:hover:not(:disabled) {
     color: var(--text-default);
   }
+}
+
+.ui-inset > .ui-icon {
+  width: 50%;
+  height: 50%;
 }
 
 .ui-inset:focus-visible {

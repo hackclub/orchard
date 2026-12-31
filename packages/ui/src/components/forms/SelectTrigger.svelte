@@ -128,7 +128,7 @@
           aria-label="Clear"
           onclick={clear}
           data-lift="control"
-          {@attach lift('control')}><Icon icon={X} text="body" /></button
+          {@attach lift('control')}><Icon icon={X} text="micro" /></button
         >
       </span>
     {/if}
@@ -214,6 +214,9 @@
   .prefix {
     flex-shrink: 0;
     color: var(--text-muted);
+  }
+  .trigger:active:not(:disabled) :is(.prefix, .word) {
+    color: var(--text-default);
   }
   .value {
     display: grid;

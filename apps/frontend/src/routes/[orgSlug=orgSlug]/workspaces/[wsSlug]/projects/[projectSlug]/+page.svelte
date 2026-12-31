@@ -833,9 +833,9 @@
 	.pj-search-input {
 		width: 100%;
 		padding: var(--space-2) var(--space-3);
-		border-radius: var(--radius-control);
+		border-radius: var(--radius-pill);
 		corner-shape: var(--corner-capsule);
-		border: 1px solid var(--border-default);
+		border: 1px solid var(--control-edge);
 		background-color: var(--bg-app);
 		color: var(--center-channel-color);
 		font-size: var(--text-footnote);
@@ -846,9 +846,10 @@
 		color: var(--surface-muted);
 	}
 
-	.pj-search-input:focus {
-		outline: none;
-		border-color: var(--sidebar-text-active-border);
+	.pj-search-input:focus-visible {
+		outline: var(--focus-ring-width) solid var(--focus-ring-color);
+		outline-offset: 0;
+		border-color: transparent;
 	}
 
 	.pj-deployment-grid {

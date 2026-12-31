@@ -340,7 +340,7 @@
     overflow: clip;
   }
   .items {
-    --item-r: calc(var(--group-r) - var(--tray-pad));
+    --item-r: max(var(--radius-floor), var(--group-r) - var(--tray-pad));
     --card-pad: calc(var(--inset-card) - var(--tray-pad));
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));

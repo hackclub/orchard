@@ -81,7 +81,7 @@
     {#snippet actions()}<Button variant="primary">New project</Button>{/snippet}
     <div class="grid grid-cols-2 gap-4">
       {#each ['web', 'api', 'mail-worker', 'orders-primary', 'docs', 'nightly-report'] as name (name)}
-        <div class="h-32 rounded-card border border-edge bg-surface p-4 text-body">{name}</div>
+        <div class="h-32 rounded-card shadow-(--elev-1) bg-surface p-4 text-body">{name}</div>
       {/each}
     </div>
   </Page>
@@ -152,10 +152,10 @@
     </State>
   </StateGrid>
 
-  {#snippet good()}<div class="w-full max-w-52 rounded-card border border-edge bg-app p-2">
+  {#snippet good()}<div class="w-full max-w-52 rounded-card shadow-(--elev-1) bg-app p-2">
       <NavItem label="Projects" icon={LayoutGrid} active />
     </div>{/snippet}
-  {#snippet bad()}<div class="w-full max-w-52 rounded-card border border-edge bg-app p-2">
+  {#snippet bad()}<div class="w-full max-w-52 rounded-card shadow-(--elev-1) bg-app p-2">
       <NavItem label="Projects" icon={LayoutGrid} active /><NavItem
         label="Projects in another window"
         icon={LayoutGrid}

@@ -129,7 +129,7 @@
 
 {#snippet offer()}
 	<div class="space-y-4">
-		<div class="rounded-card border border-dashed border-edge-strong p-4 text-center">
+		<div class="rounded-card bg-sunken p-4 text-center">
 			<Icon icon={GithubMark} box={64} class="mx-auto" style="color: var(--text-muted);" />
 			<p class="mt-3 text-body" style="color: var(--text-muted);">
 				Sign in with GitHub to deploy from your repositories. You can deploy any repository your

@@ -139,6 +139,9 @@
   button.card {
     cursor: pointer;
   }
+  button.card:active :is(.name, .summary, .type) {
+    color: var(--text-default);
+  }
   .step:is([data-phase='pending'], [data-phase='skipped']) .card {
     background: var(--bg-sunken);
   }

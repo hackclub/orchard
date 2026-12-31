@@ -116,7 +116,7 @@
           aria-label="Remove {value}"
           onclick={() => remove(value)}
           data-press="control"
-          {@attach press('control')}><Icon icon={X} text="body" /></button
+          {@attach press('control')}><Icon icon={X} size={10} /></button
         >
       {/if}
     </span>
@@ -196,10 +196,7 @@
     height: 1.25rem;
     padding: 0;
     border: none;
-    border-radius: calc(
-      max(var(--radius-floor), var(--ctl-radius) - var(--space-1) - var(--space-1) / 2)
-    );
-    corner-shape: var(--corner-capsule);
+    border-radius: 50%;
     background: none;
     color: var(--text-muted);
     cursor: pointer;

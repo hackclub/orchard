@@ -171,7 +171,7 @@
       border-color: var(--border-default);
     }
   }
-  .hex:focus {
+  .hex:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
     background-color: var(--bg-surface);

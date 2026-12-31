@@ -25,7 +25,7 @@
     <Page title="Projects"
       ><div class="grid grid-cols-2 gap-4">
         {#each [1, 2, 3, 4] as n (n)}<div
-            class="h-28 rounded-card border border-edge bg-surface"
+            class="h-28 rounded-card shadow-(--elev-1) bg-surface"
           ></div>{/each}
       </div></Page
     >

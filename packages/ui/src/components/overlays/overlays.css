@@ -638,6 +638,14 @@ html.reduce-transparency:not(.contrast-high) :is(.ui-grow, .ui-list, .ui-plate)[
   --rond: var(--rond-ident);
 }
 
+.motion-pinned {
+  position: fixed !important;
+  inset: var(--pin-top, auto) auto auto var(--pin-left, auto) !important;
+  margin: 0 !important;
+  translate: none !important;
+  width: var(--pin-width, auto) !important;
+}
+
 .ui-kbds {
   display: inline-flex;
   flex-shrink: 0;

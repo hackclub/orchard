@@ -92,7 +92,7 @@
     border-radius: var(--radius-field);
     corner-shape: var(--corner-capsule);
     background: var(--console-bg);
-    box-shadow: inset 0 0 0 1px var(--border-default);
+    box-shadow: inset 0 0 0 1px var(--control-edge);
     color: var(--console-text);
     font-family: var(--font-mono);
     font-size: var(--text-footnote);

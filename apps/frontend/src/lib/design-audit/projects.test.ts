@@ -23,7 +23,7 @@ type Kept = Partial<Record<(typeof COUNT_KEYS)[number], { count: number; why: st
 const KEPT: Record<string, Kept> = {
 	[`${ROUTES}/projects/[projectSlug]/compose-stacks/new/+page.svelte`]: {
 		legacyTokens: {
-			count: 10,
+			count: 9,
 			why: 'old names, most of which app.css now points at library tokens'
 		},
 		rawControls: {
@@ -43,7 +43,7 @@ const KEPT: Record<string, Kept> = {
 	},
 	[`${ROUTES}/projects/[projectSlug]/templates/new/+page.svelte`]: {
 		legacyTokens: {
-			count: 28,
+			count: 26,
 			why: 'old names, most of which app.css now points at library tokens'
 		},
 		rawControls: {
@@ -57,7 +57,7 @@ const KEPT: Record<string, Kept> = {
 			why: 'GitHub purple, Docker blue and database amber icons are fixed in both schemes'
 		},
 		legacyTokens: {
-			count: 12,
+			count: 11,
 			why: 'old names, most of which app.css now points at library tokens'
 		},
 		rawControls: {
@@ -77,7 +77,7 @@ const KEPT: Record<string, Kept> = {
 	},
 	[`${ROUTES}/workspaces/[wsSlug]/+page.svelte`]: {
 		legacyTokens: {
-			count: 28,
+			count: 27,
 			why: 'old names, most of which app.css now points at library tokens'
 		},
 		rawControls: {
@@ -91,7 +91,7 @@ const KEPT: Record<string, Kept> = {
 			why: 'six --pj-color status greens, ambers and reds for light and dark match no --status token'
 		},
 		legacyTokens: {
-			count: 31,
+			count: 30,
 			why: 'old names, most of which app.css now points at library tokens'
 		},
 		rawControls: {
@@ -105,7 +105,7 @@ const KEPT: Record<string, Kept> = {
 			why: 'the violet, blue, green and amber category colours are fixed in both schemes, and the white .tpl-cat-active label is antialiased differently as --on-solid'
 		},
 		legacyTokens: {
-			count: 25,
+			count: 24,
 			why: 'old names, most of which app.css now points at library tokens'
 		},
 		rawControls: {
@@ -129,7 +129,7 @@ const KEPT: Record<string, Kept> = {
 	},
 	[`${ROUTES}/workspaces/new/+page.svelte`]: {
 		legacyTokens: {
-			count: 17,
+			count: 16,
 			why: 'old names, most of which app.css now points at library tokens'
 		},
 		rawControls: {
@@ -143,6 +143,8 @@ const KEPT_TOKENS = new Set([
 	'--button-color',
 	'--center-channel-color',
 	'--control-bg',
+	'--control-edge',
+	'--control-fill',
 	'--control-hover-bg',
 	'--control-md',
 	'--error-text-color',

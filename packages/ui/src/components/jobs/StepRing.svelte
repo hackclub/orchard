@@ -46,34 +46,28 @@
     justify-content: center;
     width: 22px;
     height: 22px;
-    border: 0;
     border-radius: 50%;
     transition:
       background-color var(--fade-color) var(--curve-out),
-      border-color var(--fade-color) var(--curve-out),
       color var(--fade-color) var(--curve-out);
   }
   .state--pending {
     background: var(--fill-medium);
-    color: var(--text-muted);
+    color: var(--text-default);
   }
   .state--running {
-    border-color: color-mix(in srgb, var(--job-live) 25%, var(--border-default));
     background: color-mix(in srgb, var(--job-live) 8%, var(--bg-surface));
     color: var(--text-default);
   }
   .state--succeeded {
-    border-color: color-mix(in srgb, var(--job-done) 35%, var(--border-default));
     background: color-mix(in srgb, var(--job-done) 14%, var(--bg-surface));
     color: var(--job-done-ink);
   }
   .state--failed {
-    border-color: color-mix(in srgb, var(--status-error) 35%, var(--border-default));
     background: color-mix(in srgb, var(--status-error) 10%, var(--bg-surface));
     color: var(--status-error);
   }
   .state--skipped {
-    border-style: dashed;
     background: var(--bg-sunken);
     color: var(--text-muted);
   }

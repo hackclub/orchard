@@ -238,6 +238,7 @@
     inset: 0;
     border-radius: inherit;
     corner-shape: inherit;
+    background: color-mix(in oklab, currentColor 10%, transparent);
     opacity: 0;
     pointer-events: none;
   }

@@ -134,7 +134,7 @@
           {#each set.names as name (name)}
             <li class="flex items-center gap-2">
               <span
-                class="size-5 shrink-0 rounded-mark border border-edge-strong"
+                class="size-5 shrink-0 rounded-mark shadow-(--elev-1)"
                 style:background="var(--{name})"
               ></span>
               <code class="min-w-0 truncate font-mono text-caption text-muted">{name}</code>
@@ -217,7 +217,7 @@
     {#each radii as name (name)}
       <li class="grid gap-2">
         <span
-          class="block h-24 border border-edge-strong bg-surface"
+          class="block h-24 shadow-(--elev-1) bg-surface"
           style:border-radius={capsule(name)
             ? `var(--radius-${name})`
             : `calc(var(--radius-${name}) * var(--corner-scale))`}
@@ -253,7 +253,7 @@
     {#each durations as name (name)}
       <li class="grid grid-cols-[7rem_minmax(0,1fr)] items-center gap-x-6">
         <code class="font-mono text-caption text-muted">{name}</code>
-        <span class="track rounded-control-lg border border-edge bg-surface p-1">
+        <span class="track rounded-control-lg shadow-(--elev-1) bg-surface p-1">
           <span
             class="puck"
             class:moved

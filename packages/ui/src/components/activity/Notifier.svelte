@@ -948,8 +948,7 @@
                           {@attach lift('control')}
                           aria-label="{labels.dismiss} {live.title}"
                           {@attach tip(() => labels.dismiss)}
-                          onclick={() => ondismiss(live.id)}
-                          ><Icon icon={X} text="footnote" /></button
+                          onclick={() => ondismiss(live.id)}><Icon icon={X} text="micro" /></button
                         >
                       {/if}
                     </span>
@@ -1374,10 +1373,7 @@
     height: 1.5rem;
     padding: 0;
     border: none;
-    border-radius: calc(
-      max(var(--radius-floor), var(--live-r) - var(--space-1)) * var(--corner-scale)
-    );
-    corner-shape: var(--corner);
+    border-radius: 50%;
     background: transparent;
     color: var(--text-muted);
     cursor: pointer;

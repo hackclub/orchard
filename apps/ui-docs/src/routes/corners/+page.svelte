@@ -216,8 +216,7 @@
   .shape {
     display: block;
     corner-shape: var(--corner);
-    background: var(--bg-surface);
-    box-shadow: inset 0 0 0 1px var(--border-strong);
+    background: var(--neutral-solid);
   }
   .plain {
     corner-shape: round;

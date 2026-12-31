@@ -192,10 +192,10 @@
                       onclick={() => show(row.id)}
                       {@attach tip(() => (hidden.includes(row.id) ? 'Show' : 'Hide'))}
                     >
-                      {#if hidden.includes(row.id)}<Icon
-                          icon={EyeOff}
-                          text="footnote"
-                        />{:else}<Icon icon={Eye} text="footnote" />{/if}
+                      {#if hidden.includes(row.id)}<Icon icon={EyeOff} text="micro" />{:else}<Icon
+                          icon={Eye}
+                          text="micro"
+                        />{/if}
                     </button>
                   {/if}
                 </span>
@@ -316,8 +316,7 @@
     height: 1.5rem;
     padding: 0;
     border: 0;
-    border-radius: var(--radius-row);
-    corner-shape: var(--corner-capsule);
+    border-radius: 50%;
     background: none;
     color: var(--text-faint);
     cursor: pointer;

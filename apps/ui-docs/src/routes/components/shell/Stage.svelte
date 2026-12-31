@@ -10,7 +10,7 @@
 </script>
 
 <div class="room" style:--w="{width}px" style:--wide-h="{height}px" style:--tall-h="{tall}px">
-  <div class="stage rounded-card border border-edge" data-allow-clip>
+  <div class="stage rounded-card shadow-(--elev-1)" data-allow-clip>
     <div class="screen bg-app">
       {@render children()}
     </div>

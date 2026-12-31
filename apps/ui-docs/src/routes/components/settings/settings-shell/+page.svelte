@@ -52,7 +52,7 @@
   <StateGrid columns={1}>
     <State align="fill" label="Default"
       ><div
-        class="overflow-clip rounded-card border border-edge max-sm:[--page-gutter:var(--space-6)]"
+        class="overflow-clip rounded-card shadow-(--elev-1) max-sm:[--page-gutter:var(--space-6)]"
       >
         <SettingsShell {groups} activeId="general" label="Organization settings"
           >{#snippet header()}<PageHeader
@@ -70,7 +70,7 @@
     >
     <State align="fill" label="Long page, with trail and footer"
       ><div
-        class="overflow-clip rounded-card border border-edge max-sm:[--page-gutter:var(--space-6)]"
+        class="overflow-clip rounded-card shadow-(--elev-1) max-sm:[--page-gutter:var(--space-6)]"
       >
         <SettingsShell {groups} activeId="members" label="Member settings"
           >{#snippet trail()}<a
@@ -88,7 +88,7 @@
   </StateGrid>
 
   {#snippet good()}<div
-      class="w-full overflow-clip rounded-card border border-edge [--page-gutter:var(--space-5)]"
+      class="w-full overflow-clip rounded-card shadow-(--elev-1) [--page-gutter:var(--space-5)]"
     >
       <SettingsShell groups={groups.slice(0, 1)} activeId="general" label="One rail"
         >{#snippet header()}<PageHeader title="Storefront" />{/snippet}<Card
@@ -97,7 +97,7 @@
       >
     </div>{/snippet}
   {#snippet bad()}<div
-      class="w-full overflow-clip rounded-card border border-edge [--page-gutter:var(--space-5)]"
+      class="w-full overflow-clip rounded-card shadow-(--elev-1) [--page-gutter:var(--space-5)]"
     >
       <SettingsShell groups={groups.slice(0, 1)} activeId="general" label="Outer rail"
         >{#snippet header()}<PageHeader title="Storefront" />{/snippet}<SettingsRail

@@ -239,6 +239,15 @@
     font-size: var(--text-footnote);
     line-height: var(--lh-footnote);
   }
+  .toggle:active code,
+  .kind:active code {
+    color: var(--text-default);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .toggle:hover code {
+      color: var(--text-default);
+    }
+  }
   .kinds {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));

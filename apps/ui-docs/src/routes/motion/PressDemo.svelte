@@ -94,7 +94,7 @@
     border-radius: var(--radius-control);
     corner-shape: var(--corner-capsule);
     background: var(--bg-surface);
-    box-shadow: inset 0 0 0 1px var(--border-default);
+    box-shadow: var(--elev-1);
     color: var(--text-default);
     cursor: pointer;
   }
@@ -119,7 +119,7 @@
     border-radius: var(--radius-control);
     corner-shape: var(--corner-capsule);
     background: var(--bg-surface);
-    box-shadow: inset 0 0 0 1px var(--border-default);
+    box-shadow: var(--elev-1);
     color: var(--text-default);
     font-size: var(--text-callout);
     text-align: left;

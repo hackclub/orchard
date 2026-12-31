@@ -459,7 +459,7 @@
 					{:else if !$isSignedIn}
 						<Reveal>
 							<Stack gap="md">
-								<div class="rounded-card border border-dashed border-edge-strong p-4 text-center">
+								<div class="rounded-card bg-sunken p-4 text-center">
 									<Icon icon={UserPlus} box={64} class="mx-auto text-primary-600" />
 									<p class="mt-2 text-body wrap-anywhere" style="color: var(--surface-muted);">
 										{#if invitation.email}

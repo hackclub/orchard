@@ -412,7 +412,7 @@ html {
 }
 
 .ui-select {
-	@apply w-full rounded-control border text-body focus:outline-none;
+	@apply w-full rounded-control border text-body;
 	appearance: none;
 	padding: var(--space-3) var(--space-10) var(--space-3) var(--space-4);
 	border-color: var(--surface-border);
@@ -573,9 +573,11 @@ html {
 }
 
 .input {
-	@apply w-full rounded-control border px-3 py-1 text-body focus:outline-none;
+	@apply w-full border px-3 py-1 text-body focus:outline-none;
 	min-height: var(--control-md);
-	border-color: var(--surface-border);
+	border-color: var(--control-edge);
+	border-radius: calc(var(--radius-field) * var(--corner-scale));
+	corner-shape: var(--corner);
 	background-color: var(--surface-bg);
 	color: var(--center-channel-color);
 	transition:
@@ -584,8 +586,10 @@ html {
 	line-height: 1.5;
 }
 
-.input:focus {
-	border-color: var(--sidebar-text-active-border);
+.input:focus-visible {
+	outline: var(--focus-ring-width) solid var(--focus-ring-color);
+	outline-offset: 0;
+	border-color: transparent;
 }
 
 .input::placeholder {
@@ -601,12 +605,8 @@ select.input {
 	padding-right: var(--space-10);
 }
 
-select.input:focus {
-	background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23f54775' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
-}
-
 .input-error {
-	@apply border-red-500 focus:border-red-500 focus:ring-red-500;
+	border-color: var(--status-error);
 }
 
 :where([data-graft]) .card {

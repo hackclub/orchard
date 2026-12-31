@@ -50,10 +50,10 @@ for (const contrast of ['normal', 'high', 'system high'])
     await open(page, PATH);
     if (contrast === 'high')
       await page.evaluate(() => document.documentElement.classList.add('contrast-high'));
-    const pinned = page.locator('[data-theme-sample="Classic Light light"]');
+    const pinned = page.locator('[data-theme-sample="Classic Cream light"]');
     const muted = () =>
       pinned.evaluate((el) => getComputedStyle(el).getPropertyValue('--neutral-9').trim());
-    if (contrast === 'normal') expect(await muted()).toBe('#7a6f70');
-    else await expect.poll(muted).not.toBe('#7a6f70');
+    if (contrast === 'normal') expect(await muted()).toBe('#8a7c68');
+    else await expect.poll(muted).not.toBe('#8a7c68');
     expect(await lowContrast(page)).toEqual([]);
   });

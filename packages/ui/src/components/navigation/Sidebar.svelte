@@ -284,7 +284,7 @@
           onclick={toggle}
           {@attach hint(() => foldLabel, 'right')}
         >
-          <Icon icon={PanelLeft} text="body" />
+          <Icon icon={PanelLeft} text="headline" weight="regular" />
         </button>
       {/if}
     </div>{/if}
@@ -693,8 +693,7 @@
     height: var(--row);
     padding: 0;
     border: none;
-    border-radius: var(--nav-radius);
-    corner-shape: var(--corner-capsule);
+    border-radius: 50%;
     background: none;
     color: var(--material-text-muted);
     transition:

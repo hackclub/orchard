@@ -13,7 +13,7 @@
 
 <nav
   aria-label="Places"
-  class="grid w-full max-w-60 rounded-card border border-edge bg-app p-2"
+  class="grid w-full max-w-60 rounded-card shadow-(--elev-1) bg-app p-2"
   {@attach group('plate')}
 >
   {#each places as item (item.label)}

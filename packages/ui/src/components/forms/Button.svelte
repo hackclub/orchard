@@ -46,7 +46,11 @@
 {#snippet mark(Mark: NonNullable<ButtonProps['icon']>)}
   {#key Mark}
     <span class="glyph" in:arrive={{ change: 'content' }} out:depart={{ change: 'content' }}
-      ><Icon icon={Mark} text={size === 'lg' ? 'title-3' : 'body'} weight="medium" /></span
+      ><Icon
+        icon={Mark}
+        text={size === 'lg' ? 'title-3' : size === 'sm' && iconOnly ? 'footnote' : 'body'}
+        weight="medium"
+      /></span
     >
   {/key}
 {/snippet}
@@ -277,14 +281,18 @@
     background-color: transparent;
   }
   .button[aria-pressed='true'] {
-    background: var(--float-press);
-    color: var(--text-default);
-    box-shadow: var(--mark-edge);
+    background: var(--neutral-solid);
+    color: var(--on-solid);
+    box-shadow: none;
   }
   .button[aria-pressed='true']:active:not(:disabled) {
     opacity: 0.95;
   }
   @media (hover: hover) and (pointer: fine) {
+    .button.button[aria-pressed='true']:hover:not(:disabled) {
+      background: color-mix(in oklab, var(--neutral-solid) 92%, var(--ink));
+      color: var(--on-solid);
+    }
     .button--primary:hover:not(:disabled) {
       background-color: var(--accent-solid-hover);
     }

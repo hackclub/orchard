@@ -226,6 +226,5 @@
   }
   .swatch--finding {
     border-radius: 50%;
-    background: none;
   }
 </style>

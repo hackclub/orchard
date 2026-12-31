@@ -131,7 +131,7 @@
 	padding: 0 var(--control-pad);
 	border-radius: var(--radius-control);
 	corner-shape: var(--corner-capsule);
-	border: 1px solid var(--border-default);
+	border: 1px solid var(--control-edge);
 	background: var(--control-bg);
 	transition:
 		border-color var(--fade-color) var(--curve-out),

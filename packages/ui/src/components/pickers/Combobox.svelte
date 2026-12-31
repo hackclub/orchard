@@ -151,7 +151,7 @@
         data-lift="control"
         {@attach lift('control')}
       >
-        <Icon icon={X} text="body" />
+        <Icon icon={X} text="micro" />
       </button>
     </span>
   {:else}
@@ -166,7 +166,7 @@
         data-lift="control"
         {@attach lift('control')}
       >
-        <Icon icon={ChevronsUpDown} text="body" />
+        <Icon icon={ChevronsUpDown} text="micro" />
       </button>
     </span>
   {/if}

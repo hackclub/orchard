@@ -94,7 +94,7 @@
     border-radius: var(--radius-field);
     corner-shape: var(--corner-capsule);
     background: var(--fill-soft);
-    box-shadow: inset 0 0 0 1px var(--border-default);
+    box-shadow: inset 0 0 0 1px var(--control-edge);
     color: var(--text-default);
     font-family: var(--font-mono);
     font-size: var(--text-callout);

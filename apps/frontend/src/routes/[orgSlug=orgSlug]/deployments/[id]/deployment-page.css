@@ -999,7 +999,7 @@ a.dep-meta-lead-link {
 }
 
 .svc-port-editing {
-	border-color: var(--sidebar-text-active-border) !important;
+	outline: var(--focus-ring-width) solid var(--focus-ring-color);
 }
 
 /* Domain add form */
@@ -1015,8 +1015,9 @@ a.dep-meta-lead-link {
 	align-items: center;
 	max-width: 100%;
 	padding: var(--space-2) var(--space-4);
-	border: 1px solid var(--border-default);
-	border-radius: var(--radius-control);
+	border: 1px solid var(--control-edge);
+	border-radius: calc(var(--radius-field) * var(--corner-scale));
+	corner-shape: var(--corner);
 	corner-shape: var(--corner-capsule);
 	background-color: var(--bg-surface);
 	font-size: var(--text-callout);
@@ -1074,8 +1075,9 @@ a.dep-meta-lead-link {
 	padding: var(--space-2) var(--space-4);
 	font-size: var(--text-callout);
 	line-height: var(--lh-callout);
-	border: 1px solid var(--border-default);
-	border-radius: var(--radius-control);
+	border: 1px solid var(--control-edge);
+	border-radius: calc(var(--radius-field) * var(--corner-scale));
+	corner-shape: var(--corner);
 	corner-shape: var(--corner-capsule);
 	background-color: var(--bg-surface);
 	color: var(--text-default);
@@ -1085,9 +1087,10 @@ a.dep-meta-lead-link {
 		box-shadow var(--fade-color) var(--curve-out);
 }
 
-.dom-input:focus {
-	border-color: var(--accent);
-	box-shadow: 0 0 0 3px var(--focus-ring);
+.dom-input:focus-visible {
+	outline: var(--focus-ring-width) solid var(--focus-ring-color);
+	outline-offset: 0;
+	border-color: transparent;
 }
 
 .dom-input::placeholder {

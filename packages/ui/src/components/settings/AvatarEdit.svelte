@@ -85,8 +85,6 @@
     border-radius: inherit;
     corner-shape: inherit;
   }
-  .photo {
-  }
   .photo > :global(*) {
     width: 100%;
     height: 100%;

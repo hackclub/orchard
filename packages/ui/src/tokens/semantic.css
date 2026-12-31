@@ -172,8 +172,8 @@
   --status-deploy-fill: color-mix(in oklab, var(--status-deploy-solid) 76%, black);
   --backdrop-veil: linear-gradient(
     to bottom,
-    color-mix(in oklab, var(--bg-app) 60%, transparent) 0%,
-    color-mix(in oklab, var(--bg-app) 78%, transparent) 22%,
+    color-mix(in oklab, var(--bg-app) 80%, transparent) 0%,
+    color-mix(in oklab, var(--bg-app) 86%, transparent) 22%,
     color-mix(in oklab, var(--bg-app) 92%, transparent) 42%,
     var(--bg-app) 70%
   );

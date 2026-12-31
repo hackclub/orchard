@@ -26,8 +26,4 @@
     display: flex;
     flex-shrink: 0;
   }
-  .toggle :global(.button[aria-pressed='true']) {
-    background-color: color-mix(in oklab, var(--ink) 9%, transparent);
-    color: var(--text-default);
-  }
 </style>
