@@ -128,13 +128,18 @@
 
 {#snippet options()}
   {#each providers as provider (provider.id)}
-    <Button
-      variant="primary"
-      size="lg"
-      class="w-full"
-      loading={busy === 'provider'}
-      onclick={() => work('provider', land)}>Continue with {provider.name}</Button
-    >
+    {#if view === 'loading'}
+      <span class="sr-only" role="status">Loading sign-in options</span>
+      <Skeleton height="var(--control-lg)" rounded="var(--radius-pill)" />
+    {:else}
+      <Button
+        variant="primary"
+        size="lg"
+        class="w-full"
+        loading={busy === 'provider'}
+        onclick={() => work('provider', land)}>Continue with {provider.name}</Button
+      >
+    {/if}
   {/each}
   {#if providers.length}<Divider label="or" />{/if}
   <form
@@ -182,10 +187,6 @@
           description="Check your connection, then try again."
           onretry={retry}
         />
-      {:else if view === 'loading'}
-        <div role="status" aria-label="Loading sign-in options">
-          <Skeleton class="grid gap-4">{@render options()}</Skeleton>
-        </div>
       {:else}
         {@render options()}
       {/if}
