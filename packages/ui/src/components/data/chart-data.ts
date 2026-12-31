@@ -338,12 +338,13 @@ export function aligned<T extends ChartSeries>(series: readonly T[]): readonly T
   }));
 }
 
-export function layersOf(given: readonly ChartSeries[], stacked: boolean) {
-  const measured = new Map<number, number>();
-  const ahead = new Map<number, number>();
+export function layersOf(given: readonly ChartSeries[], stacked: boolean, splits = false) {
+  const measured = [new Map<number, number>(), new Map<number, number>()];
+  const ahead = [new Map<number, number>(), new Map<number, number>()];
   return (stacked ? aligned(given) : given).map((item) => {
-    const base = item.projected ? ahead : measured;
+    const bases = item.projected ? ahead : measured;
     return item.points.map(({ x, y }) => {
+      const base = bases[splits && (y ?? 0) < 0 ? 1 : 0];
       const low = stacked ? (base.get(x) ?? 0) : 0;
       const high = low + (y ?? 0);
       if (stacked) base.set(x, high);

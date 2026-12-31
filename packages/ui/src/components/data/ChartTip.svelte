@@ -30,22 +30,59 @@
   } = $props();
 
   const GAP = 12;
+  const EDGE = 8;
+  let el = $state<HTMLElement | null>(null);
   let width = $state(0);
+  let height = $state(0);
+
+  const clips = $derived.by(() => {
+    const all: Element[] = [];
+    for (let up = el?.parentElement; up && up !== document.body; up = up.parentElement) {
+      const { overflowX, overflowY } = getComputedStyle(up);
+      if (overflowX !== 'visible' || overflowY !== 'visible') all.push(up);
+    }
+    return all;
+  });
+  const clamp = (value: number, least: number, most: number) =>
+    Math.max(least, Math.min(value, most));
 
   const target = $derived.by(() => {
-    if (!width) return null;
+    const host = el?.offsetParent?.getBoundingClientRect();
+    if (!width || !host) return null;
+    let left = EDGE;
+    let above = EDGE;
+    let right = document.documentElement.clientWidth - EDGE;
+    let below = window.innerHeight - EDGE;
+    for (const clip of clips) {
+      const box = clip.getBoundingClientRect();
+      left = Math.max(left, box.left);
+      above = Math.max(above, box.top);
+      right = Math.min(right, box.right);
+      below = Math.min(below, box.bottom);
+    }
     const wanted = at > plot / 2 ? at - GAP - width : at + GAP;
-    return Math.min(Math.max(wanted, 0), Math.max(0, plot - width));
+    const x = clamp(wanted, 0, Math.max(0, plot - width));
+    const y = top ?? GAP;
+    const over = host.top + y + height > below;
+    const flipped = -height - (GAP >> 1);
+    return {
+      x: clamp(x, left - host.left, right - host.left - width),
+      y:
+        over && top !== undefined && host.top + flipped >= above
+          ? flipped
+          : clamp(y, above - host.top, below - host.top - height)
+    };
   });
 </script>
 
 <div
   class="tip"
-  style:top={top === undefined ? undefined : `${top}px`}
-  style:max-width="min(18rem, {Math.max(96, plot)}px)"
-  style:transform="translateX({target ?? 0}px)"
-  style:visibility={width ? undefined : 'hidden'}
+  bind:this={el}
+  style:max-width="min(18rem, {Math.max(96, plot)}px, 100vw - 1rem)"
+  style:transform="translate({target?.x ?? 0}px, {target?.y ?? 0}px)"
+  style:visibility={target ? undefined : 'hidden'}
   bind:offsetWidth={width}
+  bind:offsetHeight={height}
   aria-hidden="true"
   in:appear
   out:vanish
@@ -70,7 +107,7 @@
 <style>
   .tip {
     position: absolute;
-    top: var(--space-3);
+    top: 0;
     left: 0;
     z-index: 2;
     display: grid;

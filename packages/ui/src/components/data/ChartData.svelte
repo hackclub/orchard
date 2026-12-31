@@ -1,5 +1,6 @@
 <script lang="ts">
   import { scrollStop } from '../overlays/scroll';
+  import { tip as titled } from '../overlays/tip.svelte';
   import { chartTime, isDaily } from './chart';
   import { rowsOf } from './chart-data';
   import type { ChartDataProps } from './types';
@@ -23,7 +24,7 @@
 
 <div
   class="data {className}"
-  style:max-height="{height}px"
+  style:--most="{height}px"
   role="region"
   aria-label="{label}, numbers"
   {@attach scrollStop}
@@ -32,7 +33,11 @@
     <thead>
       <tr>
         <th scope="col" class="time">Time</th>
-        {#each series as item (item.id)}<th scope="col">{item.label ?? item.id}</th>{/each}
+        {#each series as item (item.id)}<th scope="col"
+            ><span class="name" {@attach titled(() => item.label ?? item.id)}
+              >{item.label ?? item.id}</span
+            ></th
+          >{/each}
       </tr>
     </thead>
     <tbody>
@@ -55,7 +60,15 @@
 
 <style>
   .data {
+    --row: calc(1.5rem + var(--space-1) * 2 + 1px);
+    box-sizing: border-box;
+    max-height: max(var(--row) * 2, round(down, var(--most), var(--row)));
+    padding-inline: var(--data-pad, var(--space-3));
     overflow: auto;
+    scroll-padding-top: var(--row);
+    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+    corner-shape: var(--corner);
+    background: var(--data-ground, var(--bg-surface));
     overscroll-behavior: contain;
     color: var(--text-muted);
     font-size: var(--text-caption);
@@ -64,8 +77,6 @@
     --rond: var(--rond-data);
   }
   .data:focus-visible {
-    border-radius: calc(var(--radius-floor) * var(--corner-scale));
-    corner-shape: var(--corner);
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
   }
@@ -93,6 +104,13 @@
     top: 0;
     z-index: 1;
     background: var(--data-ground, var(--bg-surface));
+  }
+  .name {
+    display: block;
+    max-width: 12rem;
+    margin-left: auto;
+    overflow-x: clip;
+    text-overflow: ellipsis;
   }
   .time {
     padding-left: 0;

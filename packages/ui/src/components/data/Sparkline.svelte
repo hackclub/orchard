@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { runsOf } from './chart';
+  import { runsOf, trimmed, type Spot } from './chart';
   import { appear, ChartMotion, vanish, type Frame } from './chart-motion.svelte';
   import ChartTip from './ChartTip.svelte';
   import DeltaChip from './DeltaChip.svelte';
@@ -42,7 +42,16 @@
     variant === 'area' && !markers && !band && !previous && !delta && !live && !color
   );
   const shape = $derived(shapeOf(height, plain));
-  const pad = $derived((shape.pad / height) * 100);
+  const knobSize = $derived(height < 32 ? { size: 6, ring: 1.5 } : { size: 8, ring: 2 });
+  const edge = $derived(
+    Math.max(
+      barred ? 0 : shape.stroke / 2,
+      interactive ? knobSize.size / 2 + knobSize.ring : 0,
+      markers ? shape.dot + 1 : 0,
+      live ? shape.dot * 2 : 0
+    )
+  );
+  const pad = $derived((Math.max(shape.pad, edge) / height) * 100);
   const zero = $derived(base ?? 0);
 
   const bounds = $derived.by(() => {
@@ -80,11 +89,12 @@
     return {
       from,
       to: from + Math.max(1, last),
+      min: 0,
       max: 1,
       step: 1,
       layers: [
         layerOf('values', values, from),
-        ...(previous ? [layerOf('before', previous, from)] : [])
+        ...(previous ? [layerOf('before', previous.slice(0, values.length), from)] : [])
       ]
     };
   });
@@ -102,12 +112,22 @@
   };
   const spots = $derived(spotsOf(0));
 
-  const lineOf = (all: { x: number; y: number | null }[]) =>
+  const shown = (all: { x: number; y: number | null }[]) =>
     runsOf(all, Infinity)
       .map((run) =>
+        trimmed(
+          run.map(({ x, y }): Spot => [x, y!]),
+          0,
+          W
+        )
+      )
+      .filter((run) => run.length > 0);
+  const lineOf = (all: { x: number; y: number | null }[]) =>
+    shown(all)
+      .map((run) =>
         run.length === 1
-          ? `M${run[0].x - 0.5},${run[0].y}h1`
-          : `M${run.map((spot) => `${spot.x},${spot.y}`).join('L')}`
+          ? `M${Math.min(W - 1, Math.max(0, run[0][0] - 0.5))},${run[0][1]}h1`
+          : `M${run.join('L')}`
       )
       .join('');
   const line = $derived(barred ? '' : lineOf(spots));
@@ -115,12 +135,9 @@
   const area = $derived(
     variant !== 'area' || !shape.area
       ? ''
-      : runsOf(spots, Infinity)
+      : shown(spots)
           .filter((run) => run.length > 1)
-          .map(
-            (run) =>
-              `M${run[0].x},100L${run.map((spot) => `${spot.x},${spot.y}`).join('L')}L${run[run.length - 1].x},100Z`
-          )
+          .map((run) => `M${run[0][0]},100L${run.join('L')}L${run[run.length - 1][0]},100Z`)
           .join('')
   );
 
@@ -133,16 +150,19 @@
     return spots.flatMap((spot, i) => {
       if (spot.y === null) return [];
       const value = values[i]!;
-      const edge =
+      const end =
         variant === 'winloss' && value !== zero ? (value > zero ? pad : 100 - pad) : spot.y;
       const least = 100 / height;
-      const tall = Math.max(least, Math.abs(edge - foot));
+      const tall = Math.max(least, Math.abs(end - foot));
+      const x = Math.max(0, spot.x - wide / 2);
+      const thick = Math.min(W, spot.x + wide / 2) - x;
+      if (thick <= 0) return [];
       return [
         {
           i,
-          x: spot.x - wide / 2,
-          y: value === zero ? foot - least / 2 : Math.min(edge, foot),
-          width: wide,
+          x,
+          y: value === zero ? foot - least / 2 : Math.min(end, foot),
+          width: thick,
           height: tall,
           way: value > zero ? 'up' : value < zero ? 'down' : 'even'
         }
@@ -174,7 +194,9 @@
     const kinds = live && !wanted.includes('last') ? [...wanted, 'last' as const] : wanted;
     return kinds.flatMap((kind) => {
       const spot = spots[at[kind]];
-      return spot && spot.y !== null ? [{ kind, x: spot.x, y: spot.y }] : [];
+      return spot && spot.y !== null
+        ? [{ kind, x: Math.min(W, Math.max(0, spot.x)), y: spot.y }]
+        : [];
     });
   });
 
@@ -208,7 +230,7 @@
           .filter(Boolean)
           .join(', ')
   );
-  const callout = $derived(!!formatIndex && width >= 64);
+  const callout = $derived(!!formatIndex && width + edge * 2 >= 64);
 
   $effect.pre(() => {
     const end = last;
@@ -231,7 +253,7 @@
   function move(event: PointerEvent) {
     if (last < 1) return;
     const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
-    const share = Math.min(1, Math.max(0, (event.clientX - box.left) / box.width));
+    const share = Math.min(1, Math.max(0, (event.clientX - box.left - edge) / Math.max(1, width)));
     pick(barred ? Math.min(last, Math.floor(share * values.length)) : Math.round(share * last));
   }
 
@@ -255,84 +277,90 @@
 </script>
 
 {#snippet art()}
-  {#if range}
-    <span class="band" style:top="{range.top}%" style:height="{Math.max(2, range.height)}%"></span>
-  {/if}
-  <svg viewBox="0 0 {W} 100" preserveAspectRatio="none" aria-hidden="true">
-    {#if ghost && !barred}<path class="ghost" d={ghost} />{/if}
-    {#if area}<path class="area" d={area} />{/if}
-    {#if barred}
-      {#each bars as bar (bar.i)}
-        <rect
-          class="bar"
-          class:bar--down={bar.way === 'down'}
-          class:bar--even={bar.way === 'even'}
-          class:bar--on={index === bar.i}
-          x={bar.x}
-          y={bar.y}
-          width={bar.width}
-          height={bar.height}
-        />
-      {/each}
-    {:else}
-      <path class="line" d={line} />
+  <div class="art" bind:clientWidth={width}>
+    {#if range}
+      <span class="band" style:top="{range.top}%" style:height="{Math.max(2, range.height)}%"
+      ></span>
     {/if}
-  </svg>
-  {#each dots as dot (dot.kind)}
-    <span
-      class="mark mark--{dot.kind}"
-      class:mark--live={live && dot.kind === 'last'}
-      data-motion={live && dot.kind === 'last' ? 'progress' : undefined}
-      style:left="{dot.x}%"
-      style:top="{dot.y}%"
-    ></span>
-  {/each}
-  {#if at !== null}
-    <span class="pick" in:appear out:vanish>
-      {#if !barred}<span class="rest" style:left="{at}%"></span>{/if}
-      <span class="cross" style:left="{at}%"></span>
-      {#if knob !== null}
-        <span class="knob" style:left="{at}%" style:top="{knob}%"></span>
+    <svg viewBox="0 0 {W} 100" preserveAspectRatio="none" aria-hidden="true">
+      {#if ghost && !barred}<path class="ghost" d={ghost} />{/if}
+      {#if area}<path class="area" d={area} />{/if}
+      {#if barred}
+        {#each bars as bar (bar.i)}
+          <rect
+            class="bar"
+            class:bar--down={bar.way === 'down'}
+            class:bar--even={bar.way === 'even'}
+            class:bar--on={index === bar.i}
+            x={bar.x}
+            y={bar.y}
+            width={bar.width}
+            height={bar.height}
+          />
+        {/each}
+      {:else}
+        <path class="line" d={line} />
       {/if}
-    </span>
-    {#if callout && index !== null}
-      <ChartTip
-        at={(at / 100) * width}
-        plot={width}
-        top={height + 6}
-        heading={formatIndex?.(index)}
-        rows={[
-          {
-            kind: 'series',
-            name: 'Value',
-            value: value == null ? 'No data' : format(value),
-            color: 'var(--spark)'
-          },
-          ...(was === null
-            ? []
-            : [
-                {
-                  kind: 'before' as const,
-                  name: 'Before',
-                  value: format(was),
-                  color: 'var(--spark)'
-                }
-              ])
-        ]}
-      />
+    </svg>
+    {#each dots as dot (dot.kind)}
+      <span
+        class="mark mark--{dot.kind}"
+        class:mark--live={live && dot.kind === 'last'}
+        data-motion={live && dot.kind === 'last' ? 'progress' : undefined}
+        style:left="{dot.x}%"
+        style:top="{dot.y}%"
+      ></span>
+    {/each}
+    {#if at !== null}
+      <span class="pick" in:appear out:vanish>
+        {#if !barred}<span class="rest" style:left="{at}%"></span>{/if}
+        <span class="cross" style:left="{at}%"></span>
+        {#if knob !== null}
+          <span class="knob" style:left="{at}%" style:top="{knob}%"></span>
+        {/if}
+      </span>
+      {#if callout && index !== null}
+        <ChartTip
+          at={(at / 100) * width}
+          plot={width}
+          top={height + 6}
+          heading={formatIndex?.(index)}
+          rows={[
+            {
+              kind: 'series',
+              name: 'Value',
+              value: value == null ? 'No data' : format(value),
+              color: 'var(--spark)'
+            },
+            ...(was === null
+              ? []
+              : [
+                  {
+                    kind: 'before' as const,
+                    name: 'Before',
+                    value: format(was),
+                    color: 'var(--spark)'
+                  }
+                ])
+          ]}
+        />
+      {/if}
     {/if}
-  {/if}
+  </div>
 {/snippet}
 
 {#snippet spark()}
   {#if interactive}
     <div
       class="spark spark--{tone} spark--live {delta ? '' : className}"
+      data-plot
       style:height="{height}px"
+      style:--edge="{edge}px"
+      style:--knob="{knobSize.size}px"
+      style:--ring="{knobSize.ring}px"
       style:--weight="{shape.stroke}px"
       style:--dot="{shape.dot * 2}px"
       style:--spark={color}
-      bind:clientWidth={width}
       role="slider"
       tabindex="0"
       aria-label={label ?? 'Values'}
@@ -352,7 +380,11 @@
   {:else}
     <div
       class="spark spark--{tone} {delta ? '' : className}"
+      data-plot
       style:height="{height}px"
+      style:--edge="{edge}px"
+      style:--knob="{knobSize.size}px"
+      style:--ring="{knobSize.ring}px"
       style:--weight="{shape.stroke}px"
       style:--dot="{shape.dot * 2}px"
       style:--spark={color}
@@ -409,6 +441,11 @@
   }
   :where(.spark--error) {
     --spark: var(--red-7);
+  }
+  .art {
+    position: relative;
+    height: 100%;
+    margin-inline: var(--edge);
   }
   .spark--live {
     touch-action: pan-y;
@@ -491,7 +528,7 @@
     }
     to {
       opacity: 0;
-      transform: scale(calc(1 + 1.75 * var(--motion-move)));
+      transform: scale(calc(1 + var(--motion-move)));
     }
   }
   .pick {
@@ -501,26 +538,26 @@
   }
   .rest {
     position: absolute;
-    top: -2px;
-    right: -2px;
-    bottom: -2px;
+    top: 0;
+    right: calc(var(--edge) * -1);
+    bottom: 0;
     background: color-mix(in oklab, var(--ground) 66%, transparent);
   }
   .cross {
     position: absolute;
-    top: -2px;
-    bottom: -2px;
+    top: 0;
+    bottom: 0;
     width: 1px;
     background: color-mix(in oklab, var(--spark) 50%, transparent);
     translate: -50% 0;
   }
   .knob {
     position: absolute;
-    width: 0.5rem;
-    height: 0.5rem;
+    width: var(--knob);
+    height: var(--knob);
     border-radius: 50%;
     background: var(--spark);
-    box-shadow: 0 0 0 2px var(--ground);
+    box-shadow: 0 0 0 var(--ring) var(--ground);
     translate: -50% -50%;
   }
 </style>

@@ -6,7 +6,7 @@ import { FADE, SPRINGS, physics, tempo } from '../../tokens/springs';
 
 export type Plotted = { x: number; y: number | null; low: number; high: number };
 export type PlottedLayer = { id: string; points: readonly Plotted[] };
-type Scalar = 'from' | 'to' | 'max' | 'step';
+type Scalar = 'from' | 'to' | 'min' | 'max' | 'step';
 export type Frame = Record<Scalar, number> & { layers: readonly PlottedLayer[] };
 
 type Push = { low: number; high: number; lowSpeed: number; highSpeed: number };
@@ -17,7 +17,7 @@ type Offset = {
 };
 
 function scalars(of: (key: Scalar) => number): Record<Scalar, number> {
-  return { from: of('from'), to: of('to'), max: of('max'), step: of('step') };
+  return { from: of('from'), to: of('to'), min: of('min'), max: of('max'), step: of('step') };
 }
 
 const LIVE_GAP = 1000;
@@ -53,7 +53,8 @@ export function posed(target: Frame, offset: Offset | null, a: number, b: number
   return {
     from: at('from'),
     to: at('to'),
-    max: Math.max(1e-9, at('max')),
+    min: at('min'),
+    max: Math.max(at('min') + 1e-9, at('max')),
     step: Math.max(1e-9, at('step')),
     layers: target.layers.map((layer) => {
       const pushes = offset.layers.get(layer.id);
@@ -96,7 +97,7 @@ export function offsetTo(shown: Frame, speeds: Offset | null, next: Frame): Offs
       })
     );
   }
-  const moves = (key: Scalar) => meets || key === 'max';
+  const moves = (key: Scalar) => meets || key === 'min' || key === 'max';
   return {
     away: scalars((key) => (moves(key) ? shown[key] - next[key] : 0)),
     speed: scalars((key) => (moves(key) ? (speeds?.speed[key] ?? 0) : 0)),
@@ -131,6 +132,7 @@ function sameFrame(a: Frame, b: Frame) {
   return (
     a.from === b.from &&
     a.to === b.to &&
+    a.min === b.min &&
     a.max === b.max &&
     a.step === b.step &&
     a.layers.length === b.layers.length &&

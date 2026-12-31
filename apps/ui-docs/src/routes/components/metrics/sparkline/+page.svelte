@@ -157,6 +157,9 @@
     <State align="fill" label="Tiny">
       <Sparkline {values} height={12} />
     </State>
+    <State align="fill" label="Below zero">
+      <Sparkline values={[-40, 25, -10, 60, -80, 35, -80]} variant="bar" />
+    </State>
   </StateGrid>
 
   {#snippet good()}

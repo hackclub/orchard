@@ -2,6 +2,27 @@ import type { ChartPoint, ChartSeries, ChartTone } from './types';
 
 export type Spot = [number, number];
 
+export const EDGE = 12;
+
+export function trimmed(points: readonly Spot[], left: number, right: number): Spot[] {
+  const out: Spot[] = [];
+  points.forEach(([x, y], i) => {
+    const before = points[i - 1];
+    if (before)
+      for (const edge of [left, right])
+        if (before[0] < edge && x > edge)
+          out.push([edge, before[1] + (y - before[1]) * ((edge - before[0]) / (x - before[0]))]);
+    if (x >= left && x <= right) out.push([x, y]);
+  });
+  return out;
+}
+
+export const kept = (at: number, wide: number, room: number) =>
+  Math.min(Math.max(at, wide / 2), Math.max(wide / 2, room - wide / 2));
+
+export const fitted = (text: string, most: number) =>
+  text.length <= most ? text : `${text.slice(0, Math.max(1, Math.floor(most) - 1)).trimEnd()}…`;
+
 const TONES: Record<ChartTone, string> = {
   neutral: 'var(--neutral-9)',
   accent: 'var(--accent-7)',
@@ -114,19 +135,23 @@ export function valueScale(
   peak: number,
   limits: number[],
   integer: boolean,
-  format: (value: number) => string
+  format: (value: number) => string,
+  lowest = 0
 ) {
   const next = limits.filter((limit) => limit > peak).sort((a, b) => a - b)[0];
   const top = next !== undefined && peak >= next * 0.4 ? next * 1.08 : peak;
-  const raw = niceStep(top > 0 ? (top * 1.08) / 3 : 1 / 3);
+  const least = Math.min(0, lowest);
+  const raw = niceStep(top > least ? ((top - least) * 1.08) / 3 : 1 / 3);
   const unit = integer ? Math.max(1, Math.ceil(raw)) : raw;
-  const max = Math.max(unit, Math.ceil((top * 1.04) / unit) * unit);
+  const max = Math.max(least < 0 ? 0 : unit, Math.ceil((top * 1.04) / unit) * unit);
+  const min = least < 0 ? Math.floor((least * 1.04) / unit) * unit : 0;
   const ticks: { value: number; text: string }[] = [];
-  for (let value = 0; value <= max + unit / 2; value += unit) {
+  for (let i = Math.round(min / unit); i * unit <= max + unit / 2; i += 1) {
+    const value = i * unit;
     const text = format(value);
     if (text !== ticks[ticks.length - 1]?.text) ticks.push({ value, text });
   }
-  return { max, ticks };
+  return { min, max, ticks };
 }
 
 const TIME_STEPS = [
@@ -301,10 +326,11 @@ export function peaksOf(points: Spot[], values: number[], count: number, apart: 
 }
 
 export function barPath(x: number, y: number, width: number, height: number, round: number) {
-  const r = Math.max(0, Math.min(round, width / 2, height));
+  const r = Math.min(round, width / 2, Math.abs(height));
+  const turn = height < 0 ? -r : r;
   const right = x + width;
   const foot = y + height;
-  return `M${x},${foot}V${y + r}Q${x},${y} ${x + r},${y}H${right - r}Q${right},${y} ${right},${y + r}V${foot}Z`;
+  return `M${x},${foot}V${y + turn}Q${x},${y} ${x + r},${y}H${right - r}Q${right},${y} ${right},${y + turn}V${foot}Z`;
 }
 
 export function heightAt(

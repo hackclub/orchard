@@ -12,7 +12,9 @@ import {
   heightAt,
   isDaily,
   seriesColor,
-  timeTicks
+  timeTicks,
+  trimmed,
+  valueScale
 } from '../src/components/data/chart';
 import { offsetTo, posed, streams, type Frame } from '../src/components/data/chart-motion.svelte';
 
@@ -20,6 +22,39 @@ const day = (month: number, date: number) => new Date(2026, month, date).getTime
 const daily = (count: number) => [
   { id: 'spent', points: Array.from({ length: count }, (_, i) => ({ x: day(0, i + 1), y: i })) }
 ];
+
+describe('the edges of a plot', () => {
+  it('ends a line where the plot ends, on the line itself', () => {
+    const line: [number, number][] = [
+      [0, 0],
+      [20, 40],
+      [40, 0]
+    ];
+    expect(trimmed(line, 10, 30)).toEqual([
+      [10, 20],
+      [20, 40],
+      [30, 20]
+    ]);
+    expect(trimmed(line, 0, 40)).toEqual(line);
+    expect(trimmed([line[0], line[2]], 10, 30)).toEqual([
+      [10, 0],
+      [30, 0]
+    ]);
+  });
+
+  it('makes room for values below zero', () => {
+    const { min, max, ticks } = valueScale(60, [], false, String, -80);
+    expect(min).toBeLessThan(-80);
+    expect(max).toBeGreaterThan(60);
+    expect(ticks.map(({ value }) => value)).toContain(0);
+    expect(valueScale(0, [], false, String, -80).max).toBe(0);
+    expect(valueScale(60, [], false, String).min).toBe(0);
+  });
+
+  it('rounds the far end of a bar below zero', () => {
+    expect(barPath(0, 30, 10, -20, 4)).toBe('M0,10V26Q0,30 4,30H6Q10,30 10,26V10Z');
+  });
+});
 
 describe('daily charts', () => {
   it('knows points at local midnight from points during the day', () => {
@@ -117,6 +152,7 @@ describe('charts that change', () => {
   const frame = (ys: (number | null)[], patch: Partial<Frame> = {}): Frame => ({
     from: 0,
     to: 100,
+    min: 0,
     max: 10,
     step: 50,
     layers: [{ id: 'web', points: ys.map((y, i) => ({ x: i * 50, y, low: 0, high: y ?? 0 })) }],

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { ChartData } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
-  import { bytes, HOUR, latency, memory, ms, NOW } from '../samples';
+  import { bytes, count, HOUR, huge, latency, memory, ms, NOW } from '../samples';
 
   const props = [
     {
@@ -54,6 +54,16 @@
         to={NOW}
         format={ms}
         label="Latency"
+        height={200}
+      />
+    </State>
+    <State align="fill" label="Long name and huge numbers">
+      <ChartData
+        series={huge}
+        from={NOW - HOUR}
+        to={NOW}
+        format={count}
+        label="Bytes sent"
         height={200}
       />
     </State>

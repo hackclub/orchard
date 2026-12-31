@@ -724,7 +724,9 @@
       />
     {:else if mode === 'data'}
       {@render writing()}
-      <ChartData {series} {from} {to} {format} height={room * 1.5} label={title} />
+      <div class="numbers">
+        <ChartData {series} {from} {to} {format} height={room * 1.5} label={title} />
+      </div>
     {:else}
       {@render drawing(room, false)}
       {@render writing()}
@@ -804,6 +806,10 @@
   .view {
     position: relative;
     min-width: 0;
+  }
+  .numbers {
+    --data-pad: var(--space-2);
+    margin-inline: calc(var(--space-2) * -1);
   }
   .ranked {
     overflow-y: auto;

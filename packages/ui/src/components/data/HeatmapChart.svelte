@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { chartTime, timeTicks } from './chart';
+  import { chartTime, EDGE, kept, straight, timeTicks, trimmed, type Spot } from './chart';
   import { chartAxis } from './chart-axis.svelte';
   import {
     countsOf,
@@ -152,13 +152,18 @@
   );
   const gutter = $derived(Math.max(ownGutter, axis?.gutter ?? 0));
   const plot = $derived(Math.max(1, width - gutter));
+  const room = $derived(Math.max(1, plot - EDGE * 2));
   $effect(() => axis?.report(uid, ownGutter));
   $effect(() => () => axis?.drop(uid));
 
-  const motion = new ChartMotion((): Frame => ({ from, to, max: 1, step, layers: [] }));
+  const motion = new ChartMotion((): Frame => ({ from, to, min: 0, max: 1, step, layers: [] }));
   const view = $derived(motion.view);
 
-  const sx = (t: number) => ((t - view.from) / Math.max(1, view.to - view.from)) * plot;
+  const sx = (t: number) => EDGE + ((t - view.from) / Math.max(1, view.to - view.from)) * room;
+  const across = (x: number, width: number) => {
+    const left = Math.max(EDGE, x);
+    return { left, width: Math.max(0, Math.min(EDGE + room, x + width) - left) };
+  };
   const rowY = (i: number) => bottom - (i / rows) * (bottom - TOP);
   const sy = (value: number) => {
     const above = bounds.findIndex((bound) => bound >= value);
@@ -166,7 +171,7 @@
     const low = bounds[above - 1];
     return rowY(above - 1 + (value - low) / (bounds[above] - low));
   };
-  const timeAt = (x: number) => from + Math.min(1, Math.max(0, x / plot)) * span;
+  const timeAt = (x: number) => from + Math.min(1, Math.max(0, (x - EDGE) / room)) * span;
   const rowAt = (y: number) =>
     Math.min(rows - 1, Math.max(0, Math.floor(((bottom - y) / (bottom - TOP)) * rows)));
   const columnAt = (t: number) => {
@@ -183,15 +188,15 @@
 
   $effect(() => {
     if (!canvas || !ink) return;
-    const pen = fitCanvas(canvas, plot, bottom);
+    const pen = fitCanvas(canvas, plot, bottom + EDGE);
     const cellHeight = (bottom - TOP) / rows;
-    const cellWidth = sx(view.from + step);
+    const cellWidth = sx(view.from + step) - EDGE;
     const gap = Math.min(cellHeight, cellWidth) >= 5 ? 1 : 0;
     const round = Math.min(cellHeight, cellWidth) >= 8 ? 2 : 0;
     const rowOf = new Map(bounds.map((bound, i) => [bound, i]));
     for (const column of columns) {
-      const x = sx(column.x);
-      if (x + cellWidth < 0 || x > plot) continue;
+      const { left, width } = across(sx(column.x), Math.max(1, cellWidth - gap));
+      if (!width) continue;
       for (const cell of column.inside) {
         if (!cell.count) continue;
         const level = Math.round(Math.sqrt(cell.count / most) * (STEPS - 1));
@@ -199,13 +204,7 @@
         if (i === undefined) continue;
         pen.fillStyle = ink(heat(level));
         pen.beginPath();
-        pen.roundRect(
-          x,
-          rowY(i + 1) + gap,
-          Math.max(1, cellWidth - gap),
-          Math.max(1, cellHeight - gap),
-          round
-        );
+        pen.roundRect(left, rowY(i + 1) + gap, width, Math.max(1, cellHeight - gap), round);
         pen.fill();
       }
     }
@@ -213,7 +212,7 @@
 
   const lines = $derived(
     quantiles.map((share, i) => {
-      let d = '';
+      const runs: Spot[][] = [];
       let last: number | null = null;
       for (const column of columns) {
         const value = column.marks[i];
@@ -221,15 +220,22 @@
           last = null;
           continue;
         }
-        const next = `${sx(column.x + step / 2).toFixed(1)},${sy(value).toFixed(1)}`;
-        d += last !== null && column.x - last <= step * 1.5 ? `L${next}` : `M${next}`;
+        if (last === null || column.x - last > step * 1.5) runs.push([]);
+        runs[runs.length - 1].push([sx(column.x + step / 2), sy(value)]);
         last = column.x;
       }
+      const d = runs.map((run) => straight(trimmed(run, EDGE, EDGE + room))).join('');
       return { name: `p${Math.round(share * 100)}`, d };
     })
   );
 
-  const ticks = $derived(timeTicks(from, to, plot).map((tick) => ({ ...tick, x: sx(tick.t) })));
+  const ticks = $derived(
+    timeTicks(from, to, plot).map((tick) => ({
+      ...tick,
+      x: sx(tick.t),
+      at: kept(sx(tick.t), tick.text.length * charWidth, plot)
+    }))
+  );
   const marks = $derived(
     named(
       [...(link?.events ?? []), ...events].filter((event) => event.t >= from && event.t <= to),
@@ -285,19 +291,19 @@
         height: Math.abs(corner.y - origin.y)
       };
     if (selection) {
-      const x = Math.max(0, sx(selection.from));
+      const x = Math.max(EDGE, sx(selection.from));
       const y = sy(selection.high);
       return {
         x,
         y,
-        width: Math.max(0, Math.min(plot, sx(selection.to)) - x),
+        width: Math.max(0, Math.min(EDGE + room, sx(selection.to)) - x),
         height: sy(selection.low) - y
       };
     }
     const picked = link?.measured;
     if (!picked || picked.to <= from || picked.from >= to) return null;
-    const x = Math.max(0, sx(picked.from));
-    return { x, y: TOP, width: Math.min(plot, sx(picked.to)) - x, height: bottom - TOP };
+    const x = Math.max(EDGE, sx(picked.from));
+    return { x, y: TOP, width: Math.min(EDGE + room, sx(picked.to)) - x, height: bottom - TOP };
   });
 
   const summary = $derived.by(() => {
@@ -325,7 +331,7 @@
   function place(event: PointerEvent) {
     const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
     return {
-      x: Math.min(Math.max(event.clientX - rect.left, 0), plot),
+      x: Math.min(Math.max(event.clientX - rect.left, EDGE), EDGE + room - 0.01),
       y: Math.min(Math.max(event.clientY - rect.top, TOP), bottom)
     };
   }
@@ -469,6 +475,7 @@
 <figure class="chart {className}" aria-label={label} aria-busy={status === 'loading' || undefined}>
   <div
     class="plot"
+    data-plot
     style:height="{height}px"
     bind:clientWidth={() => width, (next) => (width = next || width)}
   >
@@ -480,22 +487,17 @@
         aria-hidden="true"
         style:left="{gutter}px"
         style:width="{plot}px"
-        style:height="{bottom}px"
+        style:height="{bottom + EDGE}px"
       ></canvas>
       <svg {width} {height} aria-hidden="true" in:appear>
-        <defs>
-          <clipPath id="heat-{uid}"><rect x="0" y="0" width={plot} height={bottom + 1} /></clipPath>
-        </defs>
         {#each labels as item (item.value)}
           <text class="axis" x="0" y={rowY(item.i)} dominant-baseline="middle">{item.text}</text>
         {/each}
         <g transform="translate({gutter} 0)">
-          <g clip-path="url(#heat-{uid})">
-            {#each lines as line (line.name)}
-              <path class="halo" d={line.d} />
-              <path class="line" class:line--dashed={line.name === 'p50'} d={line.d} />
-            {/each}
-          </g>
+          {#each lines as line (line.name)}
+            <path class="halo" d={line.d} />
+            <path class="line" class:line--dashed={line.name === 'p50'} d={line.d} />
+          {/each}
           {#each marks as mark (mark.key)}
             <g style:--mark="var(--status-{mark.tone ?? 'neutral'}-solid)" in:appear out:vanish>
               <line class="event" x1={sx(mark.t)} x2={sx(mark.t)} y1={TOP - 4} y2={bottom} />
@@ -511,11 +513,12 @@
             </g>
           {/each}
           {#if current && row !== null && !origin}
+            {@const over = across(sx(current.x), sx(current.x + step) - sx(current.x))}
             <rect
               class="cell"
-              x={sx(current.x)}
+              x={over.left}
               y={rowY(row + 1)}
-              width={sx(current.x + step) - sx(current.x)}
+              width={over.width}
               height={rowY(row) - rowY(row + 1)}
               rx="2"
             />
@@ -539,7 +542,7 @@
               <text
                 class="axis axis--time"
                 class:axis--under={cross !== null && Math.abs(tick.x - cross) < nowWidth / 2 + 24}
-                x={tick.x}
+                x={tick.at}
                 y={height - 6}
                 text-anchor="middle"
                 in:appear
@@ -556,7 +559,7 @@
             style:width="{nowWidth}px"
             style:transform="translateX({Math.min(
               Math.max(cross - nowWidth / 2, 0),
-              Math.max(0, plot - nowWidth)
+              Math.max(-gutter, plot - nowWidth)
             )}px)"
             in:appear
             out:vanish>{now}</span
