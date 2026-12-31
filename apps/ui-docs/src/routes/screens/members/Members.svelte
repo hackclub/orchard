@@ -1,13 +1,11 @@
 <script lang="ts">
   import {
     AccessMenu,
-    Alert,
     Avatar,
     AvatarEdit,
     Breadcrumbs,
     Button,
     Card,
-    CommandSnippet,
     Dialog,
     Dropdown,
     EmptyState,
@@ -19,6 +17,7 @@
     SearchField,
     SegmentedControl,
     SettingsShell,
+    Skeleton,
     Table,
     Textarea,
     Tooltip,
@@ -28,7 +27,7 @@
     tip,
     lift
   } from '@orchardlabs/ui';
-  import { Ban, ChevronsUpDown, Mail, Pencil, UserCheck, UserPlus, X } from 'lucide-svelte';
+  import { Ban, ChevronsUpDown, Mail, Pencil, UserCheck, UserPlus, Users, X } from 'lucide-svelte';
   import Shell from '../Shell.svelte';
 
   let {
@@ -214,6 +213,12 @@
   const find = (id: string) => members.find((member) => member.id === id);
   const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 
+  function clearFilters() {
+    filter = 'all';
+    search = '';
+    document.getElementById('member-search')?.focus();
+  }
+
   function rolesFor(member: Member) {
     return ORDER.filter(
       (role) => role !== 'guest' || member.role === 'guest' || member.projects.length > 0
@@ -389,6 +394,16 @@
   </span>
 {/snippet}
 
+{#snippet roleFilter()}
+  <SegmentedControl
+    label="Filter by role"
+    size="sm"
+    shape="capsule"
+    options={filters}
+    bind:value={() => picked, (value) => (filter = value)}
+  />
+{/snippet}
+
 {#snippet inviteForm()}
   <form
     class="flex w-80 max-w-[calc(100vw-3rem)] flex-col gap-3 p-1"
@@ -438,7 +453,9 @@
       {#if first}
         <Button {...attrs} variant="primary" icon={UserPlus}>Invite people</Button>
       {:else}
-        <Button {...attrs} size="sm" shape="capsule" icon={UserPlus}>Invite</Button>
+        <Button {...attrs} size="sm" shape="capsule" icon={UserPlus} disabled={!ready}
+          >Invite</Button
+        >
       {/if}
     {/snippet}
     {#snippet children()}{@render inviteForm()}{/snippet}
@@ -482,41 +499,41 @@
                 >{invitations.length} pending {invitations.length === 1 ? 'invite' : 'invites'}</a
               >
             {/if}
+          {:else if view === 'loading'}
+            <Skeleton><span class={factLink}>{members.length} members</span></Skeleton>
+            <Skeleton><span class={factLink}>{invitations.length} pending invite</span></Skeleton>
           {/if}
         {/snippet}
       </ResourceHeader>
     {/snippet}
 
     {#if view === 'error'}
-      <Alert tone="error" title="Members did not load">
-        <div class="flex flex-col gap-3">
-          <p>Try again. If it keeps failing, send this line to whoever runs your Orchard.</p>
-          <CommandSnippet
-            prompt=""
-            label="Copy the request"
-            command="GET /api/organizations/ysws/members 504 req_8f2c41d0"
-          />
-        </div>
-        {#snippet actions()}<Button size="sm" onclick={retry}>Try again</Button>{/snippet}
-      </Alert>
+      <EmptyState
+        kind="error"
+        title="Couldn't load members"
+        description="Try again. If it keeps failing, tell whoever runs your Orchard."
+        onretry={retry}
+      />
     {:else}
       <Card title="Members" flush>
         {#snippet actions()}
-          {#if ready && !alone}
+          {#if !alone}
             <div class="hidden @3xl:flex min-[64.0625rem]:flex">
-              <SegmentedControl
-                label="Filter by role"
-                size="sm"
-                shape="capsule"
-                options={filters}
-                bind:value={() => picked, (value) => (filter = value)}
-              />
+              {#if ready}{@render roleFilter()}{:else}
+                <Skeleton class="flex">{@render roleFilter()}</Skeleton>
+              {/if}
             </div>
             <div class="w-36 sm:w-52">
-              <SearchField size="sm" placeholder="Search members" bind:value={search} />
+              <SearchField
+                id="member-search"
+                size="sm"
+                placeholder="Search members"
+                disabled={!ready}
+                bind:value={search}
+              />
             </div>
+            {@render invitePopover(false)}
           {/if}
-          {#if ready && !alone}{@render invitePopover(false)}{/if}
         {/snippet}
 
         <Table
@@ -528,9 +545,19 @@
           inset={false}
           label="Members"
           loading={!ready}
-          loadingRows={5}
-          emptyText={search.trim() ? `Nobody matches “${search.trim()}”` : 'Nobody has this role'}
+          sample={visible}
         >
+          {#snippet empty()}
+            <EmptyState
+              size="sm"
+              kind="filtered"
+              title={search.trim()
+                ? `No members match “${search.trim()}”`
+                : 'No members with this role'}
+              clearLabel={picked === 'all' ? 'Clear search' : undefined}
+              onclear={clearFilters}
+            />
+          {/snippet}
           {#snippet cell(member, column)}
             {#if column.id === 'member'}
               {@render who(
@@ -609,20 +636,24 @@
         </Table>
         {#if alone}
           <EmptyState
+            size="sm"
             title="Nobody else has joined"
             description="People you invite can deploy apps and read logs."
           >
+            {#snippet icon()}<Users />{/snippet}
             {@render invitePopover(true)}
           </EmptyState>
         {/if}
       </Card>
 
-      {#if ready && invitations.length}
+      {#if invitations.length}
         <Card title="Pending invitations" flush>
           <Table
             columnMin="0"
             columns={inviteColumns}
-            rows={invitations}
+            rows={ready ? invitations : []}
+            loading={!ready}
+            sample={invitations}
             rowKey={(invitation) => invitation.email}
             inset={false}
             label="Pending invitations"

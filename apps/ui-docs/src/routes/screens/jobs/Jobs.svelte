@@ -1,16 +1,13 @@
 <script lang="ts">
   import { onDestroy, tick } from 'svelte';
   import {
-    Alert,
     Button,
-    CommandSnippet,
     Dialog,
     Dropdown,
     EmptyState,
     Field,
     Input,
     JobCard,
-    PipelineArt,
     ScheduleField,
     Skeleton,
     toasts,
@@ -18,7 +15,7 @@
     type JobRunStatus,
     type JobSummary
   } from '@orchardlabs/ui';
-  import { Plus } from 'lucide-svelte';
+  import { Plus, Timer } from 'lucide-svelte';
   import Shell from '../Shell.svelte';
 
   type Job = JobSummary & {
@@ -210,21 +207,44 @@
   }
 </script>
 
+{#snippet projectFilter()}
+  <Dropdown
+    bind:value={() => project, (value) => (filter = value)}
+    ariaLabel="Project"
+    placement="bottom-end"
+    options={[
+      { value: 'all', label: 'All projects' },
+      ...projects.map((name) => ({ value: name, label: name }))
+    ]}
+  />
+{/snippet}
+
+{#snippet list()}
+  <div class="grid gap-3">
+    {#each shown as job (job.id)}
+      <JobCard
+        {job}
+        href="/screens/job"
+        editHref="/screens/job?tab=settings"
+        runHref={(run) => `/screens/job?tab=runs&run=${run.number}`}
+        next={job.next}
+        onrun={() => run(job)}
+        ontogglepause={() => togglePause(job)}
+        ondelete={() => remove(job)}
+      />
+    {/each}
+  </div>
+{/snippet}
+
 <Shell active="jobs">
   <div class="mx-auto w-full max-w-[62rem] px-6 pt-8 pb-16">
     <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
       <h1 class="text-title-2 font-semibold text-fg">Jobs</h1>
       <div class="flex items-center gap-2.5">
-        {#if view !== 'loading' && view !== 'error' && projects.length > 1}
-          <Dropdown
-            bind:value={() => project, (value) => (filter = value)}
-            ariaLabel="Project"
-            placement="bottom-end"
-            options={[
-              { value: 'all', label: 'All projects' },
-              ...projects.map((name) => ({ value: name, label: name }))
-            ]}
-          />
+        {#if view === 'loading'}
+          <Skeleton>{@render projectFilter()}</Skeleton>
+        {:else if view !== 'error' && projects.length > 1}
+          {@render projectFilter()}
         {/if}
         {#if view !== 'error'}
           <Button variant="primary" disabled={view === 'loading'} onclick={open}>
@@ -236,47 +256,28 @@
     </div>
 
     {#if view === 'loading'}
-      <div class="grid gap-3">
-        {#each [0, 1, 2] as i (i)}<Skeleton height="6.75rem" rounded="0.875rem" />{/each}
+      <div role="status" aria-label="Loading jobs">
+        <Skeleton>{@render list()}</Skeleton>
       </div>
     {:else if view === 'error'}
-      <Alert tone="error" title="Jobs did not load">
-        <div class="grid gap-3">
-          <p>Check your connection, then try again. Schedules keep running in the meantime.</p>
-          <CommandSnippet
-            command="GET /apiv1/organizations/ysws/jobs 503"
-            prompt=""
-            label="Copy request"
-            wrap
-          />
-        </div>
-        {#snippet actions()}<Button size="sm" onclick={retry}>Try again</Button>{/snippet}
-      </Alert>
+      <EmptyState
+        kind="error"
+        title="Couldn't load jobs"
+        description="Check your connection, then try again. Schedules keep running in the meantime."
+        onretry={retry}
+      />
     {:else if shown.length === 0}
       <div class="rounded-card border border-dashed border-edge-strong">
         <EmptyState
           title="No jobs yet"
           description="Scripts, commands and containers on a schedule or on demand."
         >
-          {#snippet icon()}<PipelineArt />{/snippet}
+          {#snippet icon()}<Timer />{/snippet}
           <Button variant="primary" onclick={open}>New job</Button>
         </EmptyState>
       </div>
     {:else}
-      <div class="grid gap-3">
-        {#each shown as job (job.id)}
-          <JobCard
-            {job}
-            href="/screens/job"
-            editHref="/screens/job?tab=settings"
-            runHref={(run) => `/screens/job?tab=runs&run=${run.number}`}
-            next={job.next}
-            onrun={() => run(job)}
-            ontogglepause={() => togglePause(job)}
-            ondelete={() => remove(job)}
-          />
-        {/each}
-      </div>
+      {@render list()}
     {/if}
   </div>
 </Shell>

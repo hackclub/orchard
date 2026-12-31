@@ -9,7 +9,6 @@
     Button,
     Card,
     Combobox,
-    CommandSnippet,
     ConfirmDialog,
     Dialog,
     Dropdown,
@@ -733,37 +732,27 @@
   <AppIcon name={build.context ?? build.title} kind="project" {size} />
 {/snippet}
 
+{#snippet recent()}
+  {#if failing.length}
+    <NeedsAttention
+      items={failing.map(({ id, name }) => ({
+        id,
+        title: name,
+        reason: 'Worker keeps crashing',
+        href: '/screens/app',
+        icon: Box
+      }))}
+    />
+  {/if}
+  <RecentBuilds {builds} meta="Today" {mark} />
+{/snippet}
+
 {#snippet side()}
-  <div class="flex flex-col gap-4">
-    {#if view === 'loading'}
-      {#each [1, 3] as rows (rows)}
-        <Card>
-          <div class="flex flex-col gap-4">
-            <Skeleton width="7rem" height="0.875rem" />
-            {#each Array(rows) as _, row (row)}
-              <div class="flex items-center gap-3">
-                <Skeleton width="2rem" height="2rem" />
-                <Skeleton width="60%" height="0.75rem" />
-              </div>
-            {/each}
-          </div>
-        </Card>
-      {/each}
-    {:else}
-      {#if failing.length}
-        <NeedsAttention
-          items={failing.map(({ id, name }) => ({
-            id,
-            title: name,
-            reason: 'Worker keeps crashing',
-            href: '/screens/app',
-            icon: Box
-          }))}
-        />
-      {/if}
-      <RecentBuilds {builds} meta="Today" {mark} />
-    {/if}
-  </div>
+  {#if view === 'loading'}
+    <Skeleton class="flex flex-col gap-4">{@render recent()}</Skeleton>
+  {:else}
+    <div class="flex flex-col gap-4">{@render recent()}</div>
+  {/if}
 {/snippet}
 
 {#snippet overview()}
@@ -815,14 +804,21 @@
       {/each}
     </List>
   {:else if wanted}
-    <EmptyState title="No apps match “{query.trim()}”">
-      <Button onclick={() => (query = '')}>Clear search</Button>
-    </EmptyState>
+    <EmptyState
+      kind="filtered"
+      title="No apps match “{query.trim()}”"
+      clearLabel="Clear search"
+      onclear={() => {
+        query = '';
+        document.getElementById('project-search')?.focus();
+      }}
+    />
   {:else}
     <EmptyState
       title="Nothing in {envName} yet"
       description="Deploy a repo, an image or a database to get started."
     >
+      {#snippet icon()}<Box />{/snippet}
       <Button variant="primary" icon={Plus} href="/screens/new-app">New app</Button>
     </EmptyState>
   {/if}
@@ -848,7 +844,7 @@
         title="No shared variables in {envName}"
         description="Every app in this environment can read them."
       >
-        {#snippet icon()}<KeyRound size={18} />{/snippet}
+        {#snippet icon()}<KeyRound />{/snippet}
         <Button
           variant="primary"
           icon={Plus}
@@ -966,7 +962,7 @@
       title="No compose stacks"
       description="Each service in the file becomes its own app."
     >
-      {#snippet icon()}<Layers size={20} />{/snippet}
+      {#snippet icon()}<Layers />{/snippet}
       <Button variant="primary" icon={Plus} href="/screens/new-app">Deploy compose file</Button>
     </EmptyState>
   {/if}
@@ -1247,7 +1243,7 @@
         <div class="flex min-w-0 items-center gap-2 @2xl:ml-auto @2xl:shrink-0">
           {#if tab === 'overview'}
             <div class="min-w-0 flex-1">
-              <SearchField placeholder="Search" bind:value={query} />
+              <SearchField id="project-search" placeholder="Search" bind:value={query} />
             </div>
           {/if}
           {#if tab === 'overview' || tab === 'variables'}
@@ -1305,10 +1301,21 @@
   </div>
 {/snippet}
 
+{#snippet section()}
+  {#if tab === 'overview'}{@render overview()}
+  {:else if tab === 'variables'}{@render variables()}
+  {:else if tab === 'compose'}{@render compose()}
+  {:else if tab === 'templates'}{@render templates()}
+  {:else if tab === 'members'}{@render people()}
+  {:else if tab === 'security'}{@render security()}
+  {:else}{@render settings()}{/if}
+{/snippet}
+
 <Shell active="apps" {backdrop}>
   {#if deleted}
     <Page title={project.name}>
       <EmptyState title="This project was deleted">
+        {#snippet icon()}<Trash2 />{/snippet}
         <Button variant="primary" href="/screens/your-apps">Go to your apps</Button>
       </EmptyState>
     </Page>
@@ -1321,45 +1328,19 @@
     >
       {#if view === 'loading'}
         <div role="status" aria-label="Loading {project.name}">
-          <Card>
-            <div class="flex flex-col gap-4">
-              {#each [40, 55, 48, 36, 44, 50] as width (width)}
-                <div class="flex items-center gap-3">
-                  <Skeleton width="2rem" height="2rem" />
-                  <div class="flex min-w-0 flex-1 flex-col gap-2">
-                    <Skeleton width="7rem" height="0.75rem" />
-                    <Skeleton width="{width}%" height="0.625rem" />
-                  </div>
-                  <Skeleton width="3rem" height="0.625rem" />
-                </div>
-              {/each}
-            </div>
-          </Card>
+          <Skeleton class="@container relative min-w-0">{@render section()}</Skeleton>
         </div>
       {:else if view === 'error'}
-        <Alert tone="error" title="The project did not load">
-          Check your connection, then try again. Apps that are running are not affected.
-          <div class="mt-3">
-            <CommandSnippet
-              prompt=""
-              label="Copy request"
-              command="GET /apiv1/projects/by-slugs/ysws/terra 503"
-            />
-          </div>
-          {#snippet actions()}
-            <Button size="sm" onclick={() => retry?.()}>Try again</Button>
-          {/snippet}
-        </Alert>
+        <EmptyState
+          kind="error"
+          title="Couldn't load this project"
+          description="Check your connection, then try again. Apps that are running are not affected."
+          onretry={retry}
+        />
       {:else}
         <div class="@container relative min-w-0">
           <Swap key={tab}>
-            {#if tab === 'overview'}{@render overview()}
-            {:else if tab === 'variables'}{@render variables()}
-            {:else if tab === 'compose'}{@render compose()}
-            {:else if tab === 'templates'}{@render templates()}
-            {:else if tab === 'members'}{@render people()}
-            {:else if tab === 'security'}{@render security()}
-            {:else}{@render settings()}{/if}
+            {@render section()}
           </Swap>
         </div>
       {/if}

@@ -5,7 +5,6 @@
 <script lang="ts">
   import { onDestroy, onMount, tick, type ComponentProps } from 'svelte';
   import {
-    Alert,
     Avatar,
     AvatarEdit,
     Badge,
@@ -59,7 +58,9 @@
     Eye,
     EyeOff,
     Fingerprint,
+    FlaskConical,
     GitBranch,
+    Github,
     KeyRound,
     Link,
     LogOut,
@@ -133,30 +134,26 @@
       ]
     }
   ];
-  const TABS: Record<string, { title: string; failed: string; path: string }> = {
+  const TABS: Record<string, { title: string; failed: string }> = {
     connections: {
       title: 'Work organizations',
-      failed: 'Connections did not load',
-      path: 'connections'
+      failed: "Couldn't load connections"
     },
-    tokens: { title: 'API tokens', failed: 'API tokens did not load', path: 'tokens' },
-    mcp: { title: 'MCP server', failed: 'MCP settings did not load', path: 'mcp' },
+    tokens: { title: 'API tokens', failed: "Couldn't load API tokens" },
+    mcp: { title: 'MCP server', failed: "Couldn't load MCP settings" },
     security: {
       title: 'Passkeys',
-      failed: 'Passkeys and devices did not load',
-      path: 'passkeys'
+      failed: "Couldn't load passkeys and devices"
     },
-    appearance: { title: 'Theme', failed: 'Your theme did not load', path: 'theme' },
+    appearance: { title: 'Theme', failed: "Couldn't load your theme" },
     accessibility: {
       title: 'Motion and sound',
-      failed: 'Accessibility settings did not load',
-      path: 'accessibility'
+      failed: "Couldn't load accessibility settings"
     },
-    logs: { title: 'Timestamps', failed: 'Log settings did not load', path: 'log-display' },
+    logs: { title: 'Timestamps', failed: "Couldn't load log settings" },
     'early-access': {
       title: 'Early access',
-      failed: 'Early access did not load',
-      path: 'early-access'
+      failed: "Couldn't load early access"
     }
   };
 
@@ -1104,9 +1101,11 @@
       </List>
     {:else}
       <EmptyState
+        size="sm"
         title="GitHub is not connected"
         description="Connect it to deploy your repositories."
       >
+        {#snippet icon()}<Github />{/snippet}
         <Button variant="primary" loading={connecting} onclick={connectGithub}
           >Connect GitHub</Button
         >
@@ -1290,9 +1289,11 @@
       </List>
     {:else}
       <EmptyState
+        size="sm"
         title="No tokens yet"
         description="Create one for the CLI, an MCP client or the API."
       >
+        {#snippet icon()}<KeyRound />{/snippet}
         <Button variant="primary" icon={Plus} onclick={openToken}>New token</Button>
       </EmptyState>
     {/if}
@@ -1509,9 +1510,11 @@
       </List>
     {:else}
       <EmptyState
+        size="sm"
         title="No passkeys yet"
         description="Add one to skip email codes when you sign in."
       >
+        {#snippet icon()}<Fingerprint />{/snippet}
         <Button variant="primary" icon={Plus} onclick={openPasskey}>Add passkey</Button>
       </EmptyState>
     {/if}
@@ -1822,9 +1825,31 @@
         {/each}
       </SettingsList>
     {:else}
-      <p class="text-callout text-muted">Nothing to try right now.</p>
+      <EmptyState size="sm" title="No early access features">
+        {#snippet icon()}<FlaskConical />{/snippet}
+      </EmptyState>
     {/if}
   </Card>
+{/snippet}
+
+{#snippet section()}
+  {#if tab === 'connections'}
+    {@render connectionsTab()}
+  {:else if tab === 'tokens'}
+    {@render tokensTab()}
+  {:else if tab === 'mcp'}
+    {@render mcpTab()}
+  {:else if tab === 'security'}
+    {@render securityTab()}
+  {:else if tab === 'appearance'}
+    {@render appearanceTab()}
+  {:else if tab === 'accessibility'}
+    {@render accessibilityTab()}
+  {:else if tab === 'logs'}
+    {@render logsTab()}
+  {:else}
+    {@render earlyAccessTab()}
+  {/if}
 {/snippet}
 
 <Shell>
@@ -1882,6 +1907,10 @@
               href={at('connections')}
               onclick={follow('connections')}>GitHub {github ? 'connected' : 'not connected'}</a
             >
+          {:else if view === 'loading'}
+            <Skeleton><span class={factLink}>{passkeys.length} passkeys</span></Skeleton>
+            <Skeleton><span class={factLink}>{devices.length} devices</span></Skeleton>
+            <Skeleton><span class={factLink}>GitHub connected</span></Skeleton>
           {/if}
         {/snippet}
       </ResourceHeader>
@@ -1890,50 +1919,18 @@
     {#snippet footer()}1.97.0{/snippet}
 
     {#if view === 'error'}
-      <Alert tone="error" title={TABS[tab].failed}>
-        <div class="flex flex-col gap-3">
-          <p>Try again. If it keeps failing, send this line to whoever runs your Orchard.</p>
-          <CommandSnippet
-            prompt=""
-            label="Copy the request"
-            command="GET /apiv1/users/me/{TABS[tab].path} 504 req_9b20d6f1"
-          />
-        </div>
-        {#snippet actions()}<Button size="sm" onclick={retry}>Try again</Button>{/snippet}
-      </Alert>
+      <EmptyState
+        kind="error"
+        title={TABS[tab].failed}
+        description="Try again. If it keeps failing, tell whoever runs your Orchard."
+        onretry={retry}
+      />
     {:else if view === 'loading'}
-      <Card title={TABS[tab].title}>
-        <div class="flex flex-col divide-y divide-edge" aria-busy="true">
-          {#each { length: tab === 'appearance' || tab === 'logs' ? 5 : 3 }, row (row)}
-            <div class="flex items-center gap-3 py-3 first:pt-1 last:pb-1">
-              {#if tab === 'connections' || tab === 'tokens' || tab === 'security'}
-                <Skeleton width="2rem" height="2rem" rounded="var(--radius-control)" />
-              {/if}
-              <div class="flex min-w-0 flex-1 flex-col gap-2">
-                <Skeleton width={row % 2 ? '38%' : '30%'} height="0.875rem" />
-                <Skeleton width={row % 2 ? '52%' : '62%'} height="0.75rem" />
-              </div>
-              <Skeleton width="4rem" height="1.5rem" rounded="999px" />
-            </div>
-          {/each}
-        </div>
-      </Card>
-    {:else if tab === 'connections'}
-      {@render connectionsTab()}
-    {:else if tab === 'tokens'}
-      {@render tokensTab()}
-    {:else if tab === 'mcp'}
-      {@render mcpTab()}
-    {:else if tab === 'security'}
-      {@render securityTab()}
-    {:else if tab === 'appearance'}
-      {@render appearanceTab()}
-    {:else if tab === 'accessibility'}
-      {@render accessibilityTab()}
-    {:else if tab === 'logs'}
-      {@render logsTab()}
+      <div role="status" aria-label="Loading {TABS[tab].title}">
+        <Skeleton class="flex flex-col gap-(--gap-group)">{@render section()}</Skeleton>
+      </div>
     {:else}
-      {@render earlyAccessTab()}
+      {@render section()}
     {/if}
   </SettingsShell>
 </Shell>

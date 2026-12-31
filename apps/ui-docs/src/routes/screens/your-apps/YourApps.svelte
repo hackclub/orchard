@@ -1,11 +1,8 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
   import {
-    Alert,
     AppIcon,
     Button,
-    Card,
-    CommandSnippet,
     EmptyState,
     ItemCard,
     ItemGroup,
@@ -286,6 +283,11 @@
     timers.push(setTimeout(() => setStatus(item.id, 'running'), 2500));
   }
 
+  function clearSearch() {
+    query = '';
+    document.getElementById('app-search')?.focus();
+  }
+
   async function copyUrl(host: string) {
     try {
       await navigator.clipboard.writeText(`https://${host}`);
@@ -300,27 +302,17 @@
   <AppIcon name={build.context ?? build.title} kind="project" icon={build.image} {size} />
 {/snippet}
 
+{#snippet recent()}
+  {#if failing.length}<NeedsAttention items={failing} />{/if}
+  <RecentBuilds {builds} meta="Today" {mark} />
+{/snippet}
+
 {#snippet side()}
-  <div class="flex flex-col gap-4">
-    {#if view === 'loading'}
-      {#each [1, 4] as rows (rows)}
-        <Card>
-          <div class="flex flex-col gap-4">
-            <Skeleton width="7rem" height="0.875rem" />
-            {#each Array(rows) as _, row (row)}
-              <div class="flex items-center gap-3">
-                <Skeleton width="2rem" height="2rem" />
-                <Skeleton width="60%" height="0.75rem" />
-              </div>
-            {/each}
-          </div>
-        </Card>
-      {/each}
-    {:else}
-      {#if failing.length}<NeedsAttention items={failing} />{/if}
-      <RecentBuilds {builds} meta="Today" {mark} />
-    {/if}
-  </div>
+  {#if view === 'loading'}
+    <Skeleton class="flex flex-col gap-4">{@render recent()}</Skeleton>
+  {:else}
+    <div class="flex flex-col gap-4">{@render recent()}</div>
+  {/if}
 {/snippet}
 
 {#snippet item(entry: Item)}
@@ -364,6 +356,44 @@
   {/if}
 {/snippet}
 
+{#snippet list()}
+  <div class={['flex flex-col', lines ? 'gap-1.5' : 'gap-6']}>
+    {#each shown as project (project.name)}
+      {#snippet leading()}
+        <AppIcon
+          name={project.name}
+          kind="project"
+          icon={project.image}
+          size={lines ? 'sm' : 'lg'}
+        />
+      {/snippet}
+      <ItemGroup
+        name={project.name}
+        icon={Sprout}
+        {leading}
+        background={view === 'loading' ? undefined : project.background}
+        details={details(project)}
+        status={summary(project.items)}
+        layout={lines ? 'lines' : 'dense'}
+        size={lines ? 'sm' : 'md'}
+        bind:expanded={
+          () => (wanted ? !folded[project.name] : !!expanded[project.name]),
+          (open) => {
+            if (wanted) folded[project.name] = !open;
+            else expanded[project.name] = open;
+          }
+        }
+        actions={[
+          { label: `New in ${project.name}`, icon: Plus, href: '/screens/new-app' },
+          { label: `Open ${project.name}`, icon: ArrowRight, href: '/screens/project' }
+        ]}
+      >
+        {#each project.items as entry (entry.id)}{@render item(entry)}{/each}
+      </ItemGroup>
+    {/each}
+  </div>
+{/snippet}
+
 <Shell active="apps">
   <Page
     title="Your apps"
@@ -383,90 +413,39 @@
       />
     {/snippet}
     {#snippet actions()}
-      <SearchField placeholder="Search apps" shortcut="/" bind:value={query} />
+      <SearchField id="app-search" placeholder="Search apps" shortcut="/" bind:value={query} />
       <LiquidNewButton items={newItems} onSelect={() => location.assign('/screens/new-app')} />
     {/snippet}
 
     {#if view === 'loading'}
-      <div class="flex flex-col gap-6" role="status" aria-label="Loading your apps">
-        {#each [60, 52, 68, 48, 40] as width (width)}
-          <Card>
-            <div class="flex h-12 items-center gap-3">
-              <Skeleton width="2.75rem" height="2.75rem" />
-              <div class="flex min-w-0 flex-1 flex-col gap-2">
-                <Skeleton width="8rem" height="0.875rem" />
-                <Skeleton width="{width}%" height="0.75rem" />
-              </div>
-              <Skeleton width="5rem" height="0.75rem" />
-            </div>
-          </Card>
-        {/each}
+      <div role="status" aria-label="Loading your apps">
+        <Skeleton>{@render list()}</Skeleton>
       </div>
     {:else if view === 'error'}
-      <Alert tone="error" title="Your apps did not load">
-        Check your connection, then try again. Apps that are running are not affected.
-        <div class="mt-3">
-          <CommandSnippet
-            prompt=""
-            label="Copy request"
-            command="GET /apiv1/organizations/ysws/overview 503"
-          />
-        </div>
-        {#snippet actions()}
-          <Button size="sm" onclick={() => retry?.()}>Try again</Button>
-        {/snippet}
-      </Alert>
+      <EmptyState
+        kind="error"
+        title="Couldn't load your apps"
+        description="Check your connection, then try again. Apps that are running are not affected."
+        onretry={retry}
+      />
     {:else if !projects.length}
       <EmptyState
         title="Nothing deployed yet"
         description="Deploy a repo, an image or a database to get started."
       >
-        {#snippet icon()}<Sprout size={22} />{/snippet}
+        {#snippet icon()}<Sprout />{/snippet}
         <Button variant="primary" href="/screens/new-app">Deploy an app</Button>
       </EmptyState>
     {:else if !shown.length}
       <EmptyState
+        kind="filtered"
         title="No apps match “{query.trim()}”"
         description="Try a project, app or domain name."
-      >
-        <Button onclick={() => (query = '')}>Clear search</Button>
-      </EmptyState>
+        clearLabel="Clear search"
+        onclear={clearSearch}
+      />
     {:else}
-      <div class={['flex flex-col', lines ? 'gap-1.5' : 'gap-6']}>
-        {#each shown as project (project.name)}
-          {#snippet leading()}
-            <AppIcon
-              name={project.name}
-              kind="project"
-              icon={project.image}
-              size={lines ? 'sm' : 'lg'}
-            />
-          {/snippet}
-          <ItemGroup
-            name={project.name}
-            icon={Sprout}
-            {leading}
-            background={project.background}
-            details={details(project)}
-            status={summary(project.items)}
-            layout={lines ? 'lines' : 'dense'}
-            size={lines ? 'sm' : 'md'}
-            bind:expanded={
-              () => (wanted ? !folded[project.name] : !!expanded[project.name]),
-              (open) => {
-                if (wanted) folded[project.name] = !open;
-                else expanded[project.name] = open;
-              }
-            }
-            actions={[
-              { label: `New in ${project.name}`, icon: Plus, href: '/screens/new-app' },
-              { label: `Open ${project.name}`, icon: ArrowRight, href: '/screens/project' }
-            ]}
-          >
-            {#each project.items as entry (entry.id)}{@render item(entry)}{/each}
-          </ItemGroup>
-        {/each}
-      </div>
+      {@render list()}
     {/if}
   </Page>
 </Shell>
