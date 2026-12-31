@@ -32,6 +32,7 @@
     lift
   } from '@orchardlabs/ui';
   import { Ban, ChevronsUpDown, Mail, Pencil, UserCheck, UserPlus, Users, X } from 'lucide-svelte';
+  import type { Snippet } from 'svelte';
   import Shell from '../Shell.svelte';
 
   let {
@@ -163,7 +164,7 @@
     {
       id: 'member',
       label: 'Member',
-      width: 'minmax(7rem, 1fr)',
+      width: 'minmax(0, 1fr)',
       sortable: true,
       sortValue: (member) => member.name.toLowerCase()
     },
@@ -171,15 +172,15 @@
     {
       id: 'role',
       label: 'Role',
-      width: '9.5rem',
+      width: 'clamp(6.25rem, (100cqi - 30rem) * 100, 9.5rem)',
       sortable: true,
       sortValue: (member) => ORDER.indexOf(member.role)
     },
     { id: 'actions', width: '3rem', align: 'end' }
   ]);
   const inviteColumns = $derived<TableColumn<Invitation>[]>([
-    { id: 'member', width: 'minmax(7rem, 1fr)' },
-    { id: 'role', width: 'minmax(5rem, 10rem)' },
+    { id: 'member', width: 'minmax(0, 1fr)' },
+    { id: 'role', width: '10rem', from: 'sm' },
     { id: 'actions', width: '5rem', align: 'end' }
   ]);
 
@@ -387,7 +388,7 @@
   }
 </script>
 
-{#snippet who(title: string, detail: string, image: string | null)}
+{#snippet who(title: string, detail: string, image: string | null, more?: Snippet)}
   <span class="flex min-w-0 items-center gap-3 py-2">
     <span class="flex shrink-0"><Avatar user={{ name: title, imageUrl: image }} size={32} /></span>
     <span class="flex min-w-0 flex-col">
@@ -395,6 +396,7 @@
       <span class="truncate text-callout text-muted" data-truncates {@attach tip(() => detail)}
         >{detail}</span
       >
+      {#if more}<span class="flex min-w-0 @[30rem]:hidden">{@render more()}</span>{/if}
     </span>
   </span>
 {/snippet}
@@ -477,7 +479,7 @@
       <span class="text-callout whitespace-nowrap text-muted">All projects</span>
     </Tooltip>
   {:else if member.projects.length || openAccess === member.id}
-    <span class="-ms-2.5 flex">
+    <span class="-ms-2 flex">
       <AccessMenu
         bind:open={
           () => openAccess === member.id,
@@ -503,7 +505,7 @@
 {/snippet}
 
 {#snippet role(member: Member)}
-  <span class="-ms-2.5 flex">
+  <span class="-ms-2 flex">
     <Dropdown
       bind:value={() => member.role, (role) => setRole(member, role)}
       options={rolesFor(member)}
@@ -628,18 +630,17 @@
                 {/snippet}
                 {#snippet cell(member, column)}
                   {#if column.id === 'member'}
+                    {#snippet under()}{@render access(member)}{/snippet}
                     {@render who(
                       member.name,
                       member.off ? `${member.email} · Access turned off` : member.email,
-                      member.image
+                      member.image,
+                      under
                     )}
                   {:else if column.id === 'access'}
                     {@render access(member)}
                   {:else if column.id === 'role'}
-                    <span class="flex min-w-0 flex-col items-start">
-                      {@render role(member)}
-                      <span class="contents @[30rem]:hidden">{@render access(member)}</span>
-                    </span>
+                    {@render role(member)}
                   {:else if member.role !== 'owner'}
                     <IconButton
                       size="sm"
@@ -675,10 +676,14 @@
                 >
                   {#snippet cell(invitation, column)}
                     {#if column.id === 'member'}
+                      {#snippet under()}
+                        <span class="text-callout text-muted">{ROLES[invitation.role].label}</span>
+                      {/snippet}
                       {@render who(
                         invitation.email,
                         `Invited ${day.format(invitation.sent)} · expires ${day.format(invitation.sent + 7 * DAY)}`,
-                        invitation.image
+                        invitation.image,
+                        under
                       )}
                     {:else if column.id === 'role'}
                       <span class="text-callout text-muted">{ROLES[invitation.role].label}</span>

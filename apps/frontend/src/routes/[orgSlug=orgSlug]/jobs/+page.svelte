@@ -203,7 +203,8 @@
 		{#snippet trailing()}
 			<span class="flex max-w-full min-w-0 items-center gap-4">
 				{#if job.recentRuns?.length}
-					<span class="flex max-w-30 min-w-0 shrink @xl:max-w-none [&_a]:pointer-events-auto">
+					<span class="flex shrink-0 @xl:hidden"><RunHistoryStrip runs={job.recentRuns} /></span>
+					<span class="hidden min-w-0 shrink @xl:flex [&_a]:pointer-events-auto">
 						<RunHistoryStrip
 							runs={job.recentRuns}
 							href={(run) => `/${orgSlug}/jobs/${job.id}/runs/${run.id}`}
@@ -280,7 +281,7 @@
 		</PageHeader>
 	{/snippet}
 
-	<div class="@container">
+	<div class="@container @max-xl:[&_.row]:py-2!">
 		{#if loading}
 			<span class="sr-only" role="status">Loading jobs</span>
 			<Skeleton>
