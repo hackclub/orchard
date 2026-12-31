@@ -306,3 +306,20 @@ for (const path of ['/motion', '/components/shell/setup-scene', '/components/she
     await page.waitForTimeout(500);
     expect(await shiftsOf(page)).toEqual([]);
   });
+
+for (const width of [1440, 390])
+  test(`the setup opening never moves the page at ${width} (R-LAYOUT-11)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await watchShifts(page);
+    await open(page, '/components/shell/setup-scene');
+    await page.getByRole('button', { name: 'Play again' }).scrollIntoViewIfNeeded();
+    await expect(page.getByText('Add a passkey')).toBeVisible();
+    await page
+      .locator('main .setup-scene')
+      .evaluateAll((scenes) =>
+        Promise.all(
+          scenes.flatMap((el) => el.getAnimations().map((animation) => animation.finished))
+        )
+      );
+    expect(await shiftsOf(page)).toEqual([]);
+  });
