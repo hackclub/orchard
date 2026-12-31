@@ -117,17 +117,25 @@
 		<div class="facts">
 			<span class="mono">{organization.slug}</span>
 			{#if organization.description}
-				<button
-					type="button"
+				<span
 					class="about"
 					class:about--open={aboutOpen}
-					disabled={!aboutCut && !aboutOpen}
-					aria-expanded={aboutCut || aboutOpen ? aboutOpen : undefined}
-					onclick={() => (aboutOpen = !aboutOpen)}
 					{@attach measureAbout}
 					{@attach tip(() => (aboutCut && !aboutOpen ? organization.description : undefined))}
-					>{organization.description}</button
+					>{organization.description}</span
 				>
+				{#if aboutCut || aboutOpen}
+					<span class="more">
+						<Button
+							variant="ghost"
+							size="sm"
+							aria-expanded={aboutOpen}
+							onclick={() => (aboutOpen = !aboutOpen)}
+						>
+							{aboutOpen ? 'Show less' : 'Show more'}
+						</Button>
+					</span>
+				{/if}
 			{/if}
 			<span>{formatRole(currentUserRole || 'member')}</span>
 			{#if loading}
@@ -185,30 +193,18 @@
 		display: -webkit-box;
 		min-width: 0;
 		overflow: hidden;
-		padding: 0;
-		border: 0;
-		border-radius: var(--radius-control-sm);
-		background: none;
-		color: inherit;
-		font: inherit;
-		text-align: start;
 		overflow-wrap: anywhere;
 		-webkit-box-orient: vertical;
 		-webkit-line-clamp: 2;
 		line-clamp: 2;
-		cursor: pointer;
 	}
-	.about:disabled {
-		cursor: text;
-		user-select: text;
+	.more {
+		display: flex;
+		margin-inline-start: calc(var(--space-2) * -1);
 	}
 	.about--open {
 		-webkit-line-clamp: none;
 		line-clamp: none;
-	}
-	.about:focus-visible {
-		outline: var(--focus-ring-width) solid var(--focus-ring-color);
-		outline-offset: var(--focus-ring-offset);
 	}
 	.mono {
 		font-feature-settings: var(--font-features-ident);

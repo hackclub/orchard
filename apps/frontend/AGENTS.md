@@ -179,7 +179,7 @@ import { springHover, motionStagger, springPop, springCollapse, springRotate, sp
 ### Settings pages
 
 Org settings (`/[org]/settings`) and account settings (`/user/settings`) share the library's `SettingsShell`
-(breadcrumbs, a `ResourceHeader` with an `AvatarEdit`, `SettingsRail`, the scrolling section stack). Every
+(breadcrumbs, the kit `PageHeader` with an `AvatarEdit` in its icon slot, `SettingsRail`, the scrolling section stack). Every
 section is a kit `Card` of `SettingsList` rows or a flush `List`; creates, reveals and edits open a
 `Modal`; destructive actions confirm with `ConfirmModal`. The tab bodies live in `org-settings/` and
 `user-settings/`; there are no settings-only primitives anymore.
@@ -241,13 +241,14 @@ Three-level hierarchy: **Org cap** → **Member allowance** → **Deployment req
   are throttled to 3 MB/s, and `POST /apiv1/__mock/pod-files/touch?path=` bumps a file's mtime to test conflicts)
   (`SettingsRail`, `?s=`). Old ids (`metrics`, `environment`, `resources`, `volumes`, `build`,
   `advanced`) still resolve.
-- Overview fills exactly one viewport at 64rem wide and 40rem tall or more (`dep-shell--fit`): the
-  console takes the main column at full height; the side column (1.618 : 1) stacks `PodsList` (one
-  `IslandPill` per pod; opening one morphs an `IslandSheet` over the whole card; replicas in the kit
-  `Dropdown`), `UsageCard` (CPU and memory against their limits,
-  sparklines seeded from `/metrics` then extended by SSE) and `ErrorsCard` (the 5xx error rate and
-  its trend from `/observe/.../http-metrics`, when the app serves HTTP). Add `?guides=1` to
-  draw the golden-ratio `GoldenReticle` over the page when checking alignment. Below that size it scrolls. Nodes and
+- Overview is one kit `Grid` under `PageLayout`, and the page scrolls like any other. Four cells in two rows:
+  `ErrorsCard` (the 5xx error rate and its trend from `/observe/.../http-metrics`, when the app serves HTTP)
+  at 8 columns beside `UsageCard` (CPU and memory against their limits, sparklines seeded from `/metrics`
+  then extended by SSE) at 4, then the console at 8 beside `PodsList` (one `IslandPill` per pod; opening one
+  morphs an `IslandSheet` over the whole card; replicas in the kit `Dropdown`) at 4. Cells in a row share one
+  top and one bottom. When the first pod data of a visit shows a crash loop the console row comes first;
+  `crashOrder` in `deployment-helpers.ts` latches that order until the person leaves or opens another app, and
+  the cells render in that order so Tab follows the screen. Never reorder on a later status change. Nodes and
   other infrastructure stay hidden.
 - Problems show as one `AlertStack` line above the panels; it expands to the full list. They come from
   `computeHealth` in `packages/health` (imported as `$health`; the server uses a generated copy in `apps/server/src/health`) (app vs deploy vs build, current state only, unit tested in
@@ -303,19 +304,22 @@ Three-level hierarchy: **Org cap** → **Member allowance** → **Deployment req
 
 ## Database Page Architecture
 
-- Same shape as the app page: `DatabaseHeader` on the kit `ResourceHeader` (status, a facts line, Restart, the
-  primary **Connect** button and `···` with Stop, Rename, Delete), one `AlertStack` line (`DatabaseAlerts`), then
+- Same shape as the app page: `DatabaseHeader` on the kit `PageHeader` (status badge, a facts line in `meta`, and
+  Restart, the primary **Connect** button and `···` with Stop, Rename, Delete in `actions` with `collapse="wrap"`,
+  so they drop under the title on a phone and stay visible), one `AlertStack` line (`DatabaseAlerts`), then
   `Tabs variant="pill"` synced to `?tab=` (Overview, Backups, Observe, Settings) with `&s=` for the Settings rail. Old ids
   redirect: `connection`/`terminal` to Overview, `metrics`/`queries` to Observe, `resources`/`extensions` to Settings.
 - Connect is a sheet (Supabase style), not a card: Private or Public first (public opens by default once it is on,
   and offers Turn on right there while it is off), format (URI, psql, .env, JDBC), which instances (primary,
   standbys, any; private only), and the kit `SecretString`, which only fetches the real password from `/connection` on reveal or
   copy (the server audits that call).
-- Overview: the Postgres console (`TerminalTab`: kit `LogViewer`, killed output, psql/shell tabs) as the main column;
-  `DatabaseHealth` (one kit `CheckList`: each instance with the primary from `liveStatus.currentPrimary`, disk and
-  connections against `max_connections` as thin meters, WAL backlog, backups, version) and `DatabaseActivity`
-  (transactions, cache hit, connections, CPU, memory sparklines, stretched to the console's height) on the side,
-  fitting one viewport.
+- Overview is one kit `Grid`: `DatabaseActivity` (a `StatGroup`: transactions per second as the lead figure with its
+  chart, then cache hit, connections, CPU and memory with sparklines) at 8 columns beside `DatabaseHealth` at 4,
+  then the Postgres console (`TerminalTab`: kit `LogViewer`, killed output, psql/shell tabs) across the page.
+  `DatabaseHealth` is two cards: **Usage** (a `StatGroup` of disk against its size and connections against
+  `max_connections`, each with a meter, plus the WAL backlog) and **Health** (one kit `CheckList` of states only:
+  each instance with the primary from `liveStatus.currentPrimary`, backups, version). Anything with a limit goes
+  in Usage, never in the check list. The page scrolls; nothing is locked to the viewport.
 - Observe (`DatabaseObserve`): Metrics and Queries. `/databases/:id/metrics` returns the container series plus the
   CloudNativePG exporter series (`connections`, `tps`, `cacheHit`, `lag`, `size`, `deadlocks`, `disk`,
   `diskCapacity`), scraped by the `cnpg-instances` job in the chart. A series with no points drops its panel.
@@ -332,7 +336,7 @@ Three-level hierarchy: **Org cap** → **Member allowance** → **Deployment req
 
 ## Usage Page Architecture
 
-- `/[org]/usage` uses the same shell as a resource page: `Breadcrumbs`, a `ResourceHeader` with facts, `Tabs variant="pill"`
+- `/[org]/usage` uses the same shell as a resource page: `Breadcrumbs`, the kit `PageHeader` with facts in `meta`, `Tabs variant="pill"`
   synced to `?tab=` (Organization `overview`, Yours `me`, Members, Right-sizing `provisioning`, plus graft tabs),
   and a capsule `SegmentedControl` for `?range=` on the tabs that read `/metrics/provisioning`.
 - Numbers are `Metric` tiles in `Widget`s with a `Progress` meter against the cap; rankings are `TopList`s; the
