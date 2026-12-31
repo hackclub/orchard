@@ -7,6 +7,7 @@ import {
   mixHex,
   oklch
 } from './color';
+import { DARK, darkLevels } from './dark';
 import { composePalette, type ComposedPalette, type SimpleThemeColors } from './generate';
 import { maxChroma, specNodes, type Scheme, type ThemeSpec } from './spec';
 
@@ -26,41 +27,22 @@ export const PRESS_WASH = 0.11;
 type Tone = { l: number; c: number };
 type NeutralLadder = { steps: Tone[]; app: Tone; surface: Tone; raised: Tone };
 
-const NEUTRAL: Record<Scheme, NeutralLadder> = {
-  light: {
-    app: { l: 0.972, c: 0.007 },
-    surface: { l: 0.997, c: 0.003 },
-    raised: { l: 0.999, c: 0.002 },
-    steps: [
-      { l: 0.962, c: 0.008 },
-      { l: 0.942, c: 0.01 },
-      { l: 0.922, c: 0.011 },
-      { l: 0.902, c: 0.011 },
-      { l: 0.86, c: 0.011 },
-      { l: 0.78, c: 0.01 },
-      { l: 0.67, c: 0.01 },
-      { l: 0.51, c: 0.01 },
-      { l: 0.52, c: 0.012 },
-      { l: 0.23, c: 0.01 }
-    ]
-  },
-  dark: {
-    app: { l: 0.16, c: 0.014 },
-    surface: { l: 0.205, c: 0.011 },
-    raised: { l: 0.24, c: 0.011 },
-    steps: [
-      { l: 0.235, c: 0.012 },
-      { l: 0.26, c: 0.013 },
-      { l: 0.29, c: 0.014 },
-      { l: 0.31, c: 0.014 },
-      { l: 0.37, c: 0.014 },
-      { l: 0.47, c: 0.013 },
-      { l: 0.62, c: 0.012 },
-      { l: 0.65, c: 0.012 },
-      { l: 0.74, c: 0.012 },
-      { l: 0.95, c: 0.008 }
-    ]
-  }
+const NEUTRAL: NeutralLadder = {
+  app: { l: 0.972, c: 0.007 },
+  surface: { l: 0.997, c: 0.003 },
+  raised: { l: 0.999, c: 0.002 },
+  steps: [
+    { l: 0.962, c: 0.008 },
+    { l: 0.942, c: 0.01 },
+    { l: 0.922, c: 0.011 },
+    { l: 0.902, c: 0.011 },
+    { l: 0.86, c: 0.011 },
+    { l: 0.78, c: 0.01 },
+    { l: 0.67, c: 0.01 },
+    { l: 0.51, c: 0.01 },
+    { l: 0.52, c: 0.012 },
+    { l: 0.23, c: 0.01 }
+  ]
 };
 
 type HueLadder = { l: number[]; c: number[] };
@@ -71,8 +53,8 @@ const HUE: Record<Scheme, HueLadder> = {
     c: [0.45, 0.6, 0.7, 0.75, 0.8, 0.88, 1, 1, 0.95, 0.7]
   },
   dark: {
-    l: [0.22, 0.25, 0.29, 0.34, 0.41, 0.49, 0.64, 0.7, 0.8, 0.94],
-    c: [0.4, 0.45, 0.5, 0.58, 0.65, 0.72, 0.92, 0.9, 0.72, 0.36]
+    l: [0.235, 0.27, 0.305, 0.35, 0.415, 0.49, 0.64, 0.7, 0.8, 0.94],
+    c: [0.4, 0.45, 0.5, 0.54, 0.58, 0.62, DARK.accentChroma, 0.78, 0.68, 0.34]
   }
 };
 
@@ -99,27 +81,39 @@ function meanHue(hues: number[]): number {
   return ((Math.atan2(sy, sx) * 180) / Math.PI + 360) % 360;
 }
 
+const DARK_SEPARATOR = `color-mix(in oklab, var(--neutral-10) ${DARK.separator * 100}%, transparent)`;
+
 const CHROME_MIX: Record<Scheme, string> = { light: '84%', dark: '86%' };
 
-function neutralScale(palette: ComposedPalette, scheme: Scheme): Record<string, string> {
-  const ladder = NEUTRAL[scheme];
-  const { colors } = palette;
+function darkNeutrals({ colors }: ComposedPalette): Record<string, string> {
+  const levels = darkLevels(hexToOklch(colors.centerChannelBg), hexToOklch(colors.cardBg));
+  return {
+    ...Object.fromEntries(levels.steps.map((step, i) => [String(i + 1), step])),
+    app: colors.centerChannelBg,
+    surface: colors.cardBg,
+    raised: levels.popover,
+    '9': colors.surfaceMuted,
+    '10': colors.centerChannelColor
+  };
+}
+
+function lightNeutrals({ colors }: ComposedPalette): Record<string, string> {
   const ground = hexToOklch(colors.centerChannelBg);
   const card = hexToOklch(colors.cardBg);
-  const tint = clamp(ground.c / ladder.app.c, 0, 4);
+  const tint = clamp(ground.c / NEUTRAL.app.c, 0, 4);
   const hue = ground.c < 0.002 ? card.h : ground.h;
-  const lift = card.l - ladder.surface.l;
+  const lift = card.l - NEUTRAL.surface.l;
   const at = ({ l, c }: Tone, shift: number) => {
     const shifted = clamp(l + shift, 0.02, 0.999);
     return oklch(shifted, Math.min(c * tint, maxChroma(hue, shifted)), hue);
   };
-  const raisedL = clamp(card.l + ladder.raised.l - ladder.surface.l, 0.02, 0.999);
+  const raisedL = clamp(card.l + NEUTRAL.raised.l - NEUTRAL.surface.l, 0.02, 0.999);
   const out: Record<string, string> = {
     app: colors.centerChannelBg,
     surface: colors.cardBg,
     raised: oklch(raisedL, Math.min(card.c, maxChroma(card.h, raisedL)), card.h)
   };
-  ladder.steps.forEach((tone, i) => (out[String(i + 1)] = at(tone, i < 6 ? lift : lift / 2)));
+  NEUTRAL.steps.forEach((tone, i) => (out[String(i + 1)] = at(tone, i < 6 ? lift : lift / 2)));
   out['9'] = colors.surfaceMuted;
   out['10'] = colors.centerChannelColor;
   return out;
@@ -195,7 +189,7 @@ export function generateScales(
   const { simple, colors, pinned } = composed;
 
   const neutrals: Record<NeutralScale, Record<string, string>> = {
-    neutral: neutralScale(composed, scheme)
+    neutral: scheme === 'dark' ? darkNeutrals(composed) : lightNeutrals(composed)
   };
 
   const vars: ScaleVars = {};
@@ -231,13 +225,10 @@ export function generateScales(
   }
 
   vars['--neutral-solid'] = fitBackground(vars['--neutral-7'], [{ hex: '#ffffff' }], TEXT_TARGET);
-  vars['--neutral-border'] = colors.surfaceBorder;
+  vars['--neutral-border'] =
+    scheme === 'dark' && !pinned.has('border') ? DARK_SEPARATOR : colors.surfaceBorder;
   const sidebarPinned = pinned.has('sidebarBackground');
-  vars['--neutral-chrome'] = sidebarPinned
-    ? colors.sidebarBg
-    : scheme === 'dark'
-      ? neutrals.neutral.raised
-      : neutrals.neutral.surface;
+  vars['--neutral-chrome'] = sidebarPinned ? colors.sidebarBg : neutrals.neutral.surface;
   vars['--neutral-chrome-mix'] = sidebarPinned ? '100%' : CHROME_MIX[scheme];
 
   const grounds = NEUTRAL_SCALES.flatMap((n) => [

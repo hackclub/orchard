@@ -28,6 +28,11 @@ const BLUR: Record<Material, string> = {
   thick: '32px',
   chrome: '24px'
 };
+const SATURATION: Record<Scheme, string> = { light: '180%', dark: '150%' };
+const groundOf = (material: Material, scheme: Scheme) =>
+  scheme === 'dark' && (material === 'thick' || material === 'chrome')
+    ? '--bg-surface'
+    : '--bg-raised';
 const EDGE: Record<Material, number> = { thin: 0.1, regular: 0.1, thick: 0.1, chrome: 0.09 };
 const PRESS = 0.11;
 const RINGS = ['--focus-ring', '--focus-ring-color'];
@@ -263,9 +268,10 @@ function allFailures(label: string, vars: Vars): string[] {
 }
 
 function withTint(vars: Vars, material: Material, percent: number): Vars {
+  const { hex } = token(`--material-${material}-tint`, vars);
   return {
     ...vars,
-    [`--material-${material}-tint`]: `color-mix(in oklab, var(--neutral-raised) ${percent}%, transparent)`
+    [`--material-${material}-tint`]: `color-mix(in oklab, ${hex} ${percent}%, transparent)`
   };
 }
 
@@ -276,10 +282,10 @@ describe('materials', () => {
       for (const material of MATERIALS) {
         const name = `${material} (${scheme})`;
         expect(resolve(`var(--material-${material}-filter)`, vars), name).toBe(
-          `blur(${BLUR[material]}) saturate(180%)`
+          `blur(${BLUR[material]}) saturate(${SATURATION[scheme]})`
         );
         const tint = token(`--material-${material}-tint`, vars);
-        expect(tint.hex, name).toBe(token('--neutral-raised', vars).hex);
+        expect(tint.hex, name).toBe(token(groundOf(material, scheme), vars).hex);
         expect(tint.alpha, name).toBeCloseTo(TINTS[scheme][material] / 100);
         const edge = token(`--material-${material}-border`, vars);
         expect(edge.hex, name).toBe(token('--ink', vars).hex);
@@ -359,7 +365,7 @@ describe('solid fallback', () => {
           const name = `${theme.name}, ${scheme}, ${material}`;
           expect(resolve(`var(--material-${material}-filter)`, vars), name).toBe('none');
           expect(token(`--material-${material}-tint`, vars), name).toEqual({
-            hex: token('--bg-raised', vars).hex,
+            hex: token(groundOf(material, scheme), vars).hex,
             alpha: 1
           });
         }

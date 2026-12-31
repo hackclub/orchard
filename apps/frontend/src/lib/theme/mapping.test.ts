@@ -198,6 +198,27 @@ test('high contrast keeps borders at 3:1 and muted text at 4.5:1', () => {
 	assert.deepEqual(weak, []);
 });
 
+test('text, links and status keep 4.5:1 on every ground in each theme and preference', () => {
+	const weak: string[] = [];
+	const pinned = new Set(THEMES.filter(({ pins }) => pins).map(({ name }) => name));
+	const tones = ['--text-default', '--text-muted', '--text-faint', '--text-link'].concat(
+		['success', 'warning', 'error', 'info'].map((kind) => `--status-${kind}`)
+	);
+	let checked = 0;
+	everywhere((label, vars, { contrast }) => {
+		const exact = pinned.has(label.split(', ')[0]) && contrast !== 'high';
+		for (const ground of ['--bg-app', '--bg-surface', '--bg-raised', '--bg-sunken']) {
+			for (const tone of exact ? ['--text-default', '--text-faint'] : tones) {
+				checked++;
+				const ratio = contrastRatio(color(tone, vars), color(ground, vars));
+				if (ratio < 4.5) weak.push(`${label}: ${tone} on ${ground} is ${ratio.toFixed(2)}:1`);
+			}
+		}
+	});
+	assert.ok(checked > 9000);
+	assert.deepEqual(weak, []);
+});
+
 test('a pinned color paints exactly until high contrast is on', () => {
 	const muted = '#b8b0b0';
 	const palette = composePalette(ORCHARD, 'light', { muted });

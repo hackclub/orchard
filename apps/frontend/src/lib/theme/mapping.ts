@@ -1,7 +1,7 @@
 import { contrastRatio, ensureContrastAll, mixHex } from '@orchardlabs/ui/tokens/color';
 import type { ComposedPalette } from '@orchardlabs/ui/tokens/generate';
 import { materialVars } from '@orchardlabs/ui/tokens/materials';
-import { generateScales } from '@orchardlabs/ui/tokens/scales';
+import { HUE_SCALES, generateScales } from '@orchardlabs/ui/tokens/scales';
 import type { Scheme, ThemeSpec } from '@orchardlabs/ui/tokens/spec';
 
 export type Contrast = 'default' | 'high';
@@ -30,8 +30,12 @@ function sharpened(scales: Record<string, string>): Record<string, string> {
 			? color
 			: ensureContrastAll(color, grounds, target);
 	};
+	const hues = HUE_SCALES.map((hue) => `--${hue}-9`);
 	return {
 		...scales,
+		...Object.fromEntries(
+			hues.map((step) => [step, ensureContrastAll(scales[step], grounds, HIGH.soft)])
+		),
 		'--neutral-10': ink,
 		'--neutral-9': softened('--neutral-9', HIGH.text),
 		'--neutral-8': ensureContrastAll(softened('--neutral-8', HIGH.soft), grounds, HIGH.edge),

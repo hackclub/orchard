@@ -173,11 +173,12 @@
   --status-deploy-fill: color-mix(in oklab, var(--status-deploy-solid) 76%, black);
   --backdrop-veil: linear-gradient(
     to bottom,
-    color-mix(in oklab, var(--bg-app) 50%, transparent) 0%,
-    color-mix(in oklab, var(--bg-app) 72%, transparent) 22%,
-    color-mix(in oklab, var(--bg-app) 90%, transparent) 42%,
+    color-mix(in oklab, var(--bg-app) 60%, transparent) 0%,
+    color-mix(in oklab, var(--bg-app) 78%, transparent) 22%,
+    color-mix(in oklab, var(--bg-app) 92%, transparent) 42%,
     var(--bg-app) 70%
   );
+  --aura-shade: transparent;
   --line-strength: 100%;
   --mark-edge: inset 0 0 0 1px var(--mark-ring);
   --scrim: rgb(0 0 0 / 0.4);
@@ -597,12 +598,7 @@ html.reduce-transparency *::after {
   --progress-error: color-mix(in oklab, var(--red-7) 94%, var(--ink));
   --status-deploy: oklch(0.78 0.13 293);
   --status-deploy-bg: oklch(0.3 0.08 293);
-  --bg-sheet: var(--neutral-raised);
-  --bg-surface: var(--neutral-raised);
-  --bg-raised: var(--neutral-3);
-  --bg-overlay: var(--neutral-3);
-  --border-default: var(--neutral-4);
-  --material-glass-bg: color-mix(in oklab, var(--neutral-3) 82%, transparent);
+  --material-glass-bg: color-mix(in oklab, var(--neutral-raised) 82%, transparent);
   --nav-active-bg: color-mix(in oklab, var(--neutral-10) 12%, transparent);
   --nav-active-fg: var(--text-default);
   --nav-active-icon: var(--accent-9);
@@ -623,6 +619,14 @@ html.reduce-transparency *::after {
   --job-done-ink: #4ade80;
   --border-strong: var(--neutral-5);
   --brand-field: color-mix(in oklab, var(--accent-solid) 82%, black);
+  --aura-shade: color-mix(in oklab, var(--bg-app) 45%, transparent);
+  --backdrop-veil: linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--bg-app) 68%, transparent) 0%,
+    color-mix(in oklab, var(--bg-app) 78%, transparent) 22%,
+    color-mix(in oklab, var(--bg-app) 92%, transparent) 42%,
+    var(--bg-app) 70%
+  );
 
   --elev-edge: rgb(255 255 255 / var(--edge-dark));
   --depth-sheen: linear-gradient(rgb(255 255 255 / 0.045), rgb(255 255 255 / 0));
@@ -634,17 +638,13 @@ html.reduce-transparency *::after {
     inset 0 1px 2px rgb(0 0 0 / 0.22), inset 0 0 0 var(--hairline) rgb(255 255 255 / 0.05);
   --elev-ring: 0 0 0 var(--hairline) var(--elev-edge);
   --elev-bg-1: var(--bg-surface);
-  --elev-bg-2: color-mix(in oklab, var(--bg-surface) 97%, var(--neutral-10));
+  --elev-bg-2: color-mix(in oklab, var(--bg-surface) 96%, var(--neutral-10));
   --elev-bg-3: var(--bg-raised);
   --elev-bg-4: color-mix(in oklab, var(--bg-raised) 96%, var(--neutral-10));
   --elev-1: var(--elev-ring);
-  --elev-2: var(--elev-ring), 0 0 4px rgb(0 0 0 / 0.16), 0 0 18px rgb(0 0 0 / 0.26);
-  --elev-3:
-    var(--elev-ring), 0 2px 4px rgb(0 0 0 / 0.16), 0 8px 16px rgb(0 0 0 / 0.2),
-    0 16px 40px rgb(0 0 0 / 0.28);
-  --elev-4:
-    var(--elev-ring), 0 4px 8px rgb(0 0 0 / 0.2), 0 16px 32px rgb(0 0 0 / 0.28),
-    0 32px 72px rgb(0 0 0 / 0.4);
+  --elev-2: var(--elev-ring), 0 0 16px rgb(0 0 0 / 0.18);
+  --elev-3: var(--elev-ring), 0 8px 24px rgb(0 0 0 / 0.24);
+  --elev-4: var(--elev-ring), 0 24px 56px rgb(0 0 0 / 0.32);
 
   --hue-gray: #9ca3af;
   --hue-slate: #94a3b8;

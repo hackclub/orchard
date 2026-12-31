@@ -151,13 +151,22 @@
 <style>
   .aura {
     position: relative;
+    isolation: isolate;
     overflow: hidden;
     background-color: var(--bg-active);
+  }
+  .aura::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: var(--aura-shade);
   }
   .aura::after {
     content: '';
     position: absolute;
     inset: 0;
+    z-index: 1;
     background: var(--bg-active);
     transition: opacity var(--fade-long) var(--curve-out);
   }
