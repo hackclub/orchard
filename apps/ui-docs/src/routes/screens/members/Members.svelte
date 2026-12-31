@@ -12,7 +12,7 @@
     Field,
     IconButton,
     Input,
-    PageHeader,
+    ResourceHeader,
     PageLayout,
     Popover,
     SearchField,
@@ -533,23 +533,23 @@
       <Breadcrumbs
         crumbs={[{ label: 'Home', href: '/screens/your-apps' }, { label: 'Settings' }]}
       />
-      <PageHeader title={org.name} collapse={false}>
-        {#snippet icon()}
+      <ResourceHeader title={org.name}>
+        {#snippet leading()}
           <AvatarEdit
             label="Change organization logo"
-            size={32}
+            size={48}
             removable={!!logo}
             onchange={changeLogo}
             onremove={removeLogo}
           >
-            <Avatar user={{ name: org.name, imageUrl: logo }} alt={org.name} size={32} />
+            <Avatar user={{ name: org.name, imageUrl: logo }} alt={org.name} size={48} />
           </AvatarEdit>
         {/snippet}
-        {#snippet badge()}<Badge>Enterprise plan</Badge>{/snippet}
+        {#snippet badges()}<Badge>Enterprise plan</Badge>{/snippet}
         {#snippet actions()}
           <Button icon={Pencil} onclick={edit}>Edit</Button>
         {/snippet}
-        {#snippet meta()}
+        {#snippet facts()}
           <div class="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
             <span>ysws</span>
             {#if org.description}<span class="min-w-0 truncate">{org.description}</span>{/if}
@@ -569,7 +569,7 @@
             {/if}
           </div>
         {/snippet}
-      </PageHeader>
+      </ResourceHeader>
     {/snippet}
 
     <SettingsColumns

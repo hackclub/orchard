@@ -81,7 +81,7 @@
   {#if chart}
     <div class="chart" style:min-height="{chartHeight}px">
       {#if loading}
-        <Skeleton height="{chartHeight}px" />
+        <Skeleton height="{chartHeight}px" rounded="var(--radius-row)" />
       {:else if broken}
         {#if onretry}<Button size="sm" onclick={onretry}>Try again</Button>{/if}
       {:else if value !== null}

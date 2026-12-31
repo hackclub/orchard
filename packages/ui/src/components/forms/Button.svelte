@@ -178,6 +178,9 @@
   .button--primary:active:not(:disabled) {
     opacity: 0.93;
   }
+  .button:active:not(:disabled):has(:global([role='meter'], [role='progressbar'])) {
+    opacity: 1;
+  }
   .button:disabled {
     cursor: default;
   }

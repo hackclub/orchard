@@ -405,7 +405,7 @@
   }
   .frame--grid {
     overflow: clip;
-    border-radius: calc(var(--radius-inner, var(--radius-panel)) * var(--corner-scale));
+    border-radius: calc(var(--radius-inner, var(--radius-data)) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-raised);
     padding-block: var(--space-1);

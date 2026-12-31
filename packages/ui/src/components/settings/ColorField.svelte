@@ -116,7 +116,9 @@
     height: var(--control-lg);
     flex-shrink: 0;
     --motion-also: background-color var(--fade-color) var(--curve-out);
-    border-radius: calc((var(--radius-card) - var(--space-2)) * var(--corner-scale));
+    border-radius: calc(
+      max(var(--radius-floor), var(--radius-card) - var(--space-2)) * var(--corner-scale)
+    );
     corner-shape: var(--corner);
     border: none;
     padding: 0;

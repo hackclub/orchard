@@ -137,6 +137,9 @@
     font-size: var(--text-footnote);
     line-height: var(--lh-footnote);
   }
+  button:active .note {
+    color: var(--text-default);
+  }
   .tick {
     display: grid;
     flex: none;

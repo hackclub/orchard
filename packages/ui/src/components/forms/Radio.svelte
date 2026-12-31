@@ -313,7 +313,7 @@
 
   .choices--cards {
     --card-r: calc(
-      max(var(--radius-tile-lg), var(--radius-inner, var(--radius-panel))) * var(--corner-scale)
+      max(var(--radius-tile-lg), var(--radius-inner, var(--radius-card))) * var(--corner-scale)
     );
   }
   .choices--cards .opt {

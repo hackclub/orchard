@@ -270,7 +270,7 @@
     gap: var(--gap-control);
     padding: var(--card-pad-sm);
     border: none;
-    border-radius: calc(var(--radius-panel) * var(--corner-scale));
+    border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-surface);
     box-shadow: var(--shadow-raised);

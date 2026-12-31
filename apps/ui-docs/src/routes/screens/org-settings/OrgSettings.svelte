@@ -1632,12 +1632,12 @@
         {#snippet leading()}
           <AvatarEdit
             label="Change organization logo"
-            size={32}
+            size={48}
             removable={!!logo}
             onchange={changeLogo}
             onremove={removeLogo}
           >
-            <Avatar user={{ name: org.name, imageUrl: logo }} alt={org.name} size={32} />
+            <Avatar user={{ name: org.name, imageUrl: logo }} alt={org.name} size={48} />
           </AvatarEdit>
         {/snippet}
         {#snippet badges()}<Badge>Enterprise plan</Badge>{/snippet}

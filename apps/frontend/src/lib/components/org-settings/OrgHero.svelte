@@ -92,7 +92,7 @@
 	{#snippet leading()}
 		<AvatarEdit
 			label="Change organization logo"
-			size={32}
+			size={48}
 			editable={canEditOrg && $uploadsEnabled && !loading}
 			busy={uploadingAvatar || deletingAvatar}
 			removable={!!organization.avatarUrl}

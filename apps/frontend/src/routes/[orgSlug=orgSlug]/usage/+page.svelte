@@ -28,7 +28,7 @@
 		Grid,
 		GridCell,
 		Input,
-		PageHeader,
+		ResourceHeader,
 		PageLayout,
 		Progress,
 		Section,
@@ -518,14 +518,6 @@
 		};
 	}
 
-	const meterOf = (t: Tile) => ({
-		label: t.label.split(' ')[0],
-		value: t.value,
-		unit: t.unit,
-		tone: t.tone,
-		meter: t.ratio
-	});
-
 	const orgTiles = $derived.by((): Tile[] => {
 		if (!orgQuota) return [];
 		const { org, usage } = orgQuota;
@@ -536,14 +528,6 @@
 			capTile('Services', usage.services, org.maxServices, formatPods)
 		];
 	});
-	const orgLead = $derived(
-		orgTiles.reduce<Tile | null>(
-			(first, t) => (first && (first.ratio ?? -1) >= (t.ratio ?? -1) ? first : t),
-			null
-		)
-	);
-	const orgRest = $derived(orgTiles.filter((t) => t !== orgLead));
-
 	const myTiles = $derived.by((): Tile[] => {
 		if (!myUsage) return [];
 		const make = (
@@ -894,19 +878,16 @@
 	{/if}
 {/snippet}
 
-{#snippet stat(t: Tile, hero: boolean, items: Tile[])}
+{#snippet stat(t: Tile)}
 	<Card>
 		<StatGroup
-			size={hero ? 'hero' : 'lead'}
+			size="lead"
 			label={t.label}
 			value={t.value}
 			unit={t.unit}
 			detail={t.detail}
 			tone={t.tone}
-			items={items.map(meterOf)}
 			chartHeight={8}
-			warnAt={0.75}
-			errorAt={0.9}
 		>
 			{#snippet chart()}{@render bar(t)}{/snippet}
 		</StatGroup>
@@ -924,19 +905,17 @@
 <PageLayout>
 	{#snippet header()}
 		<Breadcrumbs crumbs={[{ label: 'Home', href: `/${orgSlug}` }, { label: 'Usage' }]} />
-		<PageHeader title="Usage">
-			{#snippet badge()}
-				<span class="facts">
-					{#if loading}
-						<Skeleton width="4rem" height="1lh" />
-						<Skeleton width="4.5rem" height="1lh" />
-						<Skeleton width="8.5rem" height="1lh" />
-					{:else}
-						{#each headerFacts as fact (fact)}<span>{fact}</span>{/each}
-					{/if}
-				</span>
+		<ResourceHeader title="Usage">
+			{#snippet facts()}
+				{#if loading}
+					<Skeleton width="4rem" height="1lh" />
+					<Skeleton width="4.5rem" height="1lh" />
+					<Skeleton width="8.5rem" height="1lh" />
+				{:else}
+					{#each headerFacts as fact (fact)}<span>{fact}</span>{/each}
+				{/if}
 			{/snippet}
-		</PageHeader>
+		</ResourceHeader>
 		{#if availableTabs.length > 1 || showRange}
 			<div class="usage-bar">
 				{#if availableTabs.length > 1}
@@ -986,21 +965,11 @@
 			description={loadError}
 			onretry={() => invalidate(`org:${orgSlug}:usage`)}
 		/>
-	{:else if activeTab === 'overview' && orgQuota && orgLead}
+	{:else if activeTab === 'overview' && orgQuota}
 		<Grid>
-			<GridCell span={8} sm={6} fill>
-				{@render stat(
-					{
-						...orgLead,
-						detail: orgLead.detail && `${orgLead.detail}, the closest to its limit`
-					},
-					true,
-					[]
-				)}
-			</GridCell>
-			<GridCell span={4} sm={6} fill>
-				{@render stat({ ...orgRest[0], detail: undefined }, false, orgRest.slice(1))}
-			</GridCell>
+			{#each orgTiles as tile (tile.label)}
+				<GridCell span={3} md={3} sm={3} fill>{@render stat(tile)}</GridCell>
+			{/each}
 			<GridCell span={8} sm={6} fill>
 				<Card title="By project">
 					{#snippet actions()}
@@ -1041,8 +1010,9 @@
 		</Grid>
 	{:else if activeTab === 'me' && myUsage}
 		<Grid>
-			<GridCell span={8} sm={6} fill>{@render stat(myTiles[0], true, [])}</GridCell>
-			<GridCell span={4} sm={6} fill>{@render stat(myTiles[1], false, [])}</GridCell>
+			{#each myTiles as tile (tile.label)}
+				<GridCell span={6} sm={6} fill>{@render stat(tile)}</GridCell>
+			{/each}
 			<GridCell>
 				<Card title="By workload">
 					{#snippet actions()}
@@ -1500,19 +1470,6 @@
 		.tight {
 			display: flex;
 		}
-	}
-	.facts {
-		display: flex;
-		flex: 100 1 0%;
-		flex-wrap: wrap;
-		gap: 0 var(--gap-row);
-		min-width: 0;
-		color: var(--text-muted);
-		font-size: var(--text-callout);
-		line-height: var(--lh-callout);
-	}
-	.facts > * {
-		white-space: nowrap;
 	}
 	.stack,
 	.form {

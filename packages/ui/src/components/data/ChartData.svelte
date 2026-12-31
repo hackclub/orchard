@@ -60,7 +60,7 @@
     box-sizing: border-box;
     min-width: 0;
     padding: var(--space-2) var(--data-pad, var(--space-4));
-    border-radius: calc(var(--data-corner, var(--radius-panel)) * var(--corner-scale));
+    border-radius: calc(var(--data-corner, var(--radius-data)) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--data-fill, var(--data-ground, var(--bg-surface)));
     color: var(--text-muted);

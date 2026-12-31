@@ -100,7 +100,7 @@
     container-type: size;
     width: 100%;
     height: 9rem;
-    border-radius: calc(var(--area-r, var(--radius-panel)) * var(--corner-scale));
+    border-radius: calc(var(--area-r, var(--radius-data)) * var(--corner-scale));
     corner-shape: var(--corner);
     background:
       linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent),

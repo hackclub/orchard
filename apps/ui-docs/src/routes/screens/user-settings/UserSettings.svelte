@@ -1862,12 +1862,12 @@
         {#snippet leading()}
           <AvatarEdit
             label="Change profile photo"
-            size={32}
+            size={48}
             removable={!!photo}
             onchange={changePhoto}
             onremove={removePhoto}
           >
-            <Avatar user={{ name: fullName, imageUrl: photo }} alt={fullName} size={32} />
+            <Avatar user={{ name: fullName, imageUrl: photo }} alt={fullName} size={48} />
           </AvatarEdit>
         {/snippet}
         {#snippet actions()}

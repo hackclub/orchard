@@ -164,6 +164,9 @@
     outline: none;
   }
   .tabs--pill {
+    --tab-h: var(--control-md);
+    --tabs-pad: var(--space-1);
+    --tabs-radius: calc(var(--tab-h) / 2 + var(--tabs-pad));
     display: inline-flex;
     border-radius: var(--tabs-radius);
     corner-shape: var(--corner-capsule);
@@ -323,8 +326,9 @@
     outline-offset: -2px;
   }
   .tab--pill {
+    gap: 0.4375rem;
     height: var(--tab-h);
-    padding: 0 var(--control-pad);
+    padding: 0 0.875rem;
     border-radius: var(--radius-inner);
     corner-shape: var(--corner-capsule);
   }
@@ -345,6 +349,9 @@
     .tabs {
       --tab-h: var(--control-lg);
       --tabs-radius: var(--radius-switch-lg);
+    }
+    .tabs--pill {
+      --tabs-radius: calc(var(--tab-h) / 2 + var(--tabs-pad));
     }
     .tab--pill,
     .tab--toolbar,

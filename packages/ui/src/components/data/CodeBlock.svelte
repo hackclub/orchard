@@ -130,7 +130,7 @@
   .code {
     --code-gap: var(--space-1);
     --code-end: calc(var(--inset-card) - 0.375rem);
-    --code-outer: var(--radius-inner, var(--radius-card));
+    --code-outer: var(--radius-inner, var(--radius-data));
     --code-r: calc(var(--code-outer) * var(--corner-scale));
     --radius-control-sm: max(var(--radius-floor), var(--code-outer) - var(--code-gap));
     position: relative;
@@ -143,7 +143,7 @@
     background: var(--console-bg);
   }
   .code--line {
-    --code-r: calc(var(--radius-panel) * var(--corner-scale));
+    --code-r: calc(var(--radius-data) * var(--corner-scale));
     --code-end: calc(var(--inset-panel) - 0.375rem);
   }
   .code::after {

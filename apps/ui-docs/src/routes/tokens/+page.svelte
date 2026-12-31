@@ -238,7 +238,7 @@
           style:background={n ? `var(--elev-bg-${n})` : 'var(--bg-app)'}
           style:box-shadow="var(--elev-{n})"
         ></span>
-        <code class="font-mono text-caption text-muted">elev-{n}</code>
+        <code class="font-mono text-caption text-fg">elev-{n}</code>
       </li>
     {/each}
   </ul>

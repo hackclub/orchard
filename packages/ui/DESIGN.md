@@ -543,7 +543,7 @@ These may use `--depth-*`, and a unit test fails on any other file:
 | Id        | Rule                           | Number or example                                                                          |
 | --------- | ------------------------------ | ------------------------------------------------------------------------------------------ |
 | R-DEPTH-6 | An unchecked box is a ring     | `--ring-open`, 1.5 px in `--control-ring`, 2 px on hover. Checked it is a flat accent fill |
-| R-DEPTH-7 | Pressing dims, it doesn't sink | A button goes to 80% opacity (`--press-dim`) and scale 0.96 (R-BUTTON-6)                   |
+| R-DEPTH-7 | Pressing dims, it doesn't sink | A button goes to 90% opacity (`--press-dim`) and scale 0.96 (R-BUTTON-6)                   |
 | R-DEPTH-8 | Nothing depends on depth alone | High contrast adds `--border-strong` edges                                                 |
 
 ### Buttons

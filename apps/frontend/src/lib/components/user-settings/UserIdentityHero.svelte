@@ -133,7 +133,7 @@
 	{#snippet leading()}
 		<AvatarEdit
 			label="Change profile photo"
-			size={32}
+			size={48}
 			editable={$uploadsEnabled}
 			busy={uploadingAvatar || deletingAvatar}
 			removable={!!user?.imageUrl}

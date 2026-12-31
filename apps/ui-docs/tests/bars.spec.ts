@@ -31,6 +31,12 @@ function shape(el: Element) {
 }
 
 const measure = (target: Locator) => target.evaluate(shape);
+const circles = (target: Locator) =>
+  target.evaluate((el) => {
+    const { borderTopLeftRadius: radius } = getComputedStyle(el);
+    const half = (el as HTMLElement).offsetWidth / 2;
+    return radius.endsWith('%') ? parseFloat(radius) === 50 : parseFloat(radius) >= half;
+  });
 const preview = (page: Page) => page.locator('main .frame-box').first();
 
 test(
@@ -48,7 +54,9 @@ test(
       expect(part.width).toBeCloseTo(32, 1);
       expect(part.height).toBeCloseTo(32, 1);
       expect(Math.abs(part.middle - outer.middle)).toBeLessThanOrEqual(0.5);
-      expect(part.radius).toBeCloseTo(outer.radius - outer.pad, 1);
+      if (await target.evaluate((el) => el.localName === 'button'))
+        expect(await circles(target)).toBe(true);
+      else expect(part.radius).toBeCloseTo(outer.radius - outer.pad, 1);
     }
   }
 );
@@ -219,7 +227,7 @@ test('a tab bar fades where it goes on and shows the picked tab', async ({ page 
   const last = list.getByRole('tab').last();
   await last.evaluate((el: HTMLElement) => el.click());
   await expect.poll(async () => (await read()).after).toBe(false);
-  await expect.poll(async () => (await read()).gap).toBe(2);
+  await expect.poll(async () => (await read()).gap).toBe(4);
   const end = await read();
   expect(end.inside).toBe(true);
   expect(end.before).toBe(true);

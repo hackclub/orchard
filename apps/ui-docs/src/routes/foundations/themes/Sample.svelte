@@ -100,6 +100,7 @@
     margin-top: calc(var(--space-10) * -1);
     margin-bottom: var(--space-2);
     padding: var(--float-pad);
+    border: 0;
     border-radius: var(--float-r);
     corner-shape: var(--corner);
     box-shadow: var(--elev-3);

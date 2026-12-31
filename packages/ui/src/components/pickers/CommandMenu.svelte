@@ -147,6 +147,7 @@
     flex-direction: column;
     width: 100%;
     max-width: 40rem;
+    border: 0;
     border-radius: calc(var(--radius-panel) * var(--corner-scale));
     corner-shape: var(--corner);
     box-shadow: var(--elev-4);

@@ -7,9 +7,8 @@ export const STEP = 4;
 export const FLOOR = 6;
 export const NESTED = 10;
 export const FAR = 0.85;
-export const TILE_RATIO = 0.36;
-export const SURFACES = [24, 28, 36];
-export const STRIP = 23;
+export const TILE_RATIO = 0.225;
+export const SURFACES = [10, 12, 14, 20];
 export const CAPSULE = 56;
 export const SMALL = 44;
 const LARGE = 96;
@@ -104,7 +103,7 @@ export const capsule = (el: Element) => {
   return Math.min(width, height) <= CAPSULE && fullyRound(el);
 };
 
-const TILE = '[data-tile], .ui-tone-tile';
+const TILE = '[data-tile], .ui-tone-tile, .ui-avatar, .ui-remote-img';
 const whole = (el: Element) => cornersOf(el).every((radius) => radius > 0);
 
 const exempt = (el: Element) => {
@@ -151,6 +150,7 @@ export function nesting(el: Element): Nesting | null {
   let inset = 0;
   for (const [x, y] of corners) {
     const near = Math.max(0, Math.min(x, y));
+    if (near >= outer) continue;
     const at = Math.max(x, y) >= outer * FAR ? Math.max(outer, NESTED) : limitFor(outer, near);
     if (at < limit) {
       limit = at;
@@ -280,13 +280,23 @@ export function trayRadius(el: Element) {
 
 const FIELD = '.ui-control, .ui-textbox, textarea, [data-field]';
 
+function fitsRole(el: Element, radius: number) {
+  const scale = el instanceof HTMLElement ? el.getBoundingClientRect().width / el.offsetWidth : 1;
+  const near = (value: number) => Math.abs(radius - value) <= EASE;
+  if ([FLOOR, ...SURFACES].some((value) => near(value * scale))) return true;
+  const parent = roundedParent(el);
+  if (!parent) return false;
+  const box = el.getBoundingClientRect();
+  const outer = parent.getBoundingClientRect();
+  return near(radiusOf(parent) - Math.min(box.left - outer.left, outer.right - box.right));
+}
+
 function fitsSurface(el: Element, radius: number, nest: Nesting | null) {
   if (el.closest('[aria-hidden="true"], [data-decorative]') || el.matches(FIELD)) return true;
   const box = el.getBoundingClientRect();
   const scale = el instanceof HTMLElement ? box.width / el.offsetWidth : 1;
   const near = (value: number) => Math.abs(radius - value) <= EASE;
   if (SURFACES.some((value) => near(value * scale))) return true;
-  if (el.matches('[data-surface="strip"]') && near(STRIP * scale)) return true;
   if (nest && (near(nest.limit) || near(trayRadius(el)!))) return true;
   return [el, ...el.children].some((at) => {
     const { left } = paddingOf(at);
@@ -313,7 +323,13 @@ export function radiusIssues(root: Element): Issue[] {
       );
     if (short > LARGE && whole(el) && !fitsSurface(el, radius, nest) && !shut(el))
       add('surface', el, `${radius.toFixed(1)}: ${SURFACES.join(', ')} or concentric`);
-    if (short <= SMALL && whole(el) && !fullyRound(el) && !el.matches(SHAPED))
+    if (
+      short <= SMALL &&
+      whole(el) &&
+      !fullyRound(el) &&
+      !el.matches(SHAPED) &&
+      !fitsRole(el, radius)
+    )
       add('square', el, `${radius.toFixed(1)} on ${short.toFixed(0)}: ${(short / 2).toFixed(1)}`);
     if (el.matches('[data-tile]')) {
       const real = el instanceof HTMLElement ? el.offsetWidth : width;
@@ -387,6 +403,7 @@ export function paddingIssues(root: Element): Issue[] {
       issues.push({ rule: 'grid', at: nameOf(el), detail: `padding ${odd.toFixed(2)}` });
     if (
       radius >= SURFACES[0] &&
+      !el.matches(FIELD) &&
       el.getBoundingClientRect().height > 64 &&
       Math.abs(left - right) > 0.5
     )

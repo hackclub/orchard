@@ -104,7 +104,7 @@
     width: 100%;
     min-width: 0;
     min-height: var(--ctl-h);
-    border-radius: calc(var(--radius-panel) * var(--corner-scale));
+    border-radius: calc(var(--radius-field) * var(--corner-scale));
     corner-shape: var(--corner);
     padding: calc((var(--ctl-h) - var(--ctl-lh)) / 2) var(--ctl-pad);
     font: inherit;

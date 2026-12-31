@@ -30,6 +30,8 @@
     MenuLabel,
     MenuSeparator,
     PageHeader,
+    ProjectSpotlight,
+    type ProjectSpotlightItem,
     PageLayout,
     ProjectBackdrop,
     Radio,
@@ -428,6 +430,13 @@
     if (busy) return { tone: 'progress' as const, status: `${busy} restarting` };
     if (!resources.length) return { tone: 'neutral' as const, status: 'Nothing deployed yet' };
     return { tone: 'success' as const, status: 'All running' };
+  });
+  const spotlight = $derived<ProjectSpotlightItem>({
+    ...project,
+    id: 'terra',
+    href: '/screens/project',
+    url: resources.length ? 'https://terra.hackclub.com' : null,
+    ...health
   });
 
   const envStatus = (id: string) => statusMeta(id === 'production' ? 'success' : 'neutral', '');
@@ -1309,23 +1318,18 @@
 {/snippet}
 
 {#snippet head()}
-  <PageHeader
-    title={project.name}
-    description={[project.owner, project.description].filter(Boolean).join(' · ')}
-    status={ready && failing.length ? undefined : statusMeta(health.tone, health.status)}
-    collapse="wrap"
+  <h1 class="sr-only">{project.name}</h1>
+  <ProjectSpotlight
+    items={[spotlight]}
+    variant={tab === 'overview' ? 'spotlight' : 'banner'}
+    size="md"
+    label="Project"
+    primary={{ label: 'New app', href: '/screens/new-app', icon: Plus }}
   >
-    {#snippet icon()}
-      <AppIcon name={project.name} kind="project" icon={project.image} size="md" />
+    {#snippet tools()}
+      <Button variant="media" icon={Palette} label="Customize" onclick={customize} />
     {/snippet}
-    {#snippet actions()}
-      <Button variant="ghost" icon={Palette} label="Customize" onclick={customize} />
-      {#if resources.length}
-        <Button icon={ExternalLink} href="https://terra.hackclub.com" target="_blank">Visit</Button>
-      {/if}
-      <Button variant="primary" icon={Plus} href="/screens/new-app">New app</Button>
-    {/snippet}
-  </PageHeader>
+  </ProjectSpotlight>
   <div class="flex min-w-0">
     <Tabs label="Project sections" {tabs} bind:value={tab} />
   </div>
