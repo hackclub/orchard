@@ -49,11 +49,13 @@
 		return () => clearInterval(timer);
 	});
 
+	const perSecond = (v: number) => (v >= 100 ? Math.round(v).toLocaleString() : v.toFixed(1));
+
 	const ROWS = [
 		{
 			id: 'tps',
 			label: 'Transactions',
-			format: (v: number) => (v >= 100 ? Math.round(v).toLocaleString() : v.toFixed(1)),
+			format: perSecond,
 			unit: '/s'
 		},
 		{ id: 'cacheHit', label: 'Cache hit', format: (v: number) => v.toFixed(1), unit: '%' },
@@ -133,7 +135,7 @@
 							series={[{ id: 'tps', label: 'Per second', points: drawn, tone: 'neutral' }]}
 							from={drawn[0].x}
 							to={drawn[drawn.length - 1].x}
-							format={(v: number) => `${Math.round(v).toLocaleString()}/s`}
+							format={(v: number) => `${perSecond(v)}/s`}
 							height={CHART}
 							label="Transactions over the last hour"
 							display="areas"

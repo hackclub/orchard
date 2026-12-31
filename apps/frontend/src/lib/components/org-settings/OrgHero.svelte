@@ -10,7 +10,8 @@
 		AvatarEdit,
 		PageHeader,
 		Badge,
-		Skeleton
+		Skeleton,
+		tip
 	} from '@orchardlabs/ui';
 	import { uploadsEnabled } from '$lib/stores/instance-features';
 
@@ -73,6 +74,18 @@
 	});
 
 	const memberCount = $derived(organization.members?.length ?? 0);
+
+	let aboutOpen = $state(false);
+	let aboutCut = $state(false);
+	function measureAbout(node: HTMLElement) {
+		const read = () => {
+			if (!aboutOpen) aboutCut = node.scrollHeight > node.clientHeight + 1;
+		};
+		const watch = new ResizeObserver(read);
+		watch.observe(node);
+		read();
+		return () => watch.disconnect();
+	}
 </script>
 
 <PageHeader title={organization.name} collapse={false}>
@@ -103,7 +116,19 @@
 	{#snippet meta()}
 		<div class="facts">
 			<span class="mono">{organization.slug}</span>
-			{#if organization.description}<span class="about">{organization.description}</span>{/if}
+			{#if organization.description}
+				<button
+					type="button"
+					class="about"
+					class:about--open={aboutOpen}
+					disabled={!aboutCut && !aboutOpen}
+					aria-expanded={aboutCut || aboutOpen ? aboutOpen : undefined}
+					onclick={() => (aboutOpen = !aboutOpen)}
+					{@attach measureAbout}
+					{@attach tip(() => (aboutCut && !aboutOpen ? organization.description : undefined))}
+					>{organization.description}</button
+				>
+			{/if}
 			<span>{formatRole(currentUserRole || 'member')}</span>
 			{#if loading}
 				<Skeleton width="4.5rem" height="1lh" />
@@ -157,10 +182,33 @@
 		min-width: 0;
 	}
 	.about {
+		display: -webkit-box;
 		min-width: 0;
 		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
+		padding: 0;
+		border: 0;
+		border-radius: var(--radius-control-sm);
+		background: none;
+		color: inherit;
+		font: inherit;
+		text-align: start;
+		overflow-wrap: anywhere;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+		cursor: pointer;
+	}
+	.about:disabled {
+		cursor: text;
+		user-select: text;
+	}
+	.about--open {
+		-webkit-line-clamp: none;
+		line-clamp: none;
+	}
+	.about:focus-visible {
+		outline: var(--focus-ring-width) solid var(--focus-ring-color);
+		outline-offset: var(--focus-ring-offset);
 	}
 	.mono {
 		font-feature-settings: var(--font-features-ident);

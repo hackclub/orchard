@@ -608,6 +608,43 @@ test('a focused problem gets a ring and stays put', async ({ page }) => {
   await expect(row).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
 });
 
+test('the compact strip keeps long names inside and gives each a full touch target', async ({
+  page
+}) => {
+  await gotoDocs(page, at('needs-attention'));
+  const one = example(page, 'Compact, one');
+  await expect(one.getByRole('link', { name: /Storefront/ })).toBeVisible();
+  await expect(one.getByRole('link', { name: 'Open logs' })).toBeVisible();
+  const strip = example(page, 'Compact, six long names');
+  const links = strip.locator('a[data-attention]');
+  await expect(links).toHaveCount(6);
+  const notice = (await strip.locator('.notice').boundingBox())!;
+  const boxes = await links.evaluateAll((all) =>
+    all.map((link) => {
+      const box = link.getBoundingClientRect();
+      const name = link.querySelector('.link-name')!;
+      const reason = link.querySelector('.link-reason')!.getBoundingClientRect();
+      return {
+        top: box.top,
+        bottom: box.bottom,
+        right: box.right,
+        height: box.height,
+        cut: name.scrollWidth > name.clientWidth,
+        reason: reason.right
+      };
+    })
+  );
+  for (const [index, box] of boxes.entries()) {
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.cut).toBe(true);
+    expect(box.right).toBeLessThanOrEqual(notice.x + notice.width + 0.5);
+    expect(box.reason).toBeLessThanOrEqual(notice.x + notice.width + 0.5);
+    if (index) expect(box.top).toBeGreaterThanOrEqual(boxes[index - 1].bottom - 0.5);
+  }
+  await links.first().locator('.link-name').hover();
+  await expect(page.getByRole('tooltip')).toContainText('checkout-and-payments-1');
+});
+
 test('with reduced motion the sheet and alerts stay in place', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await gotoDocs(page, at('island-sheet'));

@@ -151,6 +151,8 @@ export interface NeedsAttentionProps {
   items: AttentionItem[];
   title?: string;
   arriving?: string[];
+  compact?: boolean;
+  actions?: Snippet;
 }
 
 export interface RecentBuild {

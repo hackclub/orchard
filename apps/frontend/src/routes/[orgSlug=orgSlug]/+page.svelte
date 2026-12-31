@@ -35,7 +35,7 @@
 		EmptyState,
 		Skeleton,
 		resourceStatus,
-		Alert,
+		NeedsAttention,
 		Card,
 		Grid,
 		GridCell,
@@ -65,7 +65,7 @@
 		type NewKind
 	} from '$lib/utils/new-routes';
 	import { toBuildItems } from '$lib/components/org-dashboard/build-items';
-	import type { FailingApp } from '$lib/components/patterns/failing';
+	import { attentionItems, type FailingApp } from '$lib/components/patterns/failing';
 	import { IMG_ICONS, knownIcon, favUrl } from '$lib/components/org-dashboard/helpers.svelte';
 	import type {
 		DeploymentSummary,
@@ -744,25 +744,15 @@
 {/snippet}
 
 {#snippet attention()}
-	{#if failing.length}
-		<Alert tone="error">
-			<span class="failing">
-				{#each failing as app (app.href)}
-					<span class="failed">
-						<a class="failed-name" href={app.href}>{app.label}</a>
-						<span class="failed-reason">{app.reason}</span>
-					</span>
-				{/each}
-			</span>
-			{#snippet actions()}
-				{#if failing.length === 1}
-					<Button size="sm" variant="secondary" href="{failing[0].href}?tab=observe&view=logs">
-						Open logs
-					</Button>
-				{/if}
-			{/snippet}
-		</Alert>
-	{/if}
+	<NeedsAttention compact title="Failing apps" items={attentionItems(failing)}>
+		{#snippet actions()}
+			{#if failing.length === 1}
+				<Button size="sm" variant="secondary" href="{failing[0].href}?tab=observe&view=logs">
+					Open logs
+				</Button>
+			{/if}
+		{/snippet}
+	</NeedsAttention>
 {/snippet}
 
 {#snippet filters()}
@@ -985,31 +975,6 @@
 	.search {
 		flex: 1;
 		min-width: 0;
-	}
-	.failing {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--gap-hint) var(--gap-field);
-		min-width: 0;
-	}
-	.failed {
-		display: inline-flex;
-		align-items: baseline;
-		gap: var(--gap-related);
-		min-width: 0;
-	}
-	.failed-name {
-		min-width: 0;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-		color: var(--text-default);
-		font-weight: var(--weight-medium);
-		text-decoration: none;
-	}
-	.failed-reason {
-		flex-shrink: 0;
-		color: var(--text-muted);
 	}
 	.projects {
 		display: flex;

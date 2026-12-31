@@ -5,14 +5,34 @@
   import { arrivals, fold } from './motion.svelte';
   import type { NeedsAttentionProps } from './types';
   import { tip } from '../overlays/tip.svelte';
+  import Alert from '../content/Alert.svelte';
 
-  let { items, title = 'Needs attention', arriving = [] }: NeedsAttentionProps = $props();
+  let {
+    items,
+    title = 'Needs attention',
+    arriving = [],
+    compact = false,
+    actions = undefined
+  }: NeedsAttentionProps = $props();
 
   const rise = arrivals();
   const calm = new Calm(() => items);
 </script>
 
-{#if items.length > 0}
+{#if compact && items.length > 0}
+  <Alert tone="error" {actions}>
+    <ul class="strip" aria-label={title}>
+      {#each items as item (item.id)}
+        <li class="entry">
+          <a class="link" data-attention={item.id} href={item.href}>
+            <span class="link-name" {@attach tip(() => item.title)}>{item.title}</span>
+            {#if item.reason}<span class="link-reason">{item.reason}</span>{/if}
+          </a>
+        </li>
+      {/each}
+    </ul>
+  </Alert>
+{:else if items.length > 0}
   <div class="fold" transition:fold>
     <Widget {title}>
       <div class="rows" {@attach reflow()} {@attach calm.watch}>
@@ -45,6 +65,53 @@
 {/if}
 
 <style>
+  .strip {
+    --target: 2.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--gap-field);
+    min-width: 0;
+    margin: calc((var(--lh-body) - var(--target)) / 2) 0;
+    padding: 0;
+    list-style: none;
+  }
+  .entry {
+    display: flex;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .link {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-related);
+    min-width: 0;
+    min-height: var(--target);
+    border-radius: var(--radius-control-sm);
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+  .link:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: calc(var(--focus-ring-offset) - var(--space-2));
+  }
+  .link-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text-default);
+    font-weight: var(--weight-medium);
+  }
+  .link-reason {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .link:hover .link-name {
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+  }
   .rows {
     display: flex;
     flex-direction: column;

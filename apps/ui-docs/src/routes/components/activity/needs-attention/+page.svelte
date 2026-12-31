@@ -26,6 +26,18 @@
       description: 'Heading of the widget.'
     },
     {
+      name: 'compact',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'Draws one strip across the page instead of a widget: each name links to its item, with its reason beside it.'
+    },
+    {
+      name: 'actions',
+      type: 'Snippet',
+      description: 'Buttons at the end of the compact strip.'
+    },
+    {
       name: 'arriving',
       type: 'string[]',
       default: '[]',
@@ -60,6 +72,28 @@
           attention[1]
         ]}
       />
+    </State>
+    <State label="Compact, one" align="fill">
+      <NeedsAttention compact title="Failing apps" items={attention.slice(0, 1)}>
+        {#snippet actions()}
+          <Button size="sm" variant="secondary" href="#">Open logs</Button>
+        {/snippet}
+      </NeedsAttention>
+    </State>
+    <State label="Compact, six long names" align="fill">
+      <div class="w-full max-w-[22.375rem]">
+        <NeedsAttention
+          compact
+          title="Failing apps"
+          items={Array.from({ length: 6 }, (_, index) => ({
+            id: `long-${index}`,
+            title: `${LONG}-${index + 1}`,
+            reason: 'Crash loop',
+            href: '#',
+            icon: Container
+          }))}
+        />
+      </div>
     </State>
     <State label="Live" align="fill">
       <div class="grid content-start gap-3">

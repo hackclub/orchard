@@ -186,7 +186,7 @@
 	}
 
 	function share(ratio: number, limit: string) {
-		return `${Math.round(ratio * 100)}% of ${limit.replace(/\.0+(?= |$)/, '')}`;
+		return `${Math.round(ratio * 100)}% of ${limit.replace(/\.0+(?= |$)/, '').replace(/^1 cores$/, '1 core')}`;
 	}
 
 	function now(points: ChartPoint[], format: (v: number) => string) {

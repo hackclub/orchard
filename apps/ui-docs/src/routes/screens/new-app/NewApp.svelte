@@ -765,7 +765,7 @@
                   bind:element={pictureInput}
                   onchange={pickPicture}
                 />
-                <div class="pt-6">
+                <div class="pt-7">
                   <Button size="lg" onclick={() => pictureInput?.click()}>
                     {#snippet leading()}
                       {#if picture}

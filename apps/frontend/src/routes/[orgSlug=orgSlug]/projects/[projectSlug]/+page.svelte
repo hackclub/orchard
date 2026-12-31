@@ -2,6 +2,7 @@
 	import { carries } from '$lib/utils/shared-parts';
 	import {
 		Alert,
+		NeedsAttention,
 		Button,
 		EmptyState,
 		EnvVarEditor,
@@ -55,7 +56,7 @@
 	import { Avatar } from '$lib/components/ui';
 	import EntityRow from '$lib/components/patterns/EntityRow.svelte';
 	import { fetchAnomalies } from '$lib/components/anomalies/anomalies';
-	import type { FailingApp } from '$lib/components/patterns/failing';
+	import { attentionItems, type FailingApp } from '$lib/components/patterns/failing';
 	import { EnvironmentSwitcher } from '$lib/components/environment';
 	import { buildsQueryOptions } from '$lib/queries/overview';
 	import { toBuildItems } from '$lib/components/org-dashboard/build-items';
@@ -1015,21 +1016,13 @@
 
 {#snippet failures()}
 	{#if attention.length}
-		<Alert tone="error">
-			<span class="failing">
-				{#each attention as app (app.href)}
-					<span class="failed">
-						<a class="failed-name" href={app.href}>{app.label}</a>
-						<span class="failed-reason">{app.reason}</span>
-					</span>
-				{/each}
-			</span>
+		<NeedsAttention compact title="Failing apps" items={attentionItems(attention)}>
 			{#snippet actions()}
 				{#if attention.length === 1}
 					<Button size="sm" variant="secondary" href={attention[0].href}>Open</Button>
 				{/if}
 			{/snippet}
-		</Alert>
+		</NeedsAttention>
 	{/if}
 {/snippet}
 
@@ -1530,29 +1523,5 @@
 	.search {
 		flex: 1;
 		min-width: 0;
-	}
-	.failing {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--gap-hint) var(--gap-field);
-		min-width: 0;
-	}
-	.failed {
-		display: inline-flex;
-		align-items: baseline;
-		gap: var(--gap-related);
-		min-width: 0;
-	}
-	.failed-name {
-		min-width: 0;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-		color: var(--text-default);
-		font-weight: var(--weight-medium);
-		text-decoration: none;
-	}
-	.failed-reason {
-		color: var(--text-muted);
 	}
 </style>

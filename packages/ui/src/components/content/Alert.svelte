@@ -133,7 +133,7 @@
     display: flex;
     flex: 1 1 14rem;
     align-items: flex-start;
-    align-self: flex-start;
+    align-self: center;
     gap: var(--gap-related);
     min-width: 0;
   }
