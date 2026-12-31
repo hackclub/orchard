@@ -5,6 +5,7 @@
   import { Check, Plus, Search } from '@lucide/svelte';
   import type { DropdownOption, Size } from '../../../contracts';
   import Input from '../../forms/Input.svelte';
+  import RowBones from '../../content/RowBones.svelte';
   import Spinner from '../../content/Spinner.svelte';
   import type { PickerEmpty } from '../types';
   import { matching, nextEnabled } from './match';
@@ -163,7 +164,7 @@
   aria-busy={loading || undefined}
 >
   {#if loading}
-    <div class="ui-dropdown-empty" role="presentation"><Spinner size={16} label="Loading" /></div>
+    <RowBones />
   {:else}
     {#each rows as row, i (row.value)}
       {@const on = row.value !== CREATE && chosen(row.value)}

@@ -1,7 +1,8 @@
 <script lang="ts">
   import Icon from '../icons/Icon.svelte';
-  import { ArrowDown, Copy, Download, TriangleAlert, WrapText } from '@lucide/svelte';
+  import { ArrowDown, Copy, Download, ScrollText, TriangleAlert, WrapText } from '@lucide/svelte';
   import { untrack } from 'svelte';
+  import Bone from '../content/Bone.svelte';
   import EmptyState from '../content/EmptyState.svelte';
   import Spinner from '../content/Spinner.svelte';
   import Button from '../forms/Button.svelte';
@@ -43,6 +44,7 @@
     loading = false,
     error = null,
     loadingEarlier = false,
+    onretry = undefined,
     atStart = false,
     onloadearlier = undefined,
     onexport = undefined,
@@ -304,6 +306,8 @@
     el?.addEventListener('keydown', keydown);
     return () => el?.removeEventListener('keydown', keydown);
   });
+
+  const LINES = ['46%', '62%', '38%', '55%', '70%', '42%', '58%', '34%'];
 </script>
 
 <div
@@ -390,20 +394,36 @@
     <div class="blank">
       {#if filtering && lines.length}
         <EmptyState
+          kind="filtered"
           title={applied.query.trim()
-            ? `No lines match "${applied.query.trim()}"`
+            ? `No lines match “${applied.query.trim()}”`
             : 'No lines match'}
-        >
-          <Button onclick={() => change(NO_FILTERS)}>Clear filters</Button>
-        </EmptyState>
+          onclear={() => change(NO_FILTERS)}
+        />
       {:else if error}
-        <p class="problem" role="alert"><Icon icon={TriangleAlert} text="footnote" />{error}</p>
+        <EmptyState kind="error" title="Couldn't load logs" description={error} {onretry} />
       {:else if loading}
-        <div class="edge"><Spinner size={14} /> Loading logs</div>
+        <div class="waiting">
+          <span class="spoken" role="status">Loading logs</span>
+          {#each LINES as width, i (i)}
+            <div class="bones">
+              <Bone
+                width="4.5rem"
+                height="0.5625rem"
+                radius="var(--radius-pill)"
+                shape="round"
+                class="shrink-0"
+              />
+              <Bone {width} height="0.5625rem" radius="var(--radius-pill)" shape="round" />
+            </div>
+          {/each}
+        </div>
       {:else if empty}
         {@render empty()}
       {:else}
-        <EmptyState title={emptyTitle} />
+        <EmptyState title={emptyTitle}>
+          {#snippet icon()}<Icon icon={ScrollText} />{/snippet}
+        </EmptyState>
       {/if}
     </div>
   {/if}
@@ -608,7 +628,27 @@
     padding-top: var(--log-bar);
     overflow: auto;
   }
-  .blank .problem {
-    border: 0;
+  .spoken {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .waiting {
+    align-self: start;
+    width: 100%;
+    overflow: hidden;
+  }
+  .bones {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    height: var(--log-row);
+    padding: 0 var(--space-6) 0 var(--inset-card);
+  }
+  :global(.surface:not(.surface--framed)) .bones {
+    padding-left: 0;
   }
 </style>

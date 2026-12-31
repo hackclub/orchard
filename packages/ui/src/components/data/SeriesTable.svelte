@@ -4,6 +4,7 @@
   import { lift, reflow } from '../../motion/index';
   import { appear, onLost, vanish } from './chart-motion.svelte';
   import { arriveCells, departCells } from './list-motion';
+  import EmptyState from '../content/EmptyState.svelte';
   import Input from '../forms/Input.svelte';
   import { tip } from '../overlays/tip.svelte';
   import type { SeriesRow, SeriesTableProps } from './types';
@@ -206,7 +207,7 @@
       {/key}
     </table>
   {:else}
-    <p class="none">No series match "{query.trim()}"</p>
+    <EmptyState size="sm" kind="filtered" title="No series match “{query.trim()}”" />
   {/if}
 </div>
 
@@ -383,11 +384,6 @@
   .num--value {
     color: var(--text-default);
     font-weight: var(--weight-medium);
-  }
-  .none {
-    margin: 0;
-    color: var(--text-muted);
-    font-size: var(--text-caption);
   }
   @container series (width < 18rem) {
     .num--avg {

@@ -1,6 +1,8 @@
 <script lang="ts">
   import Metric from '../content/Metric.svelte';
+  import Bone from '../content/Bone.svelte';
   import Skeleton from '../content/Skeleton.svelte';
+  import { CHART_MASKS } from './chart-masks';
   import {
     AGGREGATES,
     aggregate as aggregated,
@@ -117,7 +119,7 @@
 <div class="stat stat--{tone} {className}" aria-busy={status === 'loading' || undefined}>
   {#if status === 'loading'}
     <Metric {label} value=" " />
-    <div class="wait" aria-hidden="true"><Skeleton height="1.25rem" width="5rem" /></div>
+    <div class="wait"><Skeleton height="1.25rem" width="5rem" rounded="var(--radius-pill)" /></div>
   {:else}
     <Metric
       {label}
@@ -146,16 +148,26 @@
   {#if limit}<span class="spoken">{limit.label}</span>{/if}
   {#if chart !== 'none'}
     <div class="chart">
-      <Sparkline
-        values={status === 'loading' ? [] : buckets.now}
-        previous={status === 'loading' ? undefined : buckets.before}
-        variant={chart}
-        height={40}
-        {tone}
-        color={tone === 'neutral' ? SERIES_COLORS[0] : undefined}
-        label="{label}, {aggregateLabel(aggregate).toLowerCase()}"
-        {format}
-      />
+      {#if status === 'loading'}
+        <Bone
+          width="100%"
+          height="40px"
+          radius="0"
+          shape="round"
+          mask={CHART_MASKS[chart === 'area' || chart === 'line' ? 'area' : 'bars']}
+        />
+      {:else}
+        <Sparkline
+          values={buckets.now}
+          previous={buckets.before}
+          variant={chart}
+          height={40}
+          {tone}
+          color={tone === 'neutral' ? SERIES_COLORS[0] : undefined}
+          label="{label}, {aggregateLabel(aggregate).toLowerCase()}"
+          {format}
+        />
+      {/if}
     </div>
   {/if}
 </div>

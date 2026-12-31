@@ -159,7 +159,7 @@
   --control-ring: color-mix(in oklab, var(--ink) 65%, var(--bg-surface));
   --control-ring-hover: color-mix(in oklab, var(--ink) 74%, var(--bg-surface));
   --mark-ring: color-mix(in oklab, var(--accent-9) 84%, transparent);
-  --bone-sheen: color-mix(in oklab, var(--bg-surface) 55%, transparent);
+  --shimmer-sheen: color-mix(in oklab, var(--bg-surface) 55%, transparent);
   --island-fill: var(--neutral-10);
   --island-fg: var(--neutral-app);
   --island-shadow: color-mix(in oklab, var(--neutral-10) 26%, transparent);
@@ -406,8 +406,10 @@
   --job-done: #22c55e;
   --job-done-ink: var(--green-9);
 
-  --skeleton-base: color-mix(in srgb, var(--ink) 9%, transparent);
-  --skeleton-sheen: color-mix(in srgb, var(--ink) 4%, transparent);
+  --shimmer-base: color-mix(in oklab, var(--ink) 9%, transparent);
+  --shimmer-duration: 2800ms;
+  --skeleton-base: var(--shimmer-base);
+  --skeleton-sheen: var(--shimmer-sheen);
   --skullet-base: var(--skeleton-base);
   --skullet-highlight: var(--skeleton-sheen);
 
@@ -604,7 +606,7 @@ html.reduce-transparency *::after {
   --nav-active-fg: var(--text-default);
   --nav-active-icon: var(--accent-9);
   --scrim: rgb(0 0 0 / 0.6);
-  --bone-sheen: color-mix(in oklab, var(--ink) 6%, transparent);
+  --shimmer-sheen: color-mix(in oklab, var(--ink) 6%, transparent);
   --island-fill: color-mix(in oklab, var(--neutral-app) 45%, black);
   --island-fg: var(--neutral-10);
   --island-shadow: color-mix(in oklab, black 55%, transparent);
@@ -893,6 +895,7 @@ html.motion-reduce *::after {
 
 html.motion-reduce {
   --skullet-animation: none;
+  --shimmer-duration: 0.01ms;
   --dur-fast: 0.01ms;
   --dur-base: 0.01ms;
   --font-wave-stride: 0ms;
@@ -900,6 +903,7 @@ html.motion-reduce {
 
 @media (prefers-reduced-motion: reduce) {
   :root:where(:not(.motion-full)) {
+    --shimmer-duration: 0.01ms;
     --dur-fast: 0.01ms;
     --dur-base: 0.01ms;
     --font-wave-stride: 0ms;

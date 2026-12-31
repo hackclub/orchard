@@ -26,38 +26,52 @@
     if (item.severity === 'warning') return statusMeta('warning', 'Needs attention');
     return statusMeta('neutral', 'To do');
   }
+
+  const SAMPLE: SetupChecklistItem[] = ['Connect a source', 'Add a domain', 'Invite the team'].map(
+    (title, i) => ({
+      id: String(i),
+      title,
+      detail: 'One step before the first deploy',
+      done: true,
+      severity: 'normal'
+    })
+  );
 </script>
+
+{#snippet card(items: SetupChecklistItem[], title: string, description?: string)}
+  <Card size="md" {title} {description}>
+    <div class="tasks">
+      <List inset={false}>
+        {#each items as item (item.id)}
+          {@const meta = metaOf(item)}
+          <ListRow
+            flush
+            title={item.title}
+            subtitle={item.detail}
+            href={item.done ? undefined : item.href}
+          >
+            {#snippet leading()}
+              <span class="mark mark--{meta.kind}" role="img" aria-label={meta.label}>
+                <span class="sign" class:sign--on={meta.kind === 'success'}>
+                  <Icon icon={Check} text="micro" weight="display" />
+                </span>
+                <span class="sign" class:sign--on={meta.kind === 'warning'}>
+                  <Icon icon={TriangleAlert} text="micro" weight="semibold" />
+                </span>
+              </span>
+            {/snippet}
+          </ListRow>
+        {/each}
+      </List>
+    </div>
+  </Card>
+{/snippet}
 
 <Swap key={loading}>
   {#if loading}
-    <Skeleton height="11rem" />
+    <Skeleton>{@render card(SAMPLE, 'Things left to set up', description)}</Skeleton>
   {:else if items.length > 0}
-    <Card size="md" {title} description={left === 0 ? undefined : description}>
-      <div class="tasks">
-        <List inset={false}>
-          {#each items as item (item.id)}
-            {@const meta = metaOf(item)}
-            <ListRow
-              flush
-              title={item.title}
-              subtitle={item.detail}
-              href={item.done ? undefined : item.href}
-            >
-              {#snippet leading()}
-                <span class="mark mark--{meta.kind}" role="img" aria-label={meta.label}>
-                  <span class="sign" class:sign--on={meta.kind === 'success'}>
-                    <Icon icon={Check} text="micro" weight="display" />
-                  </span>
-                  <span class="sign" class:sign--on={meta.kind === 'warning'}>
-                    <Icon icon={TriangleAlert} text="micro" weight="semibold" />
-                  </span>
-                </span>
-              {/snippet}
-            </ListRow>
-          {/each}
-        </List>
-      </div>
-    </Card>
+    {@render card(items, title, left === 0 ? undefined : description)}
   {/if}
 </Swap>
 

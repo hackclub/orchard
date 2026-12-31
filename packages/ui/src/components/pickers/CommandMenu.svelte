@@ -1,7 +1,7 @@
 <script lang="ts">
   import Icon from '../icons/Icon.svelte';
   import { Search } from '@lucide/svelte';
-  import Spinner from '../content/Spinner.svelte';
+  import RowBones from '../content/RowBones.svelte';
   import Kbd from '../forms/Kbd.svelte';
   import type { CommandMenuProps } from './types';
 
@@ -123,9 +123,13 @@
         {/each}
       </div>
     {:else}
-      <p class="empty">
-        {#if loading}<Spinner label="Loading" />{:else if query.trim()}No results for “{query.trim()}”{:else}{empty}{/if}
-      </p>
+      {#if loading}
+        <RowBones icon />
+      {:else}
+        <p class="empty">
+          {#if query.trim()}No results for “{query.trim()}”{:else}{empty}{/if}
+        </p>
+      {/if}
     {/each}
   </div>
   <div class="foot">

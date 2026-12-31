@@ -6,7 +6,9 @@
   import Icon from '../icons/Icon.svelte';
   import './overlays.css';
   import { untrack } from 'svelte';
-  import { ArrowLeftRight, Calculator, Check } from '@lucide/svelte';
+  import { ArrowLeftRight, Calculator, Check, Search } from '@lucide/svelte';
+  import EmptyState from '../content/EmptyState.svelte';
+  import RowBones from '../content/RowBones.svelte';
   import StatusDot from '../content/StatusDot.svelte';
   import AppIcon from '../shell/AppIcon.svelte';
   import Glyph from './Glyph.svelte';
@@ -52,7 +54,6 @@
   const uid = $props.id();
   const COPIED_MS = 1600;
   const SCOPES = { all: '', commands: 'Actions', projects: 'Projects' };
-  const SKELETON = ['58%', '42%', '66%', '50%'];
 
   let dialogEl = $state<HTMLDialogElement | null>(null);
   let input = $state<HTMLInputElement | null>(null);
@@ -457,24 +458,22 @@
               ></span>
             {/if}
             {#if waiting}
-              <div class="skeletons" role="presentation">
-                {#each SKELETON as width (width)}
-                  <span class="ghost">
-                    <span class="bone bone--icon"></span>
-                    <span class="bone" style:width></span>
-                  </span>
-                {/each}
-              </div>
+              <RowBones icon quiet />
             {:else if rows.length === 0 && !failure}
-              <p class="none" role="presentation">
+              <div role="presentation">
                 {#if results.term}
-                  <span class="none-title">No matches for “{results.term}”</span>
-                  <span class="none-hint">Check the spelling or try a shorter word.</span>
+                  <EmptyState
+                    size="sm"
+                    kind="filtered"
+                    title="No matches for “{results.term}”"
+                    description="Check the spelling or try a shorter word."
+                  />
                 {:else}
-                  <span class="none-title">Nothing to search yet</span>
-                  <span class="none-hint">Commands and pages appear here once there are some.</span>
+                  <EmptyState size="sm" title="Nothing to search yet">
+                    {#snippet icon()}<Icon icon={Search} />{/snippet}
+                  </EmptyState>
                 {/if}
-              </p>
+              </div>
             {/if}
             {#each results.sections as section (section.key)}
               <div class="set" role="group" aria-labelledby="{uid}-title-{section.key}">
@@ -792,22 +791,6 @@
     color: var(--material-text-muted);
     font-size: var(--text-caption);
   }
-  .none {
-    display: flex;
-    flex-direction: column;
-    gap: var(--gap-hint);
-    margin: 0;
-    padding: var(--space-3) var(--float-item-px);
-    font-size: var(--text-body);
-    line-height: var(--lh-body);
-    overflow-wrap: anywhere;
-  }
-  .none-hint {
-    color: var(--material-text-muted);
-    font-size: var(--text-callout);
-    line-height: var(--lh-callout);
-  }
-
   .failure {
     display: flex;
     align-items: center;
@@ -827,30 +810,6 @@
   .failure-text {
     min-width: 0;
     overflow-wrap: anywhere;
-  }
-
-  .skeletons {
-    display: flex;
-    flex-direction: column;
-  }
-  .ghost {
-    display: flex;
-    align-items: center;
-    gap: var(--gap-row);
-    height: var(--float-item-h);
-    padding: 0 var(--float-item-px);
-  }
-  .bone {
-    height: 0.625rem;
-    border-radius: var(--radius-mark-sm);
-    corner-shape: var(--corner-capsule);
-    background: color-mix(in oklab, var(--ink) calc(var(--wash-hover) * 100%), transparent);
-  }
-  .bone--icon {
-    flex-shrink: 0;
-    width: var(--space-5);
-    height: var(--space-5);
-    margin-inline: calc(var(--space-1) * 0.5);
   }
 
   .foot {

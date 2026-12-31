@@ -77,6 +77,7 @@ interface LiveActivityBase {
 }
 
 export interface LiveIslandProps extends LiveActivityBase {
+  loading?: boolean;
   hold?: number;
   announce?: boolean;
 }

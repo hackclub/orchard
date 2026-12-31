@@ -265,7 +265,7 @@ describe('Card, Alert, EmptyState, Badge and Spinner', () => {
   it('renders only the parts of an empty state it is given', () => {
     const out = html(EmptyState, { title: 'No databases' });
     expect(out).toContain('No databases');
-    expect(out).not.toContain('<p');
+    expect(out).not.toMatch(/<p[ >]/);
     expect(html(EmptyState, { title: 'No databases', children: text('Create') })).toContain(
       'Create'
     );

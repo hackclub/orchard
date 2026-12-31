@@ -600,7 +600,7 @@
           />{/if}
       </div>
     {/if}
-    <ChartNotice {status} {onretry} empty={filled ? undefined : empty} foot={AXIS} />
+    <ChartNotice {status} {onretry} empty={filled ? undefined : empty} foot={AXIS} shape="grid" />
   </div>
   <p class="summary" id="{uid}-summary">{summary}</p>
   <div class="key" class:key--none={!filled} aria-hidden="true">

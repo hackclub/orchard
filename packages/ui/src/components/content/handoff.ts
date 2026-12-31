@@ -1,6 +1,7 @@
 import { motionLevel } from '../../motion';
 import { EASE, FADE, tempo } from '../../tokens/springs';
 import { wearTheme } from '../overlays/scope';
+import { keepPhase } from './shimmer';
 import { typing } from './typing';
 
 const BONE = '[data-bone]';
@@ -34,9 +35,42 @@ function freeze(skeleton: HTMLElement) {
       bone.style.setProperty('--bone-age', `${now - (since.get(bone) ?? now)}ms`);
 }
 
-function leaveBehind(skeleton: HTMLElement, content: HTMLElement) {
-  if (/^(TR|TD|TBODY|LI)$/.test(skeleton.tagName) || !content.offsetWidth) return;
-  const rect = content.getBoundingClientRect();
+function shell(from: Element, inner: Node[]) {
+  const copy = from.cloneNode(false) as HTMLElement;
+  copy.removeAttribute('id');
+  copy.append(...inner);
+  return copy;
+}
+
+function rowsOf(gone: HTMLElement[], body: Element) {
+  const table = body.closest('table');
+  const frame = table?.parentElement;
+  if (!table || !frame) return;
+  const copy = shell(table, [shell(body, gone)]);
+  copy.style.gridTemplateColumns = getComputedStyle(table).gridTemplateColumns;
+  return shell(frame, [copy]);
+}
+
+function spanOf(came: HTMLElement[]) {
+  const rects = came.map((node) => node.getBoundingClientRect()).filter(({ width }) => width);
+  if (!rects.length) return;
+  const left = Math.min(...rects.map((rect) => rect.left));
+  const top = Math.min(...rects.map((rect) => rect.top));
+  return new DOMRect(
+    left,
+    top,
+    Math.max(...rects.map((rect) => rect.right)) - left,
+    Math.max(...rects.map((rect) => rect.bottom)) - top
+  );
+}
+
+function leaveBehind(gone: HTMLElement[], came: HTMLElement[]) {
+  const [content] = came;
+  const rows = gone.every((node) => node.tagName === 'TR');
+  if (!rows && (gone.length > 1 || /^(TR|TD|TBODY|LI)$/.test(gone[0].tagName))) return;
+  const rect = spanOf(came);
+  const skeleton = rows ? rowsOf(gone, content.parentElement!) : gone[0];
+  if (!rect || !skeleton) return;
   const { left, top, right, bottom } = windowOf(content.parentElement ?? content);
   const layer = document.createElement('div');
   layer.setAttribute('aria-hidden', 'true');
@@ -49,12 +83,14 @@ function leaveBehind(skeleton: HTMLElement, content: HTMLElement) {
     width: `${rect.width}px`,
     height: `${rect.height}px`,
     clipPath: `inset(${top - rect.top}px ${rect.right - right}px ${rect.bottom - bottom}px ${left - rect.left}px)`,
-    pointerEvents: 'none'
+    pointerEvents: 'none',
+    containerType: rows ? 'inline-size' : ''
   });
   wearTheme(content, layer);
   freeze(skeleton);
   layer.append(skeleton);
   document.body.append(layer);
+  keepPhase(layer);
   const done = () => layer.remove();
   layer
     .animate(
@@ -77,7 +113,7 @@ function replaced(records: MutationRecord[]) {
   if (typing() || motionLevel() === 'off') return;
   for (const { gone, came } of places.values()) {
     if (!gone.length || !came.length) continue;
-    if (gone.length === 1) leaveBehind(gone[0], came[0]);
+    leaveBehind(gone, came);
     for (const node of came)
       node.animate({ opacity: [0, 1] }, { duration: FADE.in * tempo(), easing: EASE.out });
   }

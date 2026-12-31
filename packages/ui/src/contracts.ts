@@ -500,10 +500,16 @@ export interface TableProps<T = unknown> {
   class?: string;
 }
 
+export type EmptyStateKind = 'empty' | 'filtered' | 'error' | 'offline';
+
 export interface EmptyStateProps {
   title: string;
   description?: string;
+  kind?: EmptyStateKind;
+  size?: 'sm' | 'md';
   icon?: Snippet;
+  onretry?: () => void;
+  onclear?: () => void;
   children?: Snippet;
   class?: string;
 }
@@ -512,6 +518,7 @@ export interface SkeletonProps {
   width?: string;
   height?: string;
   rounded?: string;
+  children?: Snippet;
   class?: string;
 }
 

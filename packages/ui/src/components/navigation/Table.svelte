@@ -5,6 +5,8 @@
   import { arrive, depart, group, motionLevel, reflow, shared } from '../../motion/index';
   import { EASE, FADE, tempo } from '../../tokens/springs';
   import type { TableColumn, TableProps } from '../../contracts';
+  import Bone from '../content/Bone.svelte';
+  import EmptyState from '../content/EmptyState.svelte';
   import { hideHint, isTruncated, showHint } from './hint';
   import { partKey } from './part';
   import { ariaSort, cellValue, nextSort, sortRows } from './sort';
@@ -377,10 +379,12 @@
                 data-from={col.from}
               >
                 {#if i === 0 && c === 0}<span class="sr">Loading</span>{/if}
-                <span
-                  class="bone"
-                  style:width={col.numeric ? '2.5rem' : SKELETON[(i * 2 + c) % SKELETON.length]}
-                ></span>
+                <Bone
+                  width={col.numeric ? '2.5rem' : SKELETON[(i * 2 + c) % SKELETON.length]}
+                  height="0.625rem"
+                  radius="var(--radius-pill)"
+                  shape="round"
+                />
               </td>
             {/each}
             {#if actions}<td class="td"></td>{/if}
@@ -446,7 +450,7 @@
         {:else}
           <tr class="tr tr--empty">
             <td class="td td--empty" colspan={columns.length + (actions ? 1 : 0)}>
-              {#if empty}{@render empty()}{:else}<span class="empty-text">{emptyText}</span>{/if}
+              {#if empty}{@render empty()}{:else}<EmptyState size="sm" title={emptyText} />{/if}
             </td>
           </tr>
         {/each}
@@ -787,13 +791,6 @@
       opacity: 1;
     }
   }
-  .bone {
-    display: block;
-    height: 0.625rem;
-    border-radius: var(--radius-pill);
-    background: var(--skeleton-base);
-    animation: breathe 0.9s ease-in-out infinite alternate;
-  }
   .tr--empty {
     min-height: 7rem;
   }
@@ -804,10 +801,6 @@
     position: sticky;
     width: var(--frame-w, 100%);
   }
-  .empty-text {
-    font-size: var(--text-callout);
-    color: var(--text-muted);
-  }
   .sr {
     position: absolute;
     width: 1px;
@@ -815,16 +808,6 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
-  }
-  @keyframes breathe {
-    to {
-      opacity: 0.45;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .bone {
-      animation: none;
-    }
   }
   .frame:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);

@@ -8,6 +8,7 @@
   import ActivityMark from './ActivityMark.svelte';
   import ActivityMeter from './ActivityMeter.svelte';
   import Announcer from './Announcer.svelte';
+  import Bone from '../content/Bone.svelte';
   import NumberRoll from '../content/NumberRoll.svelte';
   import PhaseBar from './PhaseBar.svelte';
   import { islandRoom, swapIn, swapOut } from './motion.svelte';
@@ -21,6 +22,7 @@
     mark = undefined,
     labels: words = {},
     inline = false,
+    loading = false,
     offsetLeft = 0,
     hold = 2500,
     announce = true,
@@ -476,6 +478,12 @@
 >
   {#if announce}<Announcer events={announcements(activities, labels)} />{/if}
   <span class="ruler" aria-hidden="true" bind:offsetWidth={cornerW}></span>
+  {#if loading && !activities.length}
+    <div class="waiting" out:swapOut>
+      <span class="spoken" role="status">Loading activity</span>
+      <Bone width="{MIN_PILL}px" height="{PILL_H}px" radius="var(--radius-pill)" shape="round" />
+    </div>
+  {/if}
   <div
     class="lift"
     bind:this={stage}
@@ -761,6 +769,20 @@
     top: 0.75rem;
     z-index: var(--z-toast);
     pointer-events: none;
+  }
+  .waiting {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    translate: -50% 0;
+  }
+  .spoken {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .island--inline {
     position: relative;
