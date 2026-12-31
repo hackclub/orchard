@@ -224,12 +224,14 @@
       <Stage title="Settings" height="12rem" {all} {turn} nothing="Nothing to set up here">
         {#snippet icon()}<Settings2 />{/snippet}
         {#snippet content()}
-          <SettingsList label="Sign-in">
-            <SettingRow label="Passwords"
-              ><Switch bind:checked={passwords} label="Passwords" /></SettingRow
-            >
-            <SettingRow label="Session length">30 days</SettingRow>
-          </SettingsList>
+          <Card>
+            <SettingsList label="Sign-in">
+              <SettingRow label="Passwords"
+                ><Switch bind:checked={passwords} label="Passwords" /></SettingRow
+              >
+              <SettingRow label="Session length">30 days</SettingRow>
+            </SettingsList>
+          </Card>
         {/snippet}
       </Stage>
       <Stage
