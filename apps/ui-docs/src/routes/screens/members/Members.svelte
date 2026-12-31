@@ -175,7 +175,7 @@
       sortable: true,
       sortValue: (member) => ORDER.indexOf(member.role)
     },
-    { id: 'actions', width: '2.5rem', align: 'end' }
+    { id: 'actions', width: '3rem', align: 'end' }
   ]);
   const inviteColumns = $derived<TableColumn<Invitation>[]>([
     { id: 'member', width: 'minmax(7rem, 1fr)' },
