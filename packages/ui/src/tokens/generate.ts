@@ -296,8 +296,14 @@ function lightGrounds(spec: ThemeSpec, hue: number, vividness: number): Grounds 
   };
 }
 
-function darkGrounds(spec: ThemeSpec, hue: number, vividness: number): Grounds {
-  const levels = darkLevels(darkBase(hue, vividness, spec.blend));
+function darkGrounds(
+  spec: ThemeSpec,
+  hue: number,
+  vividness: number,
+  { background, card }: Partial<SimpleThemeColors>
+): Grounds {
+  const page = background ? hexToOklch(background) : darkBase(hue, vividness, spec.blend);
+  const levels = darkLevels(page, card ? hexToOklch(card) : undefined);
   return {
     background: levels.base,
     foreground: levels.label,
@@ -309,7 +315,11 @@ function darkGrounds(spec: ThemeSpec, hue: number, vividness: number): Grounds {
   };
 }
 
-export function deriveSimpleColors(spec: ThemeSpec, scheme: Scheme): SimpleThemeColors {
+export function deriveSimpleColors(
+  spec: ThemeSpec,
+  scheme: Scheme,
+  picked: Partial<SimpleThemeColors> = {}
+): SimpleThemeColors {
   const L = LADDERS[scheme];
   const samples = samplePalette(spec);
   const accent = samples[0];
@@ -320,7 +330,7 @@ export function deriveSimpleColors(spec: ThemeSpec, scheme: Scheme): SimpleTheme
   return {
     accent: accentHex,
     accentForeground: readableOn(accentHex),
-    ...grounds(spec, neutralHue, accent.vividness),
+    ...grounds(spec, neutralHue, accent.vividness, picked),
     error: tone(L.status.error, STATUS_HUES.error, L.statusVividness, 1),
     success: tone(L.status.success, STATUS_HUES.success, L.statusVividness, 1),
     warning: tone(L.status.warning, STATUS_HUES.warning, L.statusVividness, 1)
@@ -464,7 +474,7 @@ export function generateThemeColors(
     orgTriggerHoverBg: steppedFrom(simple.card)
   };
 
-  return enforceReadability(colors, dangerBg, pinnedFields(pinned));
+  return enforceReadability(colors, dangerBg, pinnedFields(pinned), isDark);
 }
 
 export type ComposedPalette = {
@@ -481,7 +491,7 @@ export function composePalette(
   const pinned = new Set(
     (Object.keys(overrides) as (keyof SimpleThemeColors)[]).filter((key) => overrides[key])
   );
-  const simple = { ...deriveSimpleColors(spec, scheme), ...overrides };
+  const simple = { ...deriveSimpleColors(spec, scheme, overrides), ...overrides };
   return { simple, pinned, colors: generateThemeColors(simple, scheme === 'dark', pinned) };
 }
 
@@ -555,7 +565,8 @@ export function hoverChecks(): HoverPair[] {
 function enforceReadability(
   colors: ThemeColors,
   dangerBg: string,
-  fixed: Set<keyof ThemeColors>
+  fixed: Set<keyof ThemeColors>,
+  isDark: boolean
 ): ThemeColors {
   const out = { ...colors };
 
@@ -563,7 +574,12 @@ function enforceReadability(
     if (fixed.has(pair.fg)) continue;
     out[pair.fg] = ensureContrastAll(
       out[pair.fg],
-      [out[pair.anchor]],
+      [
+        out[pair.anchor],
+        ...(isDark && pair.anchor === 'centerChannelBg' ? (pair.also ?? []) : []).map(
+          (key) => out[key]
+        )
+      ],
       CONTRAST.text,
       pair.alpha ?? 1
     );

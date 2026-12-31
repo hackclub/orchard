@@ -7,7 +7,7 @@
     specNodes,
     type ThemeSpec
   } from '@orchardlabs/ui/tokens/spec';
-  import { LEGACY_THEMES } from '../../../../../frontend/src/lib/theme/legacy';
+  import { LEGACY_THEMES } from '@orchardlabs/ui/tokens/legacy';
   import Block from '$lib/Block.svelte';
   import Page from '$lib/Page.svelte';
   import { theme } from '$lib/theme.svelte';

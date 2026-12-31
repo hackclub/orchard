@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { contrastRatio, hexToOklch, hexToRgb, mixHex, oklch, rgbToHex } from '../src/tokens/color';
 import { DARK, darkBase, darkLevels } from '../src/tokens/dark';
+import { composePalette, type SimpleThemeColors } from '../src/tokens/generate';
+import { LEGACY_THEMES } from '../src/tokens/legacy';
 import { materialVars } from '../src/tokens/materials';
 import { HUE_SCALES, generateScales } from '../src/tokens/scales';
 import {
@@ -22,8 +24,13 @@ const more = mediaRules(sheet, 'prefers-contrast: more');
 const MODES = ['default', 'high contrast', 'system high contrast'] as const;
 type Mode = (typeof MODES)[number];
 
-function painted(spec: ThemeSpec, scheme: Scheme, mode: Mode = 'default'): Vars {
-  const scales = generateScales(spec, scheme);
+function painted(
+  spec: ThemeSpec,
+  scheme: Scheme,
+  mode: Mode = 'default',
+  pins: Partial<SimpleThemeColors> = {}
+): Vars {
+  const scales = generateScales(spec, scheme, composePalette(spec, scheme, pins));
   const dark = scheme === 'dark';
   const [rules, root] = mode === 'high contrast' ? [semantic, 'html'] : [more, 'html:root'];
   const high = mode === 'high contrast' ? '.contrast-high' : '';
@@ -66,9 +73,23 @@ function on(name: string, ground: string, vars: Vars): string {
 
 const read = (name: string, vars: Vars) => paint(resolve(`var(${name})`, vars)).hex;
 
-const combinations = PALETTE_PRESETS.flatMap(({ name, spec }) =>
-  SCHEMES.flatMap((scheme) => MODES.map((mode) => [name, scheme, mode, spec] as const))
+type Combination = [string, Scheme, Mode, ThemeSpec, Partial<SimpleThemeColors>];
+
+const generated = PALETTE_PRESETS.flatMap(({ name, spec }) =>
+  SCHEMES.flatMap((scheme) => MODES.map((mode): Combination => [name, scheme, mode, spec, {}]))
 );
+const classic = LEGACY_THEMES.flatMap(({ name, spec, mode: scheme, colours }) =>
+  MODES.map((mode): Combination => [`Classic ${name}`, scheme, mode, spec, colours])
+);
+const combinations = [...generated, ...classic];
+
+const LIGHT_PINS = ['--text-muted', 'success', 'warning', 'error', 'neutral', 'progress'];
+const EXACT_PINS: Record<string, { default: string[]; high: string[] }> = {
+  'Classic Light': { default: LIGHT_PINS, high: LIGHT_PINS },
+  'Classic Cream': { default: LIGHT_PINS, high: LIGHT_PINS },
+  'Classic Dark': { default: ['the accent'], high: ['--text-muted', 'the accent'] },
+  'Classic Midnight': { default: ['the accent'], high: ['the accent'] }
+};
 
 const GROUNDS = ['--bg-app', '--bg-surface', '--bg-raised', '--bg-sunken', '--bg-hover'];
 const STATUSES = ['success', 'warning', 'error', 'info', 'neutral', 'progress'];
@@ -82,45 +103,66 @@ const TEXT = [
 
 describe('every theme in every mode', () => {
   it('covers all the palettes in light and dark, with and without high contrast', () => {
-    expect(combinations).toHaveLength(PALETTE_PRESETS.length * 2 * 3);
-    const drawn = combinations.map(([, scheme, mode, spec]) =>
-      JSON.stringify(painted(spec, scheme, mode))
+    expect(generated).toHaveLength(PALETTE_PRESETS.length * 2 * 3);
+    expect(classic).toHaveLength(LEGACY_THEMES.length * 3);
+    const drawn = combinations.map(([, scheme, mode, spec, pins]) =>
+      JSON.stringify(painted(spec, scheme, mode, pins))
     );
-    expect(new Set(drawn).size).toBe(PALETTE_PRESETS.length * 2 * 2);
+    expect(new Set(drawn).size).toBe((PALETTE_PRESETS.length * 2 + LEGACY_THEMES.length) * 2);
   });
 
-  it.each(combinations)('%s, %s, %s: text, fills and tints read', (_, scheme, mode, spec) => {
-    const vars = painted(spec, scheme, mode);
-    const low: string[] = [];
-    const check = (fg: string, bg: string, need: number, label: string) => {
-      const ratio = contrastRatio(fg, bg);
-      if (ratio < need) low.push(`${label}: ${ratio.toFixed(2)}:1 of ${need}:1`);
-    };
-    const strong = mode !== 'default';
-    for (const name of GROUNDS) {
-      const ground = read(name, vars);
-      for (const text of TEXT) {
-        const need = text === '--text-default' || (strong && text === '--text-muted') ? 7 : 4.5;
-        check(read(text, vars), ground, need, `${text} on ${name}`);
+  it.each(combinations)(
+    '%s, %s, %s: text, fills and tints read',
+    (name, scheme, mode, spec, pins) => {
+      const vars = painted(spec, scheme, mode, pins);
+      const low: string[] = [];
+      const exact = EXACT_PINS[name]?.[mode === 'default' ? 'default' : 'high'] ?? [];
+      const used = new Set<string>();
+      const check = (fg: string, bg: string, need: number, label: string, tone = '') => {
+        const ratio = contrastRatio(fg, bg);
+        if (ratio >= need) return;
+        if (exact.includes(tone)) used.add(tone);
+        else low.push(`${label}: ${ratio.toFixed(2)}:1 of ${need}:1`);
+      };
+      const strong = mode !== 'default';
+      for (const place of GROUNDS) {
+        const ground = read(place, vars);
+        for (const text of TEXT) {
+          const need = text === '--text-default' || (strong && text === '--text-muted') ? 7 : 4.5;
+          check(
+            read(text, vars),
+            ground,
+            need,
+            `${text} on ${place}`,
+            text.replace('--status-', '')
+          );
+        }
+        check(read('--focus-ring-color', vars), ground, 3, `the ring on ${place}`);
+        if (!strong) continue;
+        for (const edge of ['--border-default', '--border-strong'])
+          check(on(edge, ground, vars), ground, 3, `${edge} on ${place}`);
       }
-      check(read('--focus-ring-color', vars), ground, 3, `the ring on ${name}`);
-      if (!strong) continue;
-      for (const edge of ['--border-default', '--border-strong'])
-        check(on(edge, ground, vars), ground, 3, `${edge} on ${name}`);
+      for (const kind of STATUSES) {
+        const tint = read(`--status-${kind}-bg`, vars);
+        check(read(`--status-${kind}`, vars), tint, 4.5, `${kind} on its tint`, kind);
+        check(read('--text-default', vars), tint, 4.5, `text on the ${kind} tint`);
+      }
+      check(
+        read('--text-on-accent', vars),
+        read('--accent', vars),
+        4.5,
+        'text on the accent',
+        'the accent'
+      );
+      check(read('--text-on-accent', vars), read('--accent-hover', vars), 4.5, 'text on its hover');
+      for (const hue of HUE_SCALES) {
+        check('#ffffff', read(`--${hue}-solid`, vars), 4.5, `white on ${hue}`);
+        check('#ffffff', read(`--${hue}-solid-hover`, vars), 4.5, `white on ${hue}, hovered`);
+      }
+      expect(low).toEqual([]);
+      expect([...used].sort()).toEqual([...exact].sort());
     }
-    for (const kind of STATUSES) {
-      const tint = read(`--status-${kind}-bg`, vars);
-      check(read(`--status-${kind}`, vars), tint, 4.5, `${kind} on its tint`);
-      check(read('--text-default', vars), tint, 4.5, `text on the ${kind} tint`);
-    }
-    check(read('--text-on-accent', vars), read('--accent', vars), 4.5, 'text on the accent');
-    check(read('--text-on-accent', vars), read('--accent-hover', vars), 4.5, 'text on its hover');
-    for (const hue of HUE_SCALES) {
-      check('#ffffff', read(`--${hue}-solid`, vars), 4.5, `white on ${hue}`);
-      check('#ffffff', read(`--${hue}-solid-hover`, vars), 4.5, `white on ${hue}, hovered`);
-    }
-    expect(low).toEqual([]);
-  });
+  );
 });
 
 const anywhere = [0, 45, 90, 135, 180, 225, 270, 315].flatMap((angle) =>
@@ -192,6 +234,36 @@ describe('dark mode', () => {
       expect(hexToOklch(dark).c, name).toBeLessThanOrEqual(hexToOklch(light).c + 0.001);
       expect(lightness(dark), name).toBeGreaterThan(lightness(light));
     }
+  });
+
+  it.each(['#000000', '#1f1f1f', '#2a2a2a', '#333333', '#123456'])(
+    'steps up from the page %s when only the page is picked',
+    (background) => {
+      for (const { name, spec } of PALETTE_PRESETS) {
+        const vars = painted(spec, 'dark', 'default', { background });
+        const [page, card, popover] = ['--bg-app', '--bg-surface', '--bg-raised'].map((token) =>
+          read(token, vars)
+        );
+        expect(page, name).toBe(background);
+        expect(lightness(card) - lightness(page), name).toBeGreaterThan(0.045);
+        expect(lightness(popover) - lightness(card), name).toBeGreaterThan(0.04);
+        const { sidebarBackground } = composePalette(spec, 'dark', { background }).simple;
+        expect(sidebarBackground, name).toBe(card);
+        const tint = Math.min(hexToOklch(background).c, DARK.tintLimit);
+        for (const ground of [card, popover])
+          expect(hexToOklch(ground).c, name).toBeLessThanOrEqual(tint + 0.003);
+        for (const text of ['--text-default', '--text-muted', '--text-faint', '--text-link'])
+          for (const ground of [page, card, popover])
+            expect(contrastRatio(read(text, vars), ground), name).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  );
+
+  it('keeps a picked card exact and lifts a popover from it', () => {
+    const pins = { background: '#1f1f1f', card: '#303030' };
+    const vars = painted(PALETTE_PRESETS[0].spec, 'dark', 'default', pins);
+    expect([read('--bg-app', vars), read('--bg-surface', vars)]).toEqual(Object.values(pins));
+    expect(lightness(read('--bg-raised', vars))).toBeGreaterThan(lightness(pins.card));
   });
 
   it('starts from a page or a card somebody picked', () => {
