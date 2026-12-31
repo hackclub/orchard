@@ -48,7 +48,10 @@
 		><Icon icon={KindIcon} text="footnote" /></span
 	>
 	<span class="name" {@attach tip(() => name)} {@attach sharedPart('name', href)}>{name}</span>
-	<span class={['state', loud && `state--loud status--${status.kind}`]}>{status.label}</span>
+	<span
+		class={['state', loud && `state--loud status--${status.kind}`]}
+		{@attach tip(() => status.label)}>{status.label}</span
+	>
 	<span class="detail" {@attach tip(() => detail)}>{detail ?? ''}</span>
 	<span class="reading">
 		{#if traffic}
@@ -114,7 +117,7 @@
 		font-weight: var(--weight-medium);
 	}
 	.state {
-		flex: 0 0 4.25rem;
+		flex: 0 0 5.5rem;
 		overflow: hidden;
 		text-overflow: ellipsis;
 	}

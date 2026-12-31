@@ -125,6 +125,47 @@ async function expectGap(above: Locator, below: Locator, gap: number) {
 		.toBe(gap);
 }
 
+for (const width of [1440, 390])
+	test(`list rows fit their longest status at ${width}`, async ({ page }) => {
+		await signIn();
+		await prepare(page, 'light', width);
+		await page.route('**/apiv1/overview/orgs/ysws', async (route) => {
+			const response = await route.fetch({
+				url: `http://localhost:${PORT}/apiv1/overview/orgs/ysws`
+			});
+			const body = await response.json();
+			const databases = body.databases.map((database: object, i: number) =>
+				i === 0 ? { ...database, status: 'provisioning', phase: 'provisioning' } : database
+			);
+			const deployments = body.deployments.map((deployment: object, i: number) =>
+				i === 0 ? { ...deployment, status: 'unhealthy', buildStatus: null } : deployment
+			);
+			await route.fulfill({ response, json: { ...body, databases, deployments } });
+		});
+		await visit(page, '/ysws');
+		await page.getByRole('radio', { name: 'List' }).click();
+		const closed = page.locator('.project [aria-expanded="false"]');
+		while (await closed.count()) await closed.first().click();
+		await quiet(page);
+		const states = page.locator('a.line .state');
+		await expect(states.filter({ hasText: 'Provisioning' }).first()).toBeVisible();
+		await expect(states.filter({ hasText: 'Unhealthy' }).first()).toBeVisible();
+		const read = await states.evaluateAll((all) =>
+			all.map((el) => ({
+				text: el.textContent,
+				cut: el.scrollWidth > el.clientWidth,
+				left: Math.round(
+					el.getBoundingClientRect().left - el.closest('a')!.getBoundingClientRect().left
+				),
+				width: Math.round(el.getBoundingClientRect().width)
+			}))
+		);
+		expect(read.filter((state) => state.cut)).toEqual([]);
+		if (width >= 1440) {
+			expect(new Set(read.map((state) => state.width)).size).toBe(1);
+		}
+	});
+
 for (const opens of ['CrashLoopBackOff', null] as const)
 	test(`the app page keeps its order through restarts when it opens ${opens ? 'in a crash loop' : 'healthy'}`, async ({
 		page
