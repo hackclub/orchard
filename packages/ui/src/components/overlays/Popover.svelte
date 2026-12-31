@@ -5,7 +5,7 @@
   import type { PopoverProps } from '../../contracts';
   import { floatMotion } from './motion.svelte';
   import { MediaQuery } from 'svelte/reactivity';
-  import { PlacementLock } from './placement.svelte';
+  import { focusInPlace, PlacementLock } from './placement.svelte';
   import { scrollKeys, scrollStop } from './scroll';
 
   let {
@@ -66,11 +66,15 @@
     sameWidth: false,
     floatingConfig: () => lock.config(),
     focus: {
-      onOpen: () =>
-        body?.querySelector<HTMLElement>('[data-autofocus]') ?? `#${popover.ids.popover}`
+      onOpen: () => null
     }
   });
   popover.ids = ownIds(popover.ids, uid);
+
+  const landing = focusInPlace(
+    () => open,
+    (root) => body?.querySelector<HTMLElement>('[data-autofocus]') ?? root
+  );
 
   function onkeydown(e: KeyboardEvent & { currentTarget: EventTarget & HTMLDivElement }) {
     if (typeof rest.onkeydown === 'function') rest.onkeydown(e);
@@ -105,6 +109,7 @@
   {...popover.content}
   {...leaves(popover.content)}
   {@attach lock.attach}
+  {@attach landing}
   role={label ? 'dialog' : undefined}
   aria-label={label}
   {...rest}

@@ -69,6 +69,12 @@ function px(value: string): Point {
   return { x, y };
 }
 
+export function grownBox(el: HTMLElement): Box {
+  const style = getComputedStyle(el);
+  const scale = style.scale === 'none' ? 1 : parseFloat(style.scale) || 1;
+  return unscale(el.getBoundingClientRect(), scale, px(style.transformOrigin));
+}
+
 export function grow(options: GrowOptions) {
   return (el: HTMLElement) => {
     const kind = options.kind ?? 'popover';
@@ -80,11 +86,8 @@ export function grow(options: GrowOptions) {
 
     const place = () => {
       if (el.dataset.growEdge) return;
-      const style = getComputedStyle(el);
-      const scale = style.scale === 'none' ? 1 : parseFloat(style.scale) || 1;
-      const rect = el.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      const panel = unscale(rect, scale, px(style.transformOrigin));
+      const panel = grownBox(el);
+      if (!panel.width || !panel.height) return;
       const from = options.trigger?.();
       const origin = growOrigin(
         panel,

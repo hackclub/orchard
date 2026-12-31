@@ -1674,6 +1674,48 @@ for (const tier of ['media', 'motion-reduce'] as const) {
   }
 }
 
+for (const grown of GROWN.filter(({ name }) => ['popover', 'menu', 'dropdown'].includes(name))) {
+  test(`opening a ${grown.name} near the bottom edge leaves the page where it was`, async ({
+    page
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 1440, height: 700 });
+    await gotoDocs(page, at(grown.path));
+    const trigger = grown.trigger(page);
+    const panel = grown.panel(page);
+    await trigger.click();
+    await expect(panel).toBeFocused();
+    const room = 8 + (await panel.evaluate((el: HTMLElement) => el.offsetHeight)) + 4;
+    await page.keyboard.press('Escape');
+    await expect(panel).toBeHidden();
+    const before = await trigger.evaluate((el, room) => {
+      const below = () => innerHeight - el.getBoundingClientRect().bottom;
+      scrollBy({ top: room - below(), behavior: 'instant' });
+      return { below: below(), scroll: scrollY };
+    }, room);
+    expect(Math.abs(before.below - room)).toBeLessThan(1);
+    await trigger.click();
+    await expect(panel).toBeFocused();
+    await expect.poll(() => moving(panel)).toBe(0);
+    expect(await page.evaluate(() => scrollY)).toBe(before.scroll);
+    await expect(panel).toBeInViewport({ ratio: 1 });
+  });
+}
+
+test('a dropdown too tall for a short window is scrolled into view', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 300 });
+  await gotoDocs(page, at('dropdown'));
+  const trigger = page.getByRole('button', { name: /^Type:/ });
+  await trigger.evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    scrollBy({ top: box.top + box.height / 2 - innerHeight / 2, behavior: 'instant' });
+  });
+  await trigger.click();
+  const panel = page.locator('.ui-popover[aria-label="Type"]');
+  await expect(panel).toBeFocused();
+  await expect(panel).toBeInViewport({ ratio: 1 });
+});
+
 test('with reduced motion toasts fade in place and the stack jumps', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await gotoDocs(page, at('toast'));

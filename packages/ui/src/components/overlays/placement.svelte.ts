@@ -1,5 +1,7 @@
 import type { Placement } from '../../contracts';
+import { untrack } from 'svelte';
 import type { Attachment } from 'svelte/attachments';
+import { grownBox } from '../../motion/grow.svelte';
 
 export class PlacementLock {
   locked = $state<Placement | null>(null);
@@ -35,5 +37,28 @@ export class PlacementLock {
     const observer = new MutationObserver(read);
     observer.observe(el, { attributes: true, attributeFilter: ['data-side'] });
     return () => observer.disconnect();
+  };
+}
+
+function fits(panel: HTMLElement) {
+  if (panel.dataset.growEdge) return true;
+  const box = grownBox(panel);
+  return box.top >= 0 && box.top + box.height <= window.innerHeight;
+}
+
+export function focusInPlace(
+  isOpen: () => boolean,
+  target: (panel: HTMLElement) => HTMLElement
+): Attachment<HTMLElement> {
+  return (panel) => {
+    let was = untrack(isOpen);
+    $effect(() => {
+      const open = isOpen();
+      if (open === was) return;
+      was = open;
+      if (!open) return;
+      const later = setTimeout(() => target(panel).focus({ preventScroll: fits(panel) }));
+      return () => clearTimeout(later);
+    });
   };
 }
