@@ -85,6 +85,10 @@
     animation-delay: calc(160ms * var(--tempo) - var(--bone-age, 0ms));
     animation-play-state: paused;
   }
+  :global(html.motion-reduce) .bone,
+  :global(html.motion-reduce) .bone::after {
+    animation: none;
+  }
   @media (prefers-reduced-motion: reduce) {
     :global(:where(html:not(.motion-full):not(.motion-reduce))) .bone,
     :global(:where(html:not(.motion-full):not(.motion-reduce))) .bone::after {
