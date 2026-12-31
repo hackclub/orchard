@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { visitOrder, type VisitOrder } from '$lib/utils/visit-order';
 	import { presence, swap } from '$lib/utils/transitions';
 	import '$lib/components/database/database.css';
 	import { page } from '$app/stores';
@@ -20,6 +21,9 @@
 		ConfirmDialog,
 		Dialog,
 		EmptyState,
+		Grid,
+		GridCell,
+		PageLayout,
 		Skeleton,
 		Switch,
 		Tabs,
@@ -459,6 +463,20 @@
 	const dbStopped = $derived(
 		database?.liveStatus?.phase === 'hibernated' || database?.status === 'stopped'
 	);
+	const dbUnhealthy = $derived.by(() => {
+		const ls = database?.liveStatus;
+		return !!(
+			(ls?.message &&
+				/oomkilled|out of memory|crashloopbackoff|back-?off|error/i.test(ls.message)) ||
+			(ls?.exists !== false && ls?.ready === false && database?.status === 'ready')
+		);
+	});
+
+	let heldOrder: VisitOrder | null = null;
+	const overviewBlocks = $derived.by(() => {
+		heldOrder = visitOrder(heldOrder, database?.id, database?.liveStatus ? dbUnhealthy : undefined);
+		return heldOrder?.failing ? (['console', 'cards'] as const) : (['cards', 'console'] as const);
+	});
 
 	async function lifecycleAction(kind: 'stop' | 'start' | 'restart') {
 		if (kind === 'stop') stoppingDb = true;
@@ -668,7 +686,9 @@
 			const incoming = await response.json();
 			database = {
 				...incoming,
-				liveStatus: incoming?.liveStatus ?? database?.liveStatus,
+				liveStatus:
+					incoming?.liveStatus ??
+					(database?.id === incoming?.id ? database?.liveStatus : undefined),
 				pods: incoming?.pods?.length ? incoming.pods : (database?.pods ?? []),
 				publicStatus:
 					incoming?.publicStatus !== undefined
@@ -1862,9 +1882,8 @@
 	{/if}
 {/snippet}
 
-<div class="db-page page-measure">
+{#snippet head()}
 	{#if loading}
-		<span class="sr-only" role="status">Loading database</span>
 		<Skeleton>
 			<Breadcrumbs crumbs={[{ label: 'Home' }, { label: 'Project' }, { label: SAMPLE.name }]} />
 		</Skeleton>
@@ -1878,8 +1897,68 @@
 			/>
 		</Skeleton>
 		{@render tabBar()}
+	{:else if database}
+		<Breadcrumbs
+			crumbs={[
+				{ label: 'Home', href: `/${orgSlug}` },
+				...(database.project
+					? [
+							{
+								label: database.project.name || database.project.slug,
+								href: `/${orgSlug}/projects/${database.project.slug}`
+							}
+						]
+					: []),
+				{ label: database.name }
+			]}
+		/>
+		<DatabaseHeader
+			{database}
+			{deleting}
+			onOpenDeleteModal={openDeleteModal}
+			onRename={() => (renameOpen = true)}
+			onMove={() => (showMoveModal = true)}
+			stopped={dbStopped}
+			stopping={stoppingDb}
+			starting={startingDb}
+			restarting={restartingDb}
+			onStop={() => (showStopModal = true)}
+			onStart={() => lifecycleAction('start')}
+			onRestart={() => (showRestartModal = true)}
+			onConnect={database.status === 'ready' ? () => (connectOpen = true) : undefined}
+			statusOverride={dbStopped
+				? 'stopped'
+				: database.status === 'restarting' || database.status === 'upgrading'
+					? undefined
+					: dbUnhealthy
+						? 'unhealthy'
+						: undefined}
+		/>
+		{@render tabBar()}
+	{/if}
+{/snippet}
+
+<PageLayout header={loading || (!error && database) ? head : undefined}>
+	{#if loading}
+		<span class="sr-only" role="status">Loading database</span>
 		{#if activeTab === 'overview'}
 			<div class="db-overview">
+				<Grid>
+					<GridCell span={8} sm={6} fill>
+						<DatabaseActivity databaseId="" observeHref={hrefFor('observe')} />
+					</GridCell>
+					<GridCell span={4} sm={6} class="db-side">
+						<Skeleton>
+							<DatabaseHealth
+								database={SAMPLE}
+								placeholder
+								maxConnections={100}
+								backupsHref={hrefFor('backups')}
+								settingsHref={hrefFor('settings', 'resources')}
+							/>
+						</Skeleton>
+					</GridCell>
+				</Grid>
 				<section class="db-console" aria-label="Console" inert>
 					<TerminalTab
 						database={{ ...SAMPLE, pods: [] }}
@@ -1897,23 +1976,21 @@
 						{podShortName}
 					/>
 				</section>
-				<div class="db-side">
-					<Skeleton>
-						<DatabaseHealth
-							database={SAMPLE}
-							placeholder
-							maxConnections={100}
-							backupsHref={hrefFor('backups')}
-							settingsHref={hrefFor('settings', 'resources')}
-						/>
-					</Skeleton>
-					<DatabaseActivity databaseId="" observeHref={hrefFor('observe')} />
-				</div>
 			</div>
 		{:else if activeTab === 'settings'}
-			<section class="db-panel db-settings">
-				<SettingsRail groups={SETTINGS_RAIL} activeId={settingsSection} label="Database settings" />
-				<div class="db-stack" inert>{@render settingsWaiting()}</div>
+			<section class="db-panel">
+				<Grid align="start">
+					<GridCell span={3} md={12} sm={6}>
+						<SettingsRail
+							groups={SETTINGS_RAIL}
+							activeId={settingsSection}
+							label="Database settings"
+						/>
+					</GridCell>
+					<GridCell span={7} md={12} sm={6}>
+						<div class="db-stack" inert>{@render settingsWaiting()}</div>
+					</GridCell>
+				</Grid>
 			</section>
 		{:else if activeTab === 'backups'}
 			<section class="db-panel" inert>
@@ -1967,51 +2044,6 @@
 			onretry={() => fetchDatabase()}
 		/>
 	{:else if database}
-		{@const ls = database.liveStatus}
-		{@const isUnhealthy = !!(
-			(ls?.message &&
-				/oomkilled|out of memory|crashloopbackoff|back-?off|error/i.test(ls.message)) ||
-			(ls?.exists !== false && ls?.ready === false && database.status === 'ready')
-		)}
-		<Breadcrumbs
-			crumbs={[
-				{ label: 'Home', href: `/${orgSlug}` },
-				...(database.project
-					? [
-							{
-								label: database.project.name || database.project.slug,
-								href: `/${orgSlug}/projects/${database.project.slug}`
-							}
-						]
-					: []),
-				{ label: database.name }
-			]}
-		/>
-		<DatabaseHeader
-			{database}
-			{deleting}
-			onOpenDeleteModal={openDeleteModal}
-			onRename={() => (renameOpen = true)}
-			onMove={() => (showMoveModal = true)}
-			stopped={dbStopped}
-			stopping={stoppingDb}
-			starting={startingDb}
-			restarting={restartingDb}
-			onStop={() => (showStopModal = true)}
-			onStart={() => lifecycleAction('start')}
-			onRestart={() => (showRestartModal = true)}
-			onConnect={database.status === 'ready' ? () => (connectOpen = true) : undefined}
-			statusOverride={dbStopped
-				? 'stopped'
-				: database.status === 'restarting' || database.status === 'upgrading'
-					? undefined
-					: isUnhealthy
-						? 'unhealthy'
-						: undefined}
-		/>
-
-		{@render tabBar()}
-
 		<DatabaseAlerts
 			{database}
 			{memoryBytes}
@@ -2031,55 +2063,68 @@
 		{:else}
 			{#if terminalVisited}
 				<div class="db-overview" hidden={activeTab !== 'overview'}>
-					<section class="db-console" aria-label="Console">
-						<TerminalTab
-							{database}
-							visible={activeTab === 'overview'}
-							{logs}
-							{logsLoading}
-							{logsError}
-							bind:logsRef
-							bind:activeConsoleTab
-							bind:terminalTabs
-							bind:consoleExpanded
-							bind:tailLines
-							bind:logsPodName
-							bind:logsPrevious
-							{killedList}
-							killedLoading={killedLoading || !killedFetched}
-							{killedLogs}
-							{killedLogsLoading}
-							{killedLogsFailed}
-							{killedError}
-							onRetryKilledLogs={fetchKilledLogs}
-							{expandedKilled}
-							onFetchLogs={() => fetchLogs()}
-							onRetryLogs={() => fetchLogs(true)}
-							onFetchKilled={fetchKilled}
-							onToggleKilled={toggleKilled}
-							onOpenSqlShell={openSqlShell}
-							{sqlShellOpening}
-							onCloseTerminalTab={closeTerminalTab}
-							onTerminalTitle={setTerminalTitle}
-							onTerminalBell={setTerminalBell}
-							onTerminalSession={setTerminalSession}
-							{podShortName}
-						/>
-					</section>
-					<div class="db-side">
-						{#if database.mode !== 'shared'}
-							<DatabaseHealth
-								{database}
-								maxConnections={settingsLoaded
-									? Number(paramValue('max_connections')) || null
-									: null}
-								backupsHref={hrefFor('backups')}
-								versionHref={hrefFor('security')}
-								settingsHref={hrefFor('settings', 'resources')}
-							/>
-							<DatabaseActivity databaseId={database.id} observeHref={hrefFor('observe')} />
+					{#each overviewBlocks as block (block)}
+						{#if block === 'cards'}
+							{#if database.mode !== 'shared'}
+								<Grid>
+									<GridCell span={8} sm={6} fill>
+										<DatabaseActivity databaseId={database.id} observeHref={hrefFor('observe')} />
+									</GridCell>
+									<GridCell span={4} sm={6} class="db-side">
+										<DatabaseHealth
+											{database}
+											maxConnections={settingsLoaded
+												? Number(paramValue('max_connections')) || null
+												: null}
+											backupsHref={hrefFor('backups')}
+											versionHref={hrefFor('security')}
+											settingsHref={hrefFor('settings', 'resources')}
+										/>
+									</GridCell>
+								</Grid>
+							{/if}
+						{:else}
+							<section
+								class="db-console"
+								class:db-console--alone={database.mode === 'shared'}
+								aria-label="Console"
+							>
+								<TerminalTab
+									{database}
+									visible={activeTab === 'overview'}
+									{logs}
+									{logsLoading}
+									{logsError}
+									bind:logsRef
+									bind:activeConsoleTab
+									bind:terminalTabs
+									bind:consoleExpanded
+									bind:tailLines
+									bind:logsPodName
+									bind:logsPrevious
+									{killedList}
+									killedLoading={killedLoading || !killedFetched}
+									{killedLogs}
+									{killedLogsLoading}
+									{killedLogsFailed}
+									{killedError}
+									onRetryKilledLogs={fetchKilledLogs}
+									{expandedKilled}
+									onFetchLogs={() => fetchLogs()}
+									onRetryLogs={() => fetchLogs(true)}
+									onFetchKilled={fetchKilled}
+									onToggleKilled={toggleKilled}
+									onOpenSqlShell={openSqlShell}
+									{sqlShellOpening}
+									onCloseTerminalTab={closeTerminalTab}
+									onTerminalTitle={setTerminalTitle}
+									onTerminalBell={setTerminalBell}
+									onTerminalSession={setTerminalSession}
+									{podShortName}
+								/>
+							</section>
 						{/if}
-					</div>
+					{/each}
 				</div>
 			{/if}
 
@@ -2151,137 +2196,143 @@
 					{/if}
 				</section>
 			{:else if activeTab === 'settings'}
-				<section in:swap class="db-panel db-settings">
-					<SettingsRail
-						groups={SETTINGS_RAIL}
-						activeId={settingsSection}
-						label="Database settings"
-					/>
-					<div class="db-stack">
-						{#if settingsSection === 'general'}
-							{@render facts(database)}
-						{:else if settingsSection === 'resources'}
-							{#if database.mode === 'shared'}
-								<EmptyState
-									title="Resources need a dedicated database"
-									description="A shared database runs on capacity Orchard manages."
-								>
-									{#snippet icon()}<Icon icon={Cpu} />{/snippet}
-								</EmptyState>
-							{:else}
-								<ResourceLimits
-									entity={database}
-									bind:resourceCpuMilli
-									bind:resourceMemoryBytes
-									{orgDefaultCpuMilli}
-									{orgDefaultMemoryBytes}
-									{effectiveCpuLimit}
-									{effectiveMemLimit}
-									bind:resourcesDirty
-									{savingResources}
-									onSaveResources={saveResources}
-								/>
-								{#if database.mode === 'cnpg'}
-									<StorageCard
+				<section in:swap class="db-panel">
+					<Grid align="start">
+						<GridCell span={3} md={12} sm={6}>
+							<SettingsRail
+								groups={SETTINGS_RAIL}
+								activeId={settingsSection}
+								label="Database settings"
+							/>
+						</GridCell>
+						<GridCell span={7} md={12} sm={6}>
+							<div class="db-stack">
+								{#if settingsSection === 'general'}
+									{@render facts(database)}
+								{:else if settingsSection === 'resources'}
+									{#if database.mode === 'shared'}
+										<EmptyState
+											title="Resources need a dedicated database"
+											description="A shared database runs on capacity Orchard manages."
+										>
+											{#snippet icon()}<Icon icon={Cpu} />{/snippet}
+										</EmptyState>
+									{:else}
+										<ResourceLimits
+											entity={database}
+											bind:resourceCpuMilli
+											bind:resourceMemoryBytes
+											{orgDefaultCpuMilli}
+											{orgDefaultMemoryBytes}
+											{effectiveCpuLimit}
+											{effectiveMemLimit}
+											bind:resourcesDirty
+											{savingResources}
+											onSaveResources={saveResources}
+										/>
+										{#if database.mode === 'cnpg'}
+											<StorageCard
+												{database}
+												bind:value={storageSizeDraft}
+												bind:dirty={storageDirty}
+												saving={expandingStorage}
+												warning={storageWarning}
+												onExpand={expandStorage}
+											/>
+											<ReplicasCard
+												{database}
+												bind:replicas={scaleReplicas}
+												bind:replicasDirty
+												saving={savingReplicas}
+												onScale={scaleDatabase}
+											/>
+										{/if}
+									{/if}
+								{:else if settingsSection === 'protection'}
+									<ProtectionCard
 										{database}
-										bind:value={storageSizeDraft}
-										bind:dirty={storageDirty}
-										saving={expandingStorage}
-										warning={storageWarning}
-										onExpand={expandStorage}
+										onchanged={(next) => {
+											if (!database) return;
+											database.deletionProtection = next.deletionProtection;
+											database.ddlCheckpoints = next.ddlCheckpoints;
+											database.restoreTests = next.restoreTests;
+										}}
 									/>
-									<ReplicasCard
+								{:else if settingsSection === 'availability'}
+									{#if database.mode === 'cnpg'}
+										<ReplicationCard {database} resourcesHref={hrefFor('settings', 'resources')} />
+									{:else}
+										<EmptyState title="High availability needs a dedicated database">
+											{#snippet icon()}<Icon icon={Copy} />{/snippet}
+										</EmptyState>
+									{/if}
+								{:else if settingsSection === 'pooler'}
+									{#if database.mode === 'cnpg'}
+										<PoolerCard
+											{database}
+											onchanged={(p) => {
+												if (database) database.poolerEnabled = p.enabled;
+											}}
+										/>
+									{:else}
+										<EmptyState title="The pooler needs a dedicated database">
+											{#snippet icon()}<Icon icon={Waypoints} />{/snippet}
+										</EmptyState>
+									{/if}
+								{:else if settingsSection === 'users'}
+									{#if database.mode === 'cnpg'}
+										<UsersCard {database} />
+									{:else}
+										<EmptyState title="Users need a dedicated database">
+											{#snippet icon()}<Icon icon={UserRound} />{/snippet}
+										</EmptyState>
+									{/if}
+								{:else if settingsSection === 'parameters'}
+									<SettingsTab
 										{database}
-										bind:replicas={scaleReplicas}
-										bind:replicasDirty
-										saving={savingReplicas}
-										onScale={scaleDatabase}
+										paramSchema={PARAM_SCHEMA}
+										{settingsError}
+										{settingsLoaded}
+										{settingsSaving}
+										{settingsDirty}
+										{settingsAdvisories}
+										{settingsDrift}
+										onFetchSettings={() => {
+											settingsLoaded = false;
+											fetchSettings();
+										}}
+										onSaveSettings={saveSettings}
+										savedValues={settingsLoadedValues}
+										onDiscardSettings={fetchSettings}
+										{paramValue}
+										{setParam}
 									/>
+								{:else if settingsSection === 'extensions'}
+									<ExtensionsTab
+										{database}
+										{filteredExtensions}
+										{preloadedExts}
+										extensionsLoading={!extensionsLoaded && !extensionsError}
+										{extensionsError}
+										bind:extensionSearch
+										{busyExtension}
+										onFetchExtensions={fetchExtensions}
+										onInstallExtension={installExtension}
+										onUninstallExtension={uninstallExtension}
+									/>
+								{:else if settingsSection === 'network'}
+									{@render network(database)}
+								{:else if settingsSection === 'danger'}
+									{@render danger(database)}
 								{/if}
-							{/if}
-						{:else if settingsSection === 'protection'}
-							<ProtectionCard
-								{database}
-								onchanged={(next) => {
-									if (!database) return;
-									database.deletionProtection = next.deletionProtection;
-									database.ddlCheckpoints = next.ddlCheckpoints;
-									database.restoreTests = next.restoreTests;
-								}}
-							/>
-						{:else if settingsSection === 'availability'}
-							{#if database.mode === 'cnpg'}
-								<ReplicationCard {database} resourcesHref={hrefFor('settings', 'resources')} />
-							{:else}
-								<EmptyState title="High availability needs a dedicated database">
-									{#snippet icon()}<Icon icon={Copy} />{/snippet}
-								</EmptyState>
-							{/if}
-						{:else if settingsSection === 'pooler'}
-							{#if database.mode === 'cnpg'}
-								<PoolerCard
-									{database}
-									onchanged={(p) => {
-										if (database) database.poolerEnabled = p.enabled;
-									}}
-								/>
-							{:else}
-								<EmptyState title="The pooler needs a dedicated database">
-									{#snippet icon()}<Icon icon={Waypoints} />{/snippet}
-								</EmptyState>
-							{/if}
-						{:else if settingsSection === 'users'}
-							{#if database.mode === 'cnpg'}
-								<UsersCard {database} />
-							{:else}
-								<EmptyState title="Users need a dedicated database">
-									{#snippet icon()}<Icon icon={UserRound} />{/snippet}
-								</EmptyState>
-							{/if}
-						{:else if settingsSection === 'parameters'}
-							<SettingsTab
-								{database}
-								paramSchema={PARAM_SCHEMA}
-								{settingsError}
-								{settingsLoaded}
-								{settingsSaving}
-								{settingsDirty}
-								{settingsAdvisories}
-								{settingsDrift}
-								onFetchSettings={() => {
-									settingsLoaded = false;
-									fetchSettings();
-								}}
-								onSaveSettings={saveSettings}
-								savedValues={settingsLoadedValues}
-								onDiscardSettings={fetchSettings}
-								{paramValue}
-								{setParam}
-							/>
-						{:else if settingsSection === 'extensions'}
-							<ExtensionsTab
-								{database}
-								{filteredExtensions}
-								{preloadedExts}
-								extensionsLoading={!extensionsLoaded && !extensionsError}
-								{extensionsError}
-								bind:extensionSearch
-								{busyExtension}
-								onFetchExtensions={fetchExtensions}
-								onInstallExtension={installExtension}
-								onUninstallExtension={uninstallExtension}
-							/>
-						{:else if settingsSection === 'network'}
-							{@render network(database)}
-						{:else if settingsSection === 'danger'}
-							{@render danger(database)}
-						{/if}
-					</div>
+							</div>
+						</GridCell>
+					</Grid>
 				</section>
 			{/if}
 		{/if}
 	{/if}
-</div>
+</PageLayout>
 
 {#if database}
 	<Dialog bind:open={connectOpen} title="Connect to {database.name}" size="md">
@@ -2378,60 +2429,37 @@
 	.public-address {
 		padding-top: var(--space-3);
 	}
-	.db-page {
+	.db-overview {
 		--section-r: var(--radius-card);
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-5);
-		--page-w: 100rem;
-		padding: var(--space-6) var(--page-gutter);
-	}
-	.db-page :global(.bc) {
-		align-self: flex-start;
-		width: fit-content;
-		padding: var(--space-1) var(--space-3);
-		border: 1px solid var(--border-default);
-		border-radius: var(--radius-pill);
-		background: color-mix(in srgb, var(--bg-surface) 94%, transparent);
-		box-shadow: var(--elev-1);
-	}
-	.db-overview {
-		display: grid;
-		grid-template-columns: minmax(0, 1.618fr) minmax(21rem, 1fr);
 		gap: var(--gap-card);
-		height: max(26rem, calc(100dvh - 16.875rem));
-		min-height: 0;
+		min-width: 0;
 	}
 	.db-overview[hidden] {
 		display: none;
 	}
+	.db-overview :global(.db-side > .widget:last-child) {
+		flex: 1 1 auto;
+	}
 	.db-console {
 		display: flex;
 		flex-direction: column;
+		height: 28rem;
 		min-width: 0;
-		min-height: 0;
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 		overflow: clip;
+	}
+	.db-console--alone {
+		height: max(26rem, calc(100dvh - 14rem));
 	}
 	.db-console > :global(*) {
 		flex: 1 1 auto;
 		min-height: 0;
 	}
-	.db-side > :global(.widget:last-child) {
-		flex: 1 1 auto;
-	}
-	.db-side {
-		display: flex;
-		flex-direction: column;
-		gap: var(--gap-field);
-		min-width: 0;
-		min-height: 0;
-		margin: -2px;
-		padding: 2px;
-		overflow-y: auto;
-	}
 	.db-panel {
+		--section-r: var(--radius-card);
 		min-width: 0;
 	}
 	.db-stack {
@@ -2439,26 +2467,5 @@
 		flex-direction: column;
 		gap: var(--gap-field);
 		min-width: 0;
-	}
-	.db-settings {
-		display: grid;
-		grid-template-columns: 12rem minmax(0, 1fr);
-		gap: var(--gap-group);
-		align-items: start;
-	}
-	@media (max-width: 64rem) {
-		.db-overview {
-			grid-template-columns: minmax(0, 1fr);
-			height: auto;
-		}
-		.db-console {
-			height: 32rem;
-		}
-	}
-	@media (max-width: 900px) {
-		.db-settings {
-			grid-template-columns: 1fr;
-			gap: var(--gap-card);
-		}
 	}
 </style>

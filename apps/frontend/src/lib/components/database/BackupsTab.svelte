@@ -37,7 +37,7 @@
 		Widget,
 		List,
 		ListRow,
-		SectionTitle,
+		Section,
 		SettingRow,
 		SettingsList,
 		RelativeTime,
@@ -965,8 +965,7 @@
 		</Widget>
 
 		{#if shownOps.length > 0}
-			<section class="history" aria-label="Operations">
-				<SectionTitle title="Operations" size="md" />
+			<Section title="Operations">
 				<List label="Operations">
 					{#each shownOps as op (op.id)}
 						{@const meta = opStatus(op)}
@@ -1045,16 +1044,10 @@
 						</ListRow>
 					{/each}
 				</List>
-			</section>
+			</Section>
 		{/if}
 
-		<section class="history" aria-label="Restore points">
-			<SectionTitle title="Restore points" size="md" count={points.length || undefined}>
-				{#snippet actions()}
-					{#if completed.length > 0}<span class="kept">{keptLabel}</span>{/if}
-				{/snippet}
-			</SectionTitle>
-
+		<Section title="Restore points" detail={completed.length > 0 ? keptLabel : undefined}>
 			{#if backupsLoading && points.length === 0}
 				<span class="sr-only" role="status">Loading restore points</span>
 				<Skeleton><List>{@render restorePoints(SAMPLE)}</List></Skeleton>
@@ -1088,23 +1081,21 @@
 					{@render restorePoints(points)}
 				</List>
 			{/if}
-		</section>
+		</Section>
 
 		{#if summaryWaiting || completed.length > 0}
-			<section class="history" aria-label="Restore tests">
-				<SectionTitle title="Restore tests" size="md">
-					{#snippet actions()}
-						<Button
-							size="sm"
-							icon={FlaskConical}
-							loading={testing}
-							disabled={summaryWaiting || testRunning}
-							onclick={startTest}
-						>
-							Test this backup
-						</Button>
-					{/snippet}
-				</SectionTitle>
+			<Section title="Restore tests">
+				{#snippet actions()}
+					<Button
+						size="sm"
+						icon={FlaskConical}
+						loading={testing}
+						disabled={summaryWaiting || testRunning}
+						onclick={startTest}
+					>
+						Test this backup
+					</Button>
+				{/snippet}
 				{#if summaryWaiting}
 					<span class="sr-only" role="status">Loading restore tests</span>
 					<Skeleton><List>{@render testRows(SAMPLE_TESTS)}</List></Skeleton>
@@ -1123,7 +1114,7 @@
 						{@render testRows(restoreTests.slice(0, 5))}
 					</List>
 				{/if}
-			</section>
+			</Section>
 		{/if}
 	{/if}
 </div>
@@ -1331,18 +1322,6 @@
 	.cron > :global(:first-child) {
 		flex: 1 1 auto;
 		min-width: 0;
-	}
-	.history {
-		display: flex;
-		flex-direction: column;
-		gap: var(--gap-row);
-		min-width: 0;
-	}
-	.kept {
-		font-size: var(--text-callout);
-		color: var(--text-faint);
-		font-variant-numeric: tabular-nums;
-		--rond: var(--rond-data);
 	}
 	.failed {
 		font-weight: var(--weight-semibold);

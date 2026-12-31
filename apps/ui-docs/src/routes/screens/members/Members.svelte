@@ -3,20 +3,24 @@
     AccessMenu,
     Avatar,
     AvatarEdit,
+    Badge,
     Breadcrumbs,
     Button,
-    Card,
     Dialog,
     Dropdown,
     EmptyState,
     Field,
+    Grid,
+    GridCell,
     IconButton,
     Input,
+    PageHeader,
+    PageLayout,
     Popover,
-    ResourceHeader,
     SearchField,
+    Section,
     SegmentedControl,
-    SettingsShell,
+    SettingsRail,
     Skeleton,
     Table,
     Textarea,
@@ -28,6 +32,7 @@
     lift
   } from '@orchardlabs/ui';
   import { Ban, ChevronsUpDown, Mail, Pencil, UserCheck, UserPlus, Users, X } from 'lucide-svelte';
+  import type { Snippet } from 'svelte';
   import Shell from '../Shell.svelte';
 
   let {
@@ -141,30 +146,6 @@
           }
         ];
 
-  const memberColumns: TableColumn<Member>[] = [
-    {
-      id: 'member',
-      label: 'Member',
-      width: 'minmax(12rem, 1fr)',
-      sortable: true,
-      sortValue: (member) => member.name.toLowerCase()
-    },
-    { id: 'access', label: 'Access', width: '9.5rem' },
-    {
-      id: 'role',
-      label: 'Role',
-      width: '10rem',
-      sortable: true,
-      sortValue: (member) => ORDER.indexOf(member.role)
-    },
-    { id: 'actions', width: '11rem', align: 'end' }
-  ];
-  const inviteColumns: TableColumn<Invitation>[] = [
-    { id: 'member', width: 'minmax(12rem, 1fr)' },
-    { id: 'access', width: '9.5rem' },
-    { id: 'role', width: '10rem' },
-    { id: 'actions', width: '11rem', align: 'end' }
-  ];
   const inviteRoles = (['member', 'admin', 'owner'] as Role[]).map((value) => ({
     value,
     label: ROLES[value].label
@@ -179,6 +160,29 @@
   let search = $state('');
   let sort = $state<TableSort | null>(null);
   let openAccess = $state<string | null>(null);
+  const memberColumns = $derived<TableColumn<Member>[]>([
+    {
+      id: 'member',
+      label: 'Member',
+      width: 'minmax(0, 1fr)',
+      sortable: true,
+      sortValue: (member) => member.name.toLowerCase()
+    },
+    { id: 'access', label: 'Access', width: '9.5rem', from: 'sm' },
+    {
+      id: 'role',
+      label: 'Role',
+      width: 'clamp(6.25rem, (100cqi - 30rem) * 100, 9.5rem)',
+      sortable: true,
+      sortValue: (member) => ORDER.indexOf(member.role)
+    },
+    { id: 'actions', width: '3rem', align: 'end' }
+  ]);
+  const inviteColumns = $derived<TableColumn<Invitation>[]>([
+    { id: 'member', width: 'minmax(0, 1fr)' },
+    { id: 'role', width: '10rem', from: 'sm' },
+    { id: 'actions', width: '5rem', align: 'end' }
+  ]);
 
   let inviting = $state(false);
   let invite = $state({ email: '', role: 'member' });
@@ -384,12 +388,15 @@
   }
 </script>
 
-{#snippet who(title: string, detail: string, image: string | null)}
-  <span class="flex min-w-0 items-center gap-3 py-2.5">
+{#snippet who(title: string, detail: string, image: string | null, more?: Snippet)}
+  <span class="flex min-w-0 items-center gap-3 py-2">
     <span class="flex shrink-0"><Avatar user={{ name: title, imageUrl: image }} size={32} /></span>
-    <span class="flex min-w-0 flex-col gap-0.5">
+    <span class="flex min-w-0 flex-col">
       <span class="truncate text-body font-medium text-fg" {@attach tip(() => title)}>{title}</span>
-      <span class="truncate text-callout text-muted" {@attach tip(() => detail)}>{detail}</span>
+      <span class="truncate text-callout text-muted" data-truncates {@attach tip(() => detail)}
+        >{detail}</span
+      >
+      {#if more}<span class="flex min-w-0 @[30rem]:hidden">{@render more()}</span>{/if}
     </span>
   </span>
 {/snippet}
@@ -462,233 +469,250 @@
   </Popover>
 {/snippet}
 
+{#snippet access(member: Member, place: 'column' | 'name' = 'column')}
+  {@const key = `${place}:${member.id}`}
+  {#if member.role === 'owner' || member.role === 'admin'}
+    <Tooltip text="Owners and admins can open every project">
+      <span class="text-callout whitespace-nowrap text-muted">All projects</span>
+    </Tooltip>
+  {:else if member.role === 'security_manager'}
+    <Tooltip text="Security managers can see every project">
+      <span class="text-callout whitespace-nowrap text-muted">All projects</span>
+    </Tooltip>
+  {:else if member.projects.length || openAccess === key}
+    <span class="-ms-2 flex">
+      <AccessMenu
+        bind:open={
+          () => openAccess === key,
+          (open) => {
+            if (open) openAccess = key;
+            else if (openAccess === key) openAccess = null;
+          }
+        }
+        label="Projects {member.name} was added to"
+        summary="{member.projects.length} {member.projects.length === 1 ? 'project' : 'projects'}"
+        empty="No projects"
+        searchPlaceholder="Search projects"
+        items={member.projects.map((project) => ({
+          ...project,
+          href: '/screens/project'
+        }))}
+        onrevoke={(item) => revoke(member, item.id)}
+      />
+    </span>
+  {:else}
+    <span class="text-callout whitespace-nowrap text-faint">No projects</span>
+  {/if}
+{/snippet}
+
+{#snippet role(member: Member)}
+  <span class="-ms-2 flex">
+    <Dropdown
+      bind:value={() => member.role, (role) => setRole(member, role)}
+      options={rolesFor(member)}
+      placement="bottom-start"
+      ariaLabel="Role for {member.name}"
+    >
+      {#snippet trigger(attrs)}
+        <Button
+          {...attrs}
+          variant="ghost"
+          size="sm"
+          iconRight={ChevronsUpDown}
+          aria-label="Role for {member.name}: {ROLES[member.role].label}"
+        >
+          {ROLES[member.role].label}
+        </Button>
+      {/snippet}
+    </Dropdown>
+  </span>
+{/snippet}
+
 <Shell>
-  <SettingsShell {groups} activeId="members" label="Organization settings">
-    {#snippet trail()}
+  <PageLayout>
+    {#snippet header()}
       <Breadcrumbs
         crumbs={[{ label: 'Home', href: '/screens/your-apps' }, { label: 'Settings' }]}
       />
-    {/snippet}
-
-    {#snippet header()}
-      <ResourceHeader title={org.name}>
-        {#snippet leading()}
+      <PageHeader title={org.name} collapse={false}>
+        {#snippet icon()}
           <AvatarEdit
             label="Change organization logo"
+            size={32}
             removable={!!logo}
             onchange={changeLogo}
             onremove={removeLogo}
           >
-            <Avatar user={{ name: org.name, imageUrl: logo }} alt={org.name} size={64} />
+            <Avatar user={{ name: org.name, imageUrl: logo }} alt={org.name} size={32} />
           </AvatarEdit>
         {/snippet}
+        {#snippet badge()}<Badge>Enterprise plan</Badge>{/snippet}
         {#snippet actions()}
           <Button icon={Pencil} onclick={edit}>Edit</Button>
         {/snippet}
-        {#snippet facts()}
-          <span>ysws</span>
-          {#if org.description}<span>{org.description}</span>{/if}
-          <span>Owner</span>
-          <span>Enterprise plan</span>
-          {#if ready}
-            <a {@attach lift('text')} class={factLink} href="/screens/members"
-              >{members.length} {members.length === 1 ? 'member' : 'members'}</a
-            >
-            {#if invitations.length}
+        {#snippet meta()}
+          <div class="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
+            <span>ysws</span>
+            {#if org.description}<span class="min-w-0 truncate">{org.description}</span>{/if}
+            <span>Owner</span>
+            {#if ready}
               <a {@attach lift('text')} class={factLink} href="/screens/members"
-                >{invitations.length} pending {invitations.length === 1 ? 'invite' : 'invites'}</a
+                >{members.length} {members.length === 1 ? 'member' : 'members'}</a
               >
+              {#if invitations.length}
+                <a {@attach lift('text')} class={factLink} href="/screens/members"
+                  >{invitations.length} pending {invitations.length === 1 ? 'invite' : 'invites'}</a
+                >
+              {/if}
+            {:else if view === 'loading'}
+              <Skeleton><span class={factLink}>{members.length} members</span></Skeleton>
+              <Skeleton><span class={factLink}>{invitations.length} pending invite</span></Skeleton>
             {/if}
-          {:else if view === 'loading'}
-            <Skeleton><span class={factLink}>{members.length} members</span></Skeleton>
-            <Skeleton><span class={factLink}>{invitations.length} pending invite</span></Skeleton>
-          {/if}
+          </div>
         {/snippet}
-      </ResourceHeader>
+      </PageHeader>
     {/snippet}
 
-    {#if view === 'error'}
-      <EmptyState
-        kind="error"
-        title="Couldn't load members"
-        description="Try again. If it keeps failing, tell whoever runs your Orchard."
-        onretry={retry}
-      />
-    {:else}
-      <Card title="Members" flush>
-        {#snippet actions()}
-          {#if !alone}
-            <div class="hidden @3xl:flex min-[64.0625rem]:flex">
-              {#if ready}{@render roleFilter()}{:else}
-                <Skeleton class="flex">{@render roleFilter()}</Skeleton>
-              {/if}
-            </div>
-            <div class="w-36 sm:w-52">
-              <SearchField
-                id="member-search"
-                size="sm"
-                placeholder="Search members"
-                disabled={!ready}
-                bind:value={search}
-              />
-            </div>
-            {@render invitePopover(false)}
-          {/if}
-        {/snippet}
-
-        <Table
-          columnMin="0"
-          columns={memberColumns}
-          rows={ready ? visible : []}
-          rowKey={(member) => member.id}
-          bind:sort
-          inset={false}
-          label="Members"
-          loading={!ready}
-          sample={visible}
-        >
-          {#snippet empty()}
+    <Grid align="start">
+      <GridCell span={3} sm={6}>
+        <SettingsRail {groups} activeId="members" label="Organization settings" />
+      </GridCell>
+      <GridCell span={7} md={9} sm={6}>
+        <div class="flex min-w-0 flex-col gap-(--gap-group)">
+          {#if view === 'error'}
             <EmptyState
-              size="sm"
-              kind="filtered"
-              title={search.trim()
-                ? `No members match “${search.trim()}”`
-                : 'No members with this role'}
-              clearLabel={picked === 'all' ? 'Clear search' : undefined}
-              onclear={clearFilters}
+              kind="error"
+              title="Couldn't load members"
+              description="Try again. If it keeps failing, tell whoever runs your Orchard."
+              onretry={retry}
             />
-          {/snippet}
-          {#snippet cell(member, column)}
-            {#if column.id === 'member'}
-              {@render who(
-                member.name,
-                member.off ? `${member.email} · Access turned off` : member.email,
-                member.image
-              )}
-            {:else if column.id === 'access'}
-              {#if member.role === 'owner' || member.role === 'admin'}
-                <Tooltip text="Owners and admins can open every project">
-                  <span class="text-callout whitespace-nowrap text-muted">All projects</span>
-                </Tooltip>
-              {:else if member.role === 'security_manager'}
-                <Tooltip text="Security managers can see every project">
-                  <span class="text-callout whitespace-nowrap text-muted">All projects</span>
-                </Tooltip>
-              {:else if member.projects.length || openAccess === member.id}
-                <span class="-ms-2.5 flex">
-                  <AccessMenu
-                    bind:open={
-                      () => openAccess === member.id,
-                      (open) => {
-                        if (open) openAccess = member.id;
-                        else if (openAccess === member.id) openAccess = null;
-                      }
-                    }
-                    label="Projects {member.name} was added to"
-                    summary="{member.projects.length} {member.projects.length === 1
-                      ? 'project'
-                      : 'projects'}"
-                    empty="No projects"
-                    searchPlaceholder="Search projects"
-                    items={member.projects.map((project) => ({
-                      ...project,
-                      href: '/screens/project'
-                    }))}
-                    onrevoke={(item) => revoke(member, item.id)}
-                  />
-                </span>
-              {:else}
-                <span class="text-callout whitespace-nowrap text-faint">No projects</span>
-              {/if}
-            {:else if column.id === 'role'}
-              <span class="-ms-2.5 flex">
-                <Dropdown
-                  bind:value={() => member.role, (role) => setRole(member, role)}
-                  options={rolesFor(member)}
-                  placement="bottom-start"
-                  ariaLabel="Role for {member.name}"
-                >
-                  {#snippet trigger(attrs)}
-                    <Button
-                      {...attrs}
-                      variant="ghost"
+          {:else}
+            <Section title="Members">
+              {#snippet actions()}
+                {#if !alone}
+                  <div class="hidden @3xl:flex">
+                    {#if ready}{@render roleFilter()}{:else}
+                      <Skeleton class="flex">{@render roleFilter()}</Skeleton>
+                    {/if}
+                  </div>
+                  <div class="w-36 @5xl:w-52">
+                    <SearchField
+                      id="member-search"
                       size="sm"
-                      iconRight={ChevronsUpDown}
-                      aria-label="Role for {member.name}: {ROLES[member.role].label}"
-                    >
-                      {ROLES[member.role].label}
-                    </Button>
-                  {/snippet}
-                </Dropdown>
-              </span>
-            {:else if member.role !== 'owner'}
-              <Button
-                variant="ghost"
-                size="sm"
-                icon={member.off ? UserCheck : Ban}
-                aria-label="Turn {member.off ? 'on' : 'off'} access for {member.name}"
-                onclick={() => (member.off ? turnOn(member) : turnOff(member))}
-              >
-                {member.off ? 'Turn on access' : 'Turn off access'}
-              </Button>
-            {/if}
-          {/snippet}
-        </Table>
-        {#if alone}
-          <EmptyState
-            size="sm"
-            title="Nobody else has joined"
-            description="People you invite can deploy apps and read logs."
-          >
-            {#snippet icon()}<Users />{/snippet}
-            {@render invitePopover(true)}
-          </EmptyState>
-        {/if}
-      </Card>
+                      placeholder="Search members"
+                      disabled={!ready}
+                      bind:value={search}
+                    />
+                  </div>
+                  {@render invitePopover(false)}
+                {/if}
+              {/snippet}
 
-      {#if invitations.length}
-        <Card title="Pending invitations" flush>
-          <Table
-            columnMin="0"
-            columns={inviteColumns}
-            rows={ready ? invitations : []}
-            loading={!ready}
-            sample={invitations}
-            rowKey={(invitation) => invitation.email}
-            inset={false}
-            label="Pending invitations"
-          >
-            {#snippet cell(invitation, column)}
-              {#if column.id === 'member'}
-                {@render who(
-                  invitation.email,
-                  `Invited ${day.format(invitation.sent)} · expires ${day.format(invitation.sent + 7 * DAY)}`,
-                  invitation.image
-                )}
-              {:else if column.id === 'role'}
-                <span class="text-callout text-muted">{ROLES[invitation.role].label}</span>
-              {:else if column.id === 'actions'}
-                <span class="flex items-center gap-1">
-                  <IconButton
+              <Table
+                columnMin="0"
+                columns={memberColumns}
+                rows={ready ? visible : []}
+                rowKey={(member) => member.id}
+                bind:sort
+                label="Members"
+                loading={!ready}
+                sample={visible}
+              >
+                {#snippet empty()}
+                  <EmptyState
                     size="sm"
-                    icon={Mail}
-                    label="Resend the invitation to {invitation.email}"
-                    onclick={() => resend(invitation)}
+                    kind="filtered"
+                    title={search.trim()
+                      ? `No members match “${search.trim()}”`
+                      : 'No members with this role'}
+                    clearLabel={picked === 'all' ? 'Clear search' : undefined}
+                    onclear={clearFilters}
                   />
-                  <IconButton
-                    size="sm"
-                    icon={X}
-                    label="Cancel the invitation to {invitation.email}"
-                    onclick={() => cancel(invitation.email)}
-                  />
-                </span>
+                {/snippet}
+                {#snippet cell(member, column)}
+                  {#if column.id === 'member'}
+                    {#snippet under()}{@render access(member, 'name')}{/snippet}
+                    {@render who(
+                      member.name,
+                      member.off ? `${member.email} · Access turned off` : member.email,
+                      member.image,
+                      under
+                    )}
+                  {:else if column.id === 'access'}
+                    {@render access(member)}
+                  {:else if column.id === 'role'}
+                    {@render role(member)}
+                  {:else if member.role !== 'owner'}
+                    <IconButton
+                      size="sm"
+                      icon={member.off ? UserCheck : Ban}
+                      label="Turn {member.off ? 'on' : 'off'} access for {member.name}"
+                      onclick={() => (member.off ? turnOn(member) : turnOff(member))}
+                    />
+                  {/if}
+                {/snippet}
+              </Table>
+              {#if alone}
+                <EmptyState
+                  size="sm"
+                  title="Nobody else has joined"
+                  description="People you invite can deploy apps and read logs."
+                >
+                  {#snippet icon()}<Users />{/snippet}
+                  {@render invitePopover(true)}
+                </EmptyState>
               {/if}
-            {/snippet}
-          </Table>
-        </Card>
-      {/if}
-    {/if}
-  </SettingsShell>
+            </Section>
+
+            {#if invitations.length}
+              <Section title="Pending invitations">
+                <Table
+                  columnMin="0"
+                  columns={inviteColumns}
+                  rows={ready ? invitations : []}
+                  loading={!ready}
+                  sample={invitations}
+                  rowKey={(invitation) => invitation.email}
+                  label="Pending invitations"
+                >
+                  {#snippet cell(invitation, column)}
+                    {#if column.id === 'member'}
+                      {#snippet under()}
+                        <span class="text-callout text-muted">{ROLES[invitation.role].label}</span>
+                      {/snippet}
+                      {@render who(
+                        invitation.email,
+                        `Invited ${day.format(invitation.sent)} · expires ${day.format(invitation.sent + 7 * DAY)}`,
+                        invitation.image,
+                        under
+                      )}
+                    {:else if column.id === 'role'}
+                      <span class="text-callout text-muted">{ROLES[invitation.role].label}</span>
+                    {:else if column.id === 'actions'}
+                      <span class="flex items-center gap-1">
+                        <IconButton
+                          size="sm"
+                          icon={Mail}
+                          label="Resend the invitation to {invitation.email}"
+                          onclick={() => resend(invitation)}
+                        />
+                        <IconButton
+                          size="sm"
+                          icon={X}
+                          label="Cancel the invitation to {invitation.email}"
+                          onclick={() => cancel(invitation.email)}
+                        />
+                      </span>
+                    {/if}
+                  {/snippet}
+                </Table>
+              </Section>
+            {/if}
+          {/if}
+        </div>
+      </GridCell>
+    </Grid>
+  </PageLayout>
 </Shell>
 
 <Dialog bind:open={editing} size="sm" title="Edit organization">

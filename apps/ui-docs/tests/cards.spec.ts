@@ -130,7 +130,7 @@ test('delete waits in the actions menu', async ({ page }) => {
   await expect(card).toHaveCount(0);
 });
 
-for (const path of ['/components/jobs/job-card', '/screens/jobs'])
+for (const path of ['/components/jobs/job-card'])
   test(`job cards say their status by the name on ${path}`, everyMode, async ({ page }) => {
     await gotoDocs(page, path);
     await settled(page);
@@ -162,31 +162,66 @@ for (const path of ['/components/jobs/job-card', '/screens/jobs'])
     }
   });
 
-test('usage tiles keep their numbers on one line', everyMode, async ({ page }) => {
+test('job rows say their status by the name on /screens/jobs', everyMode, async ({ page }) => {
+  await gotoDocs(page, '/screens/jobs');
+  await settled(page);
+  const rows = await page.locator('main [data-lift=row]').evaluateAll((all) =>
+    all.map((row) => {
+      const box = (el: Element) => el.getBoundingClientRect();
+      const at = box(row);
+      const name = box(row.querySelector('.title')!);
+      const badges = [...row.querySelectorAll('.sb')].map(box);
+      const shown = [...row.querySelectorAll('.content, .end')].map(box);
+      return {
+        badges: badges.length,
+        toName: badges.map((badge) => badge.left - name.right),
+        left: Math.min(...shown.map(({ left }) => left)) - at.left,
+        right: at.right - Math.max(...shown.map(({ right }) => right)),
+        spill: shown.some(
+          ({ right, bottom }) => right > at.right + 0.5 || bottom > at.bottom + 0.5
+        ),
+        bare: row.querySelectorAll('.lucide-trash-2, .lucide-trash2, .lucide-x').length
+      };
+    })
+  );
+  expect(rows.length).toBeGreaterThan(0);
+  for (const row of rows) {
+    expect(row.badges).toBeLessThanOrEqual(1);
+    for (const gap of row.toName) expect(gap).toBeCloseTo(8, 0);
+    expect(row.left).toBeCloseTo(16, 0);
+    expect(row.right).toBeCloseTo(16, 0);
+    expect(row.spill).toBe(false);
+    expect(row.bare).toBe(0);
+  }
+});
+
+test('usage figures keep their numbers on one line', everyMode, async ({ page }) => {
   await gotoDocs(page, '/screens/usage');
   await settled(page);
-  const tiles = await page.locator('main .widget:has(> .metric)').evaluateAll((all) =>
+  const tiles = await page.locator('main [data-surface=card]:has(> .stats)').evaluateAll((all) =>
     all.map((tile) => {
       const at = tile.getBoundingClientRect();
-      const inner = tile.querySelector('.metric')!.getBoundingClientRect();
-      const value = tile.querySelector('.value')!.getBoundingClientRect();
+      const inner = tile.querySelector('.stats')!.getBoundingClientRect();
+      const value = tile.querySelector('.value')!;
+      const label = tile.querySelector('.label')!.getBoundingClientRect();
       return {
         row: Math.round(at.top),
-        value: value.bottom - at.top,
-        pads: [
-          inner.top - at.top,
-          at.bottom - inner.bottom,
-          inner.left - at.left,
-          at.right - inner.right
-        ]
+        label: label.top - at.top,
+        lines: value.getClientRects().length,
+        tall: value.getBoundingClientRect().height - parseFloat(getComputedStyle(value).lineHeight),
+        pads: [inner.top - at.top, inner.left - at.left, at.right - inner.right],
+        foot: at.bottom - inner.bottom
       };
     })
   );
   expect(tiles.length).toBeGreaterThan(1);
   for (const tile of tiles) {
     for (const pad of tile.pads) expect(pad).toBeCloseTo(20, 0);
+    expect(tile.foot).toBeGreaterThanOrEqual(19.5);
+    expect(tile.lines).toBe(1);
+    expect(tile.tall).toBeLessThanOrEqual(0.5);
     const beside = tiles.filter(({ row }) => row === tile.row);
-    for (const other of beside) expect(Math.abs(other.value - tile.value)).toBeLessThanOrEqual(0.5);
+    for (const other of beside) expect(Math.abs(other.label - tile.label)).toBeLessThanOrEqual(0.5);
   }
 });
 

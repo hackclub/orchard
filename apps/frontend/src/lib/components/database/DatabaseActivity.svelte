@@ -1,7 +1,17 @@
 <script lang="ts">
 	import { apiFetch } from '$lib/stores';
 	import { Activity } from '@lucide/svelte';
-	import { Button, EmptyState, Skeleton, Sparkline, Widget, Icon } from '@orchardlabs/ui';
+	import {
+		Button,
+		EmptyState,
+		Skeleton,
+		Sparkline,
+		StatGroup,
+		Table,
+		TimeChart,
+		Widget,
+		Icon
+	} from '@orchardlabs/ui';
 
 	let {
 		databaseId,
@@ -40,20 +50,16 @@
 		return () => clearInterval(timer);
 	});
 
+	const perSecond = (v: number) => (v >= 100 ? Math.round(v).toLocaleString() : v.toFixed(1));
+
 	const ROWS = [
 		{
 			id: 'tps',
 			label: 'Transactions',
-			format: (v: number) => (v >= 100 ? Math.round(v).toLocaleString() : v.toFixed(1)),
+			format: perSecond,
 			unit: '/s'
 		},
 		{ id: 'cacheHit', label: 'Cache hit', format: (v: number) => v.toFixed(1), unit: '%' },
-		{
-			id: 'connections',
-			label: 'Connections',
-			format: (v: number) => String(Math.round(v)),
-			unit: ''
-		},
 		{ id: 'cpu', label: 'CPU', format: (v: number) => String(Math.round(v)), unit: 'm' },
 		{
 			id: 'mem',
@@ -77,6 +83,16 @@
 			return [{ ...row, value: row.format(last), unit, values: points.map((p) => p.y), tone }];
 		})
 	);
+
+	const COLUMNS = [
+		{ id: 'label', label: 'Measure', width: 'minmax(max-content, 1fr)' },
+		{ id: 'value', label: 'Now', width: 'max-content', align: 'end' as const },
+		{ id: 'trend', label: 'Last hour', width: 'minmax(4rem, 12rem)' }
+	];
+	const CHART = 176;
+	const lead = $derived(rows.find((row) => row.id === 'tps'));
+	const rest = $derived(rows.filter((row) => row.id !== 'tps'));
+	const drawn = $derived(data?.tps ?? []);
 </script>
 
 {#snippet details()}
@@ -84,22 +100,66 @@
 {/snippet}
 
 {#snippet list()}
-	<ul class="rows">
-		{#each rows as row (row.id)}
-			<li class="row">
+	<Table
+		columns={COLUMNS}
+		rows={rest}
+		rowKey={(row) => row.id}
+		label="Other activity in the last hour"
+		columnMin="0"
+		compact
+		inset
+	>
+		{#snippet cell(row, column)}
+			{#if column.id === 'label'}
 				<span class="label">{row.label}</span>
+			{:else if column.id === 'value'}
 				<span class="value">{row.value}<span class="unit">{row.unit}</span></span>
+			{:else}
 				<span class="trend">
 					<Sparkline
 						values={row.values}
-						height={24}
+						height={16}
 						tone={row.tone}
 						label="{row.label} over the last hour"
 					/>
 				</span>
-			</li>
-		{/each}
-	</ul>
+			{/if}
+		{/snippet}
+	</Table>
+{/snippet}
+
+{#snippet figures(waiting: boolean)}
+	<div class="activity">
+		{#if lead}
+			<StatGroup
+				label={lead.label}
+				value={lead.value}
+				unit={lead.unit}
+				size="hero"
+				status={waiting ? 'loading' : 'ready'}
+				chartHeight={CHART}
+			>
+				{#snippet chart()}
+					{#if drawn.length > 1}
+						<TimeChart
+							series={[{ id: 'tps', label: 'Per second', points: drawn, tone: 'neutral' }]}
+							from={drawn[0].x}
+							to={drawn[drawn.length - 1].x}
+							format={(v: number) => `${perSecond(v)}/s`}
+							height={CHART}
+							label="Transactions over the last hour"
+							display="areas"
+						/>
+					{/if}
+				{/snippet}
+			</StatGroup>
+		{/if}
+		{#if waiting}
+			<Skeleton>{@render list()}</Skeleton>
+		{:else}
+			{@render list()}
+		{/if}
+	</div>
 {/snippet}
 
 <Widget title="Activity" meta={details} fill>
@@ -107,9 +167,9 @@
 		<EmptyState kind="error" size="sm" title="Couldn't load activity" onretry={load} />
 	{:else if !data}
 		<span class="sr-only" role="status">Loading activity</span>
-		<Skeleton class="waiting">{@render list()}</Skeleton>
+		{@render figures(true)}
 	{:else if rows.length}
-		{@render list()}
+		{@render figures(false)}
 	{:else}
 		<EmptyState size="sm" title="No activity in the last hour">
 			{#snippet icon()}<Icon icon={Activity} />{/snippet}
@@ -118,34 +178,19 @@
 </Widget>
 
 <style>
-	:global(.widget .waiting) {
-		height: 100%;
-	}
-	.rows {
+	.activity {
+		container: db-activity / inline-size;
 		display: flex;
 		flex-direction: column;
-		height: 100%;
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-	.row {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto 6rem;
-		align-items: center;
-		column-gap: var(--gap-card);
-		flex: 1 1 auto;
-		min-height: var(--control-sm);
-		max-height: 3.5rem;
-		margin-inline: calc(var(--card-pad) * -1);
-		padding-inline: var(--card-pad);
-	}
-	.row + .row {
-		box-shadow: inset 0 1px 0 var(--border-default);
+		gap: var(--gap-row);
+		min-width: 0;
 	}
 	.label {
+		overflow: hidden;
 		font-size: var(--text-callout);
 		color: var(--text-muted);
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 	.value {
 		font-size: var(--text-callout);
@@ -162,6 +207,7 @@
 	}
 	.trend {
 		display: block;
+		width: 100%;
 		min-width: 0;
 	}
 </style>

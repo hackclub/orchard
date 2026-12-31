@@ -2,20 +2,24 @@
   import { onDestroy } from 'svelte';
   import {
     AppIcon,
+    Alert,
     Button,
     EmptyState,
+    Grid,
+    GridCell,
     ItemCard,
     ItemGroup,
     ItemLine,
     LiquidNewButton,
     MenuItem,
-    NeedsAttention,
-    Page,
+    PageHeader,
+    PageLayout,
     RecentBuilds,
     RelativeTime,
     SearchField,
     SegmentedControl,
     Skeleton,
+    Sparkline,
     resourceStatus,
     statusMeta,
     toasts,
@@ -50,6 +54,7 @@
     status: string;
     detail?: string;
     host?: string;
+    cpu: number[];
     at: number;
   };
   type Project = {
@@ -65,6 +70,17 @@
   const ago = (minutes: number) => now - minutes * 60_000 - 10_000;
   const DAY = 1440;
 
+  const cpuOf = (id: string, failing = false) => {
+    const seed = [...id].reduce((sum, letter) => sum + letter.charCodeAt(0), 0);
+    return Array.from({ length: 24 }, (_, i) =>
+      failing
+        ? (i + seed) % 6 < 4
+          ? 180 + ((i * 37) % 60)
+          : 0
+        : Math.round(30 + (seed % 90) + 18 * Math.sin((i + seed) / 3) + ((seed * (i + 7)) % 14))
+    );
+  };
+
   const app = (id: string, name: string, minutes: number, host?: string, status = 'running') => ({
     id,
     name,
@@ -72,6 +88,7 @@
     status,
     host,
     detail: host ?? 'main',
+    cpu: cpuOf(id, status === 'crashing'),
     at: ago(minutes)
   });
   const database = (id: string, name: string, minutes: number, detail = 'app · cnpg') => ({
@@ -80,6 +97,7 @@
     kind: 'database' as const,
     status: 'ready',
     detail,
+    cpu: cpuOf(id),
     at: ago(minutes)
   });
 
@@ -229,18 +247,19 @@
       .filter((project) => project.items.length)
   );
   const failing = $derived(
-    projects.flatMap(({ items }) =>
+    projects.flatMap(({ name, items }) =>
       items
         .filter(({ status }) => resourceStatus(status).kind === 'error')
         .map((item) => ({
           id: item.id,
           title: item.name,
-          reason: resourceStatus(item.status).label,
-          href: '/screens/app',
-          icon: Box
+          project: name,
+          reason: resourceStatus(item.status).label
         }))
     )
   );
+  const engine = (entry: Item) => (entry.detail === 'redis' ? 'Redis' : 'Postgres');
+  const cpuNow = (entry: Item) => `${entry.cpu[entry.cpu.length - 1]}m`;
 
   const plural = (count: number, one: string) => `${count} ${one}${count === 1 ? '' : 's'}`;
 
@@ -302,23 +321,31 @@
   <AppIcon name={build.context ?? build.title} kind="project" icon={build.image} {size} />
 {/snippet}
 
-{#snippet recent()}
-  {#if failing.length}<NeedsAttention items={failing} />{/if}
-  <RecentBuilds {builds} meta="Today" {mark} />
-{/snippet}
-
 {#snippet side()}
   {#if view === 'loading'}
-    <Skeleton class="flex flex-col gap-4">{@render recent()}</Skeleton>
+    <Skeleton><RecentBuilds {builds} meta="Today" {mark} /></Skeleton>
   {:else}
-    <div class="flex flex-col gap-4">{@render recent()}</div>
+    <RecentBuilds {builds} meta="Today" {mark} />
   {/if}
 {/snippet}
 
 {#snippet item(entry: Item)}
   {@const isApp = entry.kind === 'app'}
   {@const href = isApp ? '/screens/app' : '/screens/database'}
+  {@const status = resourceStatus(entry.status)}
+  {@const calm = status.kind === 'success' || status.kind === 'neutral'}
+  {@const place = isApp ? entry.detail : engine(entry)}
   {#snippet meta()}<RelativeTime date={entry.at} />{/snippet}
+  {#snippet chart()}
+    <Sparkline values={entry.cpu} height={16} tone="neutral" label="CPU, last hour" />
+  {/snippet}
+  {#snippet reading()}
+    <span class="flex items-center gap-3">
+      <span class="hidden w-12 @md:block">{@render chart()}</span>
+      <span class="hidden w-10 text-right @xl:block">{cpuNow(entry)}</span>
+      <span class="w-18 text-right"><RelativeTime date={entry.at} /></span>
+    </span>
+  {/snippet}
   {#snippet menu()}
     <MenuItem href="/screens/app">View deploys</MenuItem>
     {#if entry.host}
@@ -329,20 +356,22 @@
     <ItemLine
       name={entry.name}
       icon={isApp ? Box : Database}
-      status={resourceStatus(entry.status)}
-      detail={entry.detail}
+      {status}
+      detail={calm ? `${status.label} · ${place}` : place}
       {href}
-      {meta}
+      meta={reading}
     />
   {:else}
     <ItemCard
       name={entry.name}
       icon={isApp ? Box : Database}
       image={isApp ? undefined : '/screens/postgres.svg'}
-      status={resourceStatus(entry.status)}
-      detail={entry.detail}
+      {status}
+      detail={place}
       {href}
       {meta}
+      {chart}
+      value={cpuNow(entry)}
       actions={isApp
         ? [
             ...(entry.host
@@ -357,25 +386,18 @@
 {/snippet}
 
 {#snippet list()}
-  <div class={['flex flex-col', lines ? 'gap-1.5' : 'gap-6']}>
+  <div class="flex flex-col gap-2">
     {#each shown as project (project.name)}
       {#snippet leading()}
-        <AppIcon
-          name={project.name}
-          kind="project"
-          icon={project.image}
-          size={lines ? 'sm' : 'lg'}
-        />
+        <AppIcon name={project.name} kind="project" icon={project.image} size="sm" />
       {/snippet}
       <ItemGroup
         name={project.name}
         icon={Sprout}
         {leading}
-        background={view === 'loading' ? undefined : project.background}
         details={details(project)}
         status={summary(project.items)}
         layout={lines ? 'lines' : 'dense'}
-        size={lines ? 'sm' : 'md'}
         bind:expanded={
           () => (wanted ? !folded[project.name] : !!expanded[project.name]),
           (open) => {
@@ -394,13 +416,12 @@
   </div>
 {/snippet}
 
-<Shell active="apps">
-  <Page
-    title="Your apps"
-    width="wide"
-    aside={view === 'filled' || view === 'loading' ? side : undefined}
-  >
-    {#snippet tools()}
+{#snippet filters()}
+  <div class="flex min-w-0 items-center gap-2">
+    <div class="min-w-0 flex-1">
+      <SearchField id="app-search" placeholder="Search apps" shortcut="/" bind:value={query} />
+    </div>
+    <div class="ml-auto shrink-0">
       <SegmentedControl
         label="Project density"
         size="sm"
@@ -411,24 +432,28 @@
           { value: 'lines', label: 'List', icon: List }
         ]}
       />
-    {/snippet}
-    {#snippet actions()}
-      <SearchField id="app-search" placeholder="Search apps" shortcut="/" bind:value={query} />
-      <LiquidNewButton items={newItems} onSelect={() => location.assign('/screens/new-app')} />
+    </div>
+  </div>
+{/snippet}
+
+<Shell active="apps">
+  <PageLayout>
+    {#snippet header()}
+      <PageHeader title="Your apps" collapse={false}>
+        {#snippet actions()}
+          <LiquidNewButton items={newItems} onSelect={() => location.assign('/screens/new-app')} />
+        {/snippet}
+      </PageHeader>
     {/snippet}
 
-    {#if view === 'loading'}
-      <div role="status" aria-label="Loading your apps">
-        <Skeleton>{@render list()}</Skeleton>
-      </div>
-    {:else if view === 'error'}
+    {#if view === 'error'}
       <EmptyState
         kind="error"
         title="Couldn't load your apps"
         description="Check your connection, then try again. Apps that are running are not affected."
         onretry={retry}
       />
-    {:else if !projects.length}
+    {:else if view !== 'loading' && !projects.length}
       <EmptyState
         title="Nothing deployed yet"
         description="Deploy a repo, an image or a database to get started."
@@ -436,16 +461,44 @@
         {#snippet icon()}<Sprout />{/snippet}
         <Button variant="primary" href="/screens/new-app">Deploy an app</Button>
       </EmptyState>
-    {:else if !shown.length}
-      <EmptyState
-        kind="filtered"
-        title="No apps match “{query.trim()}”"
-        description="Try a project, app or domain name."
-        clearLabel="Clear search"
-        onclear={clearSearch}
-      />
     {:else}
-      {@render list()}
+      {#if view === 'filled' && failing.length}
+        <Alert tone="error">
+          {#if failing.length === 1}
+            <span class="font-medium">{failing[0].title}</span> in {failing[0].project} is
+            {failing[0].reason.toLowerCase()}
+          {:else}
+            <span class="font-medium">{failing.length} apps are failing:</span>
+            {failing.map(({ title }) => title).join(', ')}
+          {/if}
+          {#snippet actions()}
+            <Button size="sm" variant="secondary" href="/screens/logs">Open logs</Button>
+          {/snippet}
+        </Alert>
+      {/if}
+      <Grid align="start">
+        <GridCell span={8} sm={6}>
+          <div class="@container flex min-w-0 flex-col gap-3">
+            {@render filters()}
+            {#if view === 'loading'}
+              <div role="status" aria-label="Loading your apps">
+                <Skeleton>{@render list()}</Skeleton>
+              </div>
+            {:else if !shown.length}
+              <EmptyState
+                kind="filtered"
+                title="No apps match “{query.trim()}”"
+                description="Try a project, app or domain name."
+                clearLabel="Clear search"
+                onclear={clearSearch}
+              />
+            {:else}
+              {@render list()}
+            {/if}
+          </div>
+        </GridCell>
+        <GridCell span={4} sm={6}>{@render side()}</GridCell>
+      </Grid>
     {/if}
-  </Page>
+  </PageLayout>
 </Shell>

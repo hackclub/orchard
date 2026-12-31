@@ -25,24 +25,27 @@
 		Dialog,
 		EmptyState,
 		Field,
+		Grid,
+		GridCell,
 		Input,
-		Metric,
+		PageHeader,
+		PageLayout,
 		Progress,
+		Section,
 		SegmentedControl,
 		Skeleton,
+		StatGroup,
 		StatusBadge,
 		statusMeta,
 		Table,
 		type TableColumn,
 		type TableSort,
 		Tabs,
-		Widget,
 		TopList,
 		SearchField,
 		CheckList,
 		SettingsList,
 		Breadcrumbs,
-		ResourceHeader,
 		ActionRow,
 		LoadingBar
 	} from '@orchardlabs/ui';
@@ -492,24 +495,36 @@
 		cap: number | null,
 		fmt: (n: number) => string
 	): Tile {
-		if ($instanceFeatures.resourceLimits === 'off') {
+		const off = $instanceFeatures.resourceLimits === 'off';
+		const amount = splitAmount(fmt(used));
+		if (off || !cap || cap <= 0) {
 			return {
 				label,
-				...splitAmount(fmt(used)),
-				detail: 'Limits are off',
+				value: amount.value,
+				unit: off ? amount.unit : [amount.unit, 'no cap'].filter(Boolean).join(', '),
 				tone: 'neutral',
 				ratio: null
 			};
 		}
-		const ratio = cap && cap > 0 ? used / cap : null;
+		const ratio = used / cap;
+		const same = !amount.unit || amount.unit === splitAmount(fmt(cap)).unit;
 		return {
 			label,
-			...splitAmount(fmt(used)),
-			detail: cap ? `of ${fmt(cap)} · ${Math.round((ratio ?? 0) * 100)}%` : 'No cap',
+			value: same ? amount.value : fmt(used),
+			unit: `of ${fmt(cap)}`,
+			detail: `${Math.round(ratio * 100)}% used`,
 			tone: toneFor(ratio),
 			ratio
 		};
 	}
+
+	const meterOf = (t: Tile) => ({
+		label: t.label.split(' ')[0],
+		value: t.value,
+		unit: t.unit,
+		tone: t.tone,
+		meter: t.ratio
+	});
 
 	const orgTiles = $derived.by((): Tile[] => {
 		if (!orgQuota) return [];
@@ -521,6 +536,13 @@
 			capTile('Services', usage.services, org.maxServices, formatPods)
 		];
 	});
+	const orgLead = $derived(
+		orgTiles.reduce<Tile | null>(
+			(first, t) => (first && (first.ratio ?? -1) >= (t.ratio ?? -1) ? first : t),
+			null
+		)
+	);
+	const orgRest = $derived(orgTiles.filter((t) => t !== orgLead));
 
 	const myTiles = $derived.by((): Tile[] => {
 		if (!myUsage) return [];
@@ -572,31 +594,30 @@
 	const commitTiles = $derived.by((): Tile[] => {
 		if (!membersData) return [];
 		const { org, commitment } = membersData;
-		const over = (used: number, cap: number | null) =>
-			cap && used > cap ? ' · over the cap, which is allowed' : '';
-		const cpu = capTile(
-			'CPU allocated to members',
-			commitment.cpuMilli,
-			org.cpuLimitMilli,
-			formatCpuMilli
-		);
-		const mem = capTile(
-			'Memory allocated to members',
-			commitment.memoryBytes,
-			org.memoryLimitBytes,
-			formatMemoryBytes
-		);
+		const allowed = (tile: Tile, used: number, cap: number | null): Tile => {
+			const over = !!cap && used > cap;
+			return {
+				...tile,
+				detail: over ? 'Over the cap, which is allowed' : undefined,
+				tone: tile.tone === 'error' ? 'warning' : tile.tone
+			};
+		};
 		return [
-			{
-				...cpu,
-				detail: (cpu.detail ?? '') + over(commitment.cpuMilli, org.cpuLimitMilli),
-				tone: cpu.tone === 'error' ? 'warning' : cpu.tone
-			},
-			{
-				...mem,
-				detail: (mem.detail ?? '') + over(commitment.memoryBytes, org.memoryLimitBytes),
-				tone: mem.tone === 'error' ? 'warning' : mem.tone
-			}
+			allowed(
+				capTile('CPU allocated to members', commitment.cpuMilli, org.cpuLimitMilli, formatCpuMilli),
+				commitment.cpuMilli,
+				org.cpuLimitMilli
+			),
+			allowed(
+				capTile(
+					'Memory allocated to members',
+					commitment.memoryBytes,
+					org.memoryLimitBytes,
+					formatMemoryBytes
+				),
+				commitment.memoryBytes,
+				org.memoryLimitBytes
+			)
 		];
 	});
 
@@ -701,42 +722,29 @@
 		`${formatCpuMilli(provisioningSummary.wastedCpu)} and ${formatMemoryBytes(provisioningSummary.wastedMem)} reserved but unused at the 95th percentile over ${range}.`
 	);
 
-	const rightTiles = $derived.by((): Tile[] => {
+	const sizing = $derived.by(() => {
 		const total = provisioning.length;
 		const c = provisioningSummary.counts;
-		return [
-			{
-				label: 'Right-sized',
-				value: String(c.ok),
-				detail: `of ${total} workloads`,
-				tone: 'neutral',
-				ratio: total ? c.ok / total : null
-			},
-			{
-				label: 'Under-provisioned',
-				value: String(c.under),
-				detail: c.under
-					? 'Near their limits, may be throttled or killed'
-					: 'None near their limits',
-				tone: c.under ? 'error' : 'neutral',
-				ratio: null
-			},
-			{
-				label: 'Unused CPU',
-				...splitAmount(formatCpuMilli(provisioningSummary.wastedCpu)),
-				detail: 'Reserved but not used',
-				tone: 'neutral',
-				ratio: null
-			},
-			{
-				label: 'Unused memory',
-				...splitAmount(formatMemoryBytes(provisioningSummary.wastedMem)),
-				detail: 'Reserved but not used',
-				tone: 'neutral',
-				ratio: null
-			}
-		];
+		return {
+			label: 'Right-sized',
+			value: String(c.ok),
+			unit: `of ${total} workloads`,
+			note: c.under
+				? 'Under-provisioned workloads are near their limits and may be throttled or killed.'
+				: 'None near their limits.',
+			ratio: total ? c.ok / total : null,
+			items: [
+				{
+					label: 'Under-provisioned',
+					value: String(c.under),
+					tone: c.under ? ('error' as const) : undefined
+				},
+				{ label: 'Over-provisioned', value: String(c.over) }
+			]
+		};
 	});
+	const unusedCpu = $derived(splitAmount(formatCpuMilli(provisioningSummary.wastedCpu)));
+	const unusedMem = $derived(splitAmount(formatMemoryBytes(provisioningSummary.wastedMem)));
 
 	const wasteCpuItems = $derived(
 		topWasters.byCpu.map((x) => ({
@@ -777,16 +785,16 @@
 		{
 			id: 'cpu',
 			label: 'CPU used',
-			width: '14rem',
-			from: 'lg',
+			width: 'minmax(8rem, 10rem)',
+			from: 'md',
 			sortable: true,
 			sortValue: (r) => r.cpuUtilization ?? -1
 		},
 		{
 			id: 'mem',
 			label: 'Memory used',
-			width: '14rem',
-			from: 'lg',
+			width: 'minmax(8rem, 10rem)',
+			from: 'md',
 			sortable: true,
 			sortValue: (r) => r.memoryUtilization ?? -1
 		},
@@ -820,15 +828,15 @@
 		{
 			id: 'role',
 			label: 'Role',
-			width: '7rem',
-			from: 'lg',
+			width: '6rem',
+			from: 'md',
 			sortable: true,
 			sortValue: (m) => m.role
 		},
 		{
 			id: 'cpu',
 			label: 'CPU',
-			width: '13rem',
+			width: '11rem',
 			from: 'md',
 			sortable: true,
 			sortValue: (m) => m.usage.cpuMilli
@@ -836,7 +844,7 @@
 		{
 			id: 'mem',
 			label: 'Memory',
-			width: '13rem',
+			width: '11rem',
 			from: 'md',
 			sortable: true,
 			sortValue: (m) => m.usage.memoryBytes
@@ -874,71 +882,92 @@
 	const showRange = $derived(activeTab === 'provisioning' || activeTab === 'overview');
 </script>
 
-{#snippet tile(t: Tile)}
-	<Widget>
-		<Metric label={t.label} value={t.value} unit={t.unit} detail={t.detail} tone={t.tone}>
-			{#snippet chart()}
-				{#if t.ratio != null}
-					<Progress
-						value={Math.min(100, t.ratio * 100)}
-						max={100}
-						size="sm"
-						tone={t.tone === 'neutral' ? 'neutral' : t.tone}
-						label={t.label}
-						labelHidden
-					/>
-				{/if}
-			{/snippet}
-		</Metric>
-	</Widget>
+{#snippet bar(t: { label: string; ratio: number | null; tone?: Tone })}
+	{#if t.ratio != null}
+		<Progress
+			value={Math.min(100, t.ratio * 100)}
+			max={100}
+			tone={t.tone ?? 'neutral'}
+			label={t.label}
+			labelHidden
+		/>
+	{/if}
 {/snippet}
 
-<div class="usage-page page-measure">
-	<Breadcrumbs crumbs={[{ label: 'Home', href: `/${orgSlug}` }, { label: 'Usage' }]} />
+{#snippet stat(t: Tile, hero: boolean, items: Tile[])}
+	<Card>
+		<StatGroup
+			size={hero ? 'hero' : 'lead'}
+			label={t.label}
+			value={t.value}
+			unit={t.unit}
+			detail={t.detail}
+			tone={t.tone}
+			items={items.map(meterOf)}
+			chartHeight={8}
+			warnAt={0.75}
+			errorAt={0.9}
+		>
+			{#snippet chart()}{@render bar(t)}{/snippet}
+		</StatGroup>
+	</Card>
+{/snippet}
 
-	<ResourceHeader title="Usage">
-		{#snippet facts()}
-			{#if loading}
-				<Skeleton width="4rem" height="1lh" />
-				<Skeleton width="4.5rem" height="1lh" />
-				<Skeleton width="8.5rem" height="1lh" />
-			{:else}
-				{#each headerFacts as fact (fact)}<span>{fact}</span>{/each}
-			{/if}
-		{/snippet}
-	</ResourceHeader>
+{#snippet unusedCpuList()}
+	<TopList label="Unused CPU" items={wasteCpuItems} format={formatCpuMilli} />
+{/snippet}
+
+{#snippet unusedMemList()}
+	<TopList label="Unused memory" items={wasteMemItems} format={formatMemoryBytes} />
+{/snippet}
+
+<PageLayout>
+	{#snippet header()}
+		<Breadcrumbs crumbs={[{ label: 'Home', href: `/${orgSlug}` }, { label: 'Usage' }]} />
+		<PageHeader title="Usage">
+			{#snippet badge()}
+				<span class="facts">
+					{#if loading}
+						<Skeleton width="4rem" height="1lh" />
+						<Skeleton width="4.5rem" height="1lh" />
+						<Skeleton width="8.5rem" height="1lh" />
+					{:else}
+						{#each headerFacts as fact (fact)}<span>{fact}</span>{/each}
+					{/if}
+				</span>
+			{/snippet}
+		</PageHeader>
+		{#if availableTabs.length > 1 || showRange}
+			<div class="usage-bar">
+				{#if availableTabs.length > 1}
+					<Tabs
+						variant="pill"
+						class="capsule"
+						label="Usage sections"
+						tabs={availableTabs}
+						value={activeTab}
+						onchange={(v) => setTab(v as Tab)}
+					/>
+				{/if}
+				{#if showRange}
+					<SegmentedControl
+						label="Range"
+						size="sm"
+						shape="capsule"
+						options={RANGES}
+						value={range}
+						onchange={(v) => setRange(v)}
+					/>
+				{/if}
+			</div>
+		{/if}
+	{/snippet}
 
 	{#if $instanceFeatures.resourceLimits === 'off'}
-		<div class="limits-off">
-			<Alert tone="info" title="Resource limits are off">
-				Apps and databases can use all of this server's resources. Caps and allowances apply only
-				when a superadmin turns limits on.
-			</Alert>
-		</div>
-	{/if}
-	{#if availableTabs.length > 1 || showRange}
-		<div class="usage-bar">
-			{#if availableTabs.length > 1}
-				<Tabs
-					variant="pill"
-					class="capsule"
-					label="Usage sections"
-					tabs={availableTabs}
-					value={activeTab}
-					onchange={(v) => setTab(v as Tab)}
-				/>
-			{/if}
-			{#if showRange}
-				<SegmentedControl
-					label="Range"
-					size="sm"
-					shape="capsule"
-					options={RANGES}
-					value={range}
-					onchange={(v) => setRange(v)}
-				/>
-			{/if}
-		</div>
+		<Alert tone="info" title="Resource limits are off">
+			Apps and databases can use all of this server's resources. Caps and allowances apply only when
+			a superadmin turns limits on.
+		</Alert>
 	{/if}
 
 	{#if loading}
@@ -957,271 +986,342 @@
 			description={loadError}
 			onretry={() => invalidate(`org:${orgSlug}:usage`)}
 		/>
-	{:else if activeTab === 'overview' && orgQuota}
-		<div class="tiles tiles--4">
-			{#each orgTiles as t (t.label)}{@render tile(t)}{/each}
-		</div>
-		<div class="split">
-			<Card title="By project">
-				{#snippet actions()}
-					<SegmentedControl
-						label="Rank projects by"
-						size="sm"
-						shape="capsule"
-						options={PROJECT_METRICS}
-						bind:value={projectMetric}
-					/>
-				{/snippet}
-				{#if projectItems.length}
-					<TopList label="Projects" items={projectItems} format={projectFormat} />
-				{:else}
-					<EmptyState size="sm" title="No projects yet">
-						{#snippet icon()}<Activity />{/snippet}
-					</EmptyState>
-				{/if}
-			</Card>
-			<Card title="Right-sizing">
-				{#snippet actions()}
-					<Button size="sm" variant="ghost" href={tabHref('provisioning')}>Details</Button>
-				{/snippet}
-				{#if provisioning.length}
-					<div class="stack">
-						<CheckList label="Workload verdicts" items={verdictChecks} />
-						<p class="quiet">{reclaimLine}</p>
-					</div>
-				{:else}
-					<EmptyState size="sm" title="No usage history yet">
-						{#snippet icon()}<BarChart3 />{/snippet}
-					</EmptyState>
-				{/if}
-			</Card>
-		</div>
-	{:else if activeTab === 'me' && myUsage}
-		<div class="tiles tiles--2">
-			{#each myTiles as t (t.label)}{@render tile(t)}{/each}
-		</div>
-		<Card title="By workload">
-			{#snippet actions()}
-				<SegmentedControl
-					label="Rank workloads by"
-					size="sm"
-					shape="capsule"
-					options={MY_METRICS}
-					bind:value={myMetric}
-				/>
-			{/snippet}
-			{#if myItems.length}
-				<TopList label="Your workloads" items={myItems} format={myFormat} />
-			{:else}
-				<EmptyState size="sm" title="No workloads yet">
-					{#snippet icon()}<Activity />{/snippet}
-				</EmptyState>
-			{/if}
-		</Card>
-	{:else if activeTab === 'members' && membersData}
-		<div class="tiles tiles--2">
-			{#each commitTiles as t (t.label)}{@render tile(t)}{/each}
-		</div>
-		<Card title="Default allowance">
-			<SettingsList>
-				<ActionRow
-					label={`${allowanceText(membersData.org.defaultMemberCpuMilli, formatCpuMilli)} CPU · ${allowanceText(membersData.org.defaultMemberMemoryBytes, formatMemoryBytes)} memory`}
-					hint="Members without their own allowance get this"
-				>
-					<Button size="sm" icon={Pencil} onclick={startEditDefault}>Edit</Button>
-				</ActionRow>
-			</SettingsList>
-		</Card>
-		<Card title="Members">
-			{#snippet actions()}
-				<div class="search" bind:this={memberSearch}>
-					<SearchField size="sm" placeholder="Search members" bind:value={memberQuery} />
-				</div>
-			{/snippet}
-			<Table
-				columnMin="0"
-				columns={MEMBER_COLUMNS}
-				rows={visibleMembers}
-				rowKey={(m) => m.user.id}
-				bind:sort={memberSort}
-				inset={false}
-				label="Members"
-			>
-				{#snippet empty()}
-					{#if memberQuery.trim()}
-						<EmptyState
+	{:else if activeTab === 'overview' && orgQuota && orgLead}
+		<Grid>
+			<GridCell span={8} sm={6} fill>
+				{@render stat(
+					{
+						...orgLead,
+						detail: orgLead.detail && `${orgLead.detail}, the closest to its limit`
+					},
+					true,
+					[]
+				)}
+			</GridCell>
+			<GridCell span={4} sm={6} fill>
+				{@render stat({ ...orgRest[0], detail: undefined }, false, orgRest.slice(1))}
+			</GridCell>
+			<GridCell span={8} sm={6} fill>
+				<Card title="By project">
+					{#snippet actions()}
+						<SegmentedControl
+							label="Rank projects by"
 							size="sm"
-							kind="filtered"
-							title="No matching members"
-							clearLabel="Clear search"
-							onclear={() => {
-								memberQuery = '';
-								memberSearch?.querySelector('input')?.focus();
-							}}
+							shape="capsule"
+							options={PROJECT_METRICS}
+							bind:value={projectMetric}
 						/>
+					{/snippet}
+					{#if projectItems.length}
+						<TopList label="Projects" items={projectItems} format={projectFormat} />
 					{:else}
-						<EmptyState size="sm" title="No members yet">
-							{#snippet icon()}<Users />{/snippet}
+						<EmptyState size="sm" title="No projects yet">
+							{#snippet icon()}<Activity />{/snippet}
 						</EmptyState>
 					{/if}
-				{/snippet}
-				{#snippet cell(m, col)}
-					{#if col.id === 'member'}
-						<CellFacts
-							indent
-							facts={[
-								{ text: formatRole(m.role), until: 'lg' },
-								`${formatCpuMilli(m.usage.cpuMilli)} of ${allowanceLabel(m.allowance.source.cpu, m.allowance.cpuMilli, formatCpuMilli)}`,
-								`${formatMemoryBytes(m.usage.memoryBytes)} of ${allowanceLabel(m.allowance.source.memory, m.allowance.memoryBytes, formatMemoryBytes)}`
-							]}
-							><ItemLabel title={memberName(m)} detail={m.user.email}>
-								{#snippet leading()}<Avatar user={m.user} size={32} />{/snippet}
-							</ItemLabel></CellFacts
-						>
-					{:else if col.id === 'role'}
-						<span class="amount muted">{formatRole(m.role)}</span>
-					{:else if col.id === 'cpu'}
-						<span class="amount"
-							><strong>{formatCpuMilli(m.usage.cpuMilli)}</strong>
-							<span class="muted"
-								>of {allowanceLabel(
-									m.allowance.source.cpu,
-									m.allowance.cpuMilli,
-									formatCpuMilli
-								)}</span
-							></span
-						>
-					{:else if col.id === 'mem'}
-						<span class="amount"
-							><strong>{formatMemoryBytes(m.usage.memoryBytes)}</strong>
-							<span class="muted"
-								>of {allowanceLabel(
-									m.allowance.source.memory,
-									m.allowance.memoryBytes,
-									formatMemoryBytes
-								)}</span
-							></span
-						>
-					{:else if col.id === 'edit'}
-						<Button
-							size="sm"
-							variant="ghost"
-							icon={Pencil}
-							label={`Edit ${memberName(m)}'s allowance`}
-							onclick={() => startEditMember(m)}
-						/>
-					{/if}
-				{/snippet}
-			</Table>
-		</Card>
-	{:else if activeTab === 'provisioning'}
-		<div class="tiles tiles--4">
-			{#each rightTiles as t (t.label)}{@render tile(t)}{/each}
-		</div>
-		{#if topWasters.byCpu.length || topWasters.byMem.length}
-			<div class="split split--even">
-				<Card title="Most unused CPU">
-					<TopList label="Unused CPU" items={wasteCpuItems} format={formatCpuMilli} />
 				</Card>
-				<Card title="Most unused memory">
-					<TopList label="Unused memory" items={wasteMemItems} format={formatMemoryBytes} />
-				</Card>
-			</div>
-		{/if}
-		<Card title="Workloads">
-			{#snippet actions()}
-				<SegmentedControl
-					label="Verdict"
-					size="sm"
-					shape="capsule"
-					options={verdictFilterOptions}
-					bind:value={verdictFilter}
-				/>
-				<div class="search" bind:this={workloadSearch}>
-					<SearchField size="sm" placeholder="Search workloads" bind:value={workloadQuery} />
-				</div>
-			{/snippet}
-			<Table
-				columnMin="0"
-				columns={WORKLOAD_COLUMNS}
-				rows={visibleWorkloads}
-				rowKey={(r) => `${r.kind}:${r.id}`}
-				bind:sort={workloadSort}
-				inset={false}
-				label="Workloads"
-			>
-				{#snippet empty()}
+			</GridCell>
+			<GridCell span={4} sm={6} fill>
+				<Card title="Right-sizing">
+					{#snippet actions()}
+						<Button size="sm" variant="ghost" href={tabHref('provisioning')}>Details</Button>
+					{/snippet}
 					{#if provisioning.length}
-						<EmptyState
-							size="sm"
-							kind="filtered"
-							title="No matching workloads"
-							clearLabel={verdictFilter === 'all' ? 'Clear search' : 'Clear filters'}
-							onclear={() => {
-								workloadQuery = '';
-								verdictFilter = 'all';
-								workloadSearch?.querySelector('input')?.focus();
-							}}
-						/>
+						<div class="stack">
+							<CheckList label="Workload verdicts" items={verdictChecks} />
+							<p class="quiet">{reclaimLine}</p>
+						</div>
 					{:else}
 						<EmptyState size="sm" title="No usage history yet">
 							{#snippet icon()}<BarChart3 />{/snippet}
 						</EmptyState>
 					{/if}
-				{/snippet}
-				{#snippet cell(r, col)}
-					{#if col.id === 'name'}
-						<CellFacts
-							until="lg"
-							facts={[
-								r.actualCpuMilliP95 != null &&
-									`${formatCpuMilli(r.actualCpuMilliP95)} of ${formatCpuMilli(r.requestedCpuMilli)}`,
-								r.actualMemoryBytesP95 != null &&
-									`${formatMemoryBytes(r.actualMemoryBytesP95)} of ${formatMemoryBytes(r.requestedMemoryBytes)}`
-							]}><ItemLabel title={r.name} detail="{r.projectName} · {r.kind}" /></CellFacts
-						>
-					{:else if col.id === 'cpu'}
-						<span class="util">
-							<span class="amount"
-								><strong
-									>{r.actualCpuMilliP95 == null ? '–' : formatCpuMilli(r.actualCpuMilliP95)}</strong
-								>
-								<span class="muted">of {formatCpuMilli(r.requestedCpuMilli)}</span></span
-							>
-							<Progress
-								value={Math.min(100, (r.cpuUtilization ?? 0) * 100)}
-								max={100}
-								size="sm"
-								tone={utilTone(r.cpuUtilization)}
-								label="CPU used"
-								labelHidden
-							/>
-						</span>
-					{:else if col.id === 'mem'}
-						<span class="util">
-							<span class="amount"
-								><strong
-									>{r.actualMemoryBytesP95 == null
-										? '–'
-										: formatMemoryBytes(r.actualMemoryBytesP95)}</strong
-								>
-								<span class="muted">of {formatMemoryBytes(r.requestedMemoryBytes)}</span></span
-							>
-							<Progress
-								value={Math.min(100, (r.memoryUtilization ?? 0) * 100)}
-								max={100}
-								size="sm"
-								tone={utilTone(r.memoryUtilization)}
-								label="Memory used"
-								labelHidden
-							/>
-						</span>
-					{:else if col.id === 'verdict'}
-						<StatusBadge meta={verdictMeta(r.verdict)} />
+				</Card>
+			</GridCell>
+		</Grid>
+	{:else if activeTab === 'me' && myUsage}
+		<Grid>
+			<GridCell span={8} sm={6} fill>{@render stat(myTiles[0], true, [])}</GridCell>
+			<GridCell span={4} sm={6} fill>{@render stat(myTiles[1], false, [])}</GridCell>
+			<GridCell>
+				<Card title="By workload">
+					{#snippet actions()}
+						<SegmentedControl
+							label="Rank workloads by"
+							size="sm"
+							shape="capsule"
+							options={MY_METRICS}
+							bind:value={myMetric}
+						/>
+					{/snippet}
+					{#if myItems.length}
+						<TopList label="Your workloads" items={myItems} format={myFormat} />
+					{:else}
+						<EmptyState size="sm" title="No workloads yet">
+							{#snippet icon()}<Activity />{/snippet}
+						</EmptyState>
 					{/if}
-				{/snippet}
-			</Table>
-		</Card>
+				</Card>
+			</GridCell>
+		</Grid>
+	{:else if activeTab === 'members' && membersData}
+		<Grid align="start">
+			<GridCell span={8} md={12}>
+				<Section title="Members">
+					{#snippet actions()}
+						<div class="search" bind:this={memberSearch}>
+							<SearchField size="sm" placeholder="Search members" bind:value={memberQuery} />
+						</div>
+					{/snippet}
+					<Table
+						columnMin="0"
+						columns={MEMBER_COLUMNS}
+						rows={visibleMembers}
+						rowKey={(m) => m.user.id}
+						bind:sort={memberSort}
+						label="Members"
+					>
+						{#snippet empty()}
+							{#if memberQuery.trim()}
+								<EmptyState
+									size="sm"
+									kind="filtered"
+									title="No matching members"
+									clearLabel="Clear search"
+									onclear={() => {
+										memberQuery = '';
+										memberSearch?.querySelector('input')?.focus();
+									}}
+								/>
+							{:else}
+								<EmptyState size="sm" title="No members yet">
+									{#snippet icon()}<Users />{/snippet}
+								</EmptyState>
+							{/if}
+						{/snippet}
+						{#snippet cell(m, col)}
+							{#if col.id === 'member'}
+								<CellFacts
+									indent
+									facts={[
+										{ text: formatRole(m.role), until: 'md' },
+										`${formatCpuMilli(m.usage.cpuMilli)} of ${allowanceLabel(m.allowance.source.cpu, m.allowance.cpuMilli, formatCpuMilli)}`,
+										`${formatMemoryBytes(m.usage.memoryBytes)} of ${allowanceLabel(m.allowance.source.memory, m.allowance.memoryBytes, formatMemoryBytes)}`
+									]}
+									><ItemLabel title={memberName(m)} detail={m.user.email}>
+										{#snippet leading()}<Avatar user={m.user} size={32} />{/snippet}
+									</ItemLabel></CellFacts
+								>
+							{:else if col.id === 'role'}
+								<span class="amount muted">{formatRole(m.role)}</span>
+							{:else if col.id === 'cpu'}
+								<span class="amount"
+									><strong>{formatCpuMilli(m.usage.cpuMilli)}</strong>
+									<span class="muted"
+										>of {allowanceLabel(
+											m.allowance.source.cpu,
+											m.allowance.cpuMilli,
+											formatCpuMilli
+										)}</span
+									></span
+								>
+							{:else if col.id === 'mem'}
+								<span class="amount"
+									><strong>{formatMemoryBytes(m.usage.memoryBytes)}</strong>
+									<span class="muted"
+										>of {allowanceLabel(
+											m.allowance.source.memory,
+											m.allowance.memoryBytes,
+											formatMemoryBytes
+										)}</span
+									></span
+								>
+							{:else if col.id === 'edit'}
+								<Button
+									size="sm"
+									variant="ghost"
+									icon={Pencil}
+									label={`Edit ${memberName(m)}'s allowance`}
+									onclick={() => startEditMember(m)}
+								/>
+							{/if}
+						{/snippet}
+					</Table>
+				</Section>
+			</GridCell>
+			<GridCell span={4} md={12}>
+				<Grid>
+					<GridCell span={6} md={6} fill>
+						{@render stat(commitTiles[0], false, commitTiles.slice(1))}
+					</GridCell>
+					<GridCell span={6} md={6} fill>
+						<Card title="Default allowance">
+							<SettingsList>
+								<ActionRow
+									label={`${allowanceText(membersData.org.defaultMemberCpuMilli, formatCpuMilli)} CPU · ${allowanceText(membersData.org.defaultMemberMemoryBytes, formatMemoryBytes)} memory`}
+									hint="Members without their own allowance get this"
+								>
+									<Button size="sm" icon={Pencil} onclick={startEditDefault}>Edit</Button>
+								</ActionRow>
+							</SettingsList>
+						</Card>
+					</GridCell>
+				</Grid>
+			</GridCell>
+		</Grid>
+	{:else if activeTab === 'provisioning'}
+		<Grid align="start">
+			<GridCell span={8} md={12}>
+				<Section title="Workloads">
+					{#snippet actions()}
+						<div class="roomy">
+							<SegmentedControl
+								label="Verdict"
+								size="sm"
+								shape="capsule"
+								options={verdictFilterOptions}
+								bind:value={verdictFilter}
+							/>
+						</div>
+						<div class="search" bind:this={workloadSearch}>
+							<SearchField size="sm" placeholder="Search workloads" bind:value={workloadQuery} />
+						</div>
+					{/snippet}
+					<div class="tight">
+						<SegmentedControl
+							label="Verdict"
+							size="sm"
+							shape="capsule"
+							options={verdictFilterOptions}
+							bind:value={verdictFilter}
+						/>
+					</div>
+					<Table
+						columnMin="0"
+						columns={WORKLOAD_COLUMNS}
+						rows={visibleWorkloads}
+						rowKey={(r) => `${r.kind}:${r.id}`}
+						bind:sort={workloadSort}
+						label="Workloads"
+					>
+						{#snippet empty()}
+							{#if provisioning.length}
+								<EmptyState
+									size="sm"
+									kind="filtered"
+									title="No matching workloads"
+									clearLabel={verdictFilter === 'all' ? 'Clear search' : 'Clear filters'}
+									onclear={() => {
+										workloadQuery = '';
+										verdictFilter = 'all';
+										workloadSearch?.querySelector('input')?.focus();
+									}}
+								/>
+							{:else}
+								<EmptyState size="sm" title="No usage history yet">
+									{#snippet icon()}<BarChart3 />{/snippet}
+								</EmptyState>
+							{/if}
+						{/snippet}
+						{#snippet cell(r, col)}
+							{#if col.id === 'name'}
+								<CellFacts
+									until="md"
+									facts={[
+										r.actualCpuMilliP95 != null &&
+											`${formatCpuMilli(r.actualCpuMilliP95)} of ${formatCpuMilli(r.requestedCpuMilli)}`,
+										r.actualMemoryBytesP95 != null &&
+											`${formatMemoryBytes(r.actualMemoryBytesP95)} of ${formatMemoryBytes(r.requestedMemoryBytes)}`
+									]}><ItemLabel title={r.name} detail="{r.projectName} · {r.kind}" /></CellFacts
+								>
+							{:else if col.id === 'cpu'}
+								<span class="util">
+									<span class="amount"
+										><strong
+											>{r.actualCpuMilliP95 == null
+												? '–'
+												: formatCpuMilli(r.actualCpuMilliP95)}</strong
+										>
+										<span class="muted">of {formatCpuMilli(r.requestedCpuMilli)}</span></span
+									>
+									<Progress
+										value={Math.min(100, (r.cpuUtilization ?? 0) * 100)}
+										max={100}
+										size="sm"
+										tone={utilTone(r.cpuUtilization)}
+										label="CPU used"
+										labelHidden
+									/>
+								</span>
+							{:else if col.id === 'mem'}
+								<span class="util">
+									<span class="amount"
+										><strong
+											>{r.actualMemoryBytesP95 == null
+												? '–'
+												: formatMemoryBytes(r.actualMemoryBytesP95)}</strong
+										>
+										<span class="muted">of {formatMemoryBytes(r.requestedMemoryBytes)}</span></span
+									>
+									<Progress
+										value={Math.min(100, (r.memoryUtilization ?? 0) * 100)}
+										max={100}
+										size="sm"
+										tone={utilTone(r.memoryUtilization)}
+										label="Memory used"
+										labelHidden
+									/>
+								</span>
+							{:else if col.id === 'verdict'}
+								<StatusBadge meta={verdictMeta(r.verdict)} />
+							{/if}
+						{/snippet}
+					</Table>
+				</Section>
+			</GridCell>
+			<GridCell span={4} md={12}>
+				<Grid>
+					<GridCell span={4} md={4} fill>
+						<Card>
+							<div class="stack">
+								<StatGroup
+									label={sizing.label}
+									value={sizing.value}
+									unit={sizing.unit}
+									items={sizing.items}
+									chartHeight={8}
+								>
+									{#snippet chart()}{@render bar(sizing)}{/snippet}
+								</StatGroup>
+								<p class="quiet">{sizing.note}</p>
+							</div>
+						</Card>
+					</GridCell>
+					<GridCell span={4} md={4} fill>
+						<Card>
+							<StatGroup
+								label="Unused CPU"
+								value={unusedCpu.value}
+								unit={unusedCpu.unit}
+								detail="Reserved but not used"
+								chart={wasteCpuItems.length ? unusedCpuList : undefined}
+							/>
+						</Card>
+					</GridCell>
+					<GridCell span={4} md={4} fill>
+						<Card>
+							<StatGroup
+								label="Unused memory"
+								value={unusedMem.value}
+								unit={unusedMem.unit}
+								detail="Reserved but not used"
+								chart={wasteMemItems.length ? unusedMemList : undefined}
+							/>
+						</Card>
+					</GridCell>
+				</Grid>
+			</GridCell>
+		</Grid>
 	{:else if activeGraftTab && orgId}
 		<GraftMount
 			graftId={activeGraftTab.graftId}
@@ -1234,7 +1334,7 @@
 			{#snippet icon()}<Activity />{/snippet}
 		</EmptyState>
 	{/if}
-</div>
+</PageLayout>
 
 <Dialog bind:open={editingDefault} size="sm" labelledby="usage-default-title">
 	<div class="form">
@@ -1375,9 +1475,6 @@
 	.search {
 		display: contents;
 	}
-	.limits-off {
-		margin-bottom: var(--space-4);
-	}
 	.waiting {
 		display: grid;
 		place-items: center;
@@ -1386,39 +1483,36 @@
 	.waiting > :global(.ui-loadbar) {
 		max-width: 24rem;
 	}
-	.usage-page {
-		--section-r: var(--radius-card);
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-5);
-		--page-w: 100rem;
-		padding: var(--space-6) var(--page-gutter);
-	}
 	.usage-bar {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: var(--gap-card);
+		gap: var(--gap-related) var(--gap-card);
 		flex-wrap: wrap;
 	}
-	.tiles {
-		display: grid;
-		gap: var(--gap-card);
+	.tight {
+		display: none;
 	}
-	.tiles--4 {
-		grid-template-columns: repeat(4, minmax(0, 1fr));
+	@media (max-width: 40rem) {
+		.roomy {
+			display: none;
+		}
+		.tight {
+			display: flex;
+		}
 	}
-	.tiles--2 {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
+	.facts {
+		display: flex;
+		flex: 100 1 0%;
+		flex-wrap: wrap;
+		gap: 0 var(--gap-row);
+		min-width: 0;
+		color: var(--text-muted);
+		font-size: var(--text-callout);
+		line-height: var(--lh-callout);
 	}
-	.split {
-		display: grid;
-		grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr);
-		gap: var(--gap-card);
-		align-items: start;
-	}
-	.split--even {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
+	.facts > * {
+		white-space: nowrap;
 	}
 	.stack,
 	.form {
@@ -1458,14 +1552,5 @@
 		gap: var(--gap-related);
 		width: 100%;
 		min-width: 0;
-	}
-	@media (max-width: 64rem) {
-		.tiles--4 {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-		}
-		.split,
-		.split--even {
-			grid-template-columns: minmax(0, 1fr);
-		}
 	}
 </style>

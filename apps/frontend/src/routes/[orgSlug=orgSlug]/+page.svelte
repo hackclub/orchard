@@ -35,11 +35,15 @@
 		EmptyState,
 		Skeleton,
 		resourceStatus,
-		Page,
+		NeedsAttention,
+		Card,
+		Grid,
+		GridCell,
+		PageHeader,
+		PageLayout,
 		SearchField,
 		LiquidNewButton,
 		type NewMenuItem,
-		NeedsAttention,
 		RecentBuilds,
 		Icon,
 		GithubMark
@@ -614,6 +618,8 @@
 		toBuildItems(activeBuilds, recentBuilds, { orgSlug, failedFav, projectIcon })
 	);
 
+	const hasSide = $derived(loading || buildsLoading || builds.length > 0);
+
 	const NEW_ITEMS: NewMenuItem[] = [
 		{
 			id: 'github',
@@ -728,15 +734,42 @@
 <svelte:head><title>Your apps</title></svelte:head>
 
 {#snippet side()}
-	<div class="side">
-		<NeedsAttention items={attentionItems(failing)} />
-		{#if loading || buildsLoading}
-			<Skeleton>
-				<RecentBuilds builds={SAMPLE_BUILDS} meta="Today" mark={projectMark} />
-			</Skeleton>
-		{:else if builds.length}
-			<RecentBuilds builds={toRecentBuilds(builds)} meta="Today" mark={projectMark} />
-		{/if}
+	{#if loading || buildsLoading}
+		<Skeleton>
+			<RecentBuilds builds={SAMPLE_BUILDS} meta="Today" mark={projectMark} />
+		</Skeleton>
+	{:else if builds.length}
+		<RecentBuilds builds={toRecentBuilds(builds)} meta="Today" mark={projectMark} />
+	{/if}
+{/snippet}
+
+{#snippet attention()}
+	<NeedsAttention compact title="Failing apps" items={attentionItems(failing)}>
+		{#snippet actions()}
+			{#if failing.length === 1}
+				<Button size="sm" variant="secondary" href="{failing[0].href}?tab=observe&view=logs">
+					Open logs
+				</Button>
+			{/if}
+		{/snippet}
+	</NeedsAttention>
+{/snippet}
+
+{#snippet filters()}
+	<div class="filters">
+		<div class="search" bind:this={searchBox}>
+			<SearchField placeholder="Search apps" shortcut="/" bind:value={searchQuery} />
+		</div>
+		<SegmentedControl
+			label="Project density"
+			size="sm"
+			value={compact ? 'compact' : 'normal'}
+			onchange={(v) => dashboardDensity.set(v as 'compact' | 'normal')}
+			options={[
+				{ value: 'normal', label: 'Cards', icon: LayoutGrid },
+				{ value: 'compact', label: 'List', icon: List }
+			]}
+		/>
 	</div>
 {/snippet}
 
@@ -807,68 +840,61 @@
 	{/if}
 {/snippet}
 
-{#snippet projectList(list: Group[], sample: boolean)}
-	<div class="projects" class:projects--compact={compact}>
-		{#each list as g, i (g.id)}
-			{@const meta = projectMetas.get(g.id)}
-			<ProjectGroup
-				name={g.name}
-				href="/{orgSlug}/projects/{g.slug}"
-				image={isUrl(meta?.icon) ? meta?.icon : null}
-				background={$projectGradientEnabled ? (meta?.backgroundImage ?? null) : null}
-				owner={meta?.owner?.username ?? undefined}
-				counts={counts(g)}
-				updatedAt={meta?.activityAt ?? latest(g)}
-				summary={summary(g)}
-				onNew={canCreateProjects ? () => goto(`/${orgSlug}/new?projectSlug=${g.slug}`) : undefined}
-				bind:expanded={
-					() => (sample ? i === 0 : isExpanded(g.id, i)), (v) => !sample && setExpanded(g.id, v)
-				}
-				density={compact ? 'compact' : 'regular'}
-				layout={compact ? 'lines' : 'dense'}
-			>
-				{#each g.deps as d (d.id)}{@render deploymentCard(d)}{/each}
-				{#each g.dbs as db (db.id)}{@render databaseCard(db)}{/each}
-			</ProjectGroup>
-		{/each}
-	</div>
+{#snippet groups(list: Group[], sample: boolean)}
+	{#each list as g, i (g.id)}
+		{@const meta = projectMetas.get(g.id)}
+		<ProjectGroup
+			name={g.name}
+			href="/{orgSlug}/projects/{g.slug}"
+			image={isUrl(meta?.icon) ? meta?.icon : null}
+			background={$projectGradientEnabled ? (meta?.backgroundImage ?? null) : null}
+			owner={meta?.owner?.username ?? undefined}
+			counts={counts(g)}
+			updatedAt={meta?.activityAt ?? latest(g)}
+			summary={summary(g)}
+			onNew={canCreateProjects ? () => goto(`/${orgSlug}/new?projectSlug=${g.slug}`) : undefined}
+			bind:expanded={
+				() => (sample ? i === 0 : isExpanded(g.id, i)), (v) => !sample && setExpanded(g.id, v)
+			}
+			density={compact ? 'compact' : 'regular'}
+			layout={compact ? 'lines' : 'dense'}
+			flat={compact}
+		>
+			{#each g.deps as d (d.id)}{@render deploymentCard(d)}{/each}
+			{#each g.dbs as db (db.id)}{@render databaseCard(db)}{/each}
+		</ProjectGroup>
+	{/each}
 {/snippet}
 
-<Page title="Your apps" width="wide" aside={loadError ? undefined : side}>
-	{#snippet tools()}
-		<SegmentedControl
-			label="Project density"
-			size="sm"
-			iconOnly
-			value={compact ? 'compact' : 'normal'}
-			onchange={(v) => dashboardDensity.set(v as 'compact' | 'normal')}
-			options={[
-				{ value: 'normal', label: 'Cards', icon: LayoutGrid },
-				{ value: 'compact', label: 'List', icon: List }
-			]}
-		/>
-	{/snippet}
-	{#snippet actions()}
-		<div class="search" bind:this={searchBox}>
-			<SearchField placeholder="Search apps" shortcut="/" bind:value={searchQuery} />
-		</div>
-		{#if $isSuperAdmin && isSyntheticMembership}
-			<Button variant="secondary" loading={joiningOrg} onclick={joinOrganization}>
-				Join organization
-			</Button>
-		{/if}
-		{#if canCreateProjects}
-			<LiquidNewButton
-				items={NEW_ITEMS}
-				onSelect={create}
-				onIntent={() => preloadNew(orgSlug, newProjectSlug)}
-			/>
-		{/if}
+{#snippet projectList(list: Group[], sample: boolean)}
+	{#if compact}
+		<Card padding="none">{@render groups(list, sample)}</Card>
+	{:else}
+		<div class="projects">{@render groups(list, sample)}</div>
+	{/if}
+{/snippet}
+
+<PageLayout>
+	{#snippet header()}
+		<PageHeader title="Your apps" collapse={false}>
+			{#snippet actions()}
+				{#if $isSuperAdmin && isSyntheticMembership}
+					<Button variant="secondary" loading={joiningOrg} onclick={joinOrganization}>
+						Join organization
+					</Button>
+				{/if}
+				{#if canCreateProjects}
+					<LiquidNewButton
+						items={NEW_ITEMS}
+						onSelect={create}
+						onIntent={() => preloadNew(orgSlug, newProjectSlug)}
+					/>
+				{/if}
+			{/snippet}
+		</PageHeader>
 	{/snippet}
 
-	{#if loading}
-		<Skeleton>{@render projectList(SAMPLE, true)}</Skeleton>
-	{:else if loadError}
+	{#if loadError}
 		<EmptyState
 			kind="error"
 			title="Couldn't load your apps"
@@ -878,54 +904,82 @@
 		>
 			<Button variant="secondary" loading={retrying} onclick={retryOverview}>Try again</Button>
 		</EmptyState>
-	{:else if projectGroups.length === 0 && searchQuery.trim()}
-		<EmptyState
-			kind="filtered"
-			title="No matching apps"
-			clearLabel="Clear search"
-			onclear={() => {
-				searchQuery = '';
-				searchBox?.querySelector('input')?.focus();
-			}}
-		/>
-	{:else if projectGroups.length === 0}
-		<EmptyState
-			title="No apps yet"
-			description="Deploy a repo, an image or a database to get started."
-		>
-			{#snippet icon()}<Icon icon={Box} />{/snippet}
-			{#if canCreateProjects}
-				<Button variant="primary" href="/{orgSlug}/new">Deploy an app</Button>
-			{/if}
-		</EmptyState>
+	{:else if !loading && projectGroups.length === 0 && !searchQuery.trim()}
+		{@render attention()}
+		<Grid align="start">
+			<GridCell span={hasSide ? 8 : 12} sm={6}>
+				<EmptyState
+					title="No apps yet"
+					description="Deploy a repo, an image or a database to get started."
+				>
+					{#snippet icon()}<Icon icon={Box} />{/snippet}
+					{#if canCreateProjects}
+						<Button variant="primary" href="/{orgSlug}/new">Deploy an app</Button>
+					{/if}
+				</EmptyState>
+			</GridCell>
+			{#if hasSide}<GridCell span={4} sm={6}>{@render side()}</GridCell>{/if}
+		</Grid>
 	{:else}
-		{@render projectList(visibleProjectGroups, false)}
-		{#if hiddenProjectCount > 0}
-			<div class="more">
-				<Button variant="ghost" icon={ChevronDown} onclick={() => (visibleCount += PROJECTS_STEP)}>
-					Show {Math.min(hiddenProjectCount, PROJECTS_STEP)} more
-				</Button>
-			</div>
-		{/if}
+		{@render attention()}
+		<Grid align="start">
+			<GridCell span={hasSide ? 8 : 12} sm={6}>
+				<div class="main">
+					{@render filters()}
+					{#if loading}
+						<Skeleton>{@render projectList(SAMPLE, true)}</Skeleton>
+					{:else if projectGroups.length === 0}
+						<EmptyState
+							kind="filtered"
+							title="No matching apps"
+							clearLabel="Clear search"
+							onclear={() => {
+								searchQuery = '';
+								searchBox?.querySelector('input')?.focus();
+							}}
+						/>
+					{:else}
+						{@render projectList(visibleProjectGroups, false)}
+						{#if hiddenProjectCount > 0}
+							<div class="more">
+								<Button
+									variant="ghost"
+									icon={ChevronDown}
+									onclick={() => (visibleCount += PROJECTS_STEP)}
+								>
+									Show {Math.min(hiddenProjectCount, PROJECTS_STEP)} more
+								</Button>
+							</div>
+						{/if}
+					{/if}
+				</div>
+			</GridCell>
+			{#if hasSide}<GridCell span={4} sm={6}>{@render side()}</GridCell>{/if}
+		</Grid>
 	{/if}
-</Page>
+</PageLayout>
 
 <style>
-	.search {
-		display: contents;
-	}
-	.side {
+	.main {
 		display: flex;
 		flex-direction: column;
-		gap: var(--gap-field);
+		gap: var(--gap-row);
+		min-width: 0;
+	}
+	.filters {
+		display: flex;
+		align-items: center;
+		gap: var(--gap-related);
+		min-width: 0;
+	}
+	.search {
+		flex: 1;
+		min-width: 0;
 	}
 	.projects {
 		display: flex;
 		flex-direction: column;
-		gap: var(--gap-group);
-	}
-	.projects--compact {
-		gap: var(--gap-related);
+		gap: var(--gap-card);
 	}
 	.more {
 		display: flex;

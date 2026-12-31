@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { SettingsShell, Breadcrumbs } from '@orchardlabs/ui';
+	import { SettingsRail, PageLayout, Grid, GridCell, Breadcrumbs } from '@orchardlabs/ui';
 	import { browser } from '$app/environment';
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
@@ -800,11 +800,9 @@
 	});
 </script>
 
-<SettingsShell groups={RAIL_GROUPS} activeId={activeTab} label="Account settings sections">
-	{#snippet trail()}
-		<Breadcrumbs crumbs={[{ label: 'Home', href: '/' }, { label: 'Account' }]} />
-	{/snippet}
+<PageLayout>
 	{#snippet header()}
+		<Breadcrumbs crumbs={[{ label: 'Home', href: '/' }, { label: 'Account' }]} />
 		<UserIdentityHero
 			user={$user}
 			{displayEmail}
@@ -826,150 +824,155 @@
 			githubLinked={loading || githubError ? null : githubLinked}
 			loading={{ passkeys: passkeysLoading, sessions: sessionsLoading, github: loading }}
 		/>
-
-		{#if invitations.length}
-			<UserInvitations
-				index={0}
-				{invitations}
-				{acceptingInvitation}
-				{decliningInvitation}
-				onAccept={handleAcceptInvitation}
-				onDecline={handleDeclineInvitation}
-			/>
-		{/if}
-	{/snippet}
-	{#snippet footer()}
-		{frontendVersion}{backendVersion ? `+${backendVersion}` : ''}
 	{/snippet}
 
-	{#if activeTab === 'connections'}
-		<UserGitHub
-			index={0}
-			{loading}
-			loadError={githubError}
-			onRetry={checkGitHubStatus}
-			{githubLinked}
-			{githubUsername}
-			{githubInstallations}
-			{githubAppInstallUrl}
-			{githubTokenExpired}
-			appConfigured={githubAppConfigured}
-			{unlinking}
-			onLink={linkGitHub}
-			onUnlink={unlinkGitHub}
-		/>
-		<UserGitProviders index={1} />
-		{#if $tailscaleEnabled}
-			<UserTailscale
-				index={1}
-				{tailscaleLoading}
-				{tailscaleError}
-				onRetry={checkTailscaleStatus}
-				{tailscaleLinked}
-				{tailscaleTailnet}
-				{unlinkingTailscale}
-				bind:showTailscaleForm
-				bind:tailscaleApiKey
-				bind:tailscaleLoginServer
-				{linkingTailscale}
-				onLink={linkTailscale}
-				onUnlink={unlinkTailscale}
-			/>
-		{/if}
-		{#if !$user?.homeOrganizationId && !$user?.sessionOrganizationId}
-			<UserLinkedOrganizations />
-		{/if}
-	{/if}
+	<Grid align="start">
+		<GridCell span={3} sm={6}>
+			<SettingsRail groups={RAIL_GROUPS} activeId={activeTab} label="Account settings sections" />
+		</GridCell>
+		<GridCell span={activeGraftTab ? 9 : 7} md={9} sm={6}>
+			{#if invitations.length}
+				<UserInvitations
+					index={0}
+					{invitations}
+					{acceptingInvitation}
+					{decliningInvitation}
+					onAccept={handleAcceptInvitation}
+					onDecline={handleDeclineInvitation}
+				/>
+			{/if}
 
-	{#if activeTab === 'tokens'}
-		<UserApiTokens />
-	{/if}
+			{#if activeTab === 'connections'}
+				<UserGitHub
+					index={0}
+					{loading}
+					loadError={githubError}
+					onRetry={checkGitHubStatus}
+					{githubLinked}
+					{githubUsername}
+					{githubInstallations}
+					{githubAppInstallUrl}
+					{githubTokenExpired}
+					appConfigured={githubAppConfigured}
+					{unlinking}
+					onLink={linkGitHub}
+					onUnlink={unlinkGitHub}
+				/>
+				<UserGitProviders index={1} />
+				{#if $tailscaleEnabled}
+					<UserTailscale
+						index={1}
+						{tailscaleLoading}
+						{tailscaleError}
+						onRetry={checkTailscaleStatus}
+						{tailscaleLinked}
+						{tailscaleTailnet}
+						{unlinkingTailscale}
+						bind:showTailscaleForm
+						bind:tailscaleApiKey
+						bind:tailscaleLoginServer
+						{linkingTailscale}
+						onLink={linkTailscale}
+						onUnlink={unlinkTailscale}
+					/>
+				{/if}
+				{#if !$user?.homeOrganizationId && !$user?.sessionOrganizationId}
+					<UserLinkedOrganizations />
+				{/if}
+			{/if}
 
-	{#if activeTab === 'mcp' && $instanceFeatures.mcp}
-		<UserMcp />
-	{/if}
+			{#if activeTab === 'tokens'}
+				<UserApiTokens />
+			{/if}
 
-	{#if activeTab === 'security'}
-		{#if !$user?.homeOrganizationId && !$user?.sessionOrganizationId && (passkeys.length > 0 || $user?.passkeyOnly || $user?.emailDomainOwner)}
-			<UserSignInSafety passkeyCount={passkeys.length} />
-		{/if}
-		<UserPasskeys
-			index={0}
-			{passkeys}
-			{passkeysLoading}
-			{passkeyListError}
-			onRetry={fetchPasskeys}
-			{passkeyEnvWarning}
-			{registerLoading}
-			bind:showAddPasskey
-			bind:newPasskeyName
-			bind:currentPassword={passkeyCurrentPassword}
-			needsCurrent={passkeyNeedsCurrent}
-			stale={passkeyStale}
-			onSignInAgain={signInAgain}
-			bind:editingPasskeyId
-			bind:renameValue
-			{renaming}
-			{deletingPasskeyId}
-			onRegister={registerPasskey}
-			onStartRenaming={startRenaming}
-			onCancelRenaming={cancelRenaming}
-			onSavePasskeyName={savePasskeyName}
-			onConfirmDelete={confirmDeletePasskey}
-			{formatTimestamp}
-		/>
-		<UserSessions
-			index={1}
-			{sessions}
-			{sessionsLoading}
-			{sessionsError}
-			onRetry={fetchSessions}
-			{revokingSessionId}
-			onConfirmRevokeSession={confirmRevokeSession}
-			onShowRevokeAll={() => (showRevokeAllModal = true)}
-		/>
-	{/if}
+			{#if activeTab === 'mcp' && $instanceFeatures.mcp}
+				<UserMcp />
+			{/if}
 
-	{#if activeTab === 'notifications' && $notificationsEnabled}
-		<UserNotifications index={0} />
-	{/if}
+			{#if activeTab === 'security'}
+				{#if !$user?.homeOrganizationId && !$user?.sessionOrganizationId && (passkeys.length > 0 || $user?.passkeyOnly || $user?.emailDomainOwner)}
+					<UserSignInSafety passkeyCount={passkeys.length} />
+				{/if}
+				<UserPasskeys
+					index={0}
+					{passkeys}
+					{passkeysLoading}
+					{passkeyListError}
+					onRetry={fetchPasskeys}
+					{passkeyEnvWarning}
+					{registerLoading}
+					bind:showAddPasskey
+					bind:newPasskeyName
+					bind:currentPassword={passkeyCurrentPassword}
+					needsCurrent={passkeyNeedsCurrent}
+					stale={passkeyStale}
+					onSignInAgain={signInAgain}
+					bind:editingPasskeyId
+					bind:renameValue
+					{renaming}
+					{deletingPasskeyId}
+					onRegister={registerPasskey}
+					onStartRenaming={startRenaming}
+					onCancelRenaming={cancelRenaming}
+					onSavePasskeyName={savePasskeyName}
+					onConfirmDelete={confirmDeletePasskey}
+					{formatTimestamp}
+				/>
+				<UserSessions
+					index={1}
+					{sessions}
+					{sessionsLoading}
+					{sessionsError}
+					onRetry={fetchSessions}
+					{revokingSessionId}
+					onConfirmRevokeSession={confirmRevokeSession}
+					onShowRevokeAll={() => (showRevokeAllModal = true)}
+				/>
+			{/if}
 
-	{#if activeTab === 'appearance'}
-		<UserAppearance />
-		{#if $emailEnabled}
-			<UserEmailFormat />
-		{/if}
-	{/if}
+			{#if activeTab === 'notifications' && $notificationsEnabled}
+				<UserNotifications index={0} />
+			{/if}
 
-	{#if activeTab === 'accessibility'}
-		<UserAccessibility index={0} />
-	{/if}
+			{#if activeTab === 'appearance'}
+				<UserAppearance />
+				{#if $emailEnabled}
+					<UserEmailFormat />
+				{/if}
+			{/if}
 
-	{#if activeTab === 'logs'}
-		<UserLogs index={0} />
-	{/if}
+			{#if activeTab === 'accessibility'}
+				<UserAccessibility index={0} />
+			{/if}
 
-	{#if activeGraftTab}
-		{#key activeGraftTab.key}
-			<GraftMount
-				graftId={activeGraftTab.graftId}
-				mount={activeGraftTab.mount}
-				props={{}}
-				host={activeGraftTab.host}
-			/>
-		{/key}
-	{/if}
-	{#if activeTab === 'early-access'}
-		<UserEarlyAccess
-			index={0}
-			{earlyAccessFeatures}
-			{earlyAccessLoading}
-			{earlyAccessEnrollment}
-			{togglingFeature}
-			onToggleFeature={toggleEarlyAccessFeature}
-		/>
-	{/if}
-</SettingsShell>
+			{#if activeTab === 'logs'}
+				<UserLogs index={0} />
+			{/if}
+
+			{#if activeGraftTab}
+				{#key activeGraftTab.key}
+					<GraftMount
+						graftId={activeGraftTab.graftId}
+						mount={activeGraftTab.mount}
+						props={{}}
+						host={activeGraftTab.host}
+					/>
+				{/key}
+			{/if}
+			{#if activeTab === 'early-access'}
+				<UserEarlyAccess
+					index={0}
+					{earlyAccessFeatures}
+					{earlyAccessLoading}
+					{earlyAccessEnrollment}
+					{togglingFeature}
+					onToggleFeature={toggleEarlyAccessFeature}
+				/>
+			{/if}
+			<p class="version">{frontendVersion}{backendVersion ? `+${backendVersion}` : ''}</p>
+		</GridCell>
+	</Grid>
+</PageLayout>
 
 {#if sessionToRevoke}
 	<ConfirmModal
@@ -1009,3 +1012,15 @@
 		}}
 	/>
 {/if}
+
+<style>
+	.version {
+		margin: 0;
+		text-align: center;
+		font-size: var(--text-footnote);
+		line-height: var(--lh-footnote);
+		color: var(--text-muted);
+		font-variant-numeric: tabular-nums;
+		--rond: var(--rond-data);
+	}
+</style>

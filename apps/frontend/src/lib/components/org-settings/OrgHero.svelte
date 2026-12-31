@@ -8,8 +8,10 @@
 		Input,
 		Textarea,
 		AvatarEdit,
-		ResourceHeader,
-		Skeleton
+		PageHeader,
+		Badge,
+		Skeleton,
+		tip
 	} from '@orchardlabs/ui';
 	import { uploadsEnabled } from '$lib/stores/instance-features';
 
@@ -72,12 +74,25 @@
 	});
 
 	const memberCount = $derived(organization.members?.length ?? 0);
+
+	let aboutOpen = $state(false);
+	let aboutCut = $state(false);
+	function measureAbout(node: HTMLElement) {
+		const read = () => {
+			if (!aboutOpen) aboutCut = node.scrollHeight > node.clientHeight + 1;
+		};
+		const watch = new ResizeObserver(read);
+		watch.observe(node);
+		read();
+		return () => watch.disconnect();
+	}
 </script>
 
-<ResourceHeader title={organization.name}>
-	{#snippet leading()}
+<PageHeader title={organization.name} collapse={false}>
+	{#snippet icon()}
 		<AvatarEdit
 			label="Change organization logo"
+			size={32}
 			editable={canEditOrg && $uploadsEnabled && !loading}
 			busy={uploadingAvatar || deletingAvatar}
 			removable={!!organization.avatarUrl}
@@ -88,6 +103,9 @@
 			<span {...orgAvatar.fallback} class="letter">{organization.name[0]}</span>
 		</AvatarEdit>
 	{/snippet}
+	{#snippet badge()}
+		{#if organization.plan}<Badge>{formatRole(organization.plan)} plan</Badge>{/if}
+	{/snippet}
 	{#snippet actions()}
 		{#if canEditOrg}
 			<Button variant="secondary" icon={Pencil} disabled={loading} onclick={onStartEditing}
@@ -95,25 +113,46 @@
 			>
 		{/if}
 	{/snippet}
-	{#snippet facts()}
-		<span class="mono">{organization.slug}</span>
-		{#if organization.description}<span>{organization.description}</span>{/if}
-		<span>{formatRole(currentUserRole || 'member')}</span>
-		{#if organization.plan}<span>{formatRole(organization.plan)} plan</span>{/if}
-		{#if loading}
-			<Skeleton width="4.5rem" height="1lh" />
-		{:else}
-			<a data-lift="text" href={`/${organizationSlug}/settings?tab=members`}
-				>{memberCount} member{memberCount === 1 ? '' : 's'}</a
-			>
-		{/if}
-		{#if pendingInvites > 0}
-			<a data-lift="text" href={`/${organizationSlug}/settings?tab=members`}
-				>{pendingInvites} pending invite{pendingInvites === 1 ? '' : 's'}</a
-			>
-		{/if}
+	{#snippet meta()}
+		<div class="facts">
+			<span class="mono">{organization.slug}</span>
+			{#if organization.description}
+				<span
+					class="about"
+					class:about--open={aboutOpen}
+					{@attach measureAbout}
+					{@attach tip(() => (aboutCut && !aboutOpen ? organization.description : undefined))}
+					>{organization.description}</span
+				>
+				{#if aboutCut || aboutOpen}
+					<span class="more">
+						<Button
+							variant="ghost"
+							size="sm"
+							aria-expanded={aboutOpen}
+							onclick={() => (aboutOpen = !aboutOpen)}
+						>
+							{aboutOpen ? 'Show less' : 'Show more'}
+						</Button>
+					</span>
+				{/if}
+			{/if}
+			<span>{formatRole(currentUserRole || 'member')}</span>
+			{#if loading}
+				<Skeleton width="4.5rem" height="1lh" />
+			{:else}
+				<a data-lift="text" href={`/${organizationSlug}/settings?tab=members`}
+					>{memberCount} member{memberCount === 1 ? '' : 's'}</a
+				>
+			{/if}
+			{#if pendingInvites > 0}
+				<a data-lift="text" href={`/${organizationSlug}/settings?tab=members`}
+					>{pendingInvites} pending invite{pendingInvites === 1 ? '' : 's'}</a
+				>
+			{/if}
+		</div>
 	{/snippet}
-</ResourceHeader>
+</PageHeader>
 
 <Dialog bind:open={isEditing} size="sm" title="Edit organization" onclose={onCancelEditing}>
 	<div class="form">
@@ -139,9 +178,33 @@
 	.letter {
 		display: grid;
 		place-items: center;
-		font-size: var(--text-title-2);
+		font-size: var(--text-callout);
 		font-weight: var(--weight-semibold);
 		color: var(--text-muted);
+	}
+	.facts {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-1) var(--space-4);
+		min-width: 0;
+	}
+	.about {
+		display: -webkit-box;
+		min-width: 0;
+		overflow: hidden;
+		overflow-wrap: anywhere;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+	}
+	.more {
+		display: flex;
+		margin-inline-start: calc(var(--space-2) * -1);
+	}
+	.about--open {
+		-webkit-line-clamp: none;
+		line-clamp: none;
 	}
 	.mono {
 		font-feature-settings: var(--font-features-ident);

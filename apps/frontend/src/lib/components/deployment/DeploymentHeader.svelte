@@ -71,6 +71,7 @@
 		canEdit = true,
 		canStop = true,
 		setup = undefined,
+		crumbs = undefined,
 		sample = false
 	}: {
 		deployment: any;
@@ -107,6 +108,7 @@
 		canEdit?: boolean;
 		canStop?: boolean;
 		setup?: Snippet;
+		crumbs?: Snippet;
 		sample?: boolean;
 	} = $props();
 
@@ -193,6 +195,7 @@
 		{#each debugChips as chip (chip.label)}
 			<StatusBadge meta={chip} />
 		{/each}
+		{#if !headerCollapsed}{@render domain()}{/if}
 	</div>
 {/snippet}
 
@@ -276,9 +279,9 @@
 	</div>
 {/snippet}
 
-{#snippet facts()}
-	<div class="dh-facts">
-		{#if primaryDomain}
+{#snippet domain()}
+	{#if primaryDomain}
+		<span class="dh-address">
 			<a
 				class="dh-domain"
 				data-lift="text"
@@ -312,7 +315,12 @@
 					{/each}
 				</Menu>
 			{/if}
-		{/if}
+		</span>
+	{/if}
+{/snippet}
+
+{#snippet facts()}
+	<div class="dh-facts">
 		{#if repoLabel || _commitLead}
 			<Tooltip text={sourceTitle} delay={200}>
 				<a
@@ -343,25 +351,41 @@
 {/snippet}
 
 <section class="dh-card" {@attach !sample && motionStagger({ index: 0, from: { y: 14 } })}>
+	<div class="dh-lead">
+		{#if crumbs}{@render crumbs()}{/if}
+		<div class="dh-body" {@attach springCollapse(() => headerCollapsed)}>
+			{@render facts()}
+		</div>
+	</div>
 	<div class="dh-top">
 		{@render identity()}
 		{@render actions()}
-	</div>
-	<div class="dh-body" {@attach springCollapse(() => headerCollapsed)}>
-		<div class="dh-body-inner">
-			{@render facts()}
-		</div>
 	</div>
 </section>
 
 <style>
 	.dh-card {
-		--dh-control-inset: calc(var(--section-r, var(--radius-card)) - 0.875rem);
-		padding: var(--dh-control-inset) var(--dh-control-inset) var(--space-5) var(--space-6);
-		border-radius: calc(var(--section-r, var(--radius-card)) * var(--corner-scale));
-		corner-shape: var(--corner);
-		background: var(--bg-surface);
-		box-shadow: var(--shadow-raised);
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+		min-width: 0;
+	}
+	.dh-lead {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--gap-hint) var(--gap-group);
+		min-width: 0;
+		min-height: var(--control-sm);
+	}
+	.dh-address {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--gap-related);
+		min-width: 0;
+		font-size: var(--text-callout);
+		line-height: var(--lh-callout);
 	}
 	.dh-facts {
 		display: flex;
@@ -497,14 +521,15 @@
 		display: none;
 	}
 	.dh-body {
+		min-width: 0;
 		overflow: hidden;
 	}
-	.dh-body-inner {
-		padding-top: var(--space-3);
-	}
 	@media (max-width: 640px) {
-		.dh-card {
-			padding: var(--card-pad);
+		.dh-lead {
+			display: contents;
+		}
+		.dh-body {
+			order: 1;
 		}
 		.dh-actions {
 			width: 100%;

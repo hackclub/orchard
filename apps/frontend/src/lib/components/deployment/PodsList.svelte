@@ -567,7 +567,7 @@
 			column-gap: var(--space-1);
 		}
 	}
-	@container pod (width < 17rem) {
+	@container pod (width < 16.5rem) {
 		.stats {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}

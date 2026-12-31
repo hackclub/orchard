@@ -17,6 +17,8 @@
     EmptyState,
     Field,
     FormActions,
+    Grid,
+    GridCell,
     IconButton,
     Input,
     List,
@@ -26,11 +28,14 @@
     MenuItem,
     MenuSeparator,
     MetricPanel,
+    PageHeader,
+    PageLayout,
+    Progress,
     Radio,
     RelativeTime,
-    ResourceHeader,
     SearchField,
     SecretString,
+    Section,
     SectionTitle,
     SegmentedControl,
     SelectTrigger,
@@ -38,7 +43,7 @@
     SettingsList,
     SettingsRail,
     Skeleton,
-    Sparkline,
+    StatGroup,
     StatusBadge,
     StatusDot,
     Stepper,
@@ -46,6 +51,7 @@
     Switch,
     Table,
     Tabs,
+    TimeChart,
     ToneTile,
     Widget,
     statusMeta,
@@ -292,7 +298,7 @@
           {
             id: 'instance',
             label: 'Instance',
-            value: `${chosen.short} · ${chosen.role}`,
+            value: chosen.short,
             items: pods.map((p) => ({
               label: `${p.short} · ${p.role}`,
               icon: Database,
@@ -395,6 +401,8 @@
     return { ...row, values, value: row.format(values[values.length - 1]) };
   });
   const connections = fresh ? 0 : cycles.connections(wave(start));
+  const figure = (id: Metric) => pulse.find((row) => row.id === id)!;
+  const hourly = sample('tps', start - HOUR, start, 60);
 
   let points = $state<Point[]>(
     fresh
@@ -798,7 +806,7 @@
       value:
         panel.id === 'connections'
           ? `${text} of ${panel.limit}`
-          : `${text} · ${Math.round(ratio * 100)}%`,
+          : `${Math.round(ratio * 100)}% of ${panel.format(panel.limit).replace(/\.0+(?= |$)/, '')}`,
       tone:
         ratio >= 1 ? ('error' as const) : ratio >= 0.8 ? ('warning' as const) : ('neutral' as const)
     };
@@ -1311,7 +1319,93 @@
   <Button size="sm" onclick={() => (paused = false)}>Resume</Button>
 {/snippet}
 
-{#snippet vitals()}
+{#snippet figures(state: 'ready' | 'loading')}
+  <Grid>
+    <GridCell span={8} sm={6} fill>
+      <Widget title="Activity">
+        {#snippet meta()}
+          {#if !fresh}
+            <Button size="sm" variant="ghost" onclick={() => (tab = 'observe')}>Observe</Button>
+          {/if}
+        {/snippet}
+        {#if fresh}
+          <EmptyState
+            size="sm"
+            title="Nothing has connected yet"
+            description="Use the connection string in an app, and its queries show up here."
+          >
+            {#snippet icon()}<Plug />{/snippet}
+            <Button variant="primary" onclick={openConnect}>Get connection string</Button>
+          </EmptyState>
+        {:else}
+          <StatGroup
+            label="Transactions"
+            value={running ? figure('tps').value : 0}
+            unit="/s"
+            size="hero"
+            layout="columns"
+            status={state}
+            chartHeight={236}
+            items={[figure('cpu'), figure('memory')].map((row) => ({
+              label: row.label,
+              value: running ? row.value : 0,
+              unit: row.unit.trim(),
+              trend: row.values
+            }))}
+          >
+            {#snippet chart()}
+              <TimeChart
+                label="Transactions over the last hour"
+                series={[{ id: 'tps', label: 'Per second', tone: 'neutral', points: hourly }]}
+                from={start - HOUR}
+                to={start}
+                height={236}
+                format={(value) => `${Math.round(value)}/s`}
+              />
+            {/snippet}
+          </StatGroup>
+        {/if}
+      </Widget>
+    </GridCell>
+    <GridCell span={4} sm={6} fill>
+      <Widget title="Usage">
+        <StatGroup
+          label="Disk"
+          value="{Math.round((usedGi / storage) * 100)}%"
+          unit="of {storage} GB"
+          status={state}
+          chartHeight={4}
+          warnAt={0.8}
+          errorAt={0.92}
+          items={[
+            {
+              label: 'Connections',
+              value: running ? connections : 0,
+              unit: `of ${params.max_connections}`,
+              meter: running ? connections / Number(params.max_connections) : 0
+            },
+            {
+              label: 'Cache hit',
+              value: fresh ? null : `${running ? figure('cacheHit').value : 0}%`,
+              trend: figure('cacheHit').values
+            }
+          ]}
+        >
+          {#snippet chart()}
+            <Progress value={usedGi} max={storage} size="sm" label="Disk used" labelHidden />
+          {/snippet}
+        </StatGroup>
+      </Widget>
+      {#if state === 'loading'}
+        <Skeleton>{@render checks()}</Skeleton>
+      {:else}
+        {@render checks()}
+      {/if}
+    </GridCell>
+  </Grid>
+{/snippet}
+
+{#snippet checks()}
   <Widget title="Health">
     {#snippet meta()}
       <span class="inline-flex items-center gap-2 text-callout text-muted">
@@ -1319,51 +1413,17 @@
         {verdict.label}
       </span>
     {/snippet}
-    <CheckList label="Health checks" items={health} />
-  </Widget>
-  <Widget title="Activity" fill class="flex-1">
-    {#snippet meta()}
-      {#if !fresh}
-        <Button size="sm" variant="ghost" onclick={() => (tab = 'observe')}>Observe</Button>
-      {/if}
-    {/snippet}
-    {#if fresh}
-      <EmptyState
-        size="sm"
-        title="Nothing has connected yet"
-        description="Use the connection string in an app, and its queries show up here."
-      >
-        {#snippet icon()}<Plug />{/snippet}
-        <Button variant="primary" onclick={openConnect}>Get connection string</Button>
-      </EmptyState>
-    {:else}
-      <ul class="flex h-full flex-col">
-        {#each pulse as row (row.id)}
-          <li
-            class="grid max-h-14 min-h-9 flex-1 grid-cols-[minmax(0,1fr)_auto_6rem] items-center gap-x-4 border-edge not-first:-mx-(--widget-pad) not-first:border-t not-first:px-(--widget-pad)"
-          >
-            <span class="text-callout text-muted">{row.label}</span>
-            <span class="text-callout font-semibold tabular-nums">
-              {running ? row.value : 0}<span class="font-normal text-muted">{row.unit}</span>
-            </span>
-            <Sparkline
-              values={row.values}
-              height={24}
-              tone="neutral"
-              label="{row.label} over the last hour"
-            />
-          </li>
-        {/each}
-      </ul>
-    {/if}
+    <CheckList
+      label="Health checks"
+      items={health.filter((item) => item.id !== 'disk' && item.id !== 'connections')}
+    />
   </Widget>
 {/snippet}
 
 {#snippet overview()}
-  <div
-    class="grid gap-4 @4xl:h-[max(26rem,calc(100dvh-16.875rem))] @4xl:grid-cols-[minmax(0,1.618fr)_minmax(21rem,1fr)]"
-  >
-    <div class="h-128 min-w-0 @4xl:h-full @4xl:min-h-0">
+  <div class="flex flex-col gap-(--gap-card)">
+    {@render figures('ready')}
+    <div class="h-96 min-w-0">
       <Console
         tabs={[
           { id: 'logs', label: 'Logs' },
@@ -1424,9 +1484,6 @@
           {/each}
         {/if}
       </Console>
-    </div>
-    <div class="flex min-w-0 flex-col gap-4 @4xl:min-h-0">
-      {@render vitals()}
     </div>
   </div>
 {/snippet}
@@ -1542,8 +1599,7 @@
     </Widget>
 
     {#if operations.length}
-      <section class="flex flex-col gap-3" aria-label="Operations">
-        <SectionTitle title="Operations" size="md" />
+      <Section title="Operations">
         <List label="Operations">
           {#each operations as op (op.id)}
             {@const meta =
@@ -1594,19 +1650,13 @@
             </ListRow>
           {/each}
         </List>
-      </section>
+      </Section>
     {/if}
 
-    <section class="flex flex-col gap-3" aria-label="Restore points">
-      <SectionTitle title="Restore points" size="md" count={points.length || undefined}>
-        {#snippet actions()}
-          {#if backups.length}
-            <span class="text-callout text-muted tabular-nums"
-              >{backups.length} of 10 backups kept</span
-            >
-          {/if}
-        {/snippet}
-      </SectionTitle>
+    <Section
+      title="Restore points"
+      detail={backups.length ? `${backups.length} of 10 backups kept` : undefined}
+    >
       {#if points.length}
         <List label="Restore points">
           {#each points as point (point.id)}
@@ -1649,20 +1699,18 @@
           </EmptyState>
         </Widget>
       {/if}
-    </section>
+    </Section>
 
     {#if backups.length}
-      <section class="flex flex-col gap-3" aria-label="Restore tests">
-        <SectionTitle title="Restore tests" size="md">
-          {#snippet actions()}
-            <Button
-              size="sm"
-              icon={FlaskConical}
-              disabled={tests.some((t) => t.running)}
-              onclick={test}>Test this backup</Button
-            >
-          {/snippet}
-        </SectionTitle>
+      <Section title="Restore tests">
+        {#snippet actions()}
+          <Button
+            size="sm"
+            icon={FlaskConical}
+            disabled={tests.some((t) => t.running)}
+            onclick={test}>Test this backup</Button
+          >
+        {/snippet}
         {#if tests.length}
           <List label="Restore tests">
             {#each tests as t (t.id)}
@@ -1694,7 +1742,7 @@
             </EmptyState>
           </Widget>
         {/if}
-      </section>
+      </Section>
     {/if}
   </div>
 {/snippet}
@@ -1835,35 +1883,31 @@
           <div class="flex flex-col gap-6">
             {#each boards as board, i (board.title)}
               <Disclosure title={board.title} size="lg" bind:open={groupsOpen[i]}>
-                <div
-                  class={[
-                    'grid gap-4',
-                    board.panels.length === 3
-                      ? '@2xl:grid-cols-2 @5xl:grid-cols-3'
-                      : '@2xl:grid-cols-2'
-                  ]}
-                >
+                <Grid>
                   {#each board.panels as panel (panel.id)}
                     {@const data = sample(panel.id, from, to, 120)}
-                    <MetricPanel
-                      title={panel.title}
-                      series={[
-                        { id: panel.id, label: panel.series, points: data, tone: 'neutral' }
-                      ]}
-                      {from}
-                      {to}
-                      format={panel.format}
-                      headline={headline(panel, data[data.length - 1].y)}
-                      modes={panel.modes ?? ['lines', 'areas']}
-                      bind:mode={
-                        () => modes[panel.id] ?? panel.modes?.[0] ?? 'lines',
-                        (mode) => (modes[panel.id] = mode)
-                      }
-                      bind:hover
-                      onzoom={zoom}
-                    />
+                    <GridCell span={board.panels.length === 3 ? 4 : 6} md={6} sm={6}>
+                      <MetricPanel
+                        title={panel.title}
+                        series={[
+                          { id: panel.id, label: panel.series, points: data, tone: 'neutral' }
+                        ]}
+                        {from}
+                        {to}
+                        format={panel.format}
+                        headline={headline(panel, data[data.length - 1].y)}
+                        modes={panel.modes ?? ['lines', 'areas']}
+                        bind:mode={
+                          () => modes[panel.id] ?? panel.modes?.[0] ?? 'lines',
+                          (mode) => (modes[panel.id] = mode)
+                        }
+                        bind:hover
+                        table={false}
+                        onzoom={zoom}
+                      />
+                    </GridCell>
                   {/each}
-                </div>
+                </Grid>
               </Disclosure>
             {/each}
           </div>
@@ -1951,8 +1995,8 @@
 {/snippet}
 
 {#snippet settingsTab()}
-  <div class="grid items-start gap-4 @4xl:grid-cols-[12rem_minmax(0,1fr)] @4xl:gap-6">
-    <div class="min-w-0">
+  <Grid align="start">
+    <GridCell span={3} md={12} sm={6}>
       <SettingsRail
         groups={rail}
         activeId={section}
@@ -1961,8 +2005,8 @@
           section = id;
         }}
       />
-    </div>
-    <div class="flex min-w-0 flex-col gap-4">
+    </GridCell>
+    <GridCell span={7} md={12} sm={6}>
       {#if section === 'general'}
         <Card title="General">
           <SettingsList>
@@ -2431,8 +2475,8 @@
           </SettingsList>
         </Card>
       {/if}
-    </div>
-  </div>
+    </GridCell>
+  </Grid>
 {/snippet}
 
 {#snippet tabContent()}
@@ -2451,99 +2495,104 @@
 
 {#snippet loading()}
   {#if tab === 'overview'}
-    <div
-      class="grid gap-4 @4xl:h-[max(26rem,calc(100dvh-16.875rem))] @4xl:grid-cols-[minmax(0,1.618fr)_minmax(21rem,1fr)]"
-    >
-      <div class="h-128 min-w-0 @4xl:h-full @4xl:min-h-0">
+    <div class="flex flex-col gap-(--gap-card)">
+      {@render figures('loading')}
+      <div class="h-96 min-w-0">
         <LogViewer lines={[]} label="{name} logs" toolbar={false} height="100%" loading />
       </div>
-      <Skeleton class="flex flex-col gap-4 @4xl:min-h-0">{@render vitals()}</Skeleton>
     </div>
   {:else}
     <Skeleton>{@render tabContent()}</Skeleton>
   {/if}
 {/snippet}
 
+{#snippet identity()}
+  {#if view === 'loading'}
+    <Skeleton><StatusBadge meta={badge} /></Skeleton>
+    <Skeleton class="hidden @md:block">
+      <span class="text-callout">Postgres {major} · {instances} instances</span>
+    </Skeleton>
+  {:else if view !== 'error'}
+    <StatusBadge meta={badge} />
+    <span class="hidden min-w-0 truncate text-callout text-muted @md:block">
+      Postgres {major} · {instances}
+      {instances === 1 ? 'instance' : 'instances'}
+    </span>
+  {/if}
+{/snippet}
+
+{#snippet headerActions()}
+  {#if view !== 'error' && status !== 'deleted'}
+    {#if status === 'stopped'}
+      <Button variant="primary" icon={Play} onclick={() => setRunning(true)}>Start</Button>
+    {:else}
+      <Button
+        icon={RefreshCw}
+        loading={status === 'restarting'}
+        disabled={view === 'loading'}
+        onclick={() => (confirmRestart = true)}>Restart</Button
+      >
+      <Button
+        variant={fresh ? 'secondary' : 'primary'}
+        icon={Plug}
+        disabled={view === 'loading'}
+        onclick={openConnect}
+      >
+        Connect
+      </Button>
+    {/if}
+    <Menu placement="bottom-end">
+      {#snippet trigger(props)}
+        <Button
+          {...props}
+          variant="ghost"
+          icon={Ellipsis}
+          label="More actions"
+          disabled={view === 'loading'}
+        />
+      {/snippet}
+      {#if status !== 'stopped'}
+        <MenuItem icon={Square} disabled={!running} onclick={() => (confirmStop = true)}>
+          Stop
+        </MenuItem>
+      {/if}
+      <MenuItem icon={Pencil} onclick={openRename}>Rename</MenuItem>
+      <MenuItem icon={FolderInput} onclick={openMove}>Move to project</MenuItem>
+      <MenuSeparator />
+      <MenuItem
+        icon={Trash2}
+        danger
+        disabled={protections.deletion}
+        onclick={() => (confirmDelete = true)}>Delete database</MenuItem
+      >
+    </Menu>
+  {/if}
+{/snippet}
+
 <Shell>
-  <div
-    class="mx-auto flex max-w-[100rem] flex-col gap-(--gap-group) p-6 [--section-r:var(--radius-card)]"
-  >
-    <Breadcrumbs
-      crumbs={[
-        { label: 'Home', href: '/screens/your-apps' },
-        { label: project, href: '/screens/project' },
-        { label: name }
-      ]}
-    />
-    <ResourceHeader title={name}>
-      {#snippet badges()}
-        {#if view === 'loading'}
-          <Skeleton><StatusBadge meta={badge} /></Skeleton>
-        {:else if view !== 'error'}
-          <StatusBadge meta={badge} />
-        {/if}
-      {/snippet}
-      {#snippet actions()}
-        {#if view !== 'error' && status !== 'deleted'}
-          {#if status === 'stopped'}
-            <Button variant="primary" icon={Play} onclick={() => setRunning(true)}>Start</Button>
-          {:else}
-            <Button
-              icon={RefreshCw}
-              loading={status === 'restarting'}
-              disabled={view === 'loading'}
-              onclick={() => (confirmRestart = true)}>Restart</Button
-            >
-            <Button
-              variant={fresh ? 'secondary' : 'primary'}
-              icon={Plug}
-              disabled={view === 'loading'}
-              onclick={openConnect}
-            >
-              Connect
-            </Button>
+  <PageLayout class="[--section-r:var(--radius-card)]">
+    {#snippet header()}
+      <Breadcrumbs
+        crumbs={[
+          { label: 'Home', href: '/screens/your-apps' },
+          { label: project, href: '/screens/project' },
+          { label: name }
+        ]}
+      />
+      <PageHeader title={name} badge={identity} actions={headerActions} collapse="wrap">
+        {#snippet meta()}
+          {#if view !== 'error' && view !== 'loading'}
+            <span class="text-callout @md:hidden">
+              Postgres {major} · {instances}
+              {instances === 1 ? 'instance' : 'instances'}
+            </span>
           {/if}
-          <Menu placement="bottom-end">
-            {#snippet trigger(props)}
-              <Button
-                {...props}
-                variant="ghost"
-                icon={Ellipsis}
-                label="More actions"
-                disabled={view === 'loading'}
-              />
-            {/snippet}
-            {#if status !== 'stopped'}
-              <MenuItem icon={Square} disabled={!running} onclick={() => (confirmStop = true)}>
-                Stop
-              </MenuItem>
-            {/if}
-            <MenuItem icon={Pencil} onclick={openRename}>Rename</MenuItem>
-            <MenuItem icon={FolderInput} onclick={openMove}>Move to project</MenuItem>
-            <MenuSeparator />
-            <MenuItem
-              icon={Trash2}
-              danger
-              disabled={protections.deletion}
-              onclick={() => (confirmDelete = true)}>Delete database</MenuItem
-            >
-          </Menu>
-        {/if}
-      {/snippet}
-      {#snippet facts()}
-        {#if view === 'loading'}
-          <Skeleton><span>Postgres {major}</span></Skeleton>
-          <Skeleton><span>{instances} instances</span></Skeleton>
-          <Skeleton><span>{storage}GB disk</span></Skeleton>
-          <Skeleton><span>4915 MB of data</span></Skeleton>
-        {:else if view !== 'error'}
-          <span>Postgres {major}</span>
-          <span>{instances} {instances === 1 ? 'instance' : 'instances'}</span>
-          <span>{storage}GB disk</span>
-          <span>{fresh ? 'No data yet' : '4915 MB of data'}</span>
-        {/if}
-      {/snippet}
-    </ResourceHeader>
+        {/snippet}
+      </PageHeader>
+      {#if view !== 'error' && status !== 'deleted'}
+        <div class="flex min-w-0"><Tabs label="Database sections" {tabs} bind:value={tab} /></div>
+      {/if}
+    {/snippet}
 
     {#if view === 'error'}
       <EmptyState
@@ -2563,7 +2612,6 @@
         </EmptyState>
       </Widget>
     {:else}
-      <div class="flex min-w-0"><Tabs label="Database sections" {tabs} bind:value={tab} /></div>
       <div class="@container min-w-0" bind:clientWidth={width} aria-busy={view === 'loading'}>
         {#if view === 'loading'}
           <div role="status" aria-label="Loading {name}">{@render loading()}</div>
@@ -2572,7 +2620,7 @@
         {/if}
       </div>
     {/if}
-  </div>
+  </PageLayout>
 
   <Dialog bind:open={connectOpen} title="Connect to {name}" size="md">
     <div class="flex flex-col gap-3">

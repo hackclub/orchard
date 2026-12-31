@@ -19,12 +19,15 @@
     FieldGrid,
     FormActions,
     FrameworkIcon,
+    Grid,
+    GridCell,
     Input,
     Menu,
     MenuItem,
     MenuLabel,
     MenuSeparator,
-    Page,
+    PageHeader,
+    PageLayout,
     SearchPicker,
     SegmentedControl,
     SelectTrigger,
@@ -654,8 +657,8 @@
 {/snippet}
 
 <Shell active="apps">
-  <Page title="New app" width="default">
-    {#snippet eyebrow()}
+  <PageLayout>
+    {#snippet header()}
       <Breadcrumbs
         crumbs={[
           { label: 'Home', href: '/screens/your-apps' },
@@ -663,517 +666,531 @@
           { label: 'App' }
         ]}
       />
+      <PageHeader title="New app" />
     {/snippet}
 
-    {#snippet aside()}
-      <div class="sticky top-6 flex flex-col gap-4">
-        <Card title="Deploy into">
-          <div class="grid gap-3">
-            <Menu size="lg" sameWidth>
-              {#snippet trigger(props, open)}
-                <SelectTrigger
-                  {...props}
-                  {open}
-                  block
-                  value={project.name}
-                  aria-label={`Project, ${project.name}`}
-                >
-                  {#snippet leading()}
-                    <AppIcon name={project.name} kind="project" size="xs" />
-                  {/snippet}
-                </SelectTrigger>
-              {/snippet}
-              <MenuLabel>Switch project</MenuLabel>
-              {#each projects as item (item.name)}
-                <MenuItem
-                  checked={item.name === project.name}
-                  onclick={() => {
-                    projectName = item.name;
-                    environment = 'Production';
-                  }}
-                >
-                  {#snippet leading()}
-                    <AppIcon name={item.name} kind="project" size="xs" />
-                  {/snippet}
-                  {item.name}
-                </MenuItem>
-              {/each}
-              <MenuSeparator />
-              <MenuItem icon={Plus} onclick={() => openDialog('project')}>New project</MenuItem>
-            </Menu>
-            <Menu size="lg" sameWidth>
-              {#snippet trigger(props, open)}
-                <SelectTrigger
-                  {...props}
-                  {open}
-                  block
-                  value={environment}
-                  aria-label={`Environment, ${environment}`}
-                >
-                  {#snippet leading()}
-                    {@render dot(environment)}
-                  {/snippet}
-                </SelectTrigger>
-              {/snippet}
-              {#each project.environments as item, index (item)}
-                <MenuItem checked={item === environment} onclick={() => (environment = item)}>
-                  {#snippet leading()}{@render dot(item)}{/snippet}
-                  <span class="flex min-w-0 items-center gap-2">
-                    <span class="truncate">{item}</span>
-                    {#if index === 0}<Badge>Default</Badge>{/if}
-                  </span>
-                </MenuItem>
-              {/each}
-              <MenuSeparator />
-              <MenuItem icon={Plus} onclick={() => openDialog('environment')}
-                >New environment</MenuItem
-              >
-              <MenuItem icon={Settings2} href="/screens/project">Manage environments</MenuItem>
-            </Menu>
-          </div>
-        </Card>
-        <Card title="What gets created">
-          <ul class="grid gap-3" aria-label="What gets created">
-            <li class="flex min-w-0 items-center gap-3">
-              <AppIcon name={name.trim() || 'app'} icon={picture} size="sm" />
-              {@render made(name.trim() || 'app', createdNote)}
-            </li>
-            {#each ports.filter((item) => item.port && item.reach !== 'internal') as item (item.id)}
-              <li class="flex min-w-0 items-center gap-3">
-                <ToneTile tone="info" size={24}><Globe size={13} /></ToneTile>
-                {@render made(
-                  `Port ${item.port}`,
-                  REACHES.find((reach) => reach.value === item.reach)?.label ?? ''
-                )}
-              </li>
-            {/each}
-            {#each volumes as item (item.id)}
-              <li class="flex min-w-0 items-center gap-3">
-                <ToneTile tone="neutral" size={24}><HardDrive size={13} /></ToneTile>
-                {@render made(item.name.trim() || 'volume', 'Storage')}
-              </li>
-            {/each}
-          </ul>
-        </Card>
-      </div>
-    {/snippet}
-
-    <form
-      class="grid grid-cols-[minmax(0,1fr)] gap-6"
-      novalidate
-      bind:this={form}
-      onsubmit={(event) => {
-        event.preventDefault();
-        submit();
-      }}
-    >
-      <Card title="Source">
-        {#snippet actions()}
-          <SegmentedControl
-            label="Source"
-            size="sm"
-            options={SOURCES}
-            value={source}
-            onchange={switchSource}
-          />
-        {/snippet}
-        <div class="grid grid-cols-[minmax(0,1fr)] gap-4">
-          <Swap key={`${source}${connected}`}>
-            <div class="grid grid-cols-[minmax(0,1fr)] gap-4">
-              {#if source === 'image'}
-                <div data-fault={!!faults.image}>
-                  <Field label="Image" error={faults.image}>
-                    <Input
-                      size="lg"
-                      mono
-                      icon={Container}
-                      placeholder="ghcr.io/org/app:latest"
-                      autocomplete="off"
-                      spellcheck="false"
-                      bind:value={image}
-                      oninput={() => {
-                        clear('image');
-                        if (!nameTouched)
-                          name = image.split('/').pop()?.split(/[:@]/)[0].toLowerCase() ?? '';
-                      }}
-                    />
-                  </Field>
-                </div>
-              {:else if view === 'loading'}
-                <div role="status" aria-label="Loading repositories">
-                  <Skeleton class="grid grid-cols-[minmax(0,1fr)] gap-4">
-                    {@render repoFields()}
-                  </Skeleton>
-                </div>
-              {:else if view === 'error'}
-                <EmptyState
-                  kind="error"
-                  title="Couldn't load repositories"
-                  description="Check your connection, then try again. You can still deploy an image."
-                  onretry={retry}
-                />
-              {:else if source === 'github' && !connected}
-                <EmptyState
-                  title="Connect GitHub to deploy"
-                  description="Orchard lists your repositories and rebuilds the app on every push."
-                >
-                  {#snippet icon()}<Github />{/snippet}
-                  <Button variant="primary" loading={connecting} onclick={connect}
-                    >Connect GitHub</Button
-                  >
-                </EmptyState>
-              {:else}
-                {@render repoFields()}
-              {/if}
-            </div>
-          </Swap>
-
-          <div
-            class="grid grid-cols-[minmax(0,1fr)_max-content] items-start gap-3"
-            data-fault={!!faults.name}
-          >
-            <Field label="Name" error={faults.name}>
-              <Input
-                size="lg"
-                mono
-                placeholder="app-name"
-                autocomplete="off"
-                spellcheck="false"
-                bind:value={name}
-                oninput={() => {
-                  nameTouched = name !== '';
-                  clear('name');
-                }}
+    <Grid>
+      <GridCell span={8} sm={6}>
+        <form
+          class="grid grid-cols-[minmax(0,1fr)] gap-4"
+          novalidate
+          bind:this={form}
+          onsubmit={(event) => {
+            event.preventDefault();
+            submit();
+          }}
+        >
+          <Card title="Source">
+            {#snippet actions()}
+              <SegmentedControl
+                label="Source"
+                size="sm"
+                options={SOURCES}
+                value={source}
+                onchange={switchSource}
               />
-            </Field>
-            <FilePicker
-              aria-label="App picture file"
-              accept="image/jpeg,image/png,image/gif,image/webp"
-              bind:element={pictureInput}
-              onchange={pickPicture}
-            />
-            <div class="pt-6">
-              <Button size="lg" onclick={() => pictureInput?.click()}>
-                {#snippet leading()}
-                  {#if picture}
-                    <img src={picture} alt="" class="size-6 rounded-control-sm object-cover" />
-                  {:else}<ImagePlus size={18} />{/if}
-                {/snippet}
-                {picture ? 'Change app picture' : 'Add app picture'}
-              </Button>
-            </div>
-          </div>
-
-          {#if fromRepo}
-            <Field label="Build with">
-              <Dropdown
-                size="lg"
-                ariaLabel="Build with"
-                options={FRAMEWORKS}
-                bind:value={framework}
-              >
-                {#snippet icon(value)}<FrameworkIcon framework={value} />{/snippet}
-              </Dropdown>
-            </Field>
-            {#if repo?.apps && !usesDockerfile}
-              <Field label="App in this repository">
-                <Dropdown
-                  size="lg"
-                  mono
-                  ariaLabel="App in this repository"
-                  options={repo.apps.map((item) => ({ value: item.dir, label: item.dir }))}
-                  value={appDir}
-                  onchange={(value) => {
-                    appDir = value;
-                    framework =
-                      repo?.apps?.find((item) => item.dir === value)?.framework ?? framework;
-                    if (!nameTouched) name = value.split('/').pop() ?? name;
-                  }}
-                >
-                  {#snippet icon(value)}
-                    <FrameworkIcon
-                      framework={repo?.apps?.find((item) => item.dir === value)?.framework}
-                    />
-                  {/snippet}
-                </Dropdown>
-              </Field>
-            {/if}
-          {/if}
-
-          <Divider />
-
-          {#if fromRepo}
-            <Disclosure title="Build and output settings" note={buildNote}>
-              {#if usesDockerfile}
+            {/snippet}
+            <div class="grid grid-cols-[minmax(0,1fr)] gap-4">
+              <Swap key={`${source}${connected}`}>
                 <div class="grid grid-cols-[minmax(0,1fr)] gap-4">
-                  <FieldGrid ratio="golden">
-                    <Field label="Dockerfile" error={faults.dockerfile}>
-                      {#if repo?.dockerfiles}
-                        <SearchPicker
-                          block
-                          size="lg"
-                          mono
-                          label="Dockerfile"
-                          value={dockerfile}
-                          options={[...new Set([...repo.dockerfiles, dockerfile])].map((value) => ({
-                            value,
-                            label: value
-                          }))}
-                          searchPlaceholder="Search or type a path"
-                          creatable
-                          createLabel={(typed) => `Use ${typed}`}
-                          onchange={(value) => (dockerfile = value)}
-                        />
-                      {:else}
+                  {#if source === 'image'}
+                    <div data-fault={!!faults.image}>
+                      <Field label="Image" error={faults.image}>
                         <Input
                           size="lg"
                           mono
-                          placeholder="Dockerfile"
-                          bind:value={dockerfile}
-                          oninput={() => clear('dockerfile')}
+                          icon={Container}
+                          placeholder="ghcr.io/org/app:latest"
+                          autocomplete="off"
+                          spellcheck="false"
+                          bind:value={image}
+                          oninput={() => {
+                            clear('image');
+                            if (!nameTouched)
+                              name = image.split('/').pop()?.split(/[:@]/)[0].toLowerCase() ?? '';
+                          }}
                         />
-                      {/if}
-                    </Field>
-                    <Field label="Stage">
-                      <Dropdown size="lg" ariaLabel="Stage" options={STAGES} bind:value={stage} />
-                    </Field>
-                  </FieldGrid>
-                  <ToggleRow
-                    label="Build from the repository root"
-                    hint="For a Dockerfile that copies files from outside its own folder."
-                    bind:checked={fromRoot}
-                  />
+                      </Field>
+                    </div>
+                  {:else if view === 'loading'}
+                    <div role="status" aria-label="Loading repositories">
+                      <Skeleton class="grid grid-cols-[minmax(0,1fr)] gap-4">
+                        {@render repoFields()}
+                      </Skeleton>
+                    </div>
+                  {:else if view === 'error'}
+                    <EmptyState
+                      kind="error"
+                      title="Couldn't load repositories"
+                      description="Check your connection, then try again. You can still deploy an image."
+                      onretry={retry}
+                    />
+                  {:else if source === 'github' && !connected}
+                    <EmptyState
+                      title="Connect GitHub to deploy"
+                      description="Orchard lists your repositories and rebuilds the app on every push."
+                    >
+                      {#snippet icon()}<Github />{/snippet}
+                      <Button variant="primary" loading={connecting} onclick={connect}
+                        >Connect GitHub</Button
+                      >
+                    </EmptyState>
+                  {:else}
+                    {@render repoFields()}
+                  {/if}
                 </div>
-              {:else}
-                <FieldGrid ratio="golden">
-                  <Field label="Install command">
-                    <Input size="lg" mono placeholder="Detected" bind:value={build.install} />
-                  </Field>
-                  <Field label="Build command">
-                    <Input size="lg" mono placeholder="Detected" bind:value={build.build} />
-                  </Field>
-                  <Field label="Start command">
-                    <Input
+              </Swap>
+
+              <div
+                class="grid grid-cols-[minmax(0,1fr)_max-content] items-start gap-3"
+                data-fault={!!faults.name}
+              >
+                <Field label="Name" error={faults.name}>
+                  <Input
+                    size="lg"
+                    mono
+                    placeholder="app-name"
+                    autocomplete="off"
+                    spellcheck="false"
+                    bind:value={name}
+                    oninput={() => {
+                      nameTouched = name !== '';
+                      clear('name');
+                    }}
+                  />
+                </Field>
+                <FilePicker
+                  aria-label="App picture file"
+                  accept="image/jpeg,image/png,image/gif,image/webp"
+                  bind:element={pictureInput}
+                  onchange={pickPicture}
+                />
+                <div class="pt-7">
+                  <Button size="lg" onclick={() => pictureInput?.click()}>
+                    {#snippet leading()}
+                      {#if picture}
+                        <img src={picture} alt="" class="size-6 rounded-control-sm object-cover" />
+                      {:else}<ImagePlus size={18} />{/if}
+                    {/snippet}
+                    {picture ? 'Change app picture' : 'Add app picture'}
+                  </Button>
+                </div>
+              </div>
+
+              {#if fromRepo}
+                <Field label="Build with">
+                  <Dropdown
+                    size="lg"
+                    ariaLabel="Build with"
+                    options={FRAMEWORKS}
+                    bind:value={framework}
+                  >
+                    {#snippet icon(value)}<FrameworkIcon framework={value} />{/snippet}
+                  </Dropdown>
+                </Field>
+                {#if repo?.apps && !usesDockerfile}
+                  <Field label="App in this repository">
+                    <Dropdown
                       size="lg"
                       mono
-                      placeholder={build.output ? 'Not used for a static site' : 'Detected'}
-                      disabled={!!build.output}
-                      bind:value={build.start}
-                    />
+                      ariaLabel="App in this repository"
+                      options={repo.apps.map((item) => ({ value: item.dir, label: item.dir }))}
+                      value={appDir}
+                      onchange={(value) => {
+                        appDir = value;
+                        framework =
+                          repo?.apps?.find((item) => item.dir === value)?.framework ?? framework;
+                        if (!nameTouched) name = value.split('/').pop() ?? name;
+                      }}
+                    >
+                      {#snippet icon(value)}
+                        <FrameworkIcon
+                          framework={repo?.apps?.find((item) => item.dir === value)?.framework}
+                        />
+                      {/snippet}
+                    </Dropdown>
                   </Field>
-                  <Field label="Output directory" hint="Serves the files as a static site.">
-                    <Input size="lg" mono placeholder="Detected" bind:value={build.output} />
-                  </Field>
-                </FieldGrid>
+                {/if}
               {/if}
-            </Disclosure>
-          {:else}
-            <Disclosure
-              title="Run settings"
-              note={imageStart.trim() ? 'Custom command' : 'Image defaults'}
-            >
-              <div class="grid grid-cols-[minmax(0,1fr)] gap-4">
-                <Field label="Start command">
-                  <Input size="lg" mono placeholder="Image default" bind:value={imageStart} />
-                </Field>
-                <Field label="Pull policy" hint={pullHint}>
-                  <SegmentedControl
-                    label="Image pull policy"
-                    options={PULL_POLICIES}
-                    value={pullPolicy}
-                    onchange={(value) => (pullPolicy = value)}
-                  />
-                </Field>
-                {#if pullPolicy === 'cached' && movingTag}
-                  <Alert tone="warning" title="This tag can move">
-                    A new push to this tag doesn't appear on restart. Automatic handles this.
-                  </Alert>
-                {/if}
-              </div>
-            </Disclosure>
-          {/if}
-        </div>
-      </Card>
 
-      <Card title="Environment variables">
-        {#snippet actions()}
-          <SegmentedControl
-            label="Editor mode"
-            size="sm"
-            options={ENV_MODES}
-            value={envMode}
-            onchange={(value) => (envMode = value)}
-          />
-        {/snippet}
-        <EnvVarEditor
-          stack={false}
-          bind:rows
-          bind:raw
-          bind:mode={() => envMode as 'grid' | 'raw', (value) => (envMode = value ?? 'grid')}
-          secrets
-          minRows={1}
-          onedit={() => (envTouched = true)}
-        />
-      </Card>
+              <Divider />
 
-      <Card title="Networking">
-        <div class="@container" data-fault={!!faults.ports}>
-          <div class="grid gap-4 @md:gap-2" role="group" aria-label="Ports">
-            <div
-              class="hidden grid-cols-[8rem_6rem_minmax(0,1fr)_2rem] gap-3 text-caption font-medium text-muted @md:grid"
-              aria-hidden="true"
-            >
-              <span>Port</span><span>Protocol</span><span>Reach</span>
-            </div>
-            {#each ports as port, index (port.id)}
-              <div
-                class="grid grid-cols-[minmax(0,1fr)_6rem_2rem] items-center gap-3 @md:grid-cols-[8rem_6rem_minmax(0,1fr)_2rem]"
-              >
-                <Input
-                  type="number"
-                  min="1"
-                  max="65535"
-                  mono
-                  placeholder="80"
-                  aria-label="Port"
-                  error={!!faults.ports && !(Number(port.port) >= 1 && Number(port.port) <= 65535)}
-                  bind:value={() => port.port, (value) => (port.port = String(value ?? ''))}
-                  oninput={() => {
-                    portsTouched = true;
-                    clear('ports');
-                  }}
-                />
-                <SegmentedControl
-                  label="Protocol"
-                  options={[
-                    { value: 'tcp', label: 'TCP' },
-                    { value: 'udp', label: 'UDP' }
-                  ]}
-                  value={port.protocol}
-                  onchange={(value) => setProtocol(port, value)}
-                />
-                <div class="order-last col-span-full min-w-0 @md:order-none @md:col-span-1">
-                  <Dropdown
-                    ariaLabel={`Reach for port ${port.port}`}
-                    options={REACHES.map((item) => ({
-                      ...item,
-                      disabled:
-                        port.protocol === 'udp' && ['private', 'public'].includes(item.value)
-                    }))}
-                    bind:value={port.reach}
-                  />
-                </div>
-                {#if ports.length > 1}
-                  <Button
-                    variant="ghost"
-                    icon={Trash2}
-                    label={`Remove port ${port.port}`}
-                    onclick={() => removePort(index)}
-                  />
-                {/if}
-              </div>
-            {/each}
-          </div>
-          {#if faults.ports}
-            <p class="mt-2 text-callout text-error" role="alert">{faults.ports}</p>
-          {/if}
-          <div class="mt-2 -ml-2">
-            <Button variant="ghost" size="sm" icon={Plus} onclick={addPort}>Add port</Button>
-          </div>
-        </div>
-      </Card>
-
-      <Card title="Advanced">
-        <div class="grid grid-cols-[minmax(0,1fr)] gap-2">
-          <div class="border-t border-edge pt-2">
-            <Disclosure
-              title="Storage"
-              note={volumes.length
-                ? `${volumes.length} ${volumes.length === 1 ? 'volume' : 'volumes'}`
-                : 'None'}
-            >
-              <div class="grid gap-3" role="group" aria-label="Volumes">
-                {#each volumes as volume, index (volume.id)}
-                  <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_1.75rem] items-end gap-3">
-                    <Field label="Name">
-                      <Input placeholder="data" bind:value={volume.name} />
-                    </Field>
-                    <Field label="Mount path">
-                      <Input mono placeholder="/data" bind:value={volume.path} />
-                    </Field>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      icon={Trash2}
-                      label={`Remove ${volume.name || 'volume'}`}
-                      onclick={() => removeVolume(index)}
-                    />
-                    <div class="col-span-full flex items-center gap-2">
-                      <Switch label="Read-only" bind:checked={volume.readOnly} />
-                      <span class="text-callout text-muted" aria-hidden="true">Read-only</span>
+              {#if fromRepo}
+                <Disclosure title="Build and output settings" note={buildNote}>
+                  {#if usesDockerfile}
+                    <div class="grid grid-cols-[minmax(0,1fr)] gap-4">
+                      <FieldGrid ratio="golden">
+                        <Field label="Dockerfile" error={faults.dockerfile}>
+                          {#if repo?.dockerfiles}
+                            <SearchPicker
+                              block
+                              size="lg"
+                              mono
+                              label="Dockerfile"
+                              value={dockerfile}
+                              options={[...new Set([...repo.dockerfiles, dockerfile])].map(
+                                (value) => ({
+                                  value,
+                                  label: value
+                                })
+                              )}
+                              searchPlaceholder="Search or type a path"
+                              creatable
+                              createLabel={(typed) => `Use ${typed}`}
+                              onchange={(value) => (dockerfile = value)}
+                            />
+                          {:else}
+                            <Input
+                              size="lg"
+                              mono
+                              placeholder="Dockerfile"
+                              bind:value={dockerfile}
+                              oninput={() => clear('dockerfile')}
+                            />
+                          {/if}
+                        </Field>
+                        <Field label="Stage">
+                          <Dropdown
+                            size="lg"
+                            ariaLabel="Stage"
+                            options={STAGES}
+                            bind:value={stage}
+                          />
+                        </Field>
+                      </FieldGrid>
+                      <ToggleRow
+                        label="Build from the repository root"
+                        hint="For a Dockerfile that copies files from outside its own folder."
+                        bind:checked={fromRoot}
+                      />
                     </div>
+                  {:else}
+                    <FieldGrid ratio="golden">
+                      <Field label="Install command">
+                        <Input size="lg" mono placeholder="Detected" bind:value={build.install} />
+                      </Field>
+                      <Field label="Build command">
+                        <Input size="lg" mono placeholder="Detected" bind:value={build.build} />
+                      </Field>
+                      <Field label="Start command">
+                        <Input
+                          size="lg"
+                          mono
+                          placeholder={build.output ? 'Not used for a static site' : 'Detected'}
+                          disabled={!!build.output}
+                          bind:value={build.start}
+                        />
+                      </Field>
+                      <Field label="Output directory" hint="Serves the files as a static site.">
+                        <Input size="lg" mono placeholder="Detected" bind:value={build.output} />
+                      </Field>
+                    </FieldGrid>
+                  {/if}
+                </Disclosure>
+              {:else}
+                <Disclosure
+                  title="Run settings"
+                  note={imageStart.trim() ? 'Custom command' : 'Image defaults'}
+                >
+                  <div class="grid grid-cols-[minmax(0,1fr)] gap-4">
+                    <Field label="Start command">
+                      <Input size="lg" mono placeholder="Image default" bind:value={imageStart} />
+                    </Field>
+                    <Field label="Pull policy" hint={pullHint}>
+                      <SegmentedControl
+                        label="Image pull policy"
+                        options={PULL_POLICIES}
+                        value={pullPolicy}
+                        onchange={(value) => (pullPolicy = value)}
+                      />
+                    </Field>
+                    {#if pullPolicy === 'cached' && movingTag}
+                      <Alert tone="warning" title="This tag can move">
+                        A new push to this tag doesn't appear on restart. Automatic handles this.
+                      </Alert>
+                    {/if}
+                  </div>
+                </Disclosure>
+              {/if}
+            </div>
+          </Card>
+
+          <Card title="Environment variables">
+            {#snippet actions()}
+              <SegmentedControl
+                label="Editor mode"
+                size="sm"
+                options={ENV_MODES}
+                value={envMode}
+                onchange={(value) => (envMode = value)}
+              />
+            {/snippet}
+            <EnvVarEditor
+              stack={false}
+              bind:rows
+              bind:raw
+              bind:mode={() => envMode as 'grid' | 'raw', (value) => (envMode = value ?? 'grid')}
+              secrets
+              minRows={1}
+              onedit={() => (envTouched = true)}
+            />
+          </Card>
+
+          <Card title="Networking">
+            <div class="@container" data-fault={!!faults.ports}>
+              <div class="grid gap-4 @md:gap-2" role="group" aria-label="Ports">
+                <div
+                  class="hidden grid-cols-[8rem_6rem_minmax(0,1fr)_2rem] gap-3 text-caption font-medium text-muted @md:grid"
+                  aria-hidden="true"
+                >
+                  <span>Port</span><span>Protocol</span><span>Reach</span>
+                </div>
+                {#each ports as port, index (port.id)}
+                  <div
+                    class="grid grid-cols-[minmax(0,1fr)_6rem_2rem] items-center gap-3 @md:grid-cols-[8rem_6rem_minmax(0,1fr)_2rem]"
+                  >
+                    <Input
+                      type="number"
+                      min="1"
+                      max="65535"
+                      mono
+                      placeholder="80"
+                      aria-label="Port"
+                      error={!!faults.ports &&
+                        !(Number(port.port) >= 1 && Number(port.port) <= 65535)}
+                      bind:value={() => port.port, (value) => (port.port = String(value ?? ''))}
+                      oninput={() => {
+                        portsTouched = true;
+                        clear('ports');
+                      }}
+                    />
+                    <SegmentedControl
+                      label="Protocol"
+                      options={[
+                        { value: 'tcp', label: 'TCP' },
+                        { value: 'udp', label: 'UDP' }
+                      ]}
+                      value={port.protocol}
+                      onchange={(value) => setProtocol(port, value)}
+                    />
+                    <div class="order-last col-span-full min-w-0 @md:order-none @md:col-span-1">
+                      <Dropdown
+                        ariaLabel={`Reach for port ${port.port}`}
+                        options={REACHES.map((item) => ({
+                          ...item,
+                          disabled:
+                            port.protocol === 'udp' && ['private', 'public'].includes(item.value)
+                        }))}
+                        bind:value={port.reach}
+                      />
+                    </div>
+                    {#if ports.length > 1}
+                      <Button
+                        variant="ghost"
+                        icon={Trash2}
+                        label={`Remove port ${port.port}`}
+                        onclick={() => removePort(index)}
+                      />
+                    {/if}
                   </div>
                 {/each}
               </div>
+              {#if faults.ports}
+                <p class="mt-2 text-callout text-error" role="alert">{faults.ports}</p>
+              {/if}
               <div class="mt-2 -ml-2">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  icon={Plus}
-                  onclick={() =>
-                    volumes.push({ id: nextId++, name: '', path: '', readOnly: false })}
-                  >Add volume</Button
-                >
+                <Button variant="ghost" size="sm" icon={Plus} onclick={addPort}>Add port</Button>
               </div>
-            </Disclosure>
-          </div>
-          <div class="border-t border-edge pt-2">
-            <Disclosure title="Resources" note={resourcesNote}>
-              <div class="grid gap-6">
-                <AmountSlider
-                  label="Memory"
-                  stops={MEMORY_STOPS}
-                  fitMarks
-                  format={formatMemory}
-                  parse={parseMemory}
-                  fallback={512}
-                  fallbackLabel="Organization default"
-                  value={memory}
-                  onchange={(value) => (memory = value)}
-                />
-                <AmountSlider
-                  label="CPU"
-                  stops={CPU_STOPS}
-                  fitMarks
-                  format={formatCpu}
-                  parse={parseCpu}
-                  fallback={500}
-                  fallbackLabel="Organization default"
-                  value={cpu}
-                  onchange={(value) => (cpu = value)}
-                />
-              </div>
-            </Disclosure>
-          </div>
-          <div class="border-t border-edge pt-2">
-            <Disclosure
-              title="Scaling"
-              note={`${replicas} ${replicas === 1 ? 'replica' : 'replicas'}`}
-            >
-              <Field label="Replicas" layout="row">
-                <Stepper label="Replicas" min={1} max={20} bind:value={replicas} />
-              </Field>
-            </Disclosure>
-          </div>
-        </div>
-      </Card>
+            </div>
+          </Card>
 
-      <FormActions>
-        <Button variant="ghost" href="/screens/project">Cancel</Button>
-        <Button variant="primary" type="submit" loading={submitting}>Deploy</Button>
-      </FormActions>
-    </form>
-  </Page>
+          <Card title="Advanced">
+            <div class="grid grid-cols-[minmax(0,1fr)] gap-2">
+              <div class="border-t border-edge pt-2">
+                <Disclosure
+                  title="Storage"
+                  note={volumes.length
+                    ? `${volumes.length} ${volumes.length === 1 ? 'volume' : 'volumes'}`
+                    : 'None'}
+                >
+                  <div class="grid gap-3" role="group" aria-label="Volumes">
+                    {#each volumes as volume, index (volume.id)}
+                      <div
+                        class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_1.75rem] items-end gap-3"
+                      >
+                        <Field label="Name">
+                          <Input placeholder="data" bind:value={volume.name} />
+                        </Field>
+                        <Field label="Mount path">
+                          <Input mono placeholder="/data" bind:value={volume.path} />
+                        </Field>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          icon={Trash2}
+                          label={`Remove ${volume.name || 'volume'}`}
+                          onclick={() => removeVolume(index)}
+                        />
+                        <div class="col-span-full flex items-center gap-2">
+                          <Switch label="Read-only" bind:checked={volume.readOnly} />
+                          <span class="text-callout text-muted" aria-hidden="true">Read-only</span>
+                        </div>
+                      </div>
+                    {/each}
+                  </div>
+                  <div class="mt-2 -ml-2">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      icon={Plus}
+                      onclick={() =>
+                        volumes.push({ id: nextId++, name: '', path: '', readOnly: false })}
+                      >Add volume</Button
+                    >
+                  </div>
+                </Disclosure>
+              </div>
+              <div class="border-t border-edge pt-2">
+                <Disclosure title="Resources" note={resourcesNote}>
+                  <div class="grid gap-6">
+                    <AmountSlider
+                      label="Memory"
+                      stops={MEMORY_STOPS}
+                      fitMarks
+                      format={formatMemory}
+                      parse={parseMemory}
+                      fallback={512}
+                      fallbackLabel="Organization default"
+                      value={memory}
+                      onchange={(value) => (memory = value)}
+                    />
+                    <AmountSlider
+                      label="CPU"
+                      stops={CPU_STOPS}
+                      fitMarks
+                      format={formatCpu}
+                      parse={parseCpu}
+                      fallback={500}
+                      fallbackLabel="Organization default"
+                      value={cpu}
+                      onchange={(value) => (cpu = value)}
+                    />
+                  </div>
+                </Disclosure>
+              </div>
+              <div class="border-t border-edge pt-2">
+                <Disclosure
+                  title="Scaling"
+                  note={`${replicas} ${replicas === 1 ? 'replica' : 'replicas'}`}
+                >
+                  <Field label="Replicas" layout="row">
+                    <Stepper label="Replicas" min={1} max={20} bind:value={replicas} />
+                  </Field>
+                </Disclosure>
+              </div>
+            </div>
+          </Card>
+
+          <FormActions>
+            <Button variant="ghost" href="/screens/project">Cancel</Button>
+            <Button variant="primary" type="submit" loading={submitting}>Deploy</Button>
+          </FormActions>
+        </form>
+      </GridCell>
+      <GridCell span={4} sm={6}>
+        <aside class="sticky top-4 flex flex-col gap-4">
+          <Card title="Deploy into">
+            <div class="grid gap-3">
+              <Menu size="lg" sameWidth>
+                {#snippet trigger(props, open)}
+                  <SelectTrigger
+                    {...props}
+                    {open}
+                    block
+                    value={project.name}
+                    aria-label={`Project, ${project.name}`}
+                  >
+                    {#snippet leading()}
+                      <AppIcon name={project.name} kind="project" size="xs" />
+                    {/snippet}
+                  </SelectTrigger>
+                {/snippet}
+                <MenuLabel>Switch project</MenuLabel>
+                {#each projects as item (item.name)}
+                  <MenuItem
+                    checked={item.name === project.name}
+                    onclick={() => {
+                      projectName = item.name;
+                      environment = 'Production';
+                    }}
+                  >
+                    {#snippet leading()}
+                      <AppIcon name={item.name} kind="project" size="xs" />
+                    {/snippet}
+                    {item.name}
+                  </MenuItem>
+                {/each}
+                <MenuSeparator />
+                <MenuItem icon={Plus} onclick={() => openDialog('project')}>New project</MenuItem>
+              </Menu>
+              <Menu size="lg" sameWidth>
+                {#snippet trigger(props, open)}
+                  <SelectTrigger
+                    {...props}
+                    {open}
+                    block
+                    value={environment}
+                    aria-label={`Environment, ${environment}`}
+                  >
+                    {#snippet leading()}
+                      {@render dot(environment)}
+                    {/snippet}
+                  </SelectTrigger>
+                {/snippet}
+                {#each project.environments as item, index (item)}
+                  <MenuItem checked={item === environment} onclick={() => (environment = item)}>
+                    {#snippet leading()}{@render dot(item)}{/snippet}
+                    <span class="flex min-w-0 items-center gap-2">
+                      <span class="truncate">{item}</span>
+                      {#if index === 0}<Badge>Default</Badge>{/if}
+                    </span>
+                  </MenuItem>
+                {/each}
+                <MenuSeparator />
+                <MenuItem icon={Plus} onclick={() => openDialog('environment')}
+                  >New environment</MenuItem
+                >
+                <MenuItem icon={Settings2} href="/screens/project">Manage environments</MenuItem>
+              </Menu>
+            </div>
+          </Card>
+          <Card title="What gets created">
+            <ul class="grid gap-3" aria-label="What gets created">
+              <li class="flex min-w-0 items-center gap-3">
+                <AppIcon name={name.trim() || 'app'} icon={picture} size="sm" />
+                {@render made(name.trim() || 'app', createdNote)}
+              </li>
+              {#each ports.filter((item) => item.port && item.reach !== 'internal') as item (item.id)}
+                <li class="flex min-w-0 items-center gap-3">
+                  <ToneTile tone="info" size={24}><Globe size={13} /></ToneTile>
+                  {@render made(
+                    `Port ${item.port}`,
+                    REACHES.find((reach) => reach.value === item.reach)?.label ?? ''
+                  )}
+                </li>
+              {/each}
+              {#each volumes as item (item.id)}
+                <li class="flex min-w-0 items-center gap-3">
+                  <ToneTile tone="neutral" size={24}><HardDrive size={13} /></ToneTile>
+                  {@render made(item.name.trim() || 'volume', 'Storage')}
+                </li>
+              {/each}
+            </ul>
+          </Card>
+        </aside>
+      </GridCell>
+    </Grid>
+  </PageLayout>
 </Shell>
 
 {#snippet dot(item: string)}

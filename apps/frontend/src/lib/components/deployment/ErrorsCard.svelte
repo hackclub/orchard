@@ -62,7 +62,6 @@
 </script>
 
 {#snippet headRight()}
-	{#if shown != null}<span class="mini mini--{tone}">{shown.toFixed(2)}%</span>{/if}
 	<Button variant="ghost" size="sm" onclick={onopen}>All errors</Button>
 {/snippet}
 
@@ -72,7 +71,7 @@
 			<span class="value"
 				>{#if scrub === null}<NumberRoll value={shown.toFixed(2)} />{:else}{shown.toFixed(
 						2
-					)}{/if}%</span
+					)}{/if}<span class="unit">%</span></span
 			>
 			<span class="of">of requests failed{scrub === null ? ' · last 30 min' : ''}</span>
 		</div>
@@ -144,12 +143,21 @@
 	.value {
 		display: inline-flex;
 		align-items: baseline;
-		font-size: var(--text-title-3);
-		line-height: var(--lh-title-3);
+		font-size: var(--text-display);
+		line-height: var(--lh-display);
+		letter-spacing: var(--track-display);
 		font-weight: var(--weight-semibold);
 		font-variant-numeric: tabular-nums;
 		--rond: var(--rond-data);
 		color: var(--text-default);
+	}
+	.unit {
+		margin-left: var(--gap-hint);
+		font-size: var(--text-callout);
+		line-height: var(--lh-callout);
+		letter-spacing: 0;
+		font-weight: var(--weight-regular);
+		color: var(--text-muted);
 	}
 	.body--warning .value {
 		color: var(--status-warning);
@@ -158,50 +166,18 @@
 		color: var(--status-error);
 	}
 	.of {
-		font-size: var(--text-caption);
+		font-size: var(--text-callout);
+		line-height: var(--lh-callout);
 		color: var(--text-muted);
 	}
 	.chart {
 		position: relative;
 		flex: 1 1 0;
-		min-height: 0;
+		min-height: 6rem;
 		overflow: hidden;
 	}
 	.chart > :global(*) {
 		position: absolute;
 		inset: 0;
-	}
-	.mini {
-		display: none;
-		font-size: var(--text-callout);
-		font-weight: var(--weight-semibold);
-		font-variant-numeric: tabular-nums;
-		--rond: var(--rond-data);
-		color: var(--text-default);
-	}
-	.mini--warning {
-		color: var(--status-warning);
-	}
-	.mini--error {
-		color: var(--status-error);
-	}
-	@container errors (max-height: 11rem) {
-		.quiet > :global([data-empty] > [aria-hidden]) {
-			display: none;
-		}
-	}
-	@container errors (max-height: 7rem) {
-		.mini {
-			display: inline;
-		}
-		.reading,
-		.quiet {
-			display: none;
-		}
-	}
-	@container errors (max-height: 3.5rem) {
-		:global(.widget.errors > .fill) {
-			display: none;
-		}
 	}
 </style>

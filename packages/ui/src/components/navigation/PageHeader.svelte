@@ -26,7 +26,8 @@
   }: PageHeaderProps = $props();
 
   const id = $props.id();
-  const folds = $derived(collapse ?? true);
+  const wraps = $derived(collapse === 'wrap');
+  const folds = $derived(!wraps && (collapse ?? true));
   let more = $state<HTMLElement>();
   let open = $state(false);
 
@@ -35,7 +36,7 @@
 
 {#snippet backFace(label: string)}<Icon icon={ArrowLeft} text="footnote" />{label}{/snippet}
 
-<header class={['ph', className]} class:ph--collapse={folds}>
+<header class={['ph', className]} class:ph--collapse={folds} class:ph--wrap={wraps}>
   {#if back?.href}
     <a class="back" href={back.href} onclick={back.onclick} {@attach lift('text')}
       >{@render backFace(back.label)}</a
@@ -61,7 +62,7 @@
         {@attach shared(partKey('status', title))}><StatusMark meta={status} /></span
       >{/if}
     <div class="spacer"></div>
-    {#if actions}
+    {#if actions && !wraps}
       {#if folds}
         <button
           bind:this={more}
@@ -92,6 +93,7 @@
       {/if}
     {/if}
   </div>
+  {#if actions && wraps}<div class="actions">{@render actions()}</div>{/if}
   {#if description}
     <p class="description" data-allow-clip {@attach hint(full, 'bottom')}>{description}</p>
   {/if}
@@ -107,8 +109,46 @@
     width: 100%;
     min-width: 0;
   }
-  .ph--collapse {
+  .ph--collapse,
+  .ph--wrap {
     container: page-header / inline-size;
+  }
+  .ph--wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--gap-row);
+  }
+  .ph--wrap > :global(*) {
+    grid-column: 1 / -1;
+  }
+  .ph--wrap > .row {
+    grid-column: 1;
+  }
+  .ph--wrap > .actions {
+    grid-column: 2;
+    flex-wrap: wrap;
+    align-self: center;
+    min-width: 0;
+  }
+  @container page-header (max-width: 30rem) {
+    .ph--wrap > .row {
+      grid-column: 1 / -1;
+    }
+    .ph--wrap > :global(*) {
+      order: 2;
+    }
+    .ph--wrap > .back,
+    .ph--wrap > .row,
+    .ph--wrap > .description,
+    .ph--wrap > .meta {
+      order: 0;
+    }
+    .ph--wrap > .actions {
+      grid-column: 1 / -1;
+      order: 1;
+      flex-shrink: 1;
+      padding-top: var(--space-2);
+    }
   }
   .back {
     display: inline-flex;

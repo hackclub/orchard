@@ -1,13 +1,11 @@
 <script lang="ts">
 	import Reveal from '$lib/components/Reveal.svelte';
 	import { swap } from '$lib/utils/transitions';
-	import { sharedPart } from '$lib/utils/shared-parts';
 	import { onDestroy } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
 	import { createQuery } from '@tanstack/svelte-query';
 	import {
-		ArrowLeft,
 		FolderInput,
 		Play,
 		Pause,
@@ -15,8 +13,7 @@
 		Zap,
 		History,
 		SlidersHorizontal,
-		Trash2,
-		CalendarClock
+		Trash2
 	} from '@lucide/svelte';
 	import {
 		apiFetch,
@@ -34,18 +31,26 @@
 		Card,
 		ConfirmDialog,
 		EmptyState,
+		Grid,
+		GridCell,
+		Icon,
 		JobForm,
+		List,
+		ListRow,
 		LiveDuration,
+		PageHeader,
+		PageLayout,
+		ProgressTrack,
+		RunHistoryStrip,
 		ScheduleBadge,
 		Skeleton,
+		StatGroup,
 		StepDots,
-		StepPipeline,
 		Table,
 		Tabs,
 		draftError,
 		tip,
-		type TableColumn,
-		Icon
+		type TableColumn
 	} from '@orchardlabs/ui';
 	import MoveResourceModal from '$lib/components/MoveResourceModal.svelte';
 	import { JobStatusBadge, draftToPayload, stepToDraft } from '$lib/components/jobs';
@@ -53,8 +58,6 @@
 	import { formatRelativeTime } from '$lib/utils/format';
 	import type { Job, JobRun, JobStepDraft } from '$lib/types/jobs';
 	import type { PageData } from './$types';
-	import '$lib/components/jobs/jobs.css';
-	import './job-page.css';
 
 	let { data } = $props<{ data: PageData }>();
 	const orgSlug = $derived(data.orgSlug);
@@ -97,7 +100,7 @@
 		{ id: 'status', label: 'Status', width: 'clamp(7rem, 33cqi, 7.5rem)' },
 		{ id: 'trigger', label: 'Trigger', width: 'minmax(0, 1.5fr)', from: 'sm' },
 		{ id: 'started', label: 'Started', width: '7rem', from: 'sm' },
-		{ id: 'duration', label: 'Duration', width: 'clamp(4.5rem, 23cqi, 5rem)' },
+		{ id: 'duration', label: 'Duration', width: 'clamp(4.5rem, 23cqi, 10rem)' },
 		{ id: 'steps', label: 'Steps', width: '5rem', from: 'md' },
 		{ id: 'actions', width: 'max-content', align: 'end' }
 	];
@@ -387,103 +390,186 @@
 		}
 		return step.command ?? step.image ?? '';
 	}
+
+	const KINDS = { script: 'Script', app: 'App command', image: 'Custom image' };
+	const latestRun = $derived(runs.find((run) => run.id === job?.lastRun?.id));
+	const spanOf = (from: string | null, to: string | null) =>
+		from ? (to ? new Date(to).getTime() : Date.now()) - new Date(from).getTime() : 0;
+	const shareOf = (from: string | null, to: string | null, longest: number) =>
+		from ? Math.max(0.02, spanOf(from, to) / longest) : 0;
+	const lengthOf = (from: string | null, to: string | null) => {
+		const seconds = Math.max(0, Math.round(spanOf(from, to) / 1000));
+		if (seconds < 60) return `${seconds}s`;
+		const minutes = Math.floor(seconds / 60);
+		if (minutes < 60) return `${minutes}m ${seconds % 60}s`;
+		return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
+	};
+	const failedIn = (status: string) => status === 'failed' || status === 'timed_out';
+	const longestRun = $derived(
+		Math.max(1, ...runs.map((run) => spanOf(run.startedAt, run.finishedAt)))
+	);
+	const longestStep = $derived(
+		Math.max(1, ...(latestRun?.steps ?? []).map((step) => spanOf(step.startedAt, step.finishedAt)))
+	);
 </script>
 
 <svelte:head>
 	<title>{job?.name ?? 'Job'} · Orchard</title>
 </svelte:head>
 
-{#snippet back()}
-	<a href="/{orgSlug}/jobs" class="jobs-back-link" data-lift="text">
-		<Icon icon={ArrowLeft} text="footnote" />
-		Jobs
-	</a>
-{/snippet}
-
-{#snippet heading(job: Job, real = false)}
-	<div class="job-page-title-row">
-		<h1
-			class="job-page-title"
-			{@attach tip(() => job.name)}
-			{@attach real ? sharedPart('name', `/${orgSlug}/jobs/${jobId}`) : undefined}
-		>
-			{job.name}
-		</h1>
+{#snippet facts(job: Job)}
+	<span class="flex shrink-0 items-center gap-3">
 		<ScheduleBadge scheduleCron={job.scheduleCron} timeZone={job.timeZone} enabled={job.enabled} />
-	</div>
-	<p class="job-page-subtitle">
-		{job.projectName}
-		{#if job.description}· {job.description}{/if}
-	</p>
+		{#if job.scheduleCron && job.enabled && job.nextRunAt}
+			<span class="text-callout text-muted">next {relTime(job.nextRunAt)}</span>
+		{/if}
+	</span>
 {/snippet}
 
-{#snippet controls(job: Job)}
-	{#if job.scheduleCron}
-		<Button variant="secondary" icon={job.enabled ? Pause : Play} onclick={togglePause}>
-			{job.enabled ? 'Pause' : 'Resume'}
-		</Button>
-	{/if}
-	{#if activeRun}
-		<Button icon={Square} variant="danger" loading={canceling} onclick={cancelActiveRun}>
-			Cancel run
-		</Button>
-	{:else}
-		<Button icon={Play} variant="primary" loading={runningNow} onclick={runNow}>Run now</Button>
-	{/if}
+{#snippet head(job: Job, real = false)}
+	{#snippet beside()}<span class="hidden @[40rem]:contents">{@render facts(job)}</span>{/snippet}
+	{#snippet below()}<span class="contents @[40rem]:hidden">{@render facts(job)}</span>{/snippet}
+	<PageHeader
+		title={job.name}
+		back={{ label: 'Jobs', href: `/${orgSlug}/jobs` }}
+		description="{job.projectName}{job.description ? ` · ${job.description}` : ''}"
+		badge={beside}
+		meta={below}
+		collapse="wrap"
+	>
+		{#snippet actions()}
+			{#if job.scheduleCron}
+				<Button
+					variant="secondary"
+					icon={job.enabled ? Pause : Play}
+					disabled={!real}
+					onclick={togglePause}
+				>
+					{job.enabled ? 'Pause' : 'Resume'}
+				</Button>
+			{/if}
+			{#if activeRun}
+				<Button icon={Square} variant="danger" loading={canceling} onclick={cancelActiveRun}>
+					Cancel run
+				</Button>
+			{:else}
+				<Button icon={Play} variant="primary" disabled={!real} loading={runningNow} onclick={runNow}
+					>Run now</Button
+				>
+			{/if}
+		{/snippet}
+	</PageHeader>
 {/snippet}
 
 {#snippet tabBar()}
-	<div class="job-page-tabs">
+	<div class="flex min-w-0">
 		<Tabs variant="toolbar" {tabs} bind:value={activeTab} />
 	</div>
 {/snippet}
 
-{#snippet overview(job: Job)}
-	<Card title="Pipeline">
-		<StepPipeline
-			steps={(job.steps ?? []).map((s) => ({
-				stepOrder: s.stepOrder,
-				name: s.name,
-				type: s.type,
-				summary: stepSummary(s)
-			}))}
-		/>
-	</Card>
+{#snippet number(n: number)}
+	<span class="w-4 text-center text-callout text-muted tabular-nums">{n}</span>
+{/snippet}
 
-	<div class="job-overview-cards">
-		<Card title="Latest run">
-			{#if job.lastRun}
-				<div class="job-overview-lastrun">
-					<JobStatusBadge status={job.lastRun.status} />
-					<span class="job-card-lastrun-time">
-						#{job.lastRun.number} · {relTime(job.lastRun.startedAt ?? job.lastRun.createdAt)}
-					</span>
-					{#if activeRun}
-						<LiveDuration startedAt={job.lastRun.startedAt} />
+{#snippet bar(share: number, status: string)}
+	<span class="hidden w-16 shrink-0 @md:block" aria-hidden="true">
+		<ProgressTrack
+			value={share}
+			tone={failedIn(status) ? 'error' : 'neutral'}
+			working={status === 'running'}
+		/>
+	</span>
+{/snippet}
+
+{#snippet overview(job: Job, real = false)}
+	{@const last = job.lastRun}
+	{@const full = real ? latestRun : undefined}
+	<Grid>
+		<GridCell span={8} fill>
+			<Card title="Latest run" flush>
+				{#snippet actions()}
+					{#if last}
+						<JobStatusBadge status={last.status} />
+						<Button size="sm" variant="ghost" href="/{orgSlug}/jobs/{jobId}/runs/{last.id}">
+							View run
+						</Button>
 					{/if}
-				</div>
-				<a
-					class="job-overview-link"
-					data-lift="text"
-					href="/{orgSlug}/jobs/{jobId}/runs/{job.lastRun.id}"
-				>
-					View run →
-				</a>
-			{:else}
-				<EmptyState size="sm" title="No runs yet">
-					{#snippet icon()}<Icon icon={History} />{/snippet}
-				</EmptyState>
-			{/if}
-		</Card>
-		{#if job.scheduleCron && job.enabled && job.nextRunAt}
-			<Card title="Next run">
-				<p class="job-overview-next">
-					<Icon icon={CalendarClock} text="footnote" />
-					{relTime(job.nextRunAt)}
-				</p>
+				{/snippet}
+				{#if last}
+					<div class="@container flex flex-col gap-3">
+						<div
+							class={[
+								'flex items-end gap-4 px-(--card-pad)',
+								!full?.steps?.length && 'pb-(--card-pad)'
+							]}
+						>
+							<StatGroup
+								class="flex-1"
+								size="hero"
+								label="Duration"
+								value={['pending', 'running'].includes(last.status)
+									? 'Running'
+									: last.startedAt
+										? lengthOf(last.startedAt, last.finishedAt)
+										: null}
+								missing="Did not start"
+								detail="#{last.number} · {full
+									? triggerName(full)
+									: last.trigger === 'cron'
+										? 'Schedule'
+										: 'Manual'} · {relTime(last.startedAt ?? last.createdAt)}"
+								tone={failedIn(last.status) ? 'error' : 'neutral'}
+							/>
+							{#if real && runs.length}
+								<span class="hidden shrink-0 pb-1 @lg:flex">
+									<RunHistoryStrip {runs} />
+								</span>
+							{/if}
+						</div>
+						{#if full?.errorMessage}
+							<div class="px-(--card-pad)"><Alert tone="error">{full.errorMessage}</Alert></div>
+						{/if}
+						{#if full?.steps?.length}
+							<List inset={false} label="Steps of run #{last.number}">
+								{#each full.steps as step, i (step.id)}
+									<ListRow title={step.name}>
+										{#snippet leading()}{@render number(i + 1)}{/snippet}
+										{#snippet titleSuffix()}
+											{#if step.status !== 'succeeded'}<JobStatusBadge status={step.status} />{/if}
+										{/snippet}
+										{#snippet trailing()}
+											{@render bar(
+												shareOf(step.startedAt, step.finishedAt, longestStep),
+												step.status
+											)}
+											<span class="min-w-12 text-right">
+												<LiveDuration startedAt={step.startedAt} finishedAt={step.finishedAt} />
+											</span>
+										{/snippet}
+									</ListRow>
+								{/each}
+							</List>
+						{/if}
+					</div>
+				{:else}
+					<EmptyState size="sm" title="No runs yet">
+						{#snippet icon()}<Icon icon={History} />{/snippet}
+					</EmptyState>
+				{/if}
 			</Card>
-		{/if}
-	</div>
+		</GridCell>
+		<GridCell span={4} sm={6} fill>
+			<Card title="Pipeline" flush>
+				<List inset={false} label="Pipeline">
+					{#each job.steps ?? [] as step, i (step.id)}
+						<ListRow title={step.name} subtitle={stepSummary(step)} trailing={KINDS[step.type]}>
+							{#snippet leading()}{@render number(i + 1)}{/snippet}
+						</ListRow>
+					{/each}
+				</List>
+			</Card>
+		</GridCell>
+	</Grid>
 {/snippet}
 
 {#snippet noRuns()}
@@ -495,7 +581,6 @@
 
 {#snippet runTable()}
 	<Table
-		inset={false}
 		label="Runs"
 		columns={RUN_COLUMNS}
 		rows={runs}
@@ -513,31 +598,42 @@
 						{ text: triggerName(run), until: 'sm' },
 						{ text: relTime(run.startedAt ?? run.createdAt), until: 'sm' }
 					]}
-					><span class="job-runs-number type-ident">#{run.number}</span>{#snippet more()}<StepDots
+					><span class="type-ident py-2">#{run.number}</span>{#snippet more()}<StepDots
 							steps={run.steps ?? []}
 						/>{/snippet}</CellFacts
 				>
 			{:else if col.id === 'status'}
 				<JobStatusBadge status={run.status} />
 			{:else if col.id === 'trigger'}
-				<span class="job-runs-muted" {@attach tip(() => triggerName(run))}>{triggerName(run)}</span>
+				<span class="min-w-0 truncate text-muted" {@attach tip(() => triggerName(run))}
+					>{triggerName(run)}</span
+				>
 			{:else if col.id === 'started'}
-				<span class="job-runs-muted" {@attach tip(() => run.startedAt ?? '')}
+				<span class="min-w-0 truncate text-muted" {@attach tip(() => run.startedAt ?? '')}
 					>{relTime(run.startedAt ?? run.createdAt)}</span
 				>
 			{:else if col.id === 'duration'}
-				<LiveDuration startedAt={run.startedAt} finishedAt={run.finishedAt} />
+				<span class="flex min-w-0 items-center gap-3">
+					<span class="hidden w-16 shrink-0 @3xl:block" aria-hidden="true">
+						<ProgressTrack
+							value={shareOf(run.startedAt, run.finishedAt, longestRun)}
+							tone={failedIn(run.status) ? 'error' : 'neutral'}
+							working={run.status === 'running'}
+						/>
+					</span>
+					<LiveDuration startedAt={run.startedAt} finishedAt={run.finishedAt} />
+				</span>
 			{:else if col.id === 'steps'}
 				<StepDots steps={run.steps ?? []} />
 			{:else if ['pending', 'running'].includes(run.status)}
-				<span class="job-runs-cancel"
+				<span class="flex @max-[21rem]:-mx-2"
 					><Button variant="ghost" size="sm" onclick={() => cancelRun(run.id)}>Cancel</Button></span
 				>
 			{/if}
 		{/snippet}
 	</Table>
 	{#if nextCursor}
-		<div class="job-runs-more">
+		<div class="flex justify-center">
 			<Button variant="secondary" size="sm" loading={loadingMore} onclick={loadMore}>
 				Load more
 			</Button>
@@ -545,42 +641,36 @@
 	{/if}
 {/snippet}
 
-<div class="job-page page-measure">
-	{#if jobQuery.isPending}
-		<span class="sr-only" role="status">Loading job</span>
-		<div class="job-page-header">
-			<div class="job-page-header-main">
-				{@render back()}
-				<Skeleton>{@render heading(SAMPLE)}</Skeleton>
-			</div>
-			<Skeleton>
-				<div class="job-page-header-actions">{@render controls(SAMPLE)}</div>
-			</Skeleton>
-		</div>
-
-		{@render tabBar()}
-
+{#if jobQuery.isPending}
+	<PageLayout>
+		{#snippet header()}
+			<span class="sr-only" role="status">Loading job</span>
+			<Skeleton>{@render head(SAMPLE)}</Skeleton>
+			{@render tabBar()}
+		{/snippet}
 		{#if activeTab === 'overview'}
-			<Skeleton>
-				<div class="job-overview">{@render overview(SAMPLE)}</div>
-			</Skeleton>
+			<Skeleton>{@render overview(SAMPLE)}</Skeleton>
 		{:else if activeTab === 'runs'}
-			<Card flush>{@render runTable()}</Card>
+			{@render runTable()}
 		{:else}
 			<Skeleton>
-				<div class="job-settings">
-					<JobForm
-						name={SAMPLE.name}
-						description=""
-						scheduleCron={SAMPLE.scheduleCron}
-						concurrencyPolicy="forbid"
-						steps={(SAMPLE.steps ?? []).map(stepToDraft)}
-						deployments={[]}
-					/>
-				</div>
+				<Grid>
+					<GridCell span={8}>
+						<JobForm
+							name={SAMPLE.name}
+							description=""
+							scheduleCron={SAMPLE.scheduleCron}
+							concurrencyPolicy="forbid"
+							steps={(SAMPLE.steps ?? []).map(stepToDraft)}
+							deployments={[]}
+						/>
+					</GridCell>
+				</Grid>
 			</Skeleton>
 		{/if}
-	{:else if !job}
+	</PageLayout>
+{:else if !job}
+	<PageLayout>
 		<EmptyState
 			kind="error"
 			title="Job not found"
@@ -589,81 +679,80 @@
 		>
 			<Button variant="secondary" href="/{orgSlug}/jobs">Back to jobs</Button>
 		</EmptyState>
-	{:else}
-		<div class="job-page-header">
-			<div class="job-page-header-main">
-				{@render back()}
-				{@render heading(job, true)}
-			</div>
-			<div class="job-page-header-actions">
-				{@render controls(job)}
-			</div>
-		</div>
-
-		{@render tabBar()}
-
+	</PageLayout>
+{:else}
+	<PageLayout>
+		{#snippet header()}
+			{@render head(job, true)}
+			{@render tabBar()}
+		{/snippet}
 		{#if activeTab === 'overview'}
-			<div in:swap class="job-overview">
-				{@render overview(job)}
-			</div>
+			<div in:swap>{@render overview(job, true)}</div>
 		{:else if activeTab === 'runs'}
-			<Card flush>
-				{#if runsQuery.isError && !runsQuery.data}
-					<EmptyState
-						kind="error"
-						size="sm"
-						title="Couldn't load runs"
-						description={runsQuery.error?.message}
-						onretry={() => runsQuery.refetch()}
-					/>
-				{:else}
-					{@render runTable()}
-				{/if}
-			</Card>
-		{:else if activeTab === 'settings'}
-			<div in:swap class="job-settings">
-				<JobForm
-					bind:name={editName}
-					bind:description={editDescription}
-					bind:scheduleCron={editScheduleCron}
-					bind:concurrencyPolicy={editConcurrency}
-					bind:steps={editSteps}
-					deployments={projectDeployments}
+			{#if runsQuery.isError && !runsQuery.data}
+				<EmptyState
+					kind="error"
+					size="sm"
+					title="Couldn't load runs"
+					description={runsQuery.error?.message}
+					onretry={() => runsQuery.refetch()}
 				/>
-				{#if settingsError}
-					<Reveal>
-						<Alert tone="error">{settingsError}</Alert>
-					</Reveal>
-				{/if}
-				<div class="jobs-form-actions">
-					<Button variant="primary" loading={saving} onclick={saveSettings}>Save changes</Button>
-				</div>
+			{:else}
+				{@render runTable()}
+			{/if}
+		{:else if activeTab === 'settings'}
+			<div in:swap>
+				<Grid>
+					<GridCell span={8}>
+						<JobForm
+							bind:name={editName}
+							bind:description={editDescription}
+							bind:scheduleCron={editScheduleCron}
+							bind:concurrencyPolicy={editConcurrency}
+							bind:steps={editSteps}
+							deployments={projectDeployments}
+						/>
+						{#if settingsError}
+							<Reveal>
+								<Alert tone="error">{settingsError}</Alert>
+							</Reveal>
+						{/if}
+						<div class="flex items-center gap-(--gap-related)">
+							<Button variant="primary" loading={saving} onclick={saveSettings}>Save changes</Button
+							>
+						</div>
 
-				<Card
-					title="Move this job"
-					description="Move this job to another project in this organization."
-				>
-					{#snippet actions()}
-						<Button icon={FolderInput} variant="secondary" onclick={() => (showMoveModal = true)}>
-							Move job
-						</Button>
-					{/snippet}
-				</Card>
+						<Card
+							title="Move this job"
+							description="Move this job to another project in this organization."
+						>
+							{#snippet actions()}
+								<Button
+									icon={FolderInput}
+									variant="secondary"
+									onclick={() => (showMoveModal = true)}
+								>
+									Move job
+								</Button>
+							{/snippet}
+						</Card>
 
-				<Card
-					title="Delete this job"
-					description="Removes the schedule and every run in its history."
-				>
-					{#snippet actions()}
-						<Button icon={Trash2} variant="danger" onclick={() => (deleteModalOpen = true)}>
-							Delete job
-						</Button>
-					{/snippet}
-				</Card>
+						<Card
+							title="Delete this job"
+							description="Removes the schedule and every run in its history."
+						>
+							{#snippet actions()}
+								<Button icon={Trash2} variant="danger" onclick={() => (deleteModalOpen = true)}>
+									Delete job
+								</Button>
+							{/snippet}
+						</Card>
+					</GridCell>
+				</Grid>
 			</div>
 		{/if}
-	{/if}
-</div>
+	</PageLayout>
+{/if}
 
 <ConfirmDialog
 	bind:open={deleteModalOpen}

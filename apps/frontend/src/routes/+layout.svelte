@@ -13,6 +13,7 @@
 		isSignedIn,
 		organizations,
 		apiFetch,
+		dashboardDensity,
 		initApiBase,
 		pendingInvitations,
 		themeStore,
@@ -46,6 +47,11 @@
 
 	const updatesModal = new Lazy(() => import('$lib/components/UpdatesModal.svelte'));
 	const UpdatesModal = $derived(updatesModal.current);
+	$effect(() => {
+		document.documentElement.dataset.layoutDensity =
+			$dashboardDensity === 'compact' ? 'compact' : 'comfortable';
+	});
+
 	$effect(() => {
 		if (loading || !$user) return;
 		untrack(() => loadLatestUpdate());

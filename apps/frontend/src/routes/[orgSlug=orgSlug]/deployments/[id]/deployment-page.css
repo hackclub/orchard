@@ -1722,23 +1722,42 @@ a.dep-meta-lead-link {
 .dep-stack {
 	display: flex;
 	flex-direction: column;
-	gap: var(--space-5);
+	gap: var(--space-4);
 	flex: 1 1 auto;
 	min-height: 0;
 }
-@media (min-width: 64rem) and (min-height: 40rem) {
-	.dep-shell--fit {
-		min-height: 100dvh;
+
+.overview-board .main {
+	height: 32rem;
+}
+.overview-board .main > .console-panel {
+	--console-flash: 0;
+	flex: 1 1 0;
+	min-height: 14rem;
+	outline: calc(var(--console-flash) * 2px) solid
+		color-mix(in srgb, var(--accent) calc(var(--console-flash) * 70%), transparent);
+	outline-offset: 3px;
+}
+.overview-board .main > .console-panel:not(.surface--full) {
+	border-color: color-mix(in srgb, var(--border-default) 50%, transparent);
+}
+.overview-board .side > .pods,
+.overview-board .pods-waiting .pods {
+	flex: 0 0 auto;
+	min-height: var(--pods-sheet);
+	max-height: max(var(--pods-sheet), 18rem);
+}
+@container grid (width >= 45rem) {
+	.overview-board .main,
+	.overview-board .side {
+		height: clamp(22rem, calc(100dvh - 27rem), 40rem);
 	}
-	.dep-shell--fit .dep-stack > .tab-panel[data-active] {
-		display: flex;
-		flex-direction: column;
-		flex: 1 1 auto;
-		min-height: 0;
-	}
-	.dep-shell--fit .overview-board {
-		flex: 1 1 auto;
-		height: auto;
+	.overview-board .side > .pods,
+	.overview-board .pods-waiting,
+	.overview-board .pods-waiting .pods {
+		flex: 1 1 0;
+		min-height: var(--pods-sheet);
+		max-height: none;
 	}
 }
 

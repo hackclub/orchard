@@ -2,10 +2,17 @@
 	import Reveal from '$lib/components/Reveal.svelte';
 	import { goto } from '$app/navigation';
 	import { createQuery } from '@tanstack/svelte-query';
-	import { ArrowLeft } from '@lucide/svelte';
 	import { apiFetch, toasts } from '$lib/stores';
 	import { overviewQueryOptions } from '$lib/queries/overview';
-	import { Alert, Button, Dropdown, JobForm, draftError, Icon } from '@orchardlabs/ui';
+	import {
+		Alert,
+		Button,
+		Dropdown,
+		JobForm,
+		PageHeader,
+		PageLayout,
+		draftError
+	} from '@orchardlabs/ui';
 	import { draftToPayload } from '$lib/components/jobs';
 	import type { JobStepDraft } from '$lib/types/jobs';
 	import type { PageData } from './$types';
@@ -93,16 +100,10 @@
 	<title>New job · Orchard</title>
 </svelte:head>
 
-<div class="jobs-page page-measure">
-	<div class="jobs-page-header">
-		<div>
-			<a href="/{orgSlug}/jobs" class="jobs-back-link" data-lift="text">
-				<Icon icon={ArrowLeft} text="footnote" />
-				Jobs
-			</a>
-			<h1 class="jobs-page-title">New job</h1>
-		</div>
-	</div>
+<PageLayout width="form">
+	{#snippet header()}
+		<PageHeader title="New job" back={{ label: 'Jobs', href: `/${orgSlug}/jobs` }} />
+	{/snippet}
 
 	<div class="jobs-form-wrap">
 		<JobForm
@@ -139,4 +140,4 @@
 			<Button variant="secondary" href="/{orgSlug}/jobs">Cancel</Button>
 		</div>
 	</div>
-</div>
+</PageLayout>

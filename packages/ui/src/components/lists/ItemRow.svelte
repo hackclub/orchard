@@ -30,13 +30,18 @@
 
 {#snippet leading()}<ItemTile {icon} {image} {status} />{/snippet}
 {#snippet suffix()}
-  {#each tags as tag (tag.label)}
-    {@const Mark = tag.icon}
-    <span class="tag" {@attach tip(() => tag.tooltip ?? tag.label)}>
-      {#if Mark}<Icon icon={Mark} text="micro" />{/if}
-      <span class="clip" data-allow-clip>{tag.label}</span>
+  {#if tags.length}
+    <span class="tags" data-allow-clip>
+      <span class="peg" aria-hidden="true"></span>
+      {#each tags as tag (tag.label)}
+        {@const Mark = tag.icon}
+        <span class="tag" {@attach tip(() => tag.tooltip ?? tag.label)}>
+          {#if Mark}<Icon icon={Mark} text="micro" />{/if}
+          <span class="clip" data-allow-clip>{tag.label}</span>
+        </span>
+      {/each}
     </span>
-  {/each}
+  {/if}
   {#if needsAttention(status)}
     <span class="state status--{status.kind}" aria-hidden="true">{status.label}</span>
   {/if}
@@ -98,12 +103,27 @@
     font-size: var(--text-caption);
     font-weight: var(--weight-medium);
   }
+  .tags {
+    display: flex;
+    flex: 0 9999 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--gap-related);
+    min-width: 0;
+    height: 1.25rem;
+    overflow: clip;
+  }
+  .peg {
+    width: 0;
+    height: 1.25rem;
+    margin-inline-end: calc(var(--gap-related) * -1);
+  }
   .tag {
     display: inline-flex;
     align-items: center;
     gap: var(--gap-hint);
-    min-width: 1.75rem;
-    max-width: 45%;
+    flex: none;
+    max-width: 10rem;
     height: 1.25rem;
     padding: 0 0.375rem;
     border-radius: var(--radius-mark);

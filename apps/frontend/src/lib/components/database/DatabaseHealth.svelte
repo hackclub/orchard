@@ -5,7 +5,10 @@
 		type StatusMeta,
 		Widget,
 		CheckList,
-		type CheckItem
+		Progress,
+		StatGroup,
+		type CheckItem,
+		type StatItem
 	} from '@orchardlabs/ui';
 	import { formatRelativeTime } from '$lib/utils/format';
 	import { onMount } from 'svelte';
@@ -216,6 +219,47 @@
 		return v && v !== 'unknown' ? VERDICTS[v] : null;
 	});
 	const reasons = $derived((live?.verdictReasons ?? []).slice(0, 3));
+
+	const WARN = 0.75;
+	const STOP = 0.85;
+	const states = $derived(checks.filter((check) => !('ratio' in check)));
+	const disk = $derived.by(() => {
+		const used = live?.volume?.usedBytes;
+		const max = live?.volume?.capacityBytes;
+		if (used == null || !max) return null;
+		const ratio = used / max;
+		return {
+			ratio,
+			percent: `${Math.round(ratio * 100)}%`,
+			limit: `of ${bytes(max).replace('.0 ', ' ')}`,
+			tone: ratio >= STOP ? ('error' as const) : ratio >= WARN ? ('warning' as const) : undefined,
+			detail: ratio >= STOP ? 'Almost full' : ratio >= WARN ? 'Filling up' : undefined
+		};
+	});
+	const limits = $derived.by((): StatItem[] => {
+		const open = live?.connections;
+		const out: StatItem[] = [
+			open == null
+				? { label: 'Connections', value: null }
+				: !maxConnections
+					? { label: 'Connections', value: Math.round(open) }
+					: {
+							label: 'Connections',
+							value: Math.round(open),
+							unit: `of ${Math.round(maxConnections)}`,
+							meter: open / maxConnections
+						}
+		];
+		if (wal > 0) {
+			out.push({
+				label: 'WAL to archive',
+				value: wal,
+				unit: wal === 1 ? 'file' : 'files',
+				meter: wal / WAL_ALERT
+			});
+		}
+		return out;
+	});
 </script>
 
 {#snippet verdictMeta()}
@@ -227,23 +271,51 @@
 	{/if}
 {/snippet}
 
-<Widget title="Health" meta={verdict ? verdictMeta : undefined}>
-	<div class="health">
-		{#if reasons.length}
-			<ul class="reasons">
-				{#each reasons as reason (reason)}
-					<li>{reason}</li>
-				{/each}
-			</ul>
-		{/if}
-		<CheckList label="Health checks" items={checks} />
-		{#if pods.length === 1 && settingsHref}
-			<p class="note">
-				No standby takes over if this instance fails. <a href={settingsHref}>Add one</a>
-			</p>
-		{/if}
-	</div>
+<Widget title="Usage">
+	<StatGroup
+		label="Disk"
+		value={disk?.percent ?? null}
+		unit={disk?.limit}
+		detail={disk?.detail}
+		tone={disk?.tone}
+		missing="Not measured"
+		chartHeight={4}
+		warnAt={WARN}
+		errorAt={STOP}
+		items={limits}
+	>
+		{#snippet chart()}
+			<Progress
+				value={disk?.ratio ?? 0}
+				max={1}
+				size="sm"
+				tone={disk?.tone ?? 'neutral'}
+				label="Disk used"
+				labelHidden
+			/>
+		{/snippet}
+	</StatGroup>
 </Widget>
+
+{#if states.length || reasons.length || verdict}
+	<Widget title="Health" meta={verdict ? verdictMeta : undefined}>
+		<div class="health">
+			{#if reasons.length}
+				<ul class="reasons">
+					{#each reasons as reason (reason)}
+						<li>{reason}</li>
+					{/each}
+				</ul>
+			{/if}
+			<CheckList label="Health checks" items={states} />
+			{#if pods.length === 1 && settingsHref}
+				<p class="note">
+					No standby takes over if this instance fails. <a href={settingsHref}>Add one</a>
+				</p>
+			{/if}
+		</div>
+	</Widget>
+{/if}
 
 <style>
 	.verdict {

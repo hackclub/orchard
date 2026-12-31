@@ -98,9 +98,8 @@ type Columns = { path: string; rows: string; left: string[]; right?: string; hea
 const COLUMNS: Columns[] = [
   {
     path: '/screens/project',
-    rows: '.rows .row',
-    left: ['[data-tile]', '.name', '.reason'],
-    head: '.widget .title'
+    rows: '.row[role=listitem]',
+    left: ['[data-tile]', '.title', '.subtitle']
   },
   {
     path: '/screens/project',
@@ -213,7 +212,7 @@ test('hover grows around the centre', async ({ page }) => {
     ['/components/lists/item-card', '[data-lift=card], [data-lift=tile]'],
     ['/components/lists/item-group', '[data-lift=row]'],
     ['/components/forms/button', '.layer.sheet .button'],
-    ['/screens/jobs', '[data-lift=card], [data-lift=tile]']
+    ['/screens/jobs', '[data-lift=row]']
   ]) {
     await open(page, path);
     const item = page.locator(`main ${target}`).filter({ visible: true }).first();

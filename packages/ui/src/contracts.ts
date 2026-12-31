@@ -568,7 +568,7 @@ export interface PageHeaderProps {
   description?: string;
   meta?: Snippet;
   actions?: Snippet;
-  collapse?: boolean;
+  collapse?: boolean | 'wrap';
   collapseLabel?: string;
   children?: Snippet;
   class?: string;

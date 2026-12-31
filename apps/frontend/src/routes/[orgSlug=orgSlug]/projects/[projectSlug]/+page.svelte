@@ -2,6 +2,7 @@
 	import { carries } from '$lib/utils/shared-parts';
 	import {
 		Alert,
+		NeedsAttention,
 		Button,
 		EmptyState,
 		EnvVarEditor,
@@ -15,12 +16,15 @@
 		List,
 		SearchField,
 		Breadcrumbs,
-		Page,
+		AppIcon,
+		Grid,
+		GridCell,
+		PageHeader,
+		PageLayout,
+		statusMeta,
 		Swap,
-		ProjectSpotlight,
 		type ProjectSpotlightItem,
 		ProjectBackdrop,
-		NeedsAttention,
 		RecentBuilds,
 		Icon
 	} from '@orchardlabs/ui';
@@ -52,7 +56,11 @@
 	import { Avatar } from '$lib/components/ui';
 	import EntityRow from '$lib/components/patterns/EntityRow.svelte';
 	import { fetchAnomalies } from '$lib/components/anomalies/anomalies';
-	import { attentionItems, type FailingApp } from '$lib/components/patterns/failing';
+	import {
+		attentionItems,
+		oncePerResource,
+		type FailingApp
+	} from '$lib/components/patterns/failing';
 	import { EnvironmentSwitcher } from '$lib/components/environment';
 	import { buildsQueryOptions } from '$lib/queries/overview';
 	import { toBuildItems } from '$lib/components/org-dashboard/build-items';
@@ -900,7 +908,7 @@
 		};
 		const anomalies = anomaliesQuery.data ?? [];
 		const covered = new Set(anomalies.map((a) => a.resource.id));
-		return [
+		return oncePerResource([
 			...anomalies.map((a) => ({
 				label: a.resource.name,
 				href: a.href,
@@ -918,7 +926,7 @@
 					kind: 'deployment' as const,
 					icon: depIcon(d)
 				}))
-		];
+		]);
 	});
 
 	const heroStatus = $derived.by(() => {
@@ -1010,26 +1018,21 @@
 	</div>
 {/if}
 
-{#snippet side()}
-	<div class="side">
-		{#if attention.length}<NeedsAttention items={attentionItems(attention)} />{/if}
-		{#if builds.length}<RecentBuilds
-				builds={recentBuilds(builds)}
-				meta="Today"
-				mark={projectMark}
-			/>{/if}
-	</div>
+{#snippet failures()}
+	{#if attention.length}
+		<NeedsAttention compact title="Failing apps" items={attentionItems(attention)}>
+			{#snippet actions()}
+				{#if attention.length === 1}
+					<Button size="sm" variant="secondary" href={attention[0].href}>Open</Button>
+				{/if}
+			{/snippet}
+		</NeedsAttention>
+	{/if}
 {/snippet}
 
-{#snippet sideWaiting()}
-	<div class="side">
-		<Skeleton>
-			<RecentBuilds
-				builds={sampleBuilds(resourceStatus('running'), ['web'])}
-				meta="Today"
-				mark={projectMark}
-			/>
-		</Skeleton>
+{#snippet sections(list: { id: ProjectTab; label: string; count?: number }[])}
+	<div class="bar">
+		<Tabs label="Project sections" tabs={list} value={activeTab} onchange={(v) => gotoTab(v)} />
 	</div>
 {/snippet}
 
@@ -1065,37 +1068,22 @@
 {/snippet}
 
 {#if loading}
-	<Page title="Project" width="wide" aside={activeTab === 'resources' ? sideWaiting : undefined}>
-		{#snippet hero()}
-			<div class="hero page-measure">
-				<span class="sr-only" role="status">Loading project</span>
-				<Skeleton>
-					<ProjectSpotlight
-						items={SAMPLE_SPOTLIGHT}
-						variant={activeTab === 'resources' ? 'spotlight' : 'banner'}
-						size="md"
-						primary={{ label: 'New app', href: `/${orgSlug}/new`, icon: Plus }}
-					/>
-				</Skeleton>
-				<div class="bar">
-					<Tabs
-						variant="pill"
-						class="capsule"
-						label="Project sections"
-						tabs={tabs.map(({ id, label }) => ({ id, label }))}
-						value={activeTab}
-						onchange={(v) => gotoTab(v)}
-					/>
-					{#if activeTab === 'resources' || activeTab === 'variables'}
-						<div class="bar-tools">
-							{#if activeTab === 'resources'}
-								<SearchField placeholder="Search" bind:value={deploymentSearch} />
-							{/if}
-							<Skeleton width="9rem" height="var(--control-md)" rounded="var(--radius-control)" />
-						</div>
-					{/if}
-				</div>
-			</div>
+	<PageLayout>
+		{#snippet header()}
+			<span class="sr-only" role="status">Loading project</span>
+			<Skeleton>
+				<PageHeader
+					title={SAMPLE_SPOTLIGHT[0].name}
+					description={SAMPLE_SPOTLIGHT[0].owner}
+					status={statusMeta('success', 'All running')}
+				>
+					{#snippet icon()}<AppIcon name="Project" kind="project" size="md" />{/snippet}
+					{#snippet actions()}
+						<Button variant="primary" icon={Plus} href="/{orgSlug}/new">New app</Button>
+					{/snippet}
+				</PageHeader>
+			</Skeleton>
+			{@render sections(tabs.map(({ id, label }) => ({ id, label })))}
 		{/snippet}
 		{#if activeTab === 'compose'}
 			<ComposeTab
@@ -1107,6 +1095,9 @@
 			/>
 		{:else if activeTab === 'variables'}
 			<div class="overview">
+				<div class="filters filters--end">
+					<Skeleton width="9rem" height="var(--control-md)" rounded="var(--radius-control)" />
+				</div>
 				<SectionTitle size="md" title="Shared variables" />
 				<Skeleton
 					><EnvVarEditor stack={false} rows={SAMPLE_VARIABLES} mode="grid" secrets /></Skeleton
@@ -1131,102 +1122,93 @@
 				</Skeleton>
 			</div>
 		{:else}
-			<Skeleton>
-				<List label="Resources">
-					{#each SAMPLE_APPS as d (d.id)}
-						{@render deploymentRow(d)}
-					{/each}
-				</List>
-			</Skeleton>
+			<Grid align="start">
+				<GridCell span={activeTab === 'resources' ? 8 : 12} sm={6}>
+					<div class="main">
+						{#if activeTab === 'resources'}
+							<div class="filters">
+								<div class="search">
+									<SearchField placeholder="Search" bind:value={deploymentSearch} />
+								</div>
+								<Skeleton width="9rem" height="var(--control-md)" rounded="var(--radius-control)" />
+							</div>
+						{/if}
+						<Skeleton>
+							<List label="Resources">
+								{#each SAMPLE_APPS as d (d.id)}
+									{@render deploymentRow(d)}
+								{/each}
+							</List>
+						</Skeleton>
+					</div>
+				</GridCell>
+				{#if activeTab === 'resources'}
+					<GridCell span={4} sm={6}>
+						<Skeleton>
+							<RecentBuilds
+								builds={sampleBuilds(resourceStatus('running'), ['web'])}
+								meta="Today"
+								mark={projectMark}
+							/>
+						</Skeleton>
+					</GridCell>
+				{/if}
+			</Grid>
 		{/if}
-	</Page>
+	</PageLayout>
 {:else if error || !project}
-	<Page title="Project" width="default">
+	<PageLayout>
+		{#snippet header()}<PageHeader title="Project" />{/snippet}
 		<EmptyState
 			kind="error"
 			title="Couldn't load this project"
 			description={error ?? 'Project not found'}
 			onretry={fetchProject}
 		/>
-	</Page>
+	</PageLayout>
 {:else}
-	<Page
-		title={project.name}
-		width="wide"
-		aside={activeTab === 'resources' && (attention.length || builds.length) ? side : undefined}
-	>
-		{#snippet hero()}
+	{@const failed = activeTab === 'resources' && attention.length > 0}
+	{@const shown = project}
+	<PageLayout>
+		{#snippet header()}
 			<div
-				class="hero page-measure"
+				class="title"
 				{@attach carries(`/${orgSlug}/projects/${projectSlug}`, {
-					icon: '.copy--spotlight .byline-icon > *',
-					name: '.copy--spotlight h2'
+					icon: '.icon > *',
+					name: 'h1'
 				})}
 			>
-				<ProjectSpotlight
-					items={spotlight}
-					variant={activeTab === 'resources' ? 'spotlight' : 'banner'}
-					size="md"
-					primary={{
-						label: 'New app',
-						href: `/${orgSlug}/new?projectSlug=${projectSlug}`,
-						icon: Plus
-					}}
+				<PageHeader
+					title={shown.name}
+					description={[shown.organization?.name, shown.description].filter(Boolean).join(' · ') ||
+						undefined}
+					status={failed && heroStatus.tone === 'error'
+						? undefined
+						: statusMeta(heroStatus.tone, heroStatus.label, heroStatus.tone === 'progress')}
+					collapse="wrap"
 				>
-					{#snippet tools()}
+					{#snippet icon()}
+						<AppIcon name={shown.name} kind="project" icon={shown.icon ?? null} size="md" />
+					{/snippet}
+					{#snippet actions()}
 						{#if canEdit}
 							<Button
-								variant="media"
+								variant="ghost"
 								icon={Palette}
 								label="Customize"
 								onclick={() => (showCustomize = true)}
 							/>
 						{/if}
+						{#if visitUrl}
+							<Button icon={ExternalLink} href={visitUrl} target="_blank">Visit</Button>
+						{/if}
+						<Button variant="primary" icon={Plus} href="/{orgSlug}/new?projectSlug={projectSlug}">
+							New app
+						</Button>
 					{/snippet}
-				</ProjectSpotlight>
-				<div class="bar">
-					<Tabs
-						variant="pill"
-						class="capsule"
-						label="Project sections"
-						{tabs}
-						value={activeTab}
-						onchange={(v) => gotoTab(v)}
-					/>
-					<div class="bar-tools" bind:this={searchBox}>
-						{#if activeTab === 'resources'}
-							<SearchField placeholder="Search" bind:value={deploymentSearch} />
-						{/if}
-						{#if activeTab === 'resources' || activeTab === 'variables'}
-							<EnvironmentSwitcher
-								projectId={project.id}
-								placement="bottom-end"
-								bind:selectedEnvId
-							/>
-						{/if}
-						{#if activeTab === 'resources' && canEdit && checkpointable > 0}
-							<Menu placement="bottom-end">
-								{#snippet trigger(props)}
-									<Button
-										{...props}
-										variant="ghost"
-										icon={Ellipsis}
-										label="More actions"
-										loading={checkpointing}
-									/>
-								{/snippet}
-								<MenuItem
-									icon={Flag}
-									description={`A restore point for ${checkpointable === 1 ? 'the database' : `all ${checkpointable} databases`} in ${selectedEnvName || 'this project'}`}
-									onclick={checkpointAll}
-								>
-									Checkpoint all databases
-								</MenuItem>
-							</Menu>
-						{/if}
-					</div>
-				</div>
+				</PageHeader>
 			</div>
+			{@render sections(tabs)}
 		{/snippet}
 
 		<div class="body">
@@ -1256,83 +1238,134 @@
 			<Swap key={activeTab}>
 				{#if activeTab === 'resources'}
 					<div class="overview">
-						{#if envFilteredDeployments.length || envFilteredDatabases.length}
-							<List label="Resources">
-								{#each envFilteredDeployments as d (d.id)}
-									{@render deploymentRow(d)}
-								{/each}
-								{#each envFilteredDatabases as db (db.id)}
-									<EntityRow
-										presence={!deploymentSearch}
-										kind="database"
-										name={db.name}
-										status={resourceStatus(db.status)}
-										image={IMG_ICONS.postgres}
-										detail={db.mode ? `${db.dbName} · ${db.mode}` : db.dbName}
-										updatedAt={db.createdAt}
-										template={db.templateInstanceId
-											? templateOf.get(db.templateInstanceId)
-											: undefined}
-										href="/{orgSlug}/databases/{db.id}"
+						{@render failures()}
+						<Grid align="start">
+							<GridCell span={builds.length ? 8 : 12} sm={6}>
+								<div class="main">
+									<div class="filters" bind:this={searchBox}>
+										<div class="search">
+											<SearchField placeholder="Search" bind:value={deploymentSearch} />
+										</div>
+										<EnvironmentSwitcher
+											projectId={project.id}
+											placement="bottom-end"
+											bind:selectedEnvId
+										/>
+										{#if canEdit && checkpointable > 0}
+											<Menu placement="bottom-end">
+												{#snippet trigger(props)}
+													<Button
+														{...props}
+														variant="ghost"
+														icon={Ellipsis}
+														label="More actions"
+														loading={checkpointing}
+													/>
+												{/snippet}
+												<MenuItem
+													icon={Flag}
+													description={`A restore point for ${checkpointable === 1 ? 'the database' : `all ${checkpointable} databases`} in ${selectedEnvName || 'this project'}`}
+													onclick={checkpointAll}
+												>
+													Checkpoint all databases
+												</MenuItem>
+											</Menu>
+										{/if}
+									</div>
+									{#if envFilteredDeployments.length || envFilteredDatabases.length}
+										<List label="Resources">
+											{#each envFilteredDeployments as d (d.id)}
+												{@render deploymentRow(d)}
+											{/each}
+											{#each envFilteredDatabases as db (db.id)}
+												<EntityRow
+													presence={!deploymentSearch}
+													kind="database"
+													name={db.name}
+													status={resourceStatus(db.status)}
+													image={IMG_ICONS.postgres}
+													detail={db.mode ? `${db.dbName} · ${db.mode}` : db.dbName}
+													updatedAt={db.createdAt}
+													template={db.templateInstanceId
+														? templateOf.get(db.templateInstanceId)
+														: undefined}
+													href="/{orgSlug}/databases/{db.id}"
+												/>
+											{/each}
+										</List>
+									{:else if deploymentSearch.trim()}
+										<EmptyState
+											kind="filtered"
+											title="No resources match “{deploymentSearch.trim()}”"
+											clearLabel="Clear search"
+											onclear={() => {
+												deploymentSearch = '';
+												searchBox?.querySelector('input')?.focus();
+											}}
+										/>
+									{:else}
+										<EmptyState
+											title={selectedEnvName
+												? `Nothing in ${selectedEnvName} yet`
+												: 'Nothing deployed yet'}
+										>
+											{#snippet icon()}<Icon icon={Boxes} />{/snippet}
+											{#if canEdit}
+												<Button
+													variant="primary"
+													icon={Plus}
+													href="/{orgSlug}/new?projectSlug={projectSlug}">New app</Button
+												>
+											{/if}
+										</EmptyState>
+									{/if}
+									<DeletedDatabases
+										projectId={project.id}
+										orgSlug={orgSlug ?? ''}
+										matches={matchesEnv}
+										{canEdit}
+										onrestored={fetchProject}
 									/>
-								{/each}
-							</List>
-						{:else if deploymentSearch.trim()}
-							<EmptyState
-								kind="filtered"
-								title="No resources match “{deploymentSearch.trim()}”"
-								clearLabel="Clear search"
-								onclear={() => {
-									deploymentSearch = '';
-									searchBox?.querySelector('input')?.focus();
-								}}
-							/>
-						{:else}
-							<EmptyState
-								title={selectedEnvName
-									? `Nothing in ${selectedEnvName} yet`
-									: 'Nothing deployed yet'}
-							>
-								{#snippet icon()}<Icon icon={Boxes} />{/snippet}
-								{#if canEdit}
-									<Button
-										variant="primary"
-										icon={Plus}
-										href="/{orgSlug}/new?projectSlug={projectSlug}">New app</Button
-									>
-								{/if}
-							</EmptyState>
-						{/if}
-						<DeletedDatabases
-							projectId={project.id}
-							orgSlug={orgSlug ?? ''}
-							matches={matchesEnv}
-							{canEdit}
-							onrestored={fetchProject}
-						/>
-						{#if orgId}
-							<GraftCards
-								slot="project.overview.cards"
-								props={{
-									orgId,
-									orgSlug: orgSlug ?? '',
-									projectId: project.id,
-									projectSlug: project.slug
-								}}
-							/>
-						{/if}
+									{#if orgId}
+										<GraftCards
+											slot="project.overview.cards"
+											props={{
+												orgId,
+												orgSlug: orgSlug ?? '',
+												projectId: project.id,
+												projectSlug: project.slug
+											}}
+										/>
+									{/if}
+								</div>
+							</GridCell>
+							{#if builds.length}
+								<GridCell span={4} sm={6}>
+									<RecentBuilds builds={recentBuilds(builds)} meta="Today" mark={projectMark} />
+								</GridCell>
+							{/if}
+						</Grid>
 					</div>
 				{:else if activeTab === 'variables'}
-					{#if selectedEnvId}
-						<SharedVarsEditor environmentId={selectedEnvId} envName={selectedEnvName} />
-					{:else}
-						<EmptyState
-							title="No environment selected"
-							description="Pick one to edit its variables."
-						>
-							{#snippet icon()}<Icon icon={Layers} />{/snippet}
-						</EmptyState>
-					{/if}
+					<div class="overview">
+						<div class="filters filters--end" bind:this={searchBox}>
+							<EnvironmentSwitcher
+								projectId={project.id}
+								placement="bottom-end"
+								bind:selectedEnvId
+							/>
+						</div>
+						{#if selectedEnvId}
+							<SharedVarsEditor environmentId={selectedEnvId} envName={selectedEnvName} />
+						{:else}
+							<EmptyState
+								title="No environment selected"
+								description="Pick one to edit its variables."
+							>
+								{#snippet icon()}<Icon icon={Layers} />{/snippet}
+							</EmptyState>
+						{/if}
+					</div>
 				{:else if activeTab === 'compose' && composeQuery.isError && !composeQuery.data}
 					<EmptyState
 						kind="error"
@@ -1397,7 +1430,7 @@
 				{/if}
 			</Swap>
 		</div>
-	</Page>
+	</PageLayout>
 {/if}
 
 {#if project}
@@ -1444,87 +1477,55 @@
 		inset: 0;
 		z-index: 0;
 		pointer-events: none;
+		--backdrop-veil: linear-gradient(
+			to bottom,
+			color-mix(in oklab, var(--bg-app) 84%, transparent) 0%,
+			color-mix(in oklab, var(--bg-app) 90%, transparent) 22%,
+			color-mix(in oklab, var(--bg-app) 96%, transparent) 42%,
+			var(--bg-app) 70%
+		);
 	}
-	.hero {
-		position: relative;
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-5);
-		--page-w: calc(var(--page-wide) + 4rem);
-		padding: var(--space-8) var(--space-8) var(--space-6);
-	}
+	.title,
 	.bar {
 		position: relative;
 		display: flex;
-		align-items: center;
-		gap: var(--gap-card);
-	}
-	:global(html.vt-hero) .bar {
-		view-transition-name: page-bar;
-	}
-	:global(html.vt-hero) :global(.frame) {
-		view-transition-name: page-body;
+		min-width: 0;
 	}
 	:global(html.vt-hero::view-transition-group(*)) {
 		animation-duration: var(--spring-glide-duration);
 		animation-timing-function: var(--spring-glide);
 	}
-	:global(html.vt-hero::view-transition-old(root)),
-	:global(html.vt-hero::view-transition-old(page-bar)) {
+	:global(html.vt-hero::view-transition-old(root)) {
 		display: none;
 	}
-	:global(html.vt-hero::view-transition-new(root)),
-	:global(html.vt-hero::view-transition-new(page-bar)) {
+	:global(html.vt-hero::view-transition-new(root)) {
 		animation: none;
 	}
-	:global(html.vt-hero::view-transition-new(page-body)) {
-		animation: vt-fade-in var(--fade-long) var(--curve-out) var(--fade-out) both;
-	}
-	:global(html.vt-hero::view-transition-old(page-body)) {
-		animation: vt-fade-out var(--fade-out) var(--curve-in) both;
-	}
-	.bar > :global(.capsule) {
-		flex: 0 1 auto;
-		min-width: 0;
-	}
-	.bar-tools {
-		display: flex;
-		flex-shrink: 0;
-		margin-left: auto;
-		align-items: center;
-		gap: var(--gap-related);
-	}
 	.body,
-	.overview,
-	.side {
+	.overview {
 		position: relative;
 		display: flex;
 		flex-direction: column;
-		gap: var(--gap-field);
+		gap: var(--gap-card);
 		min-width: 0;
 	}
-	@media (max-width: 640px) {
-		.hero {
-			padding: var(--card-pad) var(--page-gutter);
-		}
-		.bar {
-			flex-direction: column;
-			align-items: stretch;
-			gap: var(--gap-row);
-		}
-		.bar-tools {
-			flex-shrink: 1;
-			min-width: 0;
-			margin-left: 0;
-		}
-		.bar-tools > :global(*) {
-			min-width: 0;
-		}
-		.bar-tools > :global(:first-child) {
-			flex: 1 1 0;
-		}
-		.bar-tools > :global(:first-child:not(:last-child)) {
-			min-width: 8rem;
-		}
+	.main {
+		display: flex;
+		flex-direction: column;
+		gap: var(--gap-row);
+		min-width: 0;
+	}
+	.filters {
+		display: flex;
+		align-items: center;
+		gap: var(--gap-related);
+		min-width: 0;
+	}
+	.filters--end {
+		justify-content: flex-end;
+	}
+	.search {
+		flex: 1;
+		min-width: 0;
 	}
 </style>

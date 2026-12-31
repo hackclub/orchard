@@ -17,6 +17,8 @@
     Field,
     FieldGrid,
     FormActions,
+    Grid,
+    GridCell,
     ImageField,
     Input,
     ItemRow,
@@ -27,10 +29,9 @@
     MenuItem,
     MenuLabel,
     MenuSeparator,
-    NeedsAttention,
-    Page,
+    PageHeader,
+    PageLayout,
     ProjectBackdrop,
-    ProjectSpotlight,
     Radio,
     RecentBuilds,
     RelativeTime,
@@ -40,6 +41,7 @@
     SegmentedControl,
     SelectTrigger,
     Skeleton,
+    Sparkline,
     StatusDot,
     Swap,
     Table,
@@ -171,7 +173,7 @@
       name: 'leaderboard',
       kind: 'database',
       status: 'ready',
-      detail: 'app · cnpg',
+      detail: 'Postgres 16',
       at: ago(120 * DAY),
       env: 'production'
     },
@@ -180,7 +182,7 @@
       name: 'terra-nephthys-db',
       kind: 'database',
       status: 'ready',
-      detail: 'app · cnpg',
+      detail: 'Postgres 16',
       at: ago(120 * DAY),
       env: 'production',
       template: 'Nephthys'
@@ -196,6 +198,18 @@
       env: 'preview'
     }
   ];
+
+  const cpuOf = ({ id, status }: Resource) => {
+    const seed = [...id].reduce((sum, letter) => sum + letter.charCodeAt(0), 0);
+    return Array.from({ length: 24 }, (_, i) =>
+      status === 'crashing'
+        ? (i + seed) % 6 < 4
+          ? 180 + ((i * 37) % 60)
+          : 0
+        : Math.round(30 + (seed % 90) + 18 * Math.sin((i + seed) / 3) + ((seed * (i + 7)) % 14))
+    );
+  };
+  const cpu = Object.fromEntries(seedResources().map((resource) => [resource.id, cpuOf(resource)]));
 
   const seedVariables = (): Record<string, EnvVarEditorRow[]> => ({
     production: [
@@ -724,7 +738,11 @@
 
 {#snippet backdrop()}
   {#if project.background && !deleted}
-    <ProjectBackdrop name={project.name} image={project.background} />
+    <div
+      class="absolute inset-0 [--backdrop-veil:linear-gradient(to_bottom,color-mix(in_oklab,var(--bg-app)_84%,transparent)_0%,color-mix(in_oklab,var(--bg-app)_90%,transparent)_22%,color-mix(in_oklab,var(--bg-app)_96%,transparent)_42%,var(--bg-app)_70%)]"
+    >
+      <ProjectBackdrop name={project.name} image={project.background} />
+    </div>
   {/if}
 {/snippet}
 
@@ -732,35 +750,26 @@
   <AppIcon name={build.context ?? build.title} kind="project" {size} />
 {/snippet}
 
-{#snippet recent()}
-  {#if failing.length}
-    <NeedsAttention
-      items={failing.map(({ id, name }) => ({
-        id,
-        title: name,
-        reason: 'Worker keeps crashing',
-        href: '/screens/app',
-        icon: Box
-      }))}
-    />
-  {/if}
-  <RecentBuilds {builds} meta="Today" {mark} />
-{/snippet}
-
-{#snippet side()}
-  {#if view === 'loading'}
-    <Skeleton class="flex flex-col gap-4">{@render recent()}</Skeleton>
-  {:else}
-    <div class="flex flex-col gap-4">{@render recent()}</div>
-  {/if}
-{/snippet}
-
-{#snippet overview()}
+{#snippet resourceList()}
   {#if shown.length}
     <List label="Resources">
       {#each shown as resource (resource.id)}
         {@const isApp = resource.kind === 'app'}
-        {#snippet meta()}<RelativeTime date={resource.at} />{/snippet}
+        {#snippet meta()}
+          <span class="flex items-center gap-3">
+            {#if cpu[resource.id]}
+              <span class="hidden w-14 @xl:block">
+                <Sparkline
+                  values={cpu[resource.id]}
+                  height={16}
+                  tone="neutral"
+                  label="CPU, last hour"
+                />
+              </span>
+            {/if}
+            <span class="min-w-18 text-right"><RelativeTime date={resource.at} /></span>
+          </span>
+        {/snippet}
         {#snippet menu()}
           {#if resource.host}
             {@const address = resource.host}
@@ -824,10 +833,40 @@
   {/if}
 {/snippet}
 
+{#snippet overview()}
+  <div class="flex flex-col gap-(--gap-card)">
+    {#if ready && failing.length}
+      <Alert tone="error">
+        {#if failing.length === 1}
+          <span class="font-medium">{failing[0].name}</span> keeps crashing
+        {:else}
+          <span class="font-medium">{failing.length} apps are failing:</span>
+          {failing.map(({ name }) => name).join(', ')}
+        {/if}
+        {#snippet actions()}
+          <Button size="sm" variant="secondary" href="/screens/logs">Open logs</Button>
+        {/snippet}
+      </Alert>
+    {/if}
+    <Grid align="start">
+      <GridCell span={view === 'empty' ? 12 : 8} sm={6}>
+        <div class="flex min-w-0 flex-col gap-3">
+          {@render filters()}
+          {@render resourceList()}
+        </div>
+      </GridCell>
+      {#if view !== 'empty'}
+        <GridCell span={4} sm={6}><RecentBuilds {builds} meta="Today" {mark} /></GridCell>
+      {/if}
+    </Grid>
+  </div>
+{/snippet}
+
 {#snippet variables()}
   <div class="flex flex-col gap-4">
     <SectionTitle size="md" title="Shared variables" count={named.length || undefined}>
       {#snippet actions()}
+        {@render environment()}
         <SegmentedControl
           label="Editor mode"
           size="sm"
@@ -1211,93 +1250,84 @@
   </div>
 {/snippet}
 
-{#snippet hero()}
-  <div class="@container relative">
-    <div
-      class="mx-auto flex max-w-[calc(var(--page-wide)+4rem)] flex-col gap-(--gap-group) p-4 @2xl:px-8 @2xl:pt-8 @2xl:pb-6"
-    >
-      <h1 class="sr-only">{project.name}</h1>
-      <ProjectSpotlight
-        label="Project"
-        size="md"
-        variant={tab === 'overview' ? 'spotlight' : 'banner'}
-        items={[
-          {
-            id: 'terra',
-            href: '/screens/project',
-            url: resources.length ? 'https://terra.hackclub.com' : null,
-            ...project,
-            ...health
-          }
-        ]}
-        primary={{ label: 'New app', href: '/screens/new-app', icon: Plus }}
-      >
-        {#snippet tools()}
-          <Button variant="media" icon={Palette} label="Customize" onclick={customize} />
+{#snippet environment()}
+  <Menu placement="bottom-end" size="lg" label="Environment">
+    {#snippet trigger(props, open)}
+      <SelectTrigger {...props} {open} value={envName}>
+        {#snippet leading()}<StatusDot meta={envStatus(env)} size={8} />{/snippet}
+      </SelectTrigger>
+    {/snippet}
+    {#each environments as environment (environment.id)}
+      <MenuItem checked={environment.id === env} onclick={() => switchEnv(environment.id)}>
+        {#snippet leading()}
+          <StatusDot meta={envStatus(environment.id)} size={8} />
         {/snippet}
-      </ProjectSpotlight>
-      <div class="flex min-w-0 flex-col gap-3 @2xl:flex-row @2xl:items-center @2xl:gap-4">
-        <div class="min-w-0">
-          <Tabs variant="pill" label="Project sections" {tabs} bind:value={tab} />
-        </div>
-        <div class="flex min-w-0 items-center gap-2 @2xl:ml-auto @2xl:shrink-0">
-          {#if tab === 'overview'}
-            <div class="min-w-0 flex-1">
-              <SearchField id="project-search" placeholder="Search" bind:value={query} />
-            </div>
-          {/if}
-          {#if tab === 'overview' || tab === 'variables'}
-            <Menu placement="bottom-end" size="lg" label="Environment">
-              {#snippet trigger(props, open)}
-                <SelectTrigger {...props} {open} value={envName}>
-                  {#snippet leading()}<StatusDot meta={envStatus(env)} size={8} />{/snippet}
-                </SelectTrigger>
-              {/snippet}
-              {#each environments as environment (environment.id)}
-                <MenuItem
-                  checked={environment.id === env}
-                  onclick={() => switchEnv(environment.id)}
-                >
-                  {#snippet leading()}
-                    <StatusDot meta={envStatus(environment.id)} size={8} />
-                  {/snippet}
-                  <span class="flex min-w-0 items-center gap-2">
-                    <span class="truncate">{environment.name}</span>
-                    {#if environment.id === defaultEnv}<Badge>Default</Badge>{/if}
-                  </span>
-                </MenuItem>
-              {/each}
-              <MenuSeparator />
-              <MenuItem icon={Settings2} onclick={() => (managing = true)}>
-                Manage environments
-              </MenuItem>
-            </Menu>
-          {/if}
-          {#if tab === 'overview' && databases.length}
-            <Menu placement="bottom-end" label="More actions">
-              {#snippet trigger(props)}
-                <Button
-                  {...props}
-                  variant="ghost"
-                  icon={Ellipsis}
-                  label="More actions"
-                  loading={checkpointing}
-                />
-              {/snippet}
-              <MenuItem
-                icon={Flag}
-                description="A restore point for {databases.length === 1
-                  ? 'the database'
-                  : `all ${databases.length} databases`} in {envName}"
-                onclick={checkpoint}
-              >
-                Checkpoint all databases
-              </MenuItem>
-            </Menu>
-          {/if}
-        </div>
+        <span class="flex min-w-0 items-center gap-2">
+          <span class="truncate">{environment.name}</span>
+          {#if environment.id === defaultEnv}<Badge>Default</Badge>{/if}
+        </span>
+      </MenuItem>
+    {/each}
+    <MenuSeparator />
+    <MenuItem icon={Settings2} onclick={() => (managing = true)}>Manage environments</MenuItem>
+  </Menu>
+{/snippet}
+
+{#snippet filters()}
+  <div class="flex min-w-0 items-center gap-2">
+    {#if tab === 'overview'}
+      <div class="min-w-0 flex-1">
+        <SearchField id="project-search" placeholder="Search" bind:value={query} />
       </div>
+    {/if}
+    <div class="ml-auto flex shrink-0 items-center gap-2">
+      {@render environment()}
+      {#if tab === 'overview' && databases.length}
+        <Menu placement="bottom-end" label="More actions">
+          {#snippet trigger(props)}
+            <Button
+              {...props}
+              variant="ghost"
+              icon={Ellipsis}
+              label="More actions"
+              loading={checkpointing}
+            />
+          {/snippet}
+          <MenuItem
+            icon={Flag}
+            description="A restore point for {databases.length === 1
+              ? 'the database'
+              : `all ${databases.length} databases`} in {envName}"
+            onclick={checkpoint}
+          >
+            Checkpoint all databases
+          </MenuItem>
+        </Menu>
+      {/if}
     </div>
+  </div>
+{/snippet}
+
+{#snippet head()}
+  <PageHeader
+    title={project.name}
+    description={[project.owner, project.description].filter(Boolean).join(' · ')}
+    status={ready && failing.length ? undefined : statusMeta(health.tone, health.status)}
+    collapse="wrap"
+  >
+    {#snippet icon()}
+      <AppIcon name={project.name} kind="project" icon={project.image} size="md" />
+    {/snippet}
+    {#snippet actions()}
+      <Button variant="ghost" icon={Palette} label="Customize" onclick={customize} />
+      {#if resources.length}
+        <Button icon={ExternalLink} href="https://terra.hackclub.com" target="_blank">Visit</Button>
+      {/if}
+      <Button variant="primary" icon={Plus} href="/screens/new-app">New app</Button>
+    {/snippet}
+  </PageHeader>
+  <div class="flex min-w-0">
+    <Tabs label="Project sections" {tabs} bind:value={tab} />
   </div>
 {/snippet}
 
@@ -1313,19 +1343,15 @@
 
 <Shell active="apps" {backdrop}>
   {#if deleted}
-    <Page title={project.name}>
+    <PageLayout>
+      {#snippet header()}<PageHeader title={project.name} />{/snippet}
       <EmptyState title="This project was deleted">
         {#snippet icon()}<Trash2 />{/snippet}
         <Button variant="primary" href="/screens/your-apps">Go to your apps</Button>
       </EmptyState>
-    </Page>
+    </PageLayout>
   {:else}
-    <Page
-      title={project.name}
-      width="wide"
-      {hero}
-      aside={tab === 'overview' && (view === 'filled' || view === 'loading') ? side : undefined}
-    >
+    <PageLayout header={head}>
       {#if view === 'loading'}
         <div role="status" aria-label="Loading {project.name}">
           <Skeleton class="@container relative min-w-0">{@render section()}</Skeleton>
@@ -1344,7 +1370,7 @@
           </Swap>
         </div>
       {/if}
-    </Page>
+    </PageLayout>
   {/if}
 </Shell>
 

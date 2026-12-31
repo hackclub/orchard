@@ -16,8 +16,9 @@
     Menu,
     MenuItem,
     MenuSeparator,
+    PageHeader,
+    PageLayout,
     Popover,
-    ResourceHeader,
     Ring,
     SelectTrigger,
     Skeleton,
@@ -125,7 +126,6 @@
     }
   ];
 
-  let width = $state(1024);
   let name = $state('web');
   let status = $state('running');
   let busy = $state<'restart' | 'redeploy' | 'start' | null>(null);
@@ -440,7 +440,7 @@
 
 {#snippet actions()}
   {#if setup.length}
-    <div class="max-sm:order-1 max-sm:-ml-2 max-sm:basis-full">
+    <div class="@max-[30rem]:order-1 @max-[30rem]:-ml-2 @max-[30rem]:basis-full">
       <Popover placement="bottom-end" label="Finish setting up" class="w-88">
         {#snippet trigger(attrs)}
           <Button {...attrs} variant="ghost" aria-label="Set up, {setup.length} left">
@@ -594,9 +594,9 @@
 {/snippet}
 
 <Shell>
-  <div class="@container h-full" bind:clientWidth={width}>
-    <div class="mx-auto flex min-h-full max-w-400 flex-col gap-(--gap-group) p-6">
-      <div class="flex flex-col gap-4">
+  <div class="@container h-full">
+    <PageLayout fill>
+      {#snippet header()}
         <Breadcrumbs
           crumbs={[
             { label: 'Home', href: '/screens/your-apps' },
@@ -604,15 +604,17 @@
             { label: name }
           ]}
         />
-        <ResourceHeader title={name} {badges} {actions} />
-      </div>
-      <Tabs class="max-w-full self-start" label="App sections" tabs={sections} value="observe" />
-      <div class="flex min-h-0 flex-1 flex-col gap-4">
+        <PageHeader title={name} badge={badges} {actions} collapse="wrap" />
+        <Tabs class="max-w-full self-start" label="App sections" tabs={sections} value="observe" />
+      {/snippet}
+      <div class="flex min-h-0 min-w-0 flex-1 flex-col gap-2">
         <div
-          class="flex flex-col-reverse gap-4 border-b border-edge @3xl:flex-row @3xl:items-end @3xl:justify-between"
+          class="flex flex-col gap-2 border-edge @3xl:flex-row @3xl:items-end @3xl:justify-between @3xl:gap-4 @3xl:border-b"
         >
-          <div class="-mb-px min-w-0">
-            <Tabs variant="accent" label="Observe" tabs={views} value="logs" />
+          <div class="min-w-0 border-b border-edge @3xl:border-b-0">
+            <div class="-mb-px">
+              <Tabs variant="accent" label="Observe" tabs={views} value="logs" />
+            </div>
           </div>
           <div class="flex min-w-0 items-center gap-2 @3xl:pb-2">{@render rangeControls()}</div>
         </div>
@@ -632,7 +634,7 @@
             <Button variant="primary" onclick={() => pick(1440)}>Show the last 24h</Button>
           </EmptyState>
         {:else}
-          <div class="relative min-h-104 flex-1">
+          <div class="relative min-h-104 flex-1 max-sm:mx-2">
             <div class="absolute inset-0 max-sm:[&_.caption]:hidden">
               <LogViewer
                 lines={view === 'loading' ? [] : lines}
@@ -654,7 +656,7 @@
           </div>
         {/if}
       </div>
-    </div>
+    </PageLayout>
   </div>
 </Shell>
 

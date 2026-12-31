@@ -218,3 +218,28 @@ export function replicaDrift(deployment: {
 	if (!stopped && observed === desired) return null;
 	return { observed, desired, stopped };
 }
+
+export interface CrashOrder {
+	id: string;
+	crashing: boolean;
+}
+
+interface OrderedPod {
+	containers?: { reason?: string | null }[] | null;
+}
+
+export function crashOrder(
+	held: CrashOrder | null,
+	id: string | null | undefined,
+	pods: OrderedPod[] | null | undefined
+): CrashOrder | null {
+	if (!id) return null;
+	if (held?.id === id) return held;
+	if (!pods) return null;
+	return {
+		id,
+		crashing: pods.some((pod) =>
+			pod.containers?.some((container) => container.reason === 'CrashLoopBackOff')
+		)
+	};
+}

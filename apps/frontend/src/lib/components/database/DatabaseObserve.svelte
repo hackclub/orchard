@@ -9,6 +9,8 @@
 		Skeleton,
 		Tabs,
 		Disclosure,
+		Grid,
+		GridCell,
 		Swap,
 		Icon
 	} from '@orchardlabs/ui';
@@ -178,9 +180,13 @@
 		if (!limit) return { value: format(v) };
 		const ratio = v / limit;
 		return {
-			value: `${format(v)} · ${Math.round(ratio * 100)}% of limit`,
+			value: share(ratio, format(limit)),
 			tone: tone(ratio, 0.8, 1)
 		};
+	}
+
+	function share(ratio: number, limit: string) {
+		return `${Math.round(ratio * 100)}% of ${limit.replace(/\.0+(?= |$)/, '').replace(/^1 cores$/, '1 core')}`;
 	}
 
 	function now(points: ChartPoint[], format: (v: number) => string) {
@@ -317,7 +323,7 @@
 				headline:
 					v != null && diskCap
 						? {
-								value: `${mib(v)} of ${mib(diskCap)} · ${Math.round((v / diskCap) * 100)}%`,
+								value: share(v / diskCap, mib(diskCap)),
 								tone: tone(v / diskCap, 0.8, 0.92)
 							}
 						: now(shown.disk, mib),
@@ -477,26 +483,30 @@
 </script>
 
 {#snippet panels(section: SectionView)}
-	<div class="panels" class:panels--three={section.panels.length === 3}>
-		{#each section.panels as p (p.id)}
-			<MetricPanel
-				title={p.title}
-				info={p.info}
-				series={p.series}
-				from={metrics.from}
-				to={metrics.to}
-				format={p.format}
-				bind:hover={metrics.hover}
-				bind:mode={() => modes[p.id] ?? p.modes[0], (m) => (modes[p.id] = m as ChartDisplay)}
-				modes={p.modes}
-				headline={p.headline}
-				thresholds={p.thresholds ?? []}
-				sum={p.sum ?? false}
-				empty={p.empty}
-				onZoom={(a, b) => metrics.zoom(a, b)}
-			/>
+	{@const three = section.panels.length === 3}
+	<Grid>
+		{#each section.panels as p, i (p.id)}
+			{@const alone = i === section.panels.length - 1 && i % 2 === 0}
+			<GridCell span={three ? 4 : alone ? 12 : 6} md={alone ? 12 : 6} sm={6} fill>
+				<MetricPanel
+					title={p.title}
+					info={p.info}
+					series={p.series}
+					from={metrics.from}
+					to={metrics.to}
+					format={p.format}
+					bind:hover={metrics.hover}
+					bind:mode={() => modes[p.id] ?? p.modes[0], (m) => (modes[p.id] = m as ChartDisplay)}
+					modes={p.modes}
+					headline={p.headline}
+					thresholds={p.thresholds ?? []}
+					sum={p.sum ?? false}
+					empty={p.empty}
+					onZoom={(a, b) => metrics.zoom(a, b)}
+				/>
+			</GridCell>
 		{/each}
-	</div>
+	</Grid>
 {/snippet}
 
 <div class="db-observe">
@@ -622,26 +632,5 @@
 		flex-direction: column;
 		gap: var(--gap-group);
 		min-width: 0;
-	}
-	.panels {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: var(--gap-card);
-	}
-	.panels > :global(:last-child:nth-child(odd)) {
-		grid-column: 1 / -1;
-	}
-	@container db-observe (min-width: 64rem) {
-		.panels--three {
-			grid-template-columns: repeat(3, minmax(0, 1fr));
-		}
-		.panels--three > :global(:last-child:nth-child(odd)) {
-			grid-column: auto;
-		}
-	}
-	@container db-observe (max-width: 46rem) {
-		.panels {
-			grid-template-columns: minmax(0, 1fr);
-		}
 	}
 </style>

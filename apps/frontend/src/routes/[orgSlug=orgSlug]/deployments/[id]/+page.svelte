@@ -30,6 +30,7 @@
 		Dialog,
 		EmptyState,
 		Field,
+		PageLayout,
 		Skeleton,
 		Tabs as PageTabs,
 		resourceStatus,
@@ -1333,10 +1334,12 @@
 	// Apply query data to local state.
 	let lastQueryData: any = null;
 	let seededFor: string | null = null;
+	let appliedFresh = $state(false);
 	$effect(() => {
 		const qData = deploymentQuery.data;
 		const qError = deploymentQuery.error;
 		const qPending = deploymentQuery.isPending;
+		const qStale = deploymentQuery.isStale;
 		untrack(() => {
 			if (qPending && !lastQueryData) return; // still loading initial
 			if (qError && !deployment) {
@@ -1344,9 +1347,14 @@
 				loading = false;
 				return;
 			}
-			if (!qData || qData === lastQueryData) return;
+			if (!qData) return;
+			if (qData === lastQueryData) {
+				appliedFresh = !qStale;
+				return;
+			}
 			lastQueryData = qData;
 			applyDeploymentData(qData);
+			appliedFresh = !qStale;
 		});
 	});
 
@@ -2699,6 +2707,7 @@
 		error = null;
 		deployment = null;
 		lastQueryData = null;
+		appliedFresh = false;
 		selectedPod = '';
 		selectedContainer = '';
 		buildLogs = '';
@@ -2983,33 +2992,28 @@
 
 {#if $page.url.searchParams.has('guides')}<GoldenReticle />{/if}
 
-<div
-	class="deployment-page dep-shell py-6 page-measure [--page-w:100rem]"
-	class:dep-shell--fit={tabs.value === 'overview' && (loading || !!deployment)}
->
+{#snippet crumbs()}
 	{#if deployment?.project?.slug}
-		<div class="mb-4">
-			<Breadcrumbs
-				crumbs={[
-					{ label: 'Home', href: `/${orgSlug}` },
-					{
-						label: deployment.project.name || deployment.project.slug,
-						href: `/${orgSlug}/projects/${deployment.project.slug}`
-					},
-					{ label: deployment.name }
-				]}
-			/>
-		</div>
+		<Breadcrumbs
+			crumbs={[
+				{ label: 'Home', href: `/${orgSlug}` },
+				{
+					label: deployment.project.name || deployment.project.slug,
+					href: `/${orgSlug}/projects/${deployment.project.slug}`
+				},
+				{ label: deployment.name }
+			]}
+		/>
 	{:else}
-		<div class="mb-4">
-			<Breadcrumbs
-				crumbs={[{ label: 'Home', href: `/${orgSlug}` }, { label: deployment?.name || 'App' }]}
-			/>
-		</div>
+		<Breadcrumbs
+			crumbs={[{ label: 'Home', href: `/${orgSlug}` }, { label: deployment?.name || 'App' }]}
+		/>
 	{/if}
+{/snippet}
 
+<PageLayout class="deployment-page dep-shell">
 	{#if error && deployment}
-		<div class="dep-error mb-6">{error}</div>
+		<div class="dep-error">{error}</div>
 	{/if}
 
 	{#if loading}
@@ -3019,6 +3023,7 @@
 				<DeploymentHeader
 					sample
 					deployment={SAMPLE_APP}
+					{crumbs}
 					{headerCollapsed}
 					deploymentStatusChip={statusMeta('success', 'Running')}
 					repoUrl={SAMPLE_APP.githubRepo}
@@ -3059,16 +3064,19 @@
 			</div>
 		</div>
 	{:else if error && !deployment}
-		<EmptyState
-			kind="error"
-			title="Couldn't load this app"
-			description={error}
-			onretry={() => {
-				error = null;
-				loading = true;
-				deploymentQuery.refetch();
-			}}
-		/>
+		<div class="dep-stack">
+			{@render crumbs()}
+			<EmptyState
+				kind="error"
+				title="Couldn't load this app"
+				description={error}
+				onretry={() => {
+					error = null;
+					loading = true;
+					deploymentQuery.refetch();
+				}}
+			/>
+		</div>
 	{:else if deployment}
 		{@const _activeBuild = deployment.imageHistory?.find((h) => h.isActive)}
 		{@const _isBuilding =
@@ -3123,6 +3131,7 @@
 			</Dialog>
 			<DeploymentHeader
 				{deployment}
+				{crumbs}
 				{headerCollapsed}
 				{deploymentStatusChip}
 				{buildStatusChip}
@@ -3253,6 +3262,7 @@
 					{#if tab.id === 'overview'}
 						<OverviewTab
 							{deployment}
+							fresh={appliedFresh}
 							consoleVisible={tabs.value === 'overview'}
 							{activePods}
 							{resourcePressure}
@@ -3507,7 +3517,7 @@
 			{/each}
 		</div>
 	{/if}
-</div>
+</PageLayout>
 
 <BuildProgressModal
 	{deployment}

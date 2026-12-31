@@ -125,6 +125,179 @@ async function expectGap(above: Locator, below: Locator, gap: number) {
 		.toBe(gap);
 }
 
+for (const width of [1440, 390])
+	test(`list rows fit their longest status at ${width}`, async ({ page }) => {
+		await signIn();
+		await prepare(page, 'light', width);
+		await page.route('**/apiv1/overview/orgs/ysws', async (route) => {
+			const response = await route.fetch({
+				url: `http://localhost:${PORT}/apiv1/overview/orgs/ysws`
+			});
+			const body = await response.json();
+			const databases = body.databases.map((database: object, i: number) =>
+				i === 0 ? { ...database, status: 'provisioning', phase: 'provisioning' } : database
+			);
+			const deployments = body.deployments.map((deployment: object, i: number) =>
+				i === 0 ? { ...deployment, status: 'unhealthy', buildStatus: null } : deployment
+			);
+			await route.fulfill({ response, json: { ...body, databases, deployments } });
+		});
+		await visit(page, '/ysws');
+		await page.getByRole('radio', { name: 'List' }).click();
+		const closed = page.locator('.project [aria-expanded="false"]');
+		while (await closed.count()) await closed.first().click();
+		await quiet(page);
+		const states = page.locator('a.line .state');
+		await expect(states.filter({ hasText: 'Provisioning' }).first()).toBeVisible();
+		await expect(states.filter({ hasText: 'Unhealthy' }).first()).toBeVisible();
+		const read = await states.evaluateAll((all) =>
+			all.map((el) => ({
+				text: el.textContent,
+				cut: el.scrollWidth > el.clientWidth,
+				left: Math.round(
+					el.getBoundingClientRect().left - el.closest('a')!.getBoundingClientRect().left
+				),
+				width: Math.round(el.getBoundingClientRect().width)
+			}))
+		);
+		expect(read.filter((state) => state.cut)).toEqual([]);
+		if (width >= 1440) {
+			expect(new Set(read.map((state) => state.width)).size).toBe(1);
+		}
+	});
+
+for (const opens of ['CrashLoopBackOff', null] as const)
+	test(`the app page keeps its order through restarts when it opens ${opens ? 'in a crash loop' : 'healthy'}`, async ({
+		page
+	}) => {
+		test.setTimeout(240_000);
+		await signIn();
+		await prepare(page, 'light', 1440);
+		let reason: string | null = opens;
+		const route = /\/apiv1\/deployments\/[^/]+(\/pods-live)?$/;
+		await page.route(route, async (found) => {
+			const { pathname } = new URL(found.request().url());
+			const response = await found.fetch({ url: `http://localhost:${PORT}${pathname}` });
+			const body = await response.json();
+			if (!body.pods) return found.fulfill({ response });
+			const pods = body.pods.map((pod: { containers?: object[] }) => ({
+				...pod,
+				containers: pod.containers?.map((container) => ({ ...container, reason }))
+			}));
+			await found.fulfill({ response, json: { ...body, pods } });
+		});
+		await visit(page, await deploymentPath('api'));
+		await quiet(page);
+		const cells = page.locator('.overview-board > .frame > .grid > .cell');
+		await expect(cells).toHaveCount(4);
+		const order = () =>
+			cells.evaluateAll((all) =>
+				all.map((el) => {
+					const { top, left } = el.getBoundingClientRect();
+					return {
+						kind: el.querySelector('.console-panel')
+							? 'console'
+							: el.querySelector('.pods')
+								? 'pods'
+								: 'card',
+						top: Math.round(top),
+						left: Math.round(left),
+						kept: (el as HTMLElement).dataset.kept ?? null
+					};
+				})
+			);
+		const first = await order();
+		expect(first.map((cell) => cell.kind)).toEqual(
+			opens ? ['console', 'pods', 'card', 'card'] : ['card', 'card', 'console', 'pods']
+		);
+		const byPlace = [...first].sort((a, b) => a.top - b.top || a.left - b.left);
+		expect(byPlace.map((cell) => cell.kind)).toEqual(first.map((cell) => cell.kind));
+		await cells.evaluateAll((all) =>
+			all.forEach((el, i) => ((el as HTMLElement).dataset.kept = String(i)))
+		);
+		const marked = await order();
+		for (const next of opens ? [null, 'CrashLoopBackOff'] : ['CrashLoopBackOff', null]) {
+			reason = next;
+			const again = page.waitForResponse((response) => route.test(response.url()));
+			await again;
+			await quiet(page);
+			expect(await order()).toEqual(marked);
+		}
+	});
+
+for (const width of [390, 360])
+	test(`database activity names its measures in full at ${width}`, async ({ page }) => {
+		await signIn();
+		await prepare(page, 'light', width);
+		await visit(page, await databasePath('postgres'));
+		const labels = page
+			.getByRole('table', { name: 'Other activity in the last hour' })
+			.locator('.label');
+		await expect(labels).toHaveText(['Cache hit', 'CPU', 'Memory']);
+		await quiet(page);
+		const cut = await labels.evaluateAll((all) =>
+			all
+				.flatMap((el) => [el, el.parentElement!])
+				.filter((el) => el.scrollWidth > el.clientWidth)
+				.map((el) => el.textContent)
+		);
+		expect(cut).toEqual([]);
+	});
+
+test('a revisited app that started crashing puts its console first', async ({ page }) => {
+	test.setTimeout(240_000);
+	await signIn();
+	await prepare(page, 'light', 1440);
+	let reason: string | null = null;
+	let open = 0;
+	await page.route(/\/apiv1\/deployments\/[^/]+$/, async (found) => {
+		const { pathname } = new URL(found.request().url());
+		const crashing = reason;
+		open += 1;
+		const response = await found.fetch({ url: `http://localhost:${PORT}${pathname}` });
+		const body = await response.json();
+		if (!body.pods || !crashing) {
+			await found.fulfill({ response });
+			open -= 1;
+			return;
+		}
+		const pods = body.pods.map((pod: { containers?: object[] }) => ({
+			...pod,
+			containers: pod.containers?.map((container) => ({ ...container, reason: crashing }))
+		}));
+		await new Promise((done) => setTimeout(done, 2000));
+		await found.fulfill({ response, json: { ...body, pods } });
+		open -= 1;
+	});
+	const path = await deploymentPath('api');
+	await visit(page, path);
+	await quiet(page);
+	const cells = page.locator('.overview-board > .frame > .grid > .cell');
+	const kinds = () =>
+		cells.evaluateAll((all) =>
+			all.map((el) =>
+				el.querySelector('.console-panel') ? 'console' : el.querySelector('.pods') ? 'pods' : 'card'
+			)
+		);
+	await expect(cells).toHaveCount(4);
+	expect(await kinds()).toEqual(['card', 'card', 'console', 'pods']);
+	await page.locator('a[href="/ysws"]').first().click();
+	await expect(cells).toHaveCount(0);
+	await quiet(page);
+	await expect.poll(() => open).toBe(0);
+	await page.clock.setFixedTime((await page.evaluate(() => Date.now())) + 60_000);
+	reason = 'CrashLoopBackOff';
+	const refetched = page.waitForResponse((response) =>
+		/\/apiv1\/deployments\/[^/]+$/.test(response.url())
+	);
+	await page.goBack();
+	await expect(cells).toHaveCount(4);
+	await refetched;
+	await expect.poll(kinds).toEqual(['console', 'pods', 'card', 'card']);
+	await quiet(page);
+	expect(await kinds()).toEqual(['console', 'pods', 'card', 'card']);
+});
+
 for (const { width, height } of POD_SIZES) {
 	for (const crashed of [true, false]) {
 		test(`an open pod card shows everything at ${width} by ${height} ${crashed ? 'after a crash' : 'with no exit'}`, async ({
@@ -152,7 +325,7 @@ for (const { width, height } of POD_SIZES) {
 			await quiet(page);
 			expect(await cards()).toEqual(before);
 			if (width === 1100)
-				expect((await page.locator('.side > .pods').boundingBox())!.width).toBeCloseTo(336, 0);
+				expect((await page.locator('.side > .pods').boundingBox())!.width).toBeCloseTo(310, 0);
 			const names = crashed ? ['Logs', 'Before crash', 'Shell'] : ['Logs', 'Shell'];
 			await expect(card.locator('.acts button')).toHaveText(names);
 			await expect(card.locator('.exit')).toHaveCount(crashed ? 1 : 0);

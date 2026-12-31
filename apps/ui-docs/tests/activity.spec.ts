@@ -608,6 +608,109 @@ test('a focused problem gets a ring and stays put', async ({ page }) => {
   await expect(row).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
 });
 
+test('build rows show short names in full and never push the time out', async ({ page }) => {
+  await gotoDocs(page, at('recent-builds'));
+  const read = (scope: Locator) =>
+    scope.locator('.list .row').evaluateAll((rows) =>
+      rows.map((row) => {
+        const name = row.querySelector<HTMLElement>('.row-app')!;
+        const when = row.querySelector<HTMLElement>('.row-when')!.getBoundingClientRect();
+        const box = row.getBoundingClientRect();
+        return {
+          name: name.textContent!.trim(),
+          cut: name.scrollWidth > name.clientWidth,
+          inside: when.right <= box.right + 0.5 && when.width >= 1,
+          after: when.left >= name.getBoundingClientRect().right
+        };
+      })
+    );
+  const small = await read(page.getByTestId('small-card'));
+  expect(small.map((row) => row.name).slice(0, 3)).toEqual(['worker', 'shipwright', 'game-server']);
+  expect(small.map((row) => row.cut)).toEqual([false, false, false, true]);
+  for (const row of small) {
+    expect(row.inside).toBe(true);
+    expect(row.after).toBe(true);
+  }
+  const wide = await read(example(page, 'Running, live and failed'));
+  expect(wide.length).toBeGreaterThan(0);
+  for (const row of wide) expect(row.cut).toBe(false);
+  const message = example(page, 'Running, live and failed').locator('.row-msg').first();
+  await expect(message).toBeVisible();
+});
+
+test('the compact strip keeps long names inside and gives each a full touch target', async ({
+  page
+}) => {
+  await gotoDocs(page, at('needs-attention'));
+  const one = example(page, 'Compact, one');
+  await expect(one.getByRole('link', { name: /Storefront/ })).toBeVisible();
+  await expect(one.getByRole('link', { name: 'Open logs' })).toBeVisible();
+  const strip = example(page, 'Compact, six long names');
+  const links = strip.locator('a[data-attention]');
+  await expect(links).toHaveCount(6);
+  const notice = (await strip.locator('.notice').boundingBox())!;
+  const boxes = await links.evaluateAll((all) =>
+    all.map((link) => {
+      const box = link.getBoundingClientRect();
+      const name = link.querySelector('.link-name')!;
+      const reason = link.querySelector('.link-reason')!.getBoundingClientRect();
+      return {
+        top: box.top,
+        bottom: box.bottom,
+        right: box.right,
+        height: box.height,
+        cut: name.scrollWidth > name.clientWidth,
+        reason: reason.right
+      };
+    })
+  );
+  for (const [index, box] of boxes.entries()) {
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.cut).toBe(true);
+    expect(box.right).toBeLessThanOrEqual(notice.x + notice.width + 0.5);
+    expect(box.reason).toBeLessThanOrEqual(notice.x + notice.width + 0.5);
+    if (index) expect(box.top).toBeGreaterThanOrEqual(boxes[index - 1].bottom - 0.5);
+  }
+  await links.first().locator('.link-name').hover();
+  await expect(page.getByRole('tooltip')).toContainText('checkout-and-payments-1');
+});
+
+test('a long reason wraps under the name in the compact strip', async ({ page }) => {
+  await gotoDocs(page, at('needs-attention'));
+  const strip = page.getByTestId('long-reason');
+  const notice = (await strip.locator('.notice').boundingBox())!;
+  const rows = await strip.locator('a[data-attention]').evaluateAll((links) =>
+    links.map((link) => {
+      const name = link.querySelector<HTMLElement>('.link-name')!;
+      const reason = link.querySelector<HTMLElement>('.link-reason')!;
+      const nameBox = name.getBoundingClientRect();
+      const reasonBox = reason.getBoundingClientRect();
+      return {
+        text: name.textContent!.trim(),
+        nameWidth: nameBox.width,
+        nameBottom: nameBox.bottom,
+        nameRight: nameBox.right,
+        reasonTop: reasonBox.top,
+        reasonLeft: reasonBox.left,
+        reasonRight: reasonBox.right,
+        reasonCut: reason.scrollWidth > reason.clientWidth,
+        linkWidth: link.getBoundingClientRect().width,
+        cut: name.scrollWidth > name.clientWidth
+      };
+    })
+  );
+  const [long, short] = rows;
+  expect(long.nameWidth).toBeGreaterThan(long.linkWidth - 1);
+  expect(long.reasonTop).toBeGreaterThanOrEqual(long.nameBottom - 1);
+  expect(short.cut).toBe(false);
+  expect(short.text).toBe('worker');
+  for (const row of rows) {
+    expect(row.reasonCut).toBe(false);
+    expect(row.reasonRight).toBeLessThanOrEqual(notice.x + notice.width + 0.5);
+    expect(row.nameRight).toBeLessThanOrEqual(notice.x + notice.width + 0.5);
+  }
+});
+
 test('with reduced motion the sheet and alerts stay in place', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await gotoDocs(page, at('island-sheet'));
