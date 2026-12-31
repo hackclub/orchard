@@ -125,6 +125,65 @@ async function expectGap(above: Locator, below: Locator, gap: number) {
 		.toBe(gap);
 }
 
+for (const opens of ['CrashLoopBackOff', null] as const)
+	test(`the app page keeps its order through restarts when it opens ${opens ? 'in a crash loop' : 'healthy'}`, async ({
+		page
+	}) => {
+		test.setTimeout(240_000);
+		await signIn();
+		await prepare(page, 'light', 1440);
+		let reason: string | null = opens;
+		const route = /\/apiv1\/deployments\/[^/]+(\/pods-live)?$/;
+		await page.route(route, async (found) => {
+			const { pathname } = new URL(found.request().url());
+			const response = await found.fetch({ url: `http://localhost:${PORT}${pathname}` });
+			const body = await response.json();
+			if (!body.pods) return found.fulfill({ response });
+			const pods = body.pods.map((pod: { containers?: object[] }) => ({
+				...pod,
+				containers: pod.containers?.map((container) => ({ ...container, reason }))
+			}));
+			await found.fulfill({ response, json: { ...body, pods } });
+		});
+		await visit(page, await deploymentPath('api'));
+		await quiet(page);
+		const cells = page.locator('.overview-board > .frame > .grid > .cell');
+		await expect(cells).toHaveCount(4);
+		const order = () =>
+			cells.evaluateAll((all) =>
+				all.map((el) => {
+					const { top, left } = el.getBoundingClientRect();
+					return {
+						kind: el.querySelector('.console-panel')
+							? 'console'
+							: el.querySelector('.pods')
+								? 'pods'
+								: 'card',
+						top: Math.round(top),
+						left: Math.round(left),
+						kept: (el as HTMLElement).dataset.kept ?? null
+					};
+				})
+			);
+		const first = await order();
+		expect(first.map((cell) => cell.kind)).toEqual(
+			opens ? ['console', 'pods', 'card', 'card'] : ['card', 'card', 'console', 'pods']
+		);
+		const byPlace = [...first].sort((a, b) => a.top - b.top || a.left - b.left);
+		expect(byPlace.map((cell) => cell.kind)).toEqual(first.map((cell) => cell.kind));
+		await cells.evaluateAll((all) =>
+			all.forEach((el, i) => ((el as HTMLElement).dataset.kept = String(i)))
+		);
+		const marked = await order();
+		for (const next of opens ? [null, 'CrashLoopBackOff'] : ['CrashLoopBackOff', null]) {
+			reason = next;
+			const again = page.waitForResponse((response) => route.test(response.url()));
+			await again;
+			await quiet(page);
+			expect(await order()).toEqual(marked);
+		}
+	});
+
 for (const { width, height } of POD_SIZES) {
 	for (const crashed of [true, false]) {
 		test(`an open pod card shows everything at ${width} by ${height} ${crashed ? 'after a crash' : 'with no exit'}`, async ({

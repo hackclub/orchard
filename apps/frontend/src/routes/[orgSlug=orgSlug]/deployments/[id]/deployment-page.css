@@ -1727,9 +1727,6 @@ a.dep-meta-lead-link {
 	min-height: 0;
 }
 
-.overview-board .first {
-	order: -1;
-}
 .overview-board .main {
 	height: 32rem;
 }
