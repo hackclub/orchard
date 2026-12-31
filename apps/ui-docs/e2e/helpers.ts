@@ -10,13 +10,17 @@ export const bothWidths = { tag: '@both-widths' };
 export type Scope = Page | Locator;
 
 const slowed = new WeakMap<Page, CDPSession>();
+const rates = new WeakMap<Page, number>();
 
 async function pace(page: Page, playbackRate: number) {
   const link = slowed.get(page) ?? (await page.context().newCDPSession(page));
   slowed.set(page, link);
   await link.send('Animation.enable');
   await link.send('Animation.setPlaybackRate', { playbackRate });
+  rates.set(page, playbackRate);
 }
+
+export const paceOf = (page: Page) => rates.get(page) ?? 1;
 
 export const slowMotion = (page: Page) => pace(page, 0.15);
 
@@ -47,12 +51,8 @@ export const test = base.extend<{ warmPage: Page; slowPage: Page }, { keptPage: 
       });
   },
   slowPage: async ({ warmPage }, use) => {
-    const session = await warmPage.context().newCDPSession(warmPage);
-    await session.send('Animation.enable');
-    await session.send('Animation.setPlaybackRate', { playbackRate: 0.25 });
+    await pace(warmPage, 0.25);
     await use(warmPage);
-    await session.send('Animation.setPlaybackRate', { playbackRate: 1 });
-    await session.detach();
   }
 });
 

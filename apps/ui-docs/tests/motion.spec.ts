@@ -4,6 +4,7 @@ import {
   everyMode,
   expectNoOverflow,
   gotoDocs,
+  paceOf,
   slowMotion,
   test
 } from '../e2e/helpers';
@@ -84,7 +85,7 @@ type Watched = 'opacity' | 'scale' | 'top' | 'width' | 'height' | 'gap';
 
 async function watch(page: Page, slot: string, selector: string, read: Watched, sticky = true) {
   await page.evaluate(
-    ({ slot, selector, read, sticky }) => {
+    ({ slot, selector, read, sticky, rate }) => {
       const samples: Sample[] = [];
       let frame = 0;
       let kept: Element | null = null;
@@ -103,17 +104,17 @@ async function watch(page: Page, slot: string, selector: string, read: Watched, 
         if (read === 'opacity') return Number(style.opacity);
         return style.scale === 'none' ? 1 : parseFloat(style.scale);
       };
-      const tick = (at: number) => {
+      const tick = (now: number) => {
         const el = sticky
           ? (kept ??= document.querySelector(selector))
           : document.querySelector(selector);
-        if (el?.isConnected) samples.push({ at, value: value(el) });
+        if (el?.isConnected) samples.push({ at: now / rate, value: value(el) });
         frame = requestAnimationFrame(tick);
       };
       frame = requestAnimationFrame(tick);
       (window.e2eWatch ??= {})[slot] = { samples, stop: () => cancelAnimationFrame(frame) };
     },
-    { slot, selector, read, sticky }
+    { slot, selector, read, sticky, rate: paceOf(page) }
   );
 }
 
