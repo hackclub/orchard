@@ -630,6 +630,9 @@
     padding-top: var(--log-bar);
     overflow: auto;
   }
+  .blank:has(> .waiting) {
+    grid-template-rows: minmax(0, 1fr);
+  }
   .blank :global(.empty) {
     padding-block: var(--space-1);
   }
@@ -645,6 +648,7 @@
     align-self: stretch;
     width: 100%;
     contain: size;
+    contain-intrinsic-block-size: calc(var(--log-row) * 8);
     overflow: hidden;
   }
   .bones {

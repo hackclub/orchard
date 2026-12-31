@@ -407,7 +407,6 @@
   --job-done-ink: var(--green-9);
 
   --shimmer-base: color-mix(in oklab, var(--ink) 9%, transparent);
-  --shimmer-duration: 2800ms;
   --skeleton-base: var(--shimmer-base);
   --skeleton-sheen: var(--shimmer-sheen);
 
@@ -507,6 +506,7 @@
 :root {
   --dur-fast: 140ms;
   --dur-base: 220ms;
+  --shimmer-duration: 2800ms;
   --font-wave-stride: 40ms;
 }
 
