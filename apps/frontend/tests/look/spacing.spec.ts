@@ -225,6 +225,79 @@ for (const opens of ['CrashLoopBackOff', null] as const)
 		}
 	});
 
+for (const width of [390, 360])
+	test(`database activity names its measures in full at ${width}`, async ({ page }) => {
+		await signIn();
+		await prepare(page, 'light', width);
+		await visit(page, await databasePath('postgres'));
+		const labels = page
+			.getByRole('table', { name: 'Other activity in the last hour' })
+			.locator('.label');
+		await expect(labels).toHaveText(['Cache hit', 'CPU', 'Memory']);
+		await quiet(page);
+		const cut = await labels.evaluateAll((all) =>
+			all
+				.flatMap((el) => [el, el.parentElement!])
+				.filter((el) => el.scrollWidth > el.clientWidth)
+				.map((el) => el.textContent)
+		);
+		expect(cut).toEqual([]);
+	});
+
+test('a revisited app that started crashing puts its console first', async ({ page }) => {
+	test.setTimeout(240_000);
+	await signIn();
+	await prepare(page, 'light', 1440);
+	let reason: string | null = null;
+	let open = 0;
+	await page.route(/\/apiv1\/deployments\/[^/]+$/, async (found) => {
+		const { pathname } = new URL(found.request().url());
+		const crashing = reason;
+		open += 1;
+		const response = await found.fetch({ url: `http://localhost:${PORT}${pathname}` });
+		const body = await response.json();
+		if (!body.pods || !crashing) {
+			await found.fulfill({ response });
+			open -= 1;
+			return;
+		}
+		const pods = body.pods.map((pod: { containers?: object[] }) => ({
+			...pod,
+			containers: pod.containers?.map((container) => ({ ...container, reason: crashing }))
+		}));
+		await new Promise((done) => setTimeout(done, 2000));
+		await found.fulfill({ response, json: { ...body, pods } });
+		open -= 1;
+	});
+	const path = await deploymentPath('api');
+	await visit(page, path);
+	await quiet(page);
+	const cells = page.locator('.overview-board > .frame > .grid > .cell');
+	const kinds = () =>
+		cells.evaluateAll((all) =>
+			all.map((el) =>
+				el.querySelector('.console-panel') ? 'console' : el.querySelector('.pods') ? 'pods' : 'card'
+			)
+		);
+	await expect(cells).toHaveCount(4);
+	expect(await kinds()).toEqual(['card', 'card', 'console', 'pods']);
+	await page.locator('a[href="/ysws"]').first().click();
+	await expect(cells).toHaveCount(0);
+	await quiet(page);
+	await expect.poll(() => open).toBe(0);
+	await page.clock.setFixedTime((await page.evaluate(() => Date.now())) + 60_000);
+	reason = 'CrashLoopBackOff';
+	const refetched = page.waitForResponse((response) =>
+		/\/apiv1\/deployments\/[^/]+$/.test(response.url())
+	);
+	await page.goBack();
+	await expect(cells).toHaveCount(4);
+	await refetched;
+	await expect.poll(kinds).toEqual(['console', 'pods', 'card', 'card']);
+	await quiet(page);
+	expect(await kinds()).toEqual(['console', 'pods', 'card', 'card']);
+});
+
 for (const { width, height } of POD_SIZES) {
 	for (const crashed of [true, false]) {
 		test(`an open pod card shows everything at ${width} by ${height} ${crashed ? 'after a crash' : 'with no exit'}`, async ({

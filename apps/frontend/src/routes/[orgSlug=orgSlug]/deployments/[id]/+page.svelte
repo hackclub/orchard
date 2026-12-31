@@ -1334,10 +1334,12 @@
 	// Apply query data to local state.
 	let lastQueryData: any = null;
 	let seededFor: string | null = null;
+	let appliedFresh = $state(false);
 	$effect(() => {
 		const qData = deploymentQuery.data;
 		const qError = deploymentQuery.error;
 		const qPending = deploymentQuery.isPending;
+		const qStale = deploymentQuery.isStale;
 		untrack(() => {
 			if (qPending && !lastQueryData) return; // still loading initial
 			if (qError && !deployment) {
@@ -1345,9 +1347,14 @@
 				loading = false;
 				return;
 			}
-			if (!qData || qData === lastQueryData) return;
+			if (!qData) return;
+			if (qData === lastQueryData) {
+				appliedFresh = !qStale;
+				return;
+			}
 			lastQueryData = qData;
 			applyDeploymentData(qData);
+			appliedFresh = !qStale;
 		});
 	});
 
@@ -2700,6 +2707,7 @@
 		error = null;
 		deployment = null;
 		lastQueryData = null;
+		appliedFresh = false;
 		selectedPod = '';
 		selectedContainer = '';
 		buildLogs = '';
@@ -3254,7 +3262,7 @@
 					{#if tab.id === 'overview'}
 						<OverviewTab
 							{deployment}
-							fresh={!deploymentQuery.isStale}
+							fresh={appliedFresh}
 							consoleVisible={tabs.value === 'overview'}
 							{activePods}
 							{resourcePressure}

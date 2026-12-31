@@ -85,7 +85,7 @@
 	);
 
 	const COLUMNS = [
-		{ id: 'label', label: 'Measure', width: 'minmax(0, 1fr)' },
+		{ id: 'label', label: 'Measure', width: 'minmax(max-content, 1fr)' },
 		{ id: 'value', label: 'Now', width: 'max-content', align: 'end' as const },
 		{ id: 'trend', label: 'Last hour', width: 'minmax(4rem, 12rem)' }
 	];
