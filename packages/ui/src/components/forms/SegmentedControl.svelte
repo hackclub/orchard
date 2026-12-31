@@ -88,11 +88,7 @@
   >
     {#if opt.icon}
       {@const Glyph = opt.icon}
-      {#if iconOnly}<Icon icon={Glyph} box={size === 'lg' ? 44 : 32} />{:else}<Icon
-          icon={Glyph}
-          text={({ sm: 'caption', md: 'callout', lg: 'body' } as const)[size]}
-          weight="medium"
-        />{/if}
+      <Icon icon={Glyph} box={size === 'lg' ? 40 : 32} />
     {/if}
     {#if !iconOnly}<span class="ui-held" data-label={opt.label}
         ><span class="text" {@attach opt.tip ? undefined : fullText}>{opt.label}</span></span

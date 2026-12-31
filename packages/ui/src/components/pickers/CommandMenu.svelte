@@ -69,9 +69,7 @@
 
 <div class="command" data-material="regular">
   <div class="search">
-    <span class="search-icon" aria-hidden="true"
-      ><Icon icon={Search} text="headline" weight="regular" /></span
-    >
+    <span class="search-icon" aria-hidden="true"><Icon icon={Search} box={40} /></span>
     <input
       class="field"
       type="text"

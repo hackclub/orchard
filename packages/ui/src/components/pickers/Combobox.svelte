@@ -114,7 +114,7 @@
   {#if icon}
     {@const Lead = icon}
     <span class="lead" aria-hidden="true" data-disabled={disabled || undefined}
-      ><Icon icon={Lead} text={size === 'lg' ? 'headline' : 'body'} weight="regular" /></span
+      ><Icon icon={Lead} box={size === 'lg' ? 40 : 32} /></span
     >
   {/if}
   <input
