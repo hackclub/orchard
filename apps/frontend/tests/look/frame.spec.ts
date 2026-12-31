@@ -1,0 +1,58 @@
+import { expect } from '@playwright/test';
+import { databasePath, deploymentPath, prepare, quiet, signIn, visit } from './app';
+import { test } from './server';
+
+const PANEL = 14;
+const CARD = 12;
+
+test('every screen keeps one sidebar, one edge and one card corner', async ({ page }) => {
+	test.setTimeout(120_000);
+	await signIn();
+	await prepare(page, 'light', 1280);
+	const paths = [
+		'/ysws',
+		'/ysws/projects/flavortown',
+		await deploymentPath('web'),
+		await databasePath('postgres'),
+		'/ysws/jobs',
+		'/ysws/usage',
+		'/ysws/settings',
+		'/user/settings',
+		'/admin'
+	];
+	const seen: Record<string, { card: number | null } & Record<string, unknown>> = {};
+	for (const path of paths) {
+		await visit(page, path);
+		await quiet(page);
+		seen[path] = await page.evaluate(() => {
+			const bar = document.querySelector('nav[aria-label="Main"]')!;
+			const org = bar.querySelector('button')!;
+			const px = (el: Element) => parseFloat(getComputedStyle(el).borderTopLeftRadius);
+			const scale = parseFloat(getComputedStyle(bar).getPropertyValue('--corner-scale'));
+			const round = (value: number) => Math.round(value * 10) / 10;
+			const box = bar.getBoundingClientRect();
+			const inner = org.getBoundingClientRect();
+			const header = document.querySelector('main .rh');
+			return {
+				bar: round(px(bar) / scale),
+				at: [box.left, box.top, box.width].map(round),
+				org: [inner.left - box.left, inner.top - box.top, box.right - inner.right].map(round),
+				orgCorner: round(px(org) / scale),
+				card: header ? round(px(header) / scale) : null
+			};
+		});
+	}
+	const [first] = Object.values(seen) as unknown as {
+		bar: number;
+		org: number[];
+		orgCorner: number;
+	}[];
+	expect(first.bar).toBe(PANEL);
+	expect(new Set(first.org).size).toBe(1);
+	expect(Math.abs(first.orgCorner - (PANEL - first.org[0]))).toBeLessThanOrEqual(2);
+	for (const [path, { card, ...frame }] of Object.entries(seen)) {
+		const { card: _, ...same } = seen[paths[0]];
+		expect(frame, path).toEqual(same);
+		expect([CARD, null], path).toContain(card);
+	}
+});

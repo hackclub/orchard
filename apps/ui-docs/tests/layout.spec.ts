@@ -1,9 +1,10 @@
 import { expect, type Page } from '@playwright/test';
 import { test } from '../e2e/helpers';
-import { COMPONENTS, PAGES, open, shards } from './pages';
+import { COMPONENTS, PAGES, SCREENS, open, shards } from './pages';
 import { apart, placesMoved, shiftsOf, throttle, watchPlaces, watchShifts } from './shifts';
 
 const WIDTHS = [1440, 1024, 768, 390];
+const BETWEEN = [1180, 1024, 900, 768, 375, 320];
 
 async function settled(page: Page) {
   await page.evaluate(async () => {
@@ -216,6 +217,30 @@ for (const [i, paths] of shards(COMPONENTS, 8).entries())
       for (const width of WIDTHS) {
         await page.setViewportSize({ width, height: 900 });
         await settled(page);
+        found.push(...(await collisions(page)).map((one) => `${width} ${path}: ${one}`));
+      }
+    }
+    expect(found).toEqual([]);
+  });
+
+for (const [i, paths] of shards(SCREENS, 7).entries())
+  test(`nothing meets or is cut on a full screen, ${i + 1} of 7 (R-LAYOUT-10)`, async ({
+    page
+  }) => {
+    test.setTimeout(120_000);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const found: string[] = [];
+    for (const path of paths) {
+      await page.setViewportSize({ width: BETWEEN[0], height: 900 });
+      await open(page, path);
+      await page.getByRole('button', { name: 'Full screen' }).click();
+      for (const width of BETWEEN) {
+        await page.setViewportSize({ width, height: 900 });
+        await settled(page);
+        const over = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+        );
+        if (over > 0) found.push(`${width} ${path}: the page is ${over} too wide`);
         found.push(...(await collisions(page)).map((one) => `${width} ${path}: ${one}`));
       }
     }

@@ -1036,6 +1036,9 @@
 		</Grid>
 	{:else if activeTab === 'members' && membersData}
 		<Grid align="start">
+			{#each commitTiles as tile (tile.label)}
+				<GridCell span={6} sm={6} fill>{@render stat(tile)}</GridCell>
+			{/each}
 			<GridCell span={8} md={12}>
 				<Section title="Members">
 					{#snippet actions()}
@@ -1120,23 +1123,16 @@
 				</Section>
 			</GridCell>
 			<GridCell span={4} md={12}>
-				<Grid>
-					<GridCell span={6} md={6} fill>
-						{@render stat(commitTiles[0], false, commitTiles.slice(1))}
-					</GridCell>
-					<GridCell span={6} md={6} fill>
-						<Card title="Default allowance">
-							<SettingsList>
-								<ActionRow
-									label={`${allowanceText(membersData.org.defaultMemberCpuMilli, formatCpuMilli)} CPU · ${allowanceText(membersData.org.defaultMemberMemoryBytes, formatMemoryBytes)} memory`}
-									hint="Members without their own allowance get this"
-								>
-									<Button size="sm" icon={Pencil} onclick={startEditDefault}>Edit</Button>
-								</ActionRow>
-							</SettingsList>
-						</Card>
-					</GridCell>
-				</Grid>
+				<Card title="Default allowance">
+					<SettingsList>
+						<ActionRow
+							label={`${allowanceText(membersData.org.defaultMemberCpuMilli, formatCpuMilli)} CPU · ${allowanceText(membersData.org.defaultMemberMemoryBytes, formatMemoryBytes)} memory`}
+							hint="Members without their own allowance get this"
+						>
+							<Button size="sm" icon={Pencil} onclick={startEditDefault}>Edit</Button>
+						</ActionRow>
+					</SettingsList>
+				</Card>
 			</GridCell>
 		</Grid>
 	{:else if activeTab === 'provisioning'}

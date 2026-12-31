@@ -40,7 +40,16 @@
 	import { apiFetch, toasts, subscribeOrgEvents, sseStatusFor, user } from '$lib/stores';
 	import { queryClient } from '$lib/query';
 	import type { PageData } from './$types';
-	import { Boxes, Ellipsis, Flag, Layers, Palette, Plus, RotateCw } from '@lucide/svelte';
+	import {
+		Boxes,
+		Ellipsis,
+		ExternalLink,
+		Flag,
+		Layers,
+		Palette,
+		Plus,
+		RotateCw
+	} from '@lucide/svelte';
 	import DeletedDatabases from '$lib/components/database/DeletedDatabases.svelte';
 	import InviteLinkModal from '$lib/components/InviteLinkModal.svelte';
 	import { Avatar } from '$lib/components/ui';

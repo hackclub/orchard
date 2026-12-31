@@ -334,7 +334,7 @@ for (const [name, opener] of [
   ['multi-select', '.trigger'],
   ['combobox', '.control']
 ] as const)
-  test(`${name} list has the corners of its trigger and grows from it`, async ({
+  test(`${name} list has concentric corners and grows from its trigger`, async ({
     warmPage: page
   }) => {
     await gotoDocs(page, at(name));
@@ -354,7 +354,7 @@ for (const [name, opener] of [
           if (!list) continue;
           const { scale } = getComputedStyle(list);
           seen.push({
-            scale: scale === 'none' ? 1 : parseFloat(scale),
+            scale: scale === 'none' ? 1 : parseFloat(scale.split(' ').at(-1)!),
             gap: list.getBoundingClientRect().top - trigger.getBoundingClientRect().bottom
           });
         }
@@ -362,17 +362,18 @@ for (const [name, opener] of [
         const style = getComputedStyle(list!);
         return {
           seen,
-          trigger: radius(trigger),
           list: radius(list!),
           option: radius(list!.querySelector('[role=option]')!),
           pad: parseFloat(style.paddingTop) + parseFloat(style.borderTopWidth),
           scale: parseFloat(style.getPropertyValue('--corner-scale'))
         };
       });
-    expect(look.list / look.scale).toBeCloseTo(look.trigger + look.pad, 1);
-    expect(look.option).toBeCloseTo(look.trigger, 1);
+    expect(look.list / look.scale).toBeCloseTo(14, 1);
+    expect(look.option).toBeCloseTo(14 - look.pad, 1);
     expect(look.seen[0].scale).toBeLessThan(0.97);
-    expect(Math.abs(look.seen[0].gap - 8)).toBeLessThan(2);
+    expect(look.seen[0].gap).toBeGreaterThan(0);
+    expect(look.seen[0].gap).toBeLessThan(10);
+    expect(Math.abs(look.seen.at(-1)!.gap - 8)).toBeLessThan(2);
     expect(look.seen.at(-1)!.scale).toBeCloseTo(1, 2);
   });
 

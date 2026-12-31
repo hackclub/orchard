@@ -379,7 +379,8 @@ for (const [i, paths] of shards(PAGES, 6).entries())
       );
       if (CARDS.includes(path) && !cards.length) odd.push(`${path}: no cards`);
       for (const { name, radius, data, tray } of cards) {
-        const want = data && name === 'div.frame' ? DATA_RADIUS : CARD_RADIUS;
+        const want =
+          name.endsWith('.code') || (data && name === 'div.frame') ? DATA_RADIUS : CARD_RADIUS;
         if (Math.abs(radius - want) > 0.75 && !(tray && Math.abs(radius - tray) <= 0.75))
           odd.push(`${path}: ${name} ${radius}, not ${want}`);
       }
