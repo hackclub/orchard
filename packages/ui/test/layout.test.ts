@@ -31,7 +31,7 @@ describe('layout', () => {
     expect(css).toMatch(/\.body \{[^}]*gap: var\(--gap-group\)/);
   });
 
-  it('lowers rows and padding when compact and keeps the type', () => {
+  it('lowers rows when compact and keeps the type and the padding', () => {
     const out = html(PageLayout, { density: 'compact', children: text('rows') });
     expect(out).toContain('page--compact');
     expect(out).not.toContain('data-density');
@@ -39,9 +39,7 @@ describe('layout', () => {
     expect(compact).toContain('--row-table: 2rem');
     expect(compact).toContain('--row-list: 2.25rem');
     expect(compact).toContain('--row-list-lg: 3rem');
-    expect(compact).toContain('--inset-card:');
-    expect(compact).toContain('--card-pad: var(--inset-card)');
-    expect(compact).not.toMatch(/--text-|--lh-/);
+    expect(compact).not.toMatch(/--text-|--lh-|--inset-|--card-pad/);
     expect(html(PageLayout, { children: text('rows') })).not.toContain('page--compact');
   });
 
@@ -53,14 +51,6 @@ describe('layout', () => {
       'page--comfortable'
     );
     expect(html(PageLayout, { children: text('rows') })).not.toContain('page--comfortable');
-  });
-
-  it('reaches every part that reads the card inset when compact', () => {
-    const tokens = readFileSync(join(FOLDER, '..', '..', 'tokens', 'semantic.css'), 'utf8');
-    const derived = [...tokens.matchAll(/^  (--[\w-]+): var\(--inset-card\);/gm)].map((m) => m[1]);
-    expect(derived).toEqual(['--card-pad-sm', '--card-pad']);
-    const compact = style('PageLayout').split('.page:not(.page--comfortable) {')[1].split('}')[0];
-    for (const name of derived) expect(compact).toContain(`${name}: var(--inset-card)`);
   });
 
   it('keeps touch rows at 44 or more when compact', () => {

@@ -16,7 +16,7 @@ Terms used below:
 
 - **R-LAYOUT-1** Highlights never touch. Where one row can be selected while another is hovered, keep at least 4px between rows. Example: sidebar rows with `gap-1`. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 - **R-LAYOUT-2** A block shares one text column: every line in it starts at the same x. Status dots and their labels line up down a list. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
-- **R-LAYOUT-3** [tested] Padding is the same on all sides of a card: `--card-pad` 20 for every card, `--card-pad-lg` 24 for dialogs and sheets. It comes from the radius: at least radius x 0.6, on the 4px step. It's never less than the gap between the things inside. A compact `PageLayout` uses 16 (R-COMPOSE-27). ([R-INSET-3](../DESIGN.md))
+- **R-LAYOUT-3** [tested] Padding is the same on all sides of a card: `--card-pad` 20 for every card, `--card-pad-lg` 24 for dialogs and sheets. It comes from the radius: at least radius x 0.6, on the 4px step. It's never less than the gap between the things inside. A compact `PageLayout` keeps it. ([R-INSET-3](../DESIGN.md))
 - **R-LAYOUT-4** A card title sits 12px above its content. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 - **R-LAYOUT-5** No bordered card inside a bordered card. Nest only raised cards in a sunken tray. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 - **R-LAYOUT-6** Size to content. A one-line note gets a one-line card. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))

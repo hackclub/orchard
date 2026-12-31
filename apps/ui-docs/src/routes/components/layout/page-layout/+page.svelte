@@ -13,7 +13,7 @@
       name: 'density',
       type: "'comfortable' | 'compact'",
       default: "'comfortable'",
-      description: 'Compact lowers rows and padding for everything inside.'
+      description: 'Overrides the density of the app for this screen. Compact lowers rows.'
     },
     {
       name: 'flush',
