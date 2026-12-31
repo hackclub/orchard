@@ -498,7 +498,7 @@
     font-variation-settings: 'ROND' var(--rond);
     font-size: var(--text-body);
     font-weight: var(--weight-medium);
-    letter-spacing: -0.005em;
+    letter-spacing: var(--track-body);
     line-height: 1;
     white-space: nowrap;
     cursor: pointer;

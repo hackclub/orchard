@@ -152,6 +152,6 @@
 		fill: var(--blue-solid);
 		font-feature-settings: var(--font-features-ident);
 		--rond: var(--rond-ident);
-		font-size: 10px;
+		font-size: var(--text-micro);
 	}
 </style>

@@ -78,7 +78,7 @@
   }
   @media (pointer: coarse) {
     .query {
-      font-size: 1rem;
+      font-size: var(--text-touch);
     }
   }
   .count {

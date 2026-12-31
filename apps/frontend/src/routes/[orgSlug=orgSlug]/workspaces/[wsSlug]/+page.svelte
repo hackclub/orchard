@@ -839,8 +839,8 @@
 		max-width: 100%;
 		font-size: var(--text-title-3);
 		line-height: var(--lh-title-3);
-		font-weight: 700;
-		letter-spacing: -0.011em;
+		font-weight: var(--weight-semibold);
+		letter-spacing: var(--track-title-3);
 		color: var(--center-channel-color);
 		margin: 0;
 	}
@@ -873,7 +873,7 @@
 	}
 
 	.ws-stat-value {
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--center-channel-color);
 	}
 
@@ -889,7 +889,7 @@
 	.ws-section-title {
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--surface-muted);
 		margin: 0;
 	}
@@ -987,7 +987,7 @@
 	}
 
 	.ws-project-deploy-count {
-		font-weight: 700;
+		font-weight: var(--weight-semibold);
 		color: var(--center-channel-color);
 	}
 
@@ -1002,7 +1002,7 @@
 		max-width: 100%;
 		font-size: var(--text-body);
 		line-height: var(--lh-body);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--center-channel-color);
 	}
 
@@ -1053,7 +1053,7 @@
 		gap: var(--gap-related);
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--surface-muted);
 		margin: 0;
 	}
@@ -1104,7 +1104,7 @@
 		justify-content: center;
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		background-color: color-mix(in srgb, var(--surface-border) 80%, var(--bg-app));
 		color: var(--center-channel-color);
 		flex-shrink: 0;
@@ -1113,7 +1113,7 @@
 	.ws-team-name {
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--center-channel-color);
 	}
 
@@ -1157,7 +1157,7 @@
 		justify-content: space-between;
 		padding: var(--card-pad);
 		border-bottom: 1px solid var(--surface-border);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 	}
 
 	.ws-dialog-body {
@@ -1183,7 +1183,7 @@
 	.ws-label {
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--center-channel-color);
 	}
 

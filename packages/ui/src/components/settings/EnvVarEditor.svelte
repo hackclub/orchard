@@ -569,7 +569,7 @@
   }
   @media (pointer: coarse) {
     .cell {
-      font-size: 1rem;
+      font-size: var(--text-touch);
     }
     .tools {
       gap: var(--space-4);

@@ -536,7 +536,7 @@
     position: absolute;
     left: calc(var(--p) * 100%);
     font-size: var(--text-caption);
-    line-height: 1rem;
+    line-height: var(--lh-caption);
     color: var(--text-muted);
     font-variant-numeric: tabular-nums;
     --rond: var(--rond-data);
@@ -571,7 +571,7 @@
   }
   @media (pointer: coarse) {
     .value {
-      font-size: 1rem;
+      font-size: var(--text-touch);
     }
     .range {
       top: -0.625rem;

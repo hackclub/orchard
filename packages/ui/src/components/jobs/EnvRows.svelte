@@ -116,7 +116,7 @@
   }
   @media (pointer: coarse) {
     input {
-      font-size: 1rem;
+      font-size: var(--text-touch);
     }
   }
 </style>

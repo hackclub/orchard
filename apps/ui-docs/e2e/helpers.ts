@@ -133,10 +133,36 @@ export async function setScheme(page: Page, scheme: 'light' | 'dark') {
   }
 }
 
+const fontsDrawn = (page: Page) =>
+  page.evaluate(async () => {
+    await document.fonts.ready;
+    const probe = document.body.appendChild(document.createElement('span'));
+    probe.textContent = 'iiiiiiii';
+    const width = (family: string) => {
+      probe.style.cssText = `position: absolute; font: 400 100px ${family}`;
+      return probe.getBoundingClientRect().width;
+    };
+    await Promise.all(
+      ['Allo', "'JetBrains Mono'"].map((family) => document.fonts.load(`400 100px ${family}`))
+    );
+    const drawn =
+      width('Allo, monospace') !== width('monospace') &&
+      width("'JetBrains Mono', sans-serif") !== width('sans-serif');
+    probe.remove();
+    return drawn;
+  });
+
+export async function settle(page: Page) {
+  for (let visit = 0; visit < 4; visit++) {
+    if (visit) await page.reload();
+    await page.locator('html[data-ready]').waitFor({ state: 'attached' });
+    if (await fontsDrawn(page)) return;
+  }
+}
+
 export async function gotoDocs(page: Page, path = '/') {
   await page.goto(path);
-  await page.locator('html[data-ready]:not(.font-wait)').waitFor({ state: 'attached' });
-  await page.evaluate(() => document.fonts.ready);
+  await settle(page);
 }
 
 export async function slowly<T>(page: Page, run: () => Promise<T>) {

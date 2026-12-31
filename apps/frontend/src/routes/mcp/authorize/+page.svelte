@@ -500,8 +500,8 @@
 	.consent-title {
 		font-size: var(--text-title-3);
 		line-height: var(--lh-title-3);
-		font-weight: 600;
-		letter-spacing: -0.011em;
+		font-weight: var(--weight-semibold);
+		letter-spacing: var(--track-title-3);
 		color: var(--text-default);
 		margin: 0 0 var(--space-2);
 	}
@@ -516,7 +516,7 @@
 
 	.consent-subtitle strong {
 		color: var(--text-default);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 	}
 
 	.consent-origin {
@@ -529,7 +529,7 @@
 
 	.consent-origin strong {
 		color: var(--text-default);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		font-feature-settings: var(--font-features-ident);
 		--rond: var(--rond-ident);
 	}
@@ -612,7 +612,7 @@
 
 	.consent-identity strong {
 		color: var(--text-default);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 	}
 
 	.consent-form {
@@ -634,7 +634,7 @@
 		font-family: inherit;
 		font-feature-settings: var(--font-features-ident);
 		--rond: var(--rond-ident);
-		letter-spacing: 0.3em;
+		letter-spacing: var(--track-otp);
 	}
 
 	.consent-divider {

@@ -247,7 +247,7 @@
 					<span class="bouncing-dot"></span>
 					<span class="bouncing-dot"></span>
 				</div>
-				<p class="mt-4 text-sm" style="color: var(--text-muted);">Setting up…</p>
+				<p class="mt-4 text-body" style="color: var(--text-muted);">Setting up…</p>
 			</div>
 		{:else}
 			<div class="setup-card">
@@ -517,8 +517,8 @@
 	.setup-title {
 		--rond: var(--rond-hero);
 		font-size: var(--text-title-1);
-		font-weight: 800;
-		letter-spacing: -0.017em;
+		font-weight: var(--weight-display);
+		letter-spacing: var(--track-title-1);
 		color: var(--text-default);
 		margin: var(--space-8) 0 var(--space-2);
 		line-height: 1.2;
@@ -603,7 +603,7 @@
 		justify-content: center;
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
-		font-weight: 700;
+		font-weight: var(--weight-semibold);
 		background-color: var(--control-bg);
 		color: var(--text-muted);
 		transition:
@@ -620,7 +620,7 @@
 	.setup-step-label {
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--text-muted);
 		transition: color var(--fade-color) var(--curve-out);
 	}
@@ -679,7 +679,7 @@
 
 	.setup-step-title {
 		font-size: var(--text-title-3);
-		font-weight: 700;
+		font-weight: var(--weight-semibold);
 		color: var(--text-default);
 		margin: 0;
 		line-height: 1.3;
@@ -713,7 +713,7 @@
 	}
 
 	.setup-profile-name {
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		font-size: var(--text-body);
 		line-height: var(--lh-body);
 		color: var(--text-default);
@@ -763,7 +763,7 @@
 		font-family: inherit;
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--text-muted);
 		cursor: pointer;
 		transition: color var(--fade-color) var(--curve-out);
@@ -806,7 +806,7 @@
 	.setup-github-info-title {
 		font-size: var(--text-callout);
 		line-height: var(--lh-callout);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--text-default);
 		margin: 0 0 var(--space-3);
 	}

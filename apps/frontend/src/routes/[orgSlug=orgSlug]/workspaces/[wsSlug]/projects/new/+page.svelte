@@ -220,7 +220,7 @@
 	<div class="px-(--page-gutter) py-6">
 		<button
 			onclick={() => window.history.back()}
-			class="mb-6 inline-flex items-center gap-2 text-sm cursor-pointer"
+			class="mb-6 inline-flex items-center gap-2 text-body cursor-pointer"
 			style="color: var(--surface-muted);"
 			onmouseenter={(e) => (e.currentTarget.style.color = 'var(--center-channel-color)')}
 			onmouseleave={(e) => (e.currentTarget.style.color = 'var(--surface-muted)')}
@@ -266,11 +266,11 @@
 		{:else if workspace}
 			<div class="page-measure flex [--page-w:42rem] flex-col gap-6">
 				<Card padding="lg">
-					<p class="text-xs font-medium" style="color: var(--surface-muted);">Create</p>
-					<h1 class="mt-1 text-2xl font-bold" style="color: var(--center-channel-color);">
+					<p class="text-caption font-medium" style="color: var(--surface-muted);">Create</p>
+					<h1 class="mt-1 text-title-1 font-semibold" style="color: var(--center-channel-color);">
 						New project
 					</h1>
-					<p class="mt-2 text-sm" style="color: var(--surface-muted);">
+					<p class="mt-2 text-body" style="color: var(--surface-muted);">
 						Create a new project in {workspace.name}
 					</p>
 				</Card>
@@ -322,11 +322,11 @@
 									out:presence
 									class="rounded-card bg-sunken p-4 shadow-[var(--shadow-raised)]"
 								>
-									<p class="text-sm font-medium" style="color: var(--center-channel-color);">
+									<p class="text-body font-medium" style="color: var(--center-channel-color);">
 										Namespace preview
 									</p>
 									<code
-										class="mt-1 block text-sm font-sans type-ident"
+										class="mt-1 block text-body font-sans type-ident"
 										style="color: var(--link-color);"
 									>
 										{workspace.organization.slug}-{workspace.slug}-{slug}

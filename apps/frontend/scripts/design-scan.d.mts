@@ -5,7 +5,7 @@ export type CountKey =
 	| 'statusTextFills'
 	| 'rawControls';
 
-export type StyleKey = 'rawRadii' | 'rawSpacing' | 'rawSizes' | 'rawDurations';
+export type StyleKey = 'rawRadii' | 'rawSpacing' | 'rawSizes' | 'rawDurations' | 'rawType';
 export type RawStyle = { key: StyleKey; selector: string; prop: string; value: string };
 export type CssRule = { selector: string; declarations: { prop: string; value: string }[] };
 

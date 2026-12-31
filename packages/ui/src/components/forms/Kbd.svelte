@@ -29,8 +29,10 @@
     box-shadow: var(--shadow-raised);
     color: var(--text-muted);
     font-family: inherit;
-    font-size: var(--text-caption);
-    font-weight: var(--weight-medium);
+    font-size: var(--text-kbd);
+    font-weight: var(--wt-kbd);
+    letter-spacing: var(--track-kbd);
+    font-feature-settings: var(--font-features-caps);
     line-height: 1;
   }
 </style>

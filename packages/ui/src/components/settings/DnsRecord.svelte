@@ -131,8 +131,8 @@
     color: var(--text-default);
     font-feature-settings: var(--font-features-ident);
     --rond: var(--rond-ident);
-    font-size: var(--text-callout);
-    line-height: var(--lh-callout);
+    font-size: var(--text-ident);
+    line-height: var(--lh-ident);
     font-variant-numeric: tabular-nums;
     text-overflow: ellipsis;
     white-space: nowrap;

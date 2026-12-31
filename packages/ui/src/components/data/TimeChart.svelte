@@ -1672,7 +1672,7 @@
     background: var(--text-default);
     color: var(--bg-surface);
     font-weight: var(--weight-medium);
-    line-height: 1.25rem;
+    line-height: var(--lh-callout);
     text-align: center;
     white-space: nowrap;
     pointer-events: none;

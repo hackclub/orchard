@@ -193,13 +193,13 @@
   .name {
     color: var(--text-default);
     font-size: var(--text-callout);
-    font-weight: 500;
-    line-height: 1.25rem;
+    font-weight: var(--weight-medium);
+    line-height: var(--lh-callout);
   }
   .note {
     color: var(--text-muted);
     font-size: var(--text-footnote);
-    line-height: 1rem;
+    line-height: var(--lh-footnote);
   }
   :global(.chosen-mark) {
     flex: none;
@@ -269,7 +269,7 @@
     box-shadow: inset 0 0 0 1px var(--border-default);
     color: var(--text-default);
     font-size: var(--text-callout);
-    font-weight: 500;
+    font-weight: var(--weight-medium);
     cursor: pointer;
   }
   .link {

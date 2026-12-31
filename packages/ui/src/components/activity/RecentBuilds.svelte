@@ -246,7 +246,7 @@
   .live-app {
     font-size: var(--text-headline);
     font-weight: var(--weight-medium);
-    letter-spacing: -0.01em;
+    letter-spacing: var(--track-headline);
   }
   .live-state {
     display: flex;

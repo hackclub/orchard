@@ -106,7 +106,7 @@
     padding-block: var(--space-1);
     font-family: var(--font-mono);
     font-size: var(--text-footnote);
-    line-height: 1.25rem;
+    line-height: var(--lh-callout);
     color: var(--console-text);
     overflow-wrap: anywhere;
     white-space: pre-wrap;

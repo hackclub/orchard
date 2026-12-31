@@ -1093,7 +1093,7 @@
     color: var(--island-fill);
     font-size: var(--text-micro);
     font-weight: var(--weight-semibold);
-    line-height: 1.25rem;
+    line-height: var(--lh-callout);
     text-align: center;
   }
   .stack {

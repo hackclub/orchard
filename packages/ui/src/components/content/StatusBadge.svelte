@@ -31,10 +31,10 @@
     min-width: 0;
     max-width: 100%;
     height: 1.25rem;
-    font-size: var(--text-micro);
-    font-weight: var(--weight-medium);
-    line-height: var(--lh-micro);
-    letter-spacing: 0.01em;
+    font-size: var(--text-badge);
+    font-weight: var(--wt-badge);
+    line-height: var(--lh-badge);
+    letter-spacing: var(--track-badge);
     white-space: nowrap;
     transition:
       background-color var(--fade-color) var(--curve-out),

@@ -32,7 +32,7 @@
 .dm-toggle-label {
 	font-size: var(--text-footnote);
 	line-height: var(--lh-footnote);
-	font-weight: 600;
+	font-weight: var(--weight-semibold);
 	color: var(--text-default);
 }
 
@@ -278,9 +278,9 @@
 	padding: 2px var(--space-2) 2px var(--space-2);
 	border-radius: var(--radius-pill);
 	font-size: var(--text-micro);
-	font-weight: 600;
+	font-weight: var(--weight-semibold);
 	line-height: 1.4;
-	letter-spacing: 0.01em;
+	letter-spacing: var(--track-micro);
 	white-space: nowrap;
 	border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
 	background-color: color-mix(in srgb, currentColor 14%, transparent);
@@ -315,9 +315,9 @@
 	padding: 2px var(--space-2) 2px var(--space-2);
 	border-radius: var(--radius-pill);
 	font-size: var(--text-micro);
-	font-weight: 600;
+	font-weight: var(--weight-semibold);
 	line-height: 1.4;
-	letter-spacing: 0.01em;
+	letter-spacing: var(--track-micro);
 	white-space: nowrap;
 	color: var(--env-c);
 	background-color: color-mix(in srgb, var(--env-c) 12%, transparent);
@@ -380,11 +380,11 @@ html.reduce-transparency .dep-header-card--hasbg .dep-env-chip {
 /* HERO: the deployment name */
 .dep-header-name {
 	font-size: var(--text-title-1);
-	font-weight: 700;
+	font-weight: var(--weight-semibold);
 	color: var(--text-default);
 	line-height: 1.2;
 	margin: 0;
-	letter-spacing: -0.011em;
+	letter-spacing: var(--track-title-1);
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -445,7 +445,7 @@ html.reduce-transparency .dep-header-card--hasbg .dep-env-chip {
 
 /* Lead: commit message at the start of the meta line, strongest tier in the row */
 .dep-meta-lead {
-	font-weight: 600;
+	font-weight: var(--weight-semibold);
 	color: color-mix(in srgb, var(--text-default) 90%, transparent);
 	max-width: min(28rem, 60%);
 	white-space: nowrap;
@@ -472,7 +472,7 @@ a.dep-meta-lead-link {
 
 .dep-meta-mono {
 	font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace;
-	font-weight: 600;
+	font-weight: var(--weight-semibold);
 	color: color-mix(in srgb, var(--text-default) 80%, transparent);
 }
 
@@ -481,14 +481,14 @@ a.dep-meta-lead-link {
 }
 
 .dep-meta-strong {
-	font-weight: 600;
+	font-weight: var(--weight-semibold);
 	color: var(--text-default);
 }
 
 .dep-meta-link {
 	color: color-mix(in srgb, var(--text-default) 80%, transparent);
 	text-decoration: none;
-	font-weight: 600;
+	font-weight: var(--weight-semibold);
 	transition: color var(--fade-color) var(--curve-out);
 }
 @media (hover: hover) and (pointer: fine) {
@@ -516,7 +516,7 @@ a.dep-meta-lead-link {
 	text-decoration: none;
 	font-size: var(--text-footnote);
 	line-height: var(--lh-footnote);
-	font-weight: 400;
+	font-weight: var(--weight-regular);
 	transition:
 		color var(--fade-color) var(--curve-out),
 		opacity var(--fade-in) var(--curve-out);
@@ -560,7 +560,7 @@ a.dep-meta-lead-link {
 	padding: var(--space-3) var(--space-4);
 	font-size: var(--text-footnote);
 	line-height: var(--lh-footnote);
-	font-weight: 600;
+	font-weight: var(--weight-semibold);
 	white-space: nowrap;
 	border: none;
 	border-radius: 0;
@@ -744,7 +744,7 @@ a.dep-meta-lead-link {
 	color: var(--away-indicator);
 	font-size: var(--text-micro);
 	line-height: 1.5;
-	font-weight: 600;
+	font-weight: var(--weight-semibold);
 }
 
 .console-line {
@@ -797,7 +797,7 @@ a.dep-meta-lead-link {
 	font-size: var(--text-micro);
 	line-height: 1.65;
 	font-family: var(--font-mono);
-	font-weight: 400;
+	font-weight: var(--weight-regular);
 	margin: 0;
 	color: inherit;
 }
@@ -869,7 +869,7 @@ a.dep-meta-lead-link {
 	font-family: var(--font-mono, ui-monospace, monospace);
 	font-size: var(--text-footnote);
 	line-height: var(--lh-footnote);
-	font-weight: 600;
+	font-weight: var(--weight-semibold);
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
@@ -884,7 +884,7 @@ a.dep-meta-lead-link {
 	color: var(--text-muted);
 }
 .pv-b-crash {
-	font-weight: 600;
+	font-weight: var(--weight-semibold);
 	color: var(--status-warning);
 }
 .pv-b-why {
@@ -901,7 +901,7 @@ a.dep-meta-lead-link {
 	color: var(--accent);
 	font-size: var(--text-micro);
 	line-height: var(--lh-micro);
-	font-weight: 600;
+	font-weight: var(--weight-semibold);
 	cursor: pointer;
 }
 @media (hover: hover) and (pointer: fine) {
@@ -971,7 +971,7 @@ a.dep-meta-lead-link {
 	padding: var(--space-2) var(--space-3);
 	font-size: var(--text-caption);
 	line-height: var(--lh-caption);
-	font-weight: 600;
+	font-weight: var(--weight-semibold);
 	background: transparent;
 	color: var(--surface-muted);
 	border: none;
@@ -1123,7 +1123,7 @@ a.dep-meta-lead-link {
 .dom-row-label {
 	font-size: var(--text-footnote);
 	line-height: var(--lh-footnote);
-	font-weight: 600;
+	font-weight: var(--weight-semibold);
 	color: var(--text-default);
 }
 
@@ -1142,7 +1142,7 @@ a.dep-meta-lead-link {
 	cursor: pointer;
 	font-size: var(--text-caption);
 	line-height: var(--lh-caption);
-	font-weight: 600;
+	font-weight: var(--weight-semibold);
 	color: var(--text-faint);
 	transition: color var(--fade-color) var(--curve-out);
 }
@@ -1174,7 +1174,7 @@ a.dep-meta-lead-link {
 .dns-panel-title {
 	font-size: var(--text-caption);
 	line-height: var(--lh-caption);
-	font-weight: 600;
+	font-weight: var(--weight-semibold);
 	color: var(--text-faint);
 	margin-bottom: var(--space-3);
 }
@@ -1191,7 +1191,7 @@ a.dep-meta-lead-link {
 .dns-record dt {
 	font-size: var(--text-caption);
 	line-height: var(--lh-caption);
-	font-weight: 600;
+	font-weight: var(--weight-semibold);
 	color: var(--text-faint);
 }
 
@@ -1314,7 +1314,7 @@ a.dep-meta-lead-link {
 .dep-list-row--head {
 	font-size: var(--text-micro);
 	line-height: var(--lh-micro);
-	font-weight: 700;
+	font-weight: var(--weight-semibold);
 	color: var(--surface-muted);
 	padding: var(--space-3) var(--space-5);
 	background-color: color-mix(in srgb, var(--surface-border) 15%, transparent);
@@ -1346,7 +1346,7 @@ a.dep-meta-lead-link {
 .dep-status-label {
 	font-size: var(--text-footnote);
 	line-height: var(--lh-footnote);
-	font-weight: 600;
+	font-weight: var(--weight-semibold);
 	color: var(--text-default);
 }
 
@@ -1366,7 +1366,7 @@ a.dep-meta-lead-link {
 
 .dep-meta-text--mono {
 	font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace;
-	font-weight: 600;
+	font-weight: var(--weight-semibold);
 }
 
 .dep-meta-text--placeholder {
@@ -1375,7 +1375,7 @@ a.dep-meta-lead-link {
 }
 
 .dep-meta-author {
-	font-weight: 600;
+	font-weight: var(--weight-semibold);
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -1385,7 +1385,7 @@ a.dep-meta-lead-link {
 .dep-current-pill {
 	font-size: var(--text-micro);
 	line-height: var(--lh-micro);
-	font-weight: 800;
+	font-weight: var(--weight-display);
 	padding: 2px var(--space-2);
 	border-radius: var(--radius-mark);
 	corner-shape: var(--corner-capsule);
@@ -1404,7 +1404,7 @@ a.dep-meta-lead-link {
 .dep-commit-msg {
 	font-size: var(--text-footnote);
 	line-height: var(--lh-footnote);
-	font-weight: 600;
+	font-weight: var(--weight-semibold);
 	color: var(--text-default);
 	white-space: nowrap;
 	overflow: hidden;
@@ -1430,7 +1430,7 @@ a.dep-meta-lead-link {
 	gap: var(--space-1);
 	font-size: var(--text-micro);
 	line-height: var(--lh-micro);
-	font-weight: 600;
+	font-weight: var(--weight-semibold);
 	padding: 1px var(--space-1);
 	border-radius: var(--radius-mark);
 	corner-shape: var(--corner-capsule);
@@ -1465,7 +1465,7 @@ a.dep-meta-lead-link {
 }
 
 .dep-meta-user {
-	font-weight: 600;
+	font-weight: var(--weight-semibold);
 	color: var(--text-default);
 	opacity: 0.9;
 }
@@ -1586,7 +1586,7 @@ a.dep-meta-lead-link {
 
 .sse-reload-title {
 	font-size: var(--text-body);
-	font-weight: 700;
+	font-weight: var(--weight-semibold);
 	line-height: 1.3;
 }
 
@@ -1644,7 +1644,7 @@ a.dep-meta-lead-link {
 .deploy-queue-title {
 	font-size: var(--text-footnote);
 	line-height: var(--lh-footnote);
-	font-weight: 600;
+	font-weight: var(--weight-semibold);
 }
 
 .deploy-queue-detail {
@@ -1685,7 +1685,7 @@ a.dep-meta-lead-link {
 	color: var(--text-muted);
 	font-size: var(--text-callout);
 	line-height: var(--lh-callout);
-	font-weight: 600;
+	font-weight: var(--weight-semibold);
 	white-space: nowrap;
 	cursor: pointer;
 	flex-shrink: 0;

@@ -709,7 +709,7 @@
 		font-size: var(--text-title-2);
 		line-height: var(--lh-title-2);
 		font-weight: var(--weight-semibold);
-		letter-spacing: -0.015em;
+		letter-spacing: var(--track-title-2);
 		text-wrap: balance;
 	}
 	.sub {

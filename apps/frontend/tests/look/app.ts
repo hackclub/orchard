@@ -1,4 +1,4 @@
-import { expect, type Page, type Request } from '@playwright/test';
+import { expect, type Page, type Request, type Route } from '@playwright/test';
 import type { Scheme, Storage } from './preferences';
 
 export const PORT =
@@ -47,6 +47,20 @@ export async function whileTimePasses(page: Page, act: () => Promise<void>) {
 	await page.clock.setFixedTime(NOW);
 }
 
+const SHEETS = /\/_app\/immutable\/.*\.css$/;
+const sheets = new Map<string, string>();
+
+async function everyFont(route: Route) {
+	const { pathname } = new URL(route.request().url());
+	const sheet =
+		sheets.get(pathname) ?? (await (await fetch(`http://localhost:${PORT}${pathname}`)).text());
+	sheets.set(pathname, sheet);
+	const body = sheet.replaceAll(/font-display:\s*optional/g, 'font-display:swap');
+	await route.fulfill({ contentType: 'text/css', body });
+}
+
+export const asShipped = (page: Page) => page.unroute(SHEETS, everyFont);
+
 export async function prepare(page: Page, scheme: Scheme, width: number) {
 	await page.setViewportSize({ width, height: 900 });
 	await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
@@ -61,6 +75,8 @@ export async function prepare(page: Page, scheme: Scheme, width: number) {
 	await page.route(`**${BLANK}`, (route) =>
 		route.fulfill({ contentType: 'text/html', body: '<!doctype html>' })
 	);
+	await page.unroute(SHEETS, everyFont);
+	await page.route(SHEETS, everyFont);
 	await page.route('**/apiv1/updates/latest', (route) => route.fulfill({ json: UPDATE }));
 	if (waiting.has(page)) return;
 	const unanswered = new Set<Request>();

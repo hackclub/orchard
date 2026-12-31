@@ -65,7 +65,7 @@
     font-size: var(--text-footnote);
     font-variant-numeric: tabular-nums;
     font-weight: var(--weight-medium);
-    line-height: 1.25rem;
+    line-height: var(--lh-callout);
     white-space: nowrap;
     transition: color var(--fade-color) var(--curve-out);
     --rond: var(--rond-data);
@@ -75,7 +75,7 @@
     padding: 0;
     background: none;
     font-size: var(--text-caption);
-    line-height: 1rem;
+    line-height: var(--lh-caption);
   }
   .delta--success {
     --tone: var(--status-success);

@@ -183,7 +183,7 @@
     line-height: 1.375rem;
   }
   dt {
-    font-weight: 550;
+    font-weight: var(--weight-medium);
   }
   dd {
     color: var(--text-muted);

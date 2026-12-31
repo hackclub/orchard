@@ -52,7 +52,8 @@ test('values set at run time pass', () => {
 		rawRadii: 0,
 		rawSpacing: 0,
 		rawSizes: 0,
-		rawDurations: 0
+		rawDurations: 0,
+		rawType: 0
 	});
 });
 
@@ -194,6 +195,7 @@ test('tokens, hairlines and live loops pass', () => {
 		rawRadii: 0,
 		rawSpacing: 0,
 		rawSizes: 0,
-		rawDurations: 0
+		rawDurations: 0,
+		rawType: 0
 	});
 });

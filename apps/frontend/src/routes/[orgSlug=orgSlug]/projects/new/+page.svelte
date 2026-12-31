@@ -403,7 +403,7 @@
 		color: var(--surface-muted);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		cursor: pointer;
 		transition:
 			border-color var(--fade-color) var(--curve-out),
@@ -471,8 +471,8 @@
 		color: var(--center-channel-color);
 		font-size: var(--text-title-2);
 		line-height: var(--lh-title-2);
-		font-weight: 700;
-		letter-spacing: -0.011em;
+		font-weight: var(--weight-semibold);
+		letter-spacing: var(--track-title-2);
 		padding: var(--space-1) var(--space-1);
 		transition: border-color var(--fade-color) var(--curve-out);
 	}
@@ -496,7 +496,7 @@
 	.np-starter-label {
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--surface-muted);
 	}
 
@@ -544,7 +544,7 @@
 
 	.np-clabel {
 		font-size: var(--text-caption);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--center-channel-color);
 		line-height: 1.2;
 	}

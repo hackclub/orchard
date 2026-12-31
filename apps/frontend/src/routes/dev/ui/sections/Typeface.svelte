@@ -140,8 +140,8 @@
 	}
 	.specimen-word {
 		font-size: var(--text-display);
-		line-height: var(--text-display--line-height);
-		letter-spacing: var(--text-display--letter-spacing);
+		line-height: var(--lh-display);
+		letter-spacing: var(--track-display);
 		color: var(--text-default);
 		transition: font-variation-settings var(--spring-smooth-duration) var(--spring-smooth);
 	}
@@ -157,14 +157,14 @@
 	.sub {
 		margin: var(--space-2) 0 0;
 		font-size: var(--text-headline);
-		line-height: var(--text-headline--line-height);
+		line-height: var(--lh-headline);
 		font-weight: var(--weight-semibold);
 		color: var(--text-default);
 	}
 	.note {
 		margin: 0;
 		font-size: var(--text-callout);
-		line-height: var(--text-callout--line-height);
+		line-height: var(--lh-callout);
 		color: var(--text-muted);
 		max-width: 44rem;
 	}

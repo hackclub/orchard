@@ -130,7 +130,8 @@
 	}
 
 	.ts-label {
-		font-size: var(--text-sm);
+		font-size: var(--text-body);
+		line-height: var(--lh-body);
 		color: var(--text-fg);
 	}
 
@@ -170,7 +171,8 @@
 		min-width: 2.75rem;
 		text-align: center;
 		font-family: var(--font-mono-terminal);
-		font-size: var(--text-xs);
+		font-size: var(--text-footnote);
+		line-height: var(--lh-footnote);
 		color: var(--text-fg);
 	}
 
@@ -187,7 +189,8 @@
 
 	.ts-reset {
 		align-self: flex-start;
-		font-size: var(--text-xs);
+		font-size: var(--text-footnote);
+		line-height: var(--lh-footnote);
 		color: var(--text-muted);
 		background: none;
 		border: none;

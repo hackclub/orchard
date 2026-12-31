@@ -206,13 +206,13 @@
 	.sp-org {
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--text-faint);
 	}
 	.sp-title {
 		font-size: inherit;
 		line-height: inherit;
-		font-weight: 700;
+		font-weight: var(--weight-semibold);
 		letter-spacing: var(--track-title);
 		color: var(--text-default);
 		margin: 0;
@@ -245,7 +245,7 @@
 	.sp-overall-label {
 		font-size: var(--text-headline);
 		line-height: var(--lh-headline);
-		font-weight: 700;
+		font-weight: var(--weight-semibold);
 		letter-spacing: var(--track-headline);
 		color: var(--text-default);
 		flex: 1;
@@ -280,7 +280,7 @@
 		text-overflow: ellipsis;
 		white-space: nowrap;
 		font-size: var(--text-callout);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--text-default);
 	}
 	.sp-incident-meta {
@@ -317,7 +317,7 @@
 		flex: 1;
 		font-size: var(--text-callout);
 		line-height: var(--lh-callout);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--text-default);
 		min-width: 0;
 		overflow: hidden;
@@ -366,7 +366,7 @@
 		margin: 0 0 var(--space-1);
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--text-faint);
 	}
 	.sp-foot {

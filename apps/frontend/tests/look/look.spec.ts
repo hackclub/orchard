@@ -1,5 +1,6 @@
 import { expect, type Page, type Route, type TestInfo } from '@playwright/test';
 import {
+	asShipped,
 	deploymentPath,
 	matches,
 	prepare,
@@ -67,6 +68,171 @@ test.describe('slow connections', () => {
 		);
 		expect(arrived === (await drawn())).toBe(true);
 		await signIn();
+	});
+
+	const hold = async (page: Page, file: RegExp) => {
+		let release = () => {};
+		const held = new Promise<void>((done) => (release = done));
+		await page.route(file, async (route) => {
+			await held;
+			await route.fallback();
+		});
+		return release;
+	};
+	const drawnIn = (page: Page, family: string) =>
+		page.evaluate((name) => {
+			const probe = document.body.appendChild(document.createElement('span'));
+			probe.textContent = 'Willimantic';
+			const width = (stack: string) => {
+				probe.style.cssText = `position: absolute; font: 450 100px ${stack}`;
+				return probe.getBoundingClientRect().width;
+			};
+			const drawn = width('var(--font-sans)') === width(`'${name}'`);
+			const missing = width(`'${name}', monospace`) === width('monospace');
+			probe.remove();
+			return drawn && !missing;
+		}, family);
+
+	for (const width of WIDTHS)
+		test(`a slow Allo hides nothing and moves nothing at ${width}`, async ({ page }) => {
+			await signIn();
+			await prepare(page, 'light', width);
+			await asShipped(page);
+			await page.addInitScript(() => {
+				const shifts: number[] = [];
+				Object.assign(window, { shifts });
+				new PerformanceObserver((list) => {
+					for (const entry of list.getEntries())
+						shifts.push((entry as PerformanceEntry & { value: number }).value);
+				}).observe({ type: 'layout-shift', buffered: true });
+			});
+			const release = await hold(page, /Allo-.*\.woff2$/);
+			await page.goto('/ysws', { waitUntil: 'domcontentloaded' });
+			await expect(page.getByText('flavortown').filter({ visible: true }).first()).toBeVisible();
+			expect(await page.evaluate(() => getComputedStyle(document.body).opacity)).toBe('1');
+			await page.waitForTimeout(500);
+			release();
+			await page.waitForLoadState('load');
+			await page.waitForTimeout(500);
+			expect(await page.evaluate(() => (window as unknown as { shifts: number[] }).shifts)).toEqual(
+				[]
+			);
+		});
+
+	const SAMPLES = {
+		accented: { text: 'éüł', style: 'font: 450 20px var(--font-sans)' },
+		oblique: { text: 'Willimantic', style: 'font: italic 450 20px var(--font-sans)' },
+		code: { text: 'Willimantic', style: 'font: 400 20px var(--font-mono)' }
+	};
+	const fontsDrawn = async (page: Page) => {
+		const link = await page.context().newCDPSession(page);
+		await link.send('DOM.enable');
+		await link.send('CSS.enable');
+		const { root } = await link.send('DOM.getDocument');
+		const drawn: Record<string, string[]> = {};
+		for (const name of Object.keys(SAMPLES)) {
+			const { nodeId } = await link.send('DOM.querySelector', {
+				nodeId: root.nodeId,
+				selector: `[data-sample='${name}']`
+			});
+			const { fonts } = await link.send('CSS.getPlatformFontsForNode', { nodeId });
+			drawn[name] = fonts.map(({ familyName, isCustomFont }) =>
+				isCustomFont ? familyName : 'fallback'
+			);
+		}
+		await link.detach();
+		return drawn;
+	};
+
+	test('a slow Allo is used from the next page on', async ({ page }) => {
+		await signIn();
+		await prepare(page, 'light', 1440);
+		await asShipped(page);
+		const release = await hold(page, /(Allo|JetBrainsMono)-.*\.woff2$/);
+		await page.goto('/ysws', { waitUntil: 'domcontentloaded' });
+		await expect(page.getByText('flavortown').filter({ visible: true }).first()).toBeVisible();
+		await page.evaluate((samples) => {
+			for (const [name, { text, style }] of Object.entries(samples)) {
+				const sample = document.body.appendChild(document.createElement('span'));
+				sample.dataset.sample = name;
+				sample.textContent = text;
+				sample.style.cssText = `position: absolute; ${style}`;
+			}
+		}, SAMPLES);
+		await page.waitForTimeout(500);
+		release();
+		await page.waitForLoadState('load');
+		await page.waitForTimeout(500);
+		expect(await drawnIn(page, 'Allo')).toBe(false);
+		expect(await fontsDrawn(page)).toEqual({
+			accented: ['fallback'],
+			oblique: ['fallback'],
+			code: ['fallback']
+		});
+		await page.getByRole('link', { name: 'Jobs' }).click();
+		await expect(page).toHaveURL(/\/jobs/);
+		await expect.poll(() => drawnIn(page, 'Allo')).toBe(true);
+		await expect
+			.poll(() => fontsDrawn(page))
+			.toEqual({ accented: ['Allo Variable'], oblique: ['Allo'], code: ['JetBrains Mono'] });
+	});
+
+	test('another page fetches no Allo file that no page asked for', async ({ page }) => {
+		await signIn();
+		await prepare(page, 'light', 1440);
+		await asShipped(page);
+		const fetched = new Set<string>();
+		page.on('request', (request) => {
+			const file = request.url().match(/Allo-\w+/)?.[0];
+			if (file) fetched.add(file);
+		});
+		await visit(page, '/ysws');
+		await page.getByRole('link', { name: 'Jobs' }).click();
+		await expect(page).toHaveURL(/\/jobs/);
+		await page.waitForTimeout(500);
+		expect([...fetched]).toEqual(['Allo-Core']);
+	});
+
+	test('a slow accessibility font still arrives', async ({ page }) => {
+		await signIn();
+		await prepare(page, 'light', 1440);
+		await asShipped(page);
+		await visit(page, '/look-blank', PREFERENCES['font dyslexic']);
+		const release = await hold(page, /OpenDyslexic.*\.woff2$/);
+		await page.goto('/user/settings?tab=appearance', { waitUntil: 'domcontentloaded' });
+		await page.waitForTimeout(1500);
+		expect(await drawnIn(page, 'OpenDyslexic')).toBe(false);
+		release();
+		await expect.poll(() => drawnIn(page, 'OpenDyslexic')).toBe(true);
+		const tracking = await page.evaluate(() => {
+			const box = document.body.appendChild(document.createElement('p'));
+			box.dataset.density = 'compact';
+			box.style.cssText = 'font-size: 100px; letter-spacing: var(--track-title-2)';
+			return getComputedStyle(box).letterSpacing;
+		});
+		expect(tracking).toBe('-1px');
+	});
+
+	test('a font picked while another is slow is used at once', async ({ page }) => {
+		await signIn();
+		await prepare(page, 'light', 1440);
+		await asShipped(page);
+		await visit(page, '/look-blank', PREFERENCES['font dyslexic']);
+		const slow = await hold(page, /OpenDyslexic.*\.woff2$/);
+		const allo = await hold(page, /Allo-.*\.woff2$/);
+		await page.goto('/user/settings?tab=appearance', { waitUntil: 'domcontentloaded' });
+		const pick = async (name: RegExp) => {
+			await page.getByLabel('Typeface').click();
+			await page.getByRole('option', { name }).click();
+		};
+		await pick(/^Hyperlegible/);
+		await expect.poll(() => drawnIn(page, 'Atkinson Hyperlegible Next')).toBe(true);
+		await page.waitForTimeout(500);
+		allo();
+		await page.waitForTimeout(500);
+		await pick(/^Allo/);
+		await expect.poll(() => drawnIn(page, 'Allo')).toBe(true);
+		slow();
 	});
 
 	for (const kind of ['script', 'image']) {

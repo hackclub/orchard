@@ -309,7 +309,7 @@
 	.pg-title {
 		font-size: var(--text-title-2);
 		line-height: var(--lh-title-2);
-		font-weight: 700;
+		font-weight: var(--weight-semibold);
 		color: var(--center-channel-color);
 		margin: 0;
 	}
@@ -387,7 +387,7 @@
 		display: block;
 		font-size: var(--text-callout);
 		line-height: var(--lh-callout);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;

@@ -1056,10 +1056,10 @@ resources:
 	.nt-title {
 		font-size: var(--text-title-3);
 		line-height: var(--lh-title-3);
-		font-weight: 700;
+		font-weight: var(--weight-semibold);
 		color: var(--center-channel-color);
 		margin: 0;
-		letter-spacing: -0.011em;
+		letter-spacing: var(--track-title-3);
 	}
 	.nt-subtitle {
 		font-size: var(--text-callout);
@@ -1085,7 +1085,7 @@ resources:
 		padding: var(--space-2) var(--space-4);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		border: none;
 		background: transparent;
 		color: var(--surface-muted);
@@ -1181,7 +1181,7 @@ resources:
 	.nt-section-title {
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--surface-muted);
 		margin: 0;
 	}
@@ -1218,7 +1218,7 @@ resources:
 	.nt-label-sm {
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--surface-muted);
 	}
 	.nt-hint {
@@ -1319,7 +1319,7 @@ resources:
 	.nt-param-num {
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--surface-muted);
 		min-width: 1.5rem;
 	}

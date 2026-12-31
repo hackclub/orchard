@@ -287,6 +287,7 @@
   class:frame--inset={inset}
   data-surface={inset ? 'card' : undefined}
   class:frame--dense={dense}
+  data-density={dense ? 'compact' : undefined}
   class:frame--compact={compact}
   class:frame--scroll={!!maxHeight}
   class:frame--stepped={stepped}
@@ -491,8 +492,9 @@
     display: grid;
     width: 100%;
     border-collapse: collapse;
-    font-size: var(--text-callout);
-    line-height: var(--lh-callout);
+    font-size: var(--text-table);
+    line-height: var(--lh-table);
+    letter-spacing: var(--track-table);
   }
   .tbl > :global([data-group-plate]) {
     clip-path: inset(
@@ -668,9 +670,10 @@
     gap: var(--space-1);
   }
   .th {
-    font-size: var(--text-caption);
-    line-height: var(--lh-caption);
-    font-weight: var(--weight-medium);
+    font-size: var(--text-table-head);
+    line-height: var(--lh-table-head);
+    letter-spacing: var(--track-table-head);
+    font-weight: var(--wt-table-head);
     color: var(--text-muted);
     white-space: nowrap;
   }

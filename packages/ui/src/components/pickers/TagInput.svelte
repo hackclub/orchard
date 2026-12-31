@@ -171,7 +171,7 @@
     background: var(--bg-raised);
     box-shadow: var(--shadow-raised);
     color: var(--text-default);
-    font-size: var(--text-callout);
+    font-size: var(--text-ident);
     font-feature-settings: var(--font-features-ident);
     --rond: var(--rond-ident);
   }

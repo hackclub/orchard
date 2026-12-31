@@ -149,7 +149,7 @@
   }
   @media (pointer: coarse) {
     .area {
-      font-size: 1rem;
+      font-size: var(--text-touch);
     }
   }
 </style>

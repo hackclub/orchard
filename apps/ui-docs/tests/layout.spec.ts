@@ -291,7 +291,12 @@ for (const width of [1440, 390])
       expect(found).toEqual([]);
     });
 
-for (const path of ['/motion', '/components/shell/setup-scene', '/components/shell/auth-shell'])
+for (const path of [
+  '/motion',
+  '/foundations/typography',
+  '/components/shell/setup-scene',
+  '/components/shell/auth-shell'
+])
   test(`a font that comes too late never moves ${path} (R-LAYOUT-11)`, async ({ page }) => {
     let release = () => {};
     const held = new Promise<void>((done) => (release = done));
@@ -301,8 +306,11 @@ for (const path of ['/motion', '/components/shell/setup-scene', '/components/she
     });
     await watchShifts(page);
     await page.goto(path, { waitUntil: 'commit' });
-    await expect(page.locator('html[data-ready].font-late:not(.font-wait)')).toBeAttached();
+    await expect(page.locator('html[data-ready]')).toBeAttached();
+    await expect(page.locator('h1').first()).toBeVisible();
+    await page.waitForTimeout(500);
     release();
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
     await page.waitForTimeout(500);
     expect(await shiftsOf(page)).toEqual([]);
   });

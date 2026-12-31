@@ -19,7 +19,7 @@
 		padding: var(--space-12);
 	}
 	.big {
-		font-size: 2rem;
+		font-size: var(--text-display);
 	}
 	.small {
 		font-size: var(--text-caption);

@@ -20,7 +20,7 @@ import {
 	type ThemeColors
 } from '$lib/theme/generate';
 import { hexToOklch } from '$lib/theme/color';
-import { DEFAULT_FONT, FONT_TOKEN_NAMES, fontById, type FontId } from '$lib/theme/fonts';
+import { DEFAULT_FONT, FONT_TOKEN_NAMES, bringFont, fontById, type FontId } from '$lib/theme/fonts';
 import { legacyById, LEGACY_THEMES } from '$lib/theme/legacy';
 
 export type { SimpleThemeColors, ThemeColors };
@@ -460,7 +460,9 @@ function createThemeStore() {
 		},
 
 		setFont(font: FontId) {
-			update({ font: fontById(font).id });
+			const { id } = fontById(font);
+			if (browser) bringFont(id);
+			update({ font: id });
 		},
 
 		setOverride(key: keyof SimpleThemeColors, value: string | null) {

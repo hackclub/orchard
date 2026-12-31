@@ -115,9 +115,10 @@
   }
   .label {
     user-select: none;
-    font-size: var(--text-callout);
-    line-height: var(--lh-callout);
-    font-weight: var(--weight-medium);
+    font-size: var(--text-label);
+    line-height: var(--lh-label);
+    letter-spacing: var(--track-label);
+    font-weight: var(--wt-label);
     color: var(--text-default);
   }
   .field--row {
@@ -145,7 +146,7 @@
   }
   .msg :global(code) {
     font-family: var(--font-mono);
-    font-size: 0.95em;
+    font-size: var(--text-code-inline);
     color: var(--text-default);
   }
   .slot {

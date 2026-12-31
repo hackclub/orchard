@@ -89,7 +89,7 @@
 		padding-left: var(--space-4);
 		list-style: disc;
 		text-align: left;
-		font-size: 0.78125rem;
+		font-size: var(--text-callout);
 		line-height: 1.45;
 		color: var(--setup-ink-soft);
 	}
@@ -102,7 +102,7 @@
 		max-width: none;
 		margin-top: var(--space-4);
 		text-align: left;
-		font-size: 0.75rem;
+		font-size: var(--text-footnote);
 		color: var(--setup-ink-faint);
 	}
 

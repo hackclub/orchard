@@ -275,7 +275,7 @@
 					>
 						<Icon icon={AlertCircle} box={48} style="color: var(--error-text-color);" />
 					</div>
-					<h1 class="mb-2 text-xl font-semibold" style="color: var(--text-default);">
+					<h1 class="mb-2 text-title-2 font-semibold" style="color: var(--text-default);">
 						Invalid invitation
 					</h1>
 					<p class="mb-6" style="color: var(--surface-muted);">{error}</p>
@@ -291,7 +291,7 @@
 						>
 							<Icon icon={LogOut} box={48} style="color: var(--warning-text);" />
 						</div>
-						<h1 class="mb-2 text-xl font-semibold" style="color: var(--text-default);">
+						<h1 class="mb-2 text-title-2 font-semibold" style="color: var(--text-default);">
 							No organization access
 						</h1>
 						<p class="mb-6" style="color: var(--surface-muted);">
@@ -321,10 +321,13 @@
 							<Icon icon={Building2} box={64} class="text-primary-600" />
 						{/if}
 					</div>
-					<h1 class="text-xl font-semibold" style="color: var(--text-default);">
+					<h1 class="text-title-2 font-semibold" style="color: var(--text-default);">
 						You're invited to join
 					</h1>
-					<h2 class="mt-1 text-2xl font-bold wrap-anywhere" style="color: var(--text-default);">
+					<h2
+						class="mt-1 text-title-1 font-semibold wrap-anywhere"
+						style="color: var(--text-default);"
+					>
 						{invitation.organization.name}
 					</h2>
 				</div>
@@ -334,14 +337,14 @@
 						class="flex items-center justify-between gap-4 rounded-card bg-sunken p-4 shadow-[var(--shadow-raised)]"
 					>
 						<div class="min-w-0">
-							<p class="text-xs font-medium" style="color: var(--surface-muted);">Role</p>
+							<p class="text-caption font-medium" style="color: var(--surface-muted);">Role</p>
 							<span class="inline-block capitalize">
 								<Badge tone={getRoleTone(invitation.role)}>{invitation.role}</Badge>
 							</span>
 						</div>
 						{#if invitation.email}
 							<div class="min-w-0 text-right">
-								<p class="text-xs font-medium" style="color: var(--surface-muted);">Email</p>
+								<p class="text-caption font-medium" style="color: var(--surface-muted);">Email</p>
 								<p
 									class="font-medium truncate"
 									style="color: var(--text-default);"
@@ -427,7 +430,7 @@
 							<Stack gap="md">
 								<div class="rounded-card border border-dashed border-edge-strong p-4 text-center">
 									<Icon icon={UserPlus} box={64} class="mx-auto text-primary-600" />
-									<p class="mt-2 text-sm wrap-anywhere" style="color: var(--surface-muted);">
+									<p class="mt-2 text-body wrap-anywhere" style="color: var(--surface-muted);">
 										{#if invitation.email}
 											Sign in with <strong>{invitation.email}</strong> to accept this invitation.
 										{:else}

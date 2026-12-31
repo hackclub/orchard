@@ -15,7 +15,7 @@
 .jobs-page-title {
 	font-size: var(--text-title-2);
 	line-height: var(--lh-title-2);
-	font-weight: 700;
+	font-weight: var(--weight-semibold);
 	color: var(--text-default);
 }
 
@@ -49,7 +49,7 @@
 .jobs-empty-title {
 	font-size: var(--text-headline);
 	line-height: var(--lh-headline);
-	font-weight: 600;
+	font-weight: var(--weight-semibold);
 	color: var(--text-default);
 	margin-top: var(--space-6);
 }

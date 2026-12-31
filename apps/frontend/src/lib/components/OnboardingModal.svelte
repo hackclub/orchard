@@ -136,7 +136,7 @@
 			{#each steps as step, i (step.key)}
 				<div class="flex items-center gap-2">
 					<div
-						class="flex h-8 w-8 items-center justify-center rounded-full text-sm font-medium transition-colors"
+						class="flex h-8 w-8 items-center justify-center rounded-full text-body font-medium transition-colors"
 						class:bg-primary-600={getStepIndex(currentStep) >= i}
 						class:text-on-accent={getStepIndex(currentStep) >= i}
 						style={getStepIndex(currentStep) < i
@@ -171,7 +171,7 @@
 						>
 							<Icon icon={User} box={56} class="text-primary-600" />
 						</div>
-						<h2 class="text-xl font-semibold" style="color: var(--text-default);">
+						<h2 class="text-title-2 font-semibold" style="color: var(--text-default);">
 							Confirm your profile
 						</h2>
 						<p class="mt-1" style="color: var(--text-muted);">Make sure your name looks right</p>
@@ -209,7 +209,7 @@
 										{lastName || currentUser.lastName || 'Name'}
 									</p>
 									<p
-										class="truncate text-sm"
+										class="truncate text-body"
 										style="color: var(--text-muted);"
 										{@attach tip(() => currentUser.email)}
 									>
@@ -236,7 +236,7 @@
 						>
 							<Icon icon={GithubMark} box={56} class="text-white dark:text-gray-900" />
 						</div>
-						<h2 class="text-xl font-semibold" style="color: var(--text-default);">
+						<h2 class="text-title-2 font-semibold" style="color: var(--text-default);">
 							Connect GitHub
 						</h2>
 						<p class="mt-1" style="color: var(--text-muted);">
@@ -260,7 +260,7 @@
 								<div>
 									<p class="font-medium" style="color: var(--text-default);">GitHub connected</p>
 									{#if githubUsername}
-										<p class="text-sm" style="color: var(--text-muted);">
+										<p class="text-body" style="color: var(--text-muted);">
 											@{githubUsername}
 										</p>
 									{/if}
@@ -283,17 +283,17 @@
 									class="mx-auto"
 									style="color: var(--text-muted);"
 								/>
-								<p class="mt-3 text-sm" style="color: var(--text-muted);">
+								<p class="mt-3 text-body" style="color: var(--text-muted);">
 									Sign in with GitHub to deploy from your repositories. You can deploy any
 									repository your GitHub account can see.
 								</p>
 							</div>
 
 							<div class="rounded-card bg-sunken p-4 shadow-[var(--shadow-raised)]">
-								<p class="text-sm font-medium" style="color: var(--text-default);">
+								<p class="text-body font-medium" style="color: var(--text-default);">
 									With GitHub you can:
 								</p>
-								<ul class="mt-2 list-disc pl-4 text-sm" style="color: var(--text-muted);">
+								<ul class="mt-2 list-disc pl-4 text-body" style="color: var(--text-muted);">
 									<li>Deploy directly from your repositories</li>
 									<li>Auto-build images from commits</li>
 									<li>View deployment history with commit info</li>
@@ -325,7 +325,9 @@
 						>
 							<Icon icon={PartyPopper} box={64} class="text-primary-600" />
 						</div>
-						<h2 class="text-2xl font-bold" style="color: var(--text-default);">You're all set</h2>
+						<h2 class="text-title-1 font-semibold" style="color: var(--text-default);">
+							You're all set
+						</h2>
 						{#if organization}
 							<p class="mt-2" style="color: var(--text-muted);">
 								Welcome to <strong>{organization.name}</strong>. You're ready to start deploying.
@@ -337,25 +339,27 @@
 						{/if}
 
 						<div class="mt-8 rounded-card bg-sunken p-4 shadow-[var(--shadow-raised)] text-left">
-							<p class="text-sm font-medium" style="color: var(--text-default);">To get started:</p>
-							<ul class="mt-2 space-y-2 text-sm" style="color: var(--text-muted);">
+							<p class="text-body font-medium" style="color: var(--text-default);">
+								To get started:
+							</p>
+							<ul class="mt-2 space-y-2 text-body" style="color: var(--text-muted);">
 								<li class="flex items-start gap-2">
 									<span
-										class="mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-primary-600 text-xs text-on-accent"
+										class="mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-primary-600 text-caption text-on-accent"
 										>1</span
 									>
 									Create a project to organize your apps
 								</li>
 								<li class="flex items-start gap-2">
 									<span
-										class="mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-primary-600 text-xs text-on-accent"
+										class="mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-primary-600 text-caption text-on-accent"
 										>2</span
 									>
 									Add an app and configure it
 								</li>
 								<li class="flex items-start gap-2">
 									<span
-										class="mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-primary-600 text-xs text-on-accent"
+										class="mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-primary-600 text-caption text-on-accent"
 										>3</span
 									>
 									Deploy and watch your app go live

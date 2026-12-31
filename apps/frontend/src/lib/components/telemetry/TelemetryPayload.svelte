@@ -29,7 +29,7 @@
 		max-height: 16rem;
 		overflow: auto;
 		font-family: var(--font-mono);
-		font-size: 0.6875rem;
+		font-size: var(--text-micro);
 		line-height: 1.55;
 		text-align: left;
 		white-space: pre;

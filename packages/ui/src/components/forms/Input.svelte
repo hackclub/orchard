@@ -194,7 +194,7 @@
   }
   @media (pointer: coarse) {
     .control {
-      font-size: 1rem;
+      font-size: var(--text-touch);
     }
   }
 </style>

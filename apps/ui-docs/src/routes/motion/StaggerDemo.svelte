@@ -77,11 +77,11 @@
     color: var(--text-default);
     font-family: var(--font-mono);
     font-size: var(--text-footnote);
-    line-height: 1.25rem;
+    line-height: var(--lh-callout);
   }
   .note {
     color: var(--text-muted);
     font-size: var(--text-footnote);
-    line-height: 1rem;
+    line-height: var(--lh-footnote);
   }
 </style>

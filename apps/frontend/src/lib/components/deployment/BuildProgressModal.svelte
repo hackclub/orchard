@@ -259,10 +259,10 @@
 				{:else if cardStatus === 'running'}
 					<Icon icon={Check} text="body" class="text-green-500" />
 				{/if}
-				<span class="truncate text-sm font-medium">{cardName}</span>
+				<span class="truncate text-body font-medium">{cardName}</span>
 				<div class="ml-auto flex items-center gap-2 shrink-0">
 					<div
-						class="flex items-center gap-1 text-xs type-ident"
+						class="flex items-center gap-1 text-caption type-ident"
 						style="color: var(--surface-muted);"
 					>
 						<Icon icon={Clock} text="micro" />
@@ -302,7 +302,7 @@
 									: 'neutral'}
 							working={cardStatus === 'building' || cardStatus === 'pending'}
 						/>
-						<p class="mt-2 text-xs" style="color: var(--surface-muted);">
+						<p class="mt-2 text-caption" style="color: var(--surface-muted);">
 							{#if cardStatus === 'building'}
 								{cardStep === 'cloning'
 									? 'Scheduling builder...'

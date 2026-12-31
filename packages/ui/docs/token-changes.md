@@ -35,11 +35,11 @@ Two of these are off the 4px grid: `--gap-control-sm` and `--float-pad` are 6, a
 
 | Style      | Before                  | Now                    | Rule                |
 | ---------- | ----------------------- | ---------------------- | ------------------- |
-| `display`  | 32/40, -0.012em         | 32/40, -0.022em        | R-TEXT-1            |
-| `title-1`  | 24/30, -0.01em          | 24/32, -0.018em        | R-TEXT-2            |
-| `title-2`  | 20/26, -0.008em         | 20/28, -0.014em        | R-TEXT-3            |
-| `title-3`  | 17/22, -0.006em         | 17/24, -0.01em         | R-TEXT-4            |
-| `headline` | 15/20, none in Tailwind | 15/20, -0.006em        | R-TEXT-5            |
+| `display`  | 32/40, -0.012em         | 32/40, -0.014em        | R-TEXT-1            |
+| `title-1`  | 24/30, -0.01em          | 24/32, -0.011em        | R-TEXT-2            |
+| `title-2`  | 20/26, -0.008em         | 20/28, -0.008em        | R-TEXT-3            |
+| `title-3`  | 17/22, -0.006em         | 17/24, -0.005em        | R-TEXT-4            |
+| `headline` | 15/20, none in Tailwind | 15/20, -0.003em        | R-TEXT-5            |
 | `body`     | 14/20                   | 14/20, 0, regular      | R-TEXT-6            |
 | `callout`  | 13/18                   | 13/20, 0, regular      | R-TEXT-7            |
 | `footnote` | 13/18                   | 12/16, 0, regular      | R-TEXT-8, R-TEXT-11 |
@@ -48,7 +48,8 @@ Two of these are off the 4px grid: `--gap-control-sm` and `--float-pad` are 6, a
 
 - Every style has `--text-*`, `--lh-*`, `--track-*` and `--wt-*`, and its Tailwind step sets all four. `text-footnote` is new in Tailwind.
 - Weights in the steps follow the scheme, so titles are 20 lighter in dark.
-- `--track-headline` goes from -0.012em to -0.006em and `--track-body` from -0.006em to 0. `--track-title` is `--track-title-2`.
+- `--track-body` is 0, and titles track from -0.003em to -0.014em, about half of before, because Allo's optical size already tightens them. `--track-title` is `--track-title-2`.
+- Each role has the same four tokens: `button`, `label`, `nav`, `table`, `table-head`, `metric`, `ident`, `badge`, `kbd`. `data-density="compact"` moves them all down one step.
 
 ## Corners
 

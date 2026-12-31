@@ -35,7 +35,7 @@
 			>
 				<Icon icon={CheckCircle2} box={48} style="color: var(--online-indicator);" />
 			</div>
-			<h1 class="mb-2 text-xl font-semibold" style="color: var(--text-default);">
+			<h1 class="mb-2 text-title-2 font-semibold" style="color: var(--text-default);">
 				You're signed in
 			</h1>
 		{:else}
@@ -44,7 +44,9 @@
 			>
 				<Icon icon={AlertCircle} box={48} class="text-red-600 dark:text-red-400" />
 			</div>
-			<h1 class="mb-2 text-xl font-semibold" style="color: var(--text-default);">Sign-in failed</h1>
+			<h1 class="mb-2 text-title-2 font-semibold" style="color: var(--text-default);">
+				Sign-in failed
+			</h1>
 		{/if}
 		<p class="mb-4" style="color: var(--surface-muted);">{message}</p>
 	</div>

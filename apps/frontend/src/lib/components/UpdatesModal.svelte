@@ -171,7 +171,7 @@
 		background: var(--accent);
 		color: var(--text-on-accent);
 		font-size: var(--text-micro);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 	}
 	.sheet-date {
 		font-size: var(--text-caption);
@@ -179,8 +179,8 @@
 	}
 	.sheet-title {
 		font-size: var(--text-title-2);
-		font-weight: 650;
-		letter-spacing: -0.011em;
+		font-weight: var(--weight-semibold);
+		letter-spacing: var(--track-title-2);
 		line-height: 1.15;
 		color: var(--text-default);
 	}
@@ -228,7 +228,7 @@
 	}
 	.feature-title {
 		font-size: var(--text-callout);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--text-default);
 	}
 	.feature-desc {
@@ -245,7 +245,7 @@
 	}
 	.feature-desc :global(strong) {
 		color: var(--text-default);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 	}
 	.feature-desc :global(a) {
 		color: var(--text-link);

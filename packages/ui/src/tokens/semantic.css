@@ -417,55 +417,6 @@
   --radius-2xl: 1.75rem;
   --radius-pill: 999px;
 
-  --text-hero: 3.5rem;
-  --text-display: 2rem;
-  --text-title-1: 1.5rem;
-  --text-title-2: 1.25rem;
-  --text-title-3: 1.0625rem;
-  --text-headline: 0.9375rem;
-  --text-body: 0.875rem;
-  --text-callout: 0.8125rem;
-  --text-footnote: 0.75rem;
-  --text-caption: var(--text-footnote);
-  --text-micro: 0.6875rem;
-
-  --lh-hero: 4.25rem;
-  --lh-display: 2.5rem;
-  --lh-title-1: 2rem;
-  --lh-title-2: 1.75rem;
-  --lh-title-3: 1.5rem;
-  --lh-headline: 1.25rem;
-  --lh-body: 1.25rem;
-  --lh-callout: 1.25rem;
-  --lh-footnote: 1rem;
-  --lh-caption: var(--lh-footnote);
-  --lh-micro: 1rem;
-
-  --track-hero: -0.035em;
-  --track-display: -0.022em;
-  --track-title-1: -0.018em;
-  --track-title-2: -0.014em;
-  --track-title-3: -0.01em;
-  --track-headline: -0.006em;
-  --track-body: 0em;
-  --track-callout: 0em;
-  --track-footnote: 0em;
-  --track-caption: var(--track-footnote);
-  --track-micro: 0.01em;
-  --track-title: var(--track-title-2);
-
-  --wt-hero: var(--weight-semibold);
-  --wt-display: var(--weight-semibold);
-  --wt-title-1: var(--weight-semibold);
-  --wt-title-2: var(--weight-semibold);
-  --wt-title-3: var(--weight-semibold);
-  --wt-headline: var(--weight-semibold);
-  --wt-body: var(--weight-regular);
-  --wt-callout: var(--weight-regular);
-  --wt-footnote: var(--weight-regular);
-  --wt-caption: var(--wt-footnote);
-  --wt-micro: var(--weight-medium);
-
   --rule: color-mix(in srgb, var(--ink) 10%, transparent);
   --rule-strong: color-mix(in srgb, var(--ink) 15%, transparent);
   --fill-quiet: color-mix(in srgb, var(--ink) 4%, transparent);
@@ -710,9 +661,164 @@ html.reduce-transparency *::after {
 }
 
 :root,
+[data-scheme],
+[data-density] {
+  --wt-hero: var(--weight-semibold);
+  --wt-display: var(--weight-semibold);
+  --wt-title-1: var(--weight-semibold);
+  --wt-title-2: var(--weight-semibold);
+  --wt-title-3: var(--weight-semibold);
+  --wt-headline: var(--weight-semibold);
+  --wt-body: var(--weight-regular);
+  --wt-callout: var(--weight-regular);
+  --wt-subhead: var(--weight-medium);
+  --wt-footnote: var(--weight-regular);
+  --wt-caption: var(--wt-footnote);
+  --wt-micro: var(--weight-medium);
+
+  --wt-button: var(--weight-semibold);
+  --wt-button-sm: var(--weight-semibold);
+  --wt-button-lg: var(--weight-semibold);
+  --wt-label: var(--weight-medium);
+  --wt-nav: var(--weight-medium);
+  --wt-table: var(--weight-regular);
+  --wt-table-head: var(--weight-medium);
+  --wt-metric: var(--weight-semibold);
+  --wt-ident: var(--weight-regular);
+  --wt-badge: var(--weight-medium);
+  --wt-kbd: var(--weight-medium);
+}
+
+:root {
+  --track-at-56: -0.02em;
+  --track-at-32: -0.014em;
+  --track-at-24: -0.011em;
+  --track-at-20: -0.008em;
+  --track-at-17: -0.005em;
+  --track-at-15: -0.003em;
+  --track-at-14: 0em;
+  --track-at-13: 0em;
+  --track-at-12: 0em;
+  --track-at-11: 0.01em;
+}
+
+:root,
+[data-density] {
+  --text-hero: 3.5rem;
+  --text-display: 2rem;
+  --text-title-1: 1.5rem;
+  --text-title-2: 1.25rem;
+  --text-title-3: 1.0625rem;
+  --text-headline: 0.9375rem;
+  --text-body: 0.875rem;
+  --text-callout: 0.8125rem;
+  --text-subhead: var(--text-callout);
+  --text-footnote: 0.75rem;
+  --text-caption: var(--text-footnote);
+  --text-micro: 0.6875rem;
+
+  --lh-hero: 4.25rem;
+  --lh-display: 2.5rem;
+  --lh-title-1: 2rem;
+  --lh-title-2: 1.75rem;
+  --lh-title-3: 1.5rem;
+  --lh-headline: 1.25rem;
+  --lh-body: 1.25rem;
+  --lh-callout: 1.25rem;
+  --lh-subhead: var(--lh-callout);
+  --lh-footnote: 1rem;
+  --lh-caption: var(--lh-footnote);
+  --lh-micro: 1rem;
+
+  --track-hero: var(--track-at-56);
+  --track-display: var(--track-at-32);
+  --track-title-1: var(--track-at-24);
+  --track-title-2: var(--track-at-20);
+  --track-title-3: var(--track-at-17);
+  --track-headline: var(--track-at-15);
+  --track-body: var(--track-at-14);
+  --track-callout: var(--track-at-13);
+  --track-subhead: var(--track-callout);
+  --track-footnote: var(--track-at-12);
+  --track-caption: var(--track-footnote);
+  --track-micro: var(--track-at-11);
+
+  --text-button: var(--text-headline);
+  --text-button-sm: var(--text-callout);
+  --text-button-lg: var(--text-title-3);
+  --text-label: var(--text-callout);
+  --text-nav: var(--text-body);
+  --text-table: var(--text-callout);
+  --text-table-head: var(--text-footnote);
+  --text-metric: var(--text-title-2);
+  --text-ident: var(--text-callout);
+  --text-badge: var(--text-micro);
+  --text-kbd: var(--text-micro);
+
+  --lh-button: var(--lh-headline);
+  --lh-button-sm: var(--lh-callout);
+  --lh-button-lg: var(--lh-title-3);
+  --lh-label: var(--lh-callout);
+  --lh-nav: var(--lh-body);
+  --lh-table: var(--lh-callout);
+  --lh-table-head: var(--lh-footnote);
+  --lh-metric: var(--lh-title-2);
+  --lh-ident: var(--lh-callout);
+  --lh-badge: var(--lh-micro);
+  --lh-kbd: var(--lh-micro);
+
+  --track-button: var(--track-headline);
+  --track-button-sm: var(--track-callout);
+  --track-button-lg: var(--track-title-3);
+  --track-label: var(--track-callout);
+  --track-nav: var(--track-body);
+  --track-table: var(--track-callout);
+  --track-table-head: var(--track-footnote);
+  --track-metric: var(--track-title-2);
+  --track-ident: var(--track-callout);
+  --track-badge: var(--track-micro);
+  --track-kbd: var(--track-micro);
+
+  --track-title: var(--track-title-2);
+  --track-caps: 0.04em;
+  --track-otp: 0.3em;
+  --text-touch: 1rem;
+  --text-code-inline: 0.92em;
+}
+
+[data-density='compact'] {
+  --text-display: 1.5rem;
+  --text-title-1: 1.25rem;
+  --text-title-2: 1.0625rem;
+  --text-title-3: 0.9375rem;
+  --text-headline: 0.875rem;
+  --text-body: 0.8125rem;
+  --text-callout: 0.75rem;
+  --text-footnote: 0.6875rem;
+
+  --lh-display: 2rem;
+  --lh-title-1: 1.75rem;
+  --lh-title-2: 1.5rem;
+  --lh-title-3: 1.25rem;
+  --lh-headline: 1.25rem;
+  --lh-body: 1.25rem;
+  --lh-callout: 1rem;
+  --lh-footnote: 1rem;
+
+  --track-display: var(--track-at-24);
+  --track-title-1: var(--track-at-20);
+  --track-title-2: var(--track-at-17);
+  --track-title-3: var(--track-at-15);
+  --track-headline: var(--track-at-14);
+  --track-body: var(--track-at-13);
+  --track-callout: var(--track-at-12);
+  --track-footnote: var(--track-at-11);
+}
+
+:root,
 [data-scheme] {
   --font-features-body: normal;
-  --font-features-ident: 'ss02', 'zero', 'tnum';
+  --font-features-ident: 'ss02', 'zero', 'tnum', 'clig' 0;
   --font-features-caps: 'case';
   --font-features-figures: 'tnum';
   --font-features-fractions: 'frac';

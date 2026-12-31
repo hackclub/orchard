@@ -457,10 +457,10 @@
 	.cs-page-title {
 		font-size: var(--text-title-2);
 		line-height: var(--lh-title-2);
-		font-weight: 700;
+		font-weight: var(--weight-semibold);
 		color: var(--center-channel-color);
 		margin: 0;
-		letter-spacing: -0.014em;
+		letter-spacing: var(--track-title-2);
 		background: linear-gradient(
 			135deg,
 			var(--sidebar-text-active-border),
@@ -512,7 +512,7 @@
 		gap: var(--gap-related);
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--surface-muted);
 	}
 
@@ -528,7 +528,7 @@
 	.cs-slash {
 		font-size: var(--text-title-3);
 		line-height: var(--lh-title-3);
-		font-weight: 300;
+		font-weight: var(--weight-regular);
 		color: var(--surface-muted);
 		user-select: none;
 	}
@@ -544,8 +544,8 @@
 		color: var(--center-channel-color);
 		font-size: var(--text-body);
 		line-height: var(--lh-body);
-		font-weight: 600;
-		letter-spacing: -0.01em;
+		font-weight: var(--weight-semibold);
+		letter-spacing: var(--track-body);
 	}
 
 	.cs-name-input:focus {
@@ -570,7 +570,7 @@
 
 	.cs-picker-note a {
 		color: var(--text-link);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		text-decoration: underline;
 	}
 
@@ -606,7 +606,7 @@
 	.cs-warning-title {
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		margin: 0 0 var(--space-1);
 		color: var(--center-channel-color);
 	}

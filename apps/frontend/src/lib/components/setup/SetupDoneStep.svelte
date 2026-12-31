@@ -144,8 +144,8 @@
 	h3 {
 		margin: var(--space-5) 0 var(--space-1);
 		text-align: left;
-		font-size: 0.75rem;
-		font-weight: 600;
+		font-size: var(--text-footnote);
+		font-weight: var(--weight-semibold);
 		color: var(--setup-ink-faint);
 	}
 
@@ -168,13 +168,13 @@
 		display: flex;
 		align-items: baseline;
 		gap: var(--gap-related);
-		font-size: 0.8125rem;
+		font-size: var(--text-callout);
 		line-height: 1.4;
 	}
 
 	.name {
 		flex: none;
-		font-weight: 500;
+		font-weight: var(--weight-medium);
 		color: var(--setup-ink);
 	}
 
@@ -197,7 +197,7 @@
 	.detail {
 		max-width: none;
 		margin: var(--space-1) 0 0;
-		font-size: 0.75rem;
+		font-size: var(--text-footnote);
 		line-height: 1.4;
 		color: var(--setup-ink-faint);
 	}

@@ -124,14 +124,14 @@
 	.bq-head-title {
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--text-muted);
 	}
 
 	.bq-head-count {
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--text-muted);
 		background: var(--bg-sunken);
 		border-radius: var(--radius-pill);

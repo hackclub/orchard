@@ -61,7 +61,7 @@
     box-shadow: var(--shadow-lifted);
   }
   .letter {
-    font-size: 3rem;
+    font-size: var(--text-hero);
     font-weight: var(--weight-semibold);
     color: var(--text-muted);
   }

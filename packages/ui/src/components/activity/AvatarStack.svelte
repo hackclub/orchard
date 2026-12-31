@@ -84,11 +84,11 @@
     border-radius: 50%;
     background: var(--bg-active);
     color: var(--text-muted);
-    font-size: max(0.6875rem, calc(var(--size) * 0.4));
+    font-size: max(var(--text-micro), calc(var(--size) * 0.4));
     font-weight: var(--weight-medium);
     font-variant-numeric: tabular-nums;
     --rond: var(--rond-data);
-    letter-spacing: -0.011em;
+    letter-spacing: var(--track-title-1);
   }
   .more-label {
     display: block;

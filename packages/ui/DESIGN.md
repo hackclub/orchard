@@ -362,15 +362,15 @@ To check these, turn on the reticle with ⌥⇧G or the button in the docs top b
 
 ## Type
 
-One face, Allo. Weights are 450, 550 and 650 in light, 20 less in dark. A style sets size, line height, tracking and weight together.
+One face, Allo. Weights are 450, 550 and 650 in light, 20 less in dark. A style sets size, line height, tracking and weight together. Allo tightens big text on its own optical size axis, so tracking adds only a little. The family, the measurements and the reason for each choice are in [Typography](research/typography.md).
 
 | Id       | Style       | Size/line | Tracking | Weight   | Token             | Use for                            |
 | -------- | ----------- | --------- | -------- | -------- | ----------------- | ---------------------------------- |
-| R-TEXT-1 | Large title | 32/40     | -0.022em | Semibold | `--text-display`  | A top-level page, once             |
-| R-TEXT-2 | Title 1     | 24/32     | -0.018em | Semibold | `--text-title-1`  | A detail page                      |
-| R-TEXT-3 | Title 2     | 20/28     | -0.014em | Semibold | `--text-title-2`  | A dialog, sheet or docs section    |
-| R-TEXT-4 | Title 3     | 17/24     | -0.01em  | Semibold | `--text-title-3`  | A page section                     |
-| R-TEXT-5 | Headline    | 15/20     | -0.006em | Semibold | `--text-headline` | A card title                       |
+| R-TEXT-1 | Large title | 32/40     | -0.014em | Semibold | `--text-display`  | A top-level page, once             |
+| R-TEXT-2 | Title 1     | 24/32     | -0.011em | Semibold | `--text-title-1`  | A detail page                      |
+| R-TEXT-3 | Title 2     | 20/28     | -0.008em | Semibold | `--text-title-2`  | A dialog, sheet or docs section    |
+| R-TEXT-4 | Title 3     | 17/24     | -0.005em | Semibold | `--text-title-3`  | A page section                     |
+| R-TEXT-5 | Headline    | 15/20     | -0.003em | Semibold | `--text-headline` | A card title                       |
 | R-TEXT-6 | Body        | 14/20     | 0        | Regular  | `--text-body`     | Text, controls, rows               |
 | R-TEXT-7 | Callout     | 13/20     | 0        | Regular  | `--text-callout`  | Tables, second lines, code         |
 | R-TEXT-8 | Footnote    | 12/16     | 0        | Regular  | `--text-footnote` | Hints, group headers, chart labels |
@@ -384,6 +384,27 @@ One face, Allo. Weights are 450, 550 and 650 in light, 20 less in dark. A style 
 | R-TEXT-13 | Fields use 16 px on touch                             | iOS zooms the page into anything smaller                                                                                                                                        |
 | R-TEXT-14 | Text can grow to 200%                                 | Sizes and heights in rem. At 200% nothing is cut off and nothing overlaps                                                                                                       |
 | R-TEXT-15 | Titles wrap evenly, long names cut in the right place | `text-wrap: balance`. A path, an id or a long name on one line keeps both ends: `build-7f3…c91`. The cut never splits a visible character (grapheme), so 👩🏽‍💻 stays whole or goes |
+| R-TEXT-16 | Tracking tightens as size grows                       | From 0 at 14 to -0.014em at 32. Never on ids or code. Another typeface overrides `--track-at-32` and the rest, one per size, and both densities follow                          |
+| R-TEXT-17 | A role has its own tokens                             | `--text-nav`, `--lh-nav`, `--track-nav` and `--wt-nav` for a sidebar item. No size, weight or tracking is written as a number                                                   |
+| R-TEXT-18 | A dense view goes down one step                       | `data-density="compact"` on the view: body 13/20, table 12/16, title 2 17/24. Nothing goes under 11                                                                             |
+| R-TEXT-19 | Numbers that stack or change are tabular              | Tables, metrics and badges: `--font-features-figures`                                                                                                                           |
+| R-TEXT-20 | Ids are Allo, code is mono                            | `--font-features-ident` tells I, l, 1, O and 0 apart. JetBrains Mono is for logs, terminals, editors and diffs                                                                  |
+| R-TEXT-21 | Loading the font moves nothing                        | Text shows from the first paint. Allo is `font-display: optional` over a fallback with the same widths, so a late file waits for the next page or load                          |
+
+The roles, and what they use. Roundness is `--rond-*`.
+
+| Id        | Role          | Regular | Compact | Weight   | Token               | Roundness   | Features  |
+| --------- | ------------- | ------- | ------- | -------- | ------------------- | ----------- | --------- |
+| R-TEXT-22 | Subhead       | 13/20   | 12/16   | Medium   | `--text-subhead`    | body, 50    | None      |
+| R-TEXT-23 | Button        | 15/20   | 14/20   | Semibold | `--text-button`     | control, 85 | None      |
+| R-TEXT-24 | Label         | 13/20   | 12/16   | Medium   | `--text-label`      | body, 50    | None      |
+| R-TEXT-25 | Sidebar item  | 14/20   | 13/20   | Medium   | `--text-nav`        | control, 85 | None      |
+| R-TEXT-26 | Table heading | 12/16   | 11/16   | Medium   | `--text-table-head` | body, 50    | None      |
+| R-TEXT-27 | Table cell    | 13/20   | 12/16   | Regular  | `--text-table`      | data, 30    | `figures` |
+| R-TEXT-28 | Metric        | 20/28   | 17/24   | Semibold | `--text-metric`     | data, 30    | `figures` |
+| R-TEXT-29 | Identifier    | 13/20   | 12/16   | Regular  | `--text-ident`      | ident, 10   | `ident`   |
+| R-TEXT-30 | Badge         | 11/16   | 11/16   | Medium   | `--text-badge`      | data, 30    | `figures` |
+| R-TEXT-31 | Key cap       | 11/16   | 11/16   | Medium   | `--text-kbd`        | control, 85 | `caps`    |
 
 ## Elevation
 
@@ -445,7 +466,7 @@ Buttons are flat, as on iOS. No gradient, bevel, border or shadow in any state.
 
 | Id         | Rule                                   | Number or example                                                                                                                                                                                      |
 | ---------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| R-BUTTON-5 | Text is semibold at every size         | 15 px at 32 high, 13 at 28, 17 at 40, tracked -0.006em, 0 and -0.01em                                                                                                                                  |
+| R-BUTTON-5 | Text is semibold at every size         | 15 px at 32 high, 13 at 28, 17 at 40, tracked -0.003em, 0 and -0.005em                                                                                                                                 |
 | R-BUTTON-6 | Pressed is dimmed and slightly smaller | 80% opacity and scale 0.96. Colored text turns to the main text color, so it stays at 4.5:1. A filled button dims to 85% and a selected toggle to 95%, so the label stays at 4.5:1 and the edge at 3:1 |
 | R-BUTTON-7 | Corners are a capsule                  | R-CURVE-1                                                                                                                                                                                              |
 
@@ -603,16 +624,16 @@ Both color sets pass the palette check for lightness, chroma, color blindness an
 
 ## Loading, empty and real content
 
-| Id        | Rule                                  | Number or example                                                                                                                                                                                                                                                                              |
-| --------- | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| R-STATE-1 | Loading never moves the layout        | Layout shift of exactly 0 while data, pictures and fonts arrive, on a slow line, at 1440 and 390. Pictures have width and height, table columns have fixed widths, controls that come and go keep their space. A live list that gains or loses rows is the exception, and it follows R-MOVE-10 |
-| R-STATE-2 | A skeleton uses the real line height  | A 14/20 line gets a 20 px box with a 10 px bar in it, and every line the real row has                                                                                                                                                                                                          |
-| R-STATE-3 | Old results stay while new ones load  | Sorting a table keeps its rows. A quiet progress mark appears after 300 ms                                                                                                                                                                                                                     |
-| R-STATE-4 | Test with the worst content           | "Jo", a 64 character email, 0 items, 1 item, 1,284 members, a missing name, an 80 character app name with spaces and one without, a Japanese name (山田太郎), an Arabic name (ليلى حداد) and one with emoji (👩🏽‍💻 Priya)                                                                         |
-| R-STATE-5 | Test with things going wrong          | Slow by 3 s, failed, offline, no permission, submitted twice                                                                                                                                                                                                                                   |
-| R-STATE-6 | Long lists draw only what's in view   | From 200 rows, and log views always                                                                                                                                                                                                                                                            |
-| R-STATE-7 | A bar names what it shows             | With a value the label is what is measured, like "Usage this week". "Loading usage" is only for a bar whose length is unknown                                                                                                                                                                  |
-| R-STATE-8 | Text never changes its font on screen | The page stays hidden until Allo and JetBrains Mono are in, 3000 ms at most. After that it keeps the fallback fonts, which have the same metrics, until the next page load                                                                                                                     |
+| Id        | Rule                                               | Number or example                                                                                                                                                                                                                                                                              |
+| --------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| R-STATE-1 | Loading never moves the layout                     | Layout shift of exactly 0 while data, pictures and fonts arrive, on a slow line, at 1440 and 390. Pictures have width and height, table columns have fixed widths, controls that come and go keep their space. A live list that gains or loses rows is the exception, and it follows R-MOVE-10 |
+| R-STATE-2 | A skeleton uses the real line height               | A 14/20 line gets a 20 px box with a 10 px bar in it, and every line the real row has                                                                                                                                                                                                          |
+| R-STATE-3 | Old results stay while new ones load               | Sorting a table keeps its rows. A quiet progress mark appears after 300 ms                                                                                                                                                                                                                     |
+| R-STATE-4 | Test with the worst content                        | "Jo", a 64 character email, 0 items, 1 item, 1,284 members, a missing name, an 80 character app name with spaces and one without, a Japanese name (山田太郎), an Arabic name (ليلى حداد) and one with emoji (👩🏽‍💻 Priya)                                                                         |
+| R-STATE-5 | Test with things going wrong                       | Slow by 3 s, failed, offline, no permission, submitted twice                                                                                                                                                                                                                                   |
+| R-STATE-6 | Long lists draw only what's in view                | From 200 rows, and log views always                                                                                                                                                                                                                                                            |
+| R-STATE-7 | A bar names what it shows                          | With a value the label is what is measured, like "Usage this week". "Loading usage" is only for a bar whose length is unknown                                                                                                                                                                  |
+| R-STATE-8 | Text never changes its font while someone reads it | Text shows from the first paint, in a fallback with the same metrics. Allo and JetBrains Mono are `font-display: optional`, so a late file never changes the page being read. It's used from the next page or load (R-TEXT-21)                                                                 |
 
 ## Docs layout
 
@@ -668,12 +689,12 @@ Read: [Layout](https://developer.apple.com/design/human-interface-guidelines/lay
 
 Read: [Typography](https://developer.apple.com/design/human-interface-guidelines/typography).
 
-| Rule taken                               | Number or example                                                                                            | Became               |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------ | -------------------- |
-| Named styles from large title to caption | 11 styles on iOS, 34/41 to 11/13. We keep 9, sized near macOS, 32/40 to 11/16                                | R-TEXT-1 to R-TEXT-9 |
-| Tracking depends on size                 | SF is tighter as it grows to 17 pt, then changes face. Allo has one face, so it keeps tightening to -0.022em | R-TEXT-1             |
-| Smallest sizes                           | 11 pt on iOS, 10 on macOS. Ours is 11                                                                        | R-TEXT-9             |
-| Text enlarges to 200%                    | A 14 px row label at 28 px is not cut off                                                                    | R-TEXT-14            |
+| Rule taken                               | Number or example                                                                                                   | Became               |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| Named styles from large title to caption | 11 styles on iOS, 34/41 to 11/13. We keep 9, sized near macOS, 32/40 to 11/16                                       | R-TEXT-1 to R-TEXT-9 |
+| Tracking depends on size                 | SF is tighter as it grows to 17 pt, then changes face. Allo has one face, so it keeps tightening, to -0.014em at 32 | R-TEXT-1             |
+| Smallest sizes                           | 11 pt on iOS, 10 on macOS. Ours is 11                                                                               | R-TEXT-9             |
+| Text enlarges to 200%                    | A 14 px row label at 28 px is not cut off                                                                           | R-TEXT-14            |
 
 ### Color and dark mode
 
@@ -1053,13 +1074,13 @@ Read: [ui-research](https://github.com/emilkowalski/skills/blob/main/skills/ui-r
 
 Read: [ui-cheatsheet.md](https://github.com/emilkowalski/skills/blob/main/ui-cheatsheet.md).
 
-| Rule taken           | Number or example                      | Became      |
-| -------------------- | -------------------------------------- | ----------- |
-| Dates after a week   | "20 Dec 2026"                          | R-COPY-11   |
-| Tabular numbers      | 9.80 over 12.40                        | R-OPTICAL-5 |
-| Tight large headings | Theirs is -0.02em, ours -0.022em at 32 | R-TEXT-1    |
-| Line length          | 65ch                                   | R-MEASURE-9 |
-| Real plurals         | "1 member"                             | R-COPY-10   |
+| Rule taken           | Number or example                                                  | Became      |
+| -------------------- | ------------------------------------------------------------------ | ----------- |
+| Dates after a week   | "20 Dec 2026"                                                      | R-COPY-11   |
+| Tabular numbers      | 9.80 over 12.40                                                    | R-OPTICAL-5 |
+| Tight large headings | Theirs is -0.02em, ours -0.014em at 32, on top of the optical size | R-TEXT-1    |
+| Line length          | 65ch                                                               | R-MEASURE-9 |
+| Real plurals         | "1 member"                                                         | R-COPY-10   |
 
 ### performance-cheatsheet.md
 

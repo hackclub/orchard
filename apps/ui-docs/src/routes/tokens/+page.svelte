@@ -41,6 +41,7 @@
     'headline',
     'body',
     'callout',
+    'subhead',
     'footnote',
     'caption',
     'micro'

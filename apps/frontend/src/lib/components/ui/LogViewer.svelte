@@ -938,7 +938,7 @@
 		font-size: inherit;
 		font-weight: var(--weight-regular);
 		line-height: inherit;
-		letter-spacing: 0;
+		letter-spacing: normal;
 		cursor: text;
 		transition: color var(--fade-color) var(--curve-out);
 	}

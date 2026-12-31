@@ -160,7 +160,7 @@
 		color: var(--text-default);
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 	}
 
 	.log-tip-rows {
@@ -180,8 +180,8 @@
 		--rond: var(--rond-ident);
 		font-size: var(--text-micro);
 		line-height: 1.6;
-		font-weight: 600;
-		letter-spacing: 0.02em;
+		font-weight: var(--weight-semibold);
+		letter-spacing: var(--track-micro);
 	}
 
 	.log-tip-date {

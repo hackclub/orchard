@@ -271,7 +271,7 @@
   }
   @media (pointer: coarse) {
     .num {
-      font-size: 1rem;
+      font-size: var(--text-touch);
     }
     .step {
       position: relative;

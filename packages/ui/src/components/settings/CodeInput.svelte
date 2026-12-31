@@ -110,8 +110,8 @@
     background: transparent;
     color: transparent;
     caret-color: transparent;
-    font-size: 1rem;
-    letter-spacing: 0;
+    font-size: var(--text-touch);
+    letter-spacing: normal;
     cursor: text;
     outline: none;
     opacity: 0.001;

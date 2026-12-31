@@ -129,13 +129,13 @@
   .name {
     color: var(--text-default);
     font-size: var(--text-callout);
-    font-weight: 500;
-    line-height: 1.25rem;
+    font-weight: var(--weight-medium);
+    line-height: var(--lh-callout);
   }
   .note {
     color: var(--text-muted);
     font-size: var(--text-footnote);
-    line-height: 1rem;
+    line-height: var(--lh-footnote);
   }
   .tick {
     display: grid;
@@ -171,7 +171,7 @@
   }
   .item[aria-current] {
     color: var(--text-default);
-    font-weight: 500;
+    font-weight: var(--weight-medium);
     box-shadow: var(--mark-edge);
   }
   .item[aria-current] :global(svg) {
@@ -190,7 +190,7 @@
     border-radius: 50%;
     box-shadow: 0 0 0 2px var(--bg-surface);
     font-size: var(--text-footnote);
-    font-weight: 500;
+    font-weight: var(--weight-medium);
   }
   .avatar:first-child {
     margin-left: 0;

@@ -72,10 +72,10 @@
     white-space: nowrap;
   }
   .value {
-    font-size: var(--text-title-2);
-    line-height: var(--lh-title-2);
-    font-weight: var(--weight-semibold);
-    letter-spacing: -0.014em;
+    font-size: var(--text-metric);
+    line-height: var(--lh-metric);
+    font-weight: var(--wt-metric);
+    letter-spacing: var(--track-metric);
     color: var(--text-default);
     font-variant-numeric: tabular-nums;
     --rond: var(--rond-data);
@@ -83,6 +83,7 @@
   .metric--sm .value {
     font-size: var(--text-title-3);
     line-height: var(--lh-title-3);
+    letter-spacing: var(--track-title-3);
   }
   .metric--sm .detail {
     overflow: hidden;

@@ -470,7 +470,7 @@
 		font-size: var(--text-title-1);
 		line-height: var(--lh-title-1);
 		letter-spacing: var(--track-title);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--text-default);
 		margin: 0;
 		min-width: 0;
@@ -529,7 +529,7 @@
 		border-radius: var(--radius-pill);
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--text-muted);
 		background: color-mix(in srgb, var(--ink) 6%, transparent);
 		cursor: default;

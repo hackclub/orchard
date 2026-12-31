@@ -116,7 +116,7 @@
 		margin-top: var(--space-3);
 		font-feature-settings: var(--font-features-ident);
 		--rond: var(--rond-ident);
-		font-size: 0.75rem;
+		font-size: var(--text-footnote);
 		color: var(--setup-ink-soft);
 		overflow: hidden;
 		text-overflow: ellipsis;
@@ -130,6 +130,6 @@
 	.slug b {
 		display: inline-block;
 		color: var(--setup-crimson);
-		font-weight: 400;
+		font-weight: var(--weight-regular);
 	}
 </style>

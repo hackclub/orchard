@@ -141,7 +141,7 @@
     font-size: var(--text-display);
     line-height: var(--lh-display);
     font-weight: var(--weight-semibold);
-    letter-spacing: var(--track-display, -0.022em);
+    letter-spacing: var(--track-display);
     color: var(--text-default);
     overflow-wrap: anywhere;
   }
