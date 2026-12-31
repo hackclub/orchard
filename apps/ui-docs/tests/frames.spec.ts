@@ -49,13 +49,17 @@ async function mainWork(page: Page, press: string, wait = 900) {
   await page.waitForTimeout(300);
   await browser.startTracing(page, { categories: ['toplevel', 'devtools.timeline'] });
   await gauge(page);
-  await page.evaluate((press) => {
-    setTimeout(() => {
-      console.timeStamp('press');
-      document.querySelector<HTMLElement>(press)!.click();
-    }, 200);
-  }, press);
-  await page.waitForTimeout(200 + wait);
+  await page.evaluate(
+    ({ press, wait }) =>
+      new Promise<void>((done) => {
+        setTimeout(() => {
+          console.timeStamp('press');
+          setTimeout(done, wait);
+          document.querySelector<HTMLElement>(press)!.click();
+        }, 200);
+      }),
+    { press, wait }
+  );
   await gauge(page);
   const { traceEvents } = JSON.parse(String(await browser.stopTracing())) as {
     traceEvents: TraceEvent[];
@@ -79,9 +83,8 @@ async function mainWork(page: Page, press: string, wait = 900) {
     moving: tasks
       .filter(({ ts }) => ts > start.ts && ts < end)
       .sort((a, b) => a.ts - b.ts)
-      .map(slow)
+      .map((task) => slow(task) * pace)
       .filter((ms) => ms > 2)
-      .map((ms) => ms * pace)
   };
 }
 
