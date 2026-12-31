@@ -4,8 +4,8 @@
   import Stage from '../Stage.svelte';
 </script>
 
-<Stage width={460} height={176} tall={264}
-  ><div class="p-6">
+<Stage width={460} height={192} tall={280}
+  ><div class="p-8">
     <ProductHeader
       title="Ghost"
       icon={logo}

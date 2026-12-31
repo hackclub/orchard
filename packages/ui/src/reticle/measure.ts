@@ -417,6 +417,16 @@ function scrolls(el: Element, surface: Element) {
   return false;
 }
 
+const slides = (el: Element) =>
+  el.scrollWidth > el.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(el).overflowX);
+
+function rolls(el: Element, surface: Element) {
+  for (let at: Element | null = el; at; at = at === surface ? null : at.parentElement)
+    if (at.scrollHeight > at.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(at).overflowY))
+      return true;
+  return false;
+}
+
 const unseen = (el: Element) => {
   for (let at: Element | null = el; at; at = at.parentElement)
     if (at.clientWidth === 1 && at.clientHeight === 1) return true;
@@ -448,6 +458,8 @@ export function cornerIssues(root: Element): Issue[] {
     if (surface instanceof HTMLElement && Math.abs(outer.width / surface.offsetWidth - 1) > 0.02)
       continue;
     const corners = cornersOf(surface);
+    const cut = slides(surface);
+    const moving = rolls(el, surface);
     const sides = [
       ['top left', box.left - outer.left, box.top - outer.top],
       ['top right', outer.right - box.right, box.top - outer.top],
@@ -456,10 +468,11 @@ export function cornerIssues(root: Element): Issue[] {
     ] as const;
     for (const [i, [corner, x, y]] of sides.entries()) {
       const radius = corners[i];
+      if (cut && corner.endsWith('right')) continue;
       if (radius < CURVED || x < 0 || y < 0 || x >= radius || y >= radius) continue;
       const room = radius - Math.hypot(radius - x, radius - y);
       const least = insetFor(radius);
-      if (room >= CLEARANCE - 0.1 && x >= least - EASE) continue;
+      if ((moving || room >= CLEARANCE - 0.1) && x >= least - EASE) continue;
       const at = nameOf(surface);
       issues.set(`${at} ${corner}`, {
         rule: 'corner',

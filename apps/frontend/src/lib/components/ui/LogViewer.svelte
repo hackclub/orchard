@@ -868,7 +868,7 @@
 		transition: background-color var(--fade-color) var(--curve-out);
 	}
 	.lv--dark .lv-line {
-		padding: 0 var(--control-pad-lg);
+		padding: 0 var(--inset-card);
 	}
 	@media (hover: hover) and (pointer: fine) {
 		.lv-line:hover {

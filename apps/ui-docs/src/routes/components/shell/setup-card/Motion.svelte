@@ -8,8 +8,8 @@
   const index = $derived((turn + 1) % STEPS.length);
 </script>
 
-<Stage width={480} height={236}
-  ><div class="grid justify-items-center p-6">
+<Stage width={480} height={252}
+  ><div class="grid justify-items-center p-8">
     {#key index}
       <SetupCard total={3} {index}
         ><div class="grid gap-4">

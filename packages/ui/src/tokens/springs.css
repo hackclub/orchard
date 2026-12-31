@@ -1054,7 +1054,7 @@
   --lift-wash-card: 0;
   --press-scale-card: 0.98;
   --lift-growth: 4px;
-  --press-dim: 0.7;
+  --press-dim: 0.75;
   --wash-hover: 0.07;
   --wash-press: 0.11;
   --hover-in: calc(140ms * var(--tempo));

@@ -510,6 +510,9 @@
   .trigger[aria-expanded='true']:not(:active)::before {
     opacity: 0;
   }
+  .trigger[aria-expanded='false']:active {
+    opacity: var(--press-dim);
+  }
   .trigger:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);

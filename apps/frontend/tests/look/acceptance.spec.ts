@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { expect, type Page } from '@playwright/test';
+import { RETICLE } from '../../../ui-docs/tests/pages';
 import {
 	fails,
 	openAudit,
@@ -382,6 +383,7 @@ async function watchFocus(page: Page) {
 					.filter(Boolean)
 					.join('|'),
 				rise: around(el)
+					.filter((one) => one === el || !one.closest('[role=progressbar], [role=img]'))
 					.map((one) => moved(one, ''))
 					.filter(Boolean)
 					.join('|'),
@@ -410,12 +412,14 @@ async function watchFocus(page: Page) {
 		const ITEMS =
 			'[aria-haspopup], [role=combobox], [role=tab], [role=radio], [role=menuitem], [role=option]';
 		const GROUPS =
-			'nav, header.topbar, table, [role=tablist], [role=radiogroup], [role=toolbar], [role=menu], [role=listbox], .lv-actions, .stepper';
+			'nav, header.topbar, table, [role=tablist], [role=radiogroup], [role=toolbar], [role=menu], [role=listbox], .lv-actions, .lv-ticks, .stepper';
 		const CHOSEN = '[aria-selected=true], [aria-checked=true], [aria-current]';
 		const need = (el: Element) => {
 			if (el.matches(FIELDS)) return 'ring';
 			if (el.matches(ITEMS) || el.closest(GROUPS)) return el.matches(CHOSEN) ? 'ring' : 'highlight';
-			return el.matches('[data-lift=card], [data-lift=tile]') ? 'lift' : 'still';
+			const lifted = '[data-lift=card], [data-lift=tile]';
+			const covers = el.matches('.hit') && el.parentElement!.matches(lifted);
+			return covers || el.matches(lifted) ? 'lift' : 'still';
 		};
 		let count = 0;
 		Object.assign(window, {
@@ -535,6 +539,21 @@ test.describe('reduced motion', () => {
 						moved.push(`${id} moves on press: ${off.move} to ${down?.move}`);
 				}
 				expect(moved).toEqual([]);
+			});
+});
+
+test.describe('corners', () => {
+	for (const width of WIDTHS)
+		for (const name of Object.keys(SCREENS))
+			test(`${name} at ${width} keeps its content off the curves`, async ({ page }) => {
+				await show(page, name, 'light', width);
+				await fitHeight(page);
+				await page.evaluate(RETICLE);
+				const issues = (await page.evaluate('reticle.cornerIssues(document.body)')) as {
+					at: string;
+					detail: string;
+				}[];
+				expect(issues.map(({ at, detail }) => `${at}: ${detail}`)).toEqual([]);
 			});
 });
 

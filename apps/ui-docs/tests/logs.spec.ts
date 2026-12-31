@@ -75,9 +75,9 @@ test(
       FAMILY.map((name) => anatomy(surface(page, name)))
     );
     expect(first.heights).toEqual([28]);
-    expect(first.tops).toEqual([8]);
+    expect(first.tops).toEqual([12]);
     expect(first.radii).toHaveLength(1);
-    expect(first.bar.height).toBe(44);
+    expect(first.bar.height).toBe(52);
     for (const [i, other] of others.entries()) expect(other, FAMILY[i + 1]).toEqual(first);
     await info.attach('logs', {
       body: await page.locator('main').screenshot(),

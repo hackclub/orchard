@@ -273,6 +273,9 @@
     color: var(--text-default);
     box-shadow: var(--mark-edge);
   }
+  .button[aria-pressed='true']:active:not(:disabled) {
+    opacity: 0.9;
+  }
   @media (hover: hover) and (pointer: fine) {
     .button--primary:hover:not(:disabled) {
       background-color: var(--accent-solid-hover);
@@ -311,5 +314,9 @@
       height: 2.75rem;
       translate: -50% -50%;
     }
+  }
+  :is(.button--tinted, .button--danger, .button--ghost):active:not(:disabled),
+  .button:not(.button--primary):active:not(:disabled) :global(.kbd) {
+    color: var(--text-default);
   }
 </style>

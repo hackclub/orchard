@@ -96,7 +96,7 @@
       <div
         data-scheme={scheme}
         style={varsOf(scheme)}
-        class="grid min-w-0 content-start gap-(--gap-field) overflow-clip rounded-card bg-app p-4 text-fg shadow-[var(--elev-1)]"
+        class="grid min-w-0 content-start gap-(--gap-field) overflow-clip rounded-card bg-app p-5 text-fg shadow-[var(--elev-1)]"
       >
         <h3 class="text-callout font-medium text-muted">{scheme === 'dark' ? 'Dark' : 'Light'}</h3>
         {@render demo()}
@@ -151,7 +151,7 @@
 {#snippet typeScale()}
   <div class="mb-8 grid gap-4 sm:grid-cols-2">
     {#each [{ name: 'Allo', use: 'Everything people read', font: 'var(--font-sans)' }, { name: 'JetBrains Mono', use: 'Code, logs and terminals', font: 'var(--font-mono)' }] as face (face.name)}
-      <div class="rounded-card bg-surface p-4 shadow-[var(--elev-1)]" style:font-family={face.font}>
+      <div class="rounded-card bg-surface p-5 shadow-[var(--elev-1)]" style:font-family={face.font}>
         <p class="text-title-1 text-fg">{face.name}</p>
         <p class="mt-1 text-body text-muted">{face.use}</p>
         <p class="mt-4 text-title-3 font-normal text-fg">AaBbCcDdEeFfGg 0123456789</p>

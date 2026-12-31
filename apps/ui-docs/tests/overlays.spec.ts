@@ -1165,7 +1165,7 @@ test('menu rows share a height and their columns', everyMode, async ({ warmPage:
   const keyed = rows.filter((row) => row.keys !== undefined);
   expect(keyed.length).toBeGreaterThan(1);
   expect(new Set(keyed.map((row) => row.keys)).size).toBe(1);
-  expect(keyed[0].end - keyed[0].keys!).toBe(8);
+  expect(keyed[0].end - keyed[0].keys!).toBe(12);
 });
 
 test('rows without an icon line up with the ones that have one', async ({ warmPage: page }) => {
@@ -1226,7 +1226,7 @@ test(
     await expect(dialog).toBeVisible();
     await expect.poll(() => moving(dialog)).toBe(0);
     const narrow = isNarrow(page);
-    const pad = narrow ? 16 : 24;
+    const pad = 24;
     const layout = await dialog.evaluate((el) => {
       const box = (selector: string) => el.querySelector(selector)!.getBoundingClientRect();
       const panel = el.getBoundingClientRect();

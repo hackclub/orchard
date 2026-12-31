@@ -103,7 +103,7 @@
     align-items: center;
     gap: var(--space-3);
     margin-top: var(--gap-row);
-    padding: var(--space-3);
+    padding: var(--space-4) var(--inset-card);
     border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-surface);

@@ -1839,7 +1839,7 @@
     </div>
 
     <div class="flex min-w-0 flex-col gap-4 @3xl:min-h-0">
-      <Widget title="Pods" meta={podControls} fill class="min-h-38!">
+      <Widget title="Pods" meta={podControls} fill class="min-h-42!">
         {#if pods.length}
           <ul class="flex flex-col gap-2" aria-label="Pods">
             {#each pods as pod (pod.id)}
@@ -1917,7 +1917,10 @@
                     />
                   </span>
                 </div>
-                <div class="grid grid-cols-[repeat(auto-fill,4rem)] gap-3" data-metrics>
+                <div
+                  class="grid grid-cols-[repeat(auto-fill,3.75rem)] gap-x-2 gap-y-3"
+                  data-metrics
+                >
                   <Metric
                     size="sm"
                     label="Uptime"

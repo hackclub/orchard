@@ -181,7 +181,7 @@
     justify-content: space-between;
     gap: var(--space-2);
     min-height: 2.5rem;
-    padding: 0 var(--space-1) var(--space-1);
+    padding: 0 var(--space-4) var(--space-3);
   }
   .name,
   .note {
