@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { FlaskConical } from 'lucide-svelte';
+	import { FlaskConical } from '@lucide/svelte';
 	import { apiFetch, toasts } from '$lib/stores';
 	import { Button, Popover, Select } from '@orchardlabs/ui';
 

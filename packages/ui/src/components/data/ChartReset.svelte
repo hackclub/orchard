@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { ZoomOut } from 'lucide-svelte';
+  import Icon from '../icons/Icon.svelte';
+  import { ZoomOut } from '@lucide/svelte';
   import Tooltip from '../overlays/Tooltip.svelte';
   import { appear, vanish } from './chart-motion.svelte';
 
@@ -9,7 +10,7 @@
 <div class="reset" in:appear out:vanish>
   <Tooltip text="Reset zoom">
     <button type="button" class="undo" aria-label="Reset zoom" onclick={() => onclick()}
-      ><ZoomOut size={14} aria-hidden="true" /></button
+      ><Icon icon={ZoomOut} text="footnote" /></button
     >
   </Tooltip>
 </div>

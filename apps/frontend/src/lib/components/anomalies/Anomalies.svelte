@@ -1,7 +1,8 @@
 <script lang="ts">
+	import { Icon } from '@orchardlabs/ui';
 	import Reveal from '$lib/components/Reveal.svelte';
 	import { rowMotion } from '$lib/utils/rows.svelte';
-	import { Flame, RotateCcw, ShieldAlert, TriangleAlert, Activity, Database } from 'lucide-svelte';
+	import { Flame, RotateCcw, ShieldAlert, TriangleAlert, Activity, Database } from '@lucide/svelte';
 	import { anomalyAge, type Anomaly, type AnomalyScope } from './anomalies';
 	import { anomalyFeed } from './anomaly-feed.svelte';
 
@@ -55,10 +56,10 @@
 			<section class="anom anom--{worst}" aria-label="Alerts">
 				<ul class="anom-list" {@attach moves.reflow}>
 					{#each shown as a (a.id)}
-						{@const Icon =
+						{@const Mark =
 							icons[a.kind] ?? (a.resource.kind === 'database' ? Database : TriangleAlert)}
 						<li in:moves.arrive out:moves.depart class="anom-row anom-row--{a.severity}">
-							<span class="anom-icon"><Icon size={15} /></span>
+							<span class="anom-icon"><Icon icon={Mark} text="body" /></span>
 							<div class="anom-body">
 								<p class="anom-title">
 									{#if !hideResource}

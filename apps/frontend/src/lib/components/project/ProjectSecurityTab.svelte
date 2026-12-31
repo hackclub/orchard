@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { CircleArrowUp, Database, RefreshCw } from 'lucide-svelte';
+	import { CircleArrowUp, Database, RefreshCw } from '@lucide/svelte';
 	import {
 		Button,
 		EmptyState,
@@ -14,7 +14,8 @@
 		SectionTitle,
 		SettingsList,
 		RelativeTime,
-		ActionRow
+		ActionRow,
+		Icon
 	} from '@orchardlabs/ui';
 	import { apiFetch, toasts } from '$lib/stores';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
@@ -151,7 +152,7 @@
 		title="No dedicated databases in this project"
 		description="Security reports cover the Postgres databases Orchard runs for this project."
 	>
-		{#snippet icon()}<Database size={20} />{/snippet}
+		{#snippet icon()}<Icon icon={Database} />{/snippet}
 	</EmptyState>
 {:else}
 	<div class="stack">

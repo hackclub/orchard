@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { sharedPart } from '$lib/utils/shared-parts';
-	import { Box, Database, Globe, Layers, LayoutTemplate, Timer } from 'lucide-svelte';
-	import { StatusDot, type StatusMeta, RemoteImg } from '@orchardlabs/ui';
+	import { Box, Database, Globe, Layers, LayoutTemplate, Timer } from '@lucide/svelte';
+	import { StatusDot, type StatusMeta, RemoteImg, Icon } from '@orchardlabs/ui';
 
 	let {
 		kind,
@@ -32,7 +32,7 @@
 	{#if showImage}
 		<RemoteImg src={image} class="tile-img" onerror={() => (failedSrc = image ?? null)} />
 	{:else}
-		<KindIcon size={16} />
+		<Icon icon={KindIcon} text="body" />
 	{/if}
 	{#if status}<span class="dot"><StatusDot meta={status} size={8} /></span>{/if}
 </span>

@@ -1,6 +1,7 @@
 <script lang="ts">
+  import Icon from '../icons/Icon.svelte';
   import { flushSync, tick, untrack } from 'svelte';
-  import { Search } from 'lucide-svelte';
+  import { Search } from '@lucide/svelte';
   import { followTheme } from '../overlays/scope';
   import type { PaletteItem } from '../../contracts';
   import { tempo } from '../../tokens/springs';
@@ -454,7 +455,7 @@
   <span class="place" data-place tabindex="-1" bind:this={before}></span>
   <span class="plate" aria-hidden="true"></span>
   <span class="ghost" aria-hidden="true" bind:this={ghost}>
-    <span class="glyph"><Search size={16} strokeWidth={1.75} /></span>
+    <span class="glyph"><Icon icon={Search} text="body" /></span>
     <span class="ghost-text" data-allow-clip>{placeholder}</span>
   </span>
   {#if shortcut}<kbd class="slash" bind:this={slash}>{shortcut}</kbd>{/if}
@@ -535,7 +536,7 @@
   </div>
 
   <div class="bar carry" data-where={where} bind:this={bar}>
-    <span class="glyph" aria-hidden="true"><Search size={16} strokeWidth={1.75} /></span>
+    <span class="glyph" aria-hidden="true"><Icon icon={Search} text="body" /></span>
     <input
       bind:this={input}
       bind:value={query}

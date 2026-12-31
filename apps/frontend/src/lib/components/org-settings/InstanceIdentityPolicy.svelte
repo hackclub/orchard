@@ -3,7 +3,7 @@
 	import { presence } from '$lib/utils/transitions';
 	import { resize } from '@orchardlabs/ui/motion';
 	import { rowMotion } from '$lib/utils/rows.svelte';
-	import { Plus, Trash2 } from 'lucide-svelte';
+	import { Plus, Trash2 } from '@lucide/svelte';
 	import {
 		Alert,
 		Badge,

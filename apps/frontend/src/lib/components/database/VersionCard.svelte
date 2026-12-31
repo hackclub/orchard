@@ -2,7 +2,7 @@
 	import { safeHttpUrl } from '$lib/utils/html';
 	import { onMount } from 'svelte';
 	import { page } from '$app/stores';
-	import { ArrowUpRight, CircleArrowUp, RefreshCw, ShieldCheck } from 'lucide-svelte';
+	import { ArrowUpRight, CircleArrowUp, RefreshCw, ShieldCheck } from '@lucide/svelte';
 	import { apiFetch, toasts } from '$lib/stores';
 	import {
 		Alert,
@@ -18,7 +18,8 @@
 		SettingsList,
 		RelativeTime,
 		ActionRow,
-		tip
+		tip,
+		Icon
 	} from '@orchardlabs/ui';
 	import { formatRelativeTime } from '$lib/utils/format';
 	import UpgradeSheet from './UpgradeSheet.svelte';
@@ -234,7 +235,7 @@
 							? `Checked against postgresql.org ${formatRelativeTime(new Date(security.advisoriesFetchedAt))}`
 							: 'Checked against postgresql.org'}
 					>
-						<span class="clear"><ShieldCheck size={16} aria-hidden="true" /></span>
+						<span class="clear"><Icon icon={ShieldCheck} text="body" /></span>
 					</ActionRow>
 				{/if}
 			</SettingsList>
@@ -263,7 +264,7 @@
 				{:else if col.id === 'cve'}
 					<div class="ident">
 						<a class="cve" href={safeHttpUrl(v.url)} target="_blank" rel="noopener noreferrer"
-							>{v.cve}<ArrowUpRight size={12} aria-hidden="true" /></a
+							>{v.cve}<Icon icon={ArrowUpRight} text="micro" /></a
 						>
 						<span class="desc" {@attach tip(() => v.description)}>{v.description}</span>
 					</div>

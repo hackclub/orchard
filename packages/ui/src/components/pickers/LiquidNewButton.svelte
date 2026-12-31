@@ -1,7 +1,8 @@
 <script lang="ts">
+  import Icon from '../icons/Icon.svelte';
   import '../forms/internal/controls.css';
   import { tick, untrack } from 'svelte';
-  import { Plus } from 'lucide-svelte';
+  import { Plus } from '@lucide/svelte';
   import { tempo } from '../../tokens/springs';
   import Spinner from '../content/Spinner.svelte';
   import { Spring, motionLevel, springTiming } from '../overlays/motion.svelte';
@@ -337,7 +338,7 @@
 </script>
 
 {#snippet face()}
-  <Plus size={16} strokeWidth={1.75} aria-hidden="true" />
+  <Icon icon={Plus} text="body" />
   <span class="label">{label}</span>
 {/snippet}
 
@@ -450,7 +451,7 @@
           tabindex="-1"
           onclick={() => select(item.id)}
         >
-          <span class="tile" aria-hidden="true"><Glyph size={16} strokeWidth={1.75} /></span>
+          <span class="tile" aria-hidden="true"><Icon icon={Glyph} text="body" /></span>
           <span class="text">
             <span class="title">{item.label}</span>
             {#if item.description}<span class="hint">{item.description}</span>{/if}

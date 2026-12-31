@@ -1,6 +1,7 @@
 <script lang="ts">
+  import Icon from '../icons/Icon.svelte';
   import { untrack } from 'svelte';
-  import { CircleAlert, Info, TriangleAlert, X } from 'lucide-svelte';
+  import { CircleAlert, Info, TriangleAlert, X } from '@lucide/svelte';
   import {
     arrive,
     carryOn,
@@ -165,7 +166,7 @@
             ondismiss: () => ondismiss?.(alert.id)
           })}
         >
-          <span class="icon"><Glyph size={16} aria-hidden="true" /></span>
+          <span class="icon"><Icon icon={Glyph} text="body" /></span>
           <p class="text" {@attach tip(() => alert.hint)}>
             <span class="title" {@attach tip(() => alert.title)}>{alert.title}</span>
             {#if alert.hint}<span class="hint">{alert.hint}</span>{/if}
@@ -206,7 +207,7 @@
                   {#each counts as c (c.tone)}
                     {@const CountGlyph = ICON[c.tone]}
                     <span class="count count--{c.tone}"
-                      ><CountGlyph size={13} strokeWidth={2.25} aria-hidden="true" />{c.n}</span
+                      ><Icon icon={CountGlyph} text="footnote" weight="medium" />{c.n}</span
                     >
                   {/each}
                 </button>

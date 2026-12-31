@@ -7,7 +7,7 @@
 	import { browser } from '$app/environment';
 	import { apiFetch, instanceFeatures, toasts, subscribeOrgEvents } from '$lib/stores';
 	import { formatCpuMilli, formatMemoryBytes } from '$lib/quantity';
-	import { Activity, BarChart3, Gauge, Pencil, Puzzle, Users } from 'lucide-svelte';
+	import { Activity, BarChart3, Gauge, Pencil, Puzzle, Users } from '@lucide/svelte';
 	import GraftMount from '$lib/grafts/GraftMount.svelte';
 	import { graftHost } from '$lib/grafts/host.svelte';
 	import {

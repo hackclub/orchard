@@ -15,12 +15,14 @@
 		SearchField,
 		type ShelfItem,
 		Dock,
-		type DockItem
+		type DockItem,
+		Icon,
+		GithubMark
 	} from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
-	import { Github, Container, LayoutTemplate, ChevronsUpDown } from 'lucide-svelte';
+	import { Container, LayoutTemplate, ChevronsUpDown } from '@lucide/svelte';
 	import { apiFetch, selectedOrganization, toasts, user } from '$lib/stores';
 	import Stack from '$lib/components/ui/Stack.svelte';
 	import { IMG_ICONS } from '$lib/components/org-dashboard/helpers.svelte';
@@ -67,7 +69,7 @@
 			id: 'github',
 			label: 'GitHub repo',
 			hint: 'Deploy from your code',
-			icon: Github,
+			icon: GithubMark,
 			tone: 'ink',
 			badge: 'Fastest',
 			href: sourceHref('github')
@@ -337,7 +339,7 @@
 					title="No templates match “{query.trim()}”"
 					description="Try a name like Ghost or Postgres, or start from a repo or an image."
 				>
-					{#snippet icon()}<LayoutTemplate size={22} />{/snippet}
+					{#snippet icon()}<Icon icon={LayoutTemplate} />{/snippet}
 				</EmptyState>
 			{/if}
 		{:else}

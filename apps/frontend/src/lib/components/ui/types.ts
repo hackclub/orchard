@@ -1,4 +1,4 @@
-import type { CircleCheck } from 'lucide-svelte';
+import type { IconComponent } from '@orchardlabs/ui';
 
-export type Icon = typeof CircleCheck;
+export type Icon = IconComponent;
 export type Tone = 'success' | 'warning' | 'error' | 'info' | 'neutral';

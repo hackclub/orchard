@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import { Fingerprint, Pencil, Plus, Trash2 } from 'lucide-svelte';
+	import { Fingerprint, Pencil, Plus, Trash2 } from '@lucide/svelte';
 	import {
 		Alert,
 		Button,
@@ -13,7 +13,8 @@
 		ListRow,
 		SecretInput,
 		ToneTile,
-		RelativeTime
+		RelativeTime,
+		Icon
 	} from '@orchardlabs/ui';
 	import { ModalIntro } from '$lib/components/ui';
 	import RenameModal from '$lib/components/RenameModal.svelte';
@@ -113,7 +114,7 @@
 			<List inset={false} label="Passkeys">
 				{#each passkeys as passkey (passkey.id)}
 					<ListRow flush presence title={passkey.friendlyName || 'Passkey'}>
-						{#snippet leading()}<ToneTile size={32}><Fingerprint size={16} /></ToneTile>{/snippet}
+						{#snippet leading()}<ToneTile size={32}><Icon icon={Fingerprint} /></ToneTile>{/snippet}
 						{#snippet subtitle()}
 							<span>
 								{#if passkey.lastUsedAt}Used <RelativeTime date={passkey.lastUsedAt} />{:else}Never

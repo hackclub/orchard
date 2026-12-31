@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Reveal from '$lib/components/Reveal.svelte';
 	import { tick, untrack } from 'svelte';
-	import { Boxes, ChevronDown, Database, KeyRound, Link2, Pencil, Plus } from 'lucide-svelte';
+	import { Boxes, ChevronDown, Database, KeyRound, Link2, Pencil, Plus } from '@lucide/svelte';
 	import {
 		Alert,
 		Button,
@@ -17,7 +17,8 @@
 		type EnvVarIssue,
 		rawToEnvVars,
 		Swap,
-		tip
+		tip,
+		Icon
 	} from '@orchardlabs/ui';
 	import {
 		PRIMARY_FIELD,
@@ -233,9 +234,9 @@
 		<Menu placement="bottom-start">
 			{#snippet trigger(props)}
 				<button {...props} type="button" class="token" {@attach tip(() => row.value)}>
-					<Link2 size={13} aria-hidden="true" />
+					<Icon icon={Link2} text="footnote" />
 					<span class="token-text">{refLabel(row.value, bindings)}</span>
-					<ChevronDown size={12} aria-hidden="true" />
+					<Icon icon={ChevronDown} text="micro" />
 				</button>
 			{/snippet}
 			{#if bound}
@@ -292,7 +293,7 @@
 		<Swap key={empty ? 'empty' : 'editor'}>
 			{#if empty}
 				<EmptyState title="No variables yet">
-					{#snippet icon()}<KeyRound size={18} />{/snippet}
+					{#snippet icon()}<Icon icon={KeyRound} />{/snippet}
 					<div class="empty-actions">
 						<Button variant="primary" icon={Plus} onclick={addFirst}>Add variable</Button>
 						{#if picks.length > 0}

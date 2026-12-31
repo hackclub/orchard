@@ -7,8 +7,8 @@
 </script>
 
 <script lang="ts">
-	import { IconTile } from '@orchardlabs/ui';
-	import { Building2, KeyRound, ShieldCheck } from 'lucide-svelte';
+	import { GithubMark, Icon, IconTile } from '@orchardlabs/ui';
+	import { Building2, KeyRound, ShieldCheck } from '@lucide/svelte';
 
 	let {
 		preset = 'generic',
@@ -26,11 +26,7 @@
 		/>
 	</svg>
 {:else if preset === 'github'}
-	<svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-		<path
-			d="M12 2C6.48 2 2 6.48 2 12c0 4.42 2.87 8.17 6.84 9.5.5.09.68-.22.68-.48 0-.24-.01-1.03-.01-1.87-2.51.46-3.16-.61-3.36-1.17-.11-.29-.6-1.17-1.03-1.41-.35-.19-.85-.65-.01-.66.79-.01 1.35.73 1.54 1.03.9 1.51 2.34 1.09 2.91.83.09-.65.35-1.09.64-1.34-2.22-.25-4.55-1.11-4.55-4.93 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.28.1-2.65 0 0 .84-.27 2.75 1.03A9.4 9.4 0 0 1 12 6.8c.85 0 1.7.11 2.5.33 1.91-1.3 2.75-1.03 2.75-1.03.55 1.37.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.69 0 3.83-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85 0 1.34-.01 2.42-.01 2.75 0 .26.18.58.69.48A10.02 10.02 0 0 0 22 12c0-5.52-4.48-10-10-10z"
-		/>
-	</svg>
+	<Icon icon={GithubMark} {size} />
 {:else if preset === 'microsoft'}
 	<svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
 		<path d="M3 3h8.5v8.5H3zm9.5 0H21v8.5h-8.5zM3 12.5h8.5V21H3zm9.5 0H21V21h-8.5z" />
@@ -42,11 +38,11 @@
 		/>
 	</svg>
 {:else if preset === 'saml'}
-	<KeyRound {size} />
+	<Icon icon={KeyRound} {size} />
 {:else if preset === 'generic' || preset === 'hackclub'}
-	<ShieldCheck {size} />
+	<Icon icon={ShieldCheck} {size} />
 {:else}
-	<Building2 {size} />
+	<Icon icon={Building2} {size} />
 {/if}
 
 <style>

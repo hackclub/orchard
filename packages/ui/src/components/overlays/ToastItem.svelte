@@ -443,7 +443,7 @@
         style:transform="translateX({(single ? shapeX + shapeW : pillX + pillW) - CLOSE - 4}px)"
         onclick={() => store.remove(toast.id)}
       >
-        <Glyph name="close" size={14} />
+        <Glyph name="close" text="footnote" />
       </button>
     {/if}
 
@@ -485,7 +485,7 @@
     {#if layer.color === 'loading'}
       <Spinner size={14} />
     {:else}
-      <Glyph name={ICONS[layer.color]} size={16} weight={2} />
+      <Glyph name={ICONS[layer.color]} />
     {/if}
   </span>
   <span class="label" data-tone={layer.color} {@attach tip(() => layer.title)}>{layer.title}</span>

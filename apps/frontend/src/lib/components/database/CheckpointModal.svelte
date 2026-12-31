@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import { Flag } from 'lucide-svelte';
+	import { Flag } from '@lucide/svelte';
 	import { Button, Dialog, DialogIntro, Field, Input } from '@orchardlabs/ui';
 
 	let {

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { apiFetch, toasts } from '$lib/stores';
-	import { ChevronLeft, ChevronRight, Pencil, UserCheck, UserX } from 'lucide-svelte';
+	import { ChevronLeft, ChevronRight, Pencil, UserCheck, UserX } from '@lucide/svelte';
 	import {
 		CellFacts,
 		ItemLabel,

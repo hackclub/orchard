@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { Box, ChevronDown, ChevronUp, Container, FileCode, Plus, Trash2 } from 'lucide-svelte';
+  import Icon from '../icons/Icon.svelte';
+  import { Box, ChevronDown, ChevronUp, Container, FileCode, Plus, Trash2 } from '@lucide/svelte';
   import { tick, untrack } from 'svelte';
   import type { IconComponent } from '../../contracts';
   import { arrive, depart, group, lift, reflow } from '../../motion/index';
@@ -89,7 +90,7 @@
           {@attach lift('row')}
         >
           <span class="index">{i + 1}</span>
-          <span class="type"><TypeIcon size={14} aria-hidden="true" /></span>
+          <span class="type"><Icon icon={TypeIcon} text="footnote" /></span>
           <span class="name" {@attach tip(() => step.name.trim() || undefined)}
             >{title(step, i)}</span
           >
@@ -128,7 +129,7 @@
     <div class="kinds" data-list-add in:appear {@attach group('dim')}>
       {#each KINDS as { type, label, icon: KindIcon } (type)}
         <button type="button" class="kind" onclick={() => add(type)} {@attach lift('tile')}>
-          <KindIcon size={20} aria-hidden="true" />
+          <Icon icon={KindIcon} box={40} />
           <span class="kind-title">{label}</span>
           {#if type === 'script'}
             <span class="langs"><code>bash</code><code>python</code><code>node</code></span>

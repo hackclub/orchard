@@ -21,7 +21,7 @@
 		Pause,
 		Play,
 		CalendarRange
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import {
 		Button,
 		SegmentedControl,
@@ -29,7 +29,8 @@
 		statusMeta,
 		tip as titled,
 		Field,
-		Input
+		Input,
+		Icon
 	} from '@orchardlabs/ui';
 
 	type Props = {
@@ -959,7 +960,10 @@
 		{@attach titled(() => (isLive ? 'Pause' : isCustom ? 'Resume live' : 'Resume'))}
 		aria-label={isLive ? 'Pause' : 'Resume'}
 	>
-		{#if isLive}<Pause class="h-3.5 w-3.5" />{:else}<Play class="h-3.5 w-3.5" />{/if}
+		{#if isLive}<Icon icon={Pause} text="footnote" />{:else}<Icon
+				icon={Play}
+				text="footnote"
+			/>{/if}
 	</button>
 {/snippet}
 
@@ -1012,7 +1016,7 @@
 {/snippet}
 
 {#snippet card(c: MetricCard, height: string, showExpand: boolean)}
-	{@const Icon = c.icon}
+	{@const Mark = c.icon}
 	{@const zoomed = !showExpand && brushActive}
 	{@const sum = zoomed
 		? summarize(clipSeries(series[c.id] ?? [], viewFrom, viewTo))
@@ -1030,7 +1034,7 @@
 						onclick={() => (expandedCardId = c.id)}
 						type="button"
 						{@attach titled('Expand')}
-						aria-label="Expand {c.label}"><Maximize2 class="h-3 w-3" /></button
+						aria-label="Expand {c.label}"><Icon icon={Maximize2} text="micro" /></button
 					>
 				{/if}
 			</div>
@@ -1107,7 +1111,7 @@
 				onclick={() => (expandedCardId = c.id)}
 				type="button"
 				{@attach titled('Expand')}
-				aria-label="Expand {c.label}"><Maximize2 class="h-3 w-3" /></button
+				aria-label="Expand {c.label}"><Icon icon={Maximize2} text="micro" /></button
 			>
 		</div>
 		<div
@@ -1175,7 +1179,7 @@
 			<div class="metrics-heading">
 				<div class="metrics-title">
 					{#if showTitle}
-						<Activity class="h-4 w-4" />
+						<Icon icon={Activity} text="body" />
 						<span>Metrics</span>
 					{/if}
 				</div>
@@ -1260,7 +1264,7 @@
 		>
 			<header class="metrics-modal-head">
 				<div class="metrics-title">
-					<Activity class="h-4 w-4" style="color: {colorOf(expandedCard.id)}" />
+					<Icon icon={Activity} text="body" style="color: {colorOf(expandedCard.id)}" />
 					<span>{expandedCard.label}</span>
 				</div>
 				<div class="metrics-controls">
@@ -1269,7 +1273,7 @@
 						class="metrics-iconbtn"
 						onclick={() => (expandedCardId = null)}
 						type="button"
-						aria-label="Close"><X class="h-4 w-4" /></button
+						aria-label="Close"><Icon icon={X} text="body" /></button
 					>
 				</div>
 			</header>

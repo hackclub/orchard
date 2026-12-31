@@ -11,7 +11,7 @@
 		TriangleAlert,
 		WrapText,
 		X
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import {
 		lineLevel,
 		lineText,
@@ -29,7 +29,8 @@
 		SegmentedControl,
 		Spinner,
 		Tooltip,
-		tip
+		tip,
+		Icon
 	} from '@orchardlabs/ui';
 	import { fade, scale } from '$lib/utils/transitions';
 
@@ -516,7 +517,7 @@
 	{#if toolbar}
 		<div class="lv-bar">
 			<div class="lv-filter" class:lv-filter--active={filtering}>
-				<Search size={14} aria-hidden="true" />
+				<Icon icon={Search} text="footnote" />
 				{#each chips as chip (chip.id)}
 					<button
 						type="button"
@@ -525,7 +526,7 @@
 						onclick={chip.clear}
 					>
 						<span class="lv-chip-label">{chip.label}</span>
-						<X size={12} aria-hidden="true" />
+						<Icon icon={X} text="micro" />
 					</button>
 				{/each}
 				<input
@@ -558,7 +559,7 @@
 							aria-label="Filters"
 							class:lv-filters-btn--on={chips.length > 0}
 						>
-							<SlidersHorizontal size={14} />
+							<Icon icon={SlidersHorizontal} text="footnote" />
 						</button>
 					{/snippet}
 					{#snippet children({ close })}
@@ -589,7 +590,7 @@
 												}}
 											>
 												<span class="lv-preset-check"
-													>{#if preset === p.id}<Check size={14} />{/if}</span
+													>{#if preset === p.id}<Icon icon={Check} text="footnote" />{/if}</span
 												>
 												{p.label}
 											</button>
@@ -629,7 +630,7 @@
 												onclick={() => (source = s)}
 											>
 												<span class="lv-preset-check"
-													>{#if source === s}<Check size={14} />{/if}</span
+													>{#if source === s}<Icon icon={Check} text="footnote" />{/if}</span
 												>
 												<span class="lv-preset-text"
 													>{s ?? `Every ${sourceLabel.toLowerCase()}`}</span
@@ -791,7 +792,7 @@
 					{@attach tip('Wrap lines')}
 					onclick={() => (wrap = !wrap)}
 				>
-					<WrapText size={14} />
+					<Icon icon={WrapText} text="footnote" />
 				</button>
 			</div>
 		{/if}
@@ -803,19 +804,19 @@
 				out:fade
 				onclick={jumpToLatest}
 			>
-				<ArrowDown size={12} /><span class="lv-newlogs-label">New logs</span>
+				<Icon icon={ArrowDown} text="micro" /><span class="lv-newlogs-label">New logs</span>
 			</button>
 		{/if}
 	{:else if error}
 		<div class="lv-empty lv-empty--error">
-			<TriangleAlert size={16} />
+			<Icon icon={TriangleAlert} text="body" />
 			<span>{error}</span>
 		</div>
 	{:else if empty}
 		{@render empty()}
 	{:else}
 		<div class="lv-empty">
-			<Terminal size={16} />
+			<Icon icon={Terminal} text="body" />
 			<span>No output yet</span>
 		</div>
 	{/if}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Icon from '../icons/Icon.svelte';
   import { arrive, depart } from '../../motion/index';
   import type { NavItemProps } from '../../contracts';
   import { hint, isTruncated } from './hint';
@@ -51,8 +52,8 @@
   {#if leading}
     <span class="lead">{@render leading()}</span>
   {:else if icon}
-    {@const Icon = icon}
-    <span class="tile tile--{tone}"><Icon size={16} strokeWidth={1.75} aria-hidden="true" /></span>
+    {@const Mark = icon}
+    <span class="tile tile--{tone}"><Icon icon={Mark} text="body" /></span>
   {/if}
   <span class="label" data-allow-clip bind:this={text}>{label}</span>
   {#if count !== undefined}<span class="count count--{countTone ?? tone}" in:come out:go

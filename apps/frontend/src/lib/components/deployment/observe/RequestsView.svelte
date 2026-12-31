@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { presence } from '$lib/utils/transitions';
 	import { untrack } from 'svelte';
-	import { Globe, Search, X } from 'lucide-svelte';
+	import { Globe, Search, X } from '@lucide/svelte';
 	import { apiFetch } from '$lib/stores';
 	import {
 		Button,
@@ -15,7 +15,8 @@
 		Table,
 		type TableColumn,
 		httpStatus,
-		tip
+		tip,
+		Icon
 	} from '@orchardlabs/ui';
 	import { LogViewer } from '$lib/components/ui';
 	import MetaList from '$lib/components/ui/MetaList.svelte';
@@ -299,7 +300,7 @@
 	<Skeleton height="20rem" rounded="calc(var(--radius-card) * var(--corner-scale))" />
 {:else if error}
 	<EmptyState title="Requests aren't recorded here" description={error}>
-		{#snippet icon()}<Globe size={18} />{/snippet}
+		{#snippet icon()}<Icon icon={Globe} />{/snippet}
 	</EmptyState>
 {:else if rows.length === 0}
 	<EmptyState
@@ -308,7 +309,7 @@
 			? undefined
 			: 'Requests show up here as they reach the app through its domains.'}
 	>
-		{#snippet icon()}<Globe size={18} />{/snippet}
+		{#snippet icon()}<Icon icon={Globe} />{/snippet}
 		{#if filtered}<Button variant="secondary" size="sm" onclick={clearFilters}>Clear filters</Button
 			>{/if}
 	</EmptyState>

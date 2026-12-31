@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Reveal from '$lib/components/Reveal.svelte';
 	import { presence } from '$lib/utils/transitions';
-	import { CircleArrowUp } from 'lucide-svelte';
+	import { CircleArrowUp } from '@lucide/svelte';
 	import { apiFetch } from '$lib/stores';
 	import { Alert, Button, Dialog, DialogIntro, Dropdown, Field, ToggleRow } from '@orchardlabs/ui';
 	import { duration, errorMessage } from './recovery';

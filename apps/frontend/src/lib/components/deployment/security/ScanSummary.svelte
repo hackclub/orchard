@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Box, Fingerprint, GitCommit, ScanLine, Tag } from 'lucide-svelte';
+	import { Box, Fingerprint, GitCommit, ScanLine, Tag } from '@lucide/svelte';
 	import {
 		Button,
 		Progress,

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Reveal from '$lib/components/Reveal.svelte';
-	import { Activity, ArrowDown, ArrowUp, ArrowUpRight, Plus, Trash2 } from 'lucide-svelte';
+	import { Activity, ArrowDown, ArrowUp, ArrowUpRight, Plus, Trash2 } from '@lucide/svelte';
 	import {
 		Badge,
 		Button,
@@ -16,7 +16,8 @@
 		FieldGrid,
 		SettingsList,
 		ToneTile,
-		tip
+		tip,
+		Icon
 	} from '@orchardlabs/ui';
 	import { RowList, Stack } from '$lib/components/ui';
 	import { apiFetch, toasts } from '$lib/stores';
@@ -244,7 +245,7 @@
 		<List inset={false} label="Status pages">
 			{#each pages as p (p.id)}
 				<ListRow flush presence title={p.title}>
-					{#snippet leading()}<ToneTile size={32}><Activity size={16} /></ToneTile>{/snippet}
+					{#snippet leading()}<ToneTile size={32}><Icon icon={Activity} /></ToneTile>{/snippet}
 					{#snippet titleSuffix()}
 						{#if !p.isPublic}<Badge>Private</Badge>{/if}
 					{/snippet}
@@ -255,9 +256,9 @@
 							target="_blank"
 							rel="noopener noreferrer"
 							{@attach tip(() => p.host ?? `/status/${p.slug}`)}
-							><span class="url-text">{p.host ?? `/status/${p.slug}`}</span><ArrowUpRight
-								size={12}
-								aria-hidden="true"
+							><span class="url-text">{p.host ?? `/status/${p.slug}`}</span><Icon
+								icon={ArrowUpRight}
+								text="micro"
 							/></a
 						>
 						<span>

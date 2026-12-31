@@ -4,7 +4,7 @@
 
 - **Framework:** SvelteKit + Svelte 5 (`$state`, `$derived`, `$effect`, `$props`, `$bindable`)
 - **Styling:** Tailwind CSS 4 + scoped `<style>` blocks with CSS custom properties
-- **Icons:** `lucide-svelte` (static), `@jis3r/icons` (animated, hover-triggered)
+- **Icons:** `@lucide/svelte`, always drawn with `Icon` from `@orchardlabs/ui`. No other icon package: `pnpm lint` fails on one
 - **Animation:** `motion` (motion.dev), real spring physics via `animate()`
 - **Package manager:** pnpm (never bun)
 - **Type checking:** don't run `tsc` / `svelte-check`; it's slow and has pre-existing noise
@@ -175,28 +175,6 @@ import { springHover, motionStagger, springPop, springCollapse, springRotate, sp
 - **A group revealing out of the thing you clicked:** `originBurst` with that thing's centre as `origin`
 - **Numeric value change:** `animate(0, target, { ...transition('smooth'), onUpdate })`
 - **Ambient loops (pulse, breathing):** CSS `@keyframes` only; Motion is for state transitions
-
-### Animated icons (`@jis3r/icons`)
-
-These icons have built-in hover animations. To trigger animation from a parent element instead of the icon itself:
-
-1. Track hover state on the parent: `onmouseenter={() => (hovered = true)}`
-2. Pass to icon through the tier gate: `<Unplug size={14} animate={iconAnimation(hovered)} />`
-3. Wrap icon in `pointer-events: none` span to prevent its internal handlers from fighting
-
-The animations are plain CSS inside the package and their end state is a static transform, so
-the tier rules in `tokens.css` only shorten the transition, and the icon still snaps into its
-animated pose. Icon flourishes are decoration, so they must never enter that state below `full`:
-every `animate` prop goes through `iconAnimation()`, and `tokens.css` takes the wrappers out of
-hit testing below `full` so the icon's own `mouseenter` cannot fire either. Any code that
-synthesises `mouseenter` on an icon to forward parent hover must check `decorativeMotion()`.
-
-For snippet-based components, pass hover as a snippet parameter, already run through
-`iconAnimation()`, so the snippet passes it straight to the icon:
-```svelte
-<!-- Component declares: icon?: Snippet<[boolean]> -->
-{#snippet icon(hovered)}<KeyRound size={18} animate={hovered} />{/snippet}
-```
 
 ### Settings pages
 

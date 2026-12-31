@@ -4,8 +4,8 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
 	import { selectedOrganization, apiFetch, toasts } from '$lib/stores';
-	import { Button, Card } from '@orchardlabs/ui';
-	import { Building2, FolderKanban } from 'lucide-svelte';
+	import { Button, Card, Icon } from '@orchardlabs/ui';
+	import { Building2, FolderKanban } from '@lucide/svelte';
 
 	const orgSlug = $derived($page.params.orgSlug);
 
@@ -92,7 +92,7 @@
 <div class="nw-page page-measure">
 	<div class="nw-header">
 		<div class="nw-header-icon">
-			<FolderKanban class="h-6 w-6" />
+			<Icon icon={FolderKanban} box={48} />
 		</div>
 		<div>
 			<h1 class="nw-title">New workspace</h1>
@@ -111,7 +111,7 @@
 			<div class="nw-field">
 				<span class="nw-label">Organization</span>
 				<div class="nw-org-display">
-					<Building2 class="h-4 w-4 shrink-0" />
+					<Icon icon={Building2} text="body" />
 					<span>{selectedOrgName || 'No organization selected'}</span>
 				</div>
 			</div>

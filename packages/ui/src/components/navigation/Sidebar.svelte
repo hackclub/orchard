@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Icon from '../icons/Icon.svelte';
+  import { ChevronsUpDown, PanelLeft, Search } from '@lucide/svelte';
   import { getContext } from 'svelte';
   import { on } from 'svelte/events';
   import { arrive, depart, group, indicator, press, reflow, resize } from '../../motion/index';
@@ -9,7 +11,6 @@
   import AppIcon from '../shell/AppIcon.svelte';
   import RemoteImg from '../shell/RemoteImg.svelte';
   import { edges } from './edges.svelte';
-  import Glyph from './Glyph.svelte';
   import { hint, isTruncated } from './hint';
   import { initial } from './initial';
   import { nextIndex, uniqueKeys } from './keys';
@@ -105,7 +106,7 @@
     <span class="name" data-allow-clip>{org.name}</span>
     {#if org.plan}<span class="plan" data-allow-clip>{org.plan}</span>{/if}
   </span>
-  {#if orgMenu}<span class="chev"><Glyph name="chevrons-up-down" size={14} /></span>{/if}
+  {#if orgMenu}<span class="chev"><Icon icon={ChevronsUpDown} text="footnote" /></span>{/if}
 {/snippet}
 
 {#snippet userFace()}
@@ -158,7 +159,7 @@
       {@attach press('tint')}
       {@attach hint(() => (collapsed ? 'Search' : null), 'right')}
     >
-      <span class="glass"><Glyph name="search" size={16} strokeWidth={1.75} /></span>
+      <span class="glass"><Icon icon={Search} text="body" /></span>
       <span class="words" data-allow-clip>Search</span>
       {#if searchShortcut}
         <span class="caps" aria-hidden="true"><Keys keys={shortcutCaps(searchShortcut)} /></span>
@@ -283,7 +284,7 @@
           onclick={toggle}
           {@attach hint(() => foldLabel, 'right')}
         >
-          <Glyph name="panel" size={16} strokeWidth={1.75} />
+          <Icon icon={PanelLeft} text="body" />
         </button>
       {/if}
     </div>{/if}

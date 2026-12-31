@@ -2,8 +2,8 @@
 	import { page } from '$app/stores';
 	import { onMount } from 'svelte';
 	import { user, isSignedIn, apiFetch } from '$lib/stores';
-	import { Terminal } from 'lucide-svelte';
-	import { Button } from '@orchardlabs/ui';
+	import { Terminal } from '@lucide/svelte';
+	import { Button, Icon } from '@orchardlabs/ui';
 	import ConsentSignIn from '$lib/components/login/ConsentSignIn.svelte';
 	import TokenOrgScope from '$lib/components/user-settings/TokenOrgScope.svelte';
 	import SsoFirstPrompt from '$lib/components/user-settings/SsoFirstPrompt.svelte';
@@ -114,7 +114,7 @@
 
 			<div class="cli-details" {@attach motionStagger({ index: 3 })}>
 				<p class="cli-label">Orchard creates a personal API token and sends it to:</p>
-				<p class="cli-host"><Terminal class="h-4 w-4" /> 127.0.0.1:{port}</p>
+				<p class="cli-host"><Icon icon={Terminal} text="body" /> 127.0.0.1:{port}</p>
 				<p class="cli-name">{label}</p>
 				<p class="cli-warning">
 					Only approve if you just ran <code>orchard auth login</code> on this machine.

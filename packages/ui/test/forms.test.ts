@@ -20,7 +20,7 @@ import {
   ToggleRow
 } from '../src/components/forms';
 import { withHandlers } from '../src/components/forms/internal/handlers';
-import Icon from '../src/components/forms/internal/Glyph.svelte';
+import { Check as Icon } from '@lucide/svelte';
 
 const text = (value: string) => createRawSnippet(() => ({ render: () => `<span>${value}</span>` }));
 

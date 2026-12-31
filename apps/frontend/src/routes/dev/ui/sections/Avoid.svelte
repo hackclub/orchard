@@ -7,8 +7,8 @@
 		MoreHorizontal,
 		Server,
 		Sparkles
-	} from 'lucide-svelte';
-	import { Card, Button, Badge, StatusDot, StatusBadge, tip } from '@orchardlabs/ui';
+	} from '@lucide/svelte';
+	import { Card, Button, Badge, StatusDot, StatusBadge, tip, Icon } from '@orchardlabs/ui';
 	import { statusMeta } from '$lib/components/ui/status';
 	import Verdict from './Verdict.svelte';
 	import PingDot from './PingDot.svelte';
@@ -99,9 +99,9 @@
 			<Verdict kind="do" note="Glyphs carry the kind.">
 				<div class="flex gap-2">
 					{#each KINDS as k (k.label)}
-						{@const Icon = k.icon}
+						{@const Mark = k.icon}
 						<span class="glyph-tile" {@attach tip(() => k.label)}
-							><Icon size={16} strokeWidth={1.75} /></span
+							><Icon icon={Mark} text="body" /></span
 						>
 					{/each}
 				</div>
@@ -109,11 +109,11 @@
 			<Verdict kind="dont" note="A rainbow, and one of them is red.">
 				<div class="flex gap-2">
 					{#each KINDS as k, i (k.label)}
-						{@const Icon = k.icon}
+						{@const Mark = k.icon}
 						<span
 							class="glyph-tile glyph-tile--loud"
 							style:--loud={LOUD[i]}
-							{@attach tip(() => k.label)}><Icon size={16} strokeWidth={1.75} /></span
+							{@attach tip(() => k.label)}><Icon icon={Mark} text="body" /></span
 						>
 					{/each}
 				</div>
@@ -154,7 +154,7 @@
 			<Verdict kind="dont" note="Could be any product.">
 				<span class="flex flex-col gap-1">
 					<span class="flex items-center gap-2 text-headline font-medium text-fg">
-						<Sparkles size={16} /> Welcome back!
+						<Icon icon={Sparkles} text="body" /> Welcome back!
 					</span>
 					<span class="text-callout text-muted">Here is an overview of your projects.</span>
 				</span>

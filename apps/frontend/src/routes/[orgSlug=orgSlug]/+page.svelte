@@ -24,9 +24,8 @@
 		LayoutGrid,
 		List,
 		ChevronDown,
-		Github,
 		Sprout
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import { onDestroy, untrack } from 'svelte';
 	import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 	import {
@@ -41,7 +40,9 @@
 		LiquidNewButton,
 		type NewMenuItem,
 		NeedsAttention,
-		RecentBuilds
+		RecentBuilds,
+		Icon,
+		GithubMark
 	} from '@orchardlabs/ui';
 	import { projectMark } from '$lib/components/patterns/ProjectMark.svelte';
 	import ProjectGroup from '$lib/components/patterns/ProjectGroup.svelte';
@@ -609,7 +610,7 @@
 			id: 'github',
 			label: 'GitHub repo',
 			description: 'Deploy from your code',
-			icon: Github
+			icon: GithubMark
 		},
 		{ id: 'deployment', label: 'App', description: 'From an image or a template', icon: Box },
 		{ id: 'database', label: 'Database', description: 'Postgres, Redis and more', icon: Database },
@@ -811,7 +812,7 @@
 				? 'Try a project, app or domain name.'
 				: 'Deploy a repo, an image or a database to get started.'}
 		>
-			{#snippet icon()}<Sprout size={22} />{/snippet}
+			{#snippet icon()}<Icon icon={Sprout} />{/snippet}
 			{#if !searchQuery && canCreateProjects}
 				<Button variant="primary" href="/{orgSlug}/new">Deploy an app</Button>
 			{/if}

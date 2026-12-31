@@ -1,4 +1,6 @@
 <script lang="ts" module>
+  import Icon from '../icons/Icon.svelte';
+  import type { IconText, IconWeight } from '../icons/icon';
   import {
     Box,
     Check,
@@ -12,7 +14,7 @@
     Trash2,
     TriangleAlert,
     X
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
 
   const ICONS = {
     check: Check,
@@ -35,11 +37,9 @@
 <script lang="ts">
   let {
     name,
-    size = 16,
-    weight = 2
-  }: { name: GlyphName; size?: number; weight?: number } = $props();
-
-  const Icon = $derived(ICONS[name]);
+    text = 'body',
+    weight = undefined
+  }: { name: GlyphName; text?: IconText; weight?: IconWeight } = $props();
 </script>
 
-<Icon {size} strokeWidth={weight} aria-hidden="true" />
+<Icon icon={ICONS[name]} {text} {weight} />

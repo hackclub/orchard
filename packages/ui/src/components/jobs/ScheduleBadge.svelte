@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { CalendarClock, Hand, Pause } from 'lucide-svelte';
+  import Icon from '../icons/Icon.svelte';
+  import { CalendarClock, Hand, Pause } from '@lucide/svelte';
   import { swap } from '../settings/motion.svelte';
   import { describeCron } from './cron';
   import type { ScheduleBadgeProps } from './types';
@@ -13,11 +14,11 @@
 <span class="schedule" class:schedule--paused={paused}>
   <span class="words" {@attach swap(() => `${scheduleCron}:${enabled}`)}>
     {#if !scheduleCron}
-      <Hand size={12} aria-hidden="true" />
+      <Icon icon={Hand} text="micro" />
     {:else if enabled}
-      <CalendarClock size={12} aria-hidden="true" />
+      <Icon icon={CalendarClock} text="micro" />
     {:else}
-      <Pause size={12} aria-hidden="true" />
+      <Icon icon={Pause} text="micro" />
     {/if}
     {label}{#if paused}&nbsp;· paused{/if}
   </span>

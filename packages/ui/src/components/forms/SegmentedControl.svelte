@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Icon from '../icons/Icon.svelte';
   import './internal/controls.css';
   import type { SegmentedControlProps, SegmentedOption, Size } from '../../contracts';
   import { group as grouped, indicator } from '../../motion/index';
@@ -87,7 +88,7 @@
   >
     {#if opt.icon}
       {@const Glyph = opt.icon}
-      <Glyph size={size === 'lg' ? 20 : 16} strokeWidth={1.75} aria-hidden="true" />
+      <Icon icon={Glyph} box={size === 'lg' ? 40 : 32} />
     {/if}
     {#if !iconOnly}<span class="ui-held" data-label={opt.label}
         ><span class="text" {@attach opt.tip ? undefined : fullText}>{opt.label}</span></span

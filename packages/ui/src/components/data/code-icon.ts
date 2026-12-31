@@ -8,7 +8,7 @@ import {
   FileKey,
   FileText,
   SquareTerminal
-} from 'lucide-svelte';
+} from '@lucide/svelte';
 import type { IconComponent } from '../../contracts';
 import type { SyntaxLanguage } from './types';
 

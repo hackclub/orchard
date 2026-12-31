@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { presence } from '$lib/utils/transitions';
 	import { onMount, tick } from 'svelte';
-	import { Trash2, UserPlus, UserRound } from 'lucide-svelte';
+	import { Trash2, UserPlus, UserRound } from '@lucide/svelte';
 	import { apiFetch, toasts } from '$lib/stores';
 	import {
 		Button,
@@ -16,7 +16,8 @@
 		List,
 		ListRow,
 		SecretString,
-		ToneTile
+		ToneTile,
+		Icon
 	} from '@orchardlabs/ui';
 	import { errorMessage } from './recovery';
 	import type { DatabaseDetail } from './types';
@@ -142,7 +143,7 @@
 	{:else}
 		<List inset={false} label="Database users">
 			<ListRow flush pinned title={database.dbUser} subtitle="Owner · used by apps in this project">
-				{#snippet leading()}<ToneTile size={32}><UserRound size={16} /></ToneTile>{/snippet}
+				{#snippet leading()}<ToneTile size={32}><Icon icon={UserRound} /></ToneTile>{/snippet}
 			</ListRow>
 			{#each users as user (user.name)}
 				<ListRow
@@ -151,7 +152,7 @@
 					title={user.name}
 					subtitle={user.access === 'read' ? 'Read only' : 'Read and write'}
 				>
-					{#snippet leading()}<ToneTile size={32}><UserRound size={16} /></ToneTile>{/snippet}
+					{#snippet leading()}<ToneTile size={32}><Icon icon={UserRound} /></ToneTile>{/snippet}
 					{#snippet actions()}
 						<Button
 							size="sm"
@@ -186,9 +187,7 @@
 				description="Copy the password now. It isn't shown again."
 			>
 				{#snippet media()}
-					<ToneTile tone="success" solid size={44}
-						><UserPlus size={20} strokeWidth={2.25} /></ToneTile
-					>
+					<ToneTile tone="success" solid size={44}><Icon icon={UserPlus} /></ToneTile>
 				{/snippet}
 			</DialogIntro>
 			<Field label="Password">

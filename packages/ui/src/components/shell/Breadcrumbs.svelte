@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { ChevronRight } from 'lucide-svelte';
+  import Icon from '../icons/Icon.svelte';
+  import { ChevronRight } from '@lucide/svelte';
   import { group } from '../../motion/index';
   import { hint, isTruncated } from '../navigation/hint';
   import MiddleTruncate from './MiddleTruncate.svelte';
@@ -16,13 +17,13 @@
       {@const last = i === crumbs.length - 1}
       <li class="item" class:item--first={i === 0} class:item--last={last}>
         {#if i > 0}
-          <span class="sep" aria-hidden="true"><ChevronRight size={14} strokeWidth={1.75} /></span>
+          <span class="sep" aria-hidden="true"><Icon icon={ChevronRight} text="footnote" /></span>
         {/if}
         {#if crumb.href && !last}
           <a href={crumb.href} class="crumb crumb--link">
             {#if crumb.icon}
               {@const Glyph = crumb.icon}
-              <Glyph size={16} strokeWidth={1.75} aria-hidden="true" />
+              <Icon icon={Glyph} text="body" />
             {/if}
             <span class="text" data-allow-clip {@attach hint(full, 'bottom')}>{crumb.label}</span>
           </a>
@@ -30,7 +31,7 @@
           <span class="crumb" class:crumb--current={last} aria-current={last ? 'page' : undefined}>
             {#if crumb.icon}
               {@const Glyph = crumb.icon}
-              <Glyph size={16} strokeWidth={1.75} aria-hidden="true" />
+              <Icon icon={Glyph} text="body" />
             {/if}
             {#if last}<MiddleTruncate text={crumb.label} side="bottom" />{:else}<span
                 class="text"

@@ -10,7 +10,7 @@
 		Plus,
 		Send,
 		Trash2
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import {
 		Badge,
 		Button,
@@ -31,7 +31,8 @@
 		ListRow,
 		SecretString,
 		ToneTile,
-		tip
+		tip,
+		Icon
 	} from '@orchardlabs/ui';
 	import { ModalIntro, Stack } from '$lib/components/ui';
 	import {
@@ -224,7 +225,7 @@
 				{@const tone = healthTone(channel)}
 				{@const summary = healthSummary(channel)}
 				<ListRow flush presence title={channel.name}>
-					{#snippet leading()}<ToneTile size={32}><meta.icon size={16} /></ToneTile>{/snippet}
+					{#snippet leading()}<ToneTile size={32}><Icon icon={meta.icon} /></ToneTile>{/snippet}
 					{#snippet titleSuffix()}
 						{#if channel.scopeLabel}<Badge>{channel.scopeLabel}</Badge>{/if}
 						{#if channel.health?.state === 'auto_disabled'}

@@ -26,6 +26,6 @@ export default defineConfig({
   ssr: { resolve: { conditions: ['svelte', 'module', 'node', 'development|production'] } },
   test: {
     include: ['test/**/*.test.ts'],
-    server: { deps: { inline: ['melt', 'runed', 'lucide-svelte'] } }
+    server: { deps: { inline: ['melt', 'runed', '@lucide/svelte'] } }
   }
 });

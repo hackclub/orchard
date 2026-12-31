@@ -8,7 +8,6 @@
 		Ellipsis,
 		ExternalLink,
 		GitBranch,
-		Github,
 		LayoutTemplate,
 		Pencil,
 		Plus,
@@ -16,8 +15,17 @@
 		ScrollText,
 		Square,
 		Trash2
-	} from 'lucide-svelte';
-	import { Card, MenuLabel, Button, Menu, MenuItem, MenuSeparator } from '@orchardlabs/ui';
+	} from '@lucide/svelte';
+	import {
+		Card,
+		MenuLabel,
+		Button,
+		Menu,
+		MenuItem,
+		MenuSeparator,
+		Icon,
+		GithubMark
+	} from '@orchardlabs/ui';
 
 	const SORTS = [
 		{ value: 'deployed', label: 'Last deployed' },
@@ -76,7 +84,7 @@
 			{#snippet trigger(props)}<Button {...props} variant="primary" icon={Plus}>New</Button
 				>{/snippet}
 			<MenuLabel>Deploy</MenuLabel>
-			<MenuItem icon={Github} onclick={() => (last = 'GitHub repo')}>GitHub repo</MenuItem>
+			<MenuItem icon={GithubMark} onclick={() => (last = 'GitHub repo')}>GitHub repo</MenuItem>
 			<MenuItem icon={Container} onclick={() => (last = 'Docker image')}>Docker image</MenuItem>
 			<MenuItem icon={LayoutTemplate} onclick={() => (last = 'Template')}>From a template</MenuItem>
 			<MenuSeparator />
@@ -87,9 +95,15 @@
 
 		<Menu placement="bottom-start">
 			{#snippet trigger(props)}<Button {...props} variant="ghost">Plain children</Button>{/snippet}
-			<MenuItem onclick={() => (last = 'Redeploy')}><RotateCw size={14} /> Redeploy</MenuItem>
-			<MenuItem onclick={() => (last = 'Copy URL')}><Copy size={14} /> Copy URL</MenuItem>
-			<MenuItem danger onclick={() => (last = 'Delete')}><Trash2 size={14} /> Delete app</MenuItem>
+			<MenuItem onclick={() => (last = 'Redeploy')}
+				><Icon icon={RotateCw} text="footnote" /> Redeploy</MenuItem
+			>
+			<MenuItem onclick={() => (last = 'Copy URL')}
+				><Icon icon={Copy} text="footnote" /> Copy URL</MenuItem
+			>
+			<MenuItem danger onclick={() => (last = 'Delete')}
+				><Icon icon={Trash2} text="footnote" /> Delete app</MenuItem
+			>
 		</Menu>
 
 		<span class="ml-auto text-callout text-muted"

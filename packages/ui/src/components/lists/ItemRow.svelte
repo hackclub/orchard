@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Icon from '../icons/Icon.svelte';
   import HoverActions from './HoverActions.svelte';
   import ItemTile from './ItemTile.svelte';
   import ListRow from './ListRow.svelte';
@@ -30,9 +31,9 @@
 {#snippet leading()}<ItemTile {icon} {image} {status} />{/snippet}
 {#snippet suffix()}
   {#each tags as tag (tag.label)}
-    {@const Icon = tag.icon}
+    {@const Mark = tag.icon}
     <span class="tag" {@attach tip(() => tag.tooltip ?? tag.label)}>
-      {#if Icon}<Icon size={12} aria-hidden="true" />{/if}
+      {#if Mark}<Icon icon={Mark} text="micro" />{/if}
       <span class="clip" data-allow-clip>{tag.label}</span>
     </span>
   {/each}

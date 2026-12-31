@@ -31,10 +31,10 @@ allowBuilds:
   esbuild: true
 ```
 
-Install it, with `lucide-svelte` for icons. Inside the Orchard repository the version is `workspace:*`; elsewhere run `pnpm --filter @orchardlabs/ui pack` there and give the path to the packed file, as in `pnpm add ./orchardlabs-ui-0.0.0.tgz`.
+Install it, with `@lucide/svelte` for icons. Inside the Orchard repository the version is `workspace:*`; elsewhere run `pnpm --filter @orchardlabs/ui pack` there and give the path to the packed file, as in `pnpm add ./orchardlabs-ui-0.0.0.tgz`.
 
 ```sh
-pnpm add @orchardlabs/ui lucide-svelte@^0.510.0
+pnpm add @orchardlabs/ui @lucide/svelte@1.96.0
 pnpm add -D tailwindcss @tailwindcss/vite
 ```
 
@@ -49,7 +49,7 @@ export default defineConfig({
   plugins: [tailwindcss(), sveltekit()],
   optimizeDeps: {
     exclude: ['@orchardlabs/ui'],
-    include: ['@orchardlabs/ui > lucide-svelte', '@orchardlabs/ui > melt/builders']
+    include: ['@orchardlabs/ui > @lucide/svelte', '@orchardlabs/ui > melt/builders']
   }
 });
 ```
@@ -272,6 +272,24 @@ Every token has a light and a dark value, so you never write `dark:` for color. 
 ## Components
 
 Everything is a named import from `@orchardlabs/ui`. `value`, `checked` and `open` can be bound. A prop in **bold** is required.
+
+**Icons**
+
+| Component                 | Main props                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Icon`                    | **`icon`** from `@lucide/svelte`; `text` is the style of the words beside it, micro to hero, and sets the size and stroke; leave it out to follow the text around it. `weight` regular, medium, semibold or display when the words are heavier or lighter than their style; `inline` inside a sentence; `aria-label` when it stands alone. An icon with no words beside it, in a tile or open space, takes `box`, the px size of that space, instead of `text`. Inside `ToneTile` and the `icon` of `EmptyState` give neither: they size it. `size` in px only for a mark drawn to fit a shape. |
+| `GithubMark`, `SlackMark` | Give them to `Icon` or to any `icon` prop. Lucide has no brand marks.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+
+Lucide is the only icon set, and `pnpm lint` fails on any other. An `icon` prop takes the icon itself, not an `Icon`. Color comes from the text around it.
+
+```svelte
+<script lang="ts">
+  import { Icon } from '@orchardlabs/ui';
+  import Database from '@lucide/svelte/icons/database';
+</script>
+
+<p class="flex items-center gap-2"><Icon icon={Database} text="body" /> orders</p>
+```
 
 **Forms**
 
@@ -500,8 +518,8 @@ Copy one, then change the content. All of them work from 320px up. `Page` puts `
   import '../app.css';
   import { page } from '$app/state';
   import { AppFrame, Sidebar, ToastViewport, TopBar } from '@orchardlabs/ui';
-  import Boxes from 'lucide-svelte/icons/boxes';
-  import Settings from 'lucide-svelte/icons/settings';
+  import Boxes from '@lucide/svelte/icons/boxes';
+  import Settings from '@lucide/svelte/icons/settings';
 
   let { children } = $props();
   let collapsed = $state(false);
@@ -685,7 +703,7 @@ A click anywhere opens the row; the checkbox and the menu keep their own clicks.
     Table,
     toasts
   } from '@orchardlabs/ui';
-  import Ellipsis from 'lucide-svelte/icons/ellipsis';
+  import Ellipsis from '@lucide/svelte/icons/ellipsis';
 
   type Task = { id: number; title: string; due: string; done: boolean };
 

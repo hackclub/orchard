@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { Search } from 'lucide-svelte';
+  import Icon from '../icons/Icon.svelte';
+  import { Search } from '@lucide/svelte';
   import { isFiltering } from './log';
   import type { LogPanel } from './log-host.svelte';
 
@@ -10,7 +11,7 @@
 </script>
 
 <div class="field">
-  <span class="glyph"><Search size={14} strokeWidth={1.75} aria-hidden="true" /></span>
+  <span class="glyph"><Icon icon={Search} text="footnote" /></span>
   <input
     bind:this={panel.field}
     class="query"

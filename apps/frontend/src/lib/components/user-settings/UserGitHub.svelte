@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Building2, ExternalLink, GitBranch, Plus } from 'lucide-svelte';
+	import { Building2, ExternalLink, GitBranch, Plus } from '@lucide/svelte';
 	import {
 		Button,
 		Card,
@@ -10,7 +10,8 @@
 		List,
 		ListRow,
 		Skeleton,
-		ToneTile
+		ToneTile,
+		Icon
 	} from '@orchardlabs/ui';
 	import { ModalIntro } from '$lib/components/ui';
 	import { createGithubApp, installationSettingsUrl } from '$lib/queries/github';
@@ -184,7 +185,7 @@
 					>
 						{#snippet leading()}
 							<ToneTile size={32}>
-								{#if isOrg}<Building2 size={16} />{:else}<GitHostMark host="github" />{/if}
+								{#if isOrg}<Icon icon={Building2} />{:else}<GitHostMark host="github" />{/if}
 							</ToneTile>
 						{/snippet}
 						{#snippet actions()}

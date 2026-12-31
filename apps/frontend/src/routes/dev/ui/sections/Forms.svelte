@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Box, Cpu, Globe, Layers, Rocket, Server, Sparkles, Users } from 'lucide-svelte';
+	import { Box, Cpu, Globe, Layers, Rocket, Server, Sparkles, Users } from '@lucide/svelte';
 	import {
 		Card,
 		Checkbox,

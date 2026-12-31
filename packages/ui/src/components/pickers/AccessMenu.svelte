@@ -1,7 +1,7 @@
 <script lang="ts">
   import '../overlays/overlays.css';
   import { tick, untrack } from 'svelte';
-  import { ChevronDown, Search } from 'lucide-svelte';
+  import { ChevronDown, Search } from '@lucide/svelte';
   import Spinner from '../content/Spinner.svelte';
   import Button from '../forms/Button.svelte';
   import Input from '../forms/Input.svelte';

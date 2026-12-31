@@ -3,7 +3,7 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
 	import { apiFetch, selectedOrganization } from '$lib/stores';
-	import { Check, Plus, Sparkles } from 'lucide-svelte';
+	import { Check, Plus, Sparkles } from '@lucide/svelte';
 	import { tick } from 'svelte';
 	import { createQuery } from '@tanstack/svelte-query';
 	import {
@@ -14,7 +14,8 @@
 		SelectTrigger,
 		MenuLabel,
 		MenuSeparator,
-		AppIcon
+		AppIcon,
+		Icon
 	} from '@orchardlabs/ui';
 
 	interface Props {
@@ -145,7 +146,7 @@
 		>
 			{#snippet leading()}
 				{#if pendingProjectName}
-					<span class="ps-pending"><Sparkles size={14} /></span>
+					<span class="ps-pending"><Icon icon={Sparkles} text="footnote" /></span>
 				{:else}
 					<AppIcon name={currentProjectName} kind="project" size="xs" />
 				{/if}

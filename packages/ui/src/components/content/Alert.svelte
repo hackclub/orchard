@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { CircleAlert, CircleCheck, Info, TriangleAlert, X } from 'lucide-svelte';
+  import Icon from '../icons/Icon.svelte';
+  import { CircleAlert, CircleCheck, Info, TriangleAlert, X } from '@lucide/svelte';
   import { lift } from '../../motion/index';
   import type { AlertProps } from '../../contracts';
   import { midway, presence } from '../lists/motion.svelte';
@@ -64,7 +65,7 @@
 
 {#snippet message()}
   <span class="icon" aria-hidden="true">
-    {#if icon}{@render icon()}{:else}<DefaultIcon size={16} />{/if}
+    {#if icon}{@render icon()}{:else}<Icon icon={DefaultIcon} text="body" />{/if}
   </span>
   <div class="content">
     {#if title}<p class="title">{title}</p>{/if}
@@ -81,7 +82,7 @@
     onclick={dismiss}
     {@attach lift('control')}
   >
-    <X size={16} />
+    <Icon icon={X} text="body" />
   </button>
 {/snippet}
 

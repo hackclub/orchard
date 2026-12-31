@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { Check, CircleAlert, RotateCcw, Upload, X } from 'lucide-svelte';
-	import { Button, Progress, Spinner, tip } from '@orchardlabs/ui';
+	import { Check, CircleAlert, RotateCcw, Upload, X } from '@lucide/svelte';
+	import { Button, Progress, Spinner, tip, Icon } from '@orchardlabs/ui';
 	import { formatFileSize } from '$lib/utils/pod-files';
 	import { presence } from '$lib/utils/transitions';
 	import type { UploadQueue } from './upload-queue.svelte';
@@ -36,9 +36,10 @@
 <section class="tray" aria-label="Uploads" aria-live="polite">
 	<header class="top">
 		<span class="lead" aria-hidden="true">
-			{#if queue.active}<Upload size={16} />{:else if failed}<CircleAlert size={16} />{:else}<Check
-					size={16}
-				/>{/if}
+			{#if queue.active}<Icon icon={Upload} text="body" />{:else if failed}<Icon
+					icon={CircleAlert}
+					text="body"
+				/>{:else}<Icon icon={Check} text="body" />{/if}
 		</span>
 		<div class="summary">
 			<p class="title" {@attach tip(() => title)}>{title}</p>
@@ -60,7 +61,7 @@
 				aria-label="Dismiss uploads"
 				onclick={() => queue.clear()}
 			>
-				<X size={14} aria-hidden="true" />
+				<Icon icon={X} text="footnote" />
 			</button>
 		{/if}
 	</header>
@@ -71,9 +72,9 @@
 					{#if item.status === 'uploading'}
 						<Spinner size={12} />
 					{:else if item.status === 'done'}
-						<Check size={13} />
+						<Icon icon={Check} text="footnote" />
 					{:else if item.status === 'failed'}
-						<CircleAlert size={13} />
+						<Icon icon={CircleAlert} text="footnote" />
 					{:else}
 						<span class="dot"></span>
 					{/if}
@@ -87,7 +88,7 @@
 						aria-label="Retry {item.name}"
 						onclick={() => queue.retry(item.id)}
 					>
-						<RotateCcw size={13} aria-hidden="true" />
+						<Icon icon={RotateCcw} text="footnote" />
 					</button>
 				{:else if item.status === 'conflict'}
 					<span class="note">Already exists</span>

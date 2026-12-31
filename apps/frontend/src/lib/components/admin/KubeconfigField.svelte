@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Upload } from 'lucide-svelte';
+	import { Upload } from '@lucide/svelte';
 	import { Button, Field, Textarea, tip, FilePicker } from '@orchardlabs/ui';
 
 	let {

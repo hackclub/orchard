@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Plus, Rocket, Settings, Trash2, ExternalLink, Ellipsis } from 'lucide-svelte';
+	import { Plus, Rocket, Settings, Trash2, ExternalLink, Ellipsis } from '@lucide/svelte';
 	import { Card, Button } from '@orchardlabs/ui';
 
 	let loading = $state(false);

@@ -4,7 +4,7 @@
 	import { group, lift } from '@orchardlabs/ui/motion';
 	import { rowMotion } from '$lib/utils/rows.svelte';
 	import { backdrop, fromTrigger } from '$lib/utils/transitions';
-	import { Button, Dropdown, Combobox, Breadcrumbs, tip } from '@orchardlabs/ui';
+	import { Button, Dropdown, Combobox, Breadcrumbs, tip, Icon } from '@orchardlabs/ui';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
 	import { onDestroy, onMount } from 'svelte';
@@ -22,7 +22,7 @@
 		Check,
 		X,
 		Users
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 
 	interface Project {
@@ -489,22 +489,22 @@
 
 		<div class="ws-stats">
 			<div class="ws-stat">
-				<FolderKanban class="h-4 w-4" />
+				<Icon icon={FolderKanban} text="body" />
 				<span class="ws-stat-value">{workspace.projects?.length ?? 0}</span>
 				<span class="ws-stat-label">Projects</span>
 			</div>
 			<div class="ws-stat">
-				<Users class="h-4 w-4" />
+				<Icon icon={Users} text="body" />
 				<span class="ws-stat-value">{workspace.members?.length ?? 0}</span>
 				<span class="ws-stat-label">Members</span>
 			</div>
 			<div class="ws-stat">
-				<Calendar class="h-4 w-4" />
+				<Icon icon={Calendar} text="body" />
 				<span class="ws-stat-label">{new Date(workspace.createdAt).toLocaleDateString()}</span>
 			</div>
 			{#if workspace.createdBy}
 				<div class="ws-stat">
-					<User class="h-4 w-4" />
+					<Icon icon={User} text="body" />
 					<span class="ws-stat-label"
 						>by {workspace.createdBy.firstName || workspace.createdBy.email}</span
 					>
@@ -535,7 +535,7 @@
 		{#if !workspace.projects?.length}
 			<Reveal still={moves.still}>
 				<div class="ws-empty-card">
-					<span style:color="var(--surface-muted)"><FolderKanban class="h-10 w-10" /></span>
+					<span style:color="var(--surface-muted)"><Icon icon={FolderKanban} box={64} /></span>
 					<p>No projects yet</p>
 					<div class="mt-2">
 						<Button variant="primary" icon={Plus} href="/{orgSlug}/workspaces/{wsSlug}/projects/new"
@@ -565,7 +565,7 @@
 						>
 							<div class="ws-project-card-top">
 								<div class="ws-project-icon">
-									<FolderKanban class="h-6 w-6" />
+									<Icon icon={FolderKanban} box={48} />
 								</div>
 								<div class="ws-project-deploy-badge">
 									<span class="ws-project-deploy-count">
@@ -597,7 +597,7 @@
 		<div class="ws-team">
 			<div class="ws-team-header">
 				<h3 class="ws-team-title">
-					<Users class="h-3.5 w-3.5" />
+					<Icon icon={Users} text="footnote" />
 					Team ({workspace.members?.length ?? 0})
 				</h3>
 				<div class="ws-team-actions">

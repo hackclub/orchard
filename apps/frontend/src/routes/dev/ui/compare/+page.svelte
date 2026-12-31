@@ -8,7 +8,7 @@
 		GitCommitHorizontal,
 		Globe,
 		Lock
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import {
 		Metric,
 		Button,
@@ -37,7 +37,8 @@
 		Shelf,
 		ProjectBackdrop,
 		NeedsAttention,
-		RecentBuilds
+		RecentBuilds,
+		Icon
 	} from '@orchardlabs/ui';
 	import { projectMark } from '$lib/components/patterns/ProjectMark.svelte';
 	import { attentionItems } from '$lib/components/patterns/failing';
@@ -239,14 +240,14 @@
 					{#snippet actions()}<Button size="sm" variant="ghost" icon={Plus}>Add</Button>{/snippet}
 					<List inset={false}>
 						<ListRow title="worker-arcade-leaderboard.orchard.my">
-							{#snippet leading()}<Globe size={16} class="text-muted" />{/snippet}
+							{#snippet leading()}<Icon icon={Globe} text="body" class="text-muted" />{/snippet}
 							{#snippet subtitle()}Orchard domain · TLS{/snippet}
 							{#snippet actions()}<CopyButton
 									value="worker-arcade-leaderboard.orchard.my"
 								/>{/snippet}
 						</ListRow>
 						<ListRow title="leaderboard.hackclub.com">
-							{#snippet leading()}<Lock size={16} class="text-muted" />{/snippet}
+							{#snippet leading()}<Icon icon={Lock} text="body" class="text-muted" />{/snippet}
 							{#snippet titleSuffix()}<Badge tone="warning">DNS pending</Badge>{/snippet}
 							{#snippet subtitle()}CNAME to edge.orchard.my{/snippet}
 						</ListRow>

@@ -1,9 +1,10 @@
 <script lang="ts">
+  import Icon from '../icons/Icon.svelte';
+  import { ArrowLeft, Ellipsis } from '@lucide/svelte';
   import { lift, press, shared } from '../../motion/index';
   import type { PageHeaderProps } from '../../contracts';
   import MiddleTruncate from '../shell/MiddleTruncate.svelte';
   import { flyout } from './float';
-  import Glyph from './Glyph.svelte';
   import { hint, isTruncated } from './hint';
   import { partKey } from './part';
   import StatusMark from './StatusMark.svelte';
@@ -32,7 +33,7 @@
   const full = (el: HTMLElement) => (isTruncated(el) ? el.textContent?.trim() : null);
 </script>
 
-{#snippet backFace(label: string)}<Glyph name="arrow-left" size={14} />{label}{/snippet}
+{#snippet backFace(label: string)}<Icon icon={ArrowLeft} text="footnote" />{label}{/snippet}
 
 <header class={['ph', className]} class:ph--collapse={folds}>
   {#if back?.href}
@@ -72,7 +73,7 @@
           {@attach press('tint')}
           {@attach hint(() => (open ? null : collapseLabel), 'bottom')}
         >
-          <Glyph name="ellipsis" size={20} strokeWidth={3} />
+          <Icon icon={Ellipsis} text="title-3" />
         </button>
         <div
           id="{id}-actions"

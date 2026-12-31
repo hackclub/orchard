@@ -19,7 +19,7 @@
 </script>
 
 <script lang="ts">
-	import { Timer } from 'lucide-svelte';
+	import { Timer } from '@lucide/svelte';
 	import {
 		Button,
 		Dialog,
@@ -31,7 +31,8 @@
 		type TableSort,
 		CodeBlock,
 		SectionTitle,
-		tip
+		tip,
+		Icon
 	} from '@orchardlabs/ui';
 	import ObserveQueryControls from './ObserveQueryControls.svelte';
 	import type { DatabaseDetail } from './types';
@@ -176,7 +177,7 @@
 			title="Query statistics need a dedicated database"
 			description="Create a dedicated database to see how long each query takes."
 		>
-			{#snippet icon()}<Timer size={18} />{/snippet}
+			{#snippet icon()}<Icon icon={Timer} />{/snippet}
 		</EmptyState>
 	{:else if loading && !stats}
 		<div class="loading" aria-busy="true">
@@ -189,7 +190,7 @@
 			title="Query statistics are off"
 			description="Enabling pg_stat_statements records how long every query takes and restarts the database once."
 		>
-			{#snippet icon()}<Timer size={18} />{/snippet}
+			{#snippet icon()}<Icon icon={Timer} />{/snippet}
 			<Button variant="primary" size="sm" loading={enabling} onclick={onEnable}>Enable</Button>
 		</EmptyState>
 	{:else}

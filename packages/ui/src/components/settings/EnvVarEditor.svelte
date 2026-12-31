@@ -1,6 +1,7 @@
 <script lang="ts">
+  import Icon from '../icons/Icon.svelte';
   import { untrack } from 'svelte';
-  import { Eye, EyeOff, Lock, LockOpen, Plus, Trash2, TriangleAlert, X } from 'lucide-svelte';
+  import { Eye, EyeOff, Lock, LockOpen, Plus, Trash2, TriangleAlert, X } from '@lucide/svelte';
   import CopyButton from '../data/CopyButton.svelte';
   import Button from '../forms/Button.svelte';
   import Textarea from '../forms/Textarea.svelte';
@@ -247,7 +248,7 @@
                     role="img"
                     aria-label={found.map((f) => f.text).join(' ')}
                   >
-                    <TriangleAlert size={16} strokeWidth={2.25} />
+                    <Icon icon={TriangleAlert} text="body" weight="medium" />
                   </span>
                 </Tooltip>
               </span>
@@ -256,7 +257,7 @@
           {#if sealed(row)}
             <div class="cell--value value sealed" in:appear>
               <span class="sealed-label">
-                <Lock size={13} aria-hidden="true" />Hidden
+                <Icon icon={Lock} text="footnote" />Hidden
                 <Button
                   variant="ghost"
                   size="sm"

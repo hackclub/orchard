@@ -1,14 +1,15 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import { PenLine } from 'lucide-svelte';
+	import { PenLine } from '@lucide/svelte';
 	import {
 		Button,
 		Dialog,
 		DialogIntro,
 		Field,
 		Input,
-		type IconComponent as Icon,
-		ToneTile
+		type IconComponent,
+		ToneTile,
+		Icon
 	} from '@orchardlabs/ui';
 
 	let {
@@ -31,7 +32,7 @@
 		value?: string;
 		placeholder?: string;
 		saving?: boolean;
-		icon?: Icon;
+		icon?: IconComponent;
 		actionLabel?: string;
 		mono?: boolean;
 		validate?: (name: string) => string | null;
@@ -87,7 +88,7 @@
 	>
 		<DialogIntro id="{uid}-title" {title}>
 			{#snippet media()}
-				<ToneTile tone="accent" size={44}><Glyph size={20} strokeWidth={2} /></ToneTile>
+				<ToneTile tone="accent" size={44}><Icon icon={Glyph} /></ToneTile>
 			{/snippet}
 		</DialogIntro>
 		<Field {label} for="{uid}-input" error={problem ?? shownError}>

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { Layers, Pencil, Plus, Trash2 } from 'lucide-svelte';
+	import { Layers, Pencil, Plus, Trash2 } from '@lucide/svelte';
 	import { apiFetch, toasts } from '$lib/stores';
 	import {
 		Alert,
@@ -19,7 +19,8 @@
 		ListRow,
 		SectionTitle,
 		FieldGrid,
-		Swap
+		Swap,
+		Icon
 	} from '@orchardlabs/ui';
 	import { RowList, Stack } from '$lib/components/ui';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
@@ -321,7 +322,7 @@
 			</Alert>
 		{:else if view === 'empty'}
 			<EmptyState title="No node pools yet">
-				{#snippet icon()}<Layers size={20} />{/snippet}
+				{#snippet icon()}<Icon icon={Layers} />{/snippet}
 				<Button icon={Plus} onclick={openCreate}>New pool</Button>
 			</EmptyState>
 		{:else}

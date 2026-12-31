@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Icon from '../icons/Icon.svelte';
   import type { DialogIntroProps } from './types';
 
   let {
@@ -11,14 +12,15 @@
     children = undefined
   }: DialogIntroProps = $props();
 
-  const Icon = $derived(icon);
+  const Mark = $derived(icon);
 </script>
 
 <div class="intro">
   {#if media}
     <div class="media">{@render media()}</div>
-  {:else if Icon}
-    <span class="icon" data-tone={tone} aria-hidden="true"><Icon size={24} /></span>
+  {:else if Mark}
+    <span class="icon" data-tone={tone} aria-hidden="true"><Icon icon={Mark} text="title-2" /></span
+    >
   {/if}
   <div class="copy">
     <h2 class="title" {id}>{title}</h2>

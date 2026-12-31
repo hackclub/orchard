@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { sharedPart } from '$lib/utils/shared-parts';
 	import { group } from '@orchardlabs/ui/motion';
-	import { StatusDot, statusMeta, AppIcon, RelativeTime, tip } from '@orchardlabs/ui';
+	import { StatusDot, statusMeta, AppIcon, RelativeTime, tip, Icon } from '@orchardlabs/ui';
 	import type { Snippet } from 'svelte';
 	import { onMount } from 'svelte';
-	import { Plus, ArrowRight, ChevronRight } from 'lucide-svelte';
+	import { Plus, ArrowRight, ChevronRight } from '@lucide/svelte';
 	import { bakeBlur, bakedBlur } from '@orchardlabs/ui';
 	import { folder } from '$lib/utils/motion.svelte';
 
@@ -99,7 +99,7 @@
 			onclick={() => (expanded = !expanded)}
 		>
 			<span class="chev" class:chev--open={expanded} data-focus-ring aria-hidden="true"
-				><ChevronRight size={16} /></span
+				><Icon icon={ChevronRight} text="body" /></span
 			>
 			<span class="icon" bind:this={iconEl} {@attach sharedPart('icon', href)}
 				><AppIcon
@@ -140,11 +140,11 @@
 					class="round"
 					data-lift="control"
 					onclick={onNew}
-					aria-label="New in {name}"><Plus size={15} /></button
+					aria-label="New in {name}"><Icon icon={Plus} text="body" /></button
 				>
 			{/if}
 			<a class="round" data-lift="control" {href} aria-label="Open {name}"
-				><ArrowRight size={15} /></a
+				><Icon icon={ArrowRight} text="body" /></a
 			>
 		</div>
 	</header>

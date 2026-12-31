@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { Check, Copy, ExternalLink } from 'lucide-svelte';
-	import { Dialog, Button } from '@orchardlabs/ui';
+	import { Check, Copy, ExternalLink } from '@lucide/svelte';
+	import { Dialog, Button, Icon } from '@orchardlabs/ui';
 
 	let { open = $bindable(false) }: { open?: boolean } = $props();
 
@@ -58,10 +58,10 @@
 						aria-label={`Copy the ${item.label} install command`}
 					>
 						{#if copied === item.id}
-							<Check class="h-3 w-3" />
+							<Icon icon={Check} text="micro" />
 							Copied
 						{:else}
-							<Copy class="h-3 w-3" />
+							<Icon icon={Copy} text="micro" />
 							Copy
 						{/if}
 					</button>
@@ -91,7 +91,7 @@
 			target="_blank"
 			rel="noopener"
 		>
-			<ExternalLink class="h-3.5 w-3.5" />
+			<Icon icon={ExternalLink} text="footnote" />
 			Every command
 		</Button>
 		<Button variant="primary" onclick={() => (open = false)}>Done</Button>

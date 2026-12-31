@@ -27,7 +27,8 @@
 </script>
 
 <script lang="ts">
-	import { Timer } from 'lucide-svelte';
+	import { Icon } from '@orchardlabs/ui';
+	import { Timer } from '@lucide/svelte';
 
 	let { startedAt }: { startedAt: string } = $props();
 
@@ -44,5 +45,5 @@
 	);
 </script>
 
-<Timer size={10} />
+<Icon icon={Timer} text="micro" />
 {fmt(elapsed)}

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { CalendarRange, ChevronLeft, ChevronRight, Pause, Play, ZoomOut } from 'lucide-svelte';
+	import { CalendarRange, ChevronLeft, ChevronRight, Pause, Play, ZoomOut } from '@lucide/svelte';
 	import {
 		Button,
 		Dialog,

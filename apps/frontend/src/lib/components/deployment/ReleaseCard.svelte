@@ -6,7 +6,7 @@
 		RotateCcw,
 		ScrollText,
 		Timer
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import BuildTimer from '$lib/components/BuildTimer.svelte';
 	import { stateEcho } from '$lib/utils/motion.svelte';
 	import { formatBuildDurationBetween } from '$lib/utils/format';
@@ -19,7 +19,8 @@
 		ToneTile,
 		RelativeTime,
 		ActivityRow,
-		tip
+		tip,
+		Icon
 	} from '@orchardlabs/ui';
 	import { Avatar } from '$lib/components/ui';
 	import MetaList from '$lib/components/ui/MetaList.svelte';
@@ -123,7 +124,7 @@
 				>
 					{#snippet tile()}
 						<ToneTile tone={failed ? 'error' : progress.kind} size={28}>
-							<Package size={14} aria-hidden="true" />
+							<Icon icon={Package} />
 						</ToneTile>
 					{/snippet}
 					{#snippet title()}
@@ -162,7 +163,7 @@
 							<Avatar user={live.actor} size={28} />
 						{:else}
 							<ToneTile tone="success" size={28}>
-								<Package size={14} aria-hidden="true" />
+								<Icon icon={Package} />
 							</ToneTile>
 						{/if}
 					{/snippet}

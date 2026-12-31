@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { ChevronRight } from 'lucide-svelte';
+  import Icon from '../icons/Icon.svelte';
+  import { ChevronRight } from '@lucide/svelte';
   import { untrack } from 'svelte';
   import { fold } from './motion.svelte';
   import type { DisclosureProps } from './types';
@@ -26,7 +27,7 @@
     aria-controls="{uid}-body"
     onclick={() => (open = !open)}
   >
-    <span class="chevron" aria-hidden="true"><ChevronRight size={16} /></span>
+    <span class="chevron" aria-hidden="true"><Icon icon={ChevronRight} text="body" /></span>
     <span class="title">{title}</span>
     {#if note}<span class="note" data-allow-clip {@attach tip(() => note)}>{note}</span>{/if}
   </button>

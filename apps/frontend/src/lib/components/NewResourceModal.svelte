@@ -1,10 +1,10 @@
 <script lang="ts">
+	import { Icon, GithubMark } from '@orchardlabs/ui';
 	import { group, lift } from '@orchardlabs/ui/motion';
 	import { backdrop, fromTrigger } from '$lib/utils/transitions';
 	import { goto } from '$app/navigation';
 	import {
 		X,
-		Github,
 		Container,
 		Database,
 		Globe,
@@ -12,7 +12,7 @@
 		LayoutTemplate,
 		Server,
 		FileText
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import { apiFetch } from '$lib/stores';
 
 	interface Props {
@@ -53,7 +53,7 @@
 			id: 'deployment-github',
 			label: 'GitHub repository',
 			description: 'Build and deploy from a GitHub repo',
-			icon: Github,
+			icon: GithubMark,
 			color: '#6e5494'
 		},
 		{
@@ -194,12 +194,12 @@
 			<div class="nr-header">
 				<h2 class="nr-title">Create new resource</h2>
 				<button class="nr-close" onclick={() => (open = false)}>
-					<X size={16} />
+					<Icon icon={X} text="body" />
 				</button>
 			</div>
 
 			<div class="nr-search-wrap">
-				<Search class="h-4 w-4 nr-search-icon" />
+				<Icon icon={Search} text="body" class="nr-search-icon" />
 				<input
 					bind:this={searchInput}
 					type="search"
@@ -215,7 +215,7 @@
 						<h3 class="nr-section-title">Quick start</h3>
 						<div class="nr-quick-grid" {@attach group('dim')}>
 							{#each filteredActions as action (action.id)}
-								{@const Icon = action.icon}
+								{@const Mark = action.icon}
 								<button
 									class="nr-quick-card"
 									{@attach lift('card')}
@@ -225,7 +225,7 @@
 										class="nr-quick-icon"
 										style="background-color: color-mix(in srgb, {action.color} 12%, transparent)"
 									>
-										<Icon class="h-5 w-5" style="color: {action.color}" />
+										<Icon icon={Mark} box={40} style="color: {action.color}" />
 									</div>
 									<div class="nr-quick-info">
 										<span class="nr-quick-label">{action.label}</span>
@@ -270,7 +270,7 @@
 						</div>
 					{:else if filteredTemplates.length === 0}
 						<div class="nr-tpl-empty">
-							<LayoutTemplate class="h-6 w-6" style="color: var(--text-muted)" />
+							<Icon icon={LayoutTemplate} text="footnote" style="color: var(--text-muted)" />
 							<span
 								>{search.trim() ? 'No templates match your search' : 'No templates available'}</span
 							>
@@ -278,7 +278,7 @@
 					{:else}
 						<div class="nr-tpl-grid" {@attach group('dim')}>
 							{#each filteredTemplates as template (template.id)}
-								{@const Icon = getIconForTemplate(template.icon)}
+								{@const Mark = getIconForTemplate(template.icon)}
 								<button
 									class="nr-tpl-card"
 									{@attach lift('card')}
@@ -290,7 +290,11 @@
 											template.category
 										)} 12%, transparent)"
 									>
-										<Icon class="h-4 w-4" style="color: {getCategoryColor(template.category)}" />
+										<Icon
+											icon={Mark}
+											text="body"
+											style="color: {getCategoryColor(template.category)}"
+										/>
 									</div>
 									<div class="nr-tpl-info">
 										<span class="nr-tpl-name">{template.displayName}</span>

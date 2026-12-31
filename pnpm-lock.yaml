@@ -137,9 +137,9 @@ importers:
       '@blobatar/svelte':
         specifier: ^2.7.0
         version: 2.7.0(blobatar@2.7.0)(svelte@5.57.0)
-      '@jis3r/icons':
-        specifier: ^2.7.0
-        version: 2.7.0(svelte@5.57.0)
+      '@lucide/svelte':
+        specifier: 1.96.0
+        version: 1.96.0(svelte@5.57.0)
       '@number-flow/svelte':
         specifier: ^0.3.9
         version: 0.3.9(svelte@5.57.0)
@@ -170,9 +170,6 @@ importers:
       cuelume:
         specifier: 0.2.2
         version: 0.2.2
-      lucide-svelte:
-        specifier: ^0.510.0
-        version: 0.510.0(svelte@5.57.0)
       marked:
         specifier: ^18.0.4
         version: 18.0.4
@@ -796,6 +793,9 @@ importers:
       '@blobatar/svelte':
         specifier: ^2.7.0
         version: 2.7.0(blobatar@2.7.0)(svelte@5.57.0)
+      '@lucide/svelte':
+        specifier: 1.96.0
+        version: 1.96.0(svelte@5.57.0)
       ansi_up:
         specifier: ^6.0.6
         version: 6.0.6
@@ -830,12 +830,12 @@ importers:
 
   packages/ui:
     dependencies:
+      '@lucide/svelte':
+        specifier: 1.96.0
+        version: 1.96.0(svelte@5.57.0)
       esm-env:
         specifier: ^1.2.2
         version: 1.2.2
-      lucide-svelte:
-        specifier: ^0.510.0
-        version: 0.510.0(svelte@5.57.0)
       melt:
         specifier: ^0.42.0
         version: 0.42.0(@floating-ui/dom@1.7.4)(svelte@5.57.0)
@@ -2004,6 +2004,11 @@ packages:
 
   '@levischuck/tiny-cbor@0.2.11':
     resolution: {integrity: sha512-llBRm4dT4Z89aRsm6u2oEZ8tfwL/2l6BwpZ7JcyieouniDECM5AqNgr/y08zalEIvW3RSK4upYyybDcmjXqAow==}
+
+  '@lucide/svelte@1.96.0':
+    resolution: {integrity: sha512-09vECdzXYnTJjpWJ4UXd0o8ASHncTxHi8nF9RyIx/E0s8JK51PQIbr2+Unbu8PpnDDR7PJmDEb9CktdepF/ulA==}
+    peerDependencies:
+      svelte: ^5
 
   '@lukeed/csprng@1.1.0':
     resolution: {integrity: sha512-Z7C/xXCiGWsg0KuKsHTKJxbWhpI3Vs5GwLfOean7MGyVFGqdRgBbAjOCh6u4bbjPc/8MJ2pZmK/0DLdCbivLDA==}
@@ -9635,6 +9640,10 @@ snapshots:
   '@kurkle/color@0.3.4': {}
 
   '@levischuck/tiny-cbor@0.2.11': {}
+
+  '@lucide/svelte@1.96.0(svelte@5.57.0)':
+    dependencies:
+      svelte: 5.57.0
 
   '@lukeed/csprng@1.1.0': {}
 

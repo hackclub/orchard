@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { tip } from '@orchardlabs/ui';
+	import { tip, Icon } from '@orchardlabs/ui';
 	import type { Snippet } from 'svelte';
-	import { Eye, EyeOff, Pencil } from 'lucide-svelte';
+	import { Eye, EyeOff, Pencil } from '@lucide/svelte';
 	import CopyButton from './CopyButton.svelte';
 
 	let {
@@ -55,15 +55,15 @@
 				onclick={() => (revealed = !revealed)}
 			>
 				<span class="swap" class:swap--on={revealed}>
-					<span class="icon icon--show"><Eye size={14} /></span>
-					<span class="icon icon--hide"><EyeOff size={14} /></span>
+					<span class="icon icon--show"><Icon icon={Eye} text="footnote" /></span>
+					<span class="icon icon--hide"><Icon icon={EyeOff} text="footnote" /></span>
 				</span>
 			</button>
 		{/if}
 		<CopyButton {value} label="Copy {name}" />
 		{#if onedit}
 			<button type="button" class="tool" aria-label="Edit {name}" onclick={onedit}>
-				<Pencil size={14} />
+				<Icon icon={Pencil} text="footnote" />
 			</button>
 		{/if}
 		{#if actions}{@render actions()}{/if}

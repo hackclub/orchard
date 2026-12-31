@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { CalendarRange } from 'lucide-svelte';
+  import { CalendarRange } from '@lucide/svelte';
   import { untrack } from 'svelte';
   import Button from '../forms/Button.svelte';
   import Field from '../forms/Field.svelte';

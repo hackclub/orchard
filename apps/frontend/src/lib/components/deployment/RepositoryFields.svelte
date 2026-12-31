@@ -24,8 +24,8 @@
 </script>
 
 <script lang="ts">
-	import { Field, Input, Menu, SearchPicker, SelectTrigger, Swap } from '@orchardlabs/ui';
-	import { GitBranch } from 'lucide-svelte';
+	import { Field, Input, Menu, SearchPicker, SelectTrigger, Swap, Icon } from '@orchardlabs/ui';
+	import { GitBranch } from '@lucide/svelte';
 	import SourcePath from '$lib/components/patterns/SourcePath.svelte';
 
 	let { source }: { source: RepositorySource } = $props();
@@ -87,6 +87,6 @@
 		createLabel={(typed) => `Use ${typed}`}
 		{...branch}
 	>
-		{#snippet leading()}<GitBranch size={15} class="text-muted" />{/snippet}
+		{#snippet leading()}<Icon icon={GitBranch} text="body" class="text-muted" />{/snippet}
 	</SearchPicker>
 </Field>

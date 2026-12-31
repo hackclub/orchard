@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { WrapText } from 'lucide-svelte';
+  import Icon from '../icons/Icon.svelte';
+  import { WrapText } from '@lucide/svelte';
   import { resize } from '../../motion/index';
   import { codeIcon } from './code-icon';
   import CopyButton from './CopyButton.svelte';
@@ -42,7 +43,7 @@
   );
   const marked = $derived(new Set(highlight));
   const heading = $derived(title ?? language);
-  const Icon = $derived(codeIcon(title, syntax, diff));
+  const Mark = $derived(codeIcon(title, syntax, diff));
   const lead = $derived(
     [lineNumbers && `${String(last).length}ch + var(--space-4)`, changes && '1ch + var(--space-3)']
       .filter(Boolean)
@@ -75,8 +76,7 @@
 >
   {#if heading}
     <figcaption class="head toolbar">
-      {#if title}<span class="icon"><Icon size={14} strokeWidth={1.75} aria-hidden="true" /></span
-        >{/if}
+      {#if title}<span class="icon"><Icon icon={Mark} text="footnote" /></span>{/if}
       <span class="name" {@attach tip(() => heading)}>{heading}</span>
       {#if title && language}<span class="language">{language}</span>{/if}
       <span class="actions">{@render actions()}</span>

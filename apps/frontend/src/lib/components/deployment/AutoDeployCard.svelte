@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Reveal from '$lib/components/Reveal.svelte';
 	import { rowMotion } from '$lib/utils/rows.svelte';
-	import { ExternalLink, Eye } from 'lucide-svelte';
+	import { ExternalLink, Eye } from '@lucide/svelte';
 	import {
 		Alert,
 		Button,
@@ -19,7 +19,8 @@
 		SettingsList,
 		SettingRow,
 		ActionRow,
-		tip
+		tip,
+		Icon
 	} from '@orchardlabs/ui';
 	import CopyButton from '$lib/components/ui/CopyButton.svelte';
 	import { fetchWebhookSecret } from '$lib/components/user-settings/git-connections';
@@ -271,7 +272,7 @@
 											href={run.logUrl}
 											target="_blank"
 											rel="noopener noreferrer"
-											aria-label="Open on GitHub"><ExternalLink size={14} /></a
+											aria-label="Open on GitHub"><Icon icon={ExternalLink} text="footnote" /></a
 										>
 									{/if}
 								</li>

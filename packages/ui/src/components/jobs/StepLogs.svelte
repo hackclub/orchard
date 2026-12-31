@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { RefreshCw } from 'lucide-svelte';
+  import { RefreshCw } from '@lucide/svelte';
   import { parseLogs } from '../data/log';
   import LogSurface from '../data/LogSurface.svelte';
   import LogView from '../data/LogView.svelte';

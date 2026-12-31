@@ -1,7 +1,7 @@
 <script lang="ts">
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import type { Service, ServiceFormState, ServicePortForm } from '$lib/types/deployment';
-	import { Plug } from 'lucide-svelte';
+	import { Plug } from '@lucide/svelte';
 	import { Alert, Button, Checkbox, Dialog, Field, Input } from '@orchardlabs/ui';
 	import { ModalIntro } from '$lib/components/ui';
 	import { publicPortOptions } from '$lib/stores';

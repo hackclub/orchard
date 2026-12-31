@@ -3,7 +3,7 @@
 	import { apiFetch } from '$lib/stores';
 	import { formatCpuMilli, formatMemoryBytes } from '$lib/quantity';
 	import { springRotate } from '$lib/utils/motion.svelte';
-	import { ChevronRight, RefreshCw } from 'lucide-svelte';
+	import { ChevronRight, RefreshCw } from '@lucide/svelte';
 	import {
 		CellFacts,
 		ItemLabel,
@@ -16,7 +16,8 @@
 		Table,
 		type TableColumn,
 		Swap,
-		tip
+		tip,
+		Icon
 	} from '@orchardlabs/ui';
 	import { Avatar, Stack } from '$lib/components/ui';
 	import { plural } from '$lib/components/admin/clusters';
@@ -164,7 +165,7 @@
 													on: 90
 												})}
 											>
-												<ChevronRight size={14} aria-hidden="true" />
+												<Icon icon={ChevronRight} text="footnote" />
 											</span>
 											<Avatar
 												user={{

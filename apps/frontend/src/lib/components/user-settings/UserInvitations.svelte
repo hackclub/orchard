@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { Building2 } from 'lucide-svelte';
+	import { Building2 } from '@lucide/svelte';
 	import type { PendingInvitation } from '$lib/stores';
 	import { pendingInvitations } from '$lib/stores';
-	import { Button, Card, List, ListRow, ToneTile, RemoteImg } from '@orchardlabs/ui';
+	import { Button, Card, List, ListRow, ToneTile, RemoteImg, Icon } from '@orchardlabs/ui';
 
 	let {
 		invitations,
@@ -46,7 +46,7 @@
 									onerror={() => (broken[invitation.id] = true)}
 								/>
 							{:else}
-								<Building2 size={16} />
+								<Icon icon={Building2} />
 							{/if}
 						</ToneTile>
 					{/snippet}

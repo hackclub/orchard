@@ -5,7 +5,7 @@
 	import { page } from '$app/stores';
 	import { SYMPTOM_PANELS, momentLink, releaseLink } from './permalink';
 	import { goto } from '$app/navigation';
-	import { Boxes, GitCommitHorizontal, Info, TriangleAlert } from 'lucide-svelte';
+	import { Boxes, GitCommitHorizontal, Info, TriangleAlert } from '@lucide/svelte';
 	import {
 		Button,
 		Dialog,
@@ -18,7 +18,8 @@
 		CapacityList,
 		capacityTone,
 		AlertStack,
-		LoadingBar
+		LoadingBar,
+		Icon
 	} from '@orchardlabs/ui';
 	import { LogViewer } from '$lib/components/ui';
 	import MetaList from '$lib/components/ui/MetaList.svelte';
@@ -715,7 +716,7 @@
 
 {#snippet infoTip(text: string)}
 	<Tooltip {text}>
-		<span class="info" role="img" aria-label={text}><Info size={14} /></span>
+		<span class="info" role="img" aria-label={text}><Icon icon={Info} text="footnote" /></span>
 	</Tooltip>
 {/snippet}
 
@@ -791,7 +792,7 @@
 	/>
 	{#if !metrics.loaded && metrics.error}
 		<EmptyState title="Metrics aren't available" description={metrics.error}>
-			{#snippet icon()}<TriangleAlert size={18} />{/snippet}
+			{#snippet icon()}<Icon icon={TriangleAlert} />{/snippet}
 			<Button variant="secondary" onclick={load}>Retry</Button>
 		</EmptyState>
 	{:else if !metrics.loaded}

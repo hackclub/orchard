@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { Box, Database, Timer, Sprout } from 'lucide-svelte';
+  import Icon from '../icons/Icon.svelte';
+  import { Box, Database, Timer, Sprout } from '@lucide/svelte';
   import RemoteImg from './RemoteImg.svelte';
   import { APP_HUES, hueOf } from './hue';
   import { identicon } from './identicon';
@@ -9,7 +10,7 @@
 
   const GLYPH = { deployment: Box, database: Database, job: Timer, project: Sprout };
   const Glyph = $derived(GLYPH[kind]);
-  const glyphSize = $derived({ xs: 12, sm: 12, md: 16, lg: 20 }[size]);
+  const BOX = { xs: 20, sm: 24, md: 28, lg: 44 };
   const hue = $derived(hueOf(name, APP_HUES));
   let failed = $state<string | null>(null);
 </script>
@@ -23,7 +24,7 @@
     <span
       class="glyph"
       style:--tile={hue === 'neutral' ? 'var(--neutral-solid)' : `var(--${hue}-solid)`}
-      ><Glyph size={glyphSize} strokeWidth={1.75} /></span
+      ><Icon icon={Glyph} box={BOX[size]} /></span
     >
   {/if}
 </span>

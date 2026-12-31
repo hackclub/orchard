@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { Card, Button, Dropdown, Alert, Spinner, Skeleton } from '@orchardlabs/ui';
+	import { Card, Button, Dropdown, Alert, Spinner, Skeleton, Icon } from '@orchardlabs/ui';
 	import { toasts } from '$lib/stores';
 	import Verdict from './Verdict.svelte';
-	import { Check } from 'lucide-svelte';
+	import { Check } from '@lucide/svelte';
 	import type { ToastInput, ToastPosition } from '$lib/stores/toast';
 
 	const POSITIONS: ToastPosition[] = [
@@ -97,13 +97,13 @@
 	<div class="grid grid-cols-2 gap-4">
 		<Verdict kind="do" note="Ink title, solid glyph.">
 			<span class="pill">
-				<span class="dot dot--solid"><Check size={14} strokeWidth={2.5} /></span>
+				<span class="dot dot--solid"><Icon icon={Check} text="footnote" weight="semibold" /></span>
 				<span class="ink">Signed in with your email</span>
 			</span>
 		</Verdict>
 		<Verdict kind="dont" note="Status-coloured title on the capsule.">
 			<span class="pill">
-				<span class="dot dot--tint"><Check size={14} strokeWidth={2.5} /></span>
+				<span class="dot dot--tint"><Icon icon={Check} text="footnote" weight="semibold" /></span>
 				<span class="ink ink--tone">Signed in with your email</span>
 			</span>
 		</Verdict>

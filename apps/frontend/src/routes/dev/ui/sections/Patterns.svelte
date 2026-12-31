@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Globe, GitBranch, GitCommitHorizontal, Plus, ExternalLink } from 'lucide-svelte';
+	import { Globe, GitBranch, GitCommitHorizontal, Plus, ExternalLink } from '@lucide/svelte';
 	import {
 		Metric,
 		Button,

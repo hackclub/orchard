@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Eye, EyeOff, Pencil } from 'lucide-svelte';
+	import { Eye, EyeOff, Pencil } from '@lucide/svelte';
 	import { gaze } from '@blobatar/svelte/gaze';
 	import 'blobatar/gaze.css';
 	import { decorativeMotion } from '$lib/utils/motion.svelte';

@@ -1,9 +1,10 @@
 <script lang="ts">
+  import Icon from '../../icons/Icon.svelte';
+  import { ChevronsUpDown } from '@lucide/svelte';
   import './controls.css';
   import { untrack } from 'svelte';
   import type { SelectProps } from '../../../contracts';
   import { ids, useField } from './field.svelte';
-  import Glyph from './Glyph.svelte';
   import { withHandlers } from './handlers';
   import Options, { type ListOption } from './Options.svelte';
   import Tip from './Tip.svelte';
@@ -164,7 +165,7 @@
         >
           {@render children?.()}
         </select>
-        <span class="chev"><Glyph name="chevrons" size={16} /></span>
+        <span class="chev"><Icon icon={ChevronsUpDown} text="body" /></span>
       </span>
     {/snippet}
   </Options>

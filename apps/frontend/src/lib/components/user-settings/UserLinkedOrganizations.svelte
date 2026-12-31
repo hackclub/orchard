@@ -2,7 +2,7 @@
 	import { presence, swap } from '$lib/utils/transitions';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
-	import { Building2, ExternalLink, Unlink } from 'lucide-svelte';
+	import { Building2, ExternalLink, Unlink } from '@lucide/svelte';
 	import { apiFetch, toasts } from '$lib/stores';
 	import {
 		Badge,
@@ -13,7 +13,8 @@
 		List,
 		ListRow,
 		ToneTile,
-		RemoteImg
+		RemoteImg,
+		Icon
 	} from '@orchardlabs/ui';
 
 	interface LinkedOrganization {
@@ -115,7 +116,7 @@
 										onerror={() => (broken[link.id] = true)}
 									/>
 								{:else}
-									<Building2 size={16} />
+									<Icon icon={Building2} />
 								{/if}
 							</ToneTile>
 						{/snippet}

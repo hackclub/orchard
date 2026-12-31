@@ -24,7 +24,7 @@
 		MoreHorizontal,
 		PenLine,
 		Trash2
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import {
 		Badge,
 		Menu,
@@ -33,7 +33,8 @@
 		Table,
 		type TableColumn,
 		RelativeTime,
-		tip
+		tip,
+		Icon
 	} from '@orchardlabs/ui';
 	import {
 		formatFileSize,
@@ -250,11 +251,11 @@
 					>
 						<span>{label}</span>
 						{#if sort?.key === key && sort.dir === 'asc'}
-							<ChevronUp size={14} aria-hidden="true" />
+							<Icon icon={ChevronUp} text="footnote" />
 						{:else if sort?.key === key}
-							<ChevronDown size={14} aria-hidden="true" />
+							<Icon icon={ChevronDown} text="footnote" />
 						{:else}
-							<ChevronsUpDown size={14} aria-hidden="true" class="sort-idle" />
+							<Icon icon={ChevronsUpDown} text="footnote" class="sort-idle" />
 						{/if}
 					</button>
 				{:else if col.id === 'mode'}
@@ -299,7 +300,7 @@
 					{@const Glyph = iconFor(entry)}
 					<span class="name" class:name--dim={isDanglingLink(entry) || isHiddenName(entry.name)}>
 						<span class="glyph" class:glyph--folder={opensAsFolder(entry)}>
-							<Glyph size={16} aria-hidden="true" />
+							<Icon icon={Glyph} text="body" />
 						</span>
 						<span class="label-text" {@attach tip(() => entry.name)}>{entry.name}</span>
 						{#if entry.kind === 'symlink' && entry.linkTo && layout !== 'narrow'}
@@ -350,7 +351,7 @@
 									aria-label="Actions for {entry.name}"
 									{...attrs}
 								>
-									<MoreHorizontal size={16} aria-hidden="true" />
+									<Icon icon={MoreHorizontal} text="body" />
 								</button>
 							{/snippet}
 							{#if opensAsFolder(entry)}

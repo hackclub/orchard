@@ -29,7 +29,9 @@
 		Breadcrumbs,
 		Page,
 		Swap,
-		FilePicker
+		FilePicker,
+		Icon,
+		GithubMark
 	} from '@orchardlabs/ui';
 	import { Avatar, DisclosureGroup, RowList, Stack } from '$lib/components/ui';
 	import { parseRepoInput } from '$lib/utils/repo-input';
@@ -50,7 +52,6 @@
 		BookMarked,
 		Container,
 		GitBranch,
-		Github,
 		Globe,
 		Lock,
 		Network,
@@ -58,7 +59,7 @@
 		Radio,
 		ShieldCheck,
 		ImagePlus
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import ProjectSwitcher from '$lib/components/ProjectSwitcher.svelte';
 	import { EnvironmentSwitcher } from '$lib/components/environment';
 	import RepositoryFields, {
@@ -106,7 +107,7 @@
 	];
 	const SOURCE_OPTIONS = [
 		{ value: 'image', label: 'Image', icon: Container },
-		{ value: 'github', label: 'GitHub', icon: Github },
+		{ value: 'github', label: 'GitHub', icon: GithubMark },
 		{ value: 'git', label: 'Git', icon: GitBranch }
 	];
 	const REACH_OPTIONS: DropdownOption[] = [
@@ -1296,13 +1297,13 @@
 
 {#snippet lock(option: DropdownOption)}
 	{#if listedRepos.find((r) => r.full_name === option.value)?.private}
-		<Lock size={13} class="text-faint" aria-label="Private" />
+		<Icon icon={Lock} text="footnote" class="text-faint" aria-label="Private" />
 	{/if}
 {/snippet}
 
 {#snippet gitLock(option: DropdownOption)}
 	{#if git?.repos.find((r) => r.id === option.value)?.private}
-		<Lock size={13} class="text-faint" aria-label="Private" />
+		<Icon icon={Lock} text="footnote" class="text-faint" aria-label="Private" />
 	{/if}
 {/snippet}
 
@@ -1353,7 +1354,7 @@
 {/snippet}
 
 {#snippet repoGlyph()}
-	<BookMarked size={15} class="text-muted" />
+	<Icon icon={BookMarked} text="body" class="text-muted" />
 {/snippet}
 
 {#snippet defaultTag(option: DropdownOption)}
@@ -1556,8 +1557,10 @@
 								onclick={() => appIconInput?.click()}
 							>
 								{#snippet leading()}
-									{#if appIconPreview}<img src={appIconPreview} alt="" />{:else}<ImagePlus
-											size={18}
+									{#if appIconPreview}<img src={appIconPreview} alt="" />{:else}<Icon
+											icon={ImagePlus}
+											text="body"
+											weight="medium"
 										/>{/if}
 								{/snippet}
 								{appIconFile ? 'Change app picture' : 'Add app picture'}

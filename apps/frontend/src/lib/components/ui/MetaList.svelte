@@ -1,9 +1,15 @@
 <script lang="ts">
-	import { tip } from '@orchardlabs/ui';
+	import { tip, Icon } from '@orchardlabs/ui';
 	import type { Snippet } from 'svelte';
-	import type { Icon } from './types';
+	import type { Icon as IconSource } from './types';
 
-	type Item = { label: string; icon?: Icon; href?: string; mono?: boolean; external?: boolean };
+	type Item = {
+		label: string;
+		icon?: IconSource;
+		href?: string;
+		mono?: boolean;
+		external?: boolean;
+	};
 
 	let { items, leading = undefined }: { items: Item[]; leading?: Snippet } = $props();
 </script>
@@ -19,14 +25,14 @@
 				target={item.external ? '_blank' : undefined}
 				rel={item.external ? 'noopener noreferrer' : undefined}
 			>
-				{#if Glyph}<Glyph size={14} aria-hidden="true" />{/if}
+				{#if Glyph}<Icon icon={Glyph} text="footnote" />{/if}
 				<span class="label" class:label--mono={item.mono} {@attach tip(() => item.label)}
 					>{item.label}</span
 				>
 			</a>
 		{:else}
 			<span class="item">
-				{#if Glyph}<Glyph size={14} aria-hidden="true" />{/if}
+				{#if Glyph}<Icon icon={Glyph} text="footnote" />{/if}
 				<span class="label" class:label--mono={item.mono} {@attach tip(() => item.label)}
 					>{item.label}</span
 				>

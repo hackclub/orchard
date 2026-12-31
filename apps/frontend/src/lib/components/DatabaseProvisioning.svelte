@@ -1,10 +1,9 @@
 <script lang="ts">
 	import { presence } from '$lib/utils/transitions';
 	import { onMount, onDestroy } from 'svelte';
-	import { Check, X, Loader2, Database, ChevronDown } from 'lucide-svelte';
-	import TriangleAlertIcon from '$lib/components/icons/TriangleAlertIcon.svelte';
+	import { Check, X, Loader2, Database, ChevronDown, TriangleAlert } from '@lucide/svelte';
 	import { apiFetch, selectedOrganization, subscribeOrgEvents } from '$lib/stores';
-	import { Progress, StatusDot, statusMeta, tip } from '@orchardlabs/ui';
+	import { Progress, StatusDot, statusMeta, tip, Icon } from '@orchardlabs/ui';
 
 	type StepStatus = 'pending' | 'running' | 'done' | 'error';
 	interface Step {
@@ -273,11 +272,11 @@
 		<div class="prov-title-row">
 			<div class="prov-icon" data-status={overallStatus}>
 				{#if overallStatus === 'ready'}
-					<Check class="h-4 w-4" />
+					<Icon icon={Check} text="body" />
 				{:else if overallStatus === 'failed'}
-					<X class="h-4 w-4" />
+					<Icon icon={X} text="body" />
 				{:else}
-					<Database class="h-4 w-4" />
+					<Icon icon={Database} text="body" />
 				{/if}
 			</div>
 			<div class="prov-title-text">
@@ -313,7 +312,7 @@
 
 	{#if loading && !data}
 		<div class="prov-loading">
-			<Loader2 class="h-5 w-5 animate-spin" /> Loading provisioning status…
+			<Icon icon={Loader2} class="animate-spin" /> Loading provisioning status…
 		</div>
 	{:else if error}
 		<div class="prov-error">{error}</div>
@@ -323,11 +322,11 @@
 				<div class="prov-step prov-step-{step.status}">
 					<div class="prov-step-icon" data-status={step.status}>
 						{#if step.status === 'done'}
-							<Check class="h-3.5 w-3.5" />
+							<Icon icon={Check} text="footnote" />
 						{:else if step.status === 'error'}
-							<X class="h-3.5 w-3.5" />
+							<Icon icon={X} text="footnote" />
 						{:else if step.status === 'running'}
-							<Loader2 class="h-3.5 w-3.5 animate-spin" />
+							<Icon icon={Loader2} text="footnote" class="animate-spin" />
 						{:else}
 							<StatusDot meta={statusMeta('neutral', 'Pending')} size={8} />
 						{/if}
@@ -348,8 +347,10 @@
 		{#if data.hasImport && (data.importLogs || data.importPod)}
 			<div class="prov-panel">
 				<button class="prov-panel-header" onclick={() => (logsOpen = !logsOpen)} type="button">
-					<ChevronDown
-						class="h-3.5 w-3.5 prov-chev"
+					<Icon
+						icon={ChevronDown}
+						text="footnote"
+						class="prov-chev"
 						style={logsOpen ? '' : 'transform: rotate(-90deg)'}
 					/>
 					<span class="prov-panel-title">Migration logs</span>
@@ -384,11 +385,13 @@
 					onclick={() => (warningsOpen = !warningsOpen)}
 					type="button"
 				>
-					<ChevronDown
-						class="h-3.5 w-3.5 prov-chev"
+					<Icon
+						icon={ChevronDown}
+						text="footnote"
+						class="prov-chev"
 						style={warningsOpen ? '' : 'transform: rotate(-90deg)'}
 					/>
-					<TriangleAlertIcon size={14} animate={true} class="prov-warn-head-icon" />
+					<Icon icon={TriangleAlert} text="footnote" class="prov-warn-head-icon" />
 					<span class="prov-panel-title">Warning</span>
 					<span class="prov-panel-sub">
 						{warnings.length}
@@ -403,7 +406,7 @@
 							{@const rawOpen = expandedWarningRaw.has(wid)}
 							<div class="prov-warn">
 								<div class="prov-warn-icon" aria-hidden="true">
-									<TriangleAlertIcon size={16} animate={true} />
+									<Icon icon={TriangleAlert} text="body" />
 								</div>
 								<div class="prov-warn-body">
 									<div class="prov-warn-head-row">

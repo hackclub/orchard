@@ -8,7 +8,9 @@
 		Badge,
 		Breadcrumbs,
 		SearchPicker,
-		Checkbox
+		Checkbox,
+		Icon,
+		GithubMark
 	} from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
@@ -20,7 +22,7 @@
 		buildBasePath,
 		type ProjectContext
 	} from '$lib/stores';
-	import { Loader2, FileText, Github } from 'lucide-svelte';
+	import { Loader2, FileText } from '@lucide/svelte';
 	import ProjectSwitcher from '$lib/components/ProjectSwitcher.svelte';
 	import { EnvironmentSwitcher } from '$lib/components/environment';
 	import { parseRepoInput } from '$lib/utils/repo-input';
@@ -279,7 +281,9 @@
 
 <div class="cs-page page-measure">
 	{#if loading}
-		<div class="cs-loader"><Loader2 class="h-5 w-5 animate-spin" /> Loading project…</div>
+		<div class="cs-loader">
+			<Icon icon={Loader2} text="callout" class="animate-spin" /> Loading project…
+		</div>
 	{:else if error}
 		<div class="cs-warning">
 			<p class="cs-warning-title">Couldn't load project</p>
@@ -307,7 +311,8 @@
 
 		<div class="cs-main-card">
 			<div class="cs-source-row">
-				<span class="cs-source-label"><Github class="h-3.5 w-3.5" /> GitHub source</span>
+				<span class="cs-source-label"><Icon icon={GithubMark} text="footnote" /> GitHub source</span
+				>
 			</div>
 
 			<div class="cs-owner-row">
@@ -351,8 +356,8 @@
 						onclear={clearRepoSelection}
 						width="24rem"
 					>
-						{#snippet leading()}<Github size={15} />{/snippet}
-						{#snippet optionLeading()}<Github size={15} />{/snippet}
+						{#snippet leading()}<Icon icon={GithubMark} text="body" />{/snippet}
+						{#snippet optionLeading()}<Icon icon={GithubMark} text="body" />{/snippet}
 						{#snippet trailing(option)}
 							{#if privateRepos.has(option.value)}<Badge tone="neutral">Private</Badge>{/if}
 						{/snippet}
@@ -430,7 +435,7 @@
 						loading={submitting}
 						disabled={submitting || !selectedRepo}
 					>
-						{#if !submitting}<FileText class="h-3.5 w-3.5" />{/if}
+						{#if !submitting}<Icon icon={FileText} text="footnote" />{/if}
 						Deploy stack
 					</Button>
 				</div>

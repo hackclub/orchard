@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
-	import { Activity, MoreHorizontal, Plus, Power, Star, Trash2 } from 'lucide-svelte';
+	import { Activity, MoreHorizontal, Plus, Power, Star, Trash2 } from '@lucide/svelte';
 	import { toasts } from '$lib/stores';
 	import {
 		CellFacts,

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Box, Database, Folder, Plus, Timer, Trash2 } from 'lucide-svelte';
+	import { Box, Database, Folder, Plus, Timer, Trash2 } from '@lucide/svelte';
 	import {
 		ItemLabel,
 		Card,
@@ -14,7 +14,8 @@
 		RelativeTime,
 		Monogram,
 		Breadcrumbs,
-		AvatarStack
+		AvatarStack,
+		Icon
 	} from '@orchardlabs/ui';
 	import Table, { type TableColumn, type TableSort } from '$lib/components/ui/Table.svelte';
 	import EnvVarRow from '$lib/components/ui/EnvVarRow.svelte';
@@ -297,9 +298,9 @@ await app.listen({ port: Number(process.env.PORT ?? 3000) });
 		>
 			{#snippet cell(r, col)}
 				{#if col.id === 'name'}
-					{@const Icon = KIND_ICON[r.kind]}
+					{@const Mark = KIND_ICON[r.kind]}
 					<span class="flex min-w-0 items-center gap-2">
-						<span class="flex shrink-0 text-faint"><Icon size={16} /></span>
+						<span class="flex shrink-0 text-faint"><Icon icon={Mark} text="body" /></span>
 						<span class="truncate font-medium text-fg">{r.name}</span>
 					</span>
 				{:else if col.id === 'status'}

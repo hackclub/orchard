@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import { KeyRound, Plus, Trash2 } from 'lucide-svelte';
+	import { KeyRound, Plus, Trash2 } from '@lucide/svelte';
 	import {
 		Button,
 		Card,
@@ -13,7 +13,8 @@
 		SettingRow,
 		SettingsList,
 		ToneTile,
-		tip
+		tip,
+		Icon
 	} from '@orchardlabs/ui';
 	import { ModalIntro } from '$lib/components/ui';
 	import CopyButton from '$lib/components/ui/CopyButton.svelte';
@@ -147,7 +148,7 @@
 						/>
 					{/snippet}
 					<ListRow flush presence title={token.name} subtitle={tokenDetail(token)} actions={revoke}>
-						{#snippet leading()}<ToneTile size={32}><KeyRound size={16} /></ToneTile>{/snippet}
+						{#snippet leading()}<ToneTile size={32}><Icon icon={KeyRound} /></ToneTile>{/snippet}
 					</ListRow>
 				{/each}
 			</List>

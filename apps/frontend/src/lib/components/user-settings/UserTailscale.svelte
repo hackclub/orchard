@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Globe } from 'lucide-svelte';
+	import { Globe } from '@lucide/svelte';
 	import {
 		Button,
 		Card,
@@ -9,7 +9,8 @@
 		List,
 		ListRow,
 		SecretInput,
-		ToneTile
+		ToneTile,
+		Icon
 	} from '@orchardlabs/ui';
 	import { ModalIntro } from '$lib/components/ui';
 
@@ -60,7 +61,7 @@
 	{#if !tailscaleLoading && tailscaleLinked}
 		<List inset={false} label="Tailnet">
 			<ListRow flush pinned title={tailscaleTailnet ?? ''}>
-				{#snippet leading()}<ToneTile size={32}><Globe size={16} /></ToneTile>{/snippet}
+				{#snippet leading()}<ToneTile size={32}><Icon icon={Globe} /></ToneTile>{/snippet}
 				{#snippet actions()}
 					<Button size="sm" variant="ghost" loading={unlinkingTailscale} onclick={onUnlink}
 						>Disconnect</Button

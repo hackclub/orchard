@@ -6,15 +6,14 @@
 		Ellipsis,
 		FolderInput,
 		GitCommitHorizontal,
-		Github,
 		Globe,
 		ImagePlus,
 		Loader2,
 		Pencil,
 		Square,
 		Trash2
-	} from 'lucide-svelte';
-	import { Play, RefreshCw } from '@jis3r/icons';
+	} from '@lucide/svelte';
+	import { Play, RefreshCw } from '@lucide/svelte';
 	import { motionStagger, springCollapse } from '$lib/utils/motion.svelte';
 	import { formatRelativeTime } from '$lib/utils/format';
 	import { ingressUrl } from '$lib/ingress-url';
@@ -29,7 +28,9 @@
 		type StatusMeta,
 		Tooltip,
 		statusMeta,
-		tip
+		tip,
+		Icon,
+		GithubMark
 	} from '@orchardlabs/ui';
 	import { headerVerdict } from './verdict';
 	import { releaseLink } from './observe/permalink';
@@ -198,7 +199,10 @@
 			{/if}
 		{:else if stopped}
 			<Button variant="primary" onclick={onStart} disabled={starting || _isBuilding}>
-				{#if starting}<Loader2 size={16} class="animate-spin" />{:else}<Play size={16} />{/if}
+				{#if starting}<Icon icon={Loader2} text="body" class="animate-spin" />{:else}<Icon
+						icon={Play}
+						text="body"
+					/>{/if}
 				<span>{pendingPush ? 'Build and start' : 'Start'}</span>
 			</Button>
 		{:else}
@@ -208,9 +212,9 @@
 				disabled={restarting || stopping}
 				onmouseenter={() => onTriggerActionAnim('restart')}
 			>
-				{#if restarting}<Loader2 size={16} class="animate-spin" />{:else}<Play
-						size={16}
-						animate={actionAnim.restart ?? false}
+				{#if restarting}<Icon icon={Loader2} text="body" class="animate-spin" />{:else}<Icon
+						icon={Play}
+						text="body"
 					/>{/if}
 				<span>Restart</span>
 			</Button>
@@ -221,9 +225,9 @@
 					disabled={rebuilding || _isBuilding}
 					onmouseenter={() => onTriggerActionAnim('redeploy')}
 				>
-					{#if rebuilding}<Loader2 size={16} class="animate-spin" />{:else}<RefreshCw
-							size={16}
-							animate={actionAnim.redeploy ?? false}
+					{#if rebuilding}<Icon icon={Loader2} text="body" class="animate-spin" />{:else}<Icon
+							icon={RefreshCw}
+							text="body"
 						/>{/if}
 					<span>Redeploy</span>
 				</Button>
@@ -276,7 +280,7 @@
 				target="_blank"
 				rel="noopener noreferrer"
 			>
-				<Globe size={14} aria-hidden="true" />
+				<Icon icon={Globe} text="footnote" />
 				<span class="dh-domain-host" {@attach tip(() => primaryDomain.host)}
 					>{primaryDomain.host}</span
 				>
@@ -312,12 +316,12 @@
 					target="_blank"
 					rel="noopener noreferrer"
 				>
-					{#if repoLabel}<Github size={14} aria-hidden="true" />{/if}
+					{#if repoLabel}<Icon icon={GithubMark} text="footnote" />{/if}
 					{#if _activeBuild?.branch || branch}
 						<span class="dh-mono dh-branch">{_activeBuild?.branch || branch}</span>
 					{/if}
 					{#if shortSha}
-						<GitCommitHorizontal size={14} aria-hidden="true" />
+						<Icon icon={GitCommitHorizontal} text="footnote" />
 						<span class="dh-mono">{shortSha}</span>
 					{:else if _commitLead && !repoLabel}
 						<span class="dh-mono dh-image" {@attach tip(() => _commitLead)}>{_commitLead}</span>

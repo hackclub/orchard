@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { Check, Download, Ellipsis, Palette, Trash2, Upload } from 'lucide-svelte';
+	import { Check, Download, Ellipsis, Palette, Trash2, Upload } from '@lucide/svelte';
 	import { themeStore, type SavedTheme } from '$lib/stores/theme';
 	import { toasts, projectGradientEnabled } from '$lib/stores';
 	import { specChip } from '$lib/theme/generate';
@@ -27,7 +27,8 @@
 		SettingRow,
 		SettingsList,
 		SwatchPicker,
-		FilePicker
+		FilePicker,
+		Icon
 	} from '@orchardlabs/ui';
 	import { ModalIntro } from '$lib/components/ui';
 
@@ -189,7 +190,7 @@
 						<span class="chip" style:background-image={specChip(theme.spec, $activeScheme)}></span>
 					{/snippet}
 					{#snippet trailing()}
-						{#if applied}<Check size={16} class="text-accent" />{/if}
+						{#if applied}<Icon icon={Check} text="body" class="text-accent" />{/if}
 					{/snippet}
 					{#snippet actions()}
 						<Button

@@ -2,7 +2,7 @@
 	import Reveal from '$lib/components/Reveal.svelte';
 	import { group, lift } from '@orchardlabs/ui/motion';
 	import { rowMotion } from '$lib/utils/rows.svelte';
-	import { Button, Input, Badge, EmptyState, Skeleton, tip } from '@orchardlabs/ui';
+	import { Button, Input, Badge, EmptyState, Skeleton, tip, Icon } from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
@@ -17,7 +17,7 @@
 		Bot,
 		Plus,
 		Trash2
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 
 	interface Template {
@@ -212,7 +212,7 @@
 		</div>
 	{:else}
 		<button onclick={() => goto(`/${orgSlug}/projects/${projectSlug}`)} class="tpl-back">
-			<ArrowLeft class="h-4 w-4" />
+			<Icon icon={ArrowLeft} text="body" />
 			Back to project
 		</button>
 
@@ -223,7 +223,7 @@
 			</div>
 			<div class="tpl-header-actions">
 				<Button variant="primary" href="/{orgSlug}/projects/{projectSlug}/templates/new">
-					<Plus class="h-4 w-4" />
+					<Icon icon={Plus} text="body" />
 					Create template
 				</Button>
 			</div>
@@ -233,7 +233,7 @@
 			<h2 class="tpl-section-title">Browse templates</h2>
 			<div class="tpl-toolbar">
 				<div class="tpl-search-wrap">
-					<Search class="h-4 w-4 tpl-search-icon" />
+					<Icon icon={Search} text="body" class="tpl-search-icon" />
 					<Input
 						type="search"
 						placeholder="Search templates"
@@ -266,14 +266,14 @@
 		{#if filteredTemplates.length === 0}
 			<Reveal still={moves.still}>
 				<EmptyState title="No templates found">
-					{#snippet icon()}<LayoutTemplate size={28} />{/snippet}
+					{#snippet icon()}<Icon icon={LayoutTemplate} />{/snippet}
 				</EmptyState>
 			</Reveal>
 		{:else}
 			<Reveal still={moves.still}>
 				<div class="tpl-grid" {@attach moves.reflow} {@attach group('dim')}>
 					{#each filteredTemplates as template (template.id)}
-						{@const Icon = getIconForTemplate(template.icon)}
+						{@const Mark = getIconForTemplate(template.icon)}
 						<a
 							in:moves.arrive
 							out:moves.depart
@@ -283,7 +283,7 @@
 						>
 							<div class="tpl-card-top">
 								<div data-tile class="tpl-card-icon">
-									<Icon class="h-5 w-5" />
+									<Icon icon={Mark} box={44} />
 								</div>
 								<div class="tpl-card-top-right">
 									{#if template.category}
@@ -297,7 +297,7 @@
 											onclick={(e) => confirmDelete(template, e)}
 											{@attach tip('Delete template')}
 										>
-											<Trash2 class="h-3.5 w-3.5" />
+											<Icon icon={Trash2} text="footnote" />
 										</button>
 									{/if}
 								</div>

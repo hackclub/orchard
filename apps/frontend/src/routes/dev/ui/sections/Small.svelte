@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Search } from 'lucide-svelte';
+	import { Search } from '@lucide/svelte';
 	import {
 		Card,
 		Button,
@@ -10,11 +10,12 @@
 		Dialog,
 		MiddleTruncate,
 		ToneTile,
-		Monogram
+		Monogram,
+		Icon
 	} from '@orchardlabs/ui';
 	import CopyButton from '$lib/components/ui/CopyButton.svelte';
 	import { statusMeta } from '$lib/components/ui/status';
-	import { Check, KeyRound } from 'lucide-svelte';
+	import { Check, KeyRound } from '@lucide/svelte';
 
 	let modalOpen = $state(false);
 </script>
@@ -56,9 +57,9 @@
 			<Divider label="or" />
 		</div>
 		<div class="flex items-center gap-3">
-			<ToneTile tone="accent" size={32}><KeyRound size={16} /></ToneTile>
-			<ToneTile tone="success" solid size={40}><Check size={18} strokeWidth={2.5} /></ToneTile>
-			<ToneTile tone="error" size={32}><KeyRound size={16} /></ToneTile>
+			<ToneTile tone="accent" size={32}><Icon icon={KeyRound} /></ToneTile>
+			<ToneTile tone="success" solid size={40}><Icon icon={Check} /></ToneTile>
+			<ToneTile tone="error" size={32}><Icon icon={KeyRound} /></ToneTile>
 			<Monogram name="Northwind" size="sm" />
 			<Monogram name="Northwind" />
 			<Monogram name="Northwind" size="lg" />

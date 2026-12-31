@@ -1,8 +1,8 @@
 <script lang="ts">
 	import '$lib/components/ui/overlay-motion';
 	import type { Snippet } from 'svelte';
-	import { AlertTriangle, Trash2 } from 'lucide-svelte';
-	import { ConfirmDialog, ToneTile } from '@orchardlabs/ui';
+	import { AlertTriangle, Trash2 } from '@lucide/svelte';
+	import { ConfirmDialog, ToneTile, Icon } from '@orchardlabs/ui';
 
 	interface Props {
 		open: boolean;
@@ -30,7 +30,7 @@
 </script>
 
 {#snippet media()}
-	<ToneTile tone={danger ? 'error' : 'warning'} size={44}><Glyph size={20} /></ToneTile>
+	<ToneTile tone={danger ? 'error' : 'warning'} size={44}><Icon icon={Glyph} /></ToneTile>
 {/snippet}
 
 {#snippet markup()}

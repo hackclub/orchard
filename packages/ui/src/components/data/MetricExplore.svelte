@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { X } from 'lucide-svelte';
+  import { X } from '@lucide/svelte';
   import { setContext, type Snippet } from 'svelte';
   import '../overlays/overlays.css';
   import IconButton from '../forms/IconButton.svelte';

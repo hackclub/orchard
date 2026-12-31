@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { tileSize } from '../../tokens/corner';
+  import { TILE, tileSize } from '../../tokens/corner';
+  import { holdIcons } from '../icons/icon';
   import type { ToneTileProps } from './types';
 
   let {
@@ -12,6 +13,8 @@
   }: ToneTileProps = $props();
 
   const box = $derived(tileSize(size));
+
+  holdIcons(() => TILE[box]);
 </script>
 
 <span

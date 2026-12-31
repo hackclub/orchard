@@ -1,10 +1,11 @@
 <script lang="ts">
+  import Icon from '../icons/Icon.svelte';
   import type { IconComponent } from '../../contracts';
 
   let {
     title,
     image = undefined,
-    icon: Icon = undefined,
+    icon: Mark = undefined,
     size = 'sm'
   }: { title: string; image?: string | null; icon?: IconComponent; size?: 'sm' | 'md' } = $props();
 
@@ -14,8 +15,8 @@
 <span class="mark mark--{size}" aria-hidden="true" data-tile>
   {#if image && failed !== image}
     <img src={image} alt="" decoding="async" onerror={() => (failed = image)} />
-  {:else if Icon}
-    <Icon size={size === 'md' ? 16 : 12} strokeWidth={2} />
+  {:else if Mark}
+    <Icon icon={Mark} text={size === 'md' ? 'body' : 'micro'} />
   {:else}
     {[...title][0]?.toUpperCase()}
   {/if}

@@ -1,8 +1,17 @@
 <script lang="ts">
 	import Reveal from '$lib/components/Reveal.svelte';
 	import { rowMotion } from '$lib/utils/rows.svelte';
-	import { HardDrive, Plus } from 'lucide-svelte';
-	import { Button, Card, EmptyState, Input, Switch, FormActions, Swap } from '@orchardlabs/ui';
+	import { HardDrive, Plus } from '@lucide/svelte';
+	import {
+		Button,
+		Card,
+		EmptyState,
+		Input,
+		Switch,
+		FormActions,
+		Swap,
+		Icon
+	} from '@orchardlabs/ui';
 	import { RowList } from '$lib/components/ui';
 
 	import type { VolumeObservation } from '$lib/types/deployment';
@@ -126,7 +135,7 @@
 		<Swap key={volumes.length === 0}>
 			{#if volumes.length === 0}
 				<EmptyState title="No volumes">
-					{#snippet icon()}<HardDrive size={18} />{/snippet}
+					{#snippet icon()}<Icon icon={HardDrive} />{/snippet}
 					<Button variant="secondary" icon={Plus} onclick={addVolume}>Add volume</Button>
 				</EmptyState>
 			{:else}

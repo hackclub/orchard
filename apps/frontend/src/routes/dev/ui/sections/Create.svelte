@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Container, Github } from 'lucide-svelte';
+	import { Container } from '@lucide/svelte';
 	import {
 		Card,
 		Badge,
@@ -17,7 +17,8 @@
 		ProductHeader,
 		Dock,
 		type DockItem,
-		FeatureHero
+		FeatureHero,
+		GithubMark
 	} from '@orchardlabs/ui';
 	import Stack from '$lib/components/ui/Stack.svelte';
 	import ResourceList from '$lib/components/patterns/ResourceList.svelte';
@@ -48,7 +49,7 @@
 			id: 'github',
 			label: 'GitHub repo',
 			hint: 'Deploy straight from your code',
-			icon: Github,
+			icon: GithubMark,
 			tone: 'ink',
 			badge: 'Fastest'
 		},

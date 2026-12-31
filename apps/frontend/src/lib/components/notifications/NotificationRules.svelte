@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Reveal from '$lib/components/Reveal.svelte';
-	import { KeyRound, Plus, Trash2, VolumeX, Webhook } from 'lucide-svelte';
+	import { KeyRound, Plus, Trash2, VolumeX, Webhook } from '@lucide/svelte';
 	import {
 		Badge,
 		Button,
@@ -17,7 +17,8 @@
 		List,
 		ListRow,
 		SecretString,
-		ToneTile
+		ToneTile,
+		Icon
 	} from '@orchardlabs/ui';
 	import { ModalIntro, Stack } from '$lib/components/ui';
 	import { emailEnabled, toasts } from '$lib/stores';
@@ -258,7 +259,7 @@
 					title={rule.channel.name}
 					subtitle={`${rule.mode === 'mute' ? 'Muted for' : 'Gets'} ${summarize(rule)}`}
 				>
-					{#snippet leading()}<ToneTile size={32}><Glyph size={16} /></ToneTile>{/snippet}
+					{#snippet leading()}<ToneTile size={32}><Icon icon={Glyph} /></ToneTile>{/snippet}
 					{#snippet titleSuffix()}
 						{#if rule.inherited}<Badge>{sourceLabel(rule)}</Badge>{/if}
 						{#if !rule.enabled || !rule.channel.enabled}

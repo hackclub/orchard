@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Reveal from '$lib/components/Reveal.svelte';
-	import { Ellipsis, GitBranch, KeyRound, Link, Plus, Trash2 } from 'lucide-svelte';
+	import { Ellipsis, GitBranch, KeyRound, Link, Plus, Trash2 } from '@lucide/svelte';
 	import {
 		Button,
 		Card,

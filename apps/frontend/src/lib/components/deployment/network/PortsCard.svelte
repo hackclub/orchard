@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Ellipsis, EthernetPort, MonitorSmartphone, PenLine, Plus, Trash2 } from 'lucide-svelte';
+	import { Ellipsis, EthernetPort, MonitorSmartphone, PenLine, Plus, Trash2 } from '@lucide/svelte';
 	import {
 		Badge,
 		Button,
@@ -10,7 +10,8 @@
 		Widget,
 		List,
 		ListRow,
-		ToneTile
+		ToneTile,
+		Icon
 	} from '@orchardlabs/ui';
 	import CopyButton from '$lib/components/ui/CopyButton.svelte';
 	import PublicAddressLine from './PublicAddressLine.svelte';
@@ -71,9 +72,7 @@
 				{@const busy = !!entry.port.id && busyPortId === entry.port.id}
 				<ListRow flush pinned presence title="Port {entry.port.targetPort}">
 					{#snippet leading()}
-						<ToneTile tone="neutral" solid size={32}
-							><EthernetPort size={15} strokeWidth={2.25} /></ToneTile
-						>
+						<ToneTile tone="neutral" solid size={32}><Icon icon={EthernetPort} /></ToneTile>
 					{/snippet}
 					{#snippet titleSuffix()}
 						<Badge>{(entry.port.protocol || 'TCP').toUpperCase()}</Badge>
@@ -145,9 +144,7 @@
 			{#if tailnet.enabled}
 				<ListRow flush pinned title="Tailscale">
 					{#snippet leading()}
-						<ToneTile tone="neutral" solid size={32}
-							><MonitorSmartphone size={15} strokeWidth={2.25} /></ToneTile
-						>
+						<ToneTile tone="neutral" solid size={32}><Icon icon={MonitorSmartphone} /></ToneTile>
 					{/snippet}
 					{#snippet subtitle()}
 						{#if tailnet.exposed && tailnet.host}

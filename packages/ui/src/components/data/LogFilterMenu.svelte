@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { SlidersHorizontal } from 'lucide-svelte';
+  import { SlidersHorizontal } from '@lucide/svelte';
   import Button from '../forms/Button.svelte';
   import Field from '../forms/Field.svelte';
   import IconButton from '../forms/IconButton.svelte';

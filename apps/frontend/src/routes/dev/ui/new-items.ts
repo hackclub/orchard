@@ -1,4 +1,4 @@
-import { Box, Database, LayoutTemplate, Timer } from 'lucide-svelte';
+import { Box, Database, LayoutTemplate, Timer } from '@lucide/svelte';
 import type { NewMenuItem } from '@orchardlabs/ui';
 
 export const NEW_ITEMS: NewMenuItem[] = [

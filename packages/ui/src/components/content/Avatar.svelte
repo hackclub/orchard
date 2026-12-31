@@ -1,6 +1,7 @@
 <script lang="ts">
+  import Icon from '../icons/Icon.svelte';
   import type { Snippet } from 'svelte';
-  import { UserRound } from 'lucide-svelte';
+  import { UserRound } from '@lucide/svelte';
   import type { AvatarProps } from '../../contracts';
   import RemoteImg from '../shell/RemoteImg.svelte';
   import { avatarInitials } from './avatar';
@@ -56,7 +57,7 @@
     aria-hidden={alt ? undefined : 'true'}
   >
     <span class="letters" aria-hidden="true">
-      {#if initials}{first}<span class="rest">{rest}</span>{:else}<UserRound size="1.25em" />{/if}
+      {#if initials}{first}<span class="rest">{rest}</span>{:else}<Icon icon={UserRound} />{/if}
     </span>
   </span>
 {/if}

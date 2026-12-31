@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Check, Copy, Eye, EyeOff, X } from 'lucide-svelte';
+  import { Check, Copy, Eye, EyeOff, X } from '@lucide/svelte';
   import { resize } from '../../motion/index';
   import { copyText } from '../data/clipboard';
   import IconButton from '../forms/IconButton.svelte';

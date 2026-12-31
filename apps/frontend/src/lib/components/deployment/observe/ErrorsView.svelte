@@ -6,10 +6,9 @@
 		Clock,
 		Ellipsis,
 		GitCommitHorizontal,
-		Github,
 		Rocket,
 		TriangleAlert
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import {
 		Badge,
 		Button,
@@ -23,7 +22,10 @@
 		List,
 		ListRow,
 		CodeBlock,
-		RelativeTime
+		RelativeTime,
+		Icon,
+		GithubMark,
+		type IconComponent
 	} from '@orchardlabs/ui';
 	import { Avatar } from '$lib/components/ui';
 	import MetaList from '$lib/components/ui/MetaList.svelte';
@@ -90,7 +92,7 @@
 	function facts(g: ErrorGroup) {
 		const out: {
 			label: string;
-			icon?: typeof Clock;
+			icon?: IconComponent;
 			href?: string;
 			mono?: boolean;
 			external?: boolean;
@@ -113,7 +115,7 @@
 			out.push({ label: `Started after a deploy: ${deployLabel(d)}`, icon: GitCommitHorizontal });
 		}
 		if (g.githubIssueUrl) {
-			out.push({ label: 'GitHub issue', icon: Github, href: g.githubIssueUrl, external: true });
+			out.push({ label: 'GitHub issue', icon: GithubMark, href: g.githubIssueUrl, external: true });
 		}
 		return out;
 	}
@@ -138,7 +140,7 @@
 
 {#if errors.error && !errors.loaded}
 	<EmptyState title="Couldn't load errors" description={errors.error}>
-		{#snippet icon()}<TriangleAlert size={18} />{/snippet}
+		{#snippet icon()}<Icon icon={TriangleAlert} />{/snippet}
 		<Button variant="secondary" onclick={() => errors.fetch(deploymentId, demo)}>Retry</Button>
 	</EmptyState>
 {:else if !errors.loaded}
@@ -156,7 +158,7 @@
 			? `No errors in ${windowLong}`
 			: `No ${STATUS_WORD[errors.status]} errors in ${windowLong}`}
 	>
-		{#snippet icon()}<CircleCheck size={18} />{/snippet}
+		{#snippet icon()}<Icon icon={CircleCheck} />{/snippet}
 		<Button variant="secondary" onclick={onOpenLogs}>Open logs</Button>
 	</EmptyState>
 {:else}
@@ -174,7 +176,7 @@
 				<ListRow title={g.message} onclick={() => toggle(g.fingerprint)}>
 					{#snippet leading()}
 						<span class="chevron" {@attach springRotate(() => expanded, { rest: 0, on: 90 })}>
-							<ChevronRight size={15} />
+							<Icon icon={ChevronRight} text="body" />
 						</span>
 					{/snippet}
 					{#snippet titleSuffix()}
@@ -254,7 +256,7 @@
 							{/each}
 							{#if g.githubIssueUrl}
 								<MenuSeparator />
-								<MenuItem icon={Github} href={g.githubIssueUrl} target="_blank"
+								<MenuItem icon={GithubMark} href={g.githubIssueUrl} target="_blank"
 									>Open GitHub issue</MenuItem
 								>
 							{/if}

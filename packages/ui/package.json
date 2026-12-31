@@ -43,7 +43,7 @@
   },
   "dependencies": {
     "esm-env": "^1.2.2",
-    "lucide-svelte": "^0.510.0",
+    "@lucide/svelte": "1.96.0",
     "melt": "^0.42.0"
   },
   "peerDependencies": {

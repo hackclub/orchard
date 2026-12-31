@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { env } from '$env/dynamic/public';
-	import { Loader2 } from 'lucide-svelte';
-	import { StatusBadge, StatusDot, statusMeta, tip } from '@orchardlabs/ui';
+	import { Loader2 } from '@lucide/svelte';
+	import { StatusBadge, StatusDot, statusMeta, tip, Icon } from '@orchardlabs/ui';
 	import { motionStagger, stateEcho } from '$lib/utils/motion.svelte';
 	import { formatRelativeTime } from '$lib/utils/format';
 	import {
@@ -87,7 +87,9 @@
 			<span class="sp-empty-title">{error}</span>
 		</div>
 	{:else if !page || !overall}
-		<div class="sp-empty"><Loader2 class="h-5 w-5 animate-spin" data-motion="progress" /></div>
+		<div class="sp-empty">
+			<Icon icon={Loader2} box={40} class="animate-spin" data-motion="progress" />
+		</div>
 	{:else}
 		<header class="sp-head" {@attach motionStagger({ index: 0, from: { y: 8 } })}>
 			<span class="sp-org">{page.organization}</span>

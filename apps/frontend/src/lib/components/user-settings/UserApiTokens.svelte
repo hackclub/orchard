@@ -4,7 +4,7 @@
 	import { page } from '$app/state';
 	import { env } from '$env/dynamic/public';
 	import { apiFetch, toasts } from '$lib/stores';
-	import { KeyRound, Pencil, Plus, Trash2 } from 'lucide-svelte';
+	import { KeyRound, Pencil, Plus, Trash2 } from '@lucide/svelte';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import RenameModal from '$lib/components/RenameModal.svelte';
 	import TokenOrgScope from './TokenOrgScope.svelte';
@@ -23,7 +23,8 @@
 		SecretString,
 		Swap,
 		ToneTile,
-		RelativeTime
+		RelativeTime,
+		Icon
 	} from '@orchardlabs/ui';
 	import { ModalIntro } from '$lib/components/ui';
 
@@ -238,7 +239,7 @@
 		<List inset={false} label="API tokens">
 			{#each tokens as token (token.id)}
 				<ListRow flush presence title={token.name}>
-					{#snippet leading()}<ToneTile size={32}><KeyRound size={16} /></ToneTile>{/snippet}
+					{#snippet leading()}<ToneTile size={32}><Icon icon={KeyRound} /></ToneTile>{/snippet}
 					{#snippet subtitle()}
 						<span>
 							{#if token.lastUsedAt}Used <RelativeTime date={token.lastUsedAt} />{:else}Never used{/if}

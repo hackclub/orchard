@@ -10,7 +10,7 @@
 		Pencil,
 		Plus,
 		Trash2
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import { apiFetch, instanceFeatures, toasts } from '$lib/stores';
 	import { formatCpuMilli, formatMemoryBytes } from '$lib/quantity';
 	import {
@@ -40,7 +40,8 @@
 		FieldGrid,
 		RelativeTime,
 		Swap,
-		tip
+		tip,
+		Icon
 	} from '@orchardlabs/ui';
 	import { Avatar, ModalIntro, Stack } from '$lib/components/ui';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
@@ -733,7 +734,7 @@
 		{:else if view === 'empty'}
 			{#if pristine}
 				<EmptyState title="No organizations yet">
-					{#snippet icon()}<Building2 size={20} />{/snippet}
+					{#snippet icon()}<Icon icon={Building2} />{/snippet}
 					<Button variant="primary" icon={Plus} onclick={openCreateModal}>New organization</Button>
 				</EmptyState>
 			{:else}

@@ -1,8 +1,8 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { ChartArea, ChartBarDecreasing, ChartColumn, ChartLine, Info } from 'lucide-svelte';
+	import { ChartArea, ChartBarDecreasing, ChartColumn, ChartLine, Info } from '@lucide/svelte';
 	import { stateEcho } from '$lib/utils/motion.svelte';
-	import { SegmentedControl, Tooltip, Widget, TopList } from '@orchardlabs/ui';
+	import { SegmentedControl, Tooltip, Widget, TopList, Icon } from '@orchardlabs/ui';
 	import TimeChart from '$lib/components/ui/TimeChart.svelte';
 	import SeriesTable, { type SeriesRow } from '$lib/components/ui/SeriesTable.svelte';
 	import {
@@ -130,7 +130,7 @@
 	{/if}
 	{#if info}
 		<Tooltip text={info}>
-			<span class="info" role="img" aria-label={info}><Info size={14} /></span>
+			<span class="info" role="img" aria-label={info}><Icon icon={Info} text="footnote" /></span>
 		</Tooltip>
 	{/if}
 	{#if options.length > 1}

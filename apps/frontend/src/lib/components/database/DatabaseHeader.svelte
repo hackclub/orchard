@@ -11,7 +11,7 @@
 		RefreshCw,
 		Square,
 		Trash2
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import {
 		Button,
 		Menu,

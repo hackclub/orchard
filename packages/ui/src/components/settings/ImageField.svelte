@@ -1,6 +1,7 @@
 <script lang="ts">
+  import Icon from '../icons/Icon.svelte';
   import { fade } from 'svelte/transition';
-  import { Image as ImageIcon } from 'lucide-svelte';
+  import { Image as ImageIcon } from '@lucide/svelte';
   import { arrive, depart, motionLevel, reflow } from '../../motion/index';
   import Button from '../forms/Button.svelte';
   import FilePicker from '../forms/FilePicker.svelte';
@@ -67,7 +68,7 @@
     {:else if fallback}
       {@render fallback()}
     {:else}
-      <ImageIcon size={16} aria-hidden="true" />
+      <Icon icon={ImageIcon} text="body" />
     {/if}
   </span>
   {#if unavailable}

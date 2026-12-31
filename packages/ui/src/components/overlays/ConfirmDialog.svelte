@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Trash2, TriangleAlert } from 'lucide-svelte';
+  import { Trash2, TriangleAlert } from '@lucide/svelte';
   import Button from '../forms/Button.svelte';
   import Input from '../forms/Input.svelte';
   import Dialog from './Dialog.svelte';

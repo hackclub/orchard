@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { ChevronRight } from 'lucide-svelte';
+  import Icon from '../icons/Icon.svelte';
+  import { ChevronRight } from '@lucide/svelte';
   import { untrack } from 'svelte';
   import type { StatusMeta } from '../../contracts';
   import StatusDot from '../content/StatusDot.svelte';
@@ -78,7 +79,7 @@
       aria-describedby={describedby || undefined}
       onclick={() => (expanded = !expanded)}
     >
-      <span class="chevron" aria-hidden="true"><ChevronRight size={16} /></span>
+      <span class="chevron" aria-hidden="true"><Icon icon={ChevronRight} text="body" /></span>
       <span class="tile" bind:this={tile}
         >{#if leading}{@render leading()}{:else}<ItemTile
             {icon}

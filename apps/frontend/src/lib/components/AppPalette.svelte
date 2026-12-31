@@ -14,7 +14,7 @@
 		Settings,
 		Timer,
 		UserPlus
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import { overviewQueryOptions } from '$lib/queries/overview';
 	import { defaultProjectSlug, newHref } from '$lib/utils/new-routes';
 	import { jobsQueryOptions } from '$lib/queries/jobs';

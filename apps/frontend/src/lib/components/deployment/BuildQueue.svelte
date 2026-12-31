@@ -1,6 +1,7 @@
 <script lang="ts">
+	import { Icon } from '@orchardlabs/ui';
 	import { rowMotion } from '$lib/utils/rows.svelte';
-	import { GitCommit, Layers } from 'lucide-svelte';
+	import { GitCommit, Layers } from '@lucide/svelte';
 	import { createQuery } from '@tanstack/svelte-query';
 	import { queryClient } from '$lib/query';
 	import { apiFetch, selectedOrganization, subscribeOrgEvents, sseStatusFor } from '$lib/stores';
@@ -73,7 +74,7 @@
 {#if queued.length > 0}
 	<div class="bq-section" in:presence out:presence>
 		<div class="bq-head">
-			<Layers size={12} class="bq-head-icon" />
+			<Icon icon={Layers} text="micro" class="bq-head-icon" />
 			<span class="bq-head-title">Up next</span>
 			<span class="bq-head-count">{queued.length}</span>
 		</div>
@@ -91,7 +92,9 @@
 					rel={href ? 'noopener noreferrer' : undefined}
 				>
 					{#if run.commitSha}
-						<span class="bq-sha"><GitCommit size={11} />{run.commitSha.slice(0, 7)}</span>
+						<span class="bq-sha"
+							><Icon icon={GitCommit} text="micro" />{run.commitSha.slice(0, 7)}</span
+						>
 					{/if}
 					<span class="bq-msg">{run.commitMessage?.split('\n')[0] || 'Queued build'}</span>
 					<span class="bq-when">{timeAgo(run.createdAt)}</span>

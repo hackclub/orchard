@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ArrowRight } from 'lucide-svelte';
+  import { ArrowRight } from '@lucide/svelte';
   import { arrive, depart, reflow } from '../../motion/index';
   import { Button } from '../forms';
   import { motionLevel } from '../overlays/motion.svelte';

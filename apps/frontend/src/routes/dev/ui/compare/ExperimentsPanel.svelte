@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { FlaskConical, X } from 'lucide-svelte';
-	import { SegmentedControl, Button, Slider } from '@orchardlabs/ui';
+	import { FlaskConical, X } from '@lucide/svelte';
+	import { SegmentedControl, Button, Slider, Icon } from '@orchardlabs/ui';
 	import { TEMPO, setTempo } from '$lib/design/springs';
 	import {
 		ACTIONS,
@@ -32,7 +32,7 @@
 			<header class="head">
 				<span class="heading">Experiments</span>
 				<button type="button" class="close" aria-label="Close" onclick={() => (open = false)}
-					><X size={14} /></button
+					><Icon icon={X} text="footnote" /></button
 				>
 			</header>
 			<div class="body">
@@ -86,7 +86,7 @@
 		</section>
 	{:else}
 		<button type="button" class="pill" onclick={() => (open = true)}>
-			<FlaskConical size={14} />
+			<Icon icon={FlaskConical} text="footnote" />
 			<span>Experiments</span>
 			{#if changed}<span class="changed">{changed}</span>{/if}
 		</button>

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ChevronDown } from 'lucide-svelte';
+  import { ChevronDown } from '@lucide/svelte';
   import Button from '../forms/Button.svelte';
   import IconButton from '../forms/IconButton.svelte';
   import SelectTrigger from '../forms/SelectTrigger.svelte';

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Ban, ChevronsUpDown, Link2, Mail, Unlink, UserCheck, UserPlus, X } from 'lucide-svelte';
+	import { Ban, ChevronsUpDown, Link2, Mail, Unlink, UserCheck, UserPlus, X } from '@lucide/svelte';
 	import {
 		CellFacts,
 		ItemLabel,

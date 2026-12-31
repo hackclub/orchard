@@ -4,9 +4,9 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
-	import { Github, Loader2, ExternalLink, Lock } from 'lucide-svelte';
+	import { Loader2, ExternalLink, Lock } from '@lucide/svelte';
 	import { isSignedIn, isSuperAdmin, apiFetch, toasts } from '$lib/stores';
-	import { Alert, Button, Card, Field, Input } from '@orchardlabs/ui';
+	import { Alert, Button, Card, Field, Input, Icon, GithubMark } from '@orchardlabs/ui';
 	import { motionStagger } from '$lib/utils/motion.svelte';
 
 	interface Status {
@@ -102,7 +102,7 @@
 <div class="github-setup">
 	{#if loading}
 		<div class="github-loading" data-motion="progress">
-			<Loader2 size={20} class="animate-spin" />
+			<Icon icon={Loader2} box={40} class="animate-spin" />
 		</div>
 	{:else if !$isSuperAdmin}
 		<Card size="md" title="Connect GitHub">
@@ -132,7 +132,7 @@
 
 						{#if locked}
 							<div class="github-locked">
-								<Lock size={13} />
+								<Icon icon={Lock} text="footnote" />
 								<span>Set by environment variables, so you can't change it here.</span>
 							</div>
 						{/if}
@@ -148,9 +148,9 @@
 									target="_blank"
 									rel="noreferrer"
 								>
-									<Github size={15} />
+									<Icon icon={GithubMark} text="body" />
 									Install the App
-									<ExternalLink size={13} />
+									<Icon icon={ExternalLink} text="footnote" />
 								</Button>
 							{/if}
 							<Button variant="primary" onclick={() => goto('/setup')}>Continue</Button>
@@ -172,7 +172,7 @@
 							</Field>
 							<div class="github-actions">
 								<Button variant="primary" loading={creating} onclick={createApp}>
-									<Github size={15} />
+									<Icon icon={GithubMark} text="body" />
 									Create GitHub App
 								</Button>
 							</div>

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { KeyRound, Plus, Trash2 } from 'lucide-svelte';
+	import { KeyRound, Plus, Trash2 } from '@lucide/svelte';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import {
 		Alert,
@@ -14,7 +14,8 @@
 		ToneTile,
 		RelativeTime,
 		ActivityGroup,
-		ActivityRow
+		ActivityRow,
+		Icon
 	} from '@orchardlabs/ui';
 	import type { WebhookToken } from '$lib/types/deployment';
 	import { presence } from '$lib/utils/transitions';
@@ -109,7 +110,7 @@
 
 	{#if newUrl && newlyCreatedToken}
 		<Alert tone="success" title="Copy this now. You only see it once.">
-			{#snippet icon()}<KeyRound size={16} />{/snippet}
+			{#snippet icon()}<Icon icon={KeyRound} text="body" />{/snippet}
 			{#snippet actions()}
 				<Button variant="ghost" size="sm" onclick={() => (newlyCreatedToken = null)}>Done</Button>
 			{/snippet}
@@ -126,7 +127,7 @@
 				{#each webhookTokens as token (token.id)}
 					<ActivityRow muted={!token.lastUsedAt}>
 						{#snippet tile()}
-							<ToneTile size={28}><KeyRound size={14} aria-hidden="true" /></ToneTile>
+							<ToneTile size={28}><Icon icon={KeyRound} /></ToneTile>
 						{/snippet}
 						{#snippet title()}<span class="name">{token.label || 'Unnamed token'}</span>{/snippet}
 						{#snippet meta()}{lastUsed(token)}{/snippet}

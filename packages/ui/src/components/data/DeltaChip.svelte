@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { ArrowDownRight, ArrowRight, ArrowUpRight } from 'lucide-svelte';
+  import Icon from '../icons/Icon.svelte';
+  import { ArrowDownRight, ArrowRight, ArrowUpRight } from '@lucide/svelte';
   import { swap } from '../content/swap.svelte';
   import { tip } from '../overlays/tip.svelte';
   import { changeText, deltaOf } from './chart-data';
@@ -34,14 +35,14 @@
 </script>
 
 {#if delta && previous !== null}
-  {@const Icon = ICONS[delta.direction]}
+  {@const Mark = ICONS[delta.direction]}
   <span
     class="delta delta--{tone} delta--{size} {className}"
     {@attach tip(() =>
       previous === null ? null : label ? `${format(previous)}, ${label}` : format(previous)
     )}
   >
-    <Icon size={size === 'sm' ? 12 : 14} aria-hidden="true" />
+    <Icon icon={Mark} text={size === 'sm' ? 'micro' : 'footnote'} />
     <span aria-hidden="true" {@attach swap(() => text)}>{text}</span>
     <span class="spoken">{spoken}</span>
   </span>

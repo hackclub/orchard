@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { ArrowDown, ArrowUp, Eye, EyeOff, Search, TriangleAlert } from 'lucide-svelte';
+  import Icon from '../icons/Icon.svelte';
+  import { ArrowDown, ArrowUp, Eye, EyeOff, Search, TriangleAlert } from '@lucide/svelte';
   import { lift, reflow } from '../../motion/index';
   import { appear, onLost, vanish } from './chart-motion.svelte';
   import { arriveCells, departCells } from './list-motion';
@@ -110,9 +111,9 @@
         class="sort"
         onclick={() => sort(by)}
         {@attach lift('control')}
-        >{#if sorted?.by === by}{@const Arrow = sorted.down ? ArrowDown : ArrowUp}<Arrow
-            size={12}
-            aria-hidden="true"
+        >{#if sorted?.by === by}{@const Arrow = sorted.down ? ArrowDown : ArrowUp}<Icon
+            icon={Arrow}
+            text="micro"
           />{/if}<span>{name}</span></button
       >{:else}{name}{/if}
   </th>
@@ -183,16 +184,16 @@
                       onclick={() => show(row.id)}
                       {@attach tip(() => (hidden.includes(row.id) ? 'Show' : 'Hide'))}
                     >
-                      {#if hidden.includes(row.id)}<EyeOff
-                          size={14}
-                          aria-hidden="true"
-                        />{:else}<Eye size={14} aria-hidden="true" />{/if}
+                      {#if hidden.includes(row.id)}<Icon
+                          icon={EyeOff}
+                          text="footnote"
+                        />{:else}<Icon icon={Eye} text="footnote" />{/if}
                     </button>
                   {/if}
                 </span>
                 {#if row.finding}
                   <span class="finding"
-                    ><TriangleAlert size={12} aria-hidden="true" />{row.finding}</span
+                    ><Icon icon={TriangleAlert} text="micro" />{row.finding}</span
                   >
                 {/if}
               </th>

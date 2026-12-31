@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { RotateCcw, Shuffle } from 'lucide-svelte';
+	import { RotateCcw, Shuffle } from '@lucide/svelte';
 	import {
 		Metric,
 		Card,

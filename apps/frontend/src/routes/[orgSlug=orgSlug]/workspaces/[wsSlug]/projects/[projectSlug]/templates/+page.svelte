@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, tip } from '@orchardlabs/ui';
+	import { Button, tip, Icon } from '@orchardlabs/ui';
 	import Reveal from '$lib/components/Reveal.svelte';
 	import { group, lift } from '@orchardlabs/ui/motion';
 	import { rowMotion } from '$lib/utils/rows.svelte';
@@ -17,7 +17,7 @@
 		Plus,
 		Package,
 		Trash2
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 
 	interface Template {
@@ -231,7 +231,7 @@
 			onclick={() => goto(`/${orgSlug}/workspaces/${wsSlug}/projects/${projectSlug}`)}
 			class="tpl-back"
 		>
-			<ArrowLeft class="h-4 w-4" />
+			<Icon icon={ArrowLeft} text="body" />
 			Back to project
 		</button>
 
@@ -252,13 +252,13 @@
 
 		<div class="tpl-stats">
 			<div class="tpl-stat">
-				<Package class="h-4 w-4" />
+				<Icon icon={Package} text="body" />
 				<span class="tpl-stat-value">{templates.length}</span>
 				<span class="tpl-stat-label">Available</span>
 			</div>
 			{#if templates.filter((t) => t.isBuiltIn).length}
 				<div class="tpl-stat">
-					<LayoutTemplate class="h-4 w-4" />
+					<Icon icon={LayoutTemplate} text="body" />
 					<span class="tpl-stat-value">{templates.filter((t) => t.isBuiltIn).length}</span>
 					<span class="tpl-stat-label">Built-in</span>
 				</div>
@@ -275,7 +275,7 @@
 			<h2 class="tpl-section-title">Browse templates</h2>
 			<div class="tpl-toolbar">
 				<div class="tpl-search-wrap">
-					<Search class="h-4 w-4 tpl-search-icon" />
+					<Icon icon={Search} text="body" class="tpl-search-icon" />
 					<input
 						type="search"
 						placeholder="Search templates"
@@ -311,7 +311,7 @@
 		{#if filteredTemplates.length === 0}
 			<Reveal still={moves.still}>
 				<div class="tpl-empty">
-					<LayoutTemplate class="h-10 w-10" style="color: var(--surface-muted)" />
+					<Icon icon={LayoutTemplate} box={64} style="color: var(--surface-muted)" />
 					<p>No templates found</p>
 				</div>
 			</Reveal>
@@ -319,7 +319,7 @@
 			<Reveal still={moves.still}>
 				<div class="tpl-grid" {@attach moves.reflow} {@attach group('dim')}>
 					{#each filteredTemplates as template (template.id)}
-						{@const Icon = getIconForTemplate(template.icon)}
+						{@const Mark = getIconForTemplate(template.icon)}
 						<a
 							in:moves.arrive
 							out:moves.depart
@@ -335,7 +335,7 @@
 										template.category
 									)} 12%, transparent)"
 								>
-									<Icon class="h-5 w-5" style="color: {getCategoryColor(template.category)}" />
+									<Icon icon={Mark} box={44} style="color: {getCategoryColor(template.category)}" />
 								</div>
 								<div class="tpl-card-top-right">
 									{#if template.category}
@@ -354,7 +354,7 @@
 											onclick={(e) => confirmDelete(template, e)}
 											{@attach tip('Delete template')}
 										>
-											<Trash2 class="h-3.5 w-3.5" />
+											<Icon icon={Trash2} text="footnote" />
 										</button>
 									{/if}
 								</div>

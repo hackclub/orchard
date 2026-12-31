@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Icon from '../icons/Icon.svelte';
   import './overlays.css';
   import { getContext } from 'svelte';
   import type { MenuItemProps } from '../../contracts';
@@ -43,7 +44,7 @@
   {#if structured}
     {#if checked !== undefined}
       <span class="ui-menu-check check" aria-hidden="true">
-        {#if checked}<Glyph name="check" weight={2.25} />{/if}
+        {#if checked}<Glyph name="check" weight="medium" />{/if}
       </span>
     {/if}
     {#if leading}
@@ -51,8 +52,8 @@
         >{@render leading()}</span
       >
     {:else if icon}
-      {@const Icon = icon}
-      <span class="ui-menu-icon icon" aria-hidden="true"><Icon size={16} /></span>
+      {@const Mark = icon}
+      <span class="ui-menu-icon icon" aria-hidden="true"><Icon icon={Mark} text="body" /></span>
     {/if}
     {#if description}
       <span class="label label--stack">

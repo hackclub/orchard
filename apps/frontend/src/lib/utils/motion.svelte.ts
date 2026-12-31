@@ -504,20 +504,13 @@ export function originBurst(opts: {
  * Press feedback, plus a hover lift when `lift` asks for one. Decorative, so it
  * only runs at `full`; at lower tiers the element's CSS carries the hover state.
  */
-export function springHover(
-	opts: { rest?: number; lift?: number; forwardIconHover?: boolean } = {}
-) {
+export function springHover(opts: { rest?: number; lift?: number } = {}) {
 	const rest = opts.rest ?? 0;
 	const lift = opts.lift ?? 0;
 	return (el: Element) => {
 		const target = el as HTMLElement;
 		let pressed = false;
 		const enter = () => {
-			if (opts.forwardIconHover && decorativeMotion()) {
-				target.querySelectorAll('[role="img"]').forEach((icon) => {
-					icon.dispatchEvent(new MouseEvent('mouseenter', { bubbles: false }));
-				});
-			}
 			if (!decorativeMotion() || lift === 0 || !finePointer()) return;
 			animate(target, { y: lift }, HOVER_EASE as never);
 		};

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Reveal from '$lib/components/Reveal.svelte';
 	import { tick } from 'svelte';
-	import { EthernetPort } from 'lucide-svelte';
+	import { EthernetPort } from '@lucide/svelte';
 	import { Alert, Button, Dialog, Field, Input, SegmentedControl } from '@orchardlabs/ui';
 	import { ModalIntro } from '$lib/components/ui';
 	import type { ServicePortForm } from '$lib/types/deployment';
