@@ -124,6 +124,8 @@ describe('every theme in every mode', () => {
         else low.push(`${label}: ${ratio.toFixed(2)}:1 of ${need}:1`);
       };
       const strong = mode !== 'default';
+      for (const place of [...GROUNDS, '--bg-active'])
+        check(read('--status-neutral-dot', vars), read(place, vars), 3, `a quiet dot on ${place}`);
       for (const place of GROUNDS) {
         const ground = read(place, vars);
         for (const text of TEXT) {

@@ -214,6 +214,7 @@
   --status-error-solid: var(--red-7);
   --status-info-solid: var(--blue-7);
   --status-neutral-solid: var(--neutral-solid);
+  --status-neutral-dot: var(--status-neutral-solid);
   --status-progress-solid: var(--status-warning-solid);
   --status-deploy-solid: oklch(0.62 0.19 293);
 
@@ -615,6 +616,7 @@ html.reduce-transparency *::after {
   --nf-wash: color-mix(in oklab, var(--neutral-10) 8%, transparent);
   --nf-wash-strong: color-mix(in oklab, var(--neutral-10) 14%, transparent);
   --status-warning-solid: var(--amber-7);
+  --status-neutral-dot: var(--neutral-7);
   --job-live: #c084fc;
   --job-done-ink: #4ade80;
   --border-strong: var(--neutral-5);
