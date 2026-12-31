@@ -512,3 +512,12 @@ test('the reticle marks a bad corner after hundreds of elements', async ({ page 
   await expect(page.locator('[data-reticle] .flag')).toHaveCount(1);
   await expect(page.locator('[data-reticle] .tag--flag')).toHaveText('40 > 16');
 });
+
+test('an action at the end of a header reads whole', async ({ page }) => {
+  await open(page, '/screens/app');
+  for (const name of ['Details', 'All errors']) {
+    const label = page.getByRole('button', { name, exact: true }).first().locator('.label');
+    await expect(label).toBeVisible();
+    expect(await label.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+  }
+});

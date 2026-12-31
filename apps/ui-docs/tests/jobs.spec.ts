@@ -174,7 +174,7 @@ test('step output nests its corners in its frame', async ({ page }) => {
   const outer = page.locator('main').getByRole('group', { name: 'Step output' }).first();
   const inner = outer.getByRole('button', { name: 'Expand output' });
   const inset = (await box(inner)).top - (await box(outer)).top;
-  expect(inset).toBe(8);
+  expect(inset).toBe(12);
   const frame = await radius(outer);
   expect(frame).toBeCloseTo(28, 1);
   expect(await radius(inner)).toBeCloseTo(

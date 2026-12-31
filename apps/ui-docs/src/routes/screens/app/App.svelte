@@ -1787,7 +1787,7 @@
 
 {#snippet overview()}
   <div
-    class="grid min-w-0 gap-4 @3xl:min-h-0 @3xl:flex-1 @3xl:grid-cols-[minmax(0,1.618fr)_minmax(21rem,1fr)]"
+    class="grid min-w-0 gap-4 @3xl:min-h-145 @3xl:flex-1 @3xl:grid-rows-[minmax(0,1fr)] @3xl:grid-cols-[minmax(0,1.618fr)_minmax(21rem,1fr)]"
   >
     <div class="h-128 min-w-0 @3xl:h-full @3xl:min-h-0">
       <Console
@@ -1984,7 +1984,7 @@
         </ul>
       </Widget>
 
-      <Widget title="Error rate" fill class="min-h-44 @3xl:min-h-30">
+      <Widget title="Error rate" fill class="min-h-44! @3xl:min-h-38!">
         {#snippet meta()}
           <Button size="sm" variant="ghost" onclick={() => visit('observe', 'errors')}
             >All errors</Button

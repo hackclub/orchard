@@ -402,8 +402,13 @@ test.describe('content components', () => {
       await expect(card).toHaveCSS('outline-style', 'solid');
       await expect(card).toHaveCSS('outline-width', '2px');
       await expect
-        .poll(() => card.evaluate((node) => new DOMMatrix(getComputedStyle(node).transform).f))
-        .toBe(-2);
+        .poll(() => card.evaluate((node) => new DOMMatrix(getComputedStyle(node).transform).a))
+        .toBeGreaterThan(1);
+      const { e, f } = await card.evaluate((node) => {
+        const { e, f } = new DOMMatrix(getComputedStyle(node).transform);
+        return { e, f };
+      });
+      expect([e, f]).toEqual([0, 0]);
     }
   });
 

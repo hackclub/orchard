@@ -443,11 +443,11 @@ Buttons are flat, as on iOS. No gradient, bevel, border or shadow in any state.
 | R-BUTTON-3 | Tinted, `tinted` and `danger` | Accent at 14%, red at 12% | Accent, red | 19%, 18%                                         |
 | R-BUTTON-4 | Plain, `ghost`                | None                      | Muted       | Label color. An icon alone also gets a 7% ground |
 
-| Id         | Rule                                   | Number or example                                                                                                                                    |
-| ---------- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| R-BUTTON-5 | Text is semibold at every size         | 15 px at 32 high, 13 at 28, 17 at 40, tracked -0.006em, 0 and -0.01em                                                                                |
-| R-BUTTON-6 | Pressed is dimmed and slightly smaller | 75% opacity and scale 0.96. Colored text turns to the main text color, so it stays at 4.5:1. A selected toggle dims to 90%, so its edge stays at 3:1 |
-| R-BUTTON-7 | Corners are a capsule                  | R-CURVE-1                                                                                                                                            |
+| Id         | Rule                                   | Number or example                                                                                                                                                                                      |
+| ---------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| R-BUTTON-5 | Text is semibold at every size         | 15 px at 32 high, 13 at 28, 17 at 40, tracked -0.006em, 0 and -0.01em                                                                                                                                  |
+| R-BUTTON-6 | Pressed is dimmed and slightly smaller | 75% opacity and scale 0.96. Colored text turns to the main text color, so it stays at 4.5:1. A filled button dims to 85% and a selected toggle to 90%, so the label stays at 4.5:1 and the edge at 3:1 |
+| R-BUTTON-7 | Corners are a capsule                  | R-CURVE-1                                                                                                                                                                                              |
 
 ## Materials
 

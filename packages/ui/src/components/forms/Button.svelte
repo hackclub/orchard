@@ -170,6 +170,9 @@
     --rond: var(--rond-press);
     opacity: var(--press-dim);
   }
+  .button--primary:active:not(:disabled) {
+    opacity: 0.85;
+  }
   .button:disabled {
     cursor: default;
   }
@@ -316,7 +319,7 @@
     }
   }
   :is(.button--tinted, .button--danger, .button--ghost):active:not(:disabled),
-  .button:not(.button--primary):active:not(:disabled) :global(.kbd) {
+  .button:not(.button--primary):active:not(:disabled) :global(:is(.kbd, .text-muted)) {
     color: var(--text-default);
   }
 </style>

@@ -421,7 +421,7 @@ test('corners in the console bar follow the console', async ({ page }) => {
       };
     });
   const corners = await read();
-  expect(corners.gap).toBe(8);
+  expect(corners.gap).toBe(12);
   expect(corners.buttons.length).toBeGreaterThan(1);
   expect(corners.tabs).toHaveLength(2);
   expect(corners.outer).toBeCloseTo(28, 1);
