@@ -110,7 +110,7 @@ async function tableEdges(page: Page) {
       const rounded = [region, region.parentElement!].filter(
         (el) => parseFloat(getComputedStyle(el).borderBottomLeftRadius) > 0
       );
-      const surface = rounded[0].getBoundingClientRect();
+      const surface = region.parentElement!.getBoundingClientRect();
       const view = region.getBoundingClientRect();
       const cells = [...region.querySelectorAll('th.time, td:last-child')].map((cell) => {
         const range = document.createRange();
@@ -278,5 +278,32 @@ test('charts in a group share one time line', async ({ page }) => {
       .locator('line.cross')
       .evaluateAll((all) => all.map((line) => line.getBoundingClientRect().left));
     expect(Math.max(...xs) - Math.min(...xs)).toBeLessThan(0.5);
+  }
+});
+
+test('a tooltip in an opened panel ignores the box the panel sits in', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, '/components/metrics/metric-panel');
+  const opener = page.getByRole('button', { name: 'Open Memory' }).first();
+  await opener.evaluate((el) => {
+    const box = el.closest<HTMLElement>('.panel')!.parentElement!;
+    box.style.overflow = 'auto';
+    box.style.height = '120px';
+  });
+  await opener.click();
+  const chart = page.getByRole('dialog').getByRole('slider').first();
+  await expect(chart).toBeVisible();
+  await page.waitForTimeout(500);
+  const box = (await chart.boundingBox())!;
+  for (const share of [0.1, 0.9]) {
+    const x = box.x + box.width * share;
+    await page.mouse.move(x, box.y + box.height / 2);
+    const tip = chart.locator('..').locator('.tip');
+    await expect(tip).toBeVisible();
+    const near = await tip.evaluate((el, x) => {
+      const { left, right } = el.getBoundingClientRect();
+      return Math.min(Math.abs(left - x), Math.abs(right - x));
+    }, x);
+    expect(near).toBeLessThan(40);
   }
 });

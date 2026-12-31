@@ -5,6 +5,7 @@ import { SCHEMES } from './preferences';
 import { test } from './server';
 
 const HEIGHTS: Record<number, number> = { 1440: 900, 390: 844 };
+const FORECAST = 'Memory over time';
 const SCREENS = {
 	'deployment metrics': () => deploymentPath('game-server'),
 	'database metrics': () => databasePath('postgres')
@@ -42,3 +43,50 @@ for (const [name, pathOf] of Object.entries(SCREENS))
 			}
 			expect([...found]).toEqual([]);
 		});
+
+for (const [name, pathOf] of Object.entries(SCREENS))
+	test(`charts on ${name} share one time line`, async ({ page }) => {
+		await signIn();
+		await prepare(page, 'light', 1440);
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await visit(page, `${await pathOf()}?tab=observe`);
+		for (const bars of await page.getByRole('radio', { name: 'Bars' }).all())
+			if (await bars.isVisible()) {
+				await bars.click();
+				break;
+			}
+		await quiet(page);
+		const charts = page.locator(`.chart[data-plot]:not([aria-label="${FORECAST}"]):visible`);
+		await expect(charts.first()).toBeVisible();
+		await charts.first().evaluate((el) => el.scrollIntoView({ block: 'center' }));
+		const { x: left, y: top, width } = (await charts.first().boundingBox())!;
+		await page.mouse.move(left + width * 0.4, top + 40);
+		await page.mouse.down();
+		await page.mouse.move(left + width * 0.55, top + 40, { steps: 4 });
+		await page.mouse.up();
+		await quiet(page);
+		await charts.first().hover({ position: { x: width * 0.1, y: 40 }, force: true });
+		await expect(charts.locator('line.cross').first()).toBeAttached();
+		const found = await charts.evaluateAll((all) =>
+			all.flatMap((chart) => {
+				const line = chart.querySelector('line.cross');
+				if (!line) return [];
+				const { left } = chart.getBoundingClientRect();
+				return [
+					{
+						plot: chart.querySelector('.hit')!.getBoundingClientRect().width,
+						at: line.getBoundingClientRect().left - left
+					}
+				];
+			})
+		);
+		found.sort((a, b) => a.plot - b.plot);
+		const [narrow, wide] = [found[0], found[found.length - 1]];
+		expect(wide.plot).toBeGreaterThan(narrow.plot + 50);
+		const share = (wide.at - narrow.at) / (wide.plot - narrow.plot);
+		const inset = (narrow.at - share * narrow.plot) / (1 - share * 2);
+		expect(inset).toBeGreaterThan(11.5);
+		expect(inset).toBeLessThan(16.5);
+		for (const { plot, at } of found)
+			expect(Math.abs(inset + share * (plot - inset * 2) - at)).toBeLessThan(0.5);
+	});
