@@ -13,7 +13,7 @@ export const load: PageLoad = ({ params, depends }) => {
 		if (!res.ok) {
 			if (res.status === 404) throw error(404, 'Database not found');
 			if (res.status === 403) throw error(403, 'Access denied');
-			throw error(res.status, `Database load failed: ${res.status}`);
+			throw error(res.status, `The server answered ${res.status}.`);
 		}
 		return res.json();
 	})();
