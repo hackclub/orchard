@@ -212,7 +212,7 @@
     font-weight: var(--weight-display);
   }
   .headline :global(em.logotype) {
-    font-family: var(--font-setup, 'Plus Jakarta Sans'), var(--font-sans);
+    font-family: var(--font-setup, 'Orchard Logotype'), var(--font-sans);
   }
   .tagline {
     margin: 0;

@@ -345,7 +345,8 @@
         <div
           class="body"
           bind:this={view.body}
-          style:height="{view.total}px"
+          style:height={view.viewport ? `${view.total}px` : undefined}
+          style:min-height={view.viewport ? undefined : `${view.total}px`}
           style:min-width={wrap
             ? undefined
             : `${view.textLeft + Math.ceil(longest * view.charWidth) + 24}px`}
@@ -521,6 +522,7 @@
     width: 100%;
   }
   .rows:not(.rows--placed) {
+    position: relative;
     visibility: hidden;
   }
   .log--dragging .rows {
