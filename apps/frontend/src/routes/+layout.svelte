@@ -91,7 +91,7 @@
 			unregister();
 		};
 		const cancelIdle = whenIdle(() => {
-			void document.fonts.load("1em 'JetBrains Mono'");
+			document.fonts.load("1em 'JetBrains Mono'").catch(() => {});
 			return bootPalette();
 		}, 5000);
 		return () => {
