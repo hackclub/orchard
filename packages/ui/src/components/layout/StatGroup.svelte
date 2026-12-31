@@ -18,6 +18,7 @@
     items = [],
     chart = undefined,
     chartHeight = 48,
+    meter = undefined,
     status = 'ready',
     onretry = undefined,
     asOf = undefined,
@@ -34,6 +35,10 @@
   const shaped = $derived(items.some((item) => item.meter != null || item.trend));
   const sentence = $derived(failed ?? `Couldn't load ${label.toLowerCase()}`);
   const note = $derived(stale && asOf ? `as of ${asOf}` : detail);
+
+  const level = $derived(
+    meter == null ? 'neutral' : tone !== 'neutral' ? tone : capacityTone(meter, warnAt, errorAt)
+  );
 
   function toneOf(item: StatItem): StatTone {
     if (item.tone) return item.tone;
@@ -77,6 +82,14 @@
         {#if onretry}<Button size="sm" onclick={onretry}>Try again</Button>{/if}
       {:else if value !== null}
         {@render chart()}
+      {/if}
+    </div>
+  {:else if meter != null && !broken}
+    <div class="gauge" aria-hidden="true">
+      {#if loading}
+        <Skeleton height="0.25rem" />
+      {:else if value !== null}
+        <ProgressTrack value={meter} tone={stale ? 'neutral' : level} />
       {/if}
     </div>
   {:else if broken && onretry}
@@ -205,6 +218,13 @@
     align-items: center;
     justify-items: stretch;
     min-width: 0;
+  }
+  .gauge {
+    display: grid;
+    align-items: center;
+    min-height: 0.5rem;
+    min-width: 0;
+    --track-height: 0.25rem;
   }
   .chart > :global(.button),
   .retry > :global(*) {

@@ -228,6 +228,19 @@ describe('layout', () => {
     expect(out).toContain('min-height: 48px');
   });
 
+  it('draws a meter under the lead, toned by the same limits', () => {
+    const calm = html(StatGroup, { label: 'Disk', value: '24%', meter: 0.24 });
+    const full = html(StatGroup, { label: 'Disk', value: '95%', meter: 0.95 });
+    const own = html(StatGroup, { label: 'Disk', value: '80%', meter: 0.8, warnAt: 0.75 });
+    expect(calm).toContain('class="gauge');
+    expect(calm).toContain(`--progress-${capacityTone(0.24)}`);
+    expect(full).toContain(`--progress-${capacityTone(0.95)}`);
+    expect(own).toContain(`--progress-${capacityTone(0.8, 0.75, 0.9)}`);
+    expect(html(StatGroup, { label: 'Disk', value: null, meter: 0.2 })).not.toContain(
+      '--progress-'
+    );
+  });
+
   it('puts the meter under its label when the group is narrow', () => {
     const narrow = style('StatGroup').split('@container stats (width < 17rem)')[1];
     expect(narrow).toMatch(/\.stats--rows \.shape \{\s*grid-column: 1 \/ -1;\s*grid-row: 2/);

@@ -62,6 +62,7 @@ export interface StatGroupProps {
   items?: readonly StatItem[];
   chart?: Snippet;
   chartHeight?: number;
+  meter?: number | null;
   status?: StatStatus;
   onretry?: () => void;
   asOf?: string;
