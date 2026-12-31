@@ -99,6 +99,7 @@ export class LogsState {
 	error = $state<string | null>(null);
 	tail = $state(INITIAL);
 	atMax = $state(false);
+	earlierFailed = $state(false);
 
 	atStart = $derived(
 		this.source === 'store' ? this.cursor === null : this.atMax || this.tail >= MAX
@@ -107,6 +108,9 @@ export class LogsState {
 	lines = $derived<LogLine[]>(this.entries.map(entryLine));
 
 	#seq = 0;
+	#paged: LogsQuery | null = null;
+	#widening = false;
+	#missed = false;
 
 	resetTail() {
 		this.tail = INITIAL;
@@ -131,69 +135,85 @@ export class LogsState {
 		return `/apiv1/observe/deployments/${encodeURIComponent(id)}/logs/export?${params}`;
 	}
 
-	async fetch(id: string, quiet = false) {
+	async fetch(id: string, quiet = false): Promise<number | 'failed' | null> {
+		if (quiet && this.#widening) {
+			this.#missed = true;
+			return null;
+		}
+		return this.#read(id, quiet);
+	}
+
+	async #read(id: string, quiet: boolean): Promise<number | 'failed' | null> {
 		if (this.query) return this.search(id, quiet);
 		return this.fetchTail(id, quiet);
 	}
 
-	async search(id: string, quiet = false) {
+	async search(id: string, quiet = false): Promise<number | 'failed' | null> {
 		const q = this.query;
-		if (!q) return 0;
+		if (!q) return null;
 		const seq = ++this.#seq;
+		if (!quiet) this.earlierFailed = false;
 		if (!this.entries.length && !quiet) this.loading = true;
-		const params = this.searchParams(q, { limit: String(INITIAL) });
+		const limit = this.source === 'live' ? this.tail : INITIAL;
+		const params = this.searchParams(q, { limit: String(limit) });
 		try {
 			const res = await apiFetch(
 				`/apiv1/observe/deployments/${encodeURIComponent(id)}/logs/search?${params}`
 			);
-			if (seq !== this.#seq) return 0;
+			if (seq !== this.#seq) return null;
 			if (res.status === 404) {
 				this.query = null;
 				return this.fetchTail(id, quiet);
 			}
 			if (!res.ok) throw new Error(await errorMessage(res, TRY_AGAIN));
 			const body = await res.json();
-			if (seq !== this.#seq) return 0;
+			if (seq !== this.#seq) return null;
 			const next: LogEntry[] = [...(body?.entries ?? [])].reverse();
 			this.source = body?.source === 'store' ? 'store' : 'live';
 			if (this.source === 'store') {
 				const oldest = next[0]?.timestamp ?? '\uffff';
-				const kept = quiet ? this.entries.filter((e) => (e.timestamp ?? '') < oldest) : [];
+				const fresh = !quiet || this.#paged !== q;
+				const kept = fresh ? [] : this.entries.filter((e) => (e.timestamp ?? '') < oldest);
 				this.entries = keyed([...kept, ...next], this.entries);
-				if (!quiet) this.cursor = body?.cursor ?? null;
+				if (fresh) this.cursor = body?.cursor ?? null;
+				this.#paged = q;
 			} else {
 				this.entries = keyed(next, this.entries);
 				this.cursor = null;
+				this.#paged = null;
 			}
 			this.error = null;
 			return next.length;
 		} catch (err) {
-			if (seq === this.#seq) this.error = (err as Error).message;
-			return 0;
+			if (seq !== this.#seq) return null;
+			this.error = (err as Error).message;
+			return 'failed';
 		} finally {
 			if (seq === this.#seq) this.loading = false;
 		}
 	}
 
-	async fetchTail(id: string, quiet = false) {
+	async fetchTail(id: string, quiet = false): Promise<number | 'failed' | null> {
 		const seq = ++this.#seq;
+		if (!quiet) this.earlierFailed = false;
 		if (!this.entries.length && !quiet) this.loading = true;
 		const params = new URLSearchParams({ tailLines: String(this.tail) });
 		try {
 			const res = await apiFetch(
 				`/apiv1/observe/deployments/${encodeURIComponent(id)}/logs/structured?${params}`
 			);
-			if (seq !== this.#seq) return 0;
+			if (seq !== this.#seq) return null;
 			if (!res.ok) throw new Error(await errorMessage(res, TRY_AGAIN));
 			const body = await res.json();
-			if (seq !== this.#seq) return 0;
+			if (seq !== this.#seq) return null;
 			const next: LogEntry[] = body?.entries ?? body?.logs ?? body ?? [];
 			this.entries = keyed(next, this.entries);
 			this.error = null;
 			return next.length;
 		} catch (err) {
-			if (seq === this.#seq) this.error = (err as Error).message;
-			return 0;
+			if (seq !== this.#seq) return null;
+			this.error = (err as Error).message;
+			return 'failed';
 		} finally {
 			if (seq === this.#seq) this.loading = false;
 		}
@@ -203,34 +223,45 @@ export class LogsState {
 		if (this.loadingMore || this.atStart) return;
 		if (this.source === 'store' && this.query && this.cursor) {
 			this.loadingMore = true;
-			const seq = ++this.#seq;
+			this.earlierFailed = false;
+			const { query, cursor } = this;
+			const current = () => this.query === query && this.cursor === cursor;
 			try {
-				const params = this.searchParams(this.query, {
-					limit: String(PAGE),
-					cursor: this.cursor
-				});
+				const params = this.searchParams(query, { limit: String(PAGE), cursor });
 				const res = await apiFetch(
 					`/apiv1/observe/deployments/${encodeURIComponent(id)}/logs/search?${params}`
 				);
-				if (!res.ok || seq !== this.#seq) return;
+				if (!current()) return;
+				if (!res.ok) throw new Error(`HTTP ${res.status}`);
 				const body = await res.json();
-				if (seq !== this.#seq) return;
+				if (!current()) return;
 				const older: LogEntry[] = [...(body?.entries ?? [])].reverse();
 				this.entries = keyed([...older, ...this.entries], this.entries);
 				this.cursor = body?.cursor ?? null;
+			} catch {
+				if (current()) this.earlierFailed = true;
 			} finally {
 				this.loadingMore = false;
 			}
 			return;
 		}
 		this.loadingMore = true;
-		const before = this.entries.length;
-		this.tail = Math.min(this.tail + PAGE, MAX);
+		this.earlierFailed = false;
+		const before = { count: this.entries.length, tail: this.tail };
+		this.tail = Math.min(before.tail + PAGE, MAX);
 		try {
-			const count = await this.fetch(id, true);
-			if (count <= before) this.atMax = true;
+			this.#widening = true;
+			const count = await this.#read(id, true);
+			if (typeof count === 'number' && count <= before.count) this.atMax = true;
+			if (count === 'failed') {
+				this.tail = before.tail;
+				this.earlierFailed = true;
+			}
 		} finally {
 			this.loadingMore = false;
+			this.#widening = false;
+			if (this.#missed) void this.fetch(id, true);
+			this.#missed = false;
 		}
 	}
 }

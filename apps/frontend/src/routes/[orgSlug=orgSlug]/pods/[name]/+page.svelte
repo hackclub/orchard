@@ -309,6 +309,7 @@
 			error={logSource.error}
 			onretry={() => logSource.refresh()}
 			atStart={logSource.atStart}
+			earlierFailed={logSource.earlierFailed}
 			bind:scrolledUp
 			onLoadEarlier={() => logSource.loadEarlier()}
 		>

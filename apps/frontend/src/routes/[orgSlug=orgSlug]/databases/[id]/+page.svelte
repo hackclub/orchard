@@ -1281,7 +1281,7 @@
 		}
 	}
 
-	async function fetchLogs(again = false) {
+	async function fetchLogs(again = false): Promise<boolean | void> {
 		if (!database?.namespace) return;
 		const podName = logsPodName || database.liveStatus?.currentPrimary || database.pods?.[0]?.name;
 		if (!podName) return;
@@ -1319,9 +1319,12 @@
 				const message = await errorMessage(r, 'Try again in a moment.');
 				if (stale()) return;
 				logsError = message;
+				return false;
 			}
 		} catch {
-			if (!stale()) logsError = 'Try again in a moment.';
+			if (stale()) return;
+			logsError = 'Try again in a moment.';
+			return false;
 		} finally {
 			if (!stale()) {
 				logsShown = turn;

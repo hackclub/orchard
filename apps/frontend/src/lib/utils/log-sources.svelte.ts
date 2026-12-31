@@ -38,6 +38,7 @@ export class PodLogSource {
 	loadingMore = $state(false);
 	error = $state<string | null>(null);
 	atMax = $state(false);
+	earlierFailed = $state(false);
 	tailLines = $state(LOG_INITIAL_LINES);
 
 	lines = $derived(ansiLogLines(this.text));
@@ -55,6 +56,7 @@ export class PodLogSource {
 	resetPagination() {
 		this.tailLines = LOG_INITIAL_LINES;
 		this.atMax = false;
+		this.earlierFailed = false;
 	}
 
 	clear() {
@@ -70,10 +72,10 @@ export class PodLogSource {
 		return this.#opts.previous?.() ? '&previous=true' : '';
 	}
 
-	async refresh(quiet = false) {
+	async refresh(quiet = false): Promise<'read' | 'failed' | 'superseded'> {
 		const pod = this.#opts.podName();
 		const container = this.#opts.container();
-		if (!pod || !container) return;
+		if (!pod || !container) return 'superseded';
 		const prev = this.#previous();
 		const target = `${pod}/${container}/${prev}`;
 		const current = () =>
@@ -85,7 +87,7 @@ export class PodLogSource {
 			);
 			if (res.ok) {
 				const data = await res.json();
-				if (!current()) return;
+				if (!current()) return 'superseded';
 				const next: string = data.logs || '';
 				const restarts = this.#opts.restarts?.() ?? null;
 				if (target !== this.#target) {
@@ -103,13 +105,17 @@ export class PodLogSource {
 				this.#restarts = restarts;
 				this.text = this.#carried + next;
 				this.error = null;
+				return 'read';
 			} else {
 				const body = await res.json().catch(() => null);
-				if (!current()) return;
+				if (!current()) return 'superseded';
 				this.error = typeof body?.message === 'string' ? body.message : TRY_AGAIN;
+				return 'failed';
 			}
 		} catch {
-			if (current()) this.error = TRY_AGAIN;
+			if (!current()) return 'superseded';
+			this.error = TRY_AGAIN;
+			return 'failed';
 		} finally {
 			if (!quiet && current()) this.loading = false;
 		}
@@ -118,12 +124,17 @@ export class PodLogSource {
 	async loadEarlier() {
 		if (this.loadingMore || this.atStart) return;
 		this.loadingMore = true;
-		const prevCount = this.text ? this.text.split('\n').length : 0;
-		this.tailLines = Math.min(this.tailLines + LOG_PAGE_SIZE, LOG_MAX_LINES);
+		this.earlierFailed = false;
+		const count = () => (this.text ? this.text.split('\n').length : 0);
+		const before = { count: count(), tail: this.tailLines };
+		this.tailLines = Math.min(before.tail + LOG_PAGE_SIZE, LOG_MAX_LINES);
 		try {
-			await this.refresh();
-			const nextCount = this.text ? this.text.split('\n').length : 0;
-			if (nextCount <= prevCount) this.atMax = true;
+			const answer = await this.refresh(true);
+			if (answer === 'read' && count() <= before.count) this.atMax = true;
+			if (answer === 'failed') {
+				this.tailLines = before.tail;
+				this.earlierFailed = true;
+			}
 		} finally {
 			this.loadingMore = false;
 		}

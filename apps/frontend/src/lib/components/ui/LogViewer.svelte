@@ -46,6 +46,7 @@
 		loadingMore = false,
 		error = null,
 		atStart = false,
+		earlierFailed = false,
 		scrolledUp = $bindable(false),
 		surface = 'inherit',
 		wrap = $bindable(true),
@@ -66,6 +67,7 @@
 		loadingMore?: boolean;
 		error?: string | null;
 		atStart?: boolean;
+		earlierFailed?: boolean;
 		scrolledUp?: boolean;
 		surface?: 'inherit' | 'dark';
 		wrap?: boolean;
@@ -505,10 +507,21 @@
 		if (el.scrollTop > 80) return;
 		const now = Date.now();
 		if (now - lastLoadMoreAt < 400) return;
-		lastLoadMoreAt = now;
+		await loadEarlier(el);
+	}
+
+	function retryEarlier() {
+		if (!scroller) return;
+		scroller.focus({ preventScroll: true });
+		void loadEarlier(scroller);
+	}
+
+	async function loadEarlier(el: HTMLElement) {
+		lastLoadMoreAt = Date.now();
 		const prevHeight = el.scrollHeight;
 		const prevTop = el.scrollTop;
-		await onLoadEarlier();
+		await onLoadEarlier?.();
+		lastLoadMoreAt = Date.now();
 		requestAnimationFrame(() => {
 			const cur = scroller;
 			if (!cur) return;
@@ -742,6 +755,11 @@
 			>
 				{#if loadingMore}
 					<div class="lv-more"><Spinner size={12} /> Loading earlier logs</div>
+				{:else if earlierFailed}
+					<div class="lv-more" role="status">
+						Couldn't load earlier logs
+						<Button variant="ghost" size="sm" onclick={retryEarlier}>Try again</Button>
+					</div>
 				{:else if atStart}
 					<div class="lv-more">Start of available logs</div>
 				{/if}
@@ -1083,6 +1101,12 @@
 		min-height: 6rem;
 		contain: size;
 		overflow: hidden;
+	}
+	.lv--dark .lv-waiting {
+		margin-inline-end: var(--space-5);
+	}
+	.lv--dark .lv-bones {
+		padding: 0 var(--inset-card);
 	}
 	.lv-bones {
 		display: flex;

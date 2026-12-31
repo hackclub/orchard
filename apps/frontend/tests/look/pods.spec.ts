@@ -1,5 +1,15 @@
 import { expect, type Page, type Route } from '@playwright/test';
-import { databasePath, matches, podPath, prepare, signIn, visit, WIDTHS } from './app';
+import {
+	databasePath,
+	deploymentPath,
+	PORT,
+	matches,
+	podPath,
+	prepare,
+	signIn,
+	visit,
+	WIDTHS
+} from './app';
 import { SCHEMES } from './preferences';
 import { test } from './server';
 
@@ -78,6 +88,69 @@ test.describe('behaviour', () => {
 		await expect(page.getByRole('log')).toBeVisible();
 		expect(await box()).toEqual(waiting);
 	});
+
+	for (const width of WIDTHS)
+		test(`the waiting lines start where the text will at ${width}`, async ({ page }) => {
+			await prepare(page, 'dark', width);
+			const left = (selector: string) =>
+				page
+					.locator(selector)
+					.first()
+					.evaluate((el) => {
+						const range = document.createRange();
+						range.selectNodeContents(el);
+						const box = el.matches('[data-bone]') ? el : range;
+						return Math.round(box.getBoundingClientRect().left);
+					});
+			await page.route(DETAILS, never);
+			await visit(page, await podPath('web'));
+			const waiting = await left('.pod-logs .lv-bones [data-bone]');
+			await page.unroute(DETAILS, never);
+			await visit(page, await podPath('web'));
+			expect(await left('.pod-logs .lv-text')).toBe(waiting);
+		});
+
+	const SEARCH = /logs\/search\?/;
+	const searched = (source: 'store' | 'live') => async (route: Route) => {
+		const url = new URL(route.request().url());
+		if (url.searchParams.has('cursor')) return route.fallback();
+		const answer = await fetch(`http://localhost:${PORT}${url.pathname}${url.search}`);
+		const { entries } = await answer.json();
+		const some = entries.slice(0, Number(url.searchParams.get('limit')) / 10);
+		const end = Date.parse(some.at(-1).timestamp) - 1;
+		const cursor = Buffer.from(JSON.stringify({ end })).toString('base64url');
+		await route.fulfill({
+			json: { source, entries: some, cursor: source === 'store' ? cursor : null }
+		});
+	};
+	const observed = async () => `${await deploymentPath('web')}?tab=observe&view=logs`;
+
+	const EARLIER: Record<
+		string,
+		{ path: () => Promise<string>; url: RegExp; first?: (route: Route) => Promise<void> }
+	> = {
+		pod: { path: () => podPath('web'), url: LOGS },
+		database: { path: () => databasePath('postgres'), url: LOGS },
+		'stored deployment': { path: observed, url: SEARCH, first: searched('store') },
+		'live deployment': { path: observed, url: SEARCH, first: searched('live') }
+	};
+	for (const [name, { path, url, first }] of Object.entries(EARLIER))
+		test(`${name} logs do not claim the start when earlier ones fail`, async ({ page }) => {
+			if (first) await page.route(url, first);
+			await visit(page, await path());
+			const log = page.getByRole('log');
+			await expect(log).toBeVisible();
+			await page.route(url, away);
+			await log.evaluate((el) => el.scrollTo(0, 0));
+			await expect(log.getByText("Couldn't load earlier logs")).toBeVisible();
+			await expect(log.getByText('Start of available logs')).toHaveCount(0);
+
+			const lines = await log.locator('.lv-line').count();
+			await page.unroute(url, away);
+			await log.getByRole('button', { name: 'Try again' }).click();
+			await expect.poll(() => log.locator('.lv-line').count()).toBeGreaterThan(lines);
+			await expect(log.getByText("Couldn't load earlier logs")).toHaveCount(0);
+		});
 
 	test('a pod that failed to load can be tried again', async ({ page }) => {
 		await page.route(DETAILS, away);

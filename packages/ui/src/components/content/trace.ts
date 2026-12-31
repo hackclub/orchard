@@ -80,6 +80,22 @@ export function trace(root: HTMLElement, over: HTMLElement = root): Trace[] {
       shape,
       clip: cut === 'none' ? undefined : cut
     });
+  let text: Trace | undefined;
+  const write = (line: Box) => {
+    add(line, 'var(--radius-pill)', 'round');
+    const now = found.at(-1)!;
+    const before = found.at(-2);
+    const touches =
+      !!before &&
+      before === text &&
+      Math.abs(before.x + before.w - now.x) < 2 &&
+      Math.abs(before.y - now.y) < 2 &&
+      Math.abs(before.h - now.h) < 2;
+    if (touches) {
+      before.w = now.x + now.w - before.x;
+      found.pop();
+    } else text = now;
+  };
   const hide = (el: Element) => el.setAttribute('data-traced', '');
 
   const walk = (el: Element, clip: Box) => {
@@ -132,7 +148,7 @@ export function trace(root: HTMLElement, over: HTMLElement = root): Trace[] {
           lines.push(...linesOf(child, inner, parseFloat(style.fontSize) * scale));
       } else if (child instanceof Element) walk(child, inner);
     }
-    for (const line of joined(lines)) add(line, 'var(--radius-pill)', 'round');
+    for (const line of joined(lines)) write(line);
   };
 
   const everywhere = { left: -Infinity, top: -Infinity, right: Infinity, bottom: Infinity };

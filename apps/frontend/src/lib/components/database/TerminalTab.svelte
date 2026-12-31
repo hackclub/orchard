@@ -79,7 +79,7 @@
 		killedLogsLoading?: string | null;
 		killedLogsFailed?: string[];
 		expandedKilled?: string | null;
-		onFetchLogs: () => void | Promise<void>;
+		onFetchLogs: () => void | Promise<boolean | void>;
 		onRetryLogs?: () => void;
 		onFetchKilled?: () => void;
 		onToggleKilled?: (entryId: string) => void;
@@ -120,6 +120,7 @@
 	let paused = $state(false);
 	let frozen = $state('');
 	let loadingMore = $state(false);
+	let earlierFailed = $state(false);
 	let scrolledUp = $state(false);
 	let visibility = $state<DocumentVisibilityState>('visible');
 
@@ -174,6 +175,7 @@
 	function pick(name: string, previous: boolean) {
 		paused = false;
 		scrolledUp = false;
+		earlierFailed = false;
 		logsPodName = name;
 		logsPrevious = previous;
 		onFetchLogs();
@@ -187,9 +189,14 @@
 	async function loadEarlier() {
 		if (loadingMore || atStart || paused) return;
 		loadingMore = true;
-		tailLines = Math.min(tailLines + PAGE_LINES, MAX_LINES);
+		earlierFailed = false;
+		const before = tailLines;
+		tailLines = Math.min(before + PAGE_LINES, MAX_LINES);
 		try {
-			await onFetchLogs();
+			if ((await onFetchLogs()) === false) {
+				tailLines = before;
+				earlierFailed = true;
+			}
 		} finally {
 			loadingMore = false;
 		}
@@ -319,6 +326,7 @@
 				onretry={onRetryLogs}
 				{loadingMore}
 				{atStart}
+				{earlierFailed}
 				bind:scrolledUp
 				onLoadEarlier={loadEarlier}
 			>

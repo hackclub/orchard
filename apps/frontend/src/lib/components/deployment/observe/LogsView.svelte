@@ -127,6 +127,7 @@
 		error={logs.error}
 		onretry={() => logs.fetch(deploymentId)}
 		atStart={logs.atStart}
+		earlierFailed={logs.earlierFailed}
 		bind:scrolledUp
 		toolbar
 		filename="{deploymentName}-logs"

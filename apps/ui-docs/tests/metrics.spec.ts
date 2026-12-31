@@ -481,6 +481,7 @@ test('a new heatmap label keeps what a zoomed group holds', async ({ page }) => 
   await drag(page, group.getByRole('slider', { name: 'Time on Latency' }), 0.02, 0.12);
   await page.mouse.move(0, 0);
   await expect(undo(group)).toBeEnabled();
+  await expect.poll(async () => (await told(group)).stat.trim()).toMatch(/^Average CPU [\d.]+%$/);
   const before = await told(group);
   await page.waitForTimeout(9000);
   await group.getByRole('radio', { name: 'p99' }).click();
