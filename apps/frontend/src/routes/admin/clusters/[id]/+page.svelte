@@ -101,10 +101,24 @@
 	let deleteOpen = $state(false);
 	let loadedFor: string | null = null;
 
-	const view = $derived(cluster ? 'detail' : missing ? 'missing' : loadError ? 'error' : 'loading');
+	const SAMPLE: ClusterView = {
+		id: 'cluster',
+		name: 'Cluster',
+		isDefault: false,
+		isHome: false,
+		auth: 'kubeconfig',
+		apiServer: 'https://10.0.0.1:6443',
+		status: 'ready',
+		statusMessage: null,
+		kubernetesVersion: 'v1.33.1',
+		lastSeenAt: new Date().toISOString(),
+		settings: {},
+		counts: { organizations: 4, environments: 24, nodes: 3 }
+	};
 
-	const facts = $derived.by(() => {
-		if (!cluster) return [];
+	const view = $derived(missing ? 'missing' : loadError ? 'error' : 'detail');
+
+	function factsOf(cluster: ClusterView) {
 		const items: { label: string; mono?: boolean }[] = [{ label: cluster.id, mono: true }];
 		items.push({ label: AUTH_LABELS[cluster.auth] ?? cluster.auth });
 		if (cluster.apiServer) items.push({ label: cluster.apiServer, mono: true });
@@ -113,7 +127,7 @@
 		items.push({ label: plural(cluster.counts.environments, 'environment') });
 		items.push({ label: plural(cluster.counts.nodes, 'node') });
 		return items;
-	});
+	}
 
 	const problem = $derived.by(() => {
 		if (!cluster) return null;
@@ -311,7 +325,7 @@
 </script>
 
 {#snippet control(field: SettingField, c: ClusterView)}
-	{@const inputId = `cluster-setting-${field.key}`}
+	{@const inputId = cluster ? `cluster-setting-${field.key}` : undefined}
 	{@const placeholder = settingPlaceholder(field, c.isHome)}
 	{#if field.kind === 'toggle'}
 		<SettingRow label={field.label} for={inputId}>
@@ -351,13 +365,72 @@
 	{/if}
 {/snippet}
 
+{#snippet overview(c: ClusterView)}
+	<div class="overview">
+		<div class="state">
+			<StatusBadge meta={clusterStatus(c.status)} />
+			{#if c.isDefault}<Badge tone="accent">New orgs</Badge>{/if}
+			{#if c.lastSeenAt}
+				<span class="seen">Seen <RelativeTime date={c.lastSeenAt} /></span>
+			{/if}
+		</div>
+		<MetaList items={factsOf(c)} />
+		{#if problem}
+			<Alert tone={problem.tone} title={problem.title}>
+				{#if problem.lines.length}<MessageLines lines={problem.lines} />{/if}
+				{#snippet actions()}
+					{#if c.status === 'mismatch' && !c.isHome}
+						<Button size="sm" onclick={openReplace}>Replace kubeconfig</Button>
+					{:else}
+						<Button size="sm" loading={busy === 'test'} onclick={() => run('test')}>
+							Check again
+						</Button>
+					{/if}
+				{/snippet}
+			</Alert>
+		{/if}
+		{#if c.status === 'connecting' && !c.isHome}
+			<Disclosure title="Install the member chart">
+				<Snippet command={memberChartInstall(c.id)} wrap />
+			</Disclosure>
+		{/if}
+	</div>
+{/snippet}
+
+{#snippet settings(group: SettingGroup, c: ClusterView)}
+	{@const dirty = groupDirty(group, draft, saved)}
+	<div class="group">
+		<SettingsList label={group.title}>
+			{#each group.fields as field (field.key)}
+				{@render control(field, c)}
+			{/each}
+		</SettingsList>
+		{#if dirty}
+			<Reveal>
+				<FormActions>
+					<Button
+						variant="ghost"
+						disabled={savingGroup === group.id}
+						onclick={() => discard(group)}
+					>
+						Discard
+					</Button>
+					<Button
+						variant="primary"
+						loading={savingGroup === group.id}
+						disabled={!groupValid(group, draft) || group.fields.some((f) => !!listErrors[f.key])}
+						onclick={() => save(group)}
+					>
+						Save
+					</Button>
+				</FormActions>
+			</Reveal>
+		{/if}
+	</div>
+{/snippet}
+
 <Swap key={view}>
-	{#if view === 'loading'}
-		<Stack gap="sm">
-			<Skeleton height="7rem" />
-			<Skeleton height="14rem" />
-		</Stack>
-	{:else if view === 'missing'}
+	{#if view === 'missing'}
 		<Card size="md">
 			<EmptyState title="No cluster called {id}">
 				{#snippet icon()}<Icon icon={Server} />{/snippet}
@@ -365,121 +438,84 @@
 			</EmptyState>
 		</Card>
 	{:else if view === 'error'}
-		<Alert tone="error" title="Couldn't load the cluster">
-			{loadError}
-			{#snippet actions()}
-				<Button size="sm" onclick={() => load(id)}>Retry</Button>
-			{/snippet}
-		</Alert>
-	{:else if cluster}
-		{@const c = cluster}
+		<EmptyState
+			kind="error"
+			title="Couldn't load the cluster"
+			description={loadError ?? undefined}
+			onretry={() => load(id)}
+		/>
+	{:else}
 		<Stack gap="lg">
-			<Card size="md" title={c.name}>
+			<Card size="md" title={cluster?.name ?? '\u00a0'}>
 				{#snippet actions()}
 					<Button
 						size="sm"
 						icon={Activity}
 						loading={busy === 'test'}
-						disabled={c.status === 'disabled'}
+						disabled={!cluster || cluster.status === 'disabled'}
 						onclick={() => run('test')}
 					>
 						Test connection
 					</Button>
-					<Menu>
-						{#snippet trigger(attrs)}
-							<Button
-								{...attrs}
-								variant="ghost"
-								size="sm"
-								icon={MoreHorizontal}
-								loading={busy !== null && busy !== 'test'}
-								label="More for {c.name}"
-							/>
-						{/snippet}
-						<MenuItem icon={Pencil} onclick={() => (renameOpen = true)}>Rename</MenuItem>
-						{#if !c.isDefault}
-							<MenuItem icon={Star} disabled={c.status !== 'ready'} onclick={() => run('default')}>
-								Put new orgs here
-							</MenuItem>
-						{/if}
-						{#if !c.isHome}
-							<MenuItem icon={KeyRound} onclick={openReplace}>Replace kubeconfig</MenuItem>
-							<MenuItem
-								icon={Power}
-								disabled={c.isDefault && c.status !== 'disabled'}
-								onclick={() => run(c.status === 'disabled' ? 'enable' : 'disable')}
-							>
-								{c.status === 'disabled' ? 'Enable' : 'Disable'}
-							</MenuItem>
-							<MenuSeparator />
-							<MenuItem danger icon={Trash2} onclick={() => (deleteOpen = true)}>Delete</MenuItem>
-						{/if}
-					</Menu>
+					{#if cluster}
+						{@const c = cluster}
+						<Menu>
+							{#snippet trigger(attrs)}
+								<Button
+									{...attrs}
+									variant="ghost"
+									size="sm"
+									icon={MoreHorizontal}
+									loading={busy !== null && busy !== 'test'}
+									label="More for {c.name}"
+								/>
+							{/snippet}
+							<MenuItem icon={Pencil} onclick={() => (renameOpen = true)}>Rename</MenuItem>
+							{#if !c.isDefault}
+								<MenuItem
+									icon={Star}
+									disabled={c.status !== 'ready'}
+									onclick={() => run('default')}
+								>
+									Put new orgs here
+								</MenuItem>
+							{/if}
+							{#if !c.isHome}
+								<MenuItem icon={KeyRound} onclick={openReplace}>Replace kubeconfig</MenuItem>
+								<MenuItem
+									icon={Power}
+									disabled={c.isDefault && c.status !== 'disabled'}
+									onclick={() => run(c.status === 'disabled' ? 'enable' : 'disable')}
+								>
+									{c.status === 'disabled' ? 'Enable' : 'Disable'}
+								</MenuItem>
+								<MenuSeparator />
+								<MenuItem danger icon={Trash2} onclick={() => (deleteOpen = true)}>Delete</MenuItem>
+							{/if}
+						</Menu>
+					{:else}
+						<Button
+							variant="ghost"
+							size="sm"
+							icon={MoreHorizontal}
+							label="More for this cluster"
+							disabled
+						/>
+					{/if}
 				{/snippet}
 
-				<div class="overview">
-					<div class="state">
-						<StatusBadge meta={clusterStatus(c.status)} />
-						{#if c.isDefault}<Badge tone="accent">New orgs</Badge>{/if}
-						{#if c.lastSeenAt}
-							<span class="seen">Seen <RelativeTime date={c.lastSeenAt} /></span>
-						{/if}
-					</div>
-					<MetaList items={facts} />
-					{#if problem}
-						<Alert tone={problem.tone} title={problem.title}>
-							{#if problem.lines.length}<MessageLines lines={problem.lines} />{/if}
-							{#snippet actions()}
-								{#if c.status === 'mismatch' && !c.isHome}
-									<Button size="sm" onclick={openReplace}>Replace kubeconfig</Button>
-								{:else}
-									<Button size="sm" loading={busy === 'test'} onclick={() => run('test')}>
-										Check again
-									</Button>
-								{/if}
-							{/snippet}
-						</Alert>
-					{/if}
-					{#if c.status === 'connecting' && !c.isHome}
-						<Disclosure title="Install the member chart">
-							<Snippet command={memberChartInstall(c.id)} wrap />
-						</Disclosure>
-					{/if}
-				</div>
+				{#if cluster}
+					{@render overview(cluster)}{:else}<span class="sr-only" role="status"
+						>Loading the cluster</span
+					><Skeleton>{@render overview(SAMPLE)}</Skeleton>{/if}
 			</Card>
 
 			{#each SETTING_GROUPS as group (group.id)}
-				{@const dirty = groupDirty(group, draft, saved)}
 				<Card size="md" title={group.title}>
-					<div class="group">
-						<SettingsList label={group.title}>
-							{#each group.fields as field (field.key)}
-								{@render control(field, c)}
-							{/each}
-						</SettingsList>
-						{#if dirty}
-							<Reveal>
-								<FormActions>
-									<Button
-										variant="ghost"
-										disabled={savingGroup === group.id}
-										onclick={() => discard(group)}
-									>
-										Discard
-									</Button>
-									<Button
-										variant="primary"
-										loading={savingGroup === group.id}
-										disabled={!groupValid(group, draft) ||
-											group.fields.some((f) => !!listErrors[f.key])}
-										onclick={() => save(group)}
-									>
-										Save
-									</Button>
-								</FormActions>
-							</Reveal>
-						{/if}
-					</div>
+					{#if cluster}
+						{@render settings(group, cluster)}{:else}<Skeleton
+							>{@render settings(group, SAMPLE)}</Skeleton
+						>{/if}
 				</Card>
 			{/each}
 		</Stack>

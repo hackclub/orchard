@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { presence } from '$lib/utils/transitions';
 	import { untrack } from 'svelte';
-	import { Globe, Search, X } from '@lucide/svelte';
+	import { Globe, ScrollText, Search, X } from '@lucide/svelte';
 	import { apiFetch } from '$lib/stores';
 	import {
 		Button,
@@ -10,7 +10,6 @@
 		EmptyState,
 		Input,
 		SegmentedControl,
-		Skeleton,
 		StatusBadge,
 		Table,
 		type TableColumn,
@@ -20,6 +19,7 @@
 	} from '@orchardlabs/ui';
 	import { LogViewer } from '$lib/components/ui';
 	import MetaList from '$lib/components/ui/MetaList.svelte';
+	import { errorMessage } from '$lib/components/database/recovery';
 	import { formatMemoryBytes } from '$lib/quantity';
 	import { entryLine, type LogEntry } from './logs.svelte';
 
@@ -50,6 +50,19 @@
 	} = $props();
 
 	const MAX = 500;
+	const SAMPLE: RequestRow[] = Array.from({ length: 6 }, (_, i) => ({
+		t: new Date(Date.now() - i * 1000).toISOString(),
+		method: 'GET',
+		host: 'app.example.com',
+		path: '/some/path/here',
+		route: '/',
+		status: 200,
+		durationMs: 100,
+		bytes: null,
+		clientIp: '10.0.0.100',
+		userAgent: '',
+		pod: null
+	}));
 	const COLUMNS: TableColumn<RequestRow>[] = [
 		{ id: 'time', label: 'Time', width: '7rem' },
 		{ id: 'method', label: 'Method', width: '5rem' },
@@ -81,6 +94,7 @@
 	let method = $state('all');
 	let minMs = $state('0');
 	let pathQuery = $state('');
+	let pathInput = $state<HTMLInputElement | null>(null);
 	let path = $state('');
 	let client = $state<string | null>(null);
 	let pathTimer: ReturnType<typeof setTimeout> | undefined;
@@ -122,6 +136,8 @@
 		pathQuery = '';
 		path = '';
 		client = null;
+		clearTimeout(pathTimer);
+		pathInput?.focus();
 	}
 
 	let rows = $state<RequestRow[]>([]);
@@ -131,6 +147,8 @@
 	let contextOpen = $state(false);
 	let context = $state<LogEntry[]>([]);
 	let contextLoading = $state(false);
+	let contextError = $state<string | null>(null);
+	let contextTurn = 0;
 
 	const time = (t: string) =>
 		new Date(t).toLocaleTimeString(undefined, {
@@ -191,19 +209,25 @@
 	});
 
 	async function open(row: RequestRow) {
+		const turn = ++contextTurn;
 		picked = row;
 		contextOpen = true;
 		contextLoading = true;
+		contextError = null;
 		context = [];
 		const at = Date.parse(row.t);
 		try {
 			const res = await apiFetch(
 				`/apiv1/observe/deployments/${encodeURIComponent(deploymentId)}/logs/context?at=${at}&before=30000&after=30000`
 			);
-			const body = await res.json().catch(() => null);
-			context = res.ok ? (body?.entries ?? []) : [];
+			if (!res.ok) throw new Error(await errorMessage(res, 'Try again in a moment.'));
+			const body = await res.json();
+			if (turn === contextTurn) context = body?.entries ?? [];
+		} catch (e) {
+			if (turn === contextTurn)
+				contextError = e instanceof Error ? e.message : 'Try again in a moment.';
 		} finally {
-			contextLoading = false;
+			if (turn === contextTurn) contextLoading = false;
 		}
 	}
 
@@ -254,6 +278,7 @@
 				icon={Search}
 				placeholder="Filter by path"
 				value={pathQuery}
+				bind:element={pathInput}
 				oninput={(e: Event) => setPath((e.currentTarget as HTMLInputElement).value)}
 			/>
 		</div>
@@ -296,23 +321,24 @@
 	</div>
 {/if}
 
-{#if loading && rows.length === 0}
-	<Skeleton height="20rem" rounded="calc(var(--radius-card) * var(--corner-scale))" />
-{:else if error}
-	<EmptyState title="Requests aren't recorded here" description={error}>
-		{#snippet icon()}<Icon icon={Globe} />{/snippet}
-	</EmptyState>
-{:else if rows.length === 0}
+{#if error}
 	<EmptyState
-		title={filtered ? 'No requests match these filters' : 'No requests in this range'}
-		description={filtered
-			? undefined
-			: 'Requests show up here as they reach the app through its domains.'}
-	>
-		{#snippet icon()}<Icon icon={Globe} />{/snippet}
-		{#if filtered}<Button variant="secondary" size="sm" onclick={clearFilters}>Clear filters</Button
-			>{/if}
-	</EmptyState>
+		kind="error"
+		title="Couldn't load requests"
+		description={error}
+		onretry={() => load(deploymentId)}
+	/>
+{:else if !loading && rows.length === 0}
+	{#if filtered}
+		<EmptyState kind="filtered" title="No requests match these filters" onclear={clearFilters} />
+	{:else}
+		<EmptyState
+			title="No requests in this range"
+			description="Requests show up here as they reach the app through its domains."
+		>
+			{#snippet icon()}<Icon icon={Globe} />{/snippet}
+		</EmptyState>
+	{/if}
 {:else}
 	<Table
 		columnMin="0"
@@ -320,6 +346,8 @@
 		dense
 		columns={COLUMNS}
 		{rows}
+		{loading}
+		sample={SAMPLE}
 		{cell}
 		rowKey={key}
 		rowLabel={(r) => `${r.method} ${r.path} ${r.status}`}
@@ -351,12 +379,16 @@
 		<LogViewer
 			lines={contextLines}
 			loading={contextLoading}
+			error={contextError}
+			onretry={() => picked && open(picked)}
 			toolbar
 			filename="request-context"
 			sourceLabel="Pod"
 		>
 			{#snippet empty()}
-				<p class="context-empty">The app wrote no log lines around this request.</p>
+				<EmptyState size="sm" title="No output around this request">
+					{#snippet icon()}<Icon icon={ScrollText} />{/snippet}
+				</EmptyState>
 			{/snippet}
 		</LogViewer>
 	</div>
@@ -443,11 +475,6 @@
 	.context-label {
 		margin: 0 0 var(--space-2);
 		color: var(--text-muted);
-		font-size: var(--text-callout);
-	}
-	.context-empty {
-		margin: 0;
-		color: var(--text-faint);
 		font-size: var(--text-callout);
 	}
 	.context {

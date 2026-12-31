@@ -121,7 +121,8 @@
 				<Dropdown
 					id="job-project"
 					bind:value={projectId}
-					placeholder={projects.length === 0 ? 'Loading projects…' : 'Select a project…'}
+					placeholder="Select a project…"
+					loading={overviewQuery.isPending}
 					options={projects.map((p) => ({ value: p.id, label: p.name }))}
 				/>
 			{/snippet}

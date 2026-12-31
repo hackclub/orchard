@@ -62,6 +62,10 @@
 	} = $props();
 
 	const uid = $props.id();
+	const SAMPLE = Array.from(
+		{ length: 8 },
+		(_, i) => `${'  '.repeat(i % 3)}const sample = 'a line of this file';`
+	).join('\n');
 	const queryClient = useQueryClient();
 
 	const image = $derived(isPreviewableImage(entry.name));
@@ -205,7 +209,8 @@
 		{:else if image}
 			{#if imageFailed}
 				<EmptyState
-					title="This image could not be shown"
+					kind="error"
+					title="Couldn't load this image"
 					description="Download it to open it locally."
 				>
 					<Button size="sm" icon={Download} {href} download={entry.name}>Download</Button>
@@ -225,16 +230,15 @@
 				</div>
 			{/if}
 		{:else if loadError}
-			<Alert tone="error" title="Could not read this file">
-				{describeFileError(loadError, 'read')}
-			</Alert>
+			<EmptyState
+				kind="error"
+				title="Couldn't load this file"
+				description={describeFileError(loadError, 'read')}
+				onretry={() => contentQuery.refetch()}
+			/>
 		{:else if !file}
-			<div class="loading" aria-busy="true">
-				<Skeleton height="1rem" width="70%" />
-				<Skeleton height="1rem" width="88%" />
-				<Skeleton height="1rem" width="54%" />
-				<Skeleton height="1rem" width="76%" />
-			</div>
+			<span class="sr-only" role="status">Loading this file</span>
+			<Skeleton><CodeBlock code={SAMPLE} lineNumbers /></Skeleton>
 		{:else if file.binary}
 			<EmptyState
 				title="Binary file"
@@ -403,12 +407,6 @@
 	}
 	.editor > :global(.editor-field) {
 		flex: 1;
-	}
-	.loading {
-		display: flex;
-		flex-direction: column;
-		gap: var(--gap-related);
-		padding: var(--card-pad-sm);
 	}
 	.well {
 		display: flex;

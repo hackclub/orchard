@@ -145,6 +145,11 @@
       description: 'Placeholder rows, or dimmed rows when there are some already.'
     },
     {
+      name: 'sample',
+      type: 'T[]',
+      description: 'Made-up rows that give the placeholders their exact shape while it loads.'
+    },
+    {
       name: 'emptyText',
       type: 'string',
       default: "'Nothing here yet'",

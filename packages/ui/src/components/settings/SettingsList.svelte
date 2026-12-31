@@ -30,7 +30,10 @@
   }
   .settings:not(:first-child),
   :global(header + *) > .settings:first-child,
-  :global(header + * > :first-child) > .settings:first-child {
+  :global(header + * > :first-child) > .settings:first-child,
+  :global(header + * > [data-shape] > .real) > .settings:first-child,
+  :global(header + * > :first-child > [data-shape] > .real) > .settings:first-child,
+  :global(header + * > [data-shape] > .real > :first-child) > .settings:first-child {
     margin-top: calc(var(--space-1) * -1);
   }
   .settings:not(:last-child) {

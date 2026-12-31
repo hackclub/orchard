@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Reveal from '$lib/components/Reveal.svelte';
-	import { onMount } from 'svelte';
+	import { onMount, type Snippet } from 'svelte';
 	import {
 		Building2,
 		ChevronLeft,
@@ -110,6 +110,23 @@
 		{ value: 'custom', label: 'Set a limit' }
 	];
 
+	const SAMPLE: OrgItem[] = [
+		'Storefront',
+		'Data team',
+		'Platform',
+		'Research',
+		'Design',
+		'Labs'
+	].map((name, i) => ({
+		id: `sample-${i}`,
+		name,
+		slug: name.toLowerCase().replace(' ', '-'),
+		createdAt: new Date(Date.now() - 86_400_000 * 20).toISOString(),
+		creator: { id: 'sample', email: '', username: 'someone' },
+		_count: { members: 8, projects: 12 }
+	}));
+	const SAMPLE_USAGE = { cpuMilli: 2500, memoryBytes: 8 * 1024 ** 3, pods: 16, services: 8 };
+
 	let organizations = $state<OrgItem[]>([]);
 	let loaded = $state(false);
 	let loading = $state(false);
@@ -118,6 +135,7 @@
 	let currentPage = $state(1);
 	let totalPages = $state(1);
 	let searchQuery = $state('');
+	let searchBox = $state<HTMLElement>();
 	let searchTimeout: ReturnType<typeof setTimeout>;
 	let latestRequest = 0;
 
@@ -158,6 +176,7 @@
 	let quotaOpen = $state(false);
 	let quotaOrg = $state<OrgItem | null>(null);
 	let quotaLoading = $state(false);
+	let quotaError = $state<string | null>(null);
 	let quotaSaving = $state(false);
 	let quotaUsage = $state<{
 		cpuMilli: number;
@@ -178,7 +197,7 @@
 	let qConnectSearchTimeout: ReturnType<typeof setTimeout>;
 
 	const view = $derived(
-		!loaded ? 'loading' : loadError ? 'error' : organizations.length === 0 ? 'empty' : 'rows'
+		!loaded ? 'rows' : loadError ? 'error' : organizations.length === 0 ? 'empty' : 'rows'
 	);
 	const pristine = $derived(view === 'empty' && !searchQuery.trim());
 
@@ -187,7 +206,7 @@
 	);
 
 	const usageTiles = $derived.by(() => {
-		if (!quotaUsage) return [];
+		const usage = quotaUsage ?? SAMPLE_USAGE;
 		const count = (n: number) => n.toLocaleString();
 		const memoryCap = parseIntOrNull(capValue('memory'));
 		const tile = (
@@ -204,16 +223,16 @@
 			over: cap !== null && used > cap
 		});
 		return [
-			tile('cpu', 'CPU', quotaUsage.cpuMilli, parseIntOrNull(capValue('cpu')), formatCpuMilli),
+			tile('cpu', 'CPU', usage.cpuMilli, parseIntOrNull(capValue('cpu')), formatCpuMilli),
 			tile(
 				'memory',
 				'Memory',
-				quotaUsage.memoryBytes,
+				usage.memoryBytes,
 				memoryCap === null ? null : memoryCap * 1024 * 1024,
 				formatMemoryBytes
 			),
-			tile('pods', 'Pods', quotaUsage.pods, parseIntOrNull(capValue('pods')), count),
-			tile('services', 'Services', quotaUsage.services, parseIntOrNull(capValue('services')), count)
+			tile('pods', 'Pods', usage.pods, parseIntOrNull(capValue('pods')), count),
+			tile('services', 'Services', usage.services, parseIntOrNull(capValue('services')), count)
 		];
 	});
 
@@ -288,6 +307,7 @@
 		quotaOrg = org;
 		quotaOpen = true;
 		quotaLoading = true;
+		quotaError = null;
 		quotaUsage = null;
 		qCaps = emptyCaps();
 		qDefaultCpu = qDefaultMemMi = '';
@@ -297,15 +317,10 @@
 		qConnectResults = [];
 		try {
 			const res = await apiFetch(`/apiv1/admin/organizations/${org.id}/quota`);
-			if (!res.ok) throw new Error("Couldn't load quota");
+			if (!res.ok) throw new Error(`The server answered ${res.status}.`);
 			applyQuota(await res.json());
 		} catch (e) {
-			toasts.add({
-				title: "Couldn't load quotas",
-				description: e instanceof Error ? e.message : undefined,
-				color: 'error'
-			});
-			quotaOpen = false;
+			quotaError = e instanceof Error ? e.message : 'Request failed';
 		} finally {
 			quotaLoading = false;
 		}
@@ -491,6 +506,7 @@
 	function clearSearch() {
 		searchQuery = '';
 		clearTimeout(searchTimeout);
+		searchBox?.querySelector('input')?.focus();
 		fetchOrganizations(1);
 	}
 
@@ -684,15 +700,91 @@
 	</span>
 {/snippet}
 
+{#snippet held(content: Snippet)}
+	{#if quotaLoading}
+		<Skeleton>{@render content()}</Skeleton>
+	{:else}
+		{@render content()}
+	{/if}
+{/snippet}
+
+{#snippet usageMetrics()}
+	<div class="usage">
+		{#each usageTiles as tile (tile.id)}
+			<Metric
+				size="sm"
+				label={tile.label}
+				value={tile.value}
+				detail={tile.detail}
+				tone={tile.over ? 'warning' : 'neutral'}
+			/>
+		{/each}
+	</div>
+{/snippet}
+
+{#snippet limitFields()}
+	<FieldGrid>
+		{#each CAPS as cap (cap.id)}
+			<Field label={cap.label} for={quotaLoading ? undefined : `quota-${cap.id}`}>
+				<div class="choice">
+					<SegmentedControl
+						label="{cap.label} limit"
+						options={CAP_MODES}
+						grow
+						bind:value={
+							() => (qCaps[cap.id].custom ? 'custom' : 'unlimited'),
+							(v) => (qCaps[cap.id].custom = v === 'custom')
+						}
+					/>
+					<Input
+						id={quotaLoading ? undefined : `quota-${cap.id}`}
+						type="number"
+						min="1"
+						bind:value={qCaps[cap.id].value}
+						disabled={!qCaps[cap.id].custom}
+						placeholder={qCaps[cap.id].custom ? cap.example : 'Unlimited'}
+						suffix={cap.unit}
+					/>
+				</div>
+			</Field>
+		{/each}
+	</FieldGrid>
+{/snippet}
+
+{#snippet defaultFields()}
+	<FieldGrid>
+		<Field label="Default CPU per pod" for={quotaLoading ? undefined : 'quota-default-cpu'}>
+			<Input
+				id={quotaLoading ? undefined : 'quota-default-cpu'}
+				type="number"
+				min="1"
+				bind:value={qDefaultCpu}
+				placeholder="100"
+				suffix="millicores"
+			/>
+		</Field>
+		<Field label="Default memory per pod" for={quotaLoading ? undefined : 'quota-default-memory'}>
+			<Input
+				id={quotaLoading ? undefined : 'quota-default-memory'}
+				type="number"
+				min="1"
+				bind:value={qDefaultMemMi}
+				placeholder="128"
+				suffix="MiB"
+			/>
+		</Field>
+	</FieldGrid>
+{/snippet}
+
 <Card
 	title="Organizations"
-	description={view === 'rows' ? `${total.toLocaleString()} total` : undefined}
+	description={!loaded ? '\u00a0' : view === 'rows' ? `${total.toLocaleString()} total` : undefined}
 	flush
-	footer={view === 'rows' && totalPages > 1 ? pager : undefined}
+	footer={loaded && view === 'rows' && totalPages > 1 ? pager : undefined}
 >
 	{#snippet actions()}
 		{#if !pristine}
-			<div class="search">
+			<div class="search" bind:this={searchBox}>
 				<SearchField
 					size="sm"
 					placeholder="Search name or slug"
@@ -712,41 +804,38 @@
 	{/snippet}
 
 	<Swap key={view}>
-		{#if view === 'loading'}
-			<div class="inset">
-				<Stack gap="xs">
-					<Skeleton height="2.75rem" />
-					<Skeleton height="2.75rem" />
-					<Skeleton height="2.75rem" />
-					<Skeleton height="2.75rem" />
-					<Skeleton height="2.75rem" />
-				</Stack>
-			</div>
-		{:else if view === 'error'}
-			<div class="inset">
-				<Alert tone="error" title="Couldn't load organizations">
-					{loadError}
-					{#snippet actions()}
-						<Button size="sm" onclick={retryLoad}>Retry</Button>
-					{/snippet}
-				</Alert>
-			</div>
+		{#if view === 'error'}
+			<EmptyState
+				kind="error"
+				size="sm"
+				title="Couldn't load organizations"
+				description={loadError ?? undefined}
+				onretry={retryLoad}
+			/>
 		{:else if view === 'empty'}
 			{#if pristine}
-				<EmptyState title="No organizations yet">
+				<EmptyState size="sm" title="No organizations yet">
 					{#snippet icon()}<Icon icon={Building2} />{/snippet}
-					<Button variant="primary" icon={Plus} onclick={openCreateModal}>New organization</Button>
+					<Button variant="primary" size="sm" icon={Plus} onclick={openCreateModal}>
+						New organization
+					</Button>
 				</EmptyState>
 			{:else}
-				<EmptyState title="No organizations match “{searchQuery.trim()}”">
-					<Button onclick={clearSearch}>Clear search</Button>
-				</EmptyState>
+				<EmptyState
+					kind="filtered"
+					size="sm"
+					title="No organizations match “{searchQuery.trim()}”"
+					clearLabel="Clear search"
+					onclear={clearSearch}
+				/>
 			{/if}
 		{:else}
 			<Table
 				columnMin="0"
 				columns={COLUMNS}
 				rows={organizations}
+				loading={!loaded}
+				sample={SAMPLE}
 				rowKey={(org) => org.id}
 				inset={false}
 				label="Organizations"
@@ -924,28 +1013,21 @@
 			</Alert>
 		{/if}
 
-		<Swap key={quotaLoading ? 'loading' : 'form'}>
-			{#if quotaLoading}
-				<Stack gap="sm">
-					<Skeleton height="3.5rem" />
-					<Skeleton height="8rem" />
-					<Skeleton height="4rem" />
-				</Stack>
+		<Swap key={quotaError ? 'error' : 'form'}>
+			{#if quotaError}
+				<EmptyState
+					kind="error"
+					size="sm"
+					title="Couldn't load quotas"
+					description={quotaError}
+					onretry={() => quotaOrg && openQuota(quotaOrg)}
+				/>
 			{:else}
-				<div class="form form--wide">
-					{#if quotaUsage}
-						<div class="usage">
-							{#each usageTiles as tile (tile.id)}
-								<Metric
-									size="sm"
-									label={tile.label}
-									value={tile.value}
-									detail={tile.detail}
-									tone={tile.over ? 'warning' : 'neutral'}
-								/>
-							{/each}
-						</div>
+				<div class="form form--wide" aria-busy={quotaLoading}>
+					{#if quotaLoading}
+						<span class="sr-only" role="status">Loading quotas</span>
 					{/if}
+					{@render held(usageMetrics)}
 
 					<Stack gap="sm">
 						<div class="group-head">
@@ -956,32 +1038,7 @@
 								Limits.
 							</p>
 						</div>
-						<FieldGrid>
-							{#each CAPS as cap (cap.id)}
-								<Field label={cap.label} for="quota-{cap.id}">
-									<div class="choice">
-										<SegmentedControl
-											label="{cap.label} limit"
-											options={CAP_MODES}
-											grow
-											bind:value={
-												() => (qCaps[cap.id].custom ? 'custom' : 'unlimited'),
-												(v) => (qCaps[cap.id].custom = v === 'custom')
-											}
-										/>
-										<Input
-											id="quota-{cap.id}"
-											type="number"
-											min="1"
-											bind:value={qCaps[cap.id].value}
-											disabled={!qCaps[cap.id].custom}
-											placeholder={qCaps[cap.id].custom ? cap.example : 'Unlimited'}
-											suffix={cap.unit}
-										/>
-									</div>
-								</Field>
-							{/each}
-						</FieldGrid>
+						{@render held(limitFields)}
 					</Stack>
 
 					<Stack gap="sm">
@@ -991,28 +1048,7 @@
 								Applies to containers with no requests. Required if you set CPU or memory limits.
 							</p>
 						</div>
-						<FieldGrid>
-							<Field label="Default CPU per pod" for="quota-default-cpu">
-								<Input
-									id="quota-default-cpu"
-									type="number"
-									min="1"
-									bind:value={qDefaultCpu}
-									placeholder="100"
-									suffix="millicores"
-								/>
-							</Field>
-							<Field label="Default memory per pod" for="quota-default-memory">
-								<Input
-									id="quota-default-memory"
-									type="number"
-									min="1"
-									bind:value={qDefaultMemMi}
-									placeholder="128"
-									suffix="MiB"
-								/>
-							</Field>
-						</FieldGrid>
+						{@render held(defaultFields)}
 					</Stack>
 
 					<Stack gap="sm">
@@ -1065,7 +1101,7 @@
 							searchPlaceholder="Search name or slug"
 							searching={qConnectSearching}
 							loading={qConnectBusy}
-							disabled={qConnectBusy}
+							disabled={qConnectBusy || quotaLoading}
 							empty={noResults}
 							onchange={(id) => {
 								const other = qConnectResults.find((o) => o.id === id);
@@ -1079,7 +1115,12 @@
 	</div>
 	{#snippet footer()}
 		<Button variant="ghost" onclick={closeQuota}>Cancel</Button>
-		<Button variant="primary" onclick={saveQuota} loading={quotaSaving} disabled={quotaLoading}>
+		<Button
+			variant="primary"
+			onclick={saveQuota}
+			loading={quotaSaving}
+			disabled={quotaLoading || !!quotaError}
+		>
 			Save quotas
 		</Button>
 	{/snippet}
@@ -1088,9 +1129,6 @@
 <style>
 	.search {
 		width: 13rem;
-	}
-	.inset {
-		padding: 0 var(--space-4) var(--space-4);
 	}
 	.page-label {
 		margin-right: auto;

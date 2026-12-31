@@ -27,8 +27,17 @@
 		projects?: Array<{ id: string; name: string; slug: string }>;
 	}
 
+	const SAMPLE: Workspace[] = [1, 2, 3].map((n) => ({
+		id: `sample-${n}`,
+		name: 'Workspace name',
+		slug: `sample-${n}`,
+		description: 'What this workspace is for',
+		createdAt: ''
+	}));
+
 	let workspaces = $state<Workspace[]>([]);
 	let loading = $state(true);
+	let failed = $state(false);
 	let creating = $state(false);
 	let newName = $state('');
 	let showCreate = $state(false);
@@ -64,8 +73,9 @@
 			);
 
 			workspaces = detailed;
+			failed = false;
 		} catch {
-			/* */
+			failed = true;
 		} finally {
 			loading = false;
 		}
@@ -162,6 +172,38 @@
 	const moves = rowMotion();
 </script>
 
+{#snippet card(ws: Workspace)}
+	<div class="ws-card-top">
+		<div class="ws-card-icon"><Icon icon={Boxes} text="body" /></div>
+		<div class="ws-card-info">
+			<span class="ws-card-name" {@attach sharedPart('name', `/${orgSlug}/workspaces/${ws.slug}`)}
+				>{ws.name}</span
+			>
+			{#if ws.description}
+				<span class="ws-card-desc">{ws.description}</span>
+			{/if}
+		</div>
+		<button
+			class="ws-card-del"
+			onclick={(e) => {
+				e.preventDefault();
+				e.stopPropagation();
+				deleteTarget = ws;
+			}}
+			aria-label="Delete"
+		>
+			<Icon icon={Trash2} text="footnote" />
+		</button>
+	</div>
+	<div class="ws-card-foot">
+		<span class="ws-card-stat"
+			><Icon icon={Users} text="micro" /> {ws.members?.length ?? 0} members</span
+		>
+		<span class="ws-card-stat">{ws.projects?.length ?? 0} projects</span>
+		<Icon icon={ArrowRight} text="footnote" class="ws-card-arrow" />
+	</div>
+{/snippet}
+
 <div class="pg page-measure">
 	<div class="pg-head">
 		<div>
@@ -210,22 +252,26 @@
 	{/if}
 
 	{#if loading}
-		<div class="ws-grid">
-			{#each Array(3) as _, i (i)}
-				<div class="ws-card ws-card--skel">
-					<Skeleton width="8rem" height="0.875rem" rounded="0.25rem" />
-					<Skeleton width="12rem" height="0.625rem" rounded="0.25rem" />
-					<div class="ws-card-foot">
-						<Skeleton width="5rem" height="0.5rem" rounded="0.25rem" />
-					</div>
-				</div>
-			{/each}
-		</div>
+		<span class="sr-only" role="status">Loading workspaces</span>
+		<Skeleton>
+			<div class="ws-grid">
+				{#each SAMPLE as ws (ws.id)}
+					<div class="ws-card">{@render card(ws)}</div>
+				{/each}
+			</div>
+		</Skeleton>
 	{:else}
-		{#if workspaces.length === 0}
+		{#if failed && workspaces.length === 0}
 			<Reveal>
-				<EmptyState title="No workspaces yet" description="Create one to get started.">
+				<EmptyState kind="error" title="Couldn't load workspaces" onretry={fetchWorkspaces} />
+			</Reveal>
+		{:else if workspaces.length === 0}
+			<Reveal>
+				<EmptyState title="No workspaces yet">
 					{#snippet icon()}<Icon icon={Boxes} />{/snippet}
+					<Button variant="primary" icon={Plus} onclick={() => (showCreate = true)}
+						>Create workspace</Button
+					>
 				</EmptyState>
 			</Reveal>
 		{:else}
@@ -239,37 +285,7 @@
 							href="/{orgSlug}/workspaces/{ws.slug}"
 							class="ws-card"
 						>
-							<div class="ws-card-top">
-								<div class="ws-card-icon"><Icon icon={Boxes} text="body" /></div>
-								<div class="ws-card-info">
-									<span
-										class="ws-card-name"
-										{@attach sharedPart('name', `/${orgSlug}/workspaces/${ws.slug}`)}
-										>{ws.name}</span
-									>
-									{#if ws.description}
-										<span class="ws-card-desc">{ws.description}</span>
-									{/if}
-								</div>
-								<button
-									class="ws-card-del"
-									onclick={(e) => {
-										e.preventDefault();
-										e.stopPropagation();
-										deleteTarget = ws;
-									}}
-									aria-label="Delete"
-								>
-									<Icon icon={Trash2} text="footnote" />
-								</button>
-							</div>
-							<div class="ws-card-foot">
-								<span class="ws-card-stat"
-									><Icon icon={Users} text="micro" /> {ws.members?.length ?? 0} members</span
-								>
-								<span class="ws-card-stat">{ws.projects?.length ?? 0} projects</span>
-								<Icon icon={ArrowRight} text="footnote" class="ws-card-arrow" />
-							</div>
+							{@render card(ws)}
 						</a>
 					{/each}
 				</div>
@@ -354,10 +370,6 @@
 		corner-shape: var(--corner);
 		background: var(--bg-surface);
 		box-shadow: var(--shadow-raised);
-	}
-	.ws-card--skel {
-		pointer-events: none;
-		min-height: 7rem;
 	}
 
 	.ws-card-top {

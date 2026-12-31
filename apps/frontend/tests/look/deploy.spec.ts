@@ -365,7 +365,7 @@ test('providers that fail to load can be tried again', async ({ page }) => {
 		route.fulfill({ status: 500, json: { message: 'Down' } })
 	);
 	await pick(page, 'Git');
-	await expect(page.getByText("Couldn't load your git providers")).toBeVisible();
+	await expect(page.getByText("Couldn't load git providers")).toBeVisible();
 	await expect(page.getByText('No git providers linked')).toHaveCount(0);
 	await page.unroute('**/apiv1/users/me/git-connections');
 	await page.getByRole('button', { name: 'Try again' }).click();

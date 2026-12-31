@@ -40,6 +40,7 @@ export interface LogViewerProps {
   loading?: boolean;
   error?: string | null;
   loadingEarlier?: boolean;
+  onretry?: () => void;
   atStart?: boolean;
   onloadearlier?: () => Promise<void> | void;
   onexport?: (format: 'text' | 'ndjson') => void;

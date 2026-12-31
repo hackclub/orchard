@@ -265,7 +265,7 @@ describe('Card, Alert, EmptyState, Badge and Spinner', () => {
   it('renders only the parts of an empty state it is given', () => {
     const out = html(EmptyState, { title: 'No databases' });
     expect(out).toContain('No databases');
-    expect(out).not.toContain('<p');
+    expect(out).not.toMatch(/<p[ >]/);
     expect(html(EmptyState, { title: 'No databases', children: text('Create') })).toContain(
       'Create'
     );
@@ -277,6 +277,31 @@ describe('Card, Alert, EmptyState, Badge and Spinner', () => {
     expect(
       html(EmptyState, { title: 'No databases', description: 'Create one to start.' })
     ).toContain('Create one to start.');
+  });
+
+  it('offers the way out of a filtered or failed place', () => {
+    const none = () => {};
+    const filtered = html(EmptyState, { title: 'No apps match', kind: 'filtered', onclear: none });
+    expect(filtered).toContain('data-empty="filtered"');
+    expect(filtered).toContain('Clear filters');
+    expect(filtered).not.toContain('role="alert"');
+    expect(
+      html(EmptyState, { title: 'No apps match', onclear: none, clearLabel: 'Clear search' })
+    ).toContain('Clear search');
+    const failed = html(EmptyState, { title: "Couldn't load apps", kind: 'error', onretry: none });
+    expect(failed).toContain('role="alert"');
+    expect(failed).toContain('Try again');
+    expect(html(EmptyState, { title: "Couldn't load apps", kind: 'offline' })).toContain(
+      'Reconnect'
+    );
+    expect(html(EmptyState, { title: 'No apps yet' })).toContain('<svg');
+  });
+
+  it('keeps the content a skeleton is shaped from away from people', () => {
+    const out = html(Skeleton, { children: text('Someone here') });
+    expect(out).toContain('Someone here');
+    expect(out).toMatch(/aria-hidden="true"/);
+    expect(out).toMatch(/\sinert/);
   });
 
   it('gives a skeleton line the height of a line of text', () => {

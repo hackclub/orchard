@@ -489,6 +489,7 @@ export interface TableProps<T = unknown> {
   actionsLabel?: string;
   loading?: boolean;
   loadingRows?: number;
+  sample?: readonly T[];
   empty?: Snippet;
   emptyText?: string;
   maxHeight?: string;
@@ -500,10 +501,17 @@ export interface TableProps<T = unknown> {
   class?: string;
 }
 
+export type EmptyStateKind = 'empty' | 'filtered' | 'error' | 'offline';
+
 export interface EmptyStateProps {
   title: string;
   description?: string;
+  kind?: EmptyStateKind;
+  size?: 'sm' | 'md';
   icon?: Snippet;
+  onretry?: () => void;
+  onclear?: () => void;
+  clearLabel?: string;
   children?: Snippet;
   class?: string;
 }
@@ -512,6 +520,7 @@ export interface SkeletonProps {
   width?: string;
   height?: string;
   rounded?: string;
+  children?: Snippet;
   class?: string;
 }
 

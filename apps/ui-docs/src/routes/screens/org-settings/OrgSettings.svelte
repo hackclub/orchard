@@ -54,6 +54,8 @@
     Check,
     Copy,
     Ellipsis,
+    Globe,
+    History,
     KeyRound,
     Pencil,
     Plug,
@@ -145,26 +147,23 @@
       ]
     }
   ];
-  const TABS: Record<string, { title: string; failed: string; path: string }> = {
+  const TABS: Record<string, { title: string; failed: string }> = {
     database: {
       title: 'Postgres updates',
-      failed: 'Database defaults did not load',
-      path: 'database-defaults'
+      failed: "Couldn't load database defaults"
     },
     registry: {
       title: 'Registry credentials',
-      failed: 'Registry credentials did not load',
-      path: 'registry-credentials'
+      failed: "Couldn't load registry credentials"
     },
     backups: {
       title: 'Database backups',
-      failed: 'Backup settings did not load',
-      path: 'backup-storage'
+      failed: "Couldn't load backup settings"
     },
-    status: { title: 'Status pages', failed: 'Status pages did not load', path: 'status-pages' },
-    sso: { title: 'Single sign-on', failed: 'Single sign-on did not load', path: 'sso' },
-    scim: { title: 'SCIM provisioning', failed: 'SCIM settings did not load', path: 'scim' },
-    audit: { title: 'Audit log', failed: 'The audit log did not load', path: 'audit-log' }
+    status: { title: 'Status pages', failed: "Couldn't load status pages" },
+    sso: { title: 'Single sign-on', failed: "Couldn't load single sign-on" },
+    scim: { title: 'SCIM provisioning', failed: "Couldn't load SCIM settings" },
+    audit: { title: 'Audit log', failed: "Couldn't load the audit log" }
   };
 
   const REGISTRIES = [
@@ -957,9 +956,11 @@
       </form>
     {:else}
       <EmptyState
+        size="sm"
         title="No public address yet"
         description="Databases stay private until you give them an address people can reach."
       >
+        {#snippet icon()}<Globe />{/snippet}
         <Button variant="primary" onclick={openIp}>Set an address</Button>
       </EmptyState>
     {/if}
@@ -996,9 +997,11 @@
       </List>
     {:else}
       <EmptyState
+        size="sm"
         title="No registry credentials"
         description="Add one to pull private images in every project."
       >
+        {#snippet icon()}<KeyRound />{/snippet}
         <Button variant="primary" icon={Plus} onclick={() => openCredential()}
           >Add credential</Button
         >
@@ -1063,9 +1066,11 @@
       </List>
     {:else}
       <EmptyState
+        size="sm"
         title="Backups are off"
         description="Orchard needs a bucket before it can back up your databases."
       >
+        {#snippet icon()}<Archive />{/snippet}
         <Button variant="primary" onclick={editStorage}>Set up storage</Button>
       </EmptyState>
     {/if}
@@ -1111,9 +1116,11 @@
       </List>
     {:else}
       <EmptyState
+        size="sm"
         title="No status pages yet"
         description="A status page shows anyone whether your apps are up."
       >
+        {#snippet icon()}<Activity />{/snippet}
         <Button variant="primary" icon={Plus} onclick={() => openPage()}>Create status page</Button>
       </EmptyState>
     {/if}
@@ -1300,9 +1307,11 @@
       </List>
     {:else}
       <EmptyState
+        size="sm"
         title="No connections yet"
         description="Connect Google, Microsoft, Okta, GitHub, or any OpenID Connect or SAML provider."
       >
+        {#snippet icon()}<Plug />{/snippet}
         <Button variant="primary" icon={Plus} onclick={() => openConnection()}
           >Add connection</Button
         >
@@ -1511,9 +1520,11 @@
       </List>
     {:else}
       <EmptyState
+        size="sm"
         title="No tokens yet"
         description="Generate a token to connect your identity provider."
       >
+        {#snippet icon()}<KeyRound />{/snippet}
         <Button variant="primary" icon={Plus} onclick={openToken}>Create token</Button>
       </EmptyState>
     {/if}
@@ -1525,7 +1536,12 @@
     {#snippet actions()}
       {#if entries.length}
         <div class="w-40 sm:w-64">
-          <SearchField size="sm" placeholder="Filter by action" bind:value={query} />
+          <SearchField
+            size="sm"
+            id="audit-search"
+            placeholder="Filter by action"
+            bind:value={query}
+          />
         </div>
       {/if}
       <IconButton
@@ -1563,16 +1579,45 @@
         </div>
       {/if}
     {:else if entries.length}
-      <p class="py-6 text-center text-callout text-muted">No entries match that action.</p>
+      <EmptyState
+        size="sm"
+        kind="filtered"
+        title="No entries match “{query.trim()}”"
+        clearLabel="Clear search"
+        onclear={() => {
+          query = '';
+          document.getElementById('audit-search')?.focus();
+        }}
+      />
     {:else}
       <EmptyState
+        size="sm"
         title="Nothing recorded yet"
         description="Deploys, settings changes and sign-ins show up here."
       >
+        {#snippet icon()}<History />{/snippet}
         <Button variant="primary" href="/screens/new-app">Deploy an app</Button>
       </EmptyState>
     {/if}
   </Card>
+{/snippet}
+
+{#snippet section()}
+  {#if tab === 'database'}
+    {@render database()}
+  {:else if tab === 'registry'}
+    {@render registries()}
+  {:else if tab === 'backups'}
+    {@render backups()}
+  {:else if tab === 'status'}
+    {@render status()}
+  {:else if tab === 'sso'}
+    {@render singleSignOn()}
+  {:else if tab === 'scim'}
+    {@render scim()}
+  {:else}
+    {@render audit()}
+  {/if}
 {/snippet}
 
 <Shell>
@@ -1611,54 +1656,27 @@
               <a {@attach lift('text')} class={factLink} href="/screens/members">1 pending invite</a
               >
             {/if}
+          {:else if view === 'loading'}
+            <Skeleton><span class={factLink}>5 members</span></Skeleton>
+            <Skeleton><span class={factLink}>1 pending invite</span></Skeleton>
           {/if}
         {/snippet}
       </ResourceHeader>
     {/snippet}
 
     {#if view === 'error'}
-      <Alert tone="error" title={TABS[tab].failed}>
-        <div class="flex flex-col gap-3">
-          <p>Try again. If it keeps failing, send this line to whoever runs your Orchard.</p>
-          <CommandSnippet
-            prompt=""
-            label="Copy the request"
-            command="GET /api/organizations/ysws/{TABS[tab].path} 504 req_41c7e09b"
-          />
-        </div>
-        {#snippet actions()}<Button size="sm" onclick={retry}>Try again</Button>{/snippet}
-      </Alert>
+      <EmptyState
+        kind="error"
+        title={TABS[tab].failed}
+        description="Try again. If it keeps failing, tell whoever runs your Orchard."
+        onretry={retry}
+      />
     {:else if view === 'loading'}
-      <Card title={TABS[tab].title}>
-        <div class="flex flex-col divide-y divide-edge" aria-busy="true">
-          {#each { length: tab === 'audit' ? 8 : 3 }, row (row)}
-            <div class="flex items-center gap-3 py-3 first:pt-1 last:pb-1">
-              {#if tab !== 'database' && tab !== 'sso'}
-                <Skeleton width="2rem" height="2rem" rounded="var(--radius-control)" />
-              {/if}
-              <div class="flex min-w-0 flex-1 flex-col gap-2">
-                <Skeleton width={row % 2 ? '38%' : '30%'} height="0.875rem" />
-                <Skeleton width={row % 2 ? '52%' : '62%'} height="0.75rem" />
-              </div>
-              <Skeleton width="2.25rem" height="1.25rem" rounded="999px" />
-            </div>
-          {/each}
-        </div>
-      </Card>
-    {:else if tab === 'database'}
-      {@render database()}
-    {:else if tab === 'registry'}
-      {@render registries()}
-    {:else if tab === 'backups'}
-      {@render backups()}
-    {:else if tab === 'status'}
-      {@render status()}
-    {:else if tab === 'sso'}
-      {@render singleSignOn()}
-    {:else if tab === 'scim'}
-      {@render scim()}
+      <div role="status" aria-label="Loading {TABS[tab].title}">
+        <Skeleton class="flex flex-col gap-(--gap-group)">{@render section()}</Skeleton>
+      </div>
     {:else}
-      {@render audit()}
+      {@render section()}
     {/if}
   </SettingsShell>
 </Shell>

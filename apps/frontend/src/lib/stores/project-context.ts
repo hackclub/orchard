@@ -27,7 +27,7 @@ export function projectDetailQueryOptions(orgSlug: string, projectSlug: string) 
 			if (!res.ok) {
 				if (res.status === 404) throw new Error('Project not found');
 				if (res.status === 403) throw new Error('Access denied');
-				throw new Error(`Project load failed: ${res.status}`);
+				throw new Error(`The server answered ${res.status}.`);
 			}
 			return res.json();
 		},

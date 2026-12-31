@@ -2,7 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import { ChartArea, ChartBarDecreasing, ChartColumn, ChartLine, Info } from '@lucide/svelte';
 	import { stateEcho } from '$lib/utils/motion.svelte';
-	import { SegmentedControl, Tooltip, Widget, TopList, Icon } from '@orchardlabs/ui';
+	import { EmptyState, SegmentedControl, Tooltip, Widget, TopList, Icon } from '@orchardlabs/ui';
 	import TimeChart from '$lib/components/ui/TimeChart.svelte';
 	import SeriesTable, { type SeriesRow } from '$lib/components/ui/SeriesTable.svelte';
 	import {
@@ -186,7 +186,7 @@
 						{onZoom}
 					/>
 					{#if !hasData}
-						<p class="empty">{empty}</p>
+						<div class="empty"><EmptyState size="sm" title={empty} /></div>
 					{/if}
 				{/if}
 			</div>
@@ -234,8 +234,6 @@
 		display: grid;
 		place-items: center;
 		margin: 0;
-		color: var(--text-faint);
-		font-size: var(--text-callout);
 		pointer-events: none;
 	}
 	.headline {

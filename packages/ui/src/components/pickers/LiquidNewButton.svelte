@@ -4,7 +4,7 @@
   import { tick, untrack } from 'svelte';
   import { Plus } from '@lucide/svelte';
   import { tempo } from '../../tokens/springs';
-  import Spinner from '../content/Spinner.svelte';
+  import RowBones from '../content/RowBones.svelte';
   import { Spring, motionLevel, springTiming } from '../overlays/motion.svelte';
   import { lift as raise, press } from '../../motion/index';
   import type { LiquidNewButtonProps } from './types';
@@ -458,9 +458,11 @@
           </span>
         </button>
       {:else}
-        <p class="note" role="presentation">
-          {#if loading}<Spinner size={16} /> Loading{:else}{empty}{/if}
-        </p>
+        {#if loading}
+          <RowBones icon />
+        {:else}
+          <p class="note" role="presentation">{empty}</p>
+        {/if}
       {/each}
     </div>
   </div>

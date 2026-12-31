@@ -66,6 +66,7 @@
   import { chartLink, Hold, holdCharts, provideChartLink } from './chart-link.svelte';
   import type { ChartLink } from './chart-link.svelte';
   import { appear, onLost, vanish } from './chart-motion.svelte';
+  import ChartNotice from './ChartNotice.svelte';
   import { resize } from '../../motion/index';
   import ChartBar from './ChartBar.svelte';
   import ChartData from './ChartData.svelte';
@@ -572,7 +573,7 @@
   {#if aggregate}
     <div class="figure">
       {#if status === 'loading'}
-        <Skeleton height="1.75rem" width="6rem" />
+        <Skeleton height="1.75rem" width="6rem" rounded="var(--radius-control)" />
       {:else}
         <span class="amount" {@attach swap(() => (main === null ? '–' : write(main)))}
           >{main === null ? '–' : write(main)}</span
@@ -661,13 +662,9 @@
         {:else}
           <div class="drawn" in:swapIn out:swapOut>
             {@render drawing(height, !table && (series.length || seriesCount) > 1)}
-            {#if !filled && status !== 'loading' && status !== 'error'}<p
-                class="empty"
-                in:appear
-                out:vanish
-              >
-                {empty}
-              </p>{/if}
+            {#if !filled && status !== 'loading' && status !== 'error'}
+              <ChartNotice {empty} />
+            {/if}
           </div>
         {/if}
       </div>
@@ -818,16 +815,6 @@
   .ranked {
     overflow-y: auto;
     overscroll-behavior: contain;
-  }
-  .empty {
-    position: absolute;
-    inset: 0 0 var(--space-6);
-    display: grid;
-    place-items: center;
-    margin: 0;
-    color: var(--text-muted);
-    font-size: var(--text-callout);
-    pointer-events: none;
   }
   .headline {
     display: inline-flex;

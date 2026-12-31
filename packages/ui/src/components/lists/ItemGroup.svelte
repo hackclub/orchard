@@ -173,6 +173,9 @@
     overflow: hidden;
     background: var(--neutral-9);
   }
+  :global([data-shape]) .backdrop {
+    display: none;
+  }
   .backdrop img {
     width: 100%;
     height: 100%;

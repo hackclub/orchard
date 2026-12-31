@@ -6,7 +6,17 @@
 	import { ArrowLeft, Loader2, ExternalLink, X } from '@lucide/svelte';
 	import DeploymentProgress from '$lib/components/DeploymentProgress.svelte';
 	import { ingressUrl } from '$lib/ingress-url';
-	import { Alert, Button, Card, StatusDot, resourceStatus, tip, Icon } from '@orchardlabs/ui';
+	import {
+		Alert,
+		Button,
+		Card,
+		EmptyState,
+		Skeleton,
+		StatusDot,
+		resourceStatus,
+		tip,
+		Icon
+	} from '@orchardlabs/ui';
 
 	interface Deployment {
 		id: string;
@@ -63,6 +73,12 @@
 		} finally {
 			loading = false;
 		}
+	}
+
+	function retry() {
+		error = null;
+		loading = true;
+		fetchDeployment();
 	}
 
 	let fetchQueued = false;
@@ -203,12 +219,25 @@
 		</button>
 
 		{#if error}
-			<Alert tone="error" title={error} />
+			<EmptyState kind="error" title="Couldn't load this app" onretry={retry} />
 		{:else if loading}
-			<div class="flex flex-col items-center justify-center py-16">
-				<Icon icon={Loader2} size={48} class="animate-spin text-primary-600" />
-				<p class="mt-4 text-muted">Loading app…</p>
-			</div>
+			<span class="sr-only" role="status">Loading app</span>
+			<Skeleton>
+				<Card size="md">
+					<div class="text-center mb-8">
+						<p class="progress-headline">Deploying app-name</p>
+						<div class="mt-2 text-body text-muted">
+							<span class="type-ident">main · Dockerfile</span>
+						</div>
+					</div>
+					<DeploymentProgress
+						status="pending"
+						buildStatus="building"
+						buildStep="cloning"
+						isGitHubDeploy
+					/>
+				</Card>
+			</Skeleton>
 		{:else if deployment}
 			<Card size="md">
 				<div class="text-center mb-8">

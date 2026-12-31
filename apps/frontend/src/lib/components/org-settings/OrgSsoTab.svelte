@@ -1,11 +1,20 @@
 <script lang="ts">
 	import Reveal from '$lib/components/Reveal.svelte';
 	import { presence } from '$lib/utils/transitions';
-	import { ExternalLink, MoreHorizontal, Pencil, Plus, Trash2 } from '@lucide/svelte';
+	import {
+		ExternalLink,
+		Globe,
+		KeyRound,
+		MoreHorizontal,
+		Pencil,
+		Plus,
+		Trash2
+	} from '@lucide/svelte';
 	import {
 		Alert,
 		Button,
 		Card,
+		EmptyState,
 		Input,
 		Menu,
 		MenuItem,
@@ -24,7 +33,8 @@
 		SettingsList,
 		DnsRecord,
 		ToneTile,
-		tip
+		tip,
+		Icon
 	} from '@orchardlabs/ui';
 	import CopyButton from '$lib/components/ui/CopyButton.svelte';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
@@ -55,6 +65,51 @@
 		baseDomain: string;
 		onOrganizationChanged?: () => void;
 	} = $props();
+
+	const SAMPLE_SETTINGS: SsoSettings = {
+		organizationId: '',
+		platformEnabled: true,
+		enabled: false,
+		enforced: false,
+		loginLogoUrl: null,
+		loginPrimaryColor: null,
+		loginBgColor: null,
+		loginWelcomeText: null,
+		loginTagline: null
+	};
+	const SAMPLE_PROVIDERS: SsoProvider[] = ['Google Workspace', 'Okta'].map((name, i) => ({
+		id: String(i),
+		organizationId: null,
+		slug: 'sample',
+		name,
+		preset: 'generic',
+		protocol: 'oidc',
+		enabled: true,
+		buttonLabel: null,
+		iconUrl: null,
+		sortOrder: i,
+		issuerUrl: null,
+		clientId: null,
+		clientSecret: null,
+		scopes: null,
+		authorizationUrl: null,
+		tokenUrl: null,
+		userinfoUrl: null,
+		samlEntryPoint: null,
+		samlIssuer: null,
+		samlIdpEntityId: null,
+		samlCertificate: null,
+		samlMetadataUrl: null,
+		jitProvisioning: false,
+		defaultRole: 'member',
+		allowedDomains: ['example.com'],
+		requireVerifiedEmail: true,
+		usable: true,
+		lastUsedAt: null,
+		callbackUrl: '',
+		entityId: '',
+		metadataUrl: null
+	}));
 
 	let orgProjects = $state<Array<{ id: string; name: string }>>([]);
 
@@ -141,7 +196,9 @@
 			bgColor = data.settings.loginBgColor ?? '';
 			subdomain = organization?.subdomain ?? '';
 		} catch (e) {
-			loadError = e instanceof Error ? e.message : "Couldn't load SSO settings";
+			const message = e instanceof Error ? e.message : "Couldn't load SSO settings";
+			if (overview) toasts.add({ title: message, color: 'error' });
+			else loadError = message;
 		} finally {
 			loading = false;
 		}
@@ -420,20 +477,133 @@
 	}
 </script>
 
-{#if loading || loadError || !settings || !overview}
-	<Card title="Single sign-on">
-		{#if loadError}
-			<Alert tone="error">{loadError}</Alert>
-		{:else}
-			<SettingsList>
-				{#each [0, 1, 2] as row (row)}
-					<div class="skeleton-row">
-						<Skeleton width="12rem" height="0.875rem" />
-						<Skeleton width="2.25rem" height="1.25rem" rounded="999px" />
-					</div>
-				{/each}
-			</SettingsList>
+{#snippet basics(from: SsoSettings, url: string | null)}
+	<SettingsList>
+		{#if url}
+			<SettingRow label="Sign-in page" hint="Shows your connections and branding">
+				<span class="address">
+					<code class="mono" {@attach tip(() => url)}>{url}</code>
+					<CopyButton value={url} label="Copy sign-in URL" />
+					<Button
+						variant="ghost"
+						size="sm"
+						icon={ExternalLink}
+						label="Open the sign-in page"
+						href={url}
+						target="_blank"
+						rel="noopener"
+					/>
+				</span>
+			</SettingRow>
 		{/if}
+		<ToggleRow
+			checked={from.enabled}
+			disabled={locked || !canEnable || savingSettings}
+			label="Use single sign-on"
+			hint={canEnable
+				? 'Members can sign in through the connections below'
+				: 'Add and turn on a working connection first'}
+			onchange={() => patchSettings({ enabled: !from.enabled })}
+		/>
+		<ToggleRow
+			checked={from.enforced}
+			disabled={locked || !from.enabled || savingSettings}
+			label="Require single sign-on"
+			hint="Blocks email codes, passkeys and instance providers, and signs out members who signed in another way. API tokens and MCP connections made without it stop working in this organization."
+			onchange={() => patchSettings({ enforced: !from.enforced })}
+		/>
+	</SettingsList>
+{/snippet}
+
+{#snippet connections(list: SsoProvider[])}
+	<List inset={false} label="Connections">
+		{#each list as provider (provider.id)}
+			{@const result = testResult?.id === provider.id ? testResult : null}
+			{#snippet detail()}
+				{#if testing === provider.id}
+					<Spinner size={12} />Testing
+				{:else if result}
+					<span
+						class="line {result.success ? 'ok' : 'bad'}"
+						{@attach tip(() => (result.success ? undefined : `Test failed: ${result.error}`))}
+					>
+						{result.success ? 'Reached the provider' : `Test failed: ${result.error}`}
+					</span>
+				{:else}
+					<span class="line" {@attach tip(() => providerDetail(provider))}
+						>{providerDetail(provider)}</span
+					>
+				{/if}
+			{/snippet}
+			{#snippet controls()}
+				<span class="icons">
+					<Button
+						variant="ghost"
+						size="sm"
+						icon={Pencil}
+						label="Edit {provider.name}"
+						onclick={() => openProvider(provider)}
+					/>
+					<Menu>
+						{#snippet trigger(attrs)}
+							<Button
+								{...attrs}
+								variant="ghost"
+								size="sm"
+								icon={MoreHorizontal}
+								label="More for {provider.name}"
+							/>
+						{/snippet}
+						<MenuItem disabled={testing !== null} onclick={() => testProvider(provider)}
+							>Test connection</MenuItem
+						>
+						<MenuItem
+							danger
+							icon={Trash2}
+							onclick={() => {
+								providerToDelete = provider;
+								showDeleteModal = true;
+							}}>Remove</MenuItem
+						>
+					</Menu>
+				</span>
+			{/snippet}
+			<ListRow
+				presence
+				flush
+				pinned
+				title={provider.name}
+				subtitle={detail}
+				actions={isOwner ? controls : undefined}
+			>
+				{#snippet leading()}
+					<ToneTile size={32}>
+						<ProviderIcon preset={provider.preset} iconUrl={provider.iconUrl} size={16} />
+					</ToneTile>
+				{/snippet}
+				{#snippet titleSuffix()}
+					<StatusBadge meta={providerStatus(provider)} variant="plain" />
+				{/snippet}
+			</ListRow>
+		{/each}
+	</List>
+{/snippet}
+
+{#if loadError}
+	<Card title="Single sign-on">
+		<EmptyState
+			size="sm"
+			kind="error"
+			title="Couldn't load SSO settings"
+			onretry={() => organization && load(organization.id)}
+		/>
+	</Card>
+{:else if !settings || !overview}
+	<Card title="Single sign-on">
+		<Skeleton>{@render basics(SAMPLE_SETTINGS, 'https://orchard.example.com/login')}</Skeleton>
+	</Card>
+	<Card title="Connections">
+		<Skeleton>{@render connections(SAMPLE_PROVIDERS)}</Skeleton>
 	</Card>
 {:else}
 	<Card title="Single sign-on">
@@ -445,46 +615,12 @@
 				</Alert>
 			</div>
 		{/if}
-		<SettingsList>
-			{#if overview.loginUrl}
-				<SettingRow label="Sign-in page" hint="Shows your connections and branding">
-					<span class="address">
-						<code class="mono" {@attach tip(() => overview?.loginUrl)}>{overview.loginUrl}</code>
-						<CopyButton value={overview.loginUrl} label="Copy sign-in URL" />
-						<Button
-							variant="ghost"
-							size="sm"
-							icon={ExternalLink}
-							label="Open the sign-in page"
-							href={overview.loginUrl}
-							target="_blank"
-							rel="noopener"
-						/>
-					</span>
-				</SettingRow>
-			{/if}
-			<ToggleRow
-				checked={settings.enabled}
-				disabled={locked || !canEnable || savingSettings}
-				label="Use single sign-on"
-				hint={canEnable
-					? 'Members can sign in through the connections below'
-					: 'Add and turn on a working connection first'}
-				onchange={() => patchSettings({ enabled: !settings.enabled })}
-			/>
-			<ToggleRow
-				checked={settings.enforced}
-				disabled={locked || !settings.enabled || savingSettings}
-				label="Require single sign-on"
-				hint="Blocks email codes, passkeys and instance providers, and signs out members who signed in another way. API tokens and MCP connections made without it stop working in this organization."
-				onchange={() => patchSettings({ enforced: !settings.enforced })}
-			/>
-		</SettingsList>
+		{@render basics(settings, overview.loginUrl)}
 	</Card>
 
 	<Card title="Connections">
 		{#snippet actions()}
-			{#if isOwner}
+			{#if isOwner && providers.length}
 				<Button
 					size="sm"
 					shape="capsule"
@@ -497,81 +633,20 @@
 			{/if}
 		{/snippet}
 		{#if providers.length}
-			<List inset={false} label="Connections">
-				{#each providers as provider (provider.id)}
-					{@const result = testResult?.id === provider.id ? testResult : null}
-					{#snippet detail()}
-						{#if testing === provider.id}
-							<Spinner size={12} />Testing
-						{:else if result}
-							<span
-								class="line {result.success ? 'ok' : 'bad'}"
-								{@attach tip(() => (result.success ? undefined : `Test failed: ${result.error}`))}
-							>
-								{result.success ? 'Reached the provider' : `Test failed: ${result.error}`}
-							</span>
-						{:else}
-							<span class="line" {@attach tip(() => providerDetail(provider))}
-								>{providerDetail(provider)}</span
-							>
-						{/if}
-					{/snippet}
-					{#snippet controls()}
-						<span class="icons">
-							<Button
-								variant="ghost"
-								size="sm"
-								icon={Pencil}
-								label="Edit {provider.name}"
-								onclick={() => openProvider(provider)}
-							/>
-							<Menu>
-								{#snippet trigger(attrs)}
-									<Button
-										{...attrs}
-										variant="ghost"
-										size="sm"
-										icon={MoreHorizontal}
-										label="More for {provider.name}"
-									/>
-								{/snippet}
-								<MenuItem disabled={testing !== null} onclick={() => testProvider(provider)}
-									>Test connection</MenuItem
-								>
-								<MenuItem
-									danger
-									icon={Trash2}
-									onclick={() => {
-										providerToDelete = provider;
-										showDeleteModal = true;
-									}}>Remove</MenuItem
-								>
-							</Menu>
-						</span>
-					{/snippet}
-					<ListRow
-						presence
-						flush
-						pinned
-						title={provider.name}
-						subtitle={detail}
-						actions={isOwner ? controls : undefined}
-					>
-						{#snippet leading()}
-							<ToneTile size={32}>
-								<ProviderIcon preset={provider.preset} iconUrl={provider.iconUrl} size={16} />
-							</ToneTile>
-						{/snippet}
-						{#snippet titleSuffix()}
-							<StatusBadge meta={providerStatus(provider)} variant="plain" />
-						{/snippet}
-					</ListRow>
-				{/each}
-			</List>
+			{@render connections(providers)}
 		{:else}
-			<p class="quiet">
-				Connect Google, Microsoft, Okta, GitHub, or any OpenID Connect or SAML provider.
-			</p>
+			<EmptyState
+				size="sm"
+				title="No connections yet"
+				description="Connect Google, Microsoft, Okta, GitHub, or any OpenID Connect or SAML provider."
+			>
+				{#snippet icon()}<Icon icon={KeyRound} />{/snippet}
+				{#if isOwner}
+					<Button size="sm" icon={Plus} disabled={locked} onclick={() => openProvider(null)}>
+						Add connection
+					</Button>
+				{/if}
+			</EmptyState>
 		{/if}
 	</Card>
 
@@ -648,7 +723,9 @@
 					</SettingRow>
 				</form>
 			{:else if !domains.length}
-				<p class="quiet">No domains</p>
+				<EmptyState size="sm" title="No domains yet">
+					{#snippet icon()}<Icon icon={Globe} />{/snippet}
+				</EmptyState>
 			{/if}
 			{#if domainError}
 				<Reveal>
@@ -849,11 +926,6 @@
 />
 
 <style>
-	.skeleton-row {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-	}
 	.notice {
 		margin-bottom: var(--space-4);
 	}

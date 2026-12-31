@@ -50,11 +50,23 @@
 		($page.url.searchParams.get('type') === 'database' ? 'database' : null);
 
 	let projects = $state<{ id: string; name: string; slug: string }[]>([]);
+	const SAMPLE: Template[] = ['Databases', 'Websites', 'Tools'].flatMap((category) =>
+		[1, 2, 3, 4].map((n) => ({
+			id: `sample-${category}-${n}`,
+			name: 'sample',
+			displayName: 'Template',
+			description: 'What this template sets up for you',
+			category,
+			tags: []
+		}))
+	);
+
 	let templates = $state<Template[]>([]);
 	let loading = $state(true);
 	let templateError = $state(false);
 	let busy = $state<string | null>(null);
 	let query = $state('');
+	let searchBox = $state<HTMLElement>();
 	let projectSlug = $state('');
 	let collapsedCategories = $state<string[]>([]);
 	const currentProject = $derived(projects.find((p) => p.slug === projectSlug));
@@ -123,9 +135,9 @@
 		href: templateHref(t)
 	});
 
-	const shelves = $derived.by(() => {
+	function shelvesOf(list: Template[]) {
 		const groups = new Map<string, Template[]>();
-		for (const t of templates) {
+		for (const t of list) {
 			const key = label(t);
 			groups.set(key, [...(groups.get(key) ?? []), t]);
 		}
@@ -143,7 +155,7 @@
 					)
 					.map(toItem)
 			}));
-	});
+	}
 
 	const results = $derived.by<ShelfItem[]>(() => {
 		const q = query.trim().toLowerCase();
@@ -260,6 +272,20 @@
 		);
 	}
 
+	function clearSearch() {
+		query = '';
+		searchBox?.querySelector('input')?.focus();
+	}
+
+	async function loadTemplates() {
+		templateError = false;
+		loading = true;
+		const res = await apiFetch('/apiv1/templates').catch(() => null);
+		if (res?.ok) templates = await res.json();
+		else templateError = true;
+		loading = false;
+	}
+
 	onMount(async () => {
 		void prefetchGitHubRepos();
 		const preset =
@@ -295,6 +321,66 @@
 
 <svelte:head><title>New</title></svelte:head>
 
+{#snippet library(list: Template[])}
+	<Shelf
+		title="All templates"
+		items={list.map(toItem)}
+		columns={4}
+		plain
+		autoScroll={!loading}
+		compact
+		onSelect={pick}
+	/>
+	<SectionTitle title="Categories" size="md" />
+	<div class="categories">
+		{#each shelvesOf(list) as shelf (shelf.title)}
+			{@const expanded = !collapsedCategories.includes(shelf.title)}
+			<section class="category" aria-label={shelf.title}>
+				<SectionTitle title={shelf.title} count={shelf.items.length} />
+				<List inset={false} label={shelf.title}>
+					{#each expanded ? shelf.items : shelf.items.slice(0, 3) as item (item.id)}
+						<ListRow
+							title={item.title}
+							subtitle={item.description}
+							href={item.href === '#' ? undefined : item.href}
+							onclick={item.href === '#' ? () => pick(item) : undefined}
+							flush
+						>
+							{#snippet leading()}
+								<span class="category-icon">
+									{#if loading}
+										<Skeleton
+											width="var(--tile-lg)"
+											height="var(--tile-lg)"
+											rounded="var(--radius-tile-lg)"
+										/>
+									{:else}
+										<AppIcon name={item.title} icon={item.icon} size="lg" />
+									{/if}
+								</span>
+							{/snippet}
+						</ListRow>
+					{/each}
+				</List>
+				{#if shelf.items.length > 3}
+					<Button
+						variant="ghost"
+						size="sm"
+						aria-expanded={expanded}
+						onclick={() => toggleCategory(shelf.title)}
+					>
+						{expanded ? 'Show less' : `Show all ${shelf.items.length}`}
+					</Button>
+				{/if}
+			</section>
+		{/each}
+	</div>
+{/snippet}
+
+{#snippet failed()}
+	<EmptyState kind="error" title="Couldn't load templates" onretry={loadTemplates} />
+{/snippet}
+
 <Page title="New" width="wide">
 	{#snippet actions()}
 		{#if projects.length > 1}
@@ -312,20 +398,33 @@
 					</MenuItem>
 				{/each}
 			</Menu>
+		{:else if loading}
+			<Skeleton width="10rem" height="var(--control-md)" rounded="var(--radius-pill)" />
 		{/if}
 	{/snippet}
 
 	<Stack gap="xl">
-		<SearchField placeholder="Search templates" shortcut="/" bind:value={query} />
+		<div bind:this={searchBox}>
+			<SearchField placeholder="Search templates" shortcut="/" bind:value={query} />
+		</div>
 		<Stack gap="md">
 			<SectionTitle title="Get started" size="md" />
 			<Dock label="Get started" items={dock} columns={4} {busy} wrapHints onselect={openSource} />
 		</Stack>
 		{#if query.trim()}
 			{#if loading}
-				<Skeleton height="12rem" rounded="1.25rem" />
+				<span class="sr-only" role="status">Loading templates</span>
+				<Skeleton>
+					<Shelf
+						title="Templates matching “{query.trim()}”"
+						items={SAMPLE.slice(0, 4).map(toItem)}
+						columns={4}
+						plain
+						onSelect={pick}
+					/>
+				</Skeleton>
 			{:else if templateError}
-				<EmptyState title="Couldn't load templates" description="Refresh the page to try again." />
+				{@render failed()}
 			{:else if results.length}
 				<Shelf
 					title="Templates matching “{query.trim()}”"
@@ -336,65 +435,24 @@
 				/>
 			{:else}
 				<EmptyState
+					kind="filtered"
 					title="No templates match “{query.trim()}”"
-					description="Try a name like Ghost or Postgres, or start from a repo or an image."
-				>
-					{#snippet icon()}<Icon icon={LayoutTemplate} />{/snippet}
-				</EmptyState>
+					clearLabel="Clear search"
+					onclear={clearSearch}
+				/>
 			{/if}
 		{:else}
 			{#if loading}
-				<Skeleton height="12rem" rounded="1.25rem" />
+				<span class="sr-only" role="status">Loading templates</span>
+				<Skeleton><Stack gap="xl">{@render library(SAMPLE)}</Stack></Skeleton>
 			{:else if templateError}
-				<EmptyState title="Couldn't load templates" description="Refresh the page to try again." />
+				{@render failed()}
 			{:else if !templates.length}
-				<EmptyState title="No templates available" />
+				<EmptyState title="No templates yet">
+					{#snippet icon()}<Icon icon={LayoutTemplate} />{/snippet}
+				</EmptyState>
 			{:else}
-				<Shelf
-					title="All templates"
-					items={templates.map(toItem)}
-					columns={4}
-					plain
-					autoScroll
-					compact
-					onSelect={pick}
-				/>
-				<SectionTitle title="Categories" size="md" />
-				<div class="categories">
-					{#each shelves as shelf (shelf.title)}
-						{@const expanded = !collapsedCategories.includes(shelf.title)}
-						<section class="category" aria-label={shelf.title}>
-							<SectionTitle title={shelf.title} count={shelf.items.length} />
-							<List inset={false} label={shelf.title}>
-								{#each expanded ? shelf.items : shelf.items.slice(0, 3) as item (item.id)}
-									<ListRow
-										title={item.title}
-										subtitle={item.description}
-										href={item.href === '#' ? undefined : item.href}
-										onclick={item.href === '#' ? () => pick(item) : undefined}
-										flush
-									>
-										{#snippet leading()}
-											<span class="category-icon">
-												<AppIcon name={item.title} icon={item.icon} size="lg" />
-											</span>
-										{/snippet}
-									</ListRow>
-								{/each}
-							</List>
-							{#if shelf.items.length > 3}
-								<Button
-									variant="ghost"
-									size="sm"
-									aria-expanded={expanded}
-									onclick={() => toggleCategory(shelf.title)}
-								>
-									{expanded ? 'Show less' : `Show all ${shelf.items.length}`}
-								</Button>
-							{/if}
-						</section>
-					{/each}
-				</div>
+				{@render library(templates)}
 			{/if}
 		{/if}
 	</Stack>

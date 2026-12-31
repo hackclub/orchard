@@ -6,8 +6,7 @@
 		Clock,
 		Ellipsis,
 		GitCommitHorizontal,
-		Rocket,
-		TriangleAlert
+		Rocket
 	} from '@lucide/svelte';
 	import {
 		Badge,
@@ -61,6 +60,14 @@
 	const windowLong = $derived(
 		ERROR_WINDOWS.find((w) => w.value === errors.window)?.long ?? 'this window'
 	);
+	const SAMPLE: ErrorGroup[] = ['sample-a', 'sample-b', 'sample-c'].map((fingerprint) => ({
+		fingerprint,
+		type: 'TypeError',
+		message: 'Cannot read properties of undefined',
+		count: 100,
+		firstSeen: new Date().toISOString(),
+		lastSeen: new Date().toISOString()
+	}));
 	const STATUS_WORD: Record<ErrorStatus, string> = {
 		unresolved: 'open',
 		resolved: 'resolved',
@@ -138,38 +145,15 @@
 	{/if}
 {/snippet}
 
-{#if errors.error && !errors.loaded}
-	<EmptyState title="Couldn't load errors" description={errors.error}>
-		{#snippet icon()}<Icon icon={TriangleAlert} />{/snippet}
-		<Button variant="secondary" onclick={() => errors.fetch(deploymentId, demo)}>Retry</Button>
-	</EmptyState>
-{:else if !errors.loaded}
-	<List label="Loading errors">
-		{#each [0, 1, 2] as i (i)}
-			<div class="skeleton-row">
-				<Skeleton width="40%" height="0.875rem" />
-				<Skeleton width="24%" height="0.75rem" />
-			</div>
-		{/each}
-	</List>
-{:else if errors.visible.length === 0}
-	<EmptyState
-		title={errors.status === 'all'
-			? `No errors in ${windowLong}`
-			: `No ${STATUS_WORD[errors.status]} errors in ${windowLong}`}
-	>
-		{#snippet icon()}<Icon icon={CircleCheck} />{/snippet}
-		<Button variant="secondary" onclick={onOpenLogs}>Open logs</Button>
-	</EmptyState>
-{:else}
+{#snippet board(groups: ErrorGroup[], events: number)}
 	<div class="errors">
 		<p class="summary">
-			{errors.events.toLocaleString()}
-			{errors.events === 1 ? 'event' : 'events'} across {errors.visible.length}
-			{errors.visible.length === 1 ? 'error' : 'errors'} in {windowLong}
+			{events.toLocaleString()}
+			{events === 1 ? 'event' : 'events'} across {groups.length}
+			{groups.length === 1 ? 'error' : 'errors'} in {windowLong}
 		</p>
 		<List label="Errors">
-			{#each errors.visible as g (g.fingerprint)}
+			{#each groups as g (g.fingerprint)}
 				{@const status = g.status ?? 'unresolved'}
 				{@const expanded = open.includes(g.fingerprint)}
 				{@const busy = errors.updating === g.fingerprint}
@@ -293,6 +277,38 @@
 			{/each}
 		</List>
 	</div>
+{/snippet}
+
+{#if errors.error && !errors.loaded}
+	<EmptyState
+		kind="error"
+		title="Couldn't load errors"
+		description={errors.error}
+		onretry={() => errors.fetch(deploymentId, demo)}
+	/>
+{:else if !errors.loaded}
+	<span class="sr-only" role="status">Loading errors</span>
+	<Skeleton>{@render board(SAMPLE, 300)}</Skeleton>
+{:else if errors.visible.length === 0}
+	{#if errors.groups.length && errors.status !== 'unresolved'}
+		<EmptyState
+			kind="filtered"
+			title="No {STATUS_WORD[errors.status as ErrorStatus]} errors in {windowLong}"
+			onclear={() => (errors.status = 'all')}
+			clearLabel="Show all errors"
+		/>
+	{:else}
+		<EmptyState
+			title={errors.status === 'all'
+				? `No errors in ${windowLong}`
+				: `No ${STATUS_WORD[errors.status]} errors in ${windowLong}`}
+		>
+			{#snippet icon()}<Icon icon={CircleCheck} />{/snippet}
+			<Button variant="secondary" onclick={onOpenLogs}>Open logs</Button>
+		</EmptyState>
+	{/if}
+{:else}
+	{@render board(errors.visible, errors.events)}
 {/if}
 
 <style>
@@ -375,14 +391,5 @@
 		color: var(--text-muted);
 		text-overflow: ellipsis;
 		white-space: nowrap;
-	}
-	.skeleton-row {
-		display: flex;
-		flex-direction: column;
-		gap: var(--gap-related);
-		padding: var(--space-3) var(--space-4);
-	}
-	.skeleton-row + .skeleton-row {
-		box-shadow: inset 0 1px 0 var(--border-default);
 	}
 </style>

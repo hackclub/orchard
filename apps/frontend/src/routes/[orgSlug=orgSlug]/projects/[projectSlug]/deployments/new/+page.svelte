@@ -12,6 +12,7 @@
 		MenuSeparator,
 		Card,
 		SegmentedControl,
+		EmptyState,
 		Skeleton,
 		Switch,
 		ToggleRow,
@@ -1192,7 +1193,7 @@
 			value: repoValue,
 			options: repoOptions,
 			filter: false,
-			loading: reposLoading,
+			loading: reposLoading || (repoSearching && listedRepos.length === 0),
 			searching: repoSearching,
 			searchPlaceholder: 'Search, or paste owner/repo',
 			creatable: !!parsedRepoInput && !parsedRepoIsListed,
@@ -1363,26 +1364,34 @@
 
 {#snippet repoEmpty(typed: string)}
 	{#if searchError}
-		{searchError.message}
-		{#if searchError.code === 'github_reconnect'}
-			<a class="text-link" href="/user/settings">Connect GitHub</a>
-		{/if}
+		<EmptyState
+			size="sm"
+			kind="error"
+			title="Couldn't load repositories"
+			description={searchError.message}
+		>
+			{#if searchError.code === 'github_reconnect'}
+				<Button variant="secondary" size="sm" href="/user/settings">Connect GitHub</Button>
+			{/if}
+		</EmptyState>
 	{:else}
-		{#if repoSearching || reposLoading}
-			Searching {searchTarget?.account ?? 'GitHub'}
-		{:else if typed}
-			No repositories match
-		{:else}
-			No repositories on {searchTarget?.account ?? 'this account'}
-		{/if}
-		{#if targetInstallation}
-			<a
-				class="mt-1 block text-link"
-				href={installationSettingsUrl(targetInstallation)}
-				target="_blank"
-				rel="noopener noreferrer">Configure on GitHub</a
-			>
-		{/if}
+		<EmptyState
+			size="sm"
+			kind={typed ? 'filtered' : 'empty'}
+			title={typed
+				? `No repositories match “${typed}”`
+				: `No repositories on ${searchTarget?.account ?? 'this account'}`}
+		>
+			{#if targetInstallation}
+				<Button
+					variant="secondary"
+					size="sm"
+					href={installationSettingsUrl(targetInstallation)}
+					target="_blank"
+					rel="noopener noreferrer">Configure on GitHub</Button
+				>
+			{/if}
+		</EmptyState>
 	{/if}
 {/snippet}
 
@@ -1403,7 +1412,7 @@
 	{/snippet}
 
 	{#snippet aside()}
-		{#if !loading && (project || pendingProjectName)}
+		{#if !error && (loading || project || pendingProjectName)}
 			<Stack sticky>
 				<Card title="Deploy into">
 					<Stack gap="sm">
@@ -1416,6 +1425,9 @@
 						/>
 						{#if project?.id && !pendingProjectName}
 							<EnvironmentSwitcher block projectId={project.id} bind:selectedEnvId />
+						{:else if loading && !pendingProjectName}
+							<span class="sr-only" role="status">Loading project</span>
+							<Skeleton height="var(--control-md)" rounded="var(--radius-control)" />
 						{/if}
 					</Stack>
 				</Card>
@@ -1427,15 +1439,13 @@
 	{/snippet}
 
 	{#if error}
-		<Alert tone="error">{error}</Alert>
-	{/if}
-
-	{#if loading}
-		<Stack gap="lg">
-			<Skeleton height="14rem" rounded="1.125rem" />
-			<Skeleton height="18rem" rounded="1.125rem" />
-		</Stack>
-	{:else if project || pendingProjectName}
+		<EmptyState
+			kind="error"
+			title="Couldn't load this project"
+			description={error}
+			onretry={fetchProjectData}
+		/>
+	{:else if loading || project || pendingProjectName}
 		<form
 			novalidate
 			onsubmit={(e) => {
@@ -1484,13 +1494,12 @@
 										/>
 									</Field>
 								{:else if git?.failed}
-									<Alert tone="warning" title="Couldn't load your git providers">
-										{#snippet actions()}
-											<Button variant="secondary" size="sm" onclick={() => git?.load()}
-												>Try again</Button
-											>
-										{/snippet}
-									</Alert>
+									<EmptyState
+										size="sm"
+										kind="error"
+										title="Couldn't load git providers"
+										onretry={() => git?.load()}
+									/>
 								{:else if unlinked}
 									<Alert tone="info" title="No git providers linked">
 										Link GitLab, Gitea, Codeberg, Bitbucket or any git host in
@@ -1904,7 +1913,9 @@
 
 				<FormActions>
 					<Button variant="ghost" href={basePath}>Cancel</Button>
-					<Button variant="primary" size="lg" type="submit" loading={submitting}>Deploy</Button>
+					<Button variant="primary" size="lg" type="submit" loading={submitting} disabled={loading}
+						>Deploy</Button
+					>
 				</FormActions>
 			</Stack>
 		</form>

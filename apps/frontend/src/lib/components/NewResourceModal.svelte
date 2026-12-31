@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Icon, GithubMark } from '@orchardlabs/ui';
+	import { EmptyState, Skeleton, Icon, GithubMark } from '@orchardlabs/ui';
 	import { group, lift } from '@orchardlabs/ui/motion';
 	import { backdrop, fromTrigger } from '$lib/utils/transitions';
 	import { goto } from '$app/navigation';
@@ -44,6 +44,21 @@
 
 	let templates = $state<Template[]>([]);
 	let loadingTemplates = $state(false);
+	let templatesLoaded = $state(false);
+	let templatesError = $state<string | null>(null);
+
+	const SAMPLE: Template[] = ['PostgreSQL', 'Uptime Kuma', 'Plausible', 'WordPress'].map(
+		(name) => ({
+			id: name,
+			name,
+			displayName: name,
+			description: 'Ready to deploy with a single form',
+			version: '1',
+			category: 'database',
+			tags: [],
+			isBuiltIn: true
+		})
+	);
 	let search = $state('');
 
 	const basePath = $derived(`/${orgSlug}/projects/${projectSlug}`);
@@ -153,20 +168,21 @@
 
 	async function fetchTemplates() {
 		loadingTemplates = true;
+		templatesError = null;
 		try {
 			const response = await apiFetch('/apiv1/templates');
-			if (response.ok) {
-				templates = await response.json();
-			}
+			if (!response.ok) throw new Error();
+			templates = await response.json();
+			templatesLoaded = true;
 		} catch {
-			/* silent */
+			templatesError = "The server didn't answer as expected.";
 		} finally {
 			loadingTemplates = false;
 		}
 	}
 
 	$effect(() => {
-		if (open && templates.length === 0 && !loadingTemplates) {
+		if (open && !templatesLoaded && !templatesError && !loadingTemplates) {
 			fetchTemplates();
 		}
 	});
@@ -180,6 +196,44 @@
 		}
 	});
 </script>
+
+{#snippet templateList(list: Template[])}
+	<div class="nr-tpl-grid" {@attach group('dim')}>
+		{#each list as template (template.id)}
+			{@const Mark = getIconForTemplate(template.icon)}
+			<button
+				class="nr-tpl-card"
+				{@attach lift('card')}
+				onclick={() => navigateToTemplate(template.id)}
+			>
+				<div
+					class="nr-tpl-icon"
+					style="background-color: color-mix(in srgb, {getCategoryColor(
+						template.category
+					)} 12%, transparent)"
+				>
+					<Icon icon={Mark} text="body" style="color: {getCategoryColor(template.category)}" />
+				</div>
+				<div class="nr-tpl-info">
+					<span class="nr-tpl-name">{template.displayName}</span>
+					{#if template.description}
+						<span class="nr-tpl-desc">{template.description}</span>
+					{/if}
+				</div>
+				{#if template.category}
+					<span
+						class="nr-tpl-badge"
+						style="background-color: color-mix(in srgb, {getCategoryColor(
+							template.category
+						)} 15%, transparent); color: {getCategoryColor(template.category)}"
+					>
+						{template.category}
+					</span>
+				{/if}
+			</button>
+		{/each}
+	</div>
+{/snippet}
 
 {#if open}
 	<!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
@@ -251,70 +305,33 @@
 						</button>
 					</div>
 
-					{#if loadingTemplates}
-						<div class="nr-tpl-grid" {@attach group('dim')}>
-							{#each Array(4) as _, i (i)}
-								<div class="nr-tpl-card nr-tpl-skeleton">
-									<div
-										class="nr-bone"
-										style="width: 2.25rem; height: 2.25rem; border-radius: calc(var(--radius-tile) * var(--corner-scale)); corner-shape: var(--corner); flex-shrink: 0;"
-									></div>
-									<div
-										style="flex: 1; display: flex; flex-direction: column; gap: var(--gap-hint);"
-									>
-										<div class="nr-bone" style="height: 0.8125rem; width: 60%;"></div>
-										<div class="nr-bone" style="height: 0.6875rem; width: 80%;"></div>
-									</div>
-								</div>
-							{/each}
-						</div>
-					{:else if filteredTemplates.length === 0}
-						<div class="nr-tpl-empty">
-							<Icon icon={LayoutTemplate} text="footnote" style="color: var(--text-muted)" />
-							<span
-								>{search.trim() ? 'No templates match your search' : 'No templates available'}</span
-							>
-						</div>
+					{#if filteredTemplates.length > 0}
+						{@render templateList(filteredTemplates)}
+					{:else if templates.length > 0}
+						<EmptyState
+							size="sm"
+							kind="filtered"
+							title="No templates match “{search.trim()}”"
+							clearLabel="Clear search"
+							onclear={() => {
+								search = '';
+								searchInput?.focus();
+							}}
+						/>
+					{:else if templatesError}
+						<EmptyState
+							size="sm"
+							kind="error"
+							title="Couldn't load templates"
+							description={templatesError}
+							onretry={fetchTemplates}
+						/>
+					{:else if !templatesLoaded}
+						<Skeleton>{@render templateList(SAMPLE)}</Skeleton>
 					{:else}
-						<div class="nr-tpl-grid" {@attach group('dim')}>
-							{#each filteredTemplates as template (template.id)}
-								{@const Mark = getIconForTemplate(template.icon)}
-								<button
-									class="nr-tpl-card"
-									{@attach lift('card')}
-									onclick={() => navigateToTemplate(template.id)}
-								>
-									<div
-										class="nr-tpl-icon"
-										style="background-color: color-mix(in srgb, {getCategoryColor(
-											template.category
-										)} 12%, transparent)"
-									>
-										<Icon
-											icon={Mark}
-											text="body"
-											style="color: {getCategoryColor(template.category)}"
-										/>
-									</div>
-									<div class="nr-tpl-info">
-										<span class="nr-tpl-name">{template.displayName}</span>
-										{#if template.description}
-											<span class="nr-tpl-desc">{template.description}</span>
-										{/if}
-									</div>
-									{#if template.category}
-										<span
-											class="nr-tpl-badge"
-											style="background-color: color-mix(in srgb, {getCategoryColor(
-												template.category
-											)} 15%, transparent); color: {getCategoryColor(template.category)}"
-										>
-											{template.category}
-										</span>
-									{/if}
-								</button>
-							{/each}
-						</div>
+						<EmptyState size="sm" title="No templates yet">
+							{#snippet icon()}<Icon icon={LayoutTemplate} />{/snippet}
+						</EmptyState>
 					{/if}
 				</div>
 			</div>
@@ -545,32 +562,6 @@
 		}
 	}
 
-	.nr-tpl-skeleton {
-		pointer-events: none;
-	}
-
-	.nr-bone {
-		background: linear-gradient(
-			90deg,
-			var(--skeleton-base) 25%,
-			var(--skeleton-sheen) 50%,
-			var(--skeleton-base) 75%
-		);
-		background-size: 200% 100%;
-		animation: nr-shimmer 1.5s ease-in-out infinite;
-		border-radius: var(--radius-mark);
-		corner-shape: var(--corner-capsule);
-	}
-
-	@keyframes nr-shimmer {
-		0% {
-			background-position: -200% 0;
-		}
-		100% {
-			background-position: 200% 0;
-		}
-	}
-
 	.nr-tpl-icon {
 		display: flex;
 		align-items: center;
@@ -614,16 +605,5 @@
 		border-radius: var(--radius-pill);
 		text-transform: capitalize;
 		flex-shrink: 0;
-	}
-
-	.nr-tpl-empty {
-		display: flex;
-		align-items: center;
-		gap: var(--gap-related);
-		padding: var(--card-pad-lg);
-		justify-content: center;
-		color: var(--text-muted);
-		font-size: var(--text-footnote);
-		line-height: var(--lh-footnote);
 	}
 </style>

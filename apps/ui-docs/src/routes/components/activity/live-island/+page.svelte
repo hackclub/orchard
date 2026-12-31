@@ -21,6 +21,12 @@
       default: 'false',
       description: 'Shows the details. Bindable.'
     },
+    {
+      name: 'loading',
+      type: 'boolean',
+      default: 'false',
+      description: 'A placeholder pill until the first activity is known.'
+    },
     { name: 'mark', type: 'Snippet<[activity, size]>', description: 'Draws the icon.' },
     {
       name: 'labels',

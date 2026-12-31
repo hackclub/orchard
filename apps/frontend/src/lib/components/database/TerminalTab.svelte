@@ -25,6 +25,7 @@
 		visible = true,
 		logs,
 		logsLoading,
+		logsError = null,
 		logsRef = $bindable(),
 		activeConsoleTab = $bindable(),
 		terminalTabs = $bindable(),
@@ -34,12 +35,16 @@
 		logsPrevious = $bindable(false),
 		killedList = [],
 		killedLoading = false,
+		killedError = null,
 		killedLogs = {},
 		killedLogsLoading = null,
+		killedLogsFailed = [],
 		expandedKilled = null,
 		onFetchLogs,
+		onRetryLogs = undefined,
 		onFetchKilled,
 		onToggleKilled,
+		onRetryKilledLogs,
 		onOpenSqlShell,
 		sqlShellOpening = false,
 		onCloseTerminalTab,
@@ -52,6 +57,7 @@
 		visible?: boolean;
 		logs: string;
 		logsLoading: boolean;
+		logsError?: string | null;
 		logsRef: HTMLPreElement | null;
 		activeConsoleTab: string;
 		terminalTabs: TerminalTabType[];
@@ -68,12 +74,16 @@
 			finishedAt: string | null;
 		}[];
 		killedLoading?: boolean;
+		killedError?: string | null;
 		killedLogs?: Record<string, string>;
 		killedLogsLoading?: string | null;
+		killedLogsFailed?: string[];
 		expandedKilled?: string | null;
-		onFetchLogs: () => void | Promise<void>;
+		onFetchLogs: () => void | Promise<boolean | void>;
+		onRetryLogs?: () => void;
 		onFetchKilled?: () => void;
 		onToggleKilled?: (entryId: string) => void;
+		onRetryKilledLogs?: (entryId: string) => void;
 		onOpenSqlShell: () => void | Promise<void>;
 		sqlShellOpening?: boolean;
 		onCloseTerminalTab: (id: string) => void;
@@ -110,6 +120,7 @@
 	let paused = $state(false);
 	let frozen = $state('');
 	let loadingMore = $state(false);
+	let earlierFailed = $state(false);
 	let scrolledUp = $state(false);
 	let visibility = $state<DocumentVisibilityState>('visible');
 
@@ -164,6 +175,7 @@
 	function pick(name: string, previous: boolean) {
 		paused = false;
 		scrolledUp = false;
+		earlierFailed = false;
 		logsPodName = name;
 		logsPrevious = previous;
 		onFetchLogs();
@@ -177,9 +189,14 @@
 	async function loadEarlier() {
 		if (loadingMore || atStart || paused) return;
 		loadingMore = true;
-		tailLines = Math.min(tailLines + PAGE_LINES, MAX_LINES);
+		earlierFailed = false;
+		const before = tailLines;
+		tailLines = Math.min(before + PAGE_LINES, MAX_LINES);
 		try {
-			await onFetchLogs();
+			if ((await onFetchLogs()) === false) {
+				tailLines = before;
+				earlierFailed = true;
+			}
 		} finally {
 			loadingMore = false;
 		}
@@ -193,7 +210,9 @@
 		<EmptyState
 			title="Terminal needs a dedicated database"
 			description="Shared databases don't have their own terminal."
-		/>
+		>
+			{#snippet icon()}<Icon icon={SquareTerminal} />{/snippet}
+		</EmptyState>
 	</div>
 {:else}
 	<Console
@@ -303,31 +322,34 @@
 				filename={selectedName ? `${podShortName(selectedName)}-postgres` : 'postgres'}
 				{lines}
 				loading={logsLoading && !logs}
+				error={logsError}
+				onretry={onRetryLogs}
 				{loadingMore}
 				{atStart}
+				{earlierFailed}
 				bind:scrolledUp
 				onLoadEarlier={loadEarlier}
 			>
 				{#snippet empty()}
-					<div class="quiet">
-						<Icon icon={SquareTerminal} text="body" />
-						<span
-							>{selectedName
-								? 'No output yet'
-								: 'Waiting for the Postgres pod to be scheduled'}</span
-						>
-					</div>
+					<EmptyState
+						title={selectedName ? 'No output yet' : 'Waiting for the Postgres pod to be scheduled'}
+					>
+						{#snippet icon()}<Icon icon={SquareTerminal} />{/snippet}
+					</EmptyState>
 				{/snippet}
 			</LogViewer>
 		{:else if activeConsoleTab === 'killed'}
 			<ConsoleKilled
 				list={killedList}
 				loading={killedLoading}
+				error={killedError}
 				logs={killedLogs}
 				logsLoading={killedLogsLoading}
+				failedLogs={killedLogsFailed}
 				expanded={expandedKilled}
 				onToggle={onToggleKilled}
 				onRefresh={onFetchKilled}
+				onRetryLogs={onRetryKilledLogs}
 				{podShortName}
 			/>
 		{/if}
@@ -382,14 +404,5 @@
 		min-width: 0;
 		overflow-x: clip;
 		text-overflow: ellipsis;
-	}
-	.quiet {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: var(--gap-related);
-		padding: var(--space-12) var(--space-4);
-		color: var(--console-faint);
-		font-size: var(--text-callout);
 	}
 </style>

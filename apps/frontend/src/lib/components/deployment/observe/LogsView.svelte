@@ -4,7 +4,7 @@
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
 	import { SquareTerminal } from '@lucide/svelte';
-	import { Button, StatusDot, statusMeta, Icon } from '@orchardlabs/ui';
+	import { Button, EmptyState, StatusDot, statusMeta, Icon } from '@orchardlabs/ui';
 	import { LogViewer } from '$lib/components/ui';
 	import type { LogFilters } from '$lib/utils/log-lines';
 	import { queryFrom, type LogsState } from './logs.svelte';
@@ -125,7 +125,9 @@
 		loading={logs.loading}
 		loadingMore={logs.loadingMore}
 		error={logs.error}
+		onretry={() => logs.fetch(deploymentId)}
 		atStart={logs.atStart}
+		earlierFailed={logs.earlierFailed}
 		bind:scrolledUp
 		toolbar
 		filename="{deploymentName}-logs"
@@ -137,10 +139,9 @@
 		{caption}
 	>
 		{#snippet empty()}
-			<div class="empty">
-				<Icon icon={SquareTerminal} text="body" />
-				<span>No output yet</span>
-			</div>
+			<EmptyState title="No output yet">
+				{#snippet icon()}<Icon icon={SquareTerminal} />{/snippet}
+			</EmptyState>
 		{/snippet}
 	</LogViewer>
 	{#if logs.paused || stream === 'down'}
@@ -182,16 +183,6 @@
 		margin-right: var(--space-3);
 		color: var(--console-dim);
 		user-select: none;
-	}
-	.empty {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: var(--gap-related);
-		padding: var(--space-12) var(--space-4);
-		color: var(--console-faint);
-		font-family: var(--font-sans);
-		font-size: var(--text-callout);
 	}
 	.notice {
 		position: absolute;

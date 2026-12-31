@@ -36,7 +36,7 @@ const KEPT: Record<CountKey, Kept> = {
 	legacyTokens: {
 		'auth/protect/+page.svelte': { count: 9, reasons: [MUTED, FILLS] },
 		'cli/done/+page.svelte': { count: 3, reasons: [MUTED, FILLS] },
-		'invite/[token]/+page.svelte': { count: 11, reasons: [MUTED, FILLS] },
+		'invite/[token]/+page.svelte': { count: 7, reasons: [MUTED, FILLS] },
 		'oauth/callback/+page.svelte': { count: 5, reasons: [MUTED, FILLS] }
 	},
 	legacyClasses: {},

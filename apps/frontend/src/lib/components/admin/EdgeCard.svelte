@@ -5,14 +5,14 @@
 		Alert,
 		Button,
 		Card,
-		Skeleton,
 		StatusBadge,
 		statusMeta,
 		ToggleRow,
 		CheckList,
 		SettingsList,
 		type CheckItem,
-		ActionRow
+		ActionRow,
+		EmptyState
 	} from '@orchardlabs/ui';
 	import { Stack } from '$lib/components/ui';
 	import type { EdgeStatus } from '$lib/components/deployment/edge/edge-api';
@@ -20,20 +20,20 @@
 
 	let {
 		status,
-		loading = false,
 		error = null,
 		switching = false,
 		autoProtectLocked = false,
 		savingAutoProtect = false,
+		onretry,
 		onKillSwitch,
 		onAutoProtect
 	}: {
 		status: EdgeStatus | null;
-		loading?: boolean;
 		error?: string | null;
 		switching?: boolean;
 		autoProtectLocked?: boolean;
 		savingAutoProtect?: boolean;
+		onretry: () => void;
 		onKillSwitch: (enabled: boolean) => void;
 		onAutoProtect: (enabled: boolean) => void;
 	} = $props();
@@ -164,11 +164,17 @@
 {/snippet}
 
 <Card title="Edge protection" actions={headline ? headerBadge : undefined}>
-	{#if loading && !status}
-		<Skeleton height="6rem" />
-	{:else if error && !status}
-		<Alert tone="error" title="Couldn't load edge status">{error}</Alert>
-	{:else if status && connected}
+	{#if error && !status}
+		<EmptyState
+			kind="error"
+			size="sm"
+			title="Couldn't load edge status"
+			description={error}
+			{onretry}
+		/>
+	{:else if !status}
+		<span class="sr-only" role="status">Loading edge status</span>
+	{:else if connected}
 		<Stack gap="lg">
 			{#if status.error}
 				<Reveal>

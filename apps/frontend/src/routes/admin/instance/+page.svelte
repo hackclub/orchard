@@ -17,7 +17,7 @@
 		FormActions,
 		SecretInput,
 		SettingsList,
-		Swap
+		EmptyState
 	} from '@orchardlabs/ui';
 	import { Stack } from '$lib/components/ui';
 	import { presence } from '$lib/utils/transitions';
@@ -197,11 +197,31 @@
 		storage: ['accountId', 'buildContextBucket', 'publicUrl', 'pathStyle']
 	};
 
+	const SECRETS = ['accessKeyId', 'secretAccessKey', 'pass', 'secretKey', 'clientSecret', 'secret'];
+	const SAMPLE: Section[] = [
+		'storage',
+		'email',
+		'ingress',
+		'wildcard',
+		'network',
+		'turnstile',
+		'git-gitlab',
+		'git-bitbucket'
+	].map((id) => ({
+		id,
+		configured: false,
+		values: Object.fromEntries(Object.keys(META[id].fields).map((name) => [name, ''])),
+		lockedFields: [],
+		secretFields: SECRETS,
+		boolFields: id === 'turnstile' ? ['enabled', 'strict'] : []
+	}));
+
 	let sections = $state<Section[]>([]);
-	let drafts = $state<Record<string, Record<string, string>>>({});
+	let drafts = $state<Record<string, Record<string, string>>>(draftsOf(SAMPLE));
 	let saving = $state<string | null>(null);
 	let loading = $state(true);
 	let loadError = $state<string | null>(null);
+	const shown = $derived(loading ? SAMPLE : sections);
 
 	function draftOf(section: Section) {
 		const next: Record<string, string> = {};
@@ -209,12 +229,16 @@
 		return next;
 	}
 
+	function draftsOf(list: Section[]) {
+		return Object.fromEntries(list.map((s) => [s.id, draftOf(s)]));
+	}
+
 	async function load() {
 		const response = await apiFetch('/apiv1/admin/instance-config');
-		if (!response.ok) throw new Error(`Couldn't load the configuration (${response.status})`);
+		if (!response.ok) throw new Error(`The server answered ${response.status}.`);
 		const all: Section[] = await response.json();
 		sections = all.filter((s) => s.id in META || !!s.graft);
-		drafts = Object.fromEntries(sections.map((s) => [s.id, draftOf(s)]));
+		drafts = { ...drafts, ...draftsOf(sections) };
 	}
 
 	const isFlag = (section: Section, name: string) =>
@@ -348,13 +372,19 @@
 		target.scrollIntoView();
 	}
 
-	onMount(async () => {
+	async function loadAll() {
+		loading = true;
+		loadError = null;
 		try {
 			await Promise.all([load(), loadOverview()]);
 		} catch (e) {
-			loadError = e instanceof Error ? e.message : "Couldn't load the configuration";
+			loadError = e instanceof Error ? e.message : 'Request failed';
 		}
 		loading = false;
+	}
+
+	onMount(async () => {
+		await loadAll();
 		instanceFeatures.load(true).catch(() => undefined);
 		await tick();
 		await scrollToHash();
@@ -370,7 +400,7 @@
 		: (PLACEHOLDERS[name] ?? '')}
 	<Field
 		label={meta.fields[name]}
-		for="{section.id}-{name}"
+		for={loading ? undefined : `${section.id}-${name}`}
 		hint={locked
 			? changes[LOCKED_CHANGES[name]]
 				? "Can't be edited here."
@@ -379,14 +409,14 @@
 	>
 		{#if section.secretFields.includes(name)}
 			<SecretInput
-				id="{section.id}-{name}"
+				id={loading ? undefined : `${section.id}-${name}`}
 				disabled={locked}
 				{placeholder}
 				bind:value={drafts[section.id][name]}
 			/>
 		{:else}
 			<Input
-				id="{section.id}-{name}"
+				id={loading ? undefined : `${section.id}-${name}`}
 				disabled={locked}
 				{placeholder}
 				bind:value={drafts[section.id][name]}
@@ -424,126 +454,131 @@
 	{/if}
 {/snippet}
 
-<Swap key={loading ? 'loading' : 'ready'}>
-	{#if loading}
-		<Stack>
-			<Skeleton height="28rem" rounded="var(--radius-card)" />
-			<Skeleton height="14rem" rounded="var(--radius-card)" />
-		</Stack>
-	{:else}
-		<Stack>
-			{#if loadError}
-				<Alert tone="error" title="Couldn't load the configuration">{loadError}</Alert>
+{#snippet settings(section: Section, meta: Meta)}
+	{@const allLocked = section.lockedFields.length === Object.keys(meta.fields).length}
+	{@const names = namesIn(section, meta)}
+	<div class="form">
+		{#if section.id === 'storage' && !allLocked}
+			{#if $instanceFeatures.storage.backups === 'local'}
+				<Alert tone="warning">
+					Backups are on this server. If you lose the server, you lose the backups.
+				</Alert>
 			{/if}
+			<FieldGrid>
+				<Field label="Provider" for={loading ? undefined : 'storage-preset'}>
+					<Dropdown
+						id={loading ? undefined : 'storage-preset'}
+						placeholder="Fills in the fields"
+						options={providerOptions}
+						bind:value={storagePreset}
+						onchange={applyStoragePreset}
+					/>
+				</Field>
+				{#if presetProvider?.placeLabel}
+					<Reveal>
+						<Field label={presetProvider.placeLabel} for="storage-place">
+							<Input
+								id="storage-place"
+								placeholder={presetProvider.placeDefault}
+								bind:value={storagePlace}
+								oninput={applyStoragePreset}
+							/>
+						</Field>
+					</Reveal>
+				{/if}
+			</FieldGrid>
+		{/if}
+		{#if allLocked && lockedChanges(section).length === 0}
+			<Alert tone="info" title="Set by the environment">
+				Every field here comes from an environment variable. To change one, edit your values file
+				and restart.
+			</Alert>
+		{/if}
 
-			{#each sections as section (section.id)}
-				{@const meta = metaFor(section)}
-				{@const allLocked = section.lockedFields.length === Object.keys(meta.fields).length}
-				{@const names = namesIn(section, meta)}
-				<div id={section.id}>
-					<Card size="md" title={meta.title} description={meta.description}>
-						<div class="form">
-							{#if section.id === 'storage' && !allLocked}
-								{#if $instanceFeatures.storage.backups === 'local'}
-									<Alert tone="warning">
-										Backups are on this server. If you lose the server, you lose the backups.
-									</Alert>
-								{/if}
-								<FieldGrid>
-									<Field label="Provider" for="storage-preset">
-										<Dropdown
-											id="storage-preset"
-											placeholder="Fills in the fields"
-											options={providerOptions}
-											bind:value={storagePreset}
-											onchange={applyStoragePreset}
-										/>
-									</Field>
-									{#if presetProvider?.placeLabel}
-										<Reveal>
-											<Field label={presetProvider.placeLabel} for="storage-place">
-												<Input
-													id="storage-place"
-													placeholder={presetProvider.placeDefault}
-													bind:value={storagePlace}
-													oninput={applyStoragePreset}
-												/>
-											</Field>
-										</Reveal>
-									{/if}
-								</FieldGrid>
-							{/if}
-							{#if allLocked && lockedChanges(section).length === 0}
-								<Alert tone="info" title="Set by the environment">
-									Every field here comes from an environment variable. To change one, edit your
-									values file and restart.
-								</Alert>
-							{/if}
+		{@render fieldGroup(section, meta, names.fields)}
 
-							{@render fieldGroup(section, meta, names.fields)}
+		{#each lockedChanges(section) as change (change.title)}
+			<SettingCommand {change} />
+		{/each}
 
-							{#each lockedChanges(section) as change (change.title)}
-								<SettingCommand {change} />
-							{/each}
+		{@render flagList(section, meta, names.flags)}
 
-							{@render flagList(section, meta, names.flags)}
+		{#if names.advancedFields.length || names.advancedFlags.length}
+			<Disclosure title="Advanced" note={advancedNote(section, names.advancedFields)}>
+				{@render fieldGroup(section, meta, names.advancedFields)}
+				{@render flagList(section, meta, names.advancedFlags)}
+			</Disclosure>
+		{/if}
 
-							{#if names.advancedFields.length || names.advancedFlags.length}
-								<Disclosure title="Advanced" note={advancedNote(section, names.advancedFields)}>
-									{@render fieldGroup(section, meta, names.advancedFields)}
-									{@render flagList(section, meta, names.advancedFlags)}
-								</Disclosure>
-							{/if}
+		{#if section.id === 'storage' && storageResult}
+			<div in:presence out:presence>
+				<Alert tone={storageResult.ok ? 'success' : 'error'}>
+					{storageResult.ok ? 'Connection works.' : storageResult.message}
+				</Alert>
+			</div>
+		{/if}
 
-							{#if section.id === 'storage' && storageResult}
-								<div in:presence out:presence>
-									<Alert tone={storageResult.ok ? 'success' : 'error'}>
-										{storageResult.ok ? 'Connection works.' : storageResult.message}
-									</Alert>
-								</div>
-							{/if}
+		{#if !allLocked}
+			<FormActions
+				hint={section.id === 'storage'
+					? 'Only new databases use this. Existing ones keep their storage and backups.'
+					: undefined}
+			>
+				{#if section.id === 'storage'}
+					<Button loading={storageTesting} onclick={testStorage}>Test connection</Button>
+				{/if}
+				<Button
+					variant="ghost"
+					disabled={!isDirty(section) || saving === section.id}
+					onclick={() => discard(section)}
+				>
+					Discard
+				</Button>
+				<Button
+					variant="primary"
+					loading={saving === section.id}
+					disabled={!isDirty(section)}
+					onclick={() => save(section)}
+				>
+					Save
+				</Button>
+			</FormActions>
+		{/if}
+	</div>
+{/snippet}
 
-							{#if !allLocked}
-								<FormActions
-									hint={section.id === 'storage'
-										? 'Only new databases use this. Existing ones keep their storage and backups.'
-										: undefined}
-								>
-									{#if section.id === 'storage'}
-										<Button loading={storageTesting} onclick={testStorage}>Test connection</Button>
-									{/if}
-									<Button
-										variant="ghost"
-										disabled={!isDirty(section) || saving === section.id}
-										onclick={() => discard(section)}
-									>
-										Discard
-									</Button>
-									<Button
-										variant="primary"
-										loading={saving === section.id}
-										disabled={!isDirty(section)}
-										onclick={() => save(section)}
-									>
-										Save
-									</Button>
-								</FormActions>
-							{/if}
-						</div>
-					</Card>
-				</div>
-			{/each}
-
-			<ResourceLimitsSetting change={changes.limits} />
-			<NewOrgDefaults />
-			<McpToggle change={changes.mcp} />
-			<ImageScanning />
-			<FastBuilderSetting />
-			<DatabaseSettings />
-			<TelemetryToggle />
-		</Stack>
+<Stack>
+	{#if loadError}
+		<EmptyState
+			kind="error"
+			title="Couldn't load the configuration"
+			description={loadError}
+			onretry={loadAll}
+		/>
+	{:else}
+		{#if loading}<span class="sr-only" role="status">Loading the configuration</span>{/if}
+		{#each shown as section (section.id)}
+			{@const meta = metaFor(section)}
+			<div id={loading ? undefined : section.id}>
+				<Card size="md" title={meta.title} description={meta.description}>
+					{#if loading}
+						<Skeleton>{@render settings(section, meta)}</Skeleton>
+					{:else}
+						{@render settings(section, meta)}
+					{/if}
+				</Card>
+			</div>
+		{/each}
 	{/if}
-</Swap>
+
+	<ResourceLimitsSetting change={changes.limits} />
+	<NewOrgDefaults />
+	<McpToggle change={changes.mcp} />
+	<ImageScanning />
+	<FastBuilderSetting />
+	<DatabaseSettings />
+	<TelemetryToggle />
+</Stack>
 
 <style>
 	.form {

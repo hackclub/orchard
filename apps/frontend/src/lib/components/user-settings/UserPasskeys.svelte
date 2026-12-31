@@ -6,6 +6,7 @@
 		Button,
 		Card,
 		Dialog,
+		EmptyState,
 		Field,
 		Input,
 		Skeleton,
@@ -33,6 +34,7 @@
 		passkeys,
 		passkeysLoading,
 		passkeyListError,
+		onRetry,
 		passkeyEnvWarning,
 		registerLoading,
 		showAddPasskey = $bindable(false),
@@ -54,6 +56,7 @@
 		passkeys: PasskeyRecord[];
 		passkeysLoading: boolean;
 		passkeyListError: string | null;
+		onRetry?: () => void;
 		passkeyEnvWarning: string | null;
 		registerLoading: boolean;
 		showAddPasskey: boolean;
@@ -77,6 +80,15 @@
 
 	const uid = $props.id();
 
+	const empty = $derived(!passkeysLoading && !passkeyListError && passkeys.length === 0);
+
+	const SAMPLE: PasskeyRecord[] = ['MacBook Pro', 'iPhone'].map((name) => ({
+		id: name,
+		friendlyName: name,
+		createdAt: '2026-01-01T00:00:00Z',
+		lastUsedAt: '2026-01-01T00:00:00Z'
+	}));
+
 	const editing = $derived(passkeys.find((p) => p.id === editingPasskeyId) ?? null);
 
 	function focusOnOpen(el: HTMLInputElement) {
@@ -90,58 +102,73 @@
 	}
 </script>
 
+{#snippet passkeyList(list: PasskeyRecord[])}
+	<List inset={false} label="Passkeys">
+		{#each list as passkey (passkey.id)}
+			<ListRow flush presence title={passkey.friendlyName || 'Passkey'}>
+				{#snippet leading()}<ToneTile size={32}><Icon icon={Fingerprint} /></ToneTile>{/snippet}
+				{#snippet subtitle()}
+					<span>
+						{#if passkey.lastUsedAt}Used <RelativeTime date={passkey.lastUsedAt} />{:else}Never used{/if}
+						· Added <RelativeTime date={passkey.createdAt} />
+					</span>
+				{/snippet}
+				{#snippet actions()}
+					<Button
+						size="sm"
+						variant="ghost"
+						icon={Pencil}
+						label={`Rename ${passkey.friendlyName || 'passkey'}`}
+						onclick={() => onStartRenaming(passkey)}
+					/>
+					<Button
+						size="sm"
+						variant="ghost"
+						icon={Trash2}
+						label={`Remove ${passkey.friendlyName || 'passkey'}`}
+						loading={deletingPasskeyId === passkey.id}
+						onclick={() => onConfirmDelete(passkey)}
+					/>
+				{/snippet}
+			</ListRow>
+		{/each}
+	</List>
+{/snippet}
+
 <Card title="Passkeys" description="Sign in with Touch ID, Face ID or Windows Hello.">
 	{#snippet actions()}
-		<Button size="sm" icon={Plus} onclick={() => (showAddPasskey = true)}>Add passkey</Button>
+		{#if !empty}
+			<Button size="sm" icon={Plus} onclick={() => (showAddPasskey = true)}>Add passkey</Button>
+		{/if}
 	{/snippet}
 	<div class="body">
 		{#if passkeyEnvWarning}
 			<Alert tone="warning">{passkeyEnvWarning}</Alert>
 		{/if}
-		{#if passkeyListError}
+		{#if passkeyListError && passkeys.length > 0}
 			<Alert tone="error">{passkeyListError}</Alert>
 		{/if}
-		{#if passkeysLoading}
-			<div class="placeholder">
-				<Skeleton height="2.5rem" />
-				<Skeleton height="2.5rem" />
-			</div>
-		{:else if passkeys.length === 0}
-			{#if !passkeyListError}
-				<p class="quiet">No passkeys yet. Add one to skip email codes when you sign in.</p>
-			{/if}
+		{#if passkeys.length > 0}
+			{@render passkeyList(passkeys)}
+		{:else if passkeysLoading}
+			<Skeleton>{@render passkeyList(SAMPLE)}</Skeleton>
+		{:else if passkeyListError}
+			<EmptyState
+				size="sm"
+				kind="error"
+				title="Couldn't load passkeys"
+				description={passkeyListError}
+				onretry={onRetry}
+			/>
 		{:else}
-			<List inset={false} label="Passkeys">
-				{#each passkeys as passkey (passkey.id)}
-					<ListRow flush presence title={passkey.friendlyName || 'Passkey'}>
-						{#snippet leading()}<ToneTile size={32}><Icon icon={Fingerprint} /></ToneTile>{/snippet}
-						{#snippet subtitle()}
-							<span>
-								{#if passkey.lastUsedAt}Used <RelativeTime date={passkey.lastUsedAt} />{:else}Never
-									used{/if}
-								· Added <RelativeTime date={passkey.createdAt} />
-							</span>
-						{/snippet}
-						{#snippet actions()}
-							<Button
-								size="sm"
-								variant="ghost"
-								icon={Pencil}
-								label={`Rename ${passkey.friendlyName || 'passkey'}`}
-								onclick={() => onStartRenaming(passkey)}
-							/>
-							<Button
-								size="sm"
-								variant="ghost"
-								icon={Trash2}
-								label={`Remove ${passkey.friendlyName || 'passkey'}`}
-								loading={deletingPasskeyId === passkey.id}
-								onclick={() => onConfirmDelete(passkey)}
-							/>
-						{/snippet}
-					</ListRow>
-				{/each}
-			</List>
+			<EmptyState
+				size="sm"
+				title="No passkeys yet"
+				description="Add one to skip email codes when you sign in."
+			>
+				{#snippet icon()}<Icon icon={Fingerprint} />{/snippet}
+				<Button size="sm" icon={Plus} onclick={() => (showAddPasskey = true)}>Add passkey</Button>
+			</EmptyState>
 		{/if}
 	</div>
 </Card>
@@ -219,15 +246,5 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--gap-field);
-	}
-	.placeholder {
-		display: flex;
-		flex-direction: column;
-		gap: var(--gap-related);
-	}
-	.quiet {
-		font-size: var(--text-callout);
-		line-height: var(--lh-callout);
-		color: var(--text-muted);
 	}
 </style>

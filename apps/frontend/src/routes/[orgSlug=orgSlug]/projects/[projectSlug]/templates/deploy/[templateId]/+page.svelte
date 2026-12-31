@@ -5,6 +5,7 @@
 		Badge,
 		Button,
 		Card,
+		EmptyState,
 		Skeleton,
 		FormActions,
 		ParamField,
@@ -47,14 +48,34 @@
 		resources: ResourceSummary[];
 	}
 
+	type Sizes = Record<string, { cpuMilli: number | null; memoryBytes: number | null }>;
+
+	const SAMPLE: TemplateDetail = {
+		id: 'sample',
+		name: 'sample',
+		displayName: 'Template',
+		description: 'What this template sets up for you',
+		version: '1.0.0',
+		tags: ['sample', 'example'],
+		parameters: [
+			{ name: 'appName', displayName: 'App name', type: 'string', required: true },
+			{ name: 'host', displayName: 'Domain', type: 'string', required: true }
+		],
+		resources: [{ name: 'app', type: 'deployment', cpuMilli: 250, memoryBytes: 536_870_912 }]
+	};
+	const sampleValues = $state<Record<string, any>>({ appName: '', host: '' });
+	const sampleSizes = $state<Sizes>({ app: { cpuMilli: null, memoryBytes: null } });
+
 	let template = $state<TemplateDetail | null>(null);
 	let project = $state<{ id: string; name: string } | null>(null);
 	let loading = $state(true);
 	let deploying = $state(false);
 	let error = $state<string | null>(null);
 	let paramValues = $state<Record<string, any>>({});
-	let sizes = $state<Record<string, { cpuMilli: number | null; memoryBytes: number | null }>>({});
+	let sizes = $state<Sizes>({});
 
+	const ready = $derived(!loading && !!template);
+	const shown = $derived(ready && template ? template : SAMPLE);
 	const orgSlug = $derived($page.params.orgSlug ?? '');
 	const projectSlug = $derived($page.params.projectSlug ?? '');
 	const wsSlug = $derived($page.params.wsSlug);
@@ -114,14 +135,12 @@
 
 	const ORDER = { string: 0, select: 1, number: 2, boolean: 3, secret: 4 } as const;
 	const settings = $derived(
-		(template?.parameters ?? [])
+		shown.parameters
 			.filter((p) => p.type !== 'secret')
 			.map(templateParam)
 			.toSorted((a, b) => ORDER[a.type] - ORDER[b.type])
 	);
-	const secrets = $derived(
-		(template?.parameters ?? []).filter((p) => p.type === 'secret').map(templateParam)
-	);
+	const secrets = $derived(shown.parameters.filter((p) => p.type === 'secret').map(templateParam));
 
 	const problems = $derived(
 		Object.fromEntries(
@@ -129,7 +148,7 @@
 		)
 	);
 	const blocked = $derived(Object.values(problems).some(Boolean));
-	const sized = $derived((template?.resources ?? []).filter((r) => r.type !== 'ingress'));
+	const sized = $derived(shown.resources.filter((r) => r.type !== 'ingress'));
 
 	async function fetchTemplate() {
 		try {
@@ -166,6 +185,7 @@
 
 	async function fetchData() {
 		loading = true;
+		error = null;
 		await Promise.all([fetchTemplate(), fetchProject()]);
 		loading = false;
 	}
@@ -244,16 +264,85 @@
 	/>
 {/snippet}
 
-{#if loading}
-	<Page title="Deploy template" width="default">
+{#snippet intro(tpl: TemplateDetail)}
+	<ProductHeader
+		title={tpl.displayName}
+		eyebrow={templateCategory(tpl.category)}
+		description={tpl.description}
+		icon={tpl.icon}
+	>
+		{#snippet meta()}
+			<Badge>v{tpl.version}</Badge>
+			{#each tpl.tags.slice(0, 3) as tag (tag)}<Badge>{tag}</Badge>{/each}
+		{/snippet}
+	</ProductHeader>
+{/snippet}
+
+{#snippet fields(values: Record<string, any>, picked: Sizes)}
+	{#if settings.length}
+		<Card title="Configure">
+			<Stack gap="lg">
+				{#each settings as param (param.name)}
+					<ParamField
+						{param}
+						bind:value={values[param.name]}
+						error={touched[param.name] ? problems[param.name] : null}
+						disabled={deploying}
+						suggestion={isDomainParam(param) ? suggestedDomain : null}
+						onblur={() => {
+							normalizeNameParam(param);
+							touched[param.name] = true;
+						}}
+					/>
+				{/each}
+			</Stack>
+		</Card>
+	{/if}
+
+	{#if secrets.length}
+		<Card
+			title="Secrets"
+			description="Leave them empty and Orchard generates strong values on deploy."
+		>
+			<Stack gap="lg">
+				{#each secrets as param (param.name)}
+					<ParamField {param} bind:value={values[param.name]} disabled={deploying} />
+				{/each}
+			</Stack>
+		</Card>
+	{/if}
+
+	<Card title="Resources">
 		<Stack gap="lg">
-			<Skeleton height="8rem" width="8rem" rounded="1.75rem" />
-			<Skeleton height="16rem" rounded="1.125rem" />
+			{#each sized as resource (resource.name)}
+				<div class="sized">
+					{#if sized.length > 1}
+						<ResourceList items={[resource]} />
+					{/if}
+					<ResourcePicker
+						defaultLabel="Recommended"
+						kind={resource.type === 'database' ? 'database' : 'app'}
+						defaultCpuMilli={resource.cpuMilli}
+						defaultMemoryBytes={resource.memoryBytes}
+						bind:cpuMilli={picked[resource.name].cpuMilli}
+						bind:memoryBytes={picked[resource.name].memoryBytes}
+						disabled={deploying}
+					/>
+				</div>
+			{/each}
 		</Stack>
-	</Page>
-{:else if template}
-	{@const tpl = template}
-	<Page title={tpl.displayName} width="default">
+	</Card>
+{/snippet}
+
+{#snippet submit(tpl: TemplateDetail)}
+	<Button variant="primary" size="lg" type="submit" loading={deploying}>
+		Deploy {tpl.displayName}
+	</Button>
+{/snippet}
+
+{#if ready || loading}
+	{@const tpl = shown}
+	<Page title={template?.displayName ?? 'Deploy template'} width="default">
 		{#snippet header()}{@render crumbs()}{/snippet}
 		{#snippet aside()}
 			<Stack sticky>
@@ -264,7 +353,11 @@
 					/>
 				</Card>
 				<Card title="What gets created">
-					<ResourceList items={tpl.resources} />
+					{#if ready}
+						<ResourceList items={tpl.resources} />
+					{:else}
+						<Skeleton><ResourceList items={tpl.resources} /></Skeleton>
+					{/if}
 				</Card>
 			</Stack>
 		{/snippet}
@@ -278,88 +371,33 @@
 				deploy();
 			}}
 		>
-			<ProductHeader
-				title={tpl.displayName}
-				eyebrow={templateCategory(tpl.category)}
-				description={tpl.description}
-				icon={tpl.icon}
-			>
-				{#snippet meta()}
-					<Badge>v{tpl.version}</Badge>
-					{#each tpl.tags.slice(0, 3) as tag (tag)}<Badge>{tag}</Badge>{/each}
-				{/snippet}
-			</ProductHeader>
+			{#if ready}{@render intro(tpl)}{:else}<Skeleton>{@render intro(tpl)}</Skeleton>{/if}
 			{#if error}
 				<Reveal>
 					<Alert tone="error">{error}</Alert>
 				</Reveal>
 			{/if}
 
-			{#if settings.length}
-				<Card title="Configure">
-					<Stack gap="lg">
-						{#each settings as param (param.name)}
-							<ParamField
-								{param}
-								bind:value={paramValues[param.name]}
-								error={touched[param.name] ? problems[param.name] : null}
-								disabled={deploying}
-								suggestion={isDomainParam(param) ? suggestedDomain : null}
-								onblur={() => {
-									normalizeNameParam(param);
-									touched[param.name] = true;
-								}}
-							/>
-						{/each}
-					</Stack>
-				</Card>
+			{#if ready}
+				{@render fields(paramValues, sizes)}
+			{:else}
+				<Skeleton><div class="form">{@render fields(sampleValues, sampleSizes)}</div></Skeleton>
 			{/if}
-
-			{#if secrets.length}
-				<Card
-					title="Secrets"
-					description="Leave them empty and Orchard generates strong values on deploy."
-				>
-					<Stack gap="lg">
-						{#each secrets as param (param.name)}
-							<ParamField {param} bind:value={paramValues[param.name]} disabled={deploying} />
-						{/each}
-					</Stack>
-				</Card>
-			{/if}
-
-			<Card title="Resources">
-				<Stack gap="lg">
-					{#each sized as resource (resource.name)}
-						<div class="sized">
-							{#if sized.length > 1}
-								<ResourceList items={[resource]} />
-							{/if}
-							<ResourcePicker
-								defaultLabel="Recommended"
-								kind={resource.type === 'database' ? 'database' : 'app'}
-								defaultCpuMilli={resource.cpuMilli}
-								defaultMemoryBytes={resource.memoryBytes}
-								bind:cpuMilli={sizes[resource.name].cpuMilli}
-								bind:memoryBytes={sizes[resource.name].memoryBytes}
-								disabled={deploying}
-							/>
-						</div>
-					{/each}
-				</Stack>
-			</Card>
 
 			<FormActions>
 				<Button variant="ghost" href={`/${orgSlug}/new?projectSlug=${projectSlug}`}>Cancel</Button>
-				<Button variant="primary" size="lg" type="submit" loading={deploying}>
-					Deploy {tpl.displayName}
-				</Button>
+				{#if ready}{@render submit(tpl)}{:else}<Skeleton>{@render submit(tpl)}</Skeleton>{/if}
 			</FormActions>
 		</form>
 	</Page>
 {:else}
-	<Page title="Template not found" width="narrow">
-		<Alert tone="error">{error ?? "This template doesn't exist or was removed."}</Alert>
+	<Page title="Deploy template" width="narrow">
+		<EmptyState
+			kind="error"
+			title="Couldn't load this template"
+			description="It may have been removed."
+			onretry={fetchData}
+		/>
 	</Page>
 {/if}
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Puzzle } from '@lucide/svelte';
 	import {
 		Button,
 		Card,
@@ -9,7 +10,8 @@
 		Switch,
 		SearchField,
 		SettingsList,
-		SettingRow
+		SettingRow,
+		Icon
 	} from '@orchardlabs/ui';
 	import type { DatabaseDetail, ExtInfo } from './types';
 
@@ -24,6 +26,7 @@
 		filteredExtensions,
 		preloadedExts,
 		extensionsLoading,
+		extensionsError = null,
 		extensionSearch = $bindable(),
 		busyExtension,
 		onFetchExtensions,
@@ -34,6 +37,7 @@
 		filteredExtensions: Extension[];
 		preloadedExts: string[];
 		extensionsLoading: boolean;
+		extensionsError?: string | null;
 		extensionSearch: string;
 		busyExtension: string | null;
 		onFetchExtensions: () => void;
@@ -42,6 +46,21 @@
 	} = $props();
 
 	const uid = $props.id();
+	let searchBox = $state<HTMLElement>();
+
+	const SAMPLE: Extension[] = ['pg_trgm', 'pgcrypto', 'postgis', 'uuid-ossp', 'vector'].map(
+		(name) => ({
+			name,
+			installed: false,
+			defaultVersion: '1.6',
+			description: 'Functions and operators for this database'
+		})
+	);
+
+	function clearSearch() {
+		extensionSearch = '';
+		searchBox?.querySelector('input')?.focus();
+	}
 
 	const installedAtFirstSight = new Map<string, boolean>();
 
@@ -114,70 +133,78 @@
 	}
 </script>
 
+{#snippet rows(list: Extension[])}
+	<div class="ext-list">
+		<SettingsList label="Extensions">
+			{#each list as ext (ext.name)}
+				{@const busy = busyExtension === ext.name || ext.name in pending}
+				{@const version = ext.installed ? ext.version : ext.defaultVersion}
+				<SettingRow label={ext.name} for="{uid}-{ext.name}">
+					{#snippet hint()}
+						<span class="ext-meta">
+							{#if ext.description}<span>{sentence(ext.description)}</span>{/if}
+							{#if version}<span class="ext-version">{version}</span>{/if}
+						</span>
+						{#if restartsOnToggle(ext)}
+							<span class="ext-restart">Loads at startup, restarts the database</span>
+						{/if}
+					{/snippet}
+					<span class="ext-busy" aria-hidden={!busy}>
+						{#if busy}<Spinner size={14} label="Working on {ext.name}" />{/if}
+					</span>
+					<Switch
+						id="{uid}-{ext.name}"
+						label={ext.name}
+						disabled={busy}
+						bind:checked={() => isOn(ext), (next) => request(ext, next)}
+					/>
+				</SettingRow>
+			{/each}
+		</SettingsList>
+	</div>
+{/snippet}
+
 <Card title="Extensions">
 	{#snippet actions()}
 		{#if database.mode === 'cnpg'}
-			<div class="ext-search">
+			<div class="ext-search" bind:this={searchBox}>
 				<SearchField size="sm" placeholder="Search extensions" bind:value={extensionSearch} />
 			</div>
 		{/if}
 	{/snippet}
 
 	{#if database.mode !== 'cnpg'}
-		<EmptyState title="Extensions need a dedicated database" />
+		<EmptyState size="sm" title="Extensions need a dedicated database">
+			{#snippet icon()}<Icon icon={Puzzle} />{/snippet}
+		</EmptyState>
 	{:else if extensionsLoading && filteredExtensions.length === 0}
-		<SettingsList>
-			{#each [0, 1, 2, 3] as i (i)}
-				<div class="ext-skeleton">
-					<div class="ext-skeleton-text">
-						<Skeleton width="8rem" height="0.875rem" />
-						<Skeleton width="16rem" height="0.75rem" />
-					</div>
-					<Skeleton width="2.25rem" height="1.375rem" rounded="999px" />
-				</div>
-			{/each}
-		</SettingsList>
+		<span class="sr-only" role="status">Loading extensions</span>
+		<Skeleton>{@render rows(SAMPLE)}</Skeleton>
+	{:else if extensionsError}
+		<EmptyState
+			kind="error"
+			size="sm"
+			title="Couldn't load extensions"
+			description={extensionsError}
+			onretry={onFetchExtensions}
+		/>
 	{:else if filteredExtensions.length === 0}
 		{#if extensionSearch.trim()}
-			<EmptyState title="No extensions match “{extensionSearch.trim()}”">
-				<Button variant="secondary" size="sm" onclick={() => (extensionSearch = '')}>
-					Clear search
-				</Button>
-			</EmptyState>
+			<EmptyState
+				kind="filtered"
+				size="sm"
+				title="No extensions match “{extensionSearch.trim()}”"
+				clearLabel="Clear search"
+				onclear={clearSearch}
+			/>
 		{:else}
-			<EmptyState title="No extensions available">
+			<EmptyState size="sm" title="No extensions available">
+				{#snippet icon()}<Icon icon={Puzzle} />{/snippet}
 				<Button variant="secondary" size="sm" onclick={onFetchExtensions}>Check again</Button>
 			</EmptyState>
 		{/if}
 	{:else}
-		<div class="ext-list">
-			<SettingsList label="Extensions">
-				{#each extensions as ext (ext.name)}
-					{@const busy = busyExtension === ext.name || ext.name in pending}
-					{@const version = ext.installed ? ext.version : ext.defaultVersion}
-					<SettingRow label={ext.name} for="{uid}-{ext.name}">
-						{#snippet hint()}
-							<span class="ext-meta">
-								{#if ext.description}<span>{sentence(ext.description)}</span>{/if}
-								{#if version}<span class="ext-version">{version}</span>{/if}
-							</span>
-							{#if restartsOnToggle(ext)}
-								<span class="ext-restart">Loads at startup, restarts the database</span>
-							{/if}
-						{/snippet}
-						<span class="ext-busy" aria-hidden={!busy}>
-							{#if busy}<Spinner size={14} label="Working on {ext.name}" />{/if}
-						</span>
-						<Switch
-							id="{uid}-{ext.name}"
-							label={ext.name}
-							disabled={busy}
-							bind:checked={() => isOn(ext), (next) => request(ext, next)}
-						/>
-					</SettingRow>
-				{/each}
-			</SettingsList>
-		</div>
+		{@render rows(extensions)}
 	{/if}
 </Card>
 
@@ -227,16 +254,5 @@
 		justify-content: center;
 		width: 1rem;
 		color: var(--text-muted);
-	}
-	.ext-skeleton {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: var(--gap-card);
-	}
-	.ext-skeleton-text {
-		display: flex;
-		flex-direction: column;
-		gap: var(--gap-related);
 	}
 </style>

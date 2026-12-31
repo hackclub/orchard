@@ -1,9 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { env } from '$env/dynamic/public';
-	import { Loader2 } from '@lucide/svelte';
-	import { StatusBadge, StatusDot, statusMeta, tip, Icon } from '@orchardlabs/ui';
-	import { motionStagger, stateEcho } from '$lib/utils/motion.svelte';
+	import { EmptyState, Skeleton, StatusBadge, StatusDot, statusMeta, tip } from '@orchardlabs/ui';
+	import { stateEcho } from '$lib/utils/motion.svelte';
 	import { formatRelativeTime } from '$lib/utils/format';
 	import {
 		componentCopy,
@@ -17,6 +16,26 @@
 	} from '$lib/components/status/status-page';
 
 	let { data }: { data: { slug: string } } = $props();
+
+	const SAMPLE: PublicStatusPage = {
+		slug: 'sample',
+		title: 'Status',
+		description: null,
+		organization: 'Orchard',
+		overall: 'operational',
+		updatedAt: '2026-01-01T00:00:00Z',
+		components: ['Website', 'API', 'Database'].map((name) => ({
+			id: name,
+			kind: 'deployment',
+			name,
+			status: 'operational',
+			detail: null,
+			since: null,
+			uptime: 100,
+			days: Array.from({ length: 30 }, (_, i) => ({ day: `${i}`, status: 'operational' }))
+		})),
+		incidents: []
+	};
 
 	let page = $state<PublicStatusPage | null>(null);
 	let error = $state<string | null>(null);
@@ -70,11 +89,86 @@
 			window.removeEventListener('online', onOnline);
 		};
 	});
-
-	const overall = $derived(page ? overallCopy(page.overall) : null);
-	const ongoing = $derived((page?.incidents ?? []).filter((i) => !i.endedAt));
-	const past = $derived((page?.incidents ?? []).filter((i) => i.endedAt));
 </script>
+
+{#snippet board(page: PublicStatusPage)}
+	{@const overall = overallCopy(page.overall)}
+	{@const ongoing = page.incidents.filter((i) => !i.endedAt)}
+	{@const past = page.incidents.filter((i) => i.endedAt)}
+	<header class="sp-head">
+		<span class="sp-org">{page.organization}</span>
+		<h1 class="sp-title">{page.title}</h1>
+		{#if page.description}<p class="sp-desc">{page.description}</p>{/if}
+	</header>
+
+	<section
+		class="sp-overall sp-overall--{overall.tone} motion-echo echo--{overall.tone}"
+		{@attach stateEcho(() => page.overall)}
+	>
+		<StatusDot meta={statusMeta(overall.tone, overall.label)} size={8} />
+		<span class="sp-overall-label">{overall.label}</span>
+		<span class="sp-overall-when">checked {formatRelativeTime(new Date(page.updatedAt))}</span>
+	</section>
+
+	{#if ongoing.length > 0}
+		<section class="sp-incidents sp-incidents--live">
+			{#each ongoing as inc (inc.componentId + inc.startedAt)}
+				<div class="sp-incident">
+					<span class="sp-incident-name" {@attach tip(() => inc.componentName)}
+						>{inc.componentName}</span
+					>
+					<span class="sp-incident-meta">Started {durationLabel(inc.startedAt, null, now)} ago</span
+					>
+				</div>
+			{/each}
+		</section>
+	{/if}
+
+	<section class="sp-components" aria-label="Components">
+		{#each page.components as c, i (c.id)}
+			{@const copy = componentCopy(c.status)}
+			<div class="sp-comp motion-echo echo--{copy.tone}" {@attach stateEcho(() => c.status)}>
+				<div class="sp-comp-row">
+					<span class="sp-comp-name" {@attach tip(() => c.name)}>{c.name}</span>
+					<span class="sp-comp-uptime">{uptimeLabel(c.uptime)}</span>
+					<StatusBadge meta={statusMeta(copy.tone, copy.label, c.status === 'down')} />
+				</div>
+				{#if c.days.length}
+					<div class="sp-bars" role="img" aria-label="Last {c.days.length} days">
+						{#each c.days as d (d.day)}
+							<span class="sp-bar sp-bar--{d.status}" {@attach tip(() => d.day)}></span>
+						{/each}
+					</div>
+				{/if}
+				{#if c.detail}<span class="sp-comp-detail">{c.detail}</span>{/if}
+			</div>
+		{/each}
+	</section>
+
+	{#if past.length > 0}
+		<section class="sp-history">
+			<h2 class="sp-h2">Past incidents</h2>
+			{#each past as inc (inc.componentId + inc.startedAt)}
+				<div class="sp-incident sp-incident--past">
+					<span class="sp-incident-name" {@attach tip(() => inc.componentName)}
+						>{inc.componentName}</span
+					>
+					<span class="sp-incident-meta"
+						>{new Date(inc.startedAt).toLocaleDateString(undefined, {
+							day: 'numeric',
+							month: 'short'
+						})} · {durationLabel(inc.startedAt, inc.endedAt, now)}</span
+					>
+				</div>
+			{/each}
+		</section>
+	{/if}
+
+	<footer class="sp-foot">
+		<span>30 day history</span>
+		<a href="https://orchard.hackclub.com" rel="noopener">Powered by Orchard</a>
+	</footer>
+{/snippet}
 
 <svelte:head>
 	<title>{page ? `${page.title}` : 'Status'}</title>
@@ -82,100 +176,20 @@
 </svelte:head>
 
 <div class="sp page-measure">
-	{#if error}
+	{#if error && !page}
 		<div class="sp-empty">
-			<span class="sp-empty-title">{error}</span>
+			<EmptyState
+				kind="error"
+				title={error === STATUS_MISSING ? error : "Couldn't load this status page"}
+				description={error === STATUS_MISSING ? undefined : error}
+				onretry={error === STATUS_MISSING ? undefined : load}
+			/>
 		</div>
-	{:else if !page || !overall}
-		<div class="sp-empty">
-			<Icon icon={Loader2} box={40} class="animate-spin" data-motion="progress" />
-		</div>
+	{:else if page}
+		{@render board(page)}
 	{:else}
-		<header class="sp-head" {@attach motionStagger({ index: 0, from: { y: 8 } })}>
-			<span class="sp-org">{page.organization}</span>
-			<h1 class="sp-title">{page.title}</h1>
-			{#if page.description}<p class="sp-desc">{page.description}</p>{/if}
-		</header>
-
-		<section
-			class="sp-overall sp-overall--{overall.tone} motion-echo echo--{overall.tone}"
-			{@attach stateEcho(() => page?.overall)}
-			{@attach motionStagger({ index: 1, from: { y: 8 } })}
-		>
-			<StatusDot meta={statusMeta(overall.tone, overall.label)} size={8} />
-			<span class="sp-overall-label">{overall.label}</span>
-			<span class="sp-overall-when">checked {formatRelativeTime(new Date(page.updatedAt))}</span>
-		</section>
-
-		{#if ongoing.length > 0}
-			<section
-				class="sp-incidents sp-incidents--live"
-				{@attach motionStagger({ index: 2, from: { y: 8 } })}
-			>
-				{#each ongoing as inc (inc.componentId + inc.startedAt)}
-					<div class="sp-incident">
-						<span class="sp-incident-name" {@attach tip(() => inc.componentName)}
-							>{inc.componentName}</span
-						>
-						<span class="sp-incident-meta"
-							>Started {durationLabel(inc.startedAt, null, now)} ago</span
-						>
-					</div>
-				{/each}
-			</section>
-		{/if}
-
-		<section class="sp-components" aria-label="Components">
-			{#each page.components as c, i (c.id)}
-				{@const copy = componentCopy(c.status)}
-				<div
-					class="sp-comp motion-echo echo--{copy.tone}"
-					{@attach stateEcho(() => c.status)}
-					{@attach motionStagger({ index: 3 + i, from: { y: 6 } })}
-				>
-					<div class="sp-comp-row">
-						<span class="sp-comp-name" {@attach tip(() => c.name)}>{c.name}</span>
-						<span class="sp-comp-uptime">{uptimeLabel(c.uptime)}</span>
-						<StatusBadge meta={statusMeta(copy.tone, copy.label, c.status === 'down')} />
-					</div>
-					{#if c.days.length}
-						<div class="sp-bars" role="img" aria-label="Last {c.days.length} days">
-							{#each c.days as d (d.day)}
-								<span class="sp-bar sp-bar--{d.status}" {@attach tip(() => d.day)}></span>
-							{/each}
-						</div>
-					{/if}
-					{#if c.detail}<span class="sp-comp-detail">{c.detail}</span>{/if}
-				</div>
-			{/each}
-		</section>
-
-		{#if past.length > 0}
-			<section
-				class="sp-history"
-				{@attach motionStagger({ index: 4 + page.components.length, from: { y: 6 } })}
-			>
-				<h2 class="sp-h2">Past incidents</h2>
-				{#each past as inc (inc.componentId + inc.startedAt)}
-					<div class="sp-incident sp-incident--past">
-						<span class="sp-incident-name" {@attach tip(() => inc.componentName)}
-							>{inc.componentName}</span
-						>
-						<span class="sp-incident-meta"
-							>{new Date(inc.startedAt).toLocaleDateString(undefined, {
-								day: 'numeric',
-								month: 'short'
-							})} · {durationLabel(inc.startedAt, inc.endedAt, now)}</span
-						>
-					</div>
-				{/each}
-			</section>
-		{/if}
-
-		<footer class="sp-foot">
-			<span>30 day history</span>
-			<a href="https://orchard.hackclub.com" rel="noopener">Powered by Orchard</a>
-		</footer>
+		<p class="sr-only" role="status">Loading status</p>
+		<Skeleton class="sp-board">{@render board(SAMPLE)}</Skeleton>
 	{/if}
 </div>
 
@@ -187,16 +201,16 @@
 		flex-direction: column;
 		gap: var(--space-5);
 	}
+	.sp :global(.sp-board) {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-5);
+	}
 	.sp-empty {
 		min-height: 60vh;
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		color: var(--text-faint);
-	}
-	.sp-empty-title {
-		font-size: var(--text-headline);
-		color: var(--text-muted);
 	}
 	.sp-head {
 		display: flex;

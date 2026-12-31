@@ -24,7 +24,9 @@
 	} from '@lucide/svelte';
 	import {
 		Button,
+		EmptyState,
 		SegmentedControl,
+		Skeleton,
 		StatusDot,
 		statusMeta,
 		tip as titled,
@@ -241,6 +243,12 @@
 	const hasData = $derived(CARDS.some((card) => (series[card.id] ?? []).length > 0));
 
 	const demo = $derived($page.url.searchParams.has('demo'));
+
+	function retry() {
+		if (!entityId) return;
+		initialLoading = true;
+		void loadSeries(windowStart, windowEnd, step, entityId);
+	}
 
 	async function loadSeries(start: number, end: number, stepMs: number, id: string) {
 		if (!id) return;
@@ -1052,7 +1060,10 @@
 					options={chartOptions(c, { from: viewFrom, to: viewTo })}
 				/>
 			{:else}
-				<div class="metrics-card-skeleton"></div>
+				<Skeleton
+					height="100%"
+					rounded="calc((var(--radius-card) - var(--card-pad)) * var(--corner-scale))"
+				/>
 			{/if}
 			{@render chartTip(c, 0)}
 		</div>
@@ -1126,7 +1137,10 @@
 					options={chartOptions(c, { dense: true })}
 				/>
 			{:else}
-				<div class="metrics-card-skeleton"></div>
+				<Skeleton
+					height="100%"
+					rounded="calc((var(--radius-card) - var(--card-pad)) * var(--corner-scale))"
+				/>
 			{/if}
 			{@render chartTip(c, 0)}
 		</div>
@@ -1166,7 +1180,10 @@
 					options={chartOptions(c, { dense: true, xTicks: isLast })}
 				/>
 			{:else}
-				<div class="metrics-card-skeleton"></div>
+				<Skeleton
+					height="100%"
+					rounded="calc((var(--radius-card) - var(--card-pad)) * var(--corner-scale))"
+				/>
 			{/if}
 			{@render chartTip(c, 0)}
 		</div>
@@ -1196,30 +1213,30 @@
 	{/if}
 
 	{#if initialLoading && !loaded}
-		<div class="mtx-board" role="status" aria-label="Loading metrics">
-			{#each CARDS as c (c.id)}
-				<div class="mtx-cell mtx-loading-cell">
-					<span class="mtx-cell-label">{c.label}</span>
-					<div class="mtx-loading-chart"><div class="metrics-card-skeleton"></div></div>
-				</div>
-			{/each}
-		</div>
+		<span class="sr-only" role="status">Loading metrics</span>
+		<Skeleton>
+			<div class="mtx-board">
+				{#each CARDS as c (c.id)}
+					{@render boardCell(c)}
+				{/each}
+			</div>
+		</Skeleton>
 	{:else if !hasData && !fetchError && !loaded}
-		<div class="mtx-empty" role="status">
-			<p>No {source === 'http' ? 'HTTP' : 'resource'} metrics in this time range</p>
-			{#if source === 'http'}
-				<span>Metrics appear here once requests reach this app.</span>
-			{/if}
-		</div>
+		<EmptyState
+			title="No {source === 'http' ? 'HTTP' : 'resource'} metrics in this range"
+			description={source === 'http'
+				? 'Metrics appear here once requests reach this app.'
+				: undefined}
+		>
+			{#snippet icon()}<Activity />{/snippet}
+		</EmptyState>
 	{:else if !hasData && fetchError && !loaded}
-		<div class="mtx-empty" role="alert">
-			<p>
-				{fetchError === 'Metrics store unreachable'
-					? 'Metrics store unreachable'
-					: "Couldn't load metrics"}
-			</p>
-			{#if fetchError !== 'Metrics store unreachable'}<span>{fetchError}</span>{/if}
-		</div>
+		<EmptyState
+			kind="error"
+			title="Couldn't load metrics"
+			description={fetchError}
+			onretry={retry}
+		/>
 	{:else}
 		<div class="mtx-board">
 			{#each CARDS as c (c.id)}
@@ -1229,11 +1246,9 @@
 	{/if}
 
 	<p class="metrics-foot">
-		{#if fetchError}
+		{#if fetchError && loaded}
 			<span class="metrics-foot-err">Couldn't load metrics: {fetchError}</span>
-		{:else if initialLoading}
-			Loading…
-		{:else}
+		{:else if !fetchError}
 			Live from <code>victoriametrics.orchard-metrics</code> · {source === 'http'
 				? 'HAProxy'
 				: 'cAdvisor'}
@@ -1539,46 +1554,6 @@
 		min-width: 0;
 		touch-action: none;
 	}
-	.mtx-loading-cell {
-		display: flex;
-		flex-direction: column;
-		gap: var(--gap-field);
-	}
-	.mtx-loading-chart {
-		height: 12rem;
-	}
-	.mtx-empty {
-		padding: var(--space-16) var(--space-4);
-		text-align: center;
-		color: var(--text-muted);
-	}
-	.mtx-empty p {
-		color: var(--text-default);
-		margin-bottom: var(--space-2);
-	}
-	.metrics-card-skeleton {
-		width: 100%;
-		height: 100%;
-		border-radius: calc((var(--radius-card) - var(--card-pad)) * var(--corner-scale));
-		corner-shape: var(--corner);
-		background: linear-gradient(
-			90deg,
-			rgba(120, 120, 128, 0.06) 0%,
-			rgba(120, 120, 128, 0.1) 50%,
-			rgba(120, 120, 128, 0.06) 100%
-		);
-		background-size: 200% 100%;
-		animation: metrics-shimmer 1.4s linear infinite;
-	}
-	@keyframes metrics-shimmer {
-		0% {
-			background-position: 200% 0;
-		}
-		100% {
-			background-position: -200% 0;
-		}
-	}
-
 	.metrics-card-stats {
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));

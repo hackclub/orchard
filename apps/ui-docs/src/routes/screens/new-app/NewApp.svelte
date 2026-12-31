@@ -9,7 +9,6 @@
     Breadcrumbs,
     Button,
     Card,
-    CommandSnippet,
     Dialog,
     Disclosure,
     Divider,
@@ -801,42 +800,24 @@
                   </Field>
                 </div>
               {:else if view === 'loading'}
-                <div class="grid gap-4" role="status" aria-label="Loading repositories">
-                  <div class="grid gap-2">
-                    <Skeleton width="5rem" height="0.875rem" />
-                    <div class="flex gap-3">
-                      <Skeleton width="8.25rem" height="2.5rem" rounded="0.75rem" />
-                      <div class="min-w-0 flex-1">
-                        <Skeleton height="2.5rem" rounded="0.75rem" />
-                      </div>
-                    </div>
-                  </div>
-                  <div class="grid gap-2">
-                    <Skeleton width="3.5rem" height="0.875rem" />
-                    <Skeleton height="2.5rem" rounded="0.75rem" />
-                  </div>
+                <div role="status" aria-label="Loading repositories">
+                  <Skeleton class="grid grid-cols-[minmax(0,1fr)] gap-4">
+                    {@render repoFields()}
+                  </Skeleton>
                 </div>
               {:else if view === 'error'}
-                <Alert tone="error" title="Repositories did not load">
-                  Check your connection, then try again. You can still deploy an image.
-                  <div class="mt-3">
-                    <CommandSnippet
-                      prompt=""
-                      label="Copy request"
-                      command="GET /apiv1/github/repositories 503"
-                      wrap
-                    />
-                  </div>
-                  {#snippet actions()}
-                    <Button size="sm" onclick={() => retry?.()}>Try again</Button>
-                  {/snippet}
-                </Alert>
+                <EmptyState
+                  kind="error"
+                  title="Couldn't load repositories"
+                  description="Check your connection, then try again. You can still deploy an image."
+                  onretry={retry}
+                />
               {:else if source === 'github' && !connected}
                 <EmptyState
                   title="Connect GitHub to deploy"
                   description="Orchard lists your repositories and rebuilds the app on every push."
                 >
-                  {#snippet icon()}<Github size={20} />{/snippet}
+                  {#snippet icon()}<Github />{/snippet}
                   <Button variant="primary" loading={connecting} onclick={connect}
                     >Connect GitHub</Button
                   >

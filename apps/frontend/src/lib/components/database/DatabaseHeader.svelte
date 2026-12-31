@@ -37,7 +37,8 @@
 		onStart,
 		onRestart,
 		onConnect = undefined,
-		statusOverride
+		statusOverride,
+		placeholder = false
 	}: {
 		database: DatabaseDetail;
 		deleting: boolean;
@@ -53,6 +54,7 @@
 		onRestart?: () => void;
 		onConnect?: () => void;
 		statusOverride?: string;
+		placeholder?: boolean;
 	} = $props();
 
 	const status = $derived(resourceStatus(statusOverride ?? database.status));
@@ -72,10 +74,10 @@
 	);
 </script>
 
-<div {@attach carries($page.url.pathname, { name: 'h1' })}>
+<div {@attach placeholder ? undefined : carries($page.url.pathname, { name: 'h1' })}>
 	<ResourceHeader title={database.name}>
 		{#snippet leading()}
-			<ResourceTile kind="database" href={$page.url.pathname} />
+			<ResourceTile kind="database" href={placeholder ? undefined : $page.url.pathname} />
 		{/snippet}
 		{#snippet badges()}<StatusBadge meta={status} />{/snippet}
 		{#snippet actions()}

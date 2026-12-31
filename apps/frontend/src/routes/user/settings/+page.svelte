@@ -50,6 +50,7 @@
 	let githubLinked = $state(false);
 	let githubUsername = $state<string | null>(null);
 	let loading = $state(true);
+	let githubError = $state<string | null>(null);
 	let unlinking = $state(false);
 	let githubInstallations = $state<
 		Array<{
@@ -67,6 +68,7 @@
 	let tailscaleLinked = $state(false);
 	let tailscaleTailnet = $state<string | null>(null);
 	let tailscaleLoading = $state(true);
+	let tailscaleError = $state<string | null>(null);
 	let unlinkingTailscale = $state(false);
 	let tailscaleApiKey = $state('');
 	let tailscaleLoginServer = $state('');
@@ -386,6 +388,7 @@
 
 	async function checkGitHubStatus() {
 		loading = true;
+		githubError = null;
 		try {
 			const response = await apiFetch('/apiv1/github/status');
 			if (response.ok) {
@@ -397,6 +400,7 @@
 				githubAppConfigured = data.appConfigured ?? true;
 			} else {
 				console.error('[GitHub status]', response.status, await response.text().catch(() => ''));
+				githubError = "The server didn't answer as expected.";
 			}
 			const installRes = await apiFetch('/apiv1/github/app/install');
 			if (installRes.ok) {
@@ -405,6 +409,7 @@
 			}
 		} catch (e) {
 			console.error('Failed to check GitHub status:', e);
+			if (!githubLinked) githubError = "The server couldn't be reached.";
 		} finally {
 			loading = false;
 		}
@@ -437,15 +442,19 @@
 
 	async function checkTailscaleStatus() {
 		tailscaleLoading = true;
+		tailscaleError = null;
 		try {
 			const response = await apiFetch('/apiv1/tailscale/status');
 			if (response.ok) {
 				const data = await response.json();
 				tailscaleLinked = data.linked;
 				tailscaleTailnet = data.tailnet || null;
+			} else {
+				tailscaleError = "The server didn't answer as expected.";
 			}
 		} catch (e) {
 			console.error('Failed to check Tailscale status:', e);
+			tailscaleError = "The server couldn't be reached.";
 		} finally {
 			tailscaleLoading = false;
 		}
@@ -812,9 +821,10 @@
 			onSave={saveProfile}
 			onUploadAvatar={uploadAvatar}
 			onDeleteAvatar={deleteAvatar}
-			passkeyCount={passkeysLoading ? null : passkeys.length}
-			sessionCount={sessionsLoading ? null : sessions.length}
-			{githubLinked}
+			passkeyCount={passkeysLoading || passkeyListError ? null : passkeys.length}
+			sessionCount={sessionsLoading || sessionsError ? null : sessions.length}
+			githubLinked={loading || githubError ? null : githubLinked}
+			loading={{ passkeys: passkeysLoading, sessions: sessionsLoading, github: loading }}
 		/>
 
 		{#if invitations.length}
@@ -833,12 +843,11 @@
 	{/snippet}
 
 	{#if activeTab === 'connections'}
-		{#if !$user?.homeOrganizationId && !$user?.sessionOrganizationId}
-			<UserLinkedOrganizations />
-		{/if}
 		<UserGitHub
 			index={0}
 			{loading}
+			loadError={githubError}
+			onRetry={checkGitHubStatus}
 			{githubLinked}
 			{githubUsername}
 			{githubInstallations}
@@ -854,6 +863,8 @@
 			<UserTailscale
 				index={1}
 				{tailscaleLoading}
+				{tailscaleError}
+				onRetry={checkTailscaleStatus}
 				{tailscaleLinked}
 				{tailscaleTailnet}
 				{unlinkingTailscale}
@@ -864,6 +875,9 @@
 				onLink={linkTailscale}
 				onUnlink={unlinkTailscale}
 			/>
+		{/if}
+		{#if !$user?.homeOrganizationId && !$user?.sessionOrganizationId}
+			<UserLinkedOrganizations />
 		{/if}
 	{/if}
 
@@ -884,6 +898,7 @@
 			{passkeys}
 			{passkeysLoading}
 			{passkeyListError}
+			onRetry={fetchPasskeys}
 			{passkeyEnvWarning}
 			{registerLoading}
 			bind:showAddPasskey
@@ -908,6 +923,7 @@
 			{sessions}
 			{sessionsLoading}
 			{sessionsError}
+			onRetry={fetchSessions}
 			{revokingSessionId}
 			onConfirmRevokeSession={confirmRevokeSession}
 			onShowRevokeAll={() => (showRevokeAllModal = true)}

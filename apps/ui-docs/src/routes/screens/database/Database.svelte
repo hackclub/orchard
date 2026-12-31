@@ -1,7 +1,6 @@
 <script lang="ts">
   import {
     ActionRow,
-    Alert,
     AmountSlider,
     Breadcrumbs,
     Button,
@@ -9,7 +8,6 @@
     Card,
     CheckList,
     CodeBlock,
-    CommandSnippet,
     ConfirmDialog,
     Console,
     Dialog,
@@ -1313,6 +1311,54 @@
   <Button size="sm" onclick={() => (paused = false)}>Resume</Button>
 {/snippet}
 
+{#snippet vitals()}
+  <Widget title="Health">
+    {#snippet meta()}
+      <span class="inline-flex items-center gap-2 text-callout text-muted">
+        <StatusDot meta={verdict} label={verdict.label} />
+        {verdict.label}
+      </span>
+    {/snippet}
+    <CheckList label="Health checks" items={health} />
+  </Widget>
+  <Widget title="Activity" fill class="flex-1">
+    {#snippet meta()}
+      {#if !fresh}
+        <Button size="sm" variant="ghost" onclick={() => (tab = 'observe')}>Observe</Button>
+      {/if}
+    {/snippet}
+    {#if fresh}
+      <EmptyState
+        size="sm"
+        title="Nothing has connected yet"
+        description="Use the connection string in an app, and its queries show up here."
+      >
+        {#snippet icon()}<Plug />{/snippet}
+        <Button variant="primary" onclick={openConnect}>Get connection string</Button>
+      </EmptyState>
+    {:else}
+      <ul class="flex h-full flex-col">
+        {#each pulse as row (row.id)}
+          <li
+            class="grid max-h-14 min-h-9 flex-1 grid-cols-[minmax(0,1fr)_auto_6rem] items-center gap-x-4 border-edge not-first:-mx-(--widget-pad) not-first:border-t not-first:px-(--widget-pad)"
+          >
+            <span class="text-callout text-muted">{row.label}</span>
+            <span class="text-callout font-semibold tabular-nums">
+              {running ? row.value : 0}<span class="font-normal text-muted">{row.unit}</span>
+            </span>
+            <Sparkline
+              values={row.values}
+              height={24}
+              tone="neutral"
+              label="{row.label} over the last hour"
+            />
+          </li>
+        {/each}
+      </ul>
+    {/if}
+  </Widget>
+{/snippet}
+
 {#snippet overview()}
   <div
     class="grid gap-4 @4xl:h-[max(26rem,calc(100dvh-16.875rem))] @4xl:grid-cols-[minmax(0,1.618fr)_minmax(21rem,1fr)]"
@@ -1347,8 +1393,8 @@
           />
         {:else if pane === 'killed'}
           <div class="flex flex-1 items-center justify-center">
-            <EmptyState title="Nothing was killed in the last 24 hours">
-              {#snippet icon()}<CircleCheck size={18} />{/snippet}
+            <EmptyState size="sm" title="Nothing was killed in the last 24 hours">
+              {#snippet icon()}<CircleCheck />{/snippet}
             </EmptyState>
           </div>
         {:else}
@@ -1380,50 +1426,7 @@
       </Console>
     </div>
     <div class="flex min-w-0 flex-col gap-4 @4xl:min-h-0">
-      <Widget title="Health">
-        {#snippet meta()}
-          <span class="inline-flex items-center gap-2 text-callout text-muted">
-            <StatusDot meta={verdict} label={verdict.label} />
-            {verdict.label}
-          </span>
-        {/snippet}
-        <CheckList label="Health checks" items={health} />
-      </Widget>
-      <Widget title="Activity" fill class="flex-1">
-        {#snippet meta()}
-          {#if !fresh}
-            <Button size="sm" variant="ghost" onclick={() => (tab = 'observe')}>Observe</Button>
-          {/if}
-        {/snippet}
-        {#if fresh}
-          <EmptyState
-            title="Nothing has connected yet"
-            description="Use the connection string in an app, and its queries show up here."
-          >
-            {#snippet icon()}<Plug size={18} />{/snippet}
-            <Button variant="primary" onclick={openConnect}>Get connection string</Button>
-          </EmptyState>
-        {:else}
-          <ul class="flex h-full flex-col">
-            {#each pulse as row (row.id)}
-              <li
-                class="grid max-h-14 min-h-9 flex-1 grid-cols-[minmax(0,1fr)_auto_6rem] items-center gap-x-4 border-edge not-first:-mx-(--widget-pad) not-first:border-t not-first:px-(--widget-pad)"
-              >
-                <span class="text-callout text-muted">{row.label}</span>
-                <span class="text-callout font-semibold tabular-nums">
-                  {running ? row.value : 0}<span class="font-normal text-muted">{row.unit}</span>
-                </span>
-                <Sparkline
-                  values={row.values}
-                  height={24}
-                  tone="neutral"
-                  label="{row.label} over the last hour"
-                />
-              </li>
-            {/each}
-          </ul>
-        {/if}
-      </Widget>
+      {@render vitals()}
     </div>
   </div>
 {/snippet}
@@ -1641,7 +1644,7 @@
             title="No backups yet"
             description="Back up now, or pick a schedule above to start automatically."
           >
-            {#snippet icon()}<Archive size={18} />{/snippet}
+            {#snippet icon()}<Archive />{/snippet}
             <Button variant="primary" onclick={backUp}>Back up now</Button>
           </EmptyState>
         </Widget>
@@ -1687,13 +1690,32 @@
               title="Never tested"
               description="A test restores the latest backup into a throwaway copy, checks every table and deletes it."
             >
-              {#snippet icon()}<FlaskConical size={18} />{/snippet}
+              {#snippet icon()}<FlaskConical />{/snippet}
             </EmptyState>
           </Widget>
         {/if}
       </section>
     {/if}
   </div>
+{/snippet}
+
+{#snippet noQueries()}
+  {#if queries.length}
+    <EmptyState
+      size="sm"
+      kind="filtered"
+      title="No queries match “{querySearch.trim()}”"
+      clearLabel="Clear search"
+      onclear={() => {
+        querySearch = '';
+        document.getElementById('query-search')?.focus();
+      }}
+    />
+  {:else}
+    <EmptyState size="sm" title="No queries since the reset">
+      {#snippet icon()}<Activity />{/snippet}
+    </EmptyState>
+  {/if}
 {/snippet}
 
 {#snippet observe()}
@@ -1780,7 +1802,12 @@
         </div>
       {:else}
         <div class="flex items-center gap-2">
-          <SearchField size="sm" placeholder="Filter queries" bind:value={querySearch} />
+          <SearchField
+            size="sm"
+            id="query-search"
+            placeholder="Filter queries"
+            bind:value={querySearch}
+          />
           <Button
             size="sm"
             variant="ghost"
@@ -1798,7 +1825,7 @@
           title="Nothing measured yet"
           description="Charts and query timings start once something connects."
         >
-          {#snippet icon()}<Activity size={18} />{/snippet}
+          {#snippet icon()}<Activity />{/snippet}
           <Button variant="primary" onclick={openConnect}>Get connection string</Button>
         </EmptyState>
       </Widget>
@@ -1863,9 +1890,7 @@
                 reading = true;
               }}
               bind:sort={querySort}
-              emptyText={queries.length
-                ? 'No queries match'
-                : 'No queries recorded since the reset'}
+              empty={noQueries}
             >
               {#snippet cell(q, col)}
                 {#if col.id === 'query'}
@@ -2313,7 +2338,12 @@
       {:else if section === 'extensions'}
         <Card title="Extensions">
           {#snippet actions()}
-            <SearchField size="sm" placeholder="Search extensions" bind:value={extensionSearch} />
+            <SearchField
+              size="sm"
+              id="extension-search"
+              placeholder="Search extensions"
+              bind:value={extensionSearch}
+            />
           {/snippet}
           {#if shownExtensions.length}
             <SettingsList label="Extensions">
@@ -2345,9 +2375,16 @@
               {/each}
             </SettingsList>
           {:else}
-            <EmptyState title="No extensions match">
-              <Button size="sm" onclick={() => (extensionSearch = '')}>Clear search</Button>
-            </EmptyState>
+            <EmptyState
+              size="sm"
+              kind="filtered"
+              title="No extensions match “{extensionSearch.trim()}”"
+              clearLabel="Clear search"
+              onclear={() => {
+                extensionSearch = '';
+                document.getElementById('extension-search')?.focus();
+              }}
+            />
           {/if}
         </Card>
       {:else}
@@ -2398,62 +2435,32 @@
   </div>
 {/snippet}
 
+{#snippet tabContent()}
+  {#if tab === 'overview'}
+    {@render overview()}
+  {:else if tab === 'backups'}
+    {@render backupsTab()}
+  {:else if tab === 'observe'}
+    {@render observe()}
+  {:else if tab === 'security'}
+    {@render security()}
+  {:else}
+    {@render settingsTab()}
+  {/if}
+{/snippet}
+
 {#snippet loading()}
   {#if tab === 'overview'}
-    <div class="grid gap-4 @4xl:grid-cols-[minmax(0,1.618fr)_minmax(21rem,1fr)]">
-      <Widget>
-        <div class="flex flex-col gap-3">
-          <div class="flex justify-between gap-4">
-            <Skeleton width="7rem" height="1.75rem" />
-            <Skeleton width="10rem" height="1.75rem" />
-          </div>
-          {#each { length: 14 } as _, i (i)}
-            <Skeleton width={['92%', '64%', '78%', '55%'][i % 4]} height="0.875rem" />
-          {/each}
-        </div>
-      </Widget>
-      <div class="flex flex-col gap-4">
-        {#each [6, 5] as count (count)}
-          <Widget>
-            <div class="flex flex-col gap-4">
-              <Skeleton width="5rem" height="1.25rem" />
-              {#each { length: count } as _, i (i)}
-                <div class="flex justify-between gap-4">
-                  <Skeleton width="7rem" height="1rem" />
-                  <Skeleton width="4rem" height="1rem" />
-                </div>
-              {/each}
-            </div>
-          </Widget>
-        {/each}
+    <div
+      class="grid gap-4 @4xl:h-[max(26rem,calc(100dvh-16.875rem))] @4xl:grid-cols-[minmax(0,1.618fr)_minmax(21rem,1fr)]"
+    >
+      <div class="h-128 min-w-0 @4xl:h-full @4xl:min-h-0">
+        <LogViewer lines={[]} label="{name} logs" toolbar={false} height="100%" loading />
       </div>
-    </div>
-  {:else if tab === 'observe'}
-    <div class="grid gap-4 @2xl:grid-cols-2 @5xl:grid-cols-3">
-      {#each { length: 6 } as _, i (i)}
-        <Widget>
-          <div class="flex flex-col gap-4">
-            <Skeleton width="7rem" height="1.25rem" />
-            <Skeleton height="11rem" />
-            <Skeleton width="60%" height="1rem" />
-          </div>
-        </Widget>
-      {/each}
+      <Skeleton class="flex flex-col gap-4 @4xl:min-h-0">{@render vitals()}</Skeleton>
     </div>
   {:else}
-    <Card>
-      <div class="flex flex-col gap-(--gap-field)">
-        {#each { length: 5 } as _, i (i)}
-          <div class="flex items-center justify-between gap-4">
-            <div class="flex flex-1 flex-col gap-1.5">
-              <Skeleton width="9rem" height="1rem" />
-              <Skeleton width="60%" height="0.875rem" />
-            </div>
-            <Skeleton width="4rem" height="1.75rem" />
-          </div>
-        {/each}
-      </div>
-    </Card>
+    <Skeleton>{@render tabContent()}</Skeleton>
   {/if}
 {/snippet}
 
@@ -2470,25 +2477,41 @@
     />
     <ResourceHeader title={name}>
       {#snippet badges()}
-        {#if view === 'filled' || view === 'empty'}<StatusBadge meta={badge} />{/if}
+        {#if view === 'loading'}
+          <Skeleton><StatusBadge meta={badge} /></Skeleton>
+        {:else if view !== 'error'}
+          <StatusBadge meta={badge} />
+        {/if}
       {/snippet}
       {#snippet actions()}
-        {#if (view === 'filled' || view === 'empty') && status !== 'deleted'}
+        {#if view !== 'error' && status !== 'deleted'}
           {#if status === 'stopped'}
             <Button variant="primary" icon={Play} onclick={() => setRunning(true)}>Start</Button>
           {:else}
             <Button
               icon={RefreshCw}
               loading={status === 'restarting'}
+              disabled={view === 'loading'}
               onclick={() => (confirmRestart = true)}>Restart</Button
             >
-            <Button variant={fresh ? 'secondary' : 'primary'} icon={Plug} onclick={openConnect}>
+            <Button
+              variant={fresh ? 'secondary' : 'primary'}
+              icon={Plug}
+              disabled={view === 'loading'}
+              onclick={openConnect}
+            >
               Connect
             </Button>
           {/if}
           <Menu placement="bottom-end">
             {#snippet trigger(props)}
-              <Button {...props} variant="ghost" icon={Ellipsis} label="More actions" />
+              <Button
+                {...props}
+                variant="ghost"
+                icon={Ellipsis}
+                label="More actions"
+                disabled={view === 'loading'}
+              />
             {/snippet}
             {#if status !== 'stopped'}
               <MenuItem icon={Square} disabled={!running} onclick={() => (confirmStop = true)}>
@@ -2509,7 +2532,10 @@
       {/snippet}
       {#snippet facts()}
         {#if view === 'loading'}
-          <Skeleton width="18rem" height="1.125rem" />
+          <Skeleton><span>Postgres {major}</span></Skeleton>
+          <Skeleton><span>{instances} instances</span></Skeleton>
+          <Skeleton><span>{storage}GB disk</span></Skeleton>
+          <Skeleton><span>4915 MB of data</span></Skeleton>
         {:else if view !== 'error'}
           <span>Postgres {major}</span>
           <span>{instances} {instances === 1 ? 'instance' : 'instances'}</span>
@@ -2520,29 +2546,19 @@
     </ResourceHeader>
 
     {#if view === 'error'}
-      <Alert tone="error" title="Database did not load">
-        <div class="flex flex-col gap-3">
-          <p>
-            Orchard could not reach the cluster. Your data is not affected. Try again in a minute.
-          </p>
-          <CommandSnippet
-            prompt=""
-            label="Failed request"
-            command="GET /apiv1/databases/368ef229-42f2-4440-8029-84302f1703dc 503"
-            wrap
-          />
-        </div>
-        {#snippet actions()}
-          <Button size="sm" onclick={retry}>Try again</Button>
-        {/snippet}
-      </Alert>
+      <EmptyState
+        kind="error"
+        title="Couldn't load this database"
+        description="Orchard could not reach the cluster. Your data is not affected. Try again in a minute."
+        onretry={retry}
+      />
     {:else if status === 'deleted'}
       <Widget>
         <EmptyState
           title="This database was deleted"
           description="Orchard keeps it for 30 days. Bring it back to get the data and its backups."
         >
-          {#snippet icon()}<Trash2 size={18} />{/snippet}
+          {#snippet icon()}<Trash2 />{/snippet}
           <Button variant="primary" onclick={() => (status = 'ready')}>Bring it back</Button>
         </EmptyState>
       </Widget>
@@ -2550,17 +2566,9 @@
       <div class="flex min-w-0"><Tabs label="Database sections" {tabs} bind:value={tab} /></div>
       <div class="@container min-w-0" bind:clientWidth={width} aria-busy={view === 'loading'}>
         {#if view === 'loading'}
-          {@render loading()}
-        {:else if tab === 'overview'}
-          {@render overview()}
-        {:else if tab === 'backups'}
-          {@render backupsTab()}
-        {:else if tab === 'observe'}
-          {@render observe()}
-        {:else if tab === 'security'}
-          {@render security()}
+          <div role="status" aria-label="Loading {name}">{@render loading()}</div>
         {:else}
-          {@render settingsTab()}
+          {@render tabContent()}
         {/if}
       </div>
     {/if}

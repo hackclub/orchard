@@ -2,18 +2,20 @@
 	import Reveal from '$lib/components/Reveal.svelte';
 	import { resize } from '@orchardlabs/ui/motion';
 	import { rowMotion } from '$lib/utils/rows.svelte';
-	import { Plus, Trash2 } from '@lucide/svelte';
+	import { Plus, Trash2, Users } from '@lucide/svelte';
 	import {
 		Alert,
 		Button,
 		Card,
+		EmptyState,
 		Input,
 		Select,
 		Skeleton,
 		Textarea,
 		FormActions,
 		SettingRow,
-		SettingsList
+		SettingsList,
+		Icon
 	} from '@orchardlabs/ui';
 	import { apiFetch, toasts } from '$lib/stores';
 	import {
@@ -46,6 +48,13 @@
 	} = $props();
 
 	const uid = $props.id();
+
+	const SAMPLE: RuleRow[] = ['engineering', 'platform-team'].map((value) => ({
+		key: value,
+		value,
+		role: 'member',
+		organizationId: ''
+	}));
 
 	let loading = $state(true);
 	let loadError = $state<string | null>(null);
@@ -159,12 +168,78 @@
 	const moves = rowMotion();
 </script>
 
+{#snippet claim(field: string | undefined)}
+	<SettingsList>
+		<SettingRow
+			label="Group claim"
+			for={field}
+			hint="Attribute or ID token claim that carries the groups. A dotted path reaches nested claims."
+			wide
+		>
+			<Input
+				id={field}
+				bind:value={groupClaim}
+				placeholder="groups"
+				mono
+				autocomplete="off"
+				spellcheck={false}
+				disabled={readonly}
+				error={claimMissing}
+			/>
+		</SettingRow>
+	</SettingsList>
+{/snippet}
+
+{#snippet rules(list: RuleRow[])}
+	<ul class="rules" aria-label="Group rules" {@attach moves.reflow} {@attach resize()}>
+		{#each list as row (row.key)}
+			<li
+				in:moves.arrive
+				out:moves.depart
+				class="rule"
+				class:rule--org={fixedOrganizationId === null}
+			>
+				<Input
+					bind:value={row.value}
+					placeholder="Group name"
+					aria-label="Group name"
+					autocomplete="off"
+					spellcheck={false}
+					disabled={readonly}
+				/>
+				<Select bind:value={row.role} aria-label="Role" disabled={readonly}>
+					{#each ROLE_OPTIONS as option (option.value)}
+						<option value={option.value}>{option.label}</option>
+					{/each}
+				</Select>
+				{#if fixedOrganizationId === null}
+					<Select bind:value={row.organizationId} aria-label="Organization" disabled={readonly}>
+						<option value="" disabled>Choose an organization</option>
+						{#each organizations as org (org.id)}
+							<option value={org.id}>{org.name}</option>
+						{/each}
+					</Select>
+				{/if}
+				{#if !readonly}
+					<Button
+						variant="ghost"
+						size="sm"
+						icon={Trash2}
+						label="Remove rule for {row.value || 'this group'}"
+						onclick={() => removeRow(row.key)}
+					/>
+				{/if}
+			</li>
+		{/each}
+	</ul>
+{/snippet}
+
 <Card
 	title="Group rules"
 	description="Map groups from {providerName} to a role. Matching is exact and case sensitive, and the highest role wins."
 >
 	{#snippet actions()}
-		{#if !readonly}
+		{#if !readonly && (loading || rows.length)}
 			<Button size="sm" shape="capsule" icon={Plus} disabled={loading} onclick={addRow}>
 				Add rule
 			</Button>
@@ -172,92 +247,33 @@
 	{/snippet}
 
 	{#if loading}
-		<Skeleton
-			height="6rem"
-			rounded="calc((var(--radius-card) - var(--card-pad)) * var(--corner-scale))"
-		/>
+		<Skeleton>{@render claim(undefined)}{@render rules(SAMPLE)}</Skeleton>
 	{:else if loadError}
-		<Alert tone="error">
-			{loadError}
-			{#snippet actions()}
-				<Button size="sm" variant="ghost" onclick={() => load(baseUrl)}>Retry</Button>
-			{/snippet}
-		</Alert>
+		<EmptyState
+			size="sm"
+			kind="error"
+			title="Couldn't load group rules"
+			onretry={() => load(baseUrl)}
+		/>
 	{:else}
-		<SettingsList>
-			<SettingRow
-				label="Group claim"
-				for="{uid}-claim"
-				hint="Attribute or ID token claim that carries the groups. A dotted path reaches nested claims."
-				wide
-			>
-				<Input
-					id="{uid}-claim"
-					bind:value={groupClaim}
-					placeholder="groups"
-					mono
-					autocomplete="off"
-					spellcheck={false}
-					disabled={readonly}
-					error={claimMissing}
-				/>
-			</SettingRow>
-		</SettingsList>
+		{@render claim(`${uid}-claim`)}
 
 		{#if rows.length}
 			<Reveal>
-				<ul class="rules" aria-label="Group rules" {@attach moves.reflow} {@attach resize()}>
-					{#each rows as row (row.key)}
-						<li
-							in:moves.arrive
-							out:moves.depart
-							class="rule"
-							class:rule--org={fixedOrganizationId === null}
-						>
-							<Input
-								bind:value={row.value}
-								placeholder="Group name"
-								aria-label="Group name"
-								autocomplete="off"
-								spellcheck={false}
-								disabled={readonly}
-							/>
-							<Select bind:value={row.role} aria-label="Role" disabled={readonly}>
-								{#each ROLE_OPTIONS as option (option.value)}
-									<option value={option.value}>{option.label}</option>
-								{/each}
-							</Select>
-							{#if fixedOrganizationId === null}
-								<Select
-									bind:value={row.organizationId}
-									aria-label="Organization"
-									disabled={readonly}
-								>
-									<option value="" disabled>Choose an organization</option>
-									{#each organizations as org (org.id)}
-										<option value={org.id}>{org.name}</option>
-									{/each}
-								</Select>
-							{/if}
-							{#if !readonly}
-								<Button
-									variant="ghost"
-									size="sm"
-									icon={Trash2}
-									label="Remove rule for {row.value || 'this group'}"
-									onclick={() => removeRow(row.key)}
-								/>
-							{/if}
-						</li>
-					{/each}
-				</ul>
+				{@render rules(rows)}
 			</Reveal>
 		{:else}
 			<Reveal>
-				<p class="quiet">
-					No rules. Everyone who signs in gets the connection's default role. Once there is one
-					rule, people who match none are refused with <code>sso_not_mapped</code>.
-				</p>
+				<EmptyState
+					size="sm"
+					title="No rules yet"
+					description="Everyone who signs in gets the connection's default role. After the first rule, people who match none are refused."
+				>
+					{#snippet icon()}<Icon icon={Users} />{/snippet}
+					{#if !readonly}
+						<Button size="sm" icon={Plus} onclick={addRow}>Add rule</Button>
+					{/if}
+				</EmptyState>
 			</Reveal>
 		{/if}
 
@@ -306,7 +322,7 @@
 	{/if}
 </Card>
 
-{#if !loading && !loadError}
+{#if !loadError}
 	<Card
 		title="Try a sign-in"
 		description="Paste the groups a person has, one per line, and see what the saved rules do."
@@ -325,12 +341,12 @@
 		</SettingsList>
 		<div class="save">
 			<FormActions>
-				<Button loading={previewing} disabled={dirty || previewing} onclick={runPreview}>
+				<Button loading={previewing} disabled={loading || dirty || previewing} onclick={runPreview}>
 					Run preview
 				</Button>
 			</FormActions>
 		</div>
-		{#if dirty}
+		{#if dirty && !loading}
 			<Reveal>
 				<p class="quiet">Save your changes first. The preview uses the saved rules.</p>
 			</Reveal>

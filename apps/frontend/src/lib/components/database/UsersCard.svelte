@@ -9,6 +9,7 @@
 		ConfirmDialog,
 		Dialog,
 		DialogIntro,
+		EmptyState,
 		Field,
 		Input,
 		SegmentedControl,
@@ -41,6 +42,7 @@
 	const NAME = /^[a-z][a-z0-9_]{1,40}$/;
 
 	let users = $state<DbUser[] | null>(null);
+	let failed = $state(false);
 	let addOpen = $state(false);
 	let name = $state('');
 	let access = $state<Access>('read');
@@ -57,17 +59,22 @@
 			: null
 	);
 
+	const SAMPLE: DbUser[] = [{ name: 'metabase', access: 'read', present: true }];
+
 	const ACCESS = [
 		{ value: 'read', label: 'Read only' },
 		{ value: 'write', label: 'Read and write' }
 	];
 
 	async function load() {
+		if (!database.id) return;
+		failed = false;
 		try {
 			const res = await apiFetch(`/apiv1/databases/${database.id}/users`);
-			users = res.ok ? await res.json() : [];
+			if (!res.ok) throw new Error();
+			users = await res.json();
 		} catch {
-			users = [];
+			failed = true;
 		}
 	}
 
@@ -129,46 +136,50 @@
 	onMount(load);
 </script>
 
+{#snippet people(list: DbUser[])}
+	<List inset={false} label="Database users">
+		<ListRow flush pinned title={database.dbUser} subtitle="Owner · used by apps in this project">
+			{#snippet leading()}<ToneTile size={32}><Icon icon={UserRound} /></ToneTile>{/snippet}
+		</ListRow>
+		{#each list as user (user.name)}
+			<ListRow
+				flush
+				presence
+				title={user.name}
+				subtitle={user.access === 'read' ? 'Read only' : 'Read and write'}
+			>
+				{#snippet leading()}<ToneTile size={32}><Icon icon={UserRound} /></ToneTile>{/snippet}
+				{#snippet actions()}
+					<Button
+						size="sm"
+						variant="ghost"
+						icon={Trash2}
+						label={`Remove ${user.name}`}
+						loading={removing === user.name}
+						onclick={() => {
+							removeTarget = user;
+							confirmRemove = true;
+						}}
+					/>
+				{/snippet}
+			</ListRow>
+		{/each}
+	</List>
+{/snippet}
+
 <Card title="Users">
 	{#snippet actions()}
 		<Button size="sm" icon={UserPlus} disabled={database.mode !== 'cnpg'} onclick={openAdd}
 			>Add user</Button
 		>
 	{/snippet}
-	{#if users === null}
-		<div class="placeholder">
-			<Skeleton height="2.5rem" />
-			<Skeleton height="2.5rem" />
-		</div>
+	{#if failed && users === null}
+		<EmptyState kind="error" size="sm" title="Couldn't load users" onretry={load} />
+	{:else if users === null}
+		<span class="sr-only" role="status">Loading users</span>
+		<Skeleton>{@render people(SAMPLE)}</Skeleton>
 	{:else}
-		<List inset={false} label="Database users">
-			<ListRow flush pinned title={database.dbUser} subtitle="Owner · used by apps in this project">
-				{#snippet leading()}<ToneTile size={32}><Icon icon={UserRound} /></ToneTile>{/snippet}
-			</ListRow>
-			{#each users as user (user.name)}
-				<ListRow
-					flush
-					presence
-					title={user.name}
-					subtitle={user.access === 'read' ? 'Read only' : 'Read and write'}
-				>
-					{#snippet leading()}<ToneTile size={32}><Icon icon={UserRound} /></ToneTile>{/snippet}
-					{#snippet actions()}
-						<Button
-							size="sm"
-							variant="ghost"
-							icon={Trash2}
-							label={`Remove ${user.name}`}
-							loading={removing === user.name}
-							onclick={() => {
-								removeTarget = user;
-								confirmRemove = true;
-							}}
-						/>
-					{/snippet}
-				</ListRow>
-			{/each}
-		</List>
+		{@render people(users)}
 	{/if}
 </Card>
 
@@ -254,13 +265,9 @@
 />
 
 <style>
-	.form,
-	.placeholder {
+	.form {
 		display: flex;
 		flex-direction: column;
 		gap: var(--gap-field);
-	}
-	.placeholder {
-		gap: var(--gap-related);
 	}
 </style>

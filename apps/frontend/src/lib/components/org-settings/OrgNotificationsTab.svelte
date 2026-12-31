@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Reveal from '$lib/components/Reveal.svelte';
 	import {
+		BellRing,
 		Ellipsis,
 		History,
 		KeyRound,
@@ -16,6 +17,7 @@
 		Button,
 		Card,
 		Dialog,
+		EmptyState,
 		Field,
 		Input,
 		Menu,
@@ -77,6 +79,20 @@
 		onDismissSecret: () => void;
 		index?: number;
 	} = $props();
+
+	const SAMPLE: NotificationChannel[] = ['Team deploys', 'On call', 'Releases'].map((name, i) => ({
+		id: String(i),
+		name,
+		type: 'slack',
+		config: {},
+		enabled: true,
+		ruleCount: 2,
+		health: { state: 'healthy' },
+		lastDelivery: null,
+		scopeType: 'org',
+		scopeId: null,
+		scopeLabel: null
+	}));
 
 	let formOpen = $state(false);
 	let editingId = $state<string | null>(null);
@@ -208,116 +224,126 @@
 	};
 </script>
 
+{#snippet rows(list: NotificationChannel[])}
+	<List inset={false} label="Destinations">
+		{#each list as channel (channel.id)}
+			{@const meta = CHANNEL_TYPE_META[channel.type]}
+			{@const tone = healthTone(channel)}
+			{@const summary = healthSummary(channel)}
+			<ListRow flush presence title={channel.name}>
+				{#snippet leading()}<ToneTile size={32}><Icon icon={meta.icon} /></ToneTile>{/snippet}
+				{#snippet titleSuffix()}
+					{#if channel.scopeLabel}<Badge>{channel.scopeLabel}</Badge>{/if}
+					{#if channel.health?.state === 'auto_disabled'}
+						<StatusBadge meta={statusMeta('error', 'Turned off')} />
+					{:else if !channel.enabled}
+						<StatusBadge meta={statusMeta('neutral', 'Paused')} />
+					{/if}
+				{/snippet}
+				{#snippet subtitle()}
+					<span>{meta.label}</span>
+					{#if channel.ruleCount === 0}
+						<span class="warn">· No rules, nothing is sent</span>
+					{:else}
+						<span>· {channel.ruleCount} {channel.ruleCount === 1 ? 'rule' : 'rules'}</span>
+					{/if}
+					{#if channel.config.urlPreview}
+						<span class="preview" {@attach tip(() => channel.config.urlPreview)}
+							>· <span class="mono">{channel.config.urlPreview}</span></span
+						>
+					{/if}
+					{#if summary}
+						<span class="health" {@attach tip(() => channel.lastDelivery?.error || undefined)}
+							>· <StatusDot meta={statusMeta(HEALTH_KIND[tone], summary)} /><span
+								class="health-text">{summary}</span
+							></span
+						>
+					{/if}
+				{/snippet}
+				{#snippet actions()}
+					{#if canEditOrg}
+						<Button
+							variant="ghost"
+							size="sm"
+							icon={Send}
+							label="Send a test notification"
+							loading={testingId === channel.id}
+							onclick={() => onTestChannel(channel.id)}
+						/>
+						<Menu placement="bottom-end">
+							{#snippet trigger(props)}
+								<Button
+									{...props}
+									variant="ghost"
+									size="sm"
+									icon={Ellipsis}
+									label="More for {channel.name}"
+									loading={replayingId === channel.id ||
+										togglingId === channel.id ||
+										deletingId === channel.id}
+								/>
+							{/snippet}
+							<MenuItem icon={Pencil} onclick={() => openEdit(channel)}>Edit</MenuItem>
+							<MenuItem
+								icon={History}
+								disabled={replayingId === channel.id || !channel.enabled}
+								onclick={() => replay(channel)}>Replay the last 24 hours</MenuItem
+							>
+							<MenuItem
+								icon={channel.enabled ? Pause : Play}
+								description={!channel.enabled && channel.type === 'email' && !$emailEnabled
+									? NO_EMAIL
+									: undefined}
+								disabled={togglingId === channel.id ||
+									(!channel.enabled && channel.type === 'email' && !$emailEnabled)}
+								onclick={() => onToggleChannel(channel.id, !channel.enabled)}
+								>{channel.enabled ? 'Pause' : 'Resume'}</MenuItem
+							>
+							<MenuSeparator />
+							<MenuItem
+								icon={Trash2}
+								danger
+								disabled={deletingId === channel.id}
+								onclick={() => onDeleteChannel(channel)}>Delete</MenuItem
+							>
+						</Menu>
+					{/if}
+				{/snippet}
+			</ListRow>
+		{/each}
+	</List>
+{/snippet}
+
 {#snippet list()}
 	{#if loading}
-		<div class="placeholder">
-			<Skeleton height="2.75rem" />
-			<Skeleton height="2.75rem" />
-		</div>
+		<Skeleton>{@render rows(SAMPLE)}</Skeleton>
 	{:else if channels.length === 0}
-		<p class="quiet">
-			Add a Slack or Discord channel, then write a rule to say what it should receive.
-		</p>
+		<EmptyState
+			size="sm"
+			title="No destinations yet"
+			description="Add a Slack or Discord channel, then write a rule for what it receives."
+		>
+			{#snippet icon()}<Icon icon={BellRing} />{/snippet}
+			{#if canEditOrg}
+				<Button size="sm" icon={Plus} onclick={openCreate}>Add destination</Button>
+			{/if}
+		</EmptyState>
 	{:else}
-		<List inset={false} label="Destinations">
-			{#each channels as channel (channel.id)}
-				{@const meta = CHANNEL_TYPE_META[channel.type]}
-				{@const tone = healthTone(channel)}
-				{@const summary = healthSummary(channel)}
-				<ListRow flush presence title={channel.name}>
-					{#snippet leading()}<ToneTile size={32}><Icon icon={meta.icon} /></ToneTile>{/snippet}
-					{#snippet titleSuffix()}
-						{#if channel.scopeLabel}<Badge>{channel.scopeLabel}</Badge>{/if}
-						{#if channel.health?.state === 'auto_disabled'}
-							<StatusBadge meta={statusMeta('error', 'Turned off')} />
-						{:else if !channel.enabled}
-							<StatusBadge meta={statusMeta('neutral', 'Paused')} />
-						{/if}
-					{/snippet}
-					{#snippet subtitle()}
-						<span>{meta.label}</span>
-						{#if channel.ruleCount === 0}
-							<span class="warn">· No rules, nothing is sent</span>
-						{:else}
-							<span>· {channel.ruleCount} {channel.ruleCount === 1 ? 'rule' : 'rules'}</span>
-						{/if}
-						{#if channel.config.urlPreview}
-							<span class="preview" {@attach tip(() => channel.config.urlPreview)}
-								>· <span class="mono">{channel.config.urlPreview}</span></span
-							>
-						{/if}
-						{#if summary}
-							<span class="health" {@attach tip(() => channel.lastDelivery?.error || undefined)}
-								>· <StatusDot meta={statusMeta(HEALTH_KIND[tone], summary)} /><span
-									class="health-text">{summary}</span
-								></span
-							>
-						{/if}
-					{/snippet}
-					{#snippet actions()}
-						{#if canEditOrg}
-							<Button
-								variant="ghost"
-								size="sm"
-								icon={Send}
-								label="Send a test notification"
-								loading={testingId === channel.id}
-								onclick={() => onTestChannel(channel.id)}
-							/>
-							<Menu placement="bottom-end">
-								{#snippet trigger(props)}
-									<Button
-										{...props}
-										variant="ghost"
-										size="sm"
-										icon={Ellipsis}
-										label="More for {channel.name}"
-										loading={replayingId === channel.id ||
-											togglingId === channel.id ||
-											deletingId === channel.id}
-									/>
-								{/snippet}
-								<MenuItem icon={Pencil} onclick={() => openEdit(channel)}>Edit</MenuItem>
-								<MenuItem
-									icon={History}
-									disabled={replayingId === channel.id || !channel.enabled}
-									onclick={() => replay(channel)}>Replay the last 24 hours</MenuItem
-								>
-								<MenuItem
-									icon={channel.enabled ? Pause : Play}
-									description={!channel.enabled && channel.type === 'email' && !$emailEnabled
-										? NO_EMAIL
-										: undefined}
-									disabled={togglingId === channel.id ||
-										(!channel.enabled && channel.type === 'email' && !$emailEnabled)}
-									onclick={() => onToggleChannel(channel.id, !channel.enabled)}
-									>{channel.enabled ? 'Pause' : 'Resume'}</MenuItem
-								>
-								<MenuSeparator />
-								<MenuItem
-									icon={Trash2}
-									danger
-									disabled={deletingId === channel.id}
-									onclick={() => onDeleteChannel(channel)}>Delete</MenuItem
-								>
-							</Menu>
-						{/if}
-					{/snippet}
-				</ListRow>
-			{/each}
-		</List>
+		{@render rows(channels)}
 	{/if}
 {/snippet}
 
 {#snippet add()}
-	{#if canEditOrg && !loading}
-		<Button size="sm" icon={Plus} onclick={openCreate}>Add destination</Button>
+	{#if canEditOrg && (loading || channels.length)}
+		<Button size="sm" icon={Plus} disabled={loading} onclick={openCreate}>Add destination</Button>
 	{/if}
 {/snippet}
 
 <Card
 	title="Notifications"
-	description={channels.length > 0 ? 'Rules decide what each destination receives.' : undefined}
+	description={loading || channels.length > 0
+		? 'Rules decide what each destination receives.'
+		: undefined}
 	actions={add}
 	children={list}
 />
@@ -452,12 +478,6 @@
 </Dialog>
 
 <style>
-	.placeholder {
-		display: flex;
-		flex-direction: column;
-		gap: var(--gap-related);
-	}
-	.quiet,
 	.note {
 		margin: 0;
 		font-size: var(--text-callout);

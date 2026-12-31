@@ -334,12 +334,12 @@ test.describe('content components', () => {
   test('an empty search names what was typed and clears', async ({ warmPage: page }) => {
     await gotoDocs(page, route('empty-state'));
     const tile = page.locator('figure', { hasText: 'Nothing found' });
-    await expect(tile.getByText('No matches for “checkout”')).toBeVisible();
+    await expect(tile.getByText('No databases match “checkout”')).toBeVisible();
     await tile.getByRole('button', { name: 'Clear search' }).click();
     await expect(tile.getByRole('listitem')).toHaveCount(3);
     await expect(tile.getByRole('searchbox')).toHaveValue('');
     await tile.getByRole('searchbox').fill('zebra');
-    await expect(tile.getByText('No matches for “zebra”')).toBeVisible();
+    await expect(tile.getByText('No databases match “zebra”')).toBeVisible();
   });
 
   test('alert can be dismissed', async ({ warmPage: page }) => {

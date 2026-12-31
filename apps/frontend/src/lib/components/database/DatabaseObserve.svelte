@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { Activity, TriangleAlert } from '@lucide/svelte';
+	import { Activity } from '@lucide/svelte';
 	import { apiFetch } from '$lib/stores';
 	import {
 		Alert,
@@ -36,7 +36,7 @@
 		defaultMemoryBytes = null,
 		maxConnections = null,
 		stats,
-		loading,
+		statsError = null,
 		refreshing,
 		resetting,
 		enabling,
@@ -52,7 +52,7 @@
 		defaultMemoryBytes?: number | null;
 		maxConnections?: number | null;
 		stats: QueryStatsPayload | null;
-		loading: boolean;
+		statsError?: string | null;
 		refreshing: boolean;
 		resetting: boolean;
 		enabling: boolean;
@@ -92,6 +92,8 @@
 		sum?: boolean;
 	};
 
+	type SectionView = { id: Section; title: string; panels: Panel[] };
+
 	const EMPTY = () =>
 		Object.fromEntries(SERIES.map((k) => [k, [] as ChartPoint[]])) as Record<
 			SeriesId,
@@ -111,6 +113,7 @@
 		resources: true,
 		health: true
 	});
+	let toolbar = $state<HTMLElement>();
 	let seq = 0;
 
 	const shared = $derived(database.mode === 'shared');
@@ -189,20 +192,47 @@
 		return [{ id, label, points, tone: 'neutral' }];
 	}
 
+	const TYPICAL: Partial<Record<SeriesId, number>> = {
+		cpu: 120,
+		mem: 420,
+		rx: 24,
+		tx: 24,
+		connections: 12,
+		tps: 40,
+		cacheHit: 99,
+		lag: 0.2,
+		size: 420,
+		disk: 820,
+		diskCapacity: 10_240
+	};
+	const sample = $derived({
+		...EMPTY(),
+		...Object.fromEntries(
+			Object.entries(TYPICAL).map(([id, y]) => [
+				id,
+				Array.from({ length: 30 }, (_, i) => ({
+					x: metrics.from + ((metrics.to - metrics.from) * i) / 29,
+					y
+				}))
+			])
+		)
+	});
+	const shown = $derived(loaded ? data : sample);
+
 	const together = $derived(instances > 1 ? `all ${instances} instances together` : 'the database');
-	const diskCap = $derived(latest(data.diskCapacity));
+	const diskCap = $derived(latest(shown.diskCapacity));
 
 	const activity = $derived.by<Panel[]>(() => {
 		const out: Panel[] = [];
-		if (data.connections.length) {
-			const v = latest(data.connections);
+		if (shown.connections.length) {
+			const v = latest(shown.connections);
 			out.push({
 				id: 'connections',
 				title: 'Connections',
 				info: maxConnections
 					? 'Open connections against max_connections. At the limit, new connections are refused.'
 					: 'Open connections to the database.',
-				series: line('connections', 'Open', data.connections),
+				series: line('connections', 'Open', shown.connections),
 				format: count,
 				headline:
 					v != null && maxConnections
@@ -210,7 +240,7 @@
 								value: `${count(v)} of ${maxConnections}`,
 								tone: tone(v / maxConnections, 0.8, 1)
 							}
-						: now(data.connections, count),
+						: now(shown.connections, count),
 				thresholds: maxConnections
 					? [
 							{ value: maxConnections * 0.8, tone: 'warning', label: '80% of max_connections' },
@@ -221,26 +251,26 @@
 				modes: ['lines', 'areas']
 			});
 		}
-		if (data.tps.length) {
+		if (shown.tps.length) {
 			out.push({
 				id: 'tps',
 				title: 'Transactions',
 				info: 'Commits and rollbacks per second.',
-				series: line('tps', 'Per second', data.tps),
+				series: line('tps', 'Per second', shown.tps),
 				format: perSecond,
-				headline: now(data.tps, perSecond),
+				headline: now(shown.tps, perSecond),
 				empty: 'No transactions in this range',
 				modes: ['areas', 'lines']
 			});
 		}
-		if (data.cacheHit.length) {
+		if (shown.cacheHit.length) {
 			out.push({
 				id: 'cacheHit',
 				title: 'Cache hit',
 				info: 'Share of reads served from memory instead of disk.',
-				series: line('cacheHit', 'Hit ratio', data.cacheHit),
+				series: line('cacheHit', 'Hit ratio', shown.cacheHit),
 				format: percent,
-				headline: now(data.cacheHit, percent),
+				headline: now(shown.cacheHit, percent),
 				empty: 'No cache samples in this range',
 				modes: ['lines', 'areas']
 			});
@@ -250,39 +280,39 @@
 
 	const storage = $derived.by<Panel[]>(() => {
 		const out: Panel[] = [];
-		if (instances > 1 && data.lag.length) {
+		if (instances > 1 && shown.lag.length) {
 			out.push({
 				id: 'lag',
 				title: 'Replication lag',
 				info: 'How far the furthest standby is behind the primary.',
-				series: line('lag', 'Lag', data.lag),
+				series: line('lag', 'Lag', shown.lag),
 				format: seconds,
-				headline: now(data.lag, seconds),
+				headline: now(shown.lag, seconds),
 				empty: 'No replication samples in this range',
 				modes: ['lines', 'areas']
 			});
 		}
-		if (data.size.length) {
+		if (shown.size.length) {
 			out.push({
 				id: 'size',
 				title: 'Database size',
 				info: 'Tables and indexes in this database.',
-				series: line('size', 'Size', data.size),
+				series: line('size', 'Size', shown.size),
 				format: mib,
-				headline: now(data.size, mib),
+				headline: now(shown.size, mib),
 				empty: 'No size samples in this range',
 				modes: ['lines', 'areas']
 			});
 		}
-		if (data.disk.length) {
-			const v = latest(data.disk);
+		if (shown.disk.length) {
+			const v = latest(shown.disk);
 			out.push({
 				id: 'disk',
 				title: 'Disk used',
 				info: diskCap
 					? 'Space used on the data volume, including WAL. At 92% the database turns read-only.'
 					: 'Space used on the data volume, including WAL.',
-				series: line('disk', 'Used', data.disk),
+				series: line('disk', 'Used', shown.disk),
 				format: mib,
 				headline:
 					v != null && diskCap
@@ -290,7 +320,7 @@
 								value: `${mib(v)} of ${mib(diskCap)} · ${Math.round((v / diskCap) * 100)}%`,
 								tone: tone(v / diskCap, 0.8, 0.92)
 							}
-						: now(data.disk, mib),
+						: now(shown.disk, mib),
 				thresholds: diskCap
 					? [
 							{ value: diskCap * 0.8, tone: 'warning', label: '80% full' },
@@ -311,9 +341,9 @@
 			info: cpuLimit
 				? `CPU used by ${together}, against the limit. At the limit, Postgres is throttled.`
 				: `CPU used by ${together}.`,
-			series: line('cpu', 'Used', data.cpu),
+			series: line('cpu', 'Used', shown.cpu),
 			format: cpu,
-			headline: usage(data.cpu, cpuLimit, cpu),
+			headline: usage(shown.cpu, cpuLimit, cpu),
 			thresholds: zones(cpuLimit, cpu),
 			empty: 'No CPU samples in this range',
 			modes: ['lines', 'areas']
@@ -324,9 +354,9 @@
 			info: memLimit
 				? `Memory in use by ${together}, against the limit. At the limit, Postgres runs out of memory and restarts.`
 				: `Memory in use by ${together}.`,
-			series: line('mem', 'Used', data.mem),
+			series: line('mem', 'Used', shown.mem),
 			format: mib,
-			headline: usage(data.mem, memLimit, mib),
+			headline: usage(shown.mem, memLimit, mib),
 			thresholds: zones(memLimit, mib),
 			empty: 'No memory samples in this range',
 			modes: ['lines', 'areas']
@@ -338,9 +368,9 @@
 				instances > 1
 					? 'Bytes per second received, including replication between instances.'
 					: 'Bytes per second received.',
-			series: line('rx', 'Received', data.rx),
+			series: line('rx', 'Received', shown.rx),
 			format: net,
-			headline: now(data.rx, net),
+			headline: now(shown.rx, net),
 			empty: 'No network samples in this range',
 			modes: ['areas', 'lines']
 		},
@@ -351,25 +381,25 @@
 				instances > 1
 					? 'Bytes per second sent, including replication between instances.'
 					: 'Bytes per second sent.',
-			series: line('tx', 'Sent', data.tx),
+			series: line('tx', 'Sent', shown.tx),
 			format: net,
-			headline: now(data.tx, net),
+			headline: now(shown.tx, net),
 			empty: 'No network samples in this range',
 			modes: ['areas', 'lines']
 		}
 	]);
 
 	const health = $derived<Panel[]>(
-		data.deadlocks.some((p) => p.y > 0)
+		shown.deadlocks.some((p) => p.y > 0)
 			? [
 					{
 						id: 'deadlocks',
 						title: 'Deadlocks',
 						info: 'Transactions Postgres canceled because they were waiting on each other.',
-						series: line('deadlocks', 'Deadlocks', data.deadlocks),
+						series: line('deadlocks', 'Deadlocks', shown.deadlocks),
 						format: count,
 						headline: {
-							value: `${count(data.deadlocks.reduce((a, p) => a + p.y, 0))} in this range`,
+							value: `${count(shown.deadlocks.reduce((a, p) => a + p.y, 0))} in this range`,
 							tone: 'error'
 						},
 						empty: 'No deadlocks in this range',
@@ -387,9 +417,19 @@
 				{ id: 'storage', title: 'Replication & storage', panels: storage },
 				{ id: 'resources', title: 'Resources', panels: resources },
 				{ id: 'health', title: 'Health', panels: health }
-			] as { id: Section; title: string; panels: Panel[] }[]
+			] as SectionView[]
 		).filter((s) => s.panels.length)
 	);
+
+	function retry() {
+		error = null;
+		load();
+	}
+
+	function clearSearch() {
+		querySearch = '';
+		toolbar?.querySelector('input')?.focus();
+	}
 
 	async function load() {
 		const id = database.id;
@@ -436,6 +476,29 @@
 	});
 </script>
 
+{#snippet panels(section: SectionView)}
+	<div class="panels" class:panels--three={section.panels.length === 3}>
+		{#each section.panels as p (p.id)}
+			<MetricPanel
+				title={p.title}
+				info={p.info}
+				series={p.series}
+				from={metrics.from}
+				to={metrics.to}
+				format={p.format}
+				bind:hover={metrics.hover}
+				bind:mode={() => modes[p.id] ?? p.modes[0], (m) => (modes[p.id] = m as ChartDisplay)}
+				modes={p.modes}
+				headline={p.headline}
+				thresholds={p.thresholds ?? []}
+				sum={p.sum ?? false}
+				empty={p.empty}
+				onZoom={(a, b) => metrics.zoom(a, b)}
+			/>
+		{/each}
+	</div>
+{/snippet}
+
 <div class="db-observe">
 	{#if shared}
 		<EmptyState
@@ -445,7 +508,7 @@
 			{#snippet icon()}<Icon icon={Activity} />{/snippet}
 		</EmptyState>
 	{:else}
-		<div class="toolbar" class:toolbar--tabs={VIEWS.length > 1}>
+		<div class="toolbar" class:toolbar--tabs={VIEWS.length > 1} bind:this={toolbar}>
 			{#if VIEWS.length > 1}
 				<div class="views">
 					<Tabs
@@ -470,18 +533,16 @@
 			{#if current === 'metrics'}
 				<div class="board">
 					{#if !loaded && error}
-						<EmptyState title="Metrics aren't available" description={error}>
-							{#snippet icon()}<Icon icon={TriangleAlert} />{/snippet}
-							<Button variant="secondary" onclick={load}>Retry</Button>
-						</EmptyState>
-					{:else if !loaded}
-						<div class="panels">
-							{#each [0, 1, 2, 3] as i (i)}
-								<Skeleton height="17rem" rounded="calc(var(--radius-card) * var(--corner-scale))" />
-							{/each}
-						</div>
+						<EmptyState
+							kind="error"
+							title="Couldn't load metrics"
+							description={error}
+							onretry={retry}
+						/>
 					{:else}
-						{#if error}
+						{#if !loaded}
+							<span class="sr-only" role="status">Loading metrics</span>
+						{:else if error}
 							<Alert tone="warning" title="Metrics aren't updating">
 								{error}
 								{#snippet actions()}
@@ -491,28 +552,11 @@
 						{/if}
 						{#each sections as section (section.id)}
 							<Disclosure title={section.title} size="lg" bind:open={open[section.id]}>
-								<div class="panels" class:panels--three={section.panels.length === 3}>
-									{#each section.panels as p (p.id)}
-										<MetricPanel
-											title={p.title}
-											info={p.info}
-											series={p.series}
-											from={metrics.from}
-											to={metrics.to}
-											format={p.format}
-											bind:hover={metrics.hover}
-											bind:mode={
-												() => modes[p.id] ?? p.modes[0], (m) => (modes[p.id] = m as ChartDisplay)
-											}
-											modes={p.modes}
-											headline={p.headline}
-											thresholds={p.thresholds ?? []}
-											sum={p.sum ?? false}
-											empty={p.empty}
-											onZoom={(a, b) => metrics.zoom(a, b)}
-										/>
-									{/each}
-								</div>
+								{#if loaded}
+									{@render panels(section)}
+								{:else}
+									<Skeleton>{@render panels(section)}</Skeleton>
+								{/if}
 							</Disclosure>
 						{/each}
 					{/if}
@@ -521,7 +565,7 @@
 				<QueriesTab
 					{database}
 					{stats}
-					{loading}
+					error={statsError}
 					{refreshing}
 					{resetting}
 					{enabling}
@@ -529,6 +573,7 @@
 					{onRefresh}
 					{onReset}
 					{onEnable}
+					onClearSearch={clearSearch}
 					header={false}
 				/>
 			{/if}

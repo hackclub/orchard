@@ -3,13 +3,13 @@
 	import { onMount } from 'svelte';
 	import { apiFetch, instanceChecklist } from '$lib/stores';
 	import {
-		Alert,
 		Card,
 		Metric,
 		SetupChecklist,
 		Skeleton,
 		SectionTitle,
-		Swap
+		Swap,
+		EmptyState
 	} from '@orchardlabs/ui';
 	import { Stack } from '$lib/components/ui';
 
@@ -25,34 +25,46 @@
 	let checking = $state(true);
 	let error = $state<string | null>(null);
 
-	const metrics = $derived(
-		stats
-			? [
-					{ label: 'Users', value: stats.userCount, href: '/admin/users' },
-					{ label: 'Organizations', value: stats.orgCount, href: '/admin/organizations' },
-					{ label: 'Projects', value: stats.projectCount, href: undefined },
-					{ label: 'Apps', value: stats.deploymentCount, href: undefined }
-				]
-			: []
-	);
+	const SAMPLE: Stats = { userCount: 10, orgCount: 4, projectCount: 12, deploymentCount: 30 };
+
+	const metricsOf = (stats: Stats) => [
+		{ label: 'Users', value: stats.userCount, href: '/admin/users' },
+		{ label: 'Organizations', value: stats.orgCount, href: '/admin/organizations' },
+		{ label: 'Projects', value: stats.projectCount, href: undefined },
+		{ label: 'Apps', value: stats.deploymentCount, href: undefined }
+	];
+
+	async function loadStats() {
+		loading = true;
+		error = null;
+		try {
+			const response = await apiFetch('/apiv1/admin/stats');
+			if (!response.ok) throw new Error(`The server answered ${response.status}.`);
+			stats = await response.json();
+		} catch (e) {
+			error = e instanceof Error ? e.message : 'Request failed';
+		} finally {
+			loading = false;
+		}
+	}
 
 	onMount(async () => {
 		await instanceChecklist.load(true);
 		checking = false;
 	});
 
-	onMount(async () => {
-		try {
-			const response = await apiFetch('/apiv1/admin/stats');
-			if (!response.ok) throw new Error("Couldn't load instance stats");
-			stats = await response.json();
-		} catch (e) {
-			error = e instanceof Error ? e.message : "Couldn't load instance stats";
-		} finally {
-			loading = false;
-		}
-	});
+	onMount(loadStats);
 </script>
+
+{#snippet tiles(stats: Stats)}
+	<div class="metrics" {@attach group('dim')}>
+		{#each metricsOf(stats) as metric (metric.label)}
+			<Card href={metric.href}>
+				<Metric label={metric.label} value={metric.value.toLocaleString()} />
+			</Card>
+		{/each}
+	</div>
+{/snippet}
 
 <SetupChecklist
 	items={$instanceChecklist}
@@ -65,17 +77,18 @@
 	<SectionTitle title="What is running here" />
 	<Swap key={loading ? 'loading' : error ? 'error' : 'stats'}>
 		{#if loading}
-			<Skeleton class="h-20 w-full" />
+			<span class="sr-only" role="status">Loading instance stats</span>
+			<Skeleton>{@render tiles(SAMPLE)}</Skeleton>
 		{:else if error}
-			<Alert tone="error" title="Couldn't load instance stats">{error}</Alert>
-		{:else}
-			<div class="metrics" {@attach group('dim')}>
-				{#each metrics as metric (metric.label)}
-					<Card href={metric.href}>
-						<Metric label={metric.label} value={metric.value.toLocaleString()} />
-					</Card>
-				{/each}
-			</div>
+			<EmptyState
+				kind="error"
+				size="sm"
+				title="Couldn't load instance stats"
+				description={error}
+				onretry={loadStats}
+			/>
+		{:else if stats}
+			{@render tiles(stats)}
 		{/if}
 	</Swap>
 </Stack>

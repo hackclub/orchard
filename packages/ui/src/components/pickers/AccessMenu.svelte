@@ -2,6 +2,7 @@
   import '../overlays/overlays.css';
   import { tick, untrack } from 'svelte';
   import { ChevronDown, Search } from '@lucide/svelte';
+  import RowBones from '../content/RowBones.svelte';
   import Spinner from '../content/Spinner.svelte';
   import Button from '../forms/Button.svelte';
   import Input from '../forms/Input.svelte';
@@ -140,7 +141,7 @@
     {/if}
     <div class="list" bind:this={list} role="none">
       {#if loading}
-        <p class="ui-dropdown-note" role="presentation"><Spinner size={16} /> Loading</p>
+        <RowBones />
       {:else}
         {#each shown as item (item.id)}
           {#snippet role()}<span class="role">{item.role}</span>{/snippet}

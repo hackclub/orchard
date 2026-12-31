@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { apiFetch, toasts } from '$lib/stores';
-	import { Card, Radio, Skeleton } from '@orchardlabs/ui';
+	import { Card, EmptyState, Radio, Skeleton } from '@orchardlabs/ui';
 	import { errorMessage } from './recovery';
 	import type { DatabaseDetail } from './types';
 
@@ -16,7 +16,8 @@
 	} = $props();
 
 	let mode = $state<Mode | null>(null);
-	let instances = $state(1);
+	let failed = $state(false);
+	let instances = $state(untrack(() => database.replicas ?? 1));
 	let saving = $state(false);
 
 	const single = $derived(instances < 2);
@@ -46,14 +47,16 @@
 	]);
 
 	async function load() {
+		if (!database.id) return;
+		failed = false;
 		try {
 			const res = await apiFetch(`/apiv1/databases/${database.id}/replication`);
-			if (!res.ok) return;
+			if (!res.ok) throw new Error();
 			const data = await res.json();
 			mode = data.mode;
 			instances = data.instances ?? database.replicas ?? 1;
 		} catch {
-			return;
+			failed = true;
 		}
 	}
 
@@ -88,34 +91,36 @@
 	onMount(load);
 </script>
 
+{#snippet choices(value: Mode)}
+	<div class="body">
+		<Radio
+			label="When a write counts as saved"
+			{options}
+			{value}
+			disabled={saving}
+			onchange={pick}
+		/>
+		{#if single}
+			<p class="note">
+				This database runs one instance. <a href={resourcesHref}>Add a standby</a> to wait for it.
+			</p>
+		{/if}
+	</div>
+{/snippet}
+
 <Card title="High availability">
-	{#if mode === null}
-		<div class="placeholder">
-			<Skeleton height="2.75rem" />
-			<Skeleton height="2.75rem" />
-			<Skeleton height="2.75rem" />
-		</div>
+	{#if failed && mode === null}
+		<EmptyState kind="error" size="sm" title="Couldn't load high availability" onretry={load} />
+	{:else if mode === null}
+		<span class="sr-only" role="status">Loading high availability</span>
+		<Skeleton>{@render choices('async')}</Skeleton>
 	{:else}
-		<div class="body">
-			<Radio
-				label="When a write counts as saved"
-				{options}
-				value={mode}
-				disabled={saving}
-				onchange={pick}
-			/>
-			{#if single}
-				<p class="note">
-					This database runs one instance. <a href={resourcesHref}>Add a standby</a> to wait for it.
-				</p>
-			{/if}
-		</div>
+		{@render choices(mode)}
 	{/if}
 </Card>
 
 <style>
-	.body,
-	.placeholder {
+	.body {
 		display: flex;
 		flex-direction: column;
 		gap: var(--gap-row);

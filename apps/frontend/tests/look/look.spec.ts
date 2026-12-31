@@ -43,7 +43,7 @@ const STATES: Record<string, (route: Route) => Promise<void>> = {
 };
 
 const SETTLED: Record<string, (page: Page) => Promise<void>> = {
-	error: (page) => expect(page.getByText("Your apps didn't load")).toBeVisible()
+	error: (page) => expect(page.getByText("Couldn't load your apps")).toBeVisible()
 };
 
 async function dashboardIn(page: Page, state: string, answer = STATES[state]) {
@@ -109,11 +109,11 @@ test.describe('slow connections', () => {
 		});
 		await askedAgain;
 		await quiet(page);
-		await expect(page.getByText("Your apps didn't load")).toBeVisible();
+		await expect(page.getByText("Couldn't load your apps")).toBeVisible();
 		await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
 		release();
 		await expect(page.getByText('flavortown').filter({ visible: true }).first()).toBeVisible();
-		await expect(page.getByText("Your apps didn't load")).toHaveCount(0);
+		await expect(page.getByText("Couldn't load your apps")).toHaveCount(0);
 	});
 
 	test('Try again brings back the same apps after a failed refresh', async ({ page }) => {
@@ -126,11 +126,11 @@ test.describe('slow connections', () => {
 		const app = page.getByText('flavortown').filter({ visible: true }).first();
 		await expect(app).toBeVisible();
 		failing = true;
-		await expect(page.getByText("Your apps didn't load")).toBeVisible({ timeout: 30_000 });
+		await expect(page.getByText("Couldn't load your apps")).toBeVisible({ timeout: 30_000 });
 		failing = false;
 		await page.getByRole('button', { name: 'Try again' }).click();
 		await expect(app).toBeVisible();
-		await expect(page.getByText("Your apps didn't load")).toHaveCount(0);
+		await expect(page.getByText("Couldn't load your apps")).toHaveCount(0);
 	});
 
 	const hold = async (page: Page, file: RegExp) => {

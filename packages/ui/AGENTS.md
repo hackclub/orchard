@@ -331,9 +331,9 @@ Lucide is the only icon set, and `pnpm lint` fails on any other. An `icon` prop 
 | `StatusBadge`, `StatusDot` | **`meta`** from `resourceStatus('running')` or `statusMeta('success', 'Paid')`, whose first argument is success, warning, error, info, neutral or progress                                                                                                                                   |
 | `Badge`                    | `tone`                                                                                                                                                                                                                                                                                       |
 | `Alert`                    | `tone` error, warning, info, success; `title`; `actions`; `dismissible`                                                                                                                                                                                                                      |
-| `EmptyState`               | **`title`**, `description`, and one Button as its child                                                                                                                                                                                                                                      |
+| `EmptyState`               | **`title`**, `description`, `icon`, `kind` (`empty`, `filtered`, `error`), `size` (`sm` in cards, tables and menus), `onretry`, `onclear`, `clearLabel`, and one Button as its child                                                                                                         |
 | `Divider`                  | `label`, a word in the middle such as "or"                                                                                                                                                                                                                                                   |
-| `Skeleton`, `Spinner`      | `width`, `height`, `rounded`; `size`, `label`                                                                                                                                                                                                                                                |
+| `Skeleton`, `Spinner`      | The real component with sample data as its child, or `width`, `height`, `rounded`; `size`, `label`                                                                                                                                                                                           |
 | `Avatar`                   | `user` with `name`, `email`, `imageUrl`; `size`                                                                                                                                                                                                                                              |
 | `Metric`                   | **`label`**, **`value`**, `unit`, `detail`, `tone`                                                                                                                                                                                                                                           |
 | `Progress`                 | `value` (null while unknown), `max`, `label`, `detail`, `tone`. `tone` is `neutral` unless it says something: `error` only for failed or over the limit. `working` adds a sheen, `marker` a tick.                                                                                            |
@@ -1146,7 +1146,7 @@ Every screen that loads something has all four states, in the same place, with t
 
 ```svelte
 <script lang="ts">
-  import { Alert, Button, Card, EmptyState, Page, Skeleton } from '@orchardlabs/ui';
+  import { Button, Card, EmptyState, Page, Skeleton } from '@orchardlabs/ui';
 
   let {
     view = 'filled',
@@ -1159,23 +1159,32 @@ Every screen that loads something has all four states, in the same place, with t
     retry: () => void;
     create: () => void;
   } = $props();
+
+  const SAMPLE = ['orders-primary', 'sessions', 'orders-replica'];
 </script>
+
+{#snippet list(items: string[])}
+  <Card>
+    <ul class="divide-y divide-edge">
+      {#each items as name (name)}
+        <li class="py-3 text-body font-medium wrap-anywhere first:pt-0 last:pb-0">{name}</li>
+      {/each}
+    </ul>
+  </Card>
+{/snippet}
 
 <Page title="Databases">
   {#if view === 'error'}
-    <Alert tone="error" title="Databases did not load">
-      <p>The server took longer than 10 seconds to answer. Nothing was changed.</p>
-      <p class="mt-1 font-mono text-caption text-muted select-all">
-        GET /databases, request 7f3a91c2
-      </p>
-      {#snippet actions()}<Button size="sm" onclick={retry}>Try again</Button>{/snippet}
-    </Alert>
-  {:else if view === 'loading'}
     <Card>
-      <div class="flex flex-col gap-(--gap-field)">
-        {#each ['40%', '28%', '34%'] as width (width)}<Skeleton {width} height="1.25rem" />{/each}
-      </div>
+      <EmptyState
+        kind="error"
+        title="Couldn't load databases"
+        description="The server took longer than 10 seconds to answer."
+        onretry={retry}
+      />
     </Card>
+  {:else if view === 'loading'}
+    <Skeleton>{@render list(SAMPLE)}</Skeleton>
   {:else if names.length === 0}
     <Card>
       <EmptyState title="No databases yet" description="Create one to connect it to your apps.">
@@ -1183,13 +1192,7 @@ Every screen that loads something has all four states, in the same place, with t
       </EmptyState>
     </Card>
   {:else}
-    <Card>
-      <ul class="divide-y divide-edge">
-        {#each names as name (name)}
-          <li class="py-3 text-body font-medium wrap-anywhere first:pt-0 last:pb-0">{name}</li>
-        {/each}
-      </ul>
-    </Card>
+    {@render list(names)}
   {/if}
 </Page>
 ```

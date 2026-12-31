@@ -7,7 +7,7 @@
 		Button,
 		Card,
 		Input,
-		Spinner,
+		Skeleton,
 		StatusBadge,
 		StatusDot,
 		Textarea,
@@ -210,7 +210,8 @@
 
 		<SettingsList>
 			{#if autoDeployLoading}
-				<div class="ad-loading"><Spinner size={16} label="Loading auto-deploy" /></div>
+				<span class="sr-only" role="status">Loading auto-deploy</span>
+				<Skeleton><ToggleRow label="Deploy on push" checked={false} /></Skeleton>
 			{:else if needsApp}
 				<ActionRow label="Deploy on push" hint="Needs the GitHub App on this repository">
 					<Button
@@ -307,11 +308,6 @@
 	}
 	.ad-alert {
 		margin-bottom: var(--space-3);
-	}
-	.ad-loading {
-		display: flex;
-		align-items: center;
-		color: var(--text-faint);
 	}
 	.ad-hook {
 		display: flex;

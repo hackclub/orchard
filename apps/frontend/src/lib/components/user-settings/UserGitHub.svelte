@@ -4,6 +4,7 @@
 		Button,
 		Card,
 		Dialog,
+		EmptyState,
 		Field,
 		GitHostMark,
 		Input,
@@ -25,8 +26,20 @@
 		repositorySelection: string;
 	}
 
+	const SAMPLE_INSTALLATIONS: GitHubInstallation[] = ['sample-org', 'another-org', 'username'].map(
+		(accountLogin) => ({
+			id: accountLogin,
+			installationId: '',
+			accountLogin,
+			accountType: 'Organization',
+			repositorySelection: 'all'
+		})
+	);
+
 	let {
 		loading,
+		loadError = null,
+		onRetry,
 		githubLinked,
 		githubUsername,
 		githubInstallations,
@@ -38,6 +51,8 @@
 		onUnlink
 	}: {
 		loading: boolean;
+		loadError?: string | null;
+		onRetry?: () => void;
 		githubLinked: boolean;
 		githubUsername: string | null;
 		githubInstallations: GitHubInstallation[];
@@ -73,14 +88,67 @@
 	);
 </script>
 
+{#snippet account(username: string | null)}
+	<List inset={false} label="GitHub account">
+		<ListRow
+			flush
+			pinned
+			title="@{username}"
+			subtitle={githubTokenExpired
+				? 'Session expired, reconnect to see your repositories'
+				: undefined}
+		>
+			{#snippet leading()}
+				<ToneTile size={32} tone={githubTokenExpired ? 'warning' : 'neutral'}>
+					<GitHostMark host="github" />
+				</ToneTile>
+			{/snippet}
+			{#snippet actions()}
+				{#if githubTokenExpired}
+					<Button size="sm" variant="primary" onclick={onLink}>Reconnect</Button>
+				{/if}
+				<Button size="sm" variant="ghost" loading={unlinking} onclick={onUnlink}>Disconnect</Button>
+			{/snippet}
+		</ListRow>
+	</List>
+{/snippet}
+
+{#snippet installation(inst: (typeof githubInstallations)[number])}
+	{@const isOrg = inst.accountType === 'Organization'}
+	<ListRow
+		presence
+		flush
+		title={inst.accountLogin}
+		subtitle="{isOrg ? 'Organization' : 'Personal account'} · {inst.repositorySelection === 'all'
+			? 'all repositories'
+			: 'selected repositories'}"
+	>
+		{#snippet leading()}
+			<ToneTile size={32}>
+				{#if isOrg}<Icon icon={Building2} />{:else}<GitHostMark host="github" />{/if}
+			</ToneTile>
+		{/snippet}
+		{#snippet actions()}
+			<Button
+				size="sm"
+				variant="ghost"
+				iconRight={ExternalLink}
+				href={installationSettingsUrl(inst)}
+				target="_blank"
+				rel="noopener noreferrer">Manage</Button
+			>
+		{/snippet}
+	</ListRow>
+{/snippet}
+
 <Card
 	title="GitHub"
-	description={!loading && !githubLinked && !appConfigured && !$isSuperAdmin
+	description={!loading && !loadError && !githubLinked && !appConfigured && !$isSuperAdmin
 		? 'An instance admin needs to set up GitHub first'
 		: 'Deploy from your repositories'}
 >
 	{#snippet actions()}
-		{#if !loading && !githubLinked}
+		{#if !loading && !loadError && !githubLinked}
 			{#if appConfigured}
 				<Button size="sm" variant="primary" onclick={onLink}>Connect</Button>
 			{:else if $isSuperAdmin}
@@ -89,32 +157,17 @@
 		{/if}
 	{/snippet}
 	{#if loading}
-		<div class="placeholder"><Skeleton height="2.5rem" /></div>
+		<Skeleton>{@render account('username')}</Skeleton>
+	{:else if loadError}
+		<EmptyState
+			size="sm"
+			kind="error"
+			title="Couldn't load your GitHub account"
+			description={loadError}
+			onretry={onRetry}
+		/>
 	{:else if githubLinked}
-		<List inset={false} label="GitHub account">
-			<ListRow
-				flush
-				pinned
-				title="@{githubUsername}"
-				subtitle={githubTokenExpired
-					? 'Session expired, reconnect to see your repositories'
-					: undefined}
-			>
-				{#snippet leading()}
-					<ToneTile size={32} tone={githubTokenExpired ? 'warning' : 'neutral'}>
-						<GitHostMark host="github" />
-					</ToneTile>
-				{/snippet}
-				{#snippet actions()}
-					{#if githubTokenExpired}
-						<Button size="sm" variant="primary" onclick={onLink}>Reconnect</Button>
-					{/if}
-					<Button size="sm" variant="ghost" loading={unlinking} onclick={onUnlink}
-						>Disconnect</Button
-					>
-				{/snippet}
-			</ListRow>
-		</List>
+		{@render account(githubUsername)}
 	{/if}
 </Card>
 
@@ -152,7 +205,17 @@
 	{/snippet}
 </Dialog>
 
-{#if !loading && showAccess}
+{#if loading}
+	<Card title="Repository access">
+		<Skeleton>
+			<List inset={false} label="GitHub accounts">
+				{#each SAMPLE_INSTALLATIONS as inst (inst.id)}
+					{@render installation(inst)}
+				{/each}
+			</List>
+		</Skeleton>
+	</Card>
+{:else if !loadError && showAccess}
 	<Card
 		title="Repository access"
 		description={githubInstallations.length === 0
@@ -173,32 +236,7 @@
 		{#if githubInstallations.length > 0}
 			<List inset={false} label="GitHub accounts">
 				{#each githubInstallations as inst (inst.id)}
-					{@const isOrg = inst.accountType === 'Organization'}
-					<ListRow
-						presence
-						flush
-						title={inst.accountLogin}
-						subtitle="{isOrg ? 'Organization' : 'Personal account'} · {inst.repositorySelection ===
-						'all'
-							? 'all repositories'
-							: 'selected repositories'}"
-					>
-						{#snippet leading()}
-							<ToneTile size={32}>
-								{#if isOrg}<Icon icon={Building2} />{:else}<GitHostMark host="github" />{/if}
-							</ToneTile>
-						{/snippet}
-						{#snippet actions()}
-							<Button
-								size="sm"
-								variant="ghost"
-								iconRight={ExternalLink}
-								href={installationSettingsUrl(inst)}
-								target="_blank"
-								rel="noopener noreferrer">Manage</Button
-							>
-						{/snippet}
-					</ListRow>
+					{@render installation(inst)}
 				{/each}
 			</List>
 		{/if}
@@ -210,9 +248,5 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--gap-field);
-	}
-	.placeholder {
-		display: flex;
-		flex-direction: column;
 	}
 </style>

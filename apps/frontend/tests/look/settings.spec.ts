@@ -1,5 +1,5 @@
 import { expect, type Page, type Route } from '@playwright/test';
-import { PORT, fitHeight, hideVersion, prepare, signIn, visit } from './app';
+import { PORT, fitHeight, hideVersion, prepare, repaint, signIn, visit } from './app';
 import { SCHEMES } from './preferences';
 import { test } from './server';
 
@@ -100,7 +100,7 @@ type Screen = {
 const SCREENS: Record<string, Screen> = {
 	'org database': { path: org('database'), ready: 'Apply minor updates automatically' },
 	'org backups': { path: org('backups'), ready: 'orchard-backups' },
-	'org status': { path: org('status'), ready: /^None yet\. A status page/ },
+	'org status': { path: org('status'), ready: 'No status pages yet' },
 	'org sso': { path: org('sso'), ready: 'Require single sign-on', data: projectRules },
 	'org scim': { path: org('scim'), ready: 'Sync members from your identity provider' },
 	'org notifications': { path: org('notifications'), ready: '#ysws-alerts', data: notifications },
@@ -213,6 +213,7 @@ for (const width of [...WIDTHS, LAPTOP]) {
 				await fitHeight(page);
 				await page.setViewportSize({ width, height: width === LAPTOP ? 800 : 900 });
 				await fitHeight(page);
+				await repaint(page);
 				await open?.(page);
 				await hideVersion(page);
 				await expect(page).toHaveScreenshot(

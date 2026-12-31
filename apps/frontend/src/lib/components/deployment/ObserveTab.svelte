@@ -69,7 +69,7 @@
 	let pendingMoment: { at: number | null; panel: string | null } | null = null;
 
 	$effect(() => {
-		if (restored) return;
+		if (restored || !deployment?.id) return;
 		restored = true;
 		untrack(() => {
 			const m = readMoment($page.url);
@@ -85,6 +85,7 @@
 	$effect(() => {
 		const custom = metrics.custom;
 		const ms = metrics.windowMs;
+		if (!deployment?.id) return;
 		untrack(() => writeRange(custom, ms));
 	});
 
@@ -163,7 +164,7 @@
 
 	$effect(() => {
 		const tab = activeTab;
-		if (!deployment || VIEWS.some((v) => v.value === tab)) return;
+		if (!deployment?.id || VIEWS.some((v) => v.value === tab)) return;
 		untrack(() => {
 			if (tab === 'killed') focusKilled = true;
 			activeTab = tab === 'killed' ? 'events' : 'metrics';

@@ -3,11 +3,10 @@
 	import { onMount } from 'svelte';
 	import { apiFetch, toasts } from '$lib/stores';
 	import { formatCpu, formatMemory, RESOURCE_PRESETS } from '$lib/presets';
-	import { RefreshCw } from '@lucide/svelte';
+	import { CircleCheck, RefreshCw } from '@lucide/svelte';
 	import {
 		CellFacts,
 		ItemLabel,
-		Alert,
 		Button,
 		Card,
 		Dropdown,
@@ -19,7 +18,8 @@
 		statusMeta,
 		Table,
 		type TableColumn,
-		Swap
+		Swap,
+		Icon
 	} from '@orchardlabs/ui';
 	import { Stack } from '$lib/components/ui';
 
@@ -49,11 +49,26 @@
 		{ id: 'apply', width: '5.75rem', align: 'end' }
 	];
 
+	const SAMPLE: Row[] = ['api', 'web', 'worker', 'postgres', 'cache'].map((name) => ({
+		kind: 'deployment',
+		id: `sample-${name}`,
+		name,
+		namespace: 'storefront-production',
+		project: { id: 'sample', name: 'Storefront', slug: 'sample' },
+		organization: { id: 'sample', name: 'Data team', slug: 'sample' },
+		pods: 1,
+		observed: { cpuMilli: 100, memoryBytes: 128 * 1024 ** 2 },
+		recommendation: null
+	}));
+	const SAMPLE_SUMMARY = { total: 5, withRec: 3, noMetrics: 2 };
+
 	let rows = $state<Row[]>([]);
 	let loaded = $state(false);
 	let loading = $state(true);
 	let error = $state<string | null>(null);
-	let choices = $state<Record<string, string>>({});
+	let choices = $state<Record<string, string>>(
+		Object.fromEntries(SAMPLE.map((r) => [rowKey(r), 'micro']))
+	);
 	let customCpu = $state<Record<string, string>>({});
 	let customMem = $state<Record<string, string>>({});
 	let applyingId = $state<string | null>(null);
@@ -61,7 +76,7 @@
 	let status = $state<Record<string, 'ok' | 'error' | undefined>>({});
 
 	const stage = $derived(
-		error && !loaded ? 'error' : !loaded ? 'loading' : rows.length === 0 ? 'empty' : 'ready'
+		!loaded && !loading ? 'error' : loaded && rows.length === 0 ? 'empty' : 'ready'
 	);
 
 	function rowKey(r: Row) {
@@ -230,35 +245,39 @@
 	</Button>
 {/snippet}
 
+{#snippet tiles(summary: { total: number; withRec: number; noMetrics: number })}
+	<div class="metrics">
+		<Card><Metric label="Unsized total" value={summary.total} /></Card>
+		<Card><Metric label="With live metrics" value={summary.withRec} /></Card>
+		<Card><Metric label="Missing metrics" value={summary.noMetrics} /></Card>
+	</div>
+{/snippet}
+
 <Swap key={stage}>
-	{#if stage === 'loading'}
-		<Stack gap="md">
-			<Skeleton height="5.5rem" rounded="var(--radius-card)" />
-			<Skeleton height="16rem" rounded="var(--radius-card)" />
-		</Stack>
-	{:else if stage === 'error'}
-		<Alert tone="error" title="Couldn't load candidates">
-			{error}
-			{#snippet actions()}
-				<Button variant="secondary" size="sm" {loading} onclick={load}>Try again</Button>
-			{/snippet}
-		</Alert>
+	{#if stage === 'error'}
+		<EmptyState
+			kind="error"
+			title="Couldn't load candidates"
+			description={error ?? undefined}
+			onretry={load}
+		/>
 	{:else if stage === 'empty'}
 		<Card flush>
 			<EmptyState
 				title="Nothing to backfill"
 				description="Every app and database has resource requests set."
 			>
+				{#snippet icon()}<Icon icon={CircleCheck} />{/snippet}
 				<Button variant="secondary" icon={RefreshCw} {loading} onclick={load}>Refresh</Button>
 			</EmptyState>
 		</Card>
 	{:else}
 		<Stack gap="md">
-			<div class="metrics">
-				<Card><Metric label="Unsized total" value={summary.total} /></Card>
-				<Card><Metric label="With live metrics" value={summary.withRec} /></Card>
-				<Card><Metric label="Missing metrics" value={summary.noMetrics} /></Card>
-			</div>
+			{#if loaded}
+				{@render tiles(summary)}
+			{:else}
+				<Skeleton>{@render tiles(SAMPLE_SUMMARY)}</Skeleton>
+			{/if}
 
 			<Card
 				title="Unsized resources"
@@ -271,6 +290,8 @@
 					columns={COLUMNS}
 					{rows}
 					{rowKey}
+					loading={!loaded}
+					sample={SAMPLE}
 					inset={false}
 					label="Unsized resources"
 				>

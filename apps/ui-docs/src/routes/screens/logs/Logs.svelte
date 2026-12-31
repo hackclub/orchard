@@ -1,11 +1,9 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import {
-    Alert,
     Badge,
     Breadcrumbs,
     Button,
-    CommandSnippet,
     ConfirmDialog,
     Dialog,
     EmptyState,
@@ -432,7 +430,8 @@
 
 {#snippet badges()}
   {#if view === 'loading'}
-    <Skeleton width="4.75rem" height="1.25rem" />
+    <Skeleton><StatusBadge meta={resourceStatus(status)} /></Skeleton>
+    <Skeleton><Badge>Production</Badge></Skeleton>
   {:else if view !== 'error'}
     <StatusBadge meta={resourceStatus(status)} />
     <Badge>Production</Badge>
@@ -617,37 +616,27 @@
           </div>
           <div class="flex min-w-0 items-center gap-2 @3xl:pb-2">{@render rangeControls()}</div>
         </div>
-        {#if view === 'loading'}
-          <div class="flex min-h-104 flex-1 flex-col" role="status" aria-label="Loading logs">
-            <Skeleton height="100%" rounded="1.75rem" class="flex-1" />
-          </div>
-        {:else if view === 'error'}
-          <Alert tone="error" title="Logs did not load">
-            Check your connection, then try again. The app keeps writing its logs.
-            <div class="mt-3">
-              <CommandSnippet
-                prompt=""
-                label="Copy request"
-                command="GET /apiv1/deployments/d0bca65b/logs 503"
-              />
-            </div>
-            {#snippet actions()}
-              <Button size="sm" onclick={() => retry?.()}>Try again</Button>
-            {/snippet}
-          </Alert>
-        {:else if !lines.length}
+        {#if view === 'error'}
+          <EmptyState
+            kind="error"
+            title="Couldn't load logs"
+            description="Check your connection, then try again. The app keeps writing its logs."
+            onretry={retry}
+          />
+        {:else if view !== 'loading' && !lines.length}
           <EmptyState
             title="No logs in the {rangeLabel.toLowerCase()}"
             description="This app has not written anything in this range. Look further back to find older lines."
           >
-            {#snippet icon()}<ScrollText size={22} />{/snippet}
+            {#snippet icon()}<ScrollText />{/snippet}
             <Button variant="primary" onclick={() => pick(1440)}>Show the last 24h</Button>
           </EmptyState>
         {:else}
           <div class="relative min-h-104 flex-1">
             <div class="absolute inset-0 max-sm:[&_.caption]:hidden">
               <LogViewer
-                {lines}
+                lines={view === 'loading' ? [] : lines}
+                loading={view === 'loading'}
                 bind:filters
                 bind:following
                 precise

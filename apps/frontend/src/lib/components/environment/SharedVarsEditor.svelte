@@ -35,6 +35,12 @@
 	type Mode = 'grid' | 'raw';
 	type Draft = { key: string; value: string; secret: boolean };
 
+	const SAMPLE: EnvVarEditorRow[] = ['DATABASE_URL', 'API_URL', 'LOG_LEVEL'].map((key) => ({
+		key,
+		value: 'sample',
+		secret: false
+	}));
+
 	const KEY_RE = /^[A-Za-z_][A-Za-z0-9_]*$/;
 	const REF_RE = /\$\{\{\s*shared\.([A-Za-z_][A-Za-z0-9_]*)\s*\}\}/g;
 	const MODES = [
@@ -255,15 +261,16 @@
 
 	<Swap key={loading ? 'loading' : failed ? 'failed' : view}>
 		{#if loading}
-			<Skeleton height="6rem" rounded="var(--radius-card)" />
+			<span class="sr-only" role="status">Loading shared variables</span>
+			<Skeleton><EnvVarEditor stack={false} rows={SAMPLE} mode="grid" secrets /></Skeleton>
 		{:else if failed}
-			<Alert tone="error" title="Shared variables didn't load">
-				{#snippet actions()}
-					<Button variant="secondary" size="sm" onclick={() => load(environmentId)}>Retry</Button>
-				{/snippet}
-			</Alert>
+			<EmptyState
+				kind="error"
+				title="Couldn't load shared variables"
+				onretry={() => load(environmentId)}
+			/>
 		{:else if view === 'empty'}
-			<EmptyState title="No shared variables in {place}">
+			<EmptyState title="No shared variables yet">
 				{#snippet icon()}<Icon icon={KeyRound} />{/snippet}
 				<Button variant="primary" icon={Plus} onclick={addFirst}>Add variable</Button>
 			</EmptyState>

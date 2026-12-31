@@ -1,19 +1,25 @@
 <script lang="ts">
-  import Button from '../forms/Button.svelte';
+  import { ChartLine } from '@lucide/svelte';
+  import Bone from '../content/Bone.svelte';
+  import EmptyState from '../content/EmptyState.svelte';
   import Spinner from '../content/Spinner.svelte';
+  import Icon from '../icons/Icon.svelte';
   import { appear, vanish } from './chart-motion.svelte';
+  import { CHART_MASKS, type ChartMask } from './chart-masks';
   import type { ChartStatus } from './types';
 
   let {
     status = 'ready',
     empty = undefined,
     onretry = undefined,
-    foot = 24
+    foot = 24,
+    shape = 'area'
   }: {
     status?: ChartStatus;
     empty?: string;
     onretry?: () => void;
     foot?: number;
+    shape?: ChartMask;
   } = $props();
 </script>
 
@@ -23,17 +29,18 @@
     <span class="lines" aria-hidden="true"
       >{#each [0, 1, 2, 3] as line (line)}<span></span>{/each}</span
     >
-    <svg class="shape" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0 28C10 28 12 18 22 18S34 27 44 25 58 10 68 12 82 24 100 16V40H0Z" />
-    </svg>
+    <Bone width="100%" height="100%" radius="0" shape="round" mask={CHART_MASKS[shape]} />
   </div>
 {:else if status === 'error'}
-  <div class="cover middle" role="alert" style:--foot="{foot}px" in:appear out:vanish>
-    <span>Couldn't load this chart</span>
-    {#if onretry}<Button size="sm" onclick={onretry}>Try again</Button>{/if}
+  <div class="cover middle" style:--foot="{foot}px" in:appear out:vanish>
+    <EmptyState size="sm" kind="error" title="Couldn't load this chart" {onretry} />
   </div>
 {:else if empty}
-  <p class="cover middle empty" style:--foot="{foot}px" in:appear out:vanish>{empty}</p>
+  <div class="cover middle empty" style:--foot="{foot}px" in:appear out:vanish>
+    <EmptyState size="sm" title={empty}>
+      {#snippet icon()}<Icon icon={ChartLine} />{/snippet}
+    </EmptyState>
+  </div>
 {/if}
 {#if status === 'reconnecting'}
   <span class="chip" data-material="regular" role="status" in:appear out:vanish
@@ -64,10 +71,17 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: var(--gap-row);
-    text-align: center;
+    container-type: size;
   }
-  .empty {
+  .middle :global(.empty) {
+    padding-block: 0;
+  }
+  @container (height < 7.5rem) {
+    .middle :global(.empty .icon) {
+      display: none;
+    }
+  }
+  .cover.empty {
     pointer-events: none;
   }
   .lines {
@@ -80,14 +94,6 @@
   .lines > span {
     height: 1px;
     background: var(--border-default);
-  }
-  .shape {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    fill: var(--bg-active);
-    animation: wait 1.6s ease-in-out infinite;
   }
   .chip {
     position: absolute;
@@ -103,18 +109,5 @@
     color: var(--material-text);
     font-size: var(--text-caption);
     line-height: var(--lh-caption);
-  }
-  @keyframes wait {
-    50% {
-      opacity: 0.5;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    :global(html:not(.motion-full)) .shape {
-      animation: none;
-    }
-  }
-  :global(html.motion-reduce) .shape {
-    animation: none;
   }
 </style>

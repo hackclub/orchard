@@ -15,8 +15,19 @@
 		showOnboarding
 	} from '$lib/stores';
 	import type { User } from '$lib/stores';
-	import { Loader2, Building2, UserPlus, AlertCircle, LogOut } from '@lucide/svelte';
-	import { Alert, Badge, Button, Card, Field, Input, tip, Icon } from '@orchardlabs/ui';
+	import { Building2, UserPlus, LogOut } from '@lucide/svelte';
+	import {
+		Alert,
+		Badge,
+		Button,
+		Card,
+		EmptyState,
+		Field,
+		Input,
+		Skeleton,
+		tip,
+		Icon
+	} from '@orchardlabs/ui';
 	import { rememberReturnTo } from '$lib/utils/url-secrets';
 	import { passkeyErrorMessage, passkeysSupported, registerPasskey } from '$lib/utils/passkey';
 	import { setOwnPassword } from '$lib/utils/set-password';
@@ -37,9 +48,17 @@
 		};
 	}
 
+	const SAMPLE: InvitationDetails = {
+		email: 'you@example.com',
+		role: 'member',
+		expiresAt: '2026-01-01T00:00:00Z',
+		organization: { id: 'sample', name: 'Acme', slug: 'acme' }
+	};
+
 	let loading = $state(true);
 	let invitation = $state<InvitationDetails | null>(null);
 	let error = $state<string | null>(null);
+	let retryable = $state(false);
 	let accepting = $state(false);
 	let declining = $state(false);
 	let emailMismatch = $state(false);
@@ -67,6 +86,7 @@
 	async function fetchInvitation() {
 		loading = true;
 		error = null;
+		retryable = false;
 
 		try {
 			const response = await apiFetch(`/apiv1/invitations/${token}`);
@@ -78,7 +98,8 @@
 				} else if (response.status === 400) {
 					error = data?.message || 'This invitation has expired.';
 				} else {
-					error = data?.message || "Couldn't load invitation details.";
+					error = data?.message || "The server didn't answer as expected.";
+					retryable = true;
 				}
 				return;
 			}
@@ -89,7 +110,8 @@
 				emailMismatch = $user.email?.toLowerCase() !== invitation.email.toLowerCase();
 			}
 		} catch {
-			error = "Couldn't load invitation. Try again.";
+			error = "The server couldn't be reached.";
+			retryable = true;
 		} finally {
 			loading = false;
 		}
@@ -252,6 +274,55 @@
 	});
 </script>
 
+{#snippet heading(invitation: InvitationDetails)}
+	<div class="border-b p-6 text-center" style="border-color: var(--surface-border);">
+		<div
+			class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary-100 dark:bg-primary-900/30"
+		>
+			{#if invitation.organization.avatarUrl}
+				<img
+					src={invitation.organization.avatarUrl}
+					alt={invitation.organization.name}
+					class="h-16 w-16 rounded-2xl object-cover"
+				/>
+			{:else}
+				<Icon icon={Building2} box={64} class="text-primary-600" />
+			{/if}
+		</div>
+		<h1 class="text-title-2 font-semibold" style="color: var(--text-default);">
+			You're invited to join
+		</h1>
+		<h2 class="mt-1 text-title-1 font-semibold wrap-anywhere" style="color: var(--text-default);">
+			{invitation.organization.name}
+		</h2>
+	</div>
+{/snippet}
+
+{#snippet facts(invitation: InvitationDetails)}
+	<div
+		class="flex items-center justify-between gap-4 rounded-card bg-sunken p-4 shadow-[var(--shadow-raised)]"
+	>
+		<div class="min-w-0">
+			<p class="text-caption font-medium" style="color: var(--surface-muted);">Role</p>
+			<span class="inline-block capitalize">
+				<Badge tone={getRoleTone(invitation.role)}>{invitation.role}</Badge>
+			</span>
+		</div>
+		{#if invitation.email}
+			<div class="min-w-0 text-right">
+				<p class="text-caption font-medium" style="color: var(--surface-muted);">Email</p>
+				<p
+					class="font-medium truncate"
+					style="color: var(--text-default);"
+					{@attach tip(() => invitation.email)}
+				>
+					{invitation.email}
+				</p>
+			</div>
+		{/if}
+	</div>
+{/snippet}
+
 <div
 	class="flex min-h-screen items-center justify-center p-6"
 	style="background-color: var(--bg-app);"
@@ -262,26 +333,30 @@
 			<img src="/logo/logocompactdm.svg" alt="Orchard" class="mx-auto h-8 logo-dark" />
 		</div>
 		{#if loading}
-			<div class="text-center">
-				<Icon icon={Loader2} box={64} class="mx-auto animate-spin text-primary-600" />
-				<p class="mt-4" style="color: var(--surface-muted);">Loading invitation…</p>
-			</div>
-		{:else if error}
-			<Card padding="lg"
-				><div class="text-center">
-					<div
-						class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full"
-						style="background-color: color-mix(in srgb, var(--error-text-color) 12%, transparent);"
-					>
-						<Icon icon={AlertCircle} box={48} style="color: var(--error-text-color);" />
+			<p class="sr-only" role="status">Loading invitation</p>
+			<Card padding="none">
+				<Skeleton>
+					{@render heading(SAMPLE)}
+					<div class="flex flex-col gap-(--gap-card) p-6">
+						{@render facts(SAMPLE)}
+						<div class="flex gap-3">
+							<Button variant="secondary" class="flex-1">Decline</Button>
+							<Button variant="primary" class="flex-1">Accept invitation</Button>
+						</div>
 					</div>
-					<h1 class="mb-2 text-title-2 font-semibold" style="color: var(--text-default);">
-						Invalid invitation
-					</h1>
-					<p class="mb-6" style="color: var(--surface-muted);">{error}</p>
-					<Button variant="primary" href="/">Back to dashboard</Button>
-				</div></Card
-			>
+				</Skeleton>
+			</Card>
+		{:else if error}
+			<Card padding="none">
+				<EmptyState
+					kind="error"
+					title={retryable ? "Couldn't load the invitation" : "This invitation can't be used"}
+					description={error}
+					onretry={retryable ? fetchInvitation : undefined}
+				>
+					<Button href="/">Back to dashboard</Button>
+				</EmptyState>
+			</Card>
 		{:else if showLogoutWarning}<div in:swap>
 				<Card padding="lg"
 					><div class="text-center">
@@ -307,54 +382,10 @@
 			</div>
 		{:else if invitation}
 			<Card padding="none">
-				<div class="border-b p-6 text-center" style="border-color: var(--surface-border);">
-					<div
-						class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary-100 dark:bg-primary-900/30"
-					>
-						{#if invitation.organization.avatarUrl}
-							<img
-								src={invitation.organization.avatarUrl}
-								alt={invitation.organization.name}
-								class="h-16 w-16 rounded-2xl object-cover"
-							/>
-						{:else}
-							<Icon icon={Building2} box={64} class="text-primary-600" />
-						{/if}
-					</div>
-					<h1 class="text-title-2 font-semibold" style="color: var(--text-default);">
-						You're invited to join
-					</h1>
-					<h2
-						class="mt-1 text-title-1 font-semibold wrap-anywhere"
-						style="color: var(--text-default);"
-					>
-						{invitation.organization.name}
-					</h2>
-				</div>
+				{@render heading(invitation)}
 
 				<div class="flex flex-col gap-(--gap-card) p-6">
-					<div
-						class="flex items-center justify-between gap-4 rounded-card bg-sunken p-4 shadow-[var(--shadow-raised)]"
-					>
-						<div class="min-w-0">
-							<p class="text-caption font-medium" style="color: var(--surface-muted);">Role</p>
-							<span class="inline-block capitalize">
-								<Badge tone={getRoleTone(invitation.role)}>{invitation.role}</Badge>
-							</span>
-						</div>
-						{#if invitation.email}
-							<div class="min-w-0 text-right">
-								<p class="text-caption font-medium" style="color: var(--surface-muted);">Email</p>
-								<p
-									class="font-medium truncate"
-									style="color: var(--text-default);"
-									{@attach tip(() => invitation?.email)}
-								>
-									{invitation.email}
-								</p>
-							</div>
-						{/if}
-					</div>
+					{@render facts(invitation)}
 
 					{#if needsPassword || (!$isSignedIn && invitation.next === 'sign_up')}
 						<Reveal>

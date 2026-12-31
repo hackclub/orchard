@@ -13,6 +13,7 @@
 		failure = null,
 		loading = false,
 		error = null,
+		onretry = undefined,
 		filename = 'build',
 		settingsHref = null,
 		crashHref = null,
@@ -25,6 +26,7 @@
 		failure?: BuildFailure | null;
 		loading?: boolean;
 		error?: string | null;
+		onretry?: () => void;
 		filename?: string;
 		settingsHref?: string | null;
 		crashHref?: string | null;
@@ -82,7 +84,7 @@
 				/>
 			{:else}
 				<div class="raw">
-					<LogViewer {lines} {loading} {error} toolbar sourceLabel="Step" {filename} />
+					<LogViewer {lines} {loading} {error} {onretry} toolbar sourceLabel="Step" {filename} />
 				</div>
 		{/if}
 	</div>

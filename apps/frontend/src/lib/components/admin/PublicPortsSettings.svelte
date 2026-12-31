@@ -10,8 +10,10 @@
 		ToggleRow,
 		FormActions,
 		SettingRow,
-		SettingsList
+		SettingsList,
+		EmptyState
 	} from '@orchardlabs/ui';
+	import DataPane from '$lib/components/ui/DataPane.svelte';
 
 	interface Toggle {
 		enabled: boolean;
@@ -39,10 +41,20 @@
 
 	const url = '/apiv1/admin/instance-settings/public-ports';
 
+	const ON: Toggle = { enabled: true, dbValue: true, envOverride: null };
+	const RANGE: Range = { min: 30000, max: 32767 };
+	const SAMPLE: State = {
+		keep: ON,
+		choice: ON,
+		clientIp: ON,
+		range: { value: RANGE, dbValue: null, envOverride: null, pinned: false, default: RANGE }
+	};
+
 	let state = $state<State | null>(null);
+	let failed: string | null = $state(null);
 	let saving = $state(false);
-	let minText = $state('');
-	let maxText = $state('');
+	let minText = $state(String(RANGE.min));
+	let maxText = $state(String(RANGE.max));
 
 	function seed(next: State) {
 		state = next;
@@ -56,6 +68,8 @@
 		const n = Number(trimmed);
 		return n >= 1 && n <= 65535 ? n : null;
 	}
+
+	const loaded = $derived(state !== null);
 
 	const rangeError = $derived.by(() => {
 		const min = parsePort(minText);
@@ -79,12 +93,13 @@
 	});
 
 	async function load() {
+		failed = null;
 		try {
 			const res = await apiFetch(url);
-			if (!res.ok) return;
+			if (!res.ok) throw new Error(`The server answered ${res.status}.`);
 			seed(await res.json());
-		} catch {
-			state = null;
+		} catch (e) {
+			failed = e instanceof Error ? e.message : 'Request failed';
 		}
 	}
 
@@ -150,124 +165,138 @@
 	Pinned to <code>{value ? 'on' : 'off'}</code> by the <code>{name}</code> environment variable.
 {/snippet}
 
-{#if state}
-	<Card title="Public ports">
-		<div class="body">
-			<SettingsList>
-				{#if state.keep.envOverride !== null}
-					<SettingRow label="Keep port numbers">
-						{#snippet hint()}{@render pinned(
-								'PUBLIC_PORT_KEEP',
-								!!state?.keep.envOverride
-							)}{/snippet}
-						<Badge>env override</Badge>
-					</SettingRow>
-				{:else}
-					<ToggleRow
-						checked={state.keep.dbValue}
-						label="Keep port numbers"
-						hint="A port keeps its number while public access is off, and gets it back when it's turned on again. Kept numbers count toward each organization's public port limit."
-						disabled={saving}
-						onchange={toggleKeep}
-					/>
-				{/if}
-				{#if state.choice.envOverride !== null}
-					<SettingRow label="Let people choose port numbers">
-						{#snippet hint()}{@render pinned(
-								'PUBLIC_PORT_CHOICE',
-								!!state?.choice.envOverride
-							)}{/snippet}
-						<Badge>env override</Badge>
-					</SettingRow>
-				{:else}
-					<ToggleRow
-						checked={state.choice.dbValue}
-						label="Let people choose port numbers"
-						hint="People can pick the number when they make a port public."
-						disabled={saving}
-						onchange={toggleChoice}
-					/>
-				{/if}
-				{#if state.clientIp.envOverride !== null}
-					<SettingRow label="Let ports keep client addresses">
-						{#snippet hint()}{@render pinned(
-								'PUBLIC_PORT_CLIENT_IP',
-								!!state?.clientIp.envOverride
-							)}{/snippet}
-						<Badge>env override</Badge>
-					</SettingRow>
-				{:else}
-					<ToggleRow
-						checked={state.clientIp.dbValue}
-						label="Let ports keep client addresses"
-						hint="Apps can see who connects to their public ports. Turn on only when the load balancer sends a port's traffic to the node running the app."
-						disabled={saving}
-						onchange={toggleClientIp}
-					/>
-				{/if}
-				{#if state.choice.enabled}
-					<Reveal row>
-						{#if state.range.pinned}
-							<SettingRow label="Allowed range">
-								{#snippet hint()}
-									Pinned to <code>{state?.range.value.min}-{state?.range.value.max}</code> by the
-									<code>PUBLIC_PORT_RANGE</code> environment variable.
-								{/snippet}
-								<Badge>env override</Badge>
-							</SettingRow>
-						{:else}
-							<SettingRow label="Allowed range" for="public-port-min">
-								{#snippet hint()}
-									{#if rangeError}
-										<span class="error">{rangeError}</span>
-									{:else}
-										<span class:warn={outsideDefault}>
-											Ports outside {state?.range.default.min}-{state?.range.default.max} can collide
-											with services on the server. Well-known ones such as SSH and the Kubernetes API
-											are refused.
-										</span>
-									{/if}
-								{/snippet}
-								<div class="range">
-									<Input
-										id="public-port-min"
-										inputmode="numeric"
-										size="sm"
-										mono
-										aria-label="Lowest port"
-										error={!!rangeError}
-										bind:value={minText}
-									/>
-									<span class="to">to</span>
-									<Input
-										inputmode="numeric"
-										size="sm"
-										mono
-										aria-label="Highest port"
-										error={!!rangeError}
-										bind:value={maxText}
-									/>
-								</div>
-							</SettingRow>
-						{/if}
+<Card title="Public ports">
+	<DataPane data={state} sample={SAMPLE} error={failed} label="Loading public port settings">
+		{#snippet children(state)}
+			<div class="body">
+				<SettingsList>
+					{#if state.keep.envOverride !== null}
+						<SettingRow label="Keep port numbers">
+							{#snippet hint()}{@render pinned(
+									'PUBLIC_PORT_KEEP',
+									!!state?.keep.envOverride
+								)}{/snippet}
+							<Badge>env override</Badge>
+						</SettingRow>
+					{:else}
+						<ToggleRow
+							checked={state.keep.dbValue}
+							label="Keep port numbers"
+							hint="A port keeps its number while public access is off, and gets it back when it's turned on again. Kept numbers count toward each organization's public port limit."
+							disabled={saving}
+							onchange={toggleKeep}
+						/>
+					{/if}
+					{#if state.choice.envOverride !== null}
+						<SettingRow label="Let people choose port numbers">
+							{#snippet hint()}{@render pinned(
+									'PUBLIC_PORT_CHOICE',
+									!!state?.choice.envOverride
+								)}{/snippet}
+							<Badge>env override</Badge>
+						</SettingRow>
+					{:else}
+						<ToggleRow
+							checked={state.choice.dbValue}
+							label="Let people choose port numbers"
+							hint="People can pick the number when they make a port public."
+							disabled={saving}
+							onchange={toggleChoice}
+						/>
+					{/if}
+					{#if state.clientIp.envOverride !== null}
+						<SettingRow label="Let ports keep client addresses">
+							{#snippet hint()}{@render pinned(
+									'PUBLIC_PORT_CLIENT_IP',
+									!!state?.clientIp.envOverride
+								)}{/snippet}
+							<Badge>env override</Badge>
+						</SettingRow>
+					{:else}
+						<ToggleRow
+							checked={state.clientIp.dbValue}
+							label="Let ports keep client addresses"
+							hint="Apps can see who connects to their public ports. Turn on only when the load balancer sends a port's traffic to the node running the app."
+							disabled={saving}
+							onchange={toggleClientIp}
+						/>
+					{/if}
+					{#if state.choice.enabled}
+						<Reveal row>
+							{#if state.range.pinned}
+								<SettingRow label="Allowed range">
+									{#snippet hint()}
+										Pinned to <code>{state?.range.value.min}-{state?.range.value.max}</code> by the
+										<code>PUBLIC_PORT_RANGE</code> environment variable.
+									{/snippet}
+									<Badge>env override</Badge>
+								</SettingRow>
+							{:else}
+								<SettingRow label="Allowed range" for={loaded ? 'public-port-min' : undefined}>
+									{#snippet hint()}
+										{#if rangeError}
+											<span class="error">{rangeError}</span>
+										{:else}
+											<span class:warn={outsideDefault}>
+												Ports outside {state?.range.default.min}-{state?.range.default.max} can collide
+												with services on the server. Well-known ones such as SSH and the Kubernetes API
+												are refused.
+											</span>
+										{/if}
+									{/snippet}
+									<div class="range">
+										<Input
+											id={loaded ? 'public-port-min' : undefined}
+											inputmode="numeric"
+											size="sm"
+											mono
+											aria-label="Lowest port"
+											error={!!rangeError}
+											bind:value={minText}
+										/>
+										<span class="to">to</span>
+										<Input
+											inputmode="numeric"
+											size="sm"
+											mono
+											aria-label="Highest port"
+											error={!!rangeError}
+											bind:value={maxText}
+										/>
+									</div>
+								</SettingRow>
+							{/if}
+						</Reveal>
+					{/if}
+				</SettingsList>
+				{#if dirty && !state.range.pinned && state.choice.enabled}
+					<Reveal>
+						<FormActions>
+							<Button variant="ghost" disabled={saving} onclick={() => seed(state)}>Discard</Button>
+							<Button
+								variant="primary"
+								loading={saving}
+								disabled={!!rangeError}
+								onclick={saveRange}
+							>
+								Save
+							</Button>
+						</FormActions>
 					</Reveal>
 				{/if}
-			</SettingsList>
-			{#if dirty && !state.range.pinned && state.choice.enabled}
-				<Reveal>
-					<FormActions>
-						<Button variant="ghost" disabled={saving} onclick={() => state && seed(state)}>
-							Discard
-						</Button>
-						<Button variant="primary" loading={saving} disabled={!!rangeError} onclick={saveRange}>
-							Save
-						</Button>
-					</FormActions>
-				</Reveal>
-			{/if}
-		</div>
-	</Card>
-{/if}
+			</div>
+		{/snippet}
+		{#snippet errorMessage()}
+			<EmptyState
+				kind="error"
+				size="sm"
+				title="Couldn't load public port settings"
+				description={failed ?? undefined}
+				onretry={load}
+			/>
+		{/snippet}
+	</DataPane>
+</Card>
 
 <style>
 	.body {

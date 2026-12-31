@@ -41,3 +41,18 @@ export const recentBuilds = (builds: BuildItem[], now = Date.now()): RecentBuild
 		eta: build.eta,
 		phases: withTones(build.phases).map((phase) => (phase.live ? { ...phase, since: now } : phase))
 	}));
+
+export const sampleBuilds = (status: StatusMeta, apps: string[]): RecentBuild[] =>
+	recentBuilds(
+		apps.map((app) => ({
+			id: app,
+			app,
+			project: 'Storefront',
+			message: 'Update dependencies',
+			status,
+			at: '2026-01-01T00:00:00Z',
+			href: `#${app}`,
+			branch: 'main',
+			duration: '1m 20s'
+		}))
+	);

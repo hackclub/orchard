@@ -2,8 +2,18 @@
 	import Reveal from '$lib/components/Reveal.svelte';
 	import { resize } from '@orchardlabs/ui/motion';
 	import { rowMotion } from '$lib/utils/rows.svelte';
-	import { Plus, Trash2 } from '@lucide/svelte';
-	import { Alert, Button, Card, Input, Select, Skeleton, FormActions } from '@orchardlabs/ui';
+	import { FolderKey, Plus, Trash2 } from '@lucide/svelte';
+	import {
+		Alert,
+		Button,
+		Card,
+		EmptyState,
+		Input,
+		Select,
+		Skeleton,
+		FormActions,
+		Icon
+	} from '@orchardlabs/ui';
 	import { apiFetch, toasts } from '$lib/stores';
 
 	interface ProjectChoice {
@@ -36,6 +46,13 @@
 		{ value: 'member', label: 'Member' },
 		{ value: 'admin', label: 'Admin' }
 	] as const;
+
+	const SAMPLE: Row[] = ['engineering', 'platform-team'].map((value) => ({
+		key: value,
+		value,
+		projectId: '',
+		role: 'member'
+	}));
 
 	let loading = $state(true);
 	let loadError = $state<string | null>(null);
@@ -123,12 +140,51 @@
 	const moves = rowMotion();
 </script>
 
+{#snippet rules(list: Row[])}
+	<ul class="rules" aria-label="Project rules" {@attach moves.reflow} {@attach resize()}>
+		{#each list as row (row.key)}
+			<li in:moves.arrive out:moves.depart class="rule">
+				<Input
+					bind:value={row.value}
+					placeholder="Group name"
+					aria-label="Group name"
+					autocomplete="off"
+					spellcheck={false}
+					disabled={readonly}
+				/>
+				<Select bind:value={row.projectId} aria-label="Project" disabled={readonly}>
+					<option value="" disabled>Choose a project</option>
+					{#each projects as project (project.id)}
+						<option value={project.id}
+							>{project.group ? `${project.group} / ${project.name}` : project.name}</option
+						>
+					{/each}
+				</Select>
+				<Select bind:value={row.role} aria-label="Project role" disabled={readonly}>
+					{#each ROLES as option (option.value)}
+						<option value={option.value}>{option.label}</option>
+					{/each}
+				</Select>
+				{#if !readonly}
+					<Button
+						variant="ghost"
+						size="sm"
+						icon={Trash2}
+						label="Remove rule for {row.value || 'this group'}"
+						onclick={() => (rows = rows.filter((r) => r.key !== row.key))}
+					/>
+				{/if}
+			</li>
+		{/each}
+	</ul>
+{/snippet}
+
 <Card
 	title="Project access"
 	description="Give people in a {providerName} group a role on a project. It only applies to people who are already in the project's organization, and never changes access someone was given by hand."
 >
 	{#snippet actions()}
-		{#if !readonly}
+		{#if !readonly && (loading || rows.length)}
 			<Button
 				size="sm"
 				shape="capsule"
@@ -142,59 +198,33 @@
 	{/snippet}
 
 	{#if loading}
-		<Skeleton
-			height="4rem"
-			rounded="calc((var(--radius-card) - var(--card-pad)) * var(--corner-scale))"
-		/>
+		<Skeleton>{@render rules(SAMPLE)}</Skeleton>
 	{:else if loadError}
-		<Alert tone="error">{loadError}</Alert>
+		<EmptyState
+			size="sm"
+			kind="error"
+			title="Couldn't load project rules"
+			onretry={() => load(baseUrl)}
+		/>
 	{:else}
 		{#if rows.length}
 			<Reveal>
-				<ul class="rules" aria-label="Project rules" {@attach moves.reflow} {@attach resize()}>
-					{#each rows as row (row.key)}
-						<li in:moves.arrive out:moves.depart class="rule">
-							<Input
-								bind:value={row.value}
-								placeholder="Group name"
-								aria-label="Group name"
-								autocomplete="off"
-								spellcheck={false}
-								disabled={readonly}
-							/>
-							<Select bind:value={row.projectId} aria-label="Project" disabled={readonly}>
-								<option value="" disabled>Choose a project</option>
-								{#each projects as project (project.id)}
-									<option value={project.id}
-										>{project.group ? `${project.group} / ${project.name}` : project.name}</option
-									>
-								{/each}
-							</Select>
-							<Select bind:value={row.role} aria-label="Project role" disabled={readonly}>
-								{#each ROLES as option (option.value)}
-									<option value={option.value}>{option.label}</option>
-								{/each}
-							</Select>
-							{#if !readonly}
-								<Button
-									variant="ghost"
-									size="sm"
-									icon={Trash2}
-									label="Remove rule for {row.value || 'this group'}"
-									onclick={() => (rows = rows.filter((r) => r.key !== row.key))}
-								/>
-							{/if}
-						</li>
-					{/each}
-				</ul>
+				{@render rules(rows)}
 			</Reveal>
 		{:else}
 			<Reveal>
-				<p class="quiet">
-					{projects.length
-						? 'No project rules. Project access stays whatever admins set by hand.'
-						: 'There are no projects to map yet.'}
-				</p>
+				<EmptyState
+					size="sm"
+					title={projects.length ? 'No project rules yet' : 'No projects yet'}
+					description={projects.length
+						? 'Project access stays as admins set it by hand.'
+						: 'Create a project to map groups to it.'}
+				>
+					{#snippet icon()}<Icon icon={FolderKey} />{/snippet}
+					{#if !readonly && projects.length}
+						<Button size="sm" icon={Plus} onclick={addRow}>Add rule</Button>
+					{/if}
+				</EmptyState>
 			</Reveal>
 		{/if}
 		{#if duplicate}
@@ -241,11 +271,6 @@
 		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 8rem auto;
 		align-items: center;
 		gap: var(--gap-related);
-	}
-	.quiet {
-		font-size: var(--text-callout);
-		line-height: var(--lh-callout);
-		color: var(--text-muted);
 	}
 	.notice,
 	.save {

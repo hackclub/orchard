@@ -23,13 +23,21 @@
 	let tunnel = $state<TunnelState | null>(null);
 	let section = $state<TunnelSection | null>(null);
 	let overview = $state<SetupOverview | null>(null);
-	let draft = $state<Record<string, string>>({});
+	let overviewLoading = $state(true);
+	let draft = $state<Record<string, string>>({
+		apiToken: '',
+		accountId: '',
+		tunnelId: '',
+		zoneId: ''
+	});
+	let tunnelError = $state<string | null>(null);
 
 	let edge = $state<EdgeStatus | null>(null);
 	let edgeError = $state<string | null>(null);
 	let switching = $state(false);
 	let edgeSection = $state<TunnelSection | null>(null);
-	let vercelDraft = $state<Record<string, string>>({});
+	let vercelDraft = $state<Record<string, string>>({ vercelToken: '', vercelTeamId: '' });
+	let vercelError = $state<string | null>(null);
 	let savingVercel = $state(false);
 	let savingAutoProtect = $state(false);
 
@@ -46,8 +54,12 @@
 	}
 
 	async function loadOverview() {
-		const response = await apiFetch('/apiv1/setup/overview');
-		if (response.ok) overview = await response.json();
+		try {
+			const response = await apiFetch('/apiv1/setup/overview');
+			if (response.ok) overview = await response.json();
+		} finally {
+			overviewLoading = false;
+		}
 	}
 
 	async function loadDns(refresh = false) {
@@ -70,6 +82,16 @@
 		]);
 		if (state.ok) tunnel = await state.json();
 		if (sections.ok) seed(await sections.json());
+		else if (!section) throw new Error(`The server answered ${sections.status}.`);
+	}
+
+	async function loadTunnelCard() {
+		tunnelError = null;
+		try {
+			await loadTunnel();
+		} catch (e) {
+			tunnelError = e instanceof Error ? e.message : 'Request failed';
+		}
 	}
 
 	async function refresh() {
@@ -134,9 +156,9 @@
 	}
 
 	async function loadEdge() {
+		edgeError = null;
 		try {
 			edge = await fetchEdgeStatus();
-			edgeError = null;
 		} catch (e) {
 			edgeError = e instanceof Error ? e.message : "Couldn't load edge status";
 		}
@@ -151,8 +173,14 @@
 	}
 
 	async function loadEdgeSection() {
-		const response = await apiFetch('/apiv1/admin/instance-config/edge');
-		if (response.ok) seedVercel(await response.json());
+		vercelError = null;
+		try {
+			const response = await apiFetch('/apiv1/admin/instance-config/edge');
+			if (!response.ok) throw new Error(`The server answered ${response.status}.`);
+			seedVercel(await response.json());
+		} catch (e) {
+			vercelError = e instanceof Error ? e.message : 'Request failed';
+		}
 	}
 
 	async function saveVercel() {
@@ -228,7 +256,7 @@
 	onMount(async () => {
 		await Promise.allSettled([
 			loadDns(),
-			loadTunnel(),
+			loadTunnelCard(),
 			loadOverview(),
 			loadEdge(),
 			loadEdgeSection()
@@ -239,7 +267,7 @@
 
 <DnsStatusCard {report} error={dnsError} {loading} {refreshing} onRefresh={refresh} />
 
-<AddressesCard {overview} />
+<AddressesCard {overview} loading={overviewLoading} />
 
 <PublicIpSharingToggle />
 
@@ -247,12 +275,22 @@
 
 <DomainVerificationToggle />
 
-<TunnelCard state={tunnel} {section} bind:draft {saving} {routing} onSave={save} onRoute={route} />
+<TunnelCard
+	state={tunnel}
+	{section}
+	bind:draft
+	{saving}
+	{routing}
+	error={tunnelError}
+	onretry={loadTunnelCard}
+	onSave={save}
+	onRoute={route}
+/>
 
 <EdgeCard
 	status={edge}
-	{loading}
 	error={edgeError}
+	onretry={loadEdge}
 	{switching}
 	{savingAutoProtect}
 	autoProtectLocked={!!edgeSection?.lockedFields.includes('autoProtect')}
@@ -265,5 +303,7 @@
 	connected={!!edge?.vercel.connected}
 	bind:draft={vercelDraft}
 	saving={savingVercel}
+	error={vercelError}
+	onretry={loadEdgeSection}
 	onSave={saveVercel}
 />

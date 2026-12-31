@@ -5,6 +5,11 @@
   import { arrive, depart, group, motionLevel, reflow, shared } from '../../motion/index';
   import { EASE, FADE, tempo } from '../../tokens/springs';
   import type { TableColumn, TableProps } from '../../contracts';
+  import '../content/shape.css';
+  import Bone from '../content/Bone.svelte';
+  import Bones from '../content/Bones.svelte';
+  import EmptyState from '../content/EmptyState.svelte';
+  import { tracing, type Trace } from '../content/trace';
   import { hideHint, isTruncated, showHint } from './hint';
   import { partKey } from './part';
   import { ariaSort, cellValue, nextSort, sortRows } from './sort';
@@ -35,6 +40,7 @@
     actions,
     actionsLabel = 'Actions',
     loading = false,
+    sample = undefined,
     loadingRows = 5,
     empty,
     emptyText = 'Nothing here yet',
@@ -68,6 +74,9 @@
   const isActive = (item: T) => interactive && (rowActive?.(item) ?? true);
   const sorted = $derived(onsort ? rows : sortRows(rows, columns, sort));
   const waiting = $derived(loading && rows.length === 0);
+  let traces = $state.raw<Trace[]>();
+  const bonesOf = (body: HTMLElement) =>
+    body.closest('.frame')?.querySelector<HTMLElement>(':scope > [data-bones]') ?? null;
 
   const nameOf = (item: T) => String(cellValue(item, columns[0]) ?? '').trim();
   const travelling = $derived(
@@ -282,6 +291,48 @@
   }
 </script>
 
+{#snippet cells(item: T, i: number)}
+  {#if row}
+    {@render row(item, i)}
+  {:else}
+    {#each columns as col, c (col.id)}
+      <td
+        class="td"
+        class:cell--end={col.align === 'end'}
+        class:cell--num={col.numeric}
+        data-from={col.from}
+      >
+        {#if c === 0 && rowHref && isActive(item)}
+          <a
+            class="hit"
+            href={rowHref(item)}
+            aria-label={rowLabel?.(item) ?? String(cellValue(item, col) ?? 'Open row')}
+          ></a>
+        {:else if c === 0 && onRowClick && isActive(item)}
+          <button
+            type="button"
+            class="hit"
+            aria-label={rowLabel?.(item) ?? String(cellValue(item, col) ?? 'Open row')}
+            onclick={() => onRowClick(item)}
+          ></button>
+        {/if}
+        {#if cell}
+          {@render cell(item, col, i)}
+        {:else}
+          <span
+            class="text"
+            data-allow-clip
+            {@attach c === 0 &&
+              travelling.has(nameOf(item)) &&
+              shared(partKey('title', nameOf(item)))}>{cellValue(item, col) ?? ''}</span
+          >
+        {/if}
+      </td>
+    {/each}
+  {/if}
+  {#if actions}<td class="td td--actions">{@render actions(item, i)}</td>{/if}
+{/snippet}
+
 <div
   class={['frame', className]}
   class:frame--inset={inset}
@@ -351,7 +402,7 @@
             </th>
           {/each}
           {#if actions}
-            <th class="th" scope="col"><span class="sr">{actionsLabel}</span></th>
+            <th class="th th--actions" scope="col"><span class="sr">{actionsLabel}</span></th>
           {/if}
         </tr>
       </thead>
@@ -364,10 +415,23 @@
       onpointerdown={letGo}
       {onfocusin}
       {onfocusout}
+      {@attach waiting && !!sample && tracing((found) => (traces = found), bonesOf)}
       {@attach appear}
       {@attach !still && reflow()}
     >
-      {#if waiting}
+      {#if waiting && sample}
+        {#each sample as item, i (i)}
+          <tr
+            class="tr"
+            aria-hidden="true"
+            inert
+            data-shape={traces ? 'traced' : ''}
+            data-allow-clip
+          >
+            {@render cells(item, i)}
+          </tr>
+        {/each}
+      {:else if waiting}
         {#each { length: loadingRows } as _, i (i)}
           <tr class="tr">
             {#each columns as col, c (col.id)}
@@ -377,10 +441,12 @@
                 data-from={col.from}
               >
                 {#if i === 0 && c === 0}<span class="sr">Loading</span>{/if}
-                <span
-                  class="bone"
-                  style:width={col.numeric ? '2.5rem' : SKELETON[(i * 2 + c) % SKELETON.length]}
-                ></span>
+                <Bone
+                  width={col.numeric ? '2.5rem' : SKELETON[(i * 2 + c) % SKELETON.length]}
+                  height="0.625rem"
+                  radius="var(--radius-pill)"
+                  shape="round"
+                />
               </td>
             {/each}
             {#if actions}<td class="td"></td>{/if}
@@ -403,50 +469,12 @@
             onfocusin={() => (focused = { key: keys[i] })}
             oncontextmenu={onRowContextMenu ? (e) => onRowContextMenu(item, e) : undefined}
           >
-            {#if row}
-              {@render row(item, i)}
-            {:else}
-              {#each columns as col, c (col.id)}
-                <td
-                  class="td"
-                  class:cell--end={col.align === 'end'}
-                  class:cell--num={col.numeric}
-                  data-from={col.from}
-                >
-                  {#if c === 0 && rowHref && isActive(item)}
-                    <a
-                      class="hit"
-                      href={rowHref(item)}
-                      aria-label={rowLabel?.(item) ?? String(cellValue(item, col) ?? 'Open row')}
-                    ></a>
-                  {:else if c === 0 && onRowClick && isActive(item)}
-                    <button
-                      type="button"
-                      class="hit"
-                      aria-label={rowLabel?.(item) ?? String(cellValue(item, col) ?? 'Open row')}
-                      onclick={() => onRowClick(item)}
-                    ></button>
-                  {/if}
-                  {#if cell}
-                    {@render cell(item, col, i)}
-                  {:else}
-                    <span
-                      class="text"
-                      data-allow-clip
-                      {@attach c === 0 &&
-                        travelling.has(nameOf(item)) &&
-                        shared(partKey('title', nameOf(item)))}>{cellValue(item, col) ?? ''}</span
-                    >
-                  {/if}
-                </td>
-              {/each}
-            {/if}
-            {#if actions}<td class="td td--actions">{@render actions(item, i)}</td>{/if}
+            {@render cells(item, i)}
           </tr>
         {:else}
           <tr class="tr tr--empty">
             <td class="td td--empty" colspan={columns.length + (actions ? 1 : 0)}>
-              {#if empty}{@render empty()}{:else}<span class="empty-text">{emptyText}</span>{/if}
+              {#if empty}{@render empty()}{:else}<EmptyState size="sm" title={emptyText} />{/if}
             </td>
           </tr>
         {/each}
@@ -456,6 +484,10 @@
       {/if}
     </tbody>
   </table>
+  {#if waiting && sample}
+    <span class="sr" role="status">Loading</span>
+    <Bones {traces} />
+  {/if}
 </div>
 
 <style>
@@ -677,6 +709,9 @@
     color: var(--text-muted);
     white-space: nowrap;
   }
+  .th--actions {
+    min-width: calc(var(--control-sm) + var(--space-4) * 2);
+  }
   .th-label {
     display: block;
     text-box: trim-both cap alphabetic;
@@ -787,13 +822,6 @@
       opacity: 1;
     }
   }
-  .bone {
-    display: block;
-    height: 0.625rem;
-    border-radius: var(--radius-pill);
-    background: var(--skeleton-base);
-    animation: breathe 0.9s ease-in-out infinite alternate;
-  }
   .tr--empty {
     min-height: 7rem;
   }
@@ -804,10 +832,6 @@
     position: sticky;
     width: var(--frame-w, 100%);
   }
-  .empty-text {
-    font-size: var(--text-callout);
-    color: var(--text-muted);
-  }
   .sr {
     position: absolute;
     width: 1px;
@@ -815,16 +839,6 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
-  }
-  @keyframes breathe {
-    to {
-      opacity: 0.45;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .bone {
-      animation: none;
-    }
   }
   .frame:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);

@@ -13,6 +13,7 @@
 		Button,
 		Card,
 		Dialog,
+		EmptyState,
 		Field,
 		Input,
 		SegmentedControl,
@@ -42,6 +43,15 @@
 	let tokens = $state<ApiToken[]>([]);
 	let loading = $state(true);
 	let error = $state<string | null>(null);
+	const empty = $derived(!loading && !error && tokens.length === 0);
+
+	const SAMPLE: ApiToken[] = ['Claude Code', 'Deploy pipeline', 'Laptop CLI'].map((name) => ({
+		id: name,
+		name,
+		lastUsedAt: '2026-01-01T00:00:00Z',
+		expiresAt: null,
+		createdAt: '2026-01-01T00:00:00Z'
+	}));
 
 	let showCreate = $state(false);
 	let newTokenName = $state('');
@@ -222,52 +232,71 @@
 	});
 </script>
 
+{#snippet tokenList(list: ApiToken[])}
+	<List inset={false} label="API tokens">
+		{#each list as token (token.id)}
+			<ListRow flush presence title={token.name}>
+				{#snippet leading()}<ToneTile size={32}><Icon icon={KeyRound} /></ToneTile>{/snippet}
+				{#snippet subtitle()}
+					<span>
+						{#if token.lastUsedAt}Used <RelativeTime date={token.lastUsedAt} />{:else}Never used{/if}
+						· Created <RelativeTime date={token.createdAt} />
+						{#if token.expiresAt}· Expires {formatDate(token.expiresAt)}{/if}
+						{#if token.scopeOrganizationName}· Only works in {token.scopeOrganizationName}{/if}
+					</span>
+				{/snippet}
+				{#snippet actions()}
+					<Button
+						size="sm"
+						variant="ghost"
+						icon={Pencil}
+						label={`Rename ${token.name}`}
+						onclick={() => openRename(token)}
+					/>
+					<Button
+						size="sm"
+						variant="ghost"
+						icon={Trash2}
+						label={`Revoke ${token.name}`}
+						loading={deletingId === token.id}
+						onclick={() => confirmRevokeToken(token)}
+					/>
+				{/snippet}
+			</ListRow>
+		{/each}
+	</List>
+{/snippet}
+
 <Card title="API tokens">
 	{#snippet actions()}
-		<Button size="sm" icon={Plus} onclick={openCreate}>New token</Button>
+		{#if !empty}
+			<Button size="sm" icon={Plus} onclick={openCreate}>New token</Button>
+		{/if}
 	{/snippet}
-	{#if error}
-		<Alert tone="error">{error}</Alert>
-	{:else if loading}
-		<div class="placeholder">
-			<Skeleton height="2.5rem" />
-			<Skeleton height="2.5rem" />
-		</div>
-	{:else if tokens.length === 0}
-		<p class="quiet">No tokens yet. Create one for the CLI, an MCP client or the API.</p>
+	{#if error && tokens.length === 0}
+		<EmptyState
+			size="sm"
+			kind="error"
+			title="Couldn't load API tokens"
+			description={error}
+			onretry={fetchTokens}
+		/>
+	{:else if loading && tokens.length === 0}
+		<Skeleton>{@render tokenList(SAMPLE)}</Skeleton>
+	{:else if empty}
+		<EmptyState
+			size="sm"
+			title="No API tokens yet"
+			description="Use one with the CLI, an MCP client or the API."
+		>
+			{#snippet icon()}<Icon icon={KeyRound} />{/snippet}
+			<Button size="sm" icon={Plus} onclick={openCreate}>New token</Button>
+		</EmptyState>
 	{:else}
-		<List inset={false} label="API tokens">
-			{#each tokens as token (token.id)}
-				<ListRow flush presence title={token.name}>
-					{#snippet leading()}<ToneTile size={32}><Icon icon={KeyRound} /></ToneTile>{/snippet}
-					{#snippet subtitle()}
-						<span>
-							{#if token.lastUsedAt}Used <RelativeTime date={token.lastUsedAt} />{:else}Never used{/if}
-							· Created <RelativeTime date={token.createdAt} />
-							{#if token.expiresAt}· Expires {formatDate(token.expiresAt)}{/if}
-							{#if token.scopeOrganizationName}· Only works in {token.scopeOrganizationName}{/if}
-						</span>
-					{/snippet}
-					{#snippet actions()}
-						<Button
-							size="sm"
-							variant="ghost"
-							icon={Pencil}
-							label={`Rename ${token.name}`}
-							onclick={() => openRename(token)}
-						/>
-						<Button
-							size="sm"
-							variant="ghost"
-							icon={Trash2}
-							label={`Revoke ${token.name}`}
-							loading={deletingId === token.id}
-							onclick={() => confirmRevokeToken(token)}
-						/>
-					{/snippet}
-				</ListRow>
-			{/each}
-		</List>
+		{#if error}
+			<Alert tone="error">{error}</Alert>
+		{/if}
+		{@render tokenList(tokens)}
 	{/if}
 </Card>
 
@@ -391,15 +420,5 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--gap-field);
-	}
-	.placeholder {
-		display: flex;
-		flex-direction: column;
-		gap: var(--gap-related);
-	}
-	.quiet {
-		font-size: var(--text-callout);
-		line-height: var(--lh-callout);
-		color: var(--text-muted);
 	}
 </style>

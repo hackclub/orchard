@@ -4,7 +4,16 @@
 	import 'blobatar/gaze.css';
 	import { decorativeMotion } from '$lib/utils/motion.svelte';
 	import { effectiveAnimation } from '$lib/stores';
-	import { Button, Dialog, Field, Input, AvatarEdit, ResourceHeader, tip } from '@orchardlabs/ui';
+	import {
+		Button,
+		Dialog,
+		Field,
+		Input,
+		AvatarEdit,
+		ResourceHeader,
+		Skeleton,
+		tip
+	} from '@orchardlabs/ui';
 	import { Avatar } from '$lib/components/ui';
 	import { uploadsEnabled } from '$lib/stores/instance-features';
 
@@ -36,7 +45,8 @@
 		onDeleteAvatar,
 		passkeyCount = null,
 		sessionCount = null,
-		githubLinked = false
+		githubLinked = null,
+		loading = { passkeys: false, sessions: false, github: false }
 	}: {
 		user: UserData | null;
 		displayEmail: string;
@@ -55,7 +65,8 @@
 		onDeleteAvatar: () => void;
 		passkeyCount?: number | null;
 		sessionCount?: number | null;
-		githubLinked?: boolean;
+		githubLinked?: boolean | null;
+		loading?: { passkeys: boolean; sessions: boolean; github: boolean };
 	} = $props();
 
 	const displayName = $derived(
@@ -81,7 +92,7 @@
 				value: String(sessionCount),
 				label: `device${sessionCount === 1 ? '' : 's'}`
 			},
-			{
+			githubLinked !== null && {
 				id: 'github',
 				href: '/user/settings?tab=connections',
 				valueFirst: false,
@@ -154,6 +165,9 @@
 					{chip.value.toLowerCase()}{/if}</a
 			>
 		{/each}
+		{#if loading.passkeys}<Skeleton width="4.5rem" height="1lh" />{/if}
+		{#if loading.sessions}<Skeleton width="3.5rem" height="1lh" />{/if}
+		{#if loading.github}<Skeleton width="7rem" height="1lh" />{/if}
 	{/snippet}
 </ResourceHeader>
 

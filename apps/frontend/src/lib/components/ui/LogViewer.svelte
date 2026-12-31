@@ -8,7 +8,6 @@
 		Search,
 		SlidersHorizontal,
 		Terminal,
-		TriangleAlert,
 		WrapText,
 		X
 	} from '@lucide/svelte';
@@ -22,11 +21,13 @@
 	} from '$lib/utils/log-lines';
 	import {
 		Button,
+		EmptyState,
 		Input,
 		Menu,
 		MenuItem,
 		Popover,
 		SegmentedControl,
+		Skeleton,
 		Spinner,
 		Tooltip,
 		tip,
@@ -34,12 +35,18 @@
 	} from '@orchardlabs/ui';
 	import { fade, scale } from '$lib/utils/transitions';
 
+	const WAITING = Array.from(
+		{ length: 32 },
+		(_, i) => `${[46, 62, 38, 54, 30, 58, 42, 50][i % 8]}%`
+	);
+
 	let {
 		lines,
 		loading = false,
 		loadingMore = false,
 		error = null,
 		atStart = false,
+		earlierFailed = false,
 		scrolledUp = $bindable(false),
 		surface = 'inherit',
 		wrap = $bindable(true),
@@ -50,6 +57,7 @@
 		onLoadEarlier = undefined,
 		onFilters = undefined,
 		onExport = undefined,
+		onretry = undefined,
 		caption = null,
 		initial = null,
 		empty = undefined
@@ -59,6 +67,7 @@
 		loadingMore?: boolean;
 		error?: string | null;
 		atStart?: boolean;
+		earlierFailed?: boolean;
 		scrolledUp?: boolean;
 		surface?: 'inherit' | 'dark';
 		wrap?: boolean;
@@ -69,6 +78,7 @@
 		onLoadEarlier?: () => Promise<void> | void;
 		onFilters?: (filters: LogFilters) => void;
 		onExport?: (format: 'text' | 'ndjson') => void;
+		onretry?: () => void;
 		caption?: string | null;
 		initial?: Partial<LogFilters> | null;
 		empty?: Snippet;
@@ -445,6 +455,11 @@
 		save(plain(), filename);
 	}
 
+	function showAll() {
+		clearFilters();
+		root?.querySelector<HTMLInputElement>('.lv-filter input')?.focus();
+	}
+
 	function clearFilters() {
 		query = '';
 		level = 'all';
@@ -492,10 +507,21 @@
 		if (el.scrollTop > 80) return;
 		const now = Date.now();
 		if (now - lastLoadMoreAt < 400) return;
-		lastLoadMoreAt = now;
+		await loadEarlier(el);
+	}
+
+	function retryEarlier() {
+		if (!scroller) return;
+		scroller.focus({ preventScroll: true });
+		void loadEarlier(scroller);
+	}
+
+	async function loadEarlier(el: HTMLElement) {
+		lastLoadMoreAt = Date.now();
 		const prevHeight = el.scrollHeight;
 		const prevTop = el.scrollTop;
-		await onLoadEarlier();
+		await onLoadEarlier?.();
+		lastLoadMoreAt = Date.now();
 		requestAnimationFrame(() => {
 			const cur = scroller;
 			if (!cur) return;
@@ -703,16 +729,21 @@
 		</div>
 	{/if}
 	{#if loading && lines.length === 0}
-		<div class="lv-empty">
-			<Spinner size={16} />
-			<span>Loading logs</span>
+		<div class="lv-waiting">
+			<span class="sr-only" role="status">Loading logs</span>
+			{#each WAITING as width, i (i)}
+				<div class="lv-bones">
+					<Skeleton
+						width="4.5rem"
+						height="0.5625rem"
+						rounded="var(--radius-pill)"
+						class="shrink-0"
+					/>
+					<Skeleton {width} height="0.5625rem" rounded="var(--radius-pill)" />
+				</div>
+			{/each}
 		</div>
-	{:else if lines.length && !visible.length}
-		<div class="lv-empty">
-			<span>No lines match</span>
-			<Button variant="secondary" size="sm" onclick={clearFilters}>Clear filters</Button>
-		</div>
-	{:else if lines.length}
+	{:else if visible.length}
 		<div class="lv-frame">
 			<div
 				class="lv-scroll"
@@ -724,6 +755,11 @@
 			>
 				{#if loadingMore}
 					<div class="lv-more"><Spinner size={12} /> Loading earlier logs</div>
+				{:else if earlierFailed}
+					<div class="lv-more" role="status">
+						Couldn't load earlier logs
+						<Button variant="ghost" size="sm" onclick={retryEarlier}>Try again</Button>
+					</div>
 				{:else if atStart}
 					<div class="lv-more">Start of available logs</div>
 				{/if}
@@ -807,17 +843,26 @@
 				<Icon icon={ArrowDown} text="micro" /><span class="lv-newlogs-label">New logs</span>
 			</button>
 		{/if}
-	{:else if error}
-		<div class="lv-empty lv-empty--error">
-			<Icon icon={TriangleAlert} text="body" />
-			<span>{error}</span>
+	{:else if error && !lines.length}
+		<div class="lv-state">
+			<EmptyState size="sm" kind="error" title="Couldn't load logs" description={error} {onretry} />
+		</div>
+	{:else if lines.length || (filtering && onFilters)}
+		<div class="lv-state">
+			<EmptyState
+				size="sm"
+				kind="filtered"
+				title={query.trim() ? `No lines match “${query.trim()}”` : 'No lines match these filters'}
+				onclear={showAll}
+			/>
 		</div>
 	{:else if empty}
 		{@render empty()}
 	{:else}
-		<div class="lv-empty">
-			<Icon icon={Terminal} text="body" />
-			<span>No output yet</span>
+		<div class="lv-state">
+			<EmptyState size="sm" title="No output yet">
+				{#snippet icon()}<Icon icon={Terminal} />{/snippet}
+			</EmptyState>
 		</div>
 	{/if}
 </div>
@@ -1051,20 +1096,31 @@
 			scale: var(--grow-start);
 		}
 	}
-	.lv-empty {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-		gap: var(--gap-related);
-		padding: var(--space-12) var(--space-4);
-		color: var(--console-faint);
-		font-family: var(--font-sans);
-		font-size: var(--text-caption);
-		line-height: var(--lh-caption);
+	.lv-waiting {
+		flex: 1;
+		min-height: 6rem;
+		contain: size;
+		overflow: hidden;
 	}
-	.lv-empty--error {
-		color: var(--status-error);
+	.lv--dark .lv-waiting {
+		margin-inline-end: var(--space-5);
+	}
+	.lv--dark .lv-bones {
+		padding: 0 var(--inset-card);
+	}
+	.lv-bones {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+		height: 1.125rem;
+	}
+	.lv-state {
+		display: grid;
+		flex: 1;
+		align-content: center;
+		min-height: 0;
+		overflow: auto;
+		font-family: var(--font-sans);
 	}
 	.lv-bar {
 		display: flex;

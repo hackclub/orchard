@@ -2,7 +2,6 @@
 	import { onMount } from 'svelte';
 	import { apiFetch, toasts } from '$lib/stores';
 	import {
-		Alert,
 		Badge,
 		Button,
 		Card,
@@ -13,7 +12,8 @@
 		FormActions,
 		SettingRow,
 		SettingsList,
-		Swap
+		Swap,
+		EmptyState
 	} from '@orchardlabs/ui';
 	import { Stack } from '$lib/components/ui';
 
@@ -145,16 +145,35 @@
 		}
 	];
 
+	const NO_FALLBACK = ['projectsPerOrg', 'environmentsPerOrg', 'deploymentsPerOrg'];
+	const SAMPLE: State = {
+		limits: GROUPS.flatMap((group) => group.names).map((name) => ({
+			name,
+			env: '',
+			unit: name.endsWith('GiB') ? 'GiB' : 'count',
+			min: 0,
+			offable: name !== 'databaseReplicas',
+			fallback: NO_FALLBACK.includes(name) ? 'off' : name === 'buildsPerOrg' ? 'auto' : 20,
+			stored: null,
+			value: 20,
+			pinned: false
+		})),
+		nodePortExposure: { env: '', enabled: true, stored: null, pinned: false }
+	};
+	const draftsOf = (from: State) =>
+		Object.fromEntries(from.limits.map((limit) => [limit.name, toDraft(limit)]));
+
 	let state = $state<State | null>(null);
-	let drafts = $state<Record<string, Draft>>({});
-	let saved = $state<Record<string, Draft>>({});
+	let drafts = $state<Record<string, Draft>>(draftsOf(SAMPLE));
+	let saved = $state<Record<string, Draft>>(draftsOf(SAMPLE));
 	let nodePorts = $state(true);
 	let savedNodePorts = $state(true);
 	let saving = $state<string | null>(null);
 	let attempted = $state<string | null>(null);
 	let loadError = $state<string | null>(null);
 
-	const byName = $derived(new Map((state?.limits ?? []).map((limit) => [limit.name, limit])));
+	const shown = $derived(state ?? SAMPLE);
+	const byName = $derived(new Map(shown.limits.map((limit) => [limit.name, limit])));
 
 	function toDraft(limit: LimitState): Draft {
 		if (limit.stored === 'off') return { on: false, text: '' };
@@ -164,16 +183,21 @@
 
 	function apply(next: State) {
 		state = next;
-		saved = Object.fromEntries(next.limits.map((limit) => [limit.name, toDraft(limit)]));
-		drafts = Object.fromEntries(next.limits.map((limit) => [limit.name, toDraft(limit)]));
+		saved = draftsOf(next);
+		drafts = draftsOf(next);
 		savedNodePorts = next.nodePortExposure.enabled;
 		nodePorts = next.nodePortExposure.enabled;
 	}
 
 	async function load() {
-		const res = await apiFetch('/apiv1/admin/instance-limits');
-		if (!res.ok) throw new Error(`Couldn't load the limits (${res.status})`);
-		apply(await res.json());
+		loadError = null;
+		try {
+			const res = await apiFetch('/apiv1/admin/instance-limits');
+			if (!res.ok) throw new Error(`The server answered ${res.status}.`);
+			apply(await res.json());
+		} catch (e) {
+			loadError = e instanceof Error ? e.message : 'Request failed';
+		}
 	}
 
 	function show(value: LimitValue | 'auto', limit: LimitState): string {
@@ -268,13 +292,7 @@
 		}
 	}
 
-	onMount(async () => {
-		try {
-			await load();
-		} catch (e) {
-			loadError = e instanceof Error ? e.message : "Couldn't load the limits";
-		}
-	});
+	onMount(load);
 </script>
 
 {#snippet limitRow(limit: LimitState, groupId: string)}
@@ -289,7 +307,7 @@
 			<Badge>{show(limit.value, limit)}</Badge>
 		</SettingRow>
 	{:else}
-		<SettingRow label={copy.label} for="limit-{limit.name}">
+		<SettingRow label={copy.label} for={state ? `limit-${limit.name}` : undefined}>
 			{#snippet hint()}
 				{#if error}
 					<span class="error">{error}</span>
@@ -302,7 +320,7 @@
 			{/snippet}
 			<div class="control">
 				<Input
-					id="limit-{limit.name}"
+					id={state ? `limit-${limit.name}` : undefined}
 					type="number"
 					min={String(limit.min)}
 					size="sm"
@@ -319,64 +337,73 @@
 	{/if}
 {/snippet}
 
-<Swap key={state ? 'ready' : loadError ? 'error' : 'loading'}>
-	{#if state}
-		<Stack>
-			{#each GROUPS as group (group.id)}
-				<Card size="md" title={group.title} description={group.description}>
-					<div class="body">
-						<SettingsList>
-							{#each group.names as name (name)}
-								{@const limit = byName.get(name)}
-								{#if limit}
-									{@render limitRow(limit, group.id)}
-								{/if}
-							{/each}
-							{#if group.id === 'exposure'}
-								{#if state.nodePortExposure.pinned}
-									<SettingRow label="Raw node ports">
-										{#snippet hint()}
-											Set by the <code>{state?.nodePortExposure.env}</code> environment variable.
-										{/snippet}
-										<Badge>{state.nodePortExposure.enabled ? 'Allowed' : 'Off'}</Badge>
-									</SettingRow>
-								{:else}
-									<ToggleRow
-										label="Raw node ports"
-										hint="Lets apps publish a port on every node's address. Public ports on the organization IP work either way."
-										bind:checked={nodePorts}
-									/>
-								{/if}
-							{/if}
-						</SettingsList>
-						{#if groupDirty(group.id, group.names)}
-							<FormActions>
-								<Button
-									variant="ghost"
-									disabled={saving === group.id}
-									onclick={() => discard(group.id, group.names)}
-								>
-									Discard
-								</Button>
-								<Button
-									variant="primary"
-									loading={saving === group.id}
-									onclick={() => save(group.id, group.title, group.names)}
-								>
-									Save
-								</Button>
-							</FormActions>
-						{/if}
-					</div>
-				</Card>
+{#snippet settings(group: (typeof GROUPS)[number])}
+	<div class="body">
+		<SettingsList>
+			{#each group.names as name (name)}
+				{@const limit = byName.get(name)}
+				{#if limit}
+					{@render limitRow(limit, group.id)}
+				{/if}
 			{/each}
-		</Stack>
-	{:else if loadError}
-		<Alert tone="error" title="Couldn't load the limits">{loadError}</Alert>
+			{#if group.id === 'exposure'}
+				{#if shown.nodePortExposure.pinned}
+					<SettingRow label="Raw node ports">
+						{#snippet hint()}
+							Set by the <code>{shown.nodePortExposure.env}</code> environment variable.
+						{/snippet}
+						<Badge>{shown.nodePortExposure.enabled ? 'Allowed' : 'Off'}</Badge>
+					</SettingRow>
+				{:else}
+					<ToggleRow
+						label="Raw node ports"
+						hint="Lets apps publish a port on every node's address. Public ports on the organization IP work either way."
+						bind:checked={nodePorts}
+					/>
+				{/if}
+			{/if}
+		</SettingsList>
+		{#if groupDirty(group.id, group.names)}
+			<FormActions>
+				<Button
+					variant="ghost"
+					disabled={saving === group.id}
+					onclick={() => discard(group.id, group.names)}
+				>
+					Discard
+				</Button>
+				<Button
+					variant="primary"
+					loading={saving === group.id}
+					onclick={() => save(group.id, group.title, group.names)}
+				>
+					Save
+				</Button>
+			</FormActions>
+		{/if}
+	</div>
+{/snippet}
+
+<Swap key={loadError ? 'error' : 'ready'}>
+	{#if loadError}
+		<EmptyState
+			kind="error"
+			title="Couldn't load the limits"
+			description={loadError}
+			onretry={load}
+		/>
 	{:else}
 		<Stack>
-			<Skeleton height="10rem" rounded="var(--radius-card)" />
-			<Skeleton height="14rem" rounded="var(--radius-card)" />
+			{#if !state}<span class="sr-only" role="status">Loading limits</span>{/if}
+			{#each GROUPS as group (group.id)}
+				<Card size="md" title={group.title} description={group.description}>
+					{#if state}
+						{@render settings(group)}
+					{:else}
+						<Skeleton>{@render settings(group)}</Skeleton>
+					{/if}
+				</Card>
+			{/each}
 		</Stack>
 	{/if}
 </Swap>

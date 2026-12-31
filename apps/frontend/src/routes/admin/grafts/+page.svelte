@@ -1,7 +1,14 @@
 <script lang="ts">
 	import { presence } from '$lib/utils/transitions';
 	import { onMount } from 'svelte';
-	import { ChevronDown, ExternalLink, ShieldAlert, ShieldCheck, ShieldX } from '@lucide/svelte';
+	import {
+		Blocks,
+		ChevronDown,
+		ExternalLink,
+		ShieldAlert,
+		ShieldCheck,
+		ShieldX
+	} from '@lucide/svelte';
 	import {
 		Alert,
 		Badge,
@@ -100,15 +107,57 @@
 	let loadError = $state<string | null>(null);
 	let open = $state<Record<string, boolean>>({});
 
-	onMount(async () => {
+	const SAMPLE: Overview = {
+		platform: '1.0.0',
+		sdk: '1.0.0',
+		trust: 'listed',
+		database: {
+			usable: 97,
+			inUse: 18,
+			perPod: 34,
+			steadyPeak: 68,
+			rolloutPeak: 72,
+			level: 'ok',
+			summary:
+				"At peak, Orchard and its grafts could open 68 of the database's 97 connections, and 72 while an update runs old and new pods side by side."
+		},
+		grafts: ['Forum', 'Greenhouse', 'Billing'].map((name) => ({
+			id: name.toLowerCase(),
+			status: 'loaded',
+			phase: null,
+			reason: null,
+			warnings: [],
+			name,
+			version: '1.0.0',
+			publisher: null,
+			description: 'Adds pages for everyone on this instance.',
+			capabilities: [],
+			permissions: {},
+			coreReads: {},
+			adopts: [],
+			signature: { tier: 'official', keyId: null, signedBy: 'official' },
+			claims: [],
+			routes: [],
+			migrationsApplied: [],
+			dbRole: null,
+			dbPool: null,
+			dbPoolSize: null,
+			settings: []
+		}))
+	};
+
+	async function load() {
+		loadError = null;
 		try {
 			const res = await apiFetch('/apiv1/admin/grafts');
-			if (!res.ok) throw new Error(`Couldn't load grafts (${res.status})`);
+			if (!res.ok) throw new Error(`The server answered ${res.status}.`);
 			overview = await res.json();
 		} catch (err) {
 			loadError = (err as Error).message;
 		}
-	});
+	}
+
+	onMount(load);
 
 	const TRUST_BADGE: Record<Trust, string> = {
 		official: 'Official grafts only',
@@ -195,6 +244,191 @@
 		].filter((line): line is string => !!line);
 	}
 </script>
+
+{#snippet database(overview: Overview)}
+	{#if overview.database}
+		{@const db = overview.database}
+		{#if db.level === 'ok'}
+			<Card title="Database connections" description="{db.summary} {db.inUse} are open right now.">
+				<Progress
+					value={db.rolloutPeak}
+					max={db.usable > 0 ? db.usable : db.rolloutPeak}
+					tone="neutral"
+					size="lg"
+					label="Database connections at peak"
+					labelHidden
+				/>
+			</Card>
+		{:else}
+			<Alert
+				tone={db.level === 'over' ? 'error' : 'warning'}
+				title={db.level === 'over'
+					? 'Grafts could run the database out of connections'
+					: 'Database connections are getting tight'}
+			>
+				{db.summary} When the database runs out, new requests fail until connections free up. Lower a
+				graft's pool with <code>orchardctl graft pool &lt;id&gt; &lt;n&gt;</code>, or raise
+				<code>max_connections</code> on the database.
+			</Alert>
+		{/if}
+	{/if}
+{/snippet}
+
+{#snippet graftList(overview: Overview, ready: boolean)}
+	<List inset={false} label="Installed grafts">
+		{#each overview.grafts as g (g.id)}
+			{@const isOpen = !!open[g.id]}
+			{@const toggle = () => (open = { ...open, [g.id]: !open[g.id] })}
+			<div class="graft" in:presence out:presence>
+				{#snippet subtitle()}
+					<span class="line" {@attach tip(() => g.description ?? g.id)}>
+						{g.description ??
+							g.id}{#if g.publisher && tierOf(g.signature) !== 'official' && tierOf(g.signature) !== 'community'}&nbsp;·
+							says it is by {g.publisher}{/if}
+					</span>
+				{/snippet}
+				{#snippet controls()}
+					<span class="graft-end">
+						<span class="graft-badges">
+							{@render tierBadge(g)}
+							<span class="graft-status">
+								<StatusBadge meta={statusOf(g)} variant="plain" />
+							</span>
+						</span>
+						<span {@attach springRotate(() => isOpen, { rest: 0, on: 180 })}>
+							<Button
+								variant="ghost"
+								size="sm"
+								icon={ChevronDown}
+								label={isOpen ? `Hide ${g.name} details` : `Show ${g.name} details`}
+								aria-expanded={isOpen}
+								aria-controls={ready ? `graft-${g.id}` : undefined}
+								onclick={toggle}
+							/>
+						</span>
+					</span>
+				{/snippet}
+				<ListRow flush pinned title={g.name} {subtitle} actions={controls} onclick={toggle}>
+					{#snippet titleSuffix()}
+						{#if g.version}<code class="version">{g.version}</code>{/if}
+					{/snippet}
+				</ListRow>
+				{#if ready}
+					<div id="graft-{g.id}" inert={!isOpen} {@attach springCollapse(() => !isOpen)}>
+						<div class="graft-detail">
+							{#if g.status === 'failed'}
+								<Alert tone="error" title="Failed during {g.phase}">{g.reason}</Alert>
+							{/if}
+							{#each g.warnings as warning (warning)}
+								<Alert tone="warning">{warning}</Alert>
+							{/each}
+							{#if tierOf(g.signature) === 'tap'}
+								<Alert tone="warning" title="Third-party graft">
+									From the {g.signature?.tap} tap{#if tapUrl(g.signature?.tap)}&nbsp;at
+										<code>{tapUrl(g.signature?.tap)}</code>{/if}. Orchard hasn't checked anything in
+									this tap. Install it only if you trust {g.signature?.tap}.
+								</Alert>
+							{/if}
+							{@render graftFacts(g)}
+							{#if g.routes.length}
+								<div class="routes">
+									<p class="routes-title">
+										{g.routes.length}
+										{g.routes.length === 1 ? 'route' : 'routes'}, {publicRoutes(g).length} open to anyone
+									</p>
+									<Table
+										columnMin="0"
+										dense
+										inset={false}
+										label="{g.name} routes"
+										columns={ROUTE_COLUMNS}
+										rows={g.routes}
+										rowKey={(route) => route.method + route.path}
+										maxHeight="16rem"
+									>
+										{#snippet cell(route, column)}
+											{#if column.id === 'method'}
+												<code class="mono mono--muted">{route.method}</code>
+											{:else if column.id === 'path'}
+												<code class="mono path" {@attach tip(() => route.path)}>{route.path}</code>
+											{:else}
+												<Badge tone={ROUTE_ACCESS[route.classification].tone}>
+													{ROUTE_ACCESS[route.classification].label}
+												</Badge>
+											{/if}
+										{/snippet}
+									</Table>
+								</div>
+							{/if}
+						</div>
+					</div>
+				{/if}
+			</div>
+		{/each}
+	</List>
+{/snippet}
+
+{#snippet content(overview: Overview, ready: boolean)}
+	<Stack>
+		<Card title="Trust policy" description={ready ? TRUST_COPY[trust] : '\u00a0'}>
+			{#snippet actions()}
+				{#if ready}
+					<Badge tone={trust === 'any' ? 'warning' : trust === 'taps' ? 'info' : 'neutral'}>
+						{TRUST_BADGE[trust]}
+					</Badge>
+				{/if}
+			{/snippet}
+		</Card>
+
+		{#if ready}{@render database(overview)}{:else}<Skeleton>{@render database(overview)}</Skeleton
+			>{/if}
+
+		{#if overview.grafts.length === 0}
+			<Card size="md">
+				<EmptyState
+					title="No grafts yet"
+					description="Pick one from the Extension Marketplace, then install it on your server."
+				>
+					{#snippet icon()}<Icon icon={Blocks} />{/snippet}
+					<Snippet command="orchardctl graft add <id> --apply" />
+				</EmptyState>
+			</Card>
+		{:else}
+			<Card
+				title="Installed"
+				description={ready
+					? `${overview.grafts.length} ${
+							overview.grafts.length === 1 ? 'graft' : 'grafts'
+						} on Orchard ${overview.platform}, graft SDK ${overview.sdk}. Add more with orchardctl graft add or your Helm values.`
+					: '\u00a0'}
+			>
+				{#if ready}{@render graftList(overview, true)}{:else}<Skeleton
+						>{@render graftList(overview, false)}</Skeleton
+					>{/if}
+			</Card>
+		{/if}
+
+		{#if overview.taps?.length}
+			<Card
+				title="Taps"
+				description="Graft catalogues you added with orchardctl graft tap add. Orchard hasn't checked them. Grafts from a tap must be signed with its key{trust ===
+					'taps' || trust === 'any'
+					? '.'
+					: ', and only load once the trust policy allows taps.'}"
+			>
+				<List inset={false} label="Taps">
+					{#each overview.taps as tap (tap.name)}
+						<ListRow presence flush title={tap.name} subtitle={tap.url}>
+							{#snippet trailing()}
+								<code class="mono mono--muted">key {tap.keyId}</code>
+							{/snippet}
+						</ListRow>
+					{/each}
+				</List>
+			</Card>
+		{/if}
+	</Stack>
+{/snippet}
 
 {#snippet tierBadge(g: Graft)}
 	{@const sig = tierLabel(g)}
@@ -298,192 +532,19 @@
 		</Alert>
 	{/if}
 
-	<Swap key={loadError ? 'error' : overview ? 'ready' : 'loading'}>
+	<Swap key={loadError ? 'error' : 'ready'}>
 		{#if loadError}
-			<Alert tone="error" title="Couldn't load grafts">{loadError}</Alert>
-		{:else if !overview}
-			<Stack>
-				<Skeleton height="5rem" rounded="var(--radius-card)" />
-				<Skeleton height="16rem" rounded="var(--radius-card)" />
-			</Stack>
+			<EmptyState
+				kind="error"
+				title="Couldn't load grafts"
+				description={loadError}
+				onretry={load}
+			/>
+		{:else if overview}
+			{@render content(overview, true)}
 		{:else}
-			<Stack>
-				<Card title="Trust policy" description={TRUST_COPY[trust]}>
-					{#snippet actions()}
-						<Badge tone={trust === 'any' ? 'warning' : trust === 'taps' ? 'info' : 'neutral'}>
-							{TRUST_BADGE[trust]}
-						</Badge>
-					{/snippet}
-				</Card>
-
-				{#if overview.database}
-					{@const db = overview.database}
-					{#if db.level === 'ok'}
-						<Card
-							title="Database connections"
-							description="{db.summary} {db.inUse} are open right now."
-						>
-							<Progress
-								value={db.rolloutPeak}
-								max={db.usable > 0 ? db.usable : db.rolloutPeak}
-								tone="neutral"
-								size="lg"
-								label="Database connections at peak"
-								labelHidden
-							/>
-						</Card>
-					{:else}
-						<Alert
-							tone={db.level === 'over' ? 'error' : 'warning'}
-							title={db.level === 'over'
-								? 'Grafts could run the database out of connections'
-								: 'Database connections are getting tight'}
-						>
-							{db.summary} When the database runs out, new requests fail until connections free up. Lower
-							a graft's pool with <code>orchardctl graft pool &lt;id&gt; &lt;n&gt;</code>, or raise
-							<code>max_connections</code> on the database.
-						</Alert>
-					{/if}
-				{/if}
-
-				{#if overview.grafts.length === 0}
-					<Card size="md">
-						<EmptyState
-							title="No grafts installed"
-							description="Grafts add pages, APIs and integrations. Pick one from the Extension Marketplace, then install it on your Orchard server."
-						>
-							<Snippet command="orchardctl graft add <id> --apply" />
-						</EmptyState>
-					</Card>
-				{:else}
-					<Card
-						title="Installed"
-						description="{overview.grafts.length} {overview.grafts.length === 1
-							? 'graft'
-							: 'grafts'} on Orchard {overview.platform}, graft SDK {overview.sdk}. Add more with orchardctl graft add or your Helm values."
-					>
-						<List inset={false} label="Installed grafts">
-							{#each overview.grafts as g (g.id)}
-								{@const isOpen = !!open[g.id]}
-								{@const toggle = () => (open = { ...open, [g.id]: !open[g.id] })}
-								<div class="graft" in:presence out:presence>
-									{#snippet subtitle()}
-										<span class="line" {@attach tip(() => g.description ?? g.id)}>
-											{g.description ??
-												g.id}{#if g.publisher && tierOf(g.signature) !== 'official' && tierOf(g.signature) !== 'community'}&nbsp;·
-												says it is by {g.publisher}{/if}
-										</span>
-									{/snippet}
-									{#snippet controls()}
-										<span class="graft-end">
-											<span class="graft-badges">
-												{@render tierBadge(g)}
-												<span class="graft-status">
-													<StatusBadge meta={statusOf(g)} variant="plain" />
-												</span>
-											</span>
-											<span {@attach springRotate(() => isOpen, { rest: 0, on: 180 })}>
-												<Button
-													variant="ghost"
-													size="sm"
-													icon={ChevronDown}
-													label={isOpen ? `Hide ${g.name} details` : `Show ${g.name} details`}
-													aria-expanded={isOpen}
-													aria-controls="graft-{g.id}"
-													onclick={toggle}
-												/>
-											</span>
-										</span>
-									{/snippet}
-									<ListRow
-										flush
-										pinned
-										title={g.name}
-										{subtitle}
-										actions={controls}
-										onclick={toggle}
-									>
-										{#snippet titleSuffix()}
-											{#if g.version}<code class="version">{g.version}</code>{/if}
-										{/snippet}
-									</ListRow>
-									<div id="graft-{g.id}" inert={!isOpen} {@attach springCollapse(() => !isOpen)}>
-										<div class="graft-detail">
-											{#if g.status === 'failed'}
-												<Alert tone="error" title="Failed during {g.phase}">{g.reason}</Alert>
-											{/if}
-											{#each g.warnings as warning (warning)}
-												<Alert tone="warning">{warning}</Alert>
-											{/each}
-											{#if tierOf(g.signature) === 'tap'}
-												<Alert tone="warning" title="Third-party graft">
-													From the {g.signature?.tap} tap{#if tapUrl(g.signature?.tap)}&nbsp;at
-														<code>{tapUrl(g.signature?.tap)}</code>{/if}. Orchard hasn't checked
-													anything in this tap. Install it only if you trust {g.signature?.tap}.
-												</Alert>
-											{/if}
-											{@render graftFacts(g)}
-											{#if g.routes.length}
-												<div class="routes">
-													<p class="routes-title">
-														{g.routes.length}
-														{g.routes.length === 1 ? 'route' : 'routes'}, {publicRoutes(g).length} open
-														to anyone
-													</p>
-													<Table
-														columnMin="0"
-														dense
-														inset={false}
-														label="{g.name} routes"
-														columns={ROUTE_COLUMNS}
-														rows={g.routes}
-														rowKey={(route) => route.method + route.path}
-														maxHeight="16rem"
-													>
-														{#snippet cell(route, column)}
-															{#if column.id === 'method'}
-																<code class="mono mono--muted">{route.method}</code>
-															{:else if column.id === 'path'}
-																<code class="mono path" {@attach tip(() => route.path)}
-																	>{route.path}</code
-																>
-															{:else}
-																<Badge tone={ROUTE_ACCESS[route.classification].tone}>
-																	{ROUTE_ACCESS[route.classification].label}
-																</Badge>
-															{/if}
-														{/snippet}
-													</Table>
-												</div>
-											{/if}
-										</div>
-									</div>
-								</div>
-							{/each}
-						</List>
-					</Card>
-				{/if}
-
-				{#if overview.taps?.length}
-					<Card
-						title="Taps"
-						description="Graft catalogues you added with orchardctl graft tap add. Orchard hasn't checked them. Grafts from a tap must be signed with its key{trust ===
-							'taps' || trust === 'any'
-							? '.'
-							: ', and only load once the trust policy allows taps.'}"
-					>
-						<List inset={false} label="Taps">
-							{#each overview.taps as tap (tap.name)}
-								<ListRow presence flush title={tap.name} subtitle={tap.url}>
-									{#snippet trailing()}
-										<code class="mono mono--muted">key {tap.keyId}</code>
-									{/snippet}
-								</ListRow>
-							{/each}
-						</List>
-					</Card>
-				{/if}
-			</Stack>
+			<span class="sr-only" role="status">Loading grafts</span>
+			{@render content(SAMPLE, false)}
 		{/if}
 	</Swap>
 </Stack>

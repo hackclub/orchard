@@ -6,7 +6,7 @@
   import SelectTrigger from '../forms/SelectTrigger.svelte';
   import Glyph from './Glyph.svelte';
   import Popover from './Popover.svelte';
-  import Spinner from './Spinner.svelte';
+  import RowBones from '../content/RowBones.svelte';
   import { tip } from './tip.svelte';
 
   let {
@@ -195,9 +195,13 @@
   {#snippet children()}
     <div class="ui-dropdown-list" role="presentation">
       {#if options.length === 0}
-        <p class="ui-dropdown-note" id="{base}-note" role="presentation">
-          {#if loading}<Spinner size={14} /> Loading{:else}No options{/if}
-        </p>
+        <div id="{base}-note" role="presentation">
+          {#if loading}
+            <RowBones />
+          {:else}
+            <p class="ui-dropdown-note">No options</p>
+          {/if}
+        </div>
       {/if}
       {#each options as option, i (option.value)}
         <button

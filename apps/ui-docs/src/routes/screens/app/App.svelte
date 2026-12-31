@@ -3,7 +3,6 @@
   import {
     ActivityGroup,
     ActivityRow,
-    Alert,
     AppIcon,
     Avatar,
     Badge,
@@ -11,7 +10,6 @@
     Button,
     Card,
     CodeBlock,
-    CommandSnippet,
     ConfirmDialog,
     Console,
     Dialog,
@@ -195,7 +193,7 @@
   const HOUR = 60 * MINUTE;
   const DAY = 24 * HOUR;
   const now = Date.now();
-  const filled = () => view === 'filled';
+  const filled = () => view === 'filled' || view === 'loading';
 
   const sections = [
     { id: 'overview', label: 'Overview', icon: ServerCog },
@@ -1592,7 +1590,8 @@
 
 {#snippet badges()}
   {#if view === 'loading'}
-    <Skeleton width="4.75rem" height="1.25rem" />
+    <Skeleton><StatusBadge meta={resourceStatus(status)} /></Skeleton>
+    <Skeleton><Badge>Production</Badge></Skeleton>
   {:else if view !== 'error'}
     <StatusBadge
       meta={live || busy ? resourceStatus(status) : statusMeta('neutral', 'Not deployed')}
@@ -1606,7 +1605,12 @@
     <div class="max-sm:order-1 max-sm:-ml-2 max-sm:basis-full">
       <Popover placement="bottom-end" label="Finish setting up" class="w-88">
         {#snippet trigger(attrs)}
-          <Button {...attrs} variant="ghost" aria-label="Set up, {setup.length} left">
+          <Button
+            {...attrs}
+            variant="ghost"
+            disabled={view === 'loading'}
+            aria-label="Set up, {setup.length} left"
+          >
             {#snippet leading()}
               <Ring
                 value={6 - setup.length}
@@ -1710,46 +1714,46 @@
 {/snippet}
 
 {#snippet facts()}
-  {#if view === 'loading'}
-    <Skeleton width="min(28rem, 100%)" height="1.125rem" />
-  {:else}
-    <span class="flex min-w-0 items-center gap-1">
-      <a
-        {@attach lift('text')}
-        class="flex min-h-6 min-w-0 rounded-control items-center gap-1.5 font-medium text-fg hover:underline"
-        href="https://something.hackclub.com"
-      >
-        <Globe size={14} class="shrink-0 text-faint" aria-hidden="true" />
-        <span class="truncate">{domains[0]?.host ?? 'No domain'}</span>
-      </a>
-      {#if domains.length > 1}
-        <Menu placement="bottom-start" label="More domains">
-          {#snippet trigger(attrs)}
-            <Button
-              {...attrs}
-              size="sm"
-              variant="ghost"
-              class="-my-1.5"
-              aria-label="{domains.length - 1} more domains">+{domains.length - 1}</Button
-            >
-          {/snippet}
-          {#each domains.slice(1) as entry (entry.host)}
-            <MenuItem icon={Globe} href="https://{entry.host}">{entry.host}</MenuItem>
-          {/each}
-        </Menu>
-      {/if}
-    </span>
+  <span class="flex min-w-0 items-center gap-1">
     <a
       {@attach lift('text')}
-      class="flex min-h-6 items-center gap-1.5 rounded-control hover:text-fg"
-      href="https://github.com/hackclub/hackclub-site/commit/{current.sha}"
-      aria-label="{current.sha} on {branch}, on GitHub"
+      class="flex min-h-6 min-w-0 rounded-control items-center gap-1.5 font-medium text-fg hover:underline"
+      href="https://something.hackclub.com"
     >
-      <Github size={14} class="text-faint" aria-hidden="true" />{branch}
-      <GitCommitHorizontal size={14} class="ml-1.5 text-faint" aria-hidden="true" />{current.sha}
+      <Globe size={14} class="shrink-0 text-faint" aria-hidden="true" />
+      <span class="truncate">{domains[0]?.host ?? 'No domain'}</span>
     </a>
-    <span class="text-faint">Deployed <RelativeTime date={deployedAt} /></span>
-  {/if}
+    {#if domains.length > 1}
+      <Menu placement="bottom-start" label="More domains">
+        {#snippet trigger(attrs)}
+          <Button
+            {...attrs}
+            size="sm"
+            variant="ghost"
+            class="-my-1.5"
+            aria-label="{domains.length - 1} more domains">+{domains.length - 1}</Button
+          >
+        {/snippet}
+        {#each domains.slice(1) as entry (entry.host)}
+          <MenuItem icon={Globe} href="https://{entry.host}">{entry.host}</MenuItem>
+        {/each}
+      </Menu>
+    {/if}
+  </span>
+  <a
+    {@attach lift('text')}
+    class="flex min-h-6 items-center gap-1.5 rounded-control hover:text-fg"
+    href="https://github.com/hackclub/hackclub-site/commit/{current.sha}"
+    aria-label="{current.sha} on {branch}, on GitHub"
+  >
+    <Github size={14} class="text-faint" aria-hidden="true" />{branch}
+    <GitCommitHorizontal size={14} class="ml-1.5 text-faint" aria-hidden="true" />{current.sha}
+  </a>
+  <span class="text-faint">Deployed <RelativeTime date={deployedAt} /></span>
+{/snippet}
+
+{#snippet waitingFacts()}
+  <Skeleton class="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-2">{@render facts()}</Skeleton>
 {/snippet}
 
 {#snippet pausedNotice()}
@@ -1783,6 +1787,171 @@
     disabled={!!busy || status === 'stopped'}
     onchange={scale}
   />
+{/snippet}
+
+{#snippet vitals()}
+  <Widget title="Pods" meta={podControls} fill class="min-h-42!">
+    {#if pods.length}
+      <ul class="flex flex-col gap-2" aria-label="Pods">
+        {#each pods as pod (pod.id)}
+          <li>
+            <IslandPill
+              bind:element={pills[pod.id]}
+              tone={pod.state === 'Running' ? 'ok' : 'warn'}
+              label="{pod.id}, {pod.state}"
+              expanded={openPod === pod.id}
+              onclick={() => (openPod = pod.id)}
+            >
+              {@render podFace(pod)}
+              {#if pod.state === 'Running'}
+                <span class="ml-auto truncate text-caption text-muted tabular-nums">
+                  {pod.cpu}m · {pod.memory.toFixed(1)} GB
+                </span>
+              {/if}
+            </IslandPill>
+          </li>
+        {/each}
+      </ul>
+    {:else}
+      <EmptyState
+        size="sm"
+        title="No pods running"
+        description={status === 'stopped'
+          ? 'Start the app to run them.'
+          : 'Add a replica to run one.'}
+      >
+        {#snippet icon()}<Boxes />{/snippet}
+      </EmptyState>
+    {/if}
+    {#if opened}
+      {@const pod = opened}
+      {#key pod.id}
+        <IslandSheet
+          bind:this={sheet}
+          origin={pills[pod.id] ?? null}
+          label={pod.id}
+          tone={pod.state === 'Running' ? 'ok' : 'warn'}
+          onclose={() => (openPod = null)}
+        >
+          <div class="flex shrink-0 grow flex-col justify-between gap-3" data-resource-card>
+            <div class="flex items-center gap-2">
+              {@render podFace(pod)}
+              <span
+                class="ml-auto flex shrink-0 gap-1"
+                role="presentation"
+                onkeydown={(e) => {
+                  if (!acting || e.key !== 'Escape') return;
+                  e.stopPropagation();
+                  acting = false;
+                }}
+              >
+                <Menu bind:open={acting} label="Actions for {pod.id}">
+                  {#snippet trigger(props)}
+                    <IconButton {...props} size="sm" icon={Ellipsis} label="Actions for {pod.id}" />
+                  {/snippet}
+                  <MenuItem icon={Copy} onclick={() => copy(`web-7c9f8d6b5-${pod.id}`, 'Pod name')}
+                    >Copy pod name</MenuItem
+                  >
+                  <MenuSeparator />
+                  <MenuItem icon={Trash2} danger onclick={() => deletePod(pod.id)}
+                    >Delete pod</MenuItem
+                  >
+                </Menu>
+                <IconButton
+                  size="sm"
+                  icon={Minimize2}
+                  label="Close {pod.id}"
+                  onclick={() => sheet?.close()}
+                />
+              </span>
+            </div>
+            <div class="grid grid-cols-[repeat(auto-fill,3.75rem)] gap-x-2 gap-y-3" data-metrics>
+              <Metric
+                size="sm"
+                label="Uptime"
+                value={Math.max(1, Math.round((Date.now() - pod.start) / MINUTE))}
+                unit="m"
+              />
+              <Metric size="sm" label="CPU" value={pod.cpu} unit="m" />
+              <Metric size="sm" label="Memory" value={pod.memory.toFixed(1)} unit="GB" />
+              <Metric size="sm" label="Restarts" value={pod.restarts} />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <Button size="sm" icon={FileText} onclick={() => showLogs(pod.id)}>Logs</Button>
+              <Button
+                size="sm"
+                icon={SquareTerminal}
+                disabled={pod.state !== 'Running'}
+                onclick={() => openShell(pod.id)}>Shell</Button
+              >
+            </div>
+          </div>
+        </IslandSheet>
+      {/key}
+    {/if}
+  </Widget>
+
+  <Widget title="Usage">
+    {#snippet meta()}
+      <Button size="sm" variant="ghost" onclick={() => visit('observe', 'metrics')}>Details</Button>
+    {/snippet}
+    <ul class="flex flex-col gap-3">
+      {#each usage as row (row.label)}
+        <li
+          class="grid grid-cols-[minmax(0,1fr)_7rem] items-center gap-x-4 gap-y-1 border-edge not-first:-mx-(--widget-pad) not-first:border-t not-first:px-(--widget-pad) not-first:pt-3"
+        >
+          <span class="col-span-2 text-caption text-muted">{row.label}</span>
+          <span class="flex min-w-0 items-baseline gap-2">
+            <span class="text-title-3 whitespace-nowrap tabular-nums">{row.value}</span>
+            <span class="truncate text-caption text-muted"
+              >{Math.round(row.share * 100)}% of {row.limit}</span
+            >
+          </span>
+          <Sparkline
+            values={row.trend}
+            height={28}
+            tone="neutral"
+            interactive
+            label="{row.label} over the last 30 minutes"
+          />
+          <div class="col-span-2 mt-1">
+            <Progress
+              value={row.share * 100}
+              tone={row.share > 0.9 ? 'error' : row.share > 0.8 ? 'warning' : 'neutral'}
+              label="{row.label} used"
+              labelHidden
+            />
+          </div>
+        </li>
+      {/each}
+    </ul>
+  </Widget>
+
+  <Widget title="Error rate" fill class="min-h-44! @3xl:min-h-38!">
+    {#snippet meta()}
+      <Button size="sm" variant="ghost" onclick={() => visit('observe', 'errors')}
+        >All errors</Button
+      >
+    {/snippet}
+    <div class="flex h-full min-h-0 flex-col gap-2">
+      <div class="flex items-baseline gap-2">
+        <span class="text-title-3 tabular-nums">0.70%</span>
+        <span class="text-caption text-muted">of requests failed · last 30 min</span>
+      </div>
+      <div class="relative min-h-6 flex-1 *:absolute! *:inset-0" bind:clientHeight={chartHeight}>
+        {#if chartHeight > 0}
+          <Sparkline
+            values={errorTrend}
+            height={chartHeight}
+            tone="neutral"
+            interactive
+            format={percent}
+            label="Error rate over the last 30 minutes"
+          />
+        {/if}
+      </div>
+    </div>
+  </Widget>
 {/snippet}
 
 {#snippet overview()}
@@ -1839,179 +2008,7 @@
     </div>
 
     <div class="flex min-w-0 flex-col gap-4 @3xl:min-h-0">
-      <Widget title="Pods" meta={podControls} fill class="min-h-42!">
-        {#if pods.length}
-          <ul class="flex flex-col gap-2" aria-label="Pods">
-            {#each pods as pod (pod.id)}
-              <li>
-                <IslandPill
-                  bind:element={pills[pod.id]}
-                  tone={pod.state === 'Running' ? 'ok' : 'warn'}
-                  label="{pod.id}, {pod.state}"
-                  expanded={openPod === pod.id}
-                  onclick={() => (openPod = pod.id)}
-                >
-                  {@render podFace(pod)}
-                  {#if pod.state === 'Running'}
-                    <span class="ml-auto truncate text-caption text-muted tabular-nums">
-                      {pod.cpu}m · {pod.memory.toFixed(1)} GB
-                    </span>
-                  {/if}
-                </IslandPill>
-              </li>
-            {/each}
-          </ul>
-        {:else}
-          <p class="text-callout text-muted">
-            {status === 'stopped'
-              ? 'Start the app to run its pods.'
-              : 'Add a replica to run this app.'}
-          </p>
-        {/if}
-        {#if opened}
-          {@const pod = opened}
-          {#key pod.id}
-            <IslandSheet
-              bind:this={sheet}
-              origin={pills[pod.id] ?? null}
-              label={pod.id}
-              tone={pod.state === 'Running' ? 'ok' : 'warn'}
-              onclose={() => (openPod = null)}
-            >
-              <div class="flex shrink-0 grow flex-col justify-between gap-3" data-resource-card>
-                <div class="flex items-center gap-2">
-                  {@render podFace(pod)}
-                  <span
-                    class="ml-auto flex shrink-0 gap-1"
-                    role="presentation"
-                    onkeydown={(e) => {
-                      if (!acting || e.key !== 'Escape') return;
-                      e.stopPropagation();
-                      acting = false;
-                    }}
-                  >
-                    <Menu bind:open={acting} label="Actions for {pod.id}">
-                      {#snippet trigger(props)}
-                        <IconButton
-                          {...props}
-                          size="sm"
-                          icon={Ellipsis}
-                          label="Actions for {pod.id}"
-                        />
-                      {/snippet}
-                      <MenuItem
-                        icon={Copy}
-                        onclick={() => copy(`web-7c9f8d6b5-${pod.id}`, 'Pod name')}
-                        >Copy pod name</MenuItem
-                      >
-                      <MenuSeparator />
-                      <MenuItem icon={Trash2} danger onclick={() => deletePod(pod.id)}
-                        >Delete pod</MenuItem
-                      >
-                    </Menu>
-                    <IconButton
-                      size="sm"
-                      icon={Minimize2}
-                      label="Close {pod.id}"
-                      onclick={() => sheet?.close()}
-                    />
-                  </span>
-                </div>
-                <div
-                  class="grid grid-cols-[repeat(auto-fill,3.75rem)] gap-x-2 gap-y-3"
-                  data-metrics
-                >
-                  <Metric
-                    size="sm"
-                    label="Uptime"
-                    value={Math.max(1, Math.round((Date.now() - pod.start) / MINUTE))}
-                    unit="m"
-                  />
-                  <Metric size="sm" label="CPU" value={pod.cpu} unit="m" />
-                  <Metric size="sm" label="Memory" value={pod.memory.toFixed(1)} unit="GB" />
-                  <Metric size="sm" label="Restarts" value={pod.restarts} />
-                </div>
-                <div class="grid grid-cols-2 gap-2">
-                  <Button size="sm" icon={FileText} onclick={() => showLogs(pod.id)}>Logs</Button>
-                  <Button
-                    size="sm"
-                    icon={SquareTerminal}
-                    disabled={pod.state !== 'Running'}
-                    onclick={() => openShell(pod.id)}>Shell</Button
-                  >
-                </div>
-              </div>
-            </IslandSheet>
-          {/key}
-        {/if}
-      </Widget>
-
-      <Widget title="Usage">
-        {#snippet meta()}
-          <Button size="sm" variant="ghost" onclick={() => visit('observe', 'metrics')}
-            >Details</Button
-          >
-        {/snippet}
-        <ul class="flex flex-col gap-3">
-          {#each usage as row (row.label)}
-            <li
-              class="grid grid-cols-[minmax(0,1fr)_7rem] items-center gap-x-4 gap-y-1 border-edge not-first:-mx-(--widget-pad) not-first:border-t not-first:px-(--widget-pad) not-first:pt-3"
-            >
-              <span class="col-span-2 text-caption text-muted">{row.label}</span>
-              <span class="flex min-w-0 items-baseline gap-2">
-                <span class="text-title-3 whitespace-nowrap tabular-nums">{row.value}</span>
-                <span class="truncate text-caption text-muted"
-                  >{Math.round(row.share * 100)}% of {row.limit}</span
-                >
-              </span>
-              <Sparkline
-                values={row.trend}
-                height={28}
-                tone="neutral"
-                interactive
-                label="{row.label} over the last 30 minutes"
-              />
-              <div class="col-span-2 mt-1">
-                <Progress
-                  value={row.share * 100}
-                  tone={row.share > 0.9 ? 'error' : row.share > 0.8 ? 'warning' : 'neutral'}
-                  label="{row.label} used"
-                  labelHidden
-                />
-              </div>
-            </li>
-          {/each}
-        </ul>
-      </Widget>
-
-      <Widget title="Error rate" fill class="min-h-44! @3xl:min-h-38!">
-        {#snippet meta()}
-          <Button size="sm" variant="ghost" onclick={() => visit('observe', 'errors')}
-            >All errors</Button
-          >
-        {/snippet}
-        <div class="flex h-full min-h-0 flex-col gap-2">
-          <div class="flex items-baseline gap-2">
-            <span class="text-title-3 tabular-nums">0.70%</span>
-            <span class="text-caption text-muted">of requests failed · last 30 min</span>
-          </div>
-          <div
-            class="relative min-h-6 flex-1 *:absolute! *:inset-0"
-            bind:clientHeight={chartHeight}
-          >
-            {#if chartHeight > 0}
-              <Sparkline
-                values={errorTrend}
-                height={chartHeight}
-                tone="neutral"
-                interactive
-                format={percent}
-                label="Error rate over the last 30 minutes"
-              />
-            {/if}
-          </div>
-        </div>
-      </Widget>
+      {@render vitals()}
     </div>
   </div>
 {/snippet}
@@ -2174,9 +2171,13 @@
           {/each}
         </ActivityGroup>
       {:else}
-        <EmptyState title="Nothing here yet">
-          <Button onclick={() => (filter = 'everything')}>Show everything</Button>
-        </EmptyState>
+        <EmptyState
+          size="sm"
+          kind="filtered"
+          title="No matching activity"
+          clearLabel="Clear filter"
+          onclear={() => (filter = 'everything')}
+        />
       {/each}
     </div>
   </Card>
@@ -2396,7 +2397,12 @@
   {:else if observe === 'requests'}
     <div class="flex flex-wrap items-center gap-2">
       <div class="w-full @xl:w-80">
-        <SearchField placeholder="Filter by path" label="Filter by path" bind:value={pathQuery} />
+        <SearchField
+          id="path-search"
+          placeholder="Filter by path"
+          label="Filter by path"
+          bind:value={pathQuery}
+        />
       </div>
       <SegmentedControl
         label="Status"
@@ -2438,15 +2444,17 @@
       cell={hitCell}
     >
       {#snippet empty()}
-        <EmptyState title="No requests match">
-          <Button
-            onclick={() => {
-              pathQuery = '';
-              statusClass = 'all';
-              method = duration = 'any';
-            }}>Clear filters</Button
-          >
-        </EmptyState>
+        <EmptyState
+          size="sm"
+          kind="filtered"
+          title="No requests match"
+          onclear={() => {
+            pathQuery = '';
+            statusClass = 'all';
+            method = duration = 'any';
+            document.getElementById('path-search')?.focus();
+          }}
+        />
       {/snippet}
     </Table>
   {:else if observe === 'errors'}
@@ -2496,9 +2504,14 @@
         {/each}
       </div>
     {:else}
-      <EmptyState title="No {errorState} errors">
-        <Button onclick={() => (errorState = 'all')}>Show all errors</Button>
-      </EmptyState>
+      <EmptyState
+        kind="filtered"
+        title={errorState === 'all' ? 'No errors in this window' : `No ${errorState} errors`}
+        onclear={() => {
+          errorState = 'all';
+          errorWindow = '10080';
+        }}
+      />
     {/if}
   {:else}
     <Card padding="none">
@@ -2510,7 +2523,9 @@
           </ListRow>
         {/each}
       </List>
-      {#if !pods.length}<EmptyState title="No events yet" />{/if}
+      {#if !pods.length}<EmptyState size="sm" title="No events yet">
+          {#snippet icon()}<Boxes />{/snippet}
+        </EmptyState>{/if}
     </Card>
   {/if}
 {/snippet}
@@ -2573,6 +2588,7 @@
     </form>
     <div class="min-w-40 flex-1">
       <SearchField
+        id="file-search"
         placeholder="Filter this folder"
         label="Filter this folder"
         bind:value={fileQuery}
@@ -2624,11 +2640,19 @@
   >
     {#snippet empty()}
       {#if fileQuery}
-        <EmptyState title="No files match “{fileQuery.trim()}”">
-          <Button onclick={() => (fileQuery = '')}>Clear filter</Button>
-        </EmptyState>
+        <EmptyState
+          size="sm"
+          kind="filtered"
+          title="No files match “{fileQuery.trim()}”"
+          clearLabel="Clear search"
+          onclear={() => {
+            fileQuery = '';
+            document.getElementById('file-search')?.focus();
+          }}
+        />
       {:else}
-        <EmptyState title="This folder is empty">
+        <EmptyState size="sm" title="This folder is empty">
+          {#snippet icon()}<FolderOpen />{/snippet}
           <Button onclick={() => goTo('/')}>Back to /</Button>
         </EmptyState>
       {/if}
@@ -2739,7 +2763,12 @@
         {/each}
       </List>
     {:else}
-      <EmptyState title="No domains" description="Add one to reach this app from the internet.">
+      <EmptyState
+        size="sm"
+        title="No domains"
+        description="Add one to reach this app from the internet."
+      >
+        {#snippet icon()}<Globe />{/snippet}
         <Button variant="primary" onclick={() => show('domain')}>Add domain</Button>
       </EmptyState>
     {/if}
@@ -2923,6 +2952,7 @@
       >
       {#if !narrow}
         <SearchField
+          id="vulnerability-search"
           size="sm"
           placeholder="Search"
           label="Search vulnerabilities"
@@ -2940,15 +2970,17 @@
     cell={vulnerabilityCell}
   >
     {#snippet empty()}
-      <EmptyState title="No vulnerabilities match">
-        <Button
-          onclick={() => {
-            severity = 'all';
-            fixable = false;
-            packageQuery = '';
-          }}>Clear filters</Button
-        >
-      </EmptyState>
+      <EmptyState
+        size="sm"
+        kind="filtered"
+        title="No vulnerabilities match"
+        onclear={() => {
+          severity = 'all';
+          fixable = false;
+          packageQuery = '';
+          document.getElementById('vulnerability-search')?.focus();
+        }}
+      />
     {/snippet}
   </Table>
 {/snippet}
@@ -3211,6 +3243,17 @@
   </div>
 {/snippet}
 
+{#snippet section()}
+  {#if tab === 'overview'}{@render overview()}
+  {:else if tab === 'variables'}{@render variablesTab()}
+  {:else if tab === 'activity'}{@render activityTab()}
+  {:else if tab === 'observe'}{@render observeTab()}
+  {:else if tab === 'files'}{@render filesTab()}
+  {:else if tab === 'network'}{@render networkTab()}
+  {:else if tab === 'security'}{@render securityTab()}
+  {:else}{@render settingsTab()}{/if}
+{/snippet}
+
 {#snippet dialogFooter(label: string, danger = false)}
   <Button variant="ghost" onclick={() => (dialog = null)}>Cancel</Button>
   <Button variant={danger ? 'danger' : 'primary'} type="submit" form="app-form">{label}</Button>
@@ -3221,7 +3264,7 @@
     <div
       class={[
         'mx-auto flex max-w-400 flex-col gap-(--gap-group) p-6',
-        tab === 'overview' && view === 'filled' && '@3xl:h-full @3xl:min-h-192'
+        tab === 'overview' && filled() && '@3xl:h-full @3xl:min-h-192'
       ]}
     >
       <div class="flex flex-col gap-4">
@@ -3237,10 +3280,14 @@
           leading={picture ? leading : undefined}
           {badges}
           {actions}
-          facts={tab === 'overview' && (live || view === 'loading') ? facts : undefined}
+          facts={tab === 'overview' && live
+            ? view === 'loading'
+              ? waitingFacts
+              : facts
+            : undefined}
         />
       </div>
-      {#if view === 'loading' || live}
+      {#if live}
         <Tabs
           class="max-w-full self-start"
           label="App sections"
@@ -3250,38 +3297,35 @@
         />
       {/if}
       {#if view === 'loading'}
-        <div
-          class="grid gap-4 @3xl:grid-cols-[minmax(0,1.618fr)_minmax(21rem,1fr)]"
-          role="status"
-          aria-label="Loading {name}"
-        >
-          <Skeleton height="36rem" rounded="1.375rem" />
-          <div class="flex flex-col gap-4">
-            <Skeleton height="12rem" rounded="1.375rem" />
-            <Skeleton height="13.5rem" rounded="1.375rem" />
-            <Skeleton height="8.5rem" rounded="1.375rem" />
+        {#if tab === 'overview'}
+          <div
+            class="grid min-w-0 gap-4 @3xl:min-h-145 @3xl:flex-1 @3xl:grid-rows-[minmax(0,1fr)] @3xl:grid-cols-[minmax(0,1.618fr)_minmax(21rem,1fr)]"
+            role="status"
+            aria-label="Loading {name}"
+          >
+            <div class="h-128 min-w-0 @3xl:h-full @3xl:min-h-0">
+              <LogViewer lines={[]} label="{name} logs" toolbar={false} height="100%" loading />
+            </div>
+            <Skeleton class="flex flex-col gap-4 @3xl:min-h-0">{@render vitals()}</Skeleton>
           </div>
-        </div>
+        {:else}
+          <div role="status" aria-label="Loading {name}">
+            <Skeleton class="flex flex-col gap-(--gap-group)">{@render section()}</Skeleton>
+          </div>
+        {/if}
       {:else if view === 'error'}
-        <Alert tone="error" title="The app did not load">
-          Check your connection, then try again. The app keeps running.
-          <div class="mt-3">
-            <CommandSnippet
-              prompt=""
-              label="Copy request"
-              command="GET /apiv1/deployments/d0bca65b 503"
-            />
-          </div>
-          {#snippet actions()}
-            <Button size="sm" onclick={() => retry?.()}>Try again</Button>
-          {/snippet}
-        </Alert>
+        <EmptyState
+          kind="error"
+          title="Couldn't load this app"
+          description="Check your connection, then try again. The app keeps running."
+          onretry={retry}
+        />
       {:else if !live}
         <EmptyState
           title="Nothing deployed yet"
           description="Deploy the main branch of hackclub/hackclub-site to see its pods and logs here."
         >
-          {#snippet icon()}<Box size={22} />{/snippet}
+          {#snippet icon()}<Box />{/snippet}
           <Button
             variant="primary"
             icon={RefreshCw}
@@ -3289,14 +3333,7 @@
             onclick={() => redeploy({ title: 'First deploy' })}>Deploy now</Button
           >
         </EmptyState>
-      {:else if tab === 'overview'}{@render overview()}
-      {:else if tab === 'variables'}{@render variablesTab()}
-      {:else if tab === 'activity'}{@render activityTab()}
-      {:else if tab === 'observe'}{@render observeTab()}
-      {:else if tab === 'files'}{@render filesTab()}
-      {:else if tab === 'network'}{@render networkTab()}
-      {:else if tab === 'security'}{@render securityTab()}
-      {:else}{@render settingsTab()}{/if}
+      {:else}{@render section()}{/if}
     </div>
   </div>
 </Shell>
@@ -3508,7 +3545,9 @@
       maxHeight="24rem"
     />
   {:else}
-    <EmptyState title="No preview for this file" />
+    <EmptyState size="sm" title="No preview for this file">
+      {#snippet icon()}<File />{/snippet}
+    </EmptyState>
   {/if}
 </Dialog>
 

@@ -1,7 +1,6 @@
 <script lang="ts">
-	import { RefreshCw } from '@lucide/svelte';
+	import { Globe, RefreshCw } from '@lucide/svelte';
 	import {
-		Alert,
 		Button,
 		Card,
 		EmptyState,
@@ -12,9 +11,9 @@
 		List,
 		ListRow,
 		RelativeTime,
-		Swap
+		Swap,
+		Icon
 	} from '@orchardlabs/ui';
-	import { Stack } from '$lib/components/ui';
 
 	export interface DnsRow {
 		role: string;
@@ -55,8 +54,20 @@
 		unknown: { kind: 'neutral', label: 'Unverified' }
 	};
 
+	const SAMPLE_ROWS: DnsRow[] = ['dashboard', 'apps', 'registry'].map((role) => ({
+		role,
+		record: `${role}.orchard.example`,
+		probe: `${role}.orchard.example`,
+		label: 'Orchard dashboard',
+		detail: '',
+		verdict: 'ok',
+		addresses: ['192.0.2.10'],
+		expected: [],
+		message: 'Points to this server.'
+	}));
+
 	const stage = $derived(
-		loading
+		loading || (refreshing && !report)
 			? 'loading'
 			: error && !report
 				? 'error'
@@ -70,64 +81,73 @@
 	{#if report}
 		<span class="checked">Checked <RelativeTime date={report.checkedAt} /></span>
 	{/if}
-	<Button variant="secondary" size="sm" icon={RefreshCw} loading={refreshing} onclick={onRefresh}>
+	<Button
+		variant="secondary"
+		size="sm"
+		icon={RefreshCw}
+		loading={refreshing}
+		disabled={loading}
+		onclick={onRefresh}
+	>
 		Check again
 	</Button>
+{/snippet}
+
+{#snippet records(rows: DnsRow[])}
+	<div class="rows">
+		<List inset={false} label="DNS records">
+			{#each rows as row (row.record)}
+				{@const verdict = VERDICT[row.verdict]}
+				<ListRow flush title={row.record}>
+					{#snippet subtitle()}
+						<span class="lines">
+							<span>{row.label}. {row.message}</span>
+							{#if row.addresses.length}
+								<span>Resolves to {row.addresses.join(', ')}</span>
+							{/if}
+							{#if row.verdict !== 'ok' && row.expected.length}
+								<span>Should resolve to {row.expected.join(', ')}</span>
+							{/if}
+							{#if row.probe !== row.record}
+								<span>Checked with {row.probe}</span>
+							{/if}
+						</span>
+					{/snippet}
+					{#snippet trailing()}
+						<StatusBadge meta={statusMeta(verdict.kind, verdict.label)} />
+					{/snippet}
+				</ListRow>
+			{/each}
+		</List>
+	</div>
 {/snippet}
 
 <Card
 	title="DNS"
 	description="Every hostname must point to the same place as the dashboard, or it can't get a certificate."
-	actions={stage === 'ready' ? headerActions : undefined}
+	actions={stage === 'ready' || stage === 'loading' ? headerActions : undefined}
 >
 	<Swap key={stage}>
 		{#if stage === 'loading'}
-			<Stack gap="sm">
-				<Skeleton height="3.25rem" />
-				<Skeleton height="3.25rem" />
-			</Stack>
+			<span class="sr-only" role="status">Checking DNS</span>
+			<Skeleton>{@render records(SAMPLE_ROWS)}</Skeleton>
 		{:else if stage === 'error'}
-			<Alert tone="error" title="Couldn't check DNS">
-				{error}
-				{#snippet actions()}
-					<Button variant="secondary" size="sm" loading={refreshing} onclick={onRefresh}>
-						Try again
-					</Button>
-				{/snippet}
-			</Alert>
+			<EmptyState
+				kind="error"
+				size="sm"
+				title="Couldn't check DNS"
+				description={error ?? undefined}
+				onretry={onRefresh}
+			/>
 		{:else if stage === 'empty'}
-			<EmptyState title="No domain to check">
-				<Button variant="secondary" icon={RefreshCw} loading={refreshing} onclick={onRefresh}>
+			<EmptyState size="sm" title="No domain to check">
+				{#snippet icon()}<Icon icon={Globe} />{/snippet}
+				<Button size="sm" icon={RefreshCw} loading={refreshing} onclick={onRefresh}>
 					Check again
 				</Button>
 			</EmptyState>
 		{:else if report}
-			<div class="rows">
-				<List inset={false} label="DNS records">
-					{#each report.rows as row (row.record)}
-						{@const verdict = VERDICT[row.verdict]}
-						<ListRow flush title={row.record}>
-							{#snippet subtitle()}
-								<span class="lines">
-									<span>{row.label}. {row.message}</span>
-									{#if row.addresses.length}
-										<span>Resolves to {row.addresses.join(', ')}</span>
-									{/if}
-									{#if row.verdict !== 'ok' && row.expected.length}
-										<span>Should resolve to {row.expected.join(', ')}</span>
-									{/if}
-									{#if row.probe !== row.record}
-										<span>Checked with {row.probe}</span>
-									{/if}
-								</span>
-							{/snippet}
-							{#snippet trailing()}
-								<StatusBadge meta={statusMeta(verdict.kind, verdict.label)} />
-							{/snippet}
-						</ListRow>
-					{/each}
-				</List>
-			</div>
+			{@render records(report.rows)}
 		{/if}
 	</Swap>
 </Card>

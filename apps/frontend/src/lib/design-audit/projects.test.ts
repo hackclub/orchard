@@ -23,7 +23,7 @@ type Kept = Partial<Record<(typeof COUNT_KEYS)[number], { count: number; why: st
 const KEPT: Record<string, Kept> = {
 	[`${ROUTES}/projects/[projectSlug]/compose-stacks/new/+page.svelte`]: {
 		legacyTokens: {
-			count: 21,
+			count: 14,
 			why: 'old names, most of which app.css now points at library tokens'
 		},
 		rawControls: {
@@ -33,7 +33,7 @@ const KEPT: Record<string, Kept> = {
 	},
 	[`${ROUTES}/projects/[projectSlug]/templates/+page.svelte`]: {
 		legacyTokens: {
-			count: 26,
+			count: 23,
 			why: 'old names, most of which app.css now points at library tokens'
 		},
 		rawControls: {
@@ -43,7 +43,7 @@ const KEPT: Record<string, Kept> = {
 	},
 	[`${ROUTES}/projects/[projectSlug]/templates/new/+page.svelte`]: {
 		legacyTokens: {
-			count: 36,
+			count: 35,
 			why: 'old names, most of which app.css now points at library tokens'
 		},
 		rawControls: {
@@ -77,12 +77,8 @@ const KEPT: Record<string, Kept> = {
 	},
 	[`${ROUTES}/workspaces/[wsSlug]/+page.svelte`]: {
 		legacyTokens: {
-			count: 36,
+			count: 31,
 			why: 'old names, most of which app.css now points at library tokens'
-		},
-		legacyClasses: {
-			count: 10,
-			why: 'the .skeleton loading header and project cards have their own shimmer, which Skeleton replaces with a different animation and fill'
 		},
 		rawControls: {
 			count: 1,
@@ -95,12 +91,8 @@ const KEPT: Record<string, Kept> = {
 			why: 'six --pj-color status greens, ambers and reds for light and dark match no --status token'
 		},
 		legacyTokens: {
-			count: 37,
+			count: 34,
 			why: 'old names, most of which app.css now points at library tokens'
-		},
-		legacyClasses: {
-			count: 12,
-			why: 'the .skeleton loading header and deployment cards have their own shimmer, which Skeleton replaces with a different animation and fill'
 		},
 		rawControls: {
 			count: 1,
@@ -113,12 +105,8 @@ const KEPT: Record<string, Kept> = {
 			why: 'the violet, blue, green and amber category colours are fixed in both schemes, and the white .tpl-cat-active label is antialiased differently as --on-solid'
 		},
 		legacyTokens: {
-			count: 32,
+			count: 27,
 			why: 'old names, most of which app.css now points at library tokens'
-		},
-		legacyClasses: {
-			count: 12,
-			why: 'the .skeleton loading search, pills and template cards have their own shimmer, which Skeleton replaces with a different animation and fill'
 		},
 		rawControls: {
 			count: 5,
@@ -131,8 +119,8 @@ const KEPT: Record<string, Kept> = {
 			why: 'old names, most of which app.css now points at library tokens'
 		},
 		legacyClasses: {
-			count: 10,
-			why: 'the .skeleton loading form and the .input description have a different shimmer and focus ring from Skeleton and Textarea'
+			count: 1,
+			why: 'the .input description has a different focus ring from Textarea'
 		},
 		rawControls: {
 			count: 2,

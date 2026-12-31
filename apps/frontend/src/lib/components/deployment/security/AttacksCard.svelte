@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { createQuery } from '@tanstack/svelte-query';
 	import { apiFetch } from '$lib/stores';
-	import { ScrollText } from '@lucide/svelte';
-	import { Button, EmptyState, Widget, List, ListRow, Icon } from '@orchardlabs/ui';
+	import { Network, ScrollText } from '@lucide/svelte';
+	import { Button, EmptyState, Skeleton, Widget, List, ListRow, Icon } from '@orchardlabs/ui';
 	import MetricPanel from '$lib/components/patterns/MetricPanel.svelte';
 	import type { ChartSeries } from '$lib/components/ui/time-chart';
 
@@ -37,7 +37,23 @@
 
 	let now = $state(Date.now());
 
-	const query = createQuery<Report | null>(() => ({
+	const SAMPLE: ChartSeries[] = [
+		{
+			id: 'sample',
+			label: 'Sample',
+			points: Array.from({ length: 24 }, (_, i) => ({
+				x: Date.now() - DAY + (i * DAY) / 24,
+				y: 4 + (i % 3)
+			}))
+		}
+	];
+	const SAMPLE_SOURCES: Source[] = ['10.0.0.101', '10.0.0.102', '10.0.0.103'].map((ip) => ({
+		ip,
+		count: 100,
+		kinds: ['scanner']
+	}));
+
+	const query = createQuery<Report>(() => ({
 		queryKey: ['attacks', deploymentId],
 		enabled: !!deploymentId && active,
 		staleTime: 60_000,
@@ -47,7 +63,11 @@
 			const res = await apiFetch(
 				`/apiv1/deployments/${deploymentId}/security/attacks?start=${end - DAY}&end=${end}`
 			);
-			return res.ok ? ((await res.json()) as Report) : null;
+			if (!res.ok) {
+				const body = await res.json().catch(() => null);
+				throw new Error(body?.message || `HTTP ${res.status}`);
+			}
+			return (await res.json()) as Report;
 		}
 	}));
 
@@ -76,6 +96,42 @@
 	</span>
 {/snippet}
 
+{#snippet board(shown: ChartSeries[], sources: Source[])}
+	<div class="attacks">
+		<MetricPanel
+			title="Attack attempts"
+			info="Requests that probed for secrets or admin pages, carried injection payloads, guessed passwords or flooded the app, from its access logs."
+			series={shown}
+			from={now - DAY}
+			to={now}
+			format={count}
+			mode="stacked"
+			modes={['stacked']}
+			sum
+			headline={total ? { value: `${count(total)} in 24h`, tone: 'warning' } : undefined}
+			empty="No attack attempts in the last 24 hours"
+		/>
+		<Widget title="Top sources">
+			{#if sources.length}
+				<List inset={false} label="Top sources">
+					{#each sources as source (source.hidden ? 'hidden' : source.ip)}
+						<ListRow flush title={source.hidden ? 'Hidden by the load balancer' : source.ip}>
+							{#snippet subtitle()}{@render kinds(source)}{/snippet}
+							{#snippet trailing()}
+								<span class="count">{count(source.count)}</span>
+							{/snippet}
+						</ListRow>
+					{/each}
+				</List>
+			{:else}
+				<EmptyState size="sm" title="No sources in the last 24 hours">
+					{#snippet icon()}<Icon icon={Network} />{/snippet}
+				</EmptyState>
+			{/if}
+		</Widget>
+	</div>
+{/snippet}
+
 {#if report?.recorded === false}
 	{#if hasDomains}
 		<Widget>
@@ -89,37 +145,19 @@
 		</Widget>
 	{/if}
 {:else if report}
-	<div class="attacks">
-		<MetricPanel
-			title="Attack attempts"
-			info="Requests that probed for secrets or admin pages, carried injection payloads, guessed passwords or flooded the app, from its access logs."
-			{series}
-			from={now - DAY}
-			to={now}
-			format={count}
-			mode="stacked"
-			modes={['stacked']}
-			sum
-			headline={total ? { value: `${count(total)} in 24h`, tone: 'warning' } : undefined}
-			empty="No attack attempts in the last 24 hours"
+	{@render board(series, report.topSources)}
+{:else if hasDomains && query.isError}
+	<Widget>
+		<EmptyState
+			kind="error"
+			title="Couldn't load attack attempts"
+			description={query.error instanceof Error ? query.error.message : undefined}
+			onretry={() => query.refetch()}
 		/>
-		<Widget title="Top sources">
-			{#if report.topSources.length}
-				<List inset={false} label="Top sources">
-					{#each report.topSources as source (source.hidden ? 'hidden' : source.ip)}
-						<ListRow flush title={source.hidden ? 'Hidden by the load balancer' : source.ip}>
-							{#snippet subtitle()}{@render kinds(source)}{/snippet}
-							{#snippet trailing()}
-								<span class="count">{count(source.count)}</span>
-							{/snippet}
-						</ListRow>
-					{/each}
-				</List>
-			{:else}
-				<p class="empty">No source stands out.</p>
-			{/if}
-		</Widget>
-	</div>
+	</Widget>
+{:else if hasDomains}
+	<span class="sr-only" role="status">Loading attack attempts</span>
+	<Skeleton>{@render board(SAMPLE, SAMPLE_SOURCES)}</Skeleton>
 {/if}
 
 <style>
@@ -157,13 +195,5 @@
 		font-weight: var(--weight-medium);
 		font-variant-numeric: tabular-nums;
 		--rond: var(--rond-data);
-	}
-	.empty {
-		color: var(--text-muted);
-		font-size: var(--text-footnote);
-	}
-	.empty {
-		margin: 0;
-		padding: var(--space-4) 0;
 	}
 </style>

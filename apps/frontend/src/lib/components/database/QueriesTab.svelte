@@ -25,7 +25,6 @@
 		Dialog,
 		EmptyState,
 		SegmentedControl,
-		Skeleton,
 		Table,
 		type TableColumn,
 		type TableSort,
@@ -40,7 +39,7 @@
 	let {
 		database,
 		stats,
-		loading,
+		error = null,
 		refreshing,
 		resetting,
 		enabling,
@@ -48,11 +47,12 @@
 		onRefresh,
 		onReset,
 		onEnable,
+		onClearSearch,
 		header = true
 	}: {
 		database: DatabaseDetail;
 		stats: QueryStatsPayload | null;
-		loading: boolean;
+		error?: string | null;
 		refreshing: boolean;
 		resetting: boolean;
 		enabling: boolean;
@@ -60,8 +60,21 @@
 		onRefresh: () => void;
 		onReset: () => void;
 		onEnable: () => void;
+		onClearSearch: () => void;
 		header?: boolean;
 	} = $props();
+
+	const SAMPLE: QueryStat[] = [5, 4, 3, 2, 1].map((n) => ({
+		id: `sample-${n}`,
+		query: 'select id, name, created_at from accounts where team_id = $1',
+		calls: 1200 * n,
+		total_ms: 2400 * n,
+		mean_ms: 2.4 * n,
+		max_ms: 48 * n,
+		rows: 1800 * n,
+		blks_hit: 984,
+		blks_read: 16
+	}));
 
 	let sort = $state<TableSort | null>({ id: 'total_ms', dir: 'desc' });
 	let picked = $state<QueryStat | null>(null);
@@ -92,8 +105,11 @@
 		return `${v.toFixed(1)}%`;
 	}
 
+	const waiting = $derived(!stats);
 	const queries = $derived(stats?.queries ?? []);
-	const grandTotal = $derived(queries.reduce((a, q) => a + (Number(q.total_ms) || 0), 0));
+	const grandTotal = $derived(
+		(stats ? queries : SAMPLE).reduce((a, q) => a + (Number(q.total_ms) || 0), 0)
+	);
 
 	const visible = $derived.by(() => {
 		const term = querySearch.trim().toLowerCase();
@@ -155,16 +171,23 @@
 {/snippet}
 
 {#snippet noMatches()}
-	<EmptyState
-		title={querySearch ? 'No queries match' : 'No queries recorded yet'}
-		description={querySearch
-			? undefined
-			: 'Queries show up here once something connects and runs them.'}
-	>
-		{#if querySearch}
-			<Button variant="secondary" size="sm" onclick={() => (querySearch = '')}>Clear filter</Button>
-		{/if}
-	</EmptyState>
+	{#if querySearch.trim() && queries.length}
+		<EmptyState
+			kind="filtered"
+			size="sm"
+			title="No queries match “{querySearch.trim()}”"
+			clearLabel="Clear search"
+			onclear={onClearSearch}
+		/>
+	{:else}
+		<EmptyState
+			size="sm"
+			title="No queries recorded yet"
+			description="Queries show up here once something connects and runs them."
+		>
+			{#snippet icon()}<Icon icon={Timer} />{/snippet}
+		</EmptyState>
+	{/if}
 {/snippet}
 
 {#snippet controls()}
@@ -179,23 +202,29 @@
 		>
 			{#snippet icon()}<Icon icon={Timer} />{/snippet}
 		</EmptyState>
-	{:else if loading && !stats}
-		<div class="loading" aria-busy="true">
-			{#each [0, 1, 2, 3, 4] as i (i)}
-				<Skeleton height="2.75rem" />
-			{/each}
-		</div>
-	{:else if !stats || !stats.installed}
+	{:else if !stats && error}
+		<EmptyState
+			kind="error"
+			title="Couldn't load query statistics"
+			description={error}
+			onretry={onRefresh}
+		/>
+	{:else if stats && !stats.installed}
 		<EmptyState
 			title="Query statistics are off"
 			description="Enabling pg_stat_statements records how long every query takes and restarts the database once."
 		>
 			{#snippet icon()}<Icon icon={Timer} />{/snippet}
-			<Button variant="primary" size="sm" loading={enabling} onclick={onEnable}>Enable</Button>
+			<Button variant="primary" loading={enabling} onclick={onEnable}>Enable statistics</Button>
 		</EmptyState>
 	{:else}
 		{#if header}
-			<SectionTitle title="Query performance" size="md" count={visible.length} actions={controls} />
+			<SectionTitle
+				title="Query performance"
+				size="md"
+				count={waiting ? undefined : visible.length}
+				actions={controls}
+			/>
 		{/if}
 		<div class="lenses">
 			<SegmentedControl
@@ -210,6 +239,8 @@
 			label={tableLabel}
 			{columns}
 			rows={visible}
+			loading={waiting}
+			sample={SAMPLE}
 			{cell}
 			bind:sort
 			rowKey={(q) => q.id}
@@ -235,11 +266,6 @@
 	}
 	.lenses {
 		display: flex;
-	}
-	.loading {
-		display: flex;
-		flex-direction: column;
-		gap: var(--gap-hint);
 	}
 	.sql {
 		display: block;

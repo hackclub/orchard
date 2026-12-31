@@ -4,7 +4,6 @@
     Alert,
     Button,
     Card,
-    CommandSnippet,
     ConfirmDialog,
     Dialog,
     Dropdown,
@@ -201,7 +200,7 @@
     const wanted = TABS.find((item) => item.id === params.get('tab'));
     if (wanted) tab = wanted.id;
     const run = runs.find((item) => String(item.number) === params.get('run'));
-    if (run) openRun(run);
+    if (run && ready) openRun(run);
   });
 
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -357,8 +356,128 @@
 
 {#snippet noRuns()}
   <EmptyState title="No runs yet" description="Each run shows up here with its steps and logs.">
+    {#snippet icon()}<History />{/snippet}
     <Button variant="primary" onclick={runNow}>Run now</Button>
   </EmptyState>
+{/snippet}
+
+{#snippet schedule()}
+  <ScheduleBadge scheduleCron={job.scheduleCron} timeZone="UTC" enabled={job.enabled} />
+{/snippet}
+
+{#snippet about()}
+  <p class="mt-1 text-callout wrap-anywhere text-muted">
+    {job.project}{job.description ? ` · ${job.description}` : ''}
+  </p>
+{/snippet}
+
+{#snippet section()}
+  {#if tab === 'overview'}
+    <div class="grid gap-4">
+      <Card title="Pipeline">
+        <StepPipeline
+          steps={job.steps.map((step, i) => ({
+            stepOrder: i,
+            name: nameOf(step, i),
+            type: step.type,
+            summary: summaryOf(step)
+          }))}
+        />
+      </Card>
+      <div class="grid gap-4 @xl:grid-cols-2">
+        <Card title="Latest run">
+          {#snippet actions()}
+            {#if latest}
+              <Button size="sm" variant="ghost" onclick={() => openRun(latest)}>View run</Button>
+            {/if}
+          {/snippet}
+          {#if latest}
+            <div class="flex items-center gap-2 text-caption text-muted tabular-nums">
+              <span>#{latest.number}</span>
+              {@render runBadge(latest.status)}
+              {#if active}
+                <LiveDuration startedAt={latest.startedAt} />
+              {:else}
+                <span>{timeAgo(latest.startedAt)}</span>
+              {/if}
+            </div>
+          {:else}
+            <EmptyState size="sm" title="No runs yet">
+              {#snippet icon()}<History />{/snippet}
+            </EmptyState>
+          {/if}
+        </Card>
+        {#if job.scheduleCron && job.enabled && job.next}
+          <Card title="Next run">
+            <p class="flex items-center gap-2 text-callout text-fg">
+              <CalendarClock size={14} />
+              {job.next}
+            </p>
+          </Card>
+        {/if}
+      </div>
+    </div>
+  {:else if tab === 'runs'}
+    {#if runs.length === 0}
+      <Card>{@render noRuns()}</Card>
+    {:else}
+      <Table
+        label="Runs"
+        {columns}
+        rows={runs}
+        rowKey={(run) => run.id}
+        rowLabel={(run) => `Run #${run.number}`}
+        onRowClick={openRun}
+      >
+        {#snippet cell(run, column)}
+          {#if column.id === 'run'}
+            #{run.number}
+          {:else if column.id === 'status'}
+            {@render runBadge(run.status)}
+          {:else if column.id === 'trigger'}
+            {run.trigger}
+          {:else if column.id === 'started'}
+            {timeAgo(run.startedAt)}
+          {:else if column.id === 'duration'}
+            <LiveDuration startedAt={run.startedAt} finishedAt={run.finishedAt} />
+          {:else}
+            <StepDots steps={run.steps} />
+          {/if}
+        {/snippet}
+      </Table>
+    {/if}
+  {:else}
+    <div class="grid gap-4">
+      <JobForm
+        bind:name={draft.name}
+        bind:description={draft.description}
+        bind:scheduleCron={draft.scheduleCron}
+        bind:concurrencyPolicy={draft.concurrencyPolicy}
+        bind:steps={draft.steps}
+        deployments={DEPLOYMENTS}
+      />
+      {#if settingsError}<Alert tone="error">{settingsError}</Alert>{/if}
+      <div><Button variant="primary" onclick={save}>Save changes</Button></div>
+      <Card
+        title="Move this job"
+        description="Move this job to another project in this organization."
+      >
+        {#snippet actions()}
+          <Button icon={FolderInput} onclick={openMove}>Move job</Button>
+        {/snippet}
+      </Card>
+      <Card
+        title="Delete this job"
+        description="Removes the schedule and every run in its history."
+      >
+        {#snippet actions()}
+          <Button variant="danger" icon={Trash2} onclick={() => (deleting = true)}>
+            Delete job
+          </Button>
+        {/snippet}
+      </Card>
+    </div>
+  {/if}
 {/snippet}
 
 <Shell active="jobs">
@@ -419,57 +538,47 @@
             >
               {job.name}
             </h1>
-            {#if ready && !deleted}
-              <ScheduleBadge scheduleCron={job.scheduleCron} timeZone="UTC" enabled={job.enabled} />
+            {#if view === 'loading'}
+              <Skeleton>{@render schedule()}</Skeleton>
+            {:else if ready && !deleted}
+              {@render schedule()}
             {/if}
           </div>
-          {#if ready && !deleted}
-            <p class="mt-1 text-callout wrap-anywhere text-muted">
-              {job.project}{job.description ? ` · ${job.description}` : ''}
-            </p>
+          {#if view === 'loading'}
+            <Skeleton>{@render about()}</Skeleton>
+          {:else if ready && !deleted}
+            {@render about()}
           {/if}
         </div>
-        {#if ready && !deleted}
+        {#if view !== 'error' && !deleted}
           <div class="flex items-center gap-2.5">
             {#if job.scheduleCron}
-              <Button icon={job.enabled ? Pause : Play} onclick={togglePause}>
+              <Button icon={job.enabled ? Pause : Play} disabled={!ready} onclick={togglePause}>
                 {job.enabled ? 'Pause' : 'Resume'}
               </Button>
             {/if}
             {#if active}
               <Button variant="danger" icon={Square} onclick={cancel}>Cancel run</Button>
             {:else}
-              <Button variant="primary" icon={Play} onclick={runNow}>Run now</Button>
+              <Button variant="primary" icon={Play} disabled={!ready} onclick={runNow}
+                >Run now</Button
+              >
             {/if}
           </div>
         {/if}
       </div>
 
-      {#if view === 'loading'}
-        <div class="grid gap-4">
-          <Skeleton width="18rem" height="2.125rem" rounded="0.75rem" />
-          <Skeleton height="14rem" rounded="0.875rem" />
-          <div class="grid gap-4 @xl:grid-cols-2">
-            <Skeleton height="6.75rem" rounded="0.875rem" />
-            <Skeleton height="6.75rem" rounded="0.875rem" />
-          </div>
-        </div>
-      {:else if view === 'error'}
-        <Alert tone="error" title="Job did not load">
-          <div class="grid gap-3">
-            <p>Check your connection, then try again. Its schedule is not affected.</p>
-            <CommandSnippet
-              command="GET /apiv1/jobs/952fb737-0d6a-45a9-893d-e28fe9747f53 503"
-              prompt=""
-              label="Copy request"
-              wrap
-            />
-          </div>
-          {#snippet actions()}<Button size="sm" onclick={retry}>Try again</Button>{/snippet}
-        </Alert>
+      {#if view === 'error'}
+        <EmptyState
+          kind="error"
+          title="Couldn't load this job"
+          description="Check your connection, then try again. Its schedule is not affected."
+          onretry={retry}
+        />
       {:else if deleted}
         <Card>
           <EmptyState title="Job deleted" description="Its schedule and run history are gone.">
+            {#snippet icon()}<Trash2 />{/snippet}
             <Button variant="primary" href="/screens/jobs">Back to jobs</Button>
           </EmptyState>
         </Card>
@@ -478,111 +587,12 @@
           <Tabs variant="toolbar" label="Job" tabs={TABS} bind:value={tab} />
         </div>
 
-        {#if tab === 'overview'}
-          <div class="grid gap-4">
-            <Card title="Pipeline">
-              <StepPipeline
-                steps={job.steps.map((step, i) => ({
-                  stepOrder: i,
-                  name: nameOf(step, i),
-                  type: step.type,
-                  summary: summaryOf(step)
-                }))}
-              />
-            </Card>
-            <div class="grid gap-4 @xl:grid-cols-2">
-              <Card title="Latest run">
-                {#snippet actions()}
-                  {#if latest}
-                    <Button size="sm" variant="ghost" onclick={() => openRun(latest)}>
-                      View run
-                    </Button>
-                  {/if}
-                {/snippet}
-                {#if latest}
-                  <div class="flex items-center gap-2 text-caption text-muted tabular-nums">
-                    <span>#{latest.number}</span>
-                    {@render runBadge(latest.status)}
-                    {#if active}
-                      <LiveDuration startedAt={latest.startedAt} />
-                    {:else}
-                      <span>{timeAgo(latest.startedAt)}</span>
-                    {/if}
-                  </div>
-                {:else}
-                  <p class="text-callout text-muted">No runs yet</p>
-                {/if}
-              </Card>
-              {#if job.scheduleCron && job.enabled && job.next}
-                <Card title="Next run">
-                  <p class="flex items-center gap-2 text-callout text-fg">
-                    <CalendarClock size={14} />
-                    {job.next}
-                  </p>
-                </Card>
-              {/if}
-            </div>
+        {#if view === 'loading'}
+          <div role="status" aria-label="Loading {job.name}">
+            <Skeleton>{@render section()}</Skeleton>
           </div>
-        {:else if tab === 'runs'}
-          {#if runs.length === 0}
-            <Card>{@render noRuns()}</Card>
-          {:else}
-            <Table
-              label="Runs"
-              {columns}
-              rows={runs}
-              rowKey={(run) => run.id}
-              rowLabel={(run) => `Run #${run.number}`}
-              onRowClick={openRun}
-            >
-              {#snippet cell(run, column)}
-                {#if column.id === 'run'}
-                  #{run.number}
-                {:else if column.id === 'status'}
-                  {@render runBadge(run.status)}
-                {:else if column.id === 'trigger'}
-                  {run.trigger}
-                {:else if column.id === 'started'}
-                  {timeAgo(run.startedAt)}
-                {:else if column.id === 'duration'}
-                  <LiveDuration startedAt={run.startedAt} finishedAt={run.finishedAt} />
-                {:else}
-                  <StepDots steps={run.steps} />
-                {/if}
-              {/snippet}
-            </Table>
-          {/if}
         {:else}
-          <div class="grid gap-4">
-            <JobForm
-              bind:name={draft.name}
-              bind:description={draft.description}
-              bind:scheduleCron={draft.scheduleCron}
-              bind:concurrencyPolicy={draft.concurrencyPolicy}
-              bind:steps={draft.steps}
-              deployments={DEPLOYMENTS}
-            />
-            {#if settingsError}<Alert tone="error">{settingsError}</Alert>{/if}
-            <div><Button variant="primary" onclick={save}>Save changes</Button></div>
-            <Card
-              title="Move this job"
-              description="Move this job to another project in this organization."
-            >
-              {#snippet actions()}
-                <Button icon={FolderInput} onclick={openMove}>Move job</Button>
-              {/snippet}
-            </Card>
-            <Card
-              title="Delete this job"
-              description="Removes the schedule and every run in its history."
-            >
-              {#snippet actions()}
-                <Button variant="danger" icon={Trash2} onclick={() => (deleting = true)}>
-                  Delete job
-                </Button>
-              {/snippet}
-            </Card>
-          </div>
+          {@render section()}
         {/if}
       {/if}
     {/if}

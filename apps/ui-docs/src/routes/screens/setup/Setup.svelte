@@ -4,8 +4,8 @@
     Alert,
     Button,
     CodeBlock,
-    CommandSnippet,
     Dropdown,
+    EmptyState,
     Field,
     FieldGrid,
     Input,
@@ -297,6 +297,18 @@
   {@render other('Skip for now', () => work('Skip for now', () => finish(null), 300))}
 {/snippet}
 
+{#snippet passkey()}
+  <SetupStep
+    title="Create your passkey"
+    text="It stays on this device, and you have no password to remember."
+  >
+    {#snippet actions()}
+      {@render main('Create passkey', addPasskey)}
+      {@render other('Set a password instead', () => (usePassword = true))}
+    {/snippet}
+  </SetupStep>
+{/snippet}
+
 <h1 class="sr-only">Set up Orchard</h1>
 <div class="absolute inset-0 overflow-clip contain-paint" data-allow-clip>
   <SetupScene bind:this={scene} onSettled={() => (ready = true)} />
@@ -308,38 +320,18 @@
       <SetupCard total={ORDER.length - 1} index={ORDER.indexOf(phase)}>
         <Swap key={`${phase}${usePassword}${githubCreated}`}>
           {#if view === 'loading'}
-            <SetupStep title="Loading setup">
-              <div class="grid justify-items-center gap-3" role="status" aria-label="Loading setup">
-                <Skeleton width="14rem" height="0.875rem" />
-                <Skeleton width="10rem" height="0.875rem" />
-                <div class="mt-4 w-full"><Skeleton height="2.5rem" rounded="0.75rem" /></div>
-              </div>
-            </SetupStep>
+            <div role="status" aria-label="Loading setup">
+              <Skeleton>{@render passkey()}</Skeleton>
+            </div>
           {:else if view === 'error'}
-            <SetupStep title="Setup is waiting" fields>
-              <Alert tone="error" title="Setup did not load">
-                Check that the server is running, then try again.
-                <div class="mt-3">
-                  <CommandSnippet
-                    prompt=""
-                    label="Copy request"
-                    command="GET /apiv1/setup/state 503"
-                    wrap
-                  />
-                </div>
-              </Alert>
-              {#snippet actions()}{@render main('Try again', () => retry?.())}{/snippet}
-            </SetupStep>
+            <EmptyState
+              kind="error"
+              title="Couldn't load setup"
+              description="Check that the server is running, then try again."
+              onretry={retry}
+            />
           {:else if phase === 'passkey' && !usePassword}
-            <SetupStep
-              title="Create your passkey"
-              text="It stays on this device, and you have no password to remember."
-            >
-              {#snippet actions()}
-                {@render main('Create passkey', addPasskey)}
-                {@render other('Set a password instead', () => (usePassword = true))}
-              {/snippet}
-            </SetupStep>
+            {@render passkey()}
           {:else if phase === 'passkey'}
             <SetupStep
               title="Set a password"

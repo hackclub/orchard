@@ -1,7 +1,17 @@
 <script lang="ts">
 	import Reveal from '$lib/components/Reveal.svelte';
 	import { fade, presence } from '$lib/utils/transitions';
-	import { Button, Card, Field, Input, Progress, Icon } from '@orchardlabs/ui';
+	import {
+		Alert,
+		Button,
+		Card,
+		EmptyState,
+		Field,
+		Input,
+		Progress,
+		Skeleton,
+		Icon
+	} from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
@@ -20,7 +30,6 @@
 	}
 
 	let workspace = $state<Workspace | null>(null);
-	let loading = $state(true);
 	let submitting = $state(false);
 	let showingProgress = $state(false);
 	let error = $state<string | null>(null);
@@ -131,7 +140,6 @@
 	}
 
 	async function fetchWorkspace() {
-		loading = true;
 		error = null;
 
 		try {
@@ -142,8 +150,6 @@
 			workspace = await response.json();
 		} catch (e) {
 			error = e instanceof Error ? e.message : "Couldn't load workspace";
-		} finally {
-			loading = false;
 		}
 	}
 
@@ -216,6 +222,10 @@
 	});
 </script>
 
+{#snippet lead(place: string)}
+	<p class="mt-2 text-body" style="color: var(--surface-muted);">Create a new project in {place}</p>
+{/snippet}
+
 <div class="relative min-h-full">
 	<div class="px-(--page-gutter) py-6">
 		<button
@@ -230,54 +240,25 @@
 		</button>
 
 		{#if error}
-			<div class="alert alert-error mb-6">{error}</div>
-		{/if}
-
-		{#if loading}
-			<div class="page-measure [--page-w:42rem] space-y-6">
-				<Card padding="lg">
-					<div
-						class="skeleton"
-						style="width: 3rem; height: 0.75rem; margin-bottom: var(--space-2);"
-					></div>
-					<div
-						class="skeleton"
-						style="width: 10rem; height: 1.5rem; margin-bottom: var(--space-2);"
-					></div>
-					<div class="skeleton" style="width: 14rem; height: 0.875rem;"></div>
-				</Card>
-				<Card padding="lg">
-					<div style="display: flex; flex-direction: column; gap: var(--gap-group);">
-						{#each [1, 2, 3] as n (n)}
-							<div>
-								<div
-									class="skeleton"
-									style="width: 6rem; height: 0.875rem; margin-bottom: var(--space-2);"
-								></div>
-								<div
-									class="skeleton"
-									style="width: 100%; height: var(--space-10); border-radius: var(--radius-control); corner-shape: var(--corner-capsule);"
-								></div>
-							</div>
-						{/each}
-					</div>
-				</Card>
-			</div>
-		{:else if workspace}
+			<EmptyState kind="error" title="Couldn't load this workspace" onretry={fetchWorkspace} />
+		{:else}
 			<div class="page-measure flex [--page-w:42rem] flex-col gap-6">
 				<Card padding="lg">
 					<p class="text-caption font-medium" style="color: var(--surface-muted);">Create</p>
 					<h1 class="mt-1 text-title-1 font-semibold" style="color: var(--center-channel-color);">
 						New project
 					</h1>
-					<p class="mt-2 text-body" style="color: var(--surface-muted);">
-						Create a new project in {workspace.name}
-					</p>
+					{#if workspace}
+						{@render lead(workspace.name)}
+					{:else}
+						<span class="sr-only" role="status">Loading workspace</span>
+						<Skeleton>{@render lead('this workspace')}</Skeleton>
+					{/if}
 				</Card>
 
 				{#if formError}
 					<Reveal>
-						<div class="alert alert-error">{formError}</div>
+						<Alert tone="error">{formError}</Alert>
 					</Reveal>
 				{/if}
 
@@ -316,7 +297,7 @@
 									class="input"></textarea>
 							</Field>
 
-							{#if slug && workspace.organization}
+							{#if slug && workspace?.organization}
 								<div
 									in:presence
 									out:presence
@@ -341,7 +322,12 @@
 								<Button variant="secondary" href="/{orgSlug}/workspaces/{workspaceSlug}">
 									Cancel
 								</Button>
-								<Button variant="primary" onclick={submit} loading={submitting}>
+								<Button
+									variant="primary"
+									onclick={submit}
+									loading={submitting}
+									disabled={!workspace}
+								>
 									Create project
 								</Button>
 							</div>

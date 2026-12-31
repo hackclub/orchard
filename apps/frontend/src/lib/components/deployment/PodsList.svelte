@@ -1,7 +1,12 @@
+<script lang="ts" module>
+	export const lastSheet = { height: 0 };
+</script>
+
 <script lang="ts">
 	import Reveal from '$lib/components/Reveal.svelte';
 	import { rowMotion } from '$lib/utils/rows.svelte';
 	import {
+		Boxes,
 		Copy,
 		Ellipsis,
 		FileText,
@@ -13,6 +18,7 @@
 	} from '@lucide/svelte';
 	import {
 		Button,
+		EmptyState,
 		Menu,
 		MenuItem,
 		MenuSeparator,
@@ -220,7 +226,7 @@
 	const tallest = $derived(rows.find((r) => r.exit) ?? rows[0]);
 	let reserve = $state<ResizeObserverSize[]>();
 	$effect(() => {
-		if (reserve) sheetHeight = reserve[0].blockSize;
+		if (reserve) sheetHeight = lastSheet.height = reserve[0].blockSize;
 	});
 
 	const statsOf = (r?: Row) => [
@@ -377,7 +383,13 @@
 		</Reveal>
 	{:else}
 		<Reveal>
-			<p class="empty">Pods show up here once the first one is scheduled.</p>
+			<EmptyState
+				size="sm"
+				title="No pods yet"
+				description="Pods show up here once the first one is scheduled."
+			>
+				{#snippet icon()}<Boxes />{/snippet}
+			</EmptyState>
 		</Reveal>
 	{/if}
 	<div class="reserve" aria-hidden="true" inert bind:borderBoxSize={reserve}>
@@ -517,6 +529,7 @@
 		color: var(--island-tone);
 	}
 	.reserve {
+		opacity: 0;
 		position: absolute;
 		inset: 0 0 auto;
 		padding: var(--card-pad);
@@ -583,9 +596,5 @@
 	}
 	.acts > :global(*) {
 		flex: 1 1 auto;
-	}
-	.empty {
-		font-size: var(--text-callout);
-		color: var(--text-muted);
 	}
 </style>

@@ -1,12 +1,11 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
   import {
-    Alert,
     AuthShell,
     Button,
     CodeInput,
-    CommandSnippet,
     Divider,
+    EmptyState,
     Field,
     Input,
     List,
@@ -23,7 +22,8 @@
 
   const HOST = 'orchard.my';
   const RIGHT_CODE = '424242';
-  const seed = () => (view === 'filled' ? [{ id: 'hackclub', name: 'Hack Club' }] : []);
+  const seed = () =>
+    view === 'filled' || view === 'loading' ? [{ id: 'hackclub', name: 'Hack Club' }] : [];
   const providers = seed();
 
   type Step = 'start' | 'choose' | 'passkey' | 'code' | 'done';
@@ -126,6 +126,53 @@
   </header>
 {/snippet}
 
+{#snippet options()}
+  {#each providers as provider (provider.id)}
+    {#if view === 'loading'}
+      <span class="sr-only" role="status">Loading sign-in options</span>
+      <Skeleton height="var(--control-lg)" rounded="var(--radius-pill)" />
+    {:else}
+      <Button
+        variant="primary"
+        size="lg"
+        class="w-full"
+        loading={busy === 'provider'}
+        onclick={() => work('provider', land)}>Continue with {provider.name}</Button
+      >
+    {/if}
+  {/each}
+  {#if providers.length}<Divider label="or" />{/if}
+  <form
+    class="grid gap-3"
+    novalidate
+    onsubmit={(event) => {
+      event.preventDefault();
+      continueWithEmail();
+    }}
+  >
+    <Field label="Email" error={fault}>
+      <Input
+        type="email"
+        name="email"
+        size="lg"
+        placeholder="you@example.com"
+        autocomplete="email webauthn"
+        autofocus={returned}
+        error={!!fault}
+        bind:value={email}
+        oninput={() => (fault = null)}
+      />
+    </Field>
+    <Button
+      type="submit"
+      size="lg"
+      class="w-full"
+      variant={providers.length ? 'secondary' : 'primary'}
+      loading={busy === 'check'}>Continue</Button
+    >
+  </form>
+{/snippet}
+
 <AuthShell bloom={landed} {landed}>
   {#snippet wordmark()}<img src="/screens/orchard.svg" alt="Orchard" />{/snippet}
   {#snippet headline()}sign in to <em class="logotype">Orchard</em>.{/snippet}
@@ -134,66 +181,14 @@
     {#if step === 'start'}
       {@render head('Sign in', HOST)}
       {#if view === 'error'}
-        <Alert tone="error" title="Sign in did not load">
-          Check your connection, then try again.
-          <div class="mt-3">
-            <CommandSnippet
-              prompt=""
-              label="Copy request"
-              command="GET /apiv1/auth/providers 503"
-              wrap
-            />
-          </div>
-          {#snippet actions()}<Button size="sm" onclick={retry}>Try again</Button>{/snippet}
-        </Alert>
-      {:else if view === 'loading'}
-        <div class="grid gap-4" role="status" aria-label="Loading sign-in options">
-          <Skeleton height="2.5rem" rounded="0.75rem" />
-          <Divider label="or" />
-          <Skeleton height="1.125rem" width="3rem" />
-          <Skeleton height="2.5rem" rounded="0.75rem" />
-          <Skeleton height="2.5rem" rounded="0.75rem" />
-        </div>
+        <EmptyState
+          kind="error"
+          title="Couldn't load sign-in options"
+          description="Check your connection, then try again."
+          onretry={retry}
+        />
       {:else}
-        {#each providers as provider (provider.id)}
-          <Button
-            variant="primary"
-            size="lg"
-            class="w-full"
-            loading={busy === 'provider'}
-            onclick={() => work('provider', land)}>Continue with {provider.name}</Button
-          >
-        {/each}
-        {#if providers.length}<Divider label="or" />{/if}
-        <form
-          class="grid gap-3"
-          novalidate
-          onsubmit={(event) => {
-            event.preventDefault();
-            continueWithEmail();
-          }}
-        >
-          <Field label="Email" error={fault}>
-            <Input
-              type="email"
-              name="email"
-              size="lg"
-              placeholder="you@example.com"
-              autocomplete="email webauthn"
-              autofocus={returned}
-              error={!!fault}
-              bind:value={email}
-              oninput={() => (fault = null)}
-            />
-          </Field>
-          <Button
-            type="submit"
-            size="lg"
-            class="w-full"
-            variant={providers.length ? 'secondary' : 'primary'}
-            loading={busy === 'check'}>Continue</Button
-          >
-        </form>
+        {@render options()}
       {/if}
     {:else if step === 'choose'}
       {@render head('Choose how to sign in', '', address)}

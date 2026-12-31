@@ -142,7 +142,7 @@ test('Escape closes a log with no matching lines', async ({ page }) => {
   const log = surface(page, 'Log viewer');
   await log.getByRole('button', { name: /^Expand/ }).click();
   await log.getByRole('textbox', { name: 'Filter logs' }).fill('nothing here');
-  await log.getByRole('button', { name: 'Clear filters' }).focus();
+  await log.getByRole('button', { name: 'Clear search' }).focus();
   await page.keyboard.press('Escape');
   await expect(log.getByRole('button', { name: /^Expand/ })).toBeVisible();
 });

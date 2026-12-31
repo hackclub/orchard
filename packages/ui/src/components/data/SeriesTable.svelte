@@ -4,6 +4,7 @@
   import { lift, reflow } from '../../motion/index';
   import { appear, onLost, vanish } from './chart-motion.svelte';
   import { arriveCells, departCells } from './list-motion';
+  import EmptyState from '../content/EmptyState.svelte';
   import Input from '../forms/Input.svelte';
   import { tip } from '../overlays/tip.svelte';
   import type { SeriesRow, SeriesTableProps } from './types';
@@ -29,6 +30,7 @@
   const FILTER_AT = 6;
 
   let query = $state('');
+  let search = $state<HTMLInputElement | null>(null);
   let sorted = $state<{ by: Column; down: boolean } | null>(null);
 
   const filters = $derived(rows.length > FILTER_AT);
@@ -73,6 +75,11 @@
     const first = by !== 'label';
     sorted =
       sorted?.by !== by ? { by, down: first } : sorted.down === first ? { by, down: !first } : null;
+  }
+
+  function clear() {
+    query = '';
+    search?.focus();
   }
 
   function show(id: string) {
@@ -128,6 +135,7 @@
         label="Search series"
         placeholder="Search"
         bind:value={query}
+        bind:element={search}
       />
     </div>
   {/if}
@@ -206,7 +214,13 @@
       {/key}
     </table>
   {:else}
-    <p class="none">No series match "{query.trim()}"</p>
+    <EmptyState
+      size="sm"
+      kind="filtered"
+      title="No series match “{query.trim()}”"
+      clearLabel="Clear search"
+      onclear={clear}
+    />
   {/if}
 </div>
 
@@ -383,11 +397,6 @@
   .num--value {
     color: var(--text-default);
     font-weight: var(--weight-medium);
-  }
-  .none {
-    margin: 0;
-    color: var(--text-muted);
-    font-size: var(--text-caption);
   }
   @container series (width < 18rem) {
     .num--avg {

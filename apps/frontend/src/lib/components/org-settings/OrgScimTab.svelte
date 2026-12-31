@@ -5,6 +5,7 @@
 		Button,
 		Card,
 		Dialog,
+		EmptyState,
 		Field,
 		Input,
 		Skeleton,
@@ -55,6 +56,14 @@
 		description?: string;
 	} = $props();
 
+	const SAMPLE: ScimToken[] = ['Okta production', 'Okta staging'].map((name, i) => ({
+		id: String(i),
+		name,
+		lastUsedAt: '2024-01-01T00:00:00Z',
+		expiresAt: null,
+		createdAt: '2024-01-01T00:00:00Z'
+	}));
+
 	const uid = $props.id();
 
 	let creating = $state(false);
@@ -99,6 +108,34 @@
 	}
 </script>
 
+{#snippet address(url: string)}
+	<span class="address">
+		<code class="mono" {@attach tip(() => url)}>{url}</code>
+		<CopyButton value={url} label="Copy SCIM endpoint" />
+	</span>
+{/snippet}
+
+{#snippet rows(list: ScimToken[])}
+	<List inset={false} label="SCIM tokens">
+		{#each list as token (token.id)}
+			{#snippet revoke()}
+				<Button
+					variant="ghost"
+					size="sm"
+					icon={Trash2}
+					label="Revoke {token.name}"
+					loading={scimRevokingId === token.id}
+					disabled={scimRevokingId !== null}
+					onclick={() => onRevokeToken(token.id)}
+				/>
+			{/snippet}
+			<ListRow flush presence title={token.name} subtitle={tokenDetail(token)} actions={revoke}>
+				{#snippet leading()}<ToneTile size={32}><Icon icon={KeyRound} /></ToneTile>{/snippet}
+			</ListRow>
+		{/each}
+	</List>
+{/snippet}
+
 {#if !isOwner}
 	<Card title="SCIM provisioning">
 		<p class="quiet">Only the organization owner can manage SCIM provisioning.</p>
@@ -111,12 +148,9 @@
 				hint="Paste it with a token below into your identity provider's SCIM 2.0 connector"
 			>
 				{#if scimLoading}
-					<Skeleton width="16rem" height="0.875rem" />
+					<Skeleton>{@render address('https://orchard.example.com/scim/v2')}</Skeleton>
 				{:else}
-					<span class="address">
-						<code class="mono" {@attach tip(() => scimBaseUrl)}>{scimBaseUrl}</code>
-						<CopyButton value={scimBaseUrl} label="Copy SCIM endpoint" />
-					</span>
+					{@render address(scimBaseUrl)}
 				{/if}
 			</SettingRow>
 		</SettingsList>
@@ -124,34 +158,25 @@
 
 	<Card title="Tokens">
 		{#snippet actions()}
-			<Button size="sm" shape="capsule" icon={Plus} onclick={openCreate}>New token</Button>
+			{#if scimLoading || scimTokens.length}
+				<Button size="sm" shape="capsule" icon={Plus} disabled={scimLoading} onclick={openCreate}
+					>New token</Button
+				>
+			{/if}
 		{/snippet}
 		{#if scimLoading}
-			<div class="placeholder">
-				<Skeleton height="2.5rem" />
-				<Skeleton height="2.5rem" />
-			</div>
+			<Skeleton>{@render rows(SAMPLE)}</Skeleton>
 		{:else if scimTokens.length === 0}
-			<p class="quiet">Generate a token to connect your identity provider.</p>
+			<EmptyState
+				size="sm"
+				title="No tokens yet"
+				description="Your identity provider uses one to connect."
+			>
+				{#snippet icon()}<Icon icon={KeyRound} />{/snippet}
+				<Button size="sm" icon={Plus} onclick={openCreate}>New token</Button>
+			</EmptyState>
 		{:else}
-			<List inset={false} label="SCIM tokens">
-				{#each scimTokens as token (token.id)}
-					{#snippet revoke()}
-						<Button
-							variant="ghost"
-							size="sm"
-							icon={Trash2}
-							label="Revoke {token.name}"
-							loading={scimRevokingId === token.id}
-							disabled={scimRevokingId !== null}
-							onclick={() => onRevokeToken(token.id)}
-						/>
-					{/snippet}
-					<ListRow flush presence title={token.name} subtitle={tokenDetail(token)} actions={revoke}>
-						{#snippet leading()}<ToneTile size={32}><Icon icon={KeyRound} /></ToneTile>{/snippet}
-					</ListRow>
-				{/each}
-			</List>
+			{@render rows(scimTokens)}
 		{/if}
 	</Card>
 
@@ -246,13 +271,9 @@
 		font-size: var(--text-caption);
 		color: var(--text-default);
 	}
-	.form,
-	.placeholder {
+	.form {
 		display: flex;
 		flex-direction: column;
 		gap: var(--gap-field);
-	}
-	.placeholder {
-		gap: var(--gap-related);
 	}
 </style>

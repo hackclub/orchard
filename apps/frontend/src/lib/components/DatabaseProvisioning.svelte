@@ -3,7 +3,19 @@
 	import { onMount, onDestroy } from 'svelte';
 	import { Check, X, Loader2, Database, ChevronDown, TriangleAlert } from '@lucide/svelte';
 	import { apiFetch, selectedOrganization, subscribeOrgEvents } from '$lib/stores';
-	import { Progress, StatusDot, statusMeta, tip, Icon } from '@orchardlabs/ui';
+	import {
+		Alert,
+		Button,
+		EmptyState,
+		Progress,
+		Skeleton,
+		StatusDot,
+		statusMeta,
+		tip,
+		Icon
+	} from '@orchardlabs/ui';
+
+	import { errorMessage } from './database/recovery';
 
 	type StepStatus = 'pending' | 'running' | 'done' | 'error';
 	interface Step {
@@ -49,6 +61,12 @@
 	}
 	let { dbId, dbName, onDone }: Props = $props();
 
+	const SAMPLE_STEPS: Step[] = [
+		{ id: 'volume', label: 'Storage', description: 'Reserving the volume', status: 'pending' },
+		{ id: 'pod', label: 'Database server', description: 'Starting PostgreSQL', status: 'pending' },
+		{ id: 'ready', label: 'Ready', description: 'Accepting connections', status: 'pending' }
+	];
+
 	let data = $state<Provisioning | null>(null);
 	let loading = $state(true);
 	let error = $state<string | null>(null);
@@ -63,7 +81,7 @@
 		try {
 			const r = await apiFetch(`/apiv1/databases/${dbId}/provisioning`);
 			if (!r.ok) {
-				error = `Couldn't load provisioning status (${r.status})`;
+				error = await errorMessage(r, 'Try again in a moment.');
 				return;
 			}
 			const j = (await r.json()) as Provisioning;
@@ -74,10 +92,16 @@
 				onDone?.();
 			}
 		} catch (e) {
-			error = e instanceof Error ? e.message : "Couldn't load provisioning status";
+			error = e instanceof Error ? e.message : 'Try again in a moment.';
 		} finally {
 			loading = false;
 		}
+	}
+
+	async function retry() {
+		loading = true;
+		await fetchOnce();
+		scheduleNext();
 	}
 
 	function scheduleNext() {
@@ -267,6 +291,35 @@
 	}
 </script>
 
+{#snippet stepList(steps: Step[])}
+	<div class="prov-steps">
+		{#each steps as step (step.id)}
+			<div class="prov-step prov-step-{step.status}">
+				<div class="prov-step-icon" data-status={step.status}>
+					{#if step.status === 'done'}
+						<Icon icon={Check} text="footnote" />
+					{:else if step.status === 'error'}
+						<Icon icon={X} text="footnote" />
+					{:else if step.status === 'running'}
+						<Icon icon={Loader2} text="footnote" class="animate-spin" />
+					{:else}
+						<StatusDot meta={statusMeta('neutral', 'Pending')} size={8} />
+					{/if}
+				</div>
+				<div class="prov-step-body">
+					<div class="prov-step-label">{step.label}</div>
+					<div class="prov-step-desc">{step.description}</div>
+					{#if step.detail}
+						<div class="prov-step-detail" class:prov-step-detail-error={step.status === 'error'}>
+							{step.detail}
+						</div>
+					{/if}
+				</div>
+			</div>
+		{/each}
+	</div>
+{/snippet}
+
 <div class="prov">
 	<div class="prov-header">
 		<div class="prov-title-row">
@@ -310,39 +363,26 @@
 		</div>
 	</div>
 
+	{#snippet retryStatus()}
+		<Button variant="secondary" size="sm" {loading} onclick={retry}>Try again</Button>
+	{/snippet}
+
 	{#if loading && !data}
-		<div class="prov-loading">
-			<Icon icon={Loader2} class="animate-spin" /> Loading provisioning status…
-		</div>
-	{:else if error}
-		<div class="prov-error">{error}</div>
+		<Skeleton>{@render stepList(SAMPLE_STEPS)}</Skeleton>
+	{:else if error && !data}
+		<EmptyState
+			kind="error"
+			title="Couldn't load provisioning status"
+			description={error}
+			onretry={retry}
+		/>
 	{:else if data}
-		<div class="prov-steps">
-			{#each data.steps as step (step.id)}
-				<div class="prov-step prov-step-{step.status}">
-					<div class="prov-step-icon" data-status={step.status}>
-						{#if step.status === 'done'}
-							<Icon icon={Check} text="footnote" />
-						{:else if step.status === 'error'}
-							<Icon icon={X} text="footnote" />
-						{:else if step.status === 'running'}
-							<Icon icon={Loader2} text="footnote" class="animate-spin" />
-						{:else}
-							<StatusDot meta={statusMeta('neutral', 'Pending')} size={8} />
-						{/if}
-					</div>
-					<div class="prov-step-body">
-						<div class="prov-step-label">{step.label}</div>
-						<div class="prov-step-desc">{step.description}</div>
-						{#if step.detail}
-							<div class="prov-step-detail" class:prov-step-detail-error={step.status === 'error'}>
-								{step.detail}
-							</div>
-						{/if}
-					</div>
-				</div>
-			{/each}
-		</div>
+		{#if error}
+			<Alert tone="error" title="Couldn't refresh the status" actions={retryStatus}>
+				{error}
+			</Alert>
+		{/if}
+		{@render stepList(data.steps)}
 
 		{#if data.hasImport && (data.importLogs || data.importPod)}
 			<div class="prov-panel">
@@ -534,27 +574,6 @@
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
 		color: var(--text-muted);
-	}
-
-	.prov-loading,
-	.prov-error {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--gap-related);
-		font-size: var(--text-footnote);
-		line-height: var(--lh-footnote);
-		color: var(--text-muted);
-		padding: var(--card-pad);
-		border-radius: calc(var(--radius-card) * var(--corner-scale));
-		corner-shape: var(--corner);
-		background: var(--bg-surface);
-		box-shadow: var(--shadow-raised);
-	}
-	.prov-error {
-		color: var(--error-text-color);
-		box-shadow:
-			0 0 0 1px color-mix(in srgb, var(--error-text-color) 40%, transparent),
-			0 1px 2px rgb(0 0 0 / 0.04);
 	}
 
 	.prov-steps {

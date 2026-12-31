@@ -104,6 +104,70 @@
 	const triggerName = (run: JobRun) =>
 		run.trigger === 'cron' ? 'Schedule' : (run.triggeredBy?.name ?? 'Manual');
 
+	const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
+	const SAMPLE_RUNS: JobRun[] = [1, 2, 3, 4].map((n) => ({
+		id: `sample-${n}`,
+		number: 20 - n,
+		status: 'succeeded',
+		trigger: 'cron',
+		startedAt: ago(n * 7_200_000),
+		finishedAt: ago(n * 7_200_000 - 42_000),
+		createdAt: ago(n * 7_200_000),
+		jobId: 'sample',
+		currentStepOrder: null,
+		errorMessage: null,
+		scheduledFor: null,
+		triggeredBy: null,
+		steps: [
+			{
+				id: `sample-step-${n}`,
+				stepOrder: 0,
+				name: 'Run',
+				type: 'script',
+				resolvedImage: null,
+				command: null,
+				status: 'succeeded',
+				exitCode: 0,
+				reason: null,
+				logsTruncated: false,
+				startedAt: null,
+				finishedAt: null
+			}
+		]
+	}));
+	const SAMPLE: Job = {
+		id: 'sample',
+		name: 'nightly-cleanup',
+		description: 'Clears out what is no longer needed',
+		projectId: 'sample',
+		projectName: 'Project name',
+		scheduleCron: '0 2 * * *',
+		timeZone: 'UTC',
+		enabled: true,
+		concurrencyPolicy: 'forbid',
+		runTimeoutSeconds: 3600,
+		lastRun: SAMPLE_RUNS[0],
+		nextRunAt: new Date(Date.now() + 7_200_000).toISOString(),
+		steps: [0, 1].map((n) => ({
+			id: `sample-${n}`,
+			stepOrder: n,
+			name: 'Run',
+			type: 'script' as const,
+			deploymentId: null,
+			image: null,
+			command: null,
+			script: 'node scripts/cleanup.js',
+			scriptRuntime: null,
+			envVars: [],
+			cpuRequestMilli: null,
+			memoryRequestBytes: null,
+			timeoutSeconds: 3600,
+			retries: 0
+		})),
+		createdAt: ago(86_400_000),
+		updatedAt: ago(86_400_000)
+	};
+
 	const runsQuery = createQuery(() => ({
 		...jobRunsQueryOptions(jobId),
 		enabled: !!jobId
@@ -329,163 +393,231 @@
 	<title>{job?.name ?? 'Job'} · Orchard</title>
 </svelte:head>
 
+{#snippet back()}
+	<a href="/{orgSlug}/jobs" class="jobs-back-link" data-lift="text">
+		<Icon icon={ArrowLeft} text="footnote" />
+		Jobs
+	</a>
+{/snippet}
+
+{#snippet heading(job: Job, real = false)}
+	<div class="job-page-title-row">
+		<h1
+			class="job-page-title"
+			{@attach tip(() => job.name)}
+			{@attach real ? sharedPart('name', `/${orgSlug}/jobs/${jobId}`) : undefined}
+		>
+			{job.name}
+		</h1>
+		<ScheduleBadge scheduleCron={job.scheduleCron} timeZone={job.timeZone} enabled={job.enabled} />
+	</div>
+	<p class="job-page-subtitle">
+		{job.projectName}
+		{#if job.description}· {job.description}{/if}
+	</p>
+{/snippet}
+
+{#snippet controls(job: Job)}
+	{#if job.scheduleCron}
+		<Button variant="secondary" icon={job.enabled ? Pause : Play} onclick={togglePause}>
+			{job.enabled ? 'Pause' : 'Resume'}
+		</Button>
+	{/if}
+	{#if activeRun}
+		<Button icon={Square} variant="danger" loading={canceling} onclick={cancelActiveRun}>
+			Cancel run
+		</Button>
+	{:else}
+		<Button icon={Play} variant="primary" loading={runningNow} onclick={runNow}>Run now</Button>
+	{/if}
+{/snippet}
+
+{#snippet tabBar()}
+	<div class="job-page-tabs">
+		<Tabs variant="toolbar" {tabs} bind:value={activeTab} />
+	</div>
+{/snippet}
+
+{#snippet overview(job: Job)}
+	<Card title="Pipeline">
+		<StepPipeline
+			steps={(job.steps ?? []).map((s) => ({
+				stepOrder: s.stepOrder,
+				name: s.name,
+				type: s.type,
+				summary: stepSummary(s)
+			}))}
+		/>
+	</Card>
+
+	<div class="job-overview-cards">
+		<Card title="Latest run">
+			{#if job.lastRun}
+				<div class="job-overview-lastrun">
+					<JobStatusBadge status={job.lastRun.status} />
+					<span class="job-card-lastrun-time">
+						#{job.lastRun.number} · {relTime(job.lastRun.startedAt ?? job.lastRun.createdAt)}
+					</span>
+					{#if activeRun}
+						<LiveDuration startedAt={job.lastRun.startedAt} />
+					{/if}
+				</div>
+				<a
+					class="job-overview-link"
+					data-lift="text"
+					href="/{orgSlug}/jobs/{jobId}/runs/{job.lastRun.id}"
+				>
+					View run →
+				</a>
+			{:else}
+				<EmptyState size="sm" title="No runs yet">
+					{#snippet icon()}<Icon icon={History} />{/snippet}
+				</EmptyState>
+			{/if}
+		</Card>
+		{#if job.scheduleCron && job.enabled && job.nextRunAt}
+			<Card title="Next run">
+				<p class="job-overview-next">
+					<Icon icon={CalendarClock} text="footnote" />
+					{relTime(job.nextRunAt)}
+				</p>
+			</Card>
+		{/if}
+	</div>
+{/snippet}
+
+{#snippet noRuns()}
+	<EmptyState size="sm" title="No runs yet">
+		{#snippet icon()}<Icon icon={History} />{/snippet}
+		<Button size="sm" loading={runningNow} onclick={runNow}>Run now</Button>
+	</EmptyState>
+{/snippet}
+
+{#snippet runTable()}
+	<Table
+		inset={false}
+		label="Runs"
+		columns={RUN_COLUMNS}
+		rows={runs}
+		loading={jobQuery.isPending || runsQuery.isPending}
+		sample={SAMPLE_RUNS}
+		empty={noRuns}
+		rowKey={(run) => run.id}
+		rowHref={(run) => `/${orgSlug}/jobs/${jobId}/runs/${run.id}`}
+		rowLabel={(run) => `Run #${run.number}`}
+	>
+		{#snippet cell(run, col)}
+			{#if col.id === 'run'}
+				<CellFacts
+					facts={[
+						{ text: triggerName(run), until: 'sm' },
+						{ text: relTime(run.startedAt ?? run.createdAt), until: 'sm' }
+					]}
+					><span class="job-runs-number type-ident">#{run.number}</span>{#snippet more()}<StepDots
+							steps={run.steps ?? []}
+						/>{/snippet}</CellFacts
+				>
+			{:else if col.id === 'status'}
+				<JobStatusBadge status={run.status} />
+			{:else if col.id === 'trigger'}
+				<span class="job-runs-muted" {@attach tip(() => triggerName(run))}>{triggerName(run)}</span>
+			{:else if col.id === 'started'}
+				<span class="job-runs-muted" {@attach tip(() => run.startedAt ?? '')}
+					>{relTime(run.startedAt ?? run.createdAt)}</span
+				>
+			{:else if col.id === 'duration'}
+				<LiveDuration startedAt={run.startedAt} finishedAt={run.finishedAt} />
+			{:else if col.id === 'steps'}
+				<StepDots steps={run.steps ?? []} />
+			{:else if ['pending', 'running'].includes(run.status)}
+				<span class="job-runs-cancel"
+					><Button variant="ghost" size="sm" onclick={() => cancelRun(run.id)}>Cancel</Button></span
+				>
+			{/if}
+		{/snippet}
+	</Table>
+	{#if nextCursor}
+		<div class="job-runs-more">
+			<Button variant="secondary" size="sm" loading={loadingMore} onclick={loadMore}>
+				Load more
+			</Button>
+		</div>
+	{/if}
+{/snippet}
+
 <div class="job-page page-measure">
 	{#if jobQuery.isPending}
-		<Skeleton height="120px" rounded="1rem" />
+		<span class="sr-only" role="status">Loading job</span>
+		<div class="job-page-header">
+			<div class="job-page-header-main">
+				{@render back()}
+				<Skeleton>{@render heading(SAMPLE)}</Skeleton>
+			</div>
+			<Skeleton>
+				<div class="job-page-header-actions">{@render controls(SAMPLE)}</div>
+			</Skeleton>
+		</div>
+
+		{@render tabBar()}
+
+		{#if activeTab === 'overview'}
+			<Skeleton>
+				<div class="job-overview">{@render overview(SAMPLE)}</div>
+			</Skeleton>
+		{:else if activeTab === 'runs'}
+			<Card flush>{@render runTable()}</Card>
+		{:else}
+			<Skeleton>
+				<div class="job-settings">
+					<JobForm
+						name={SAMPLE.name}
+						description=""
+						scheduleCron={SAMPLE.scheduleCron}
+						concurrencyPolicy="forbid"
+						steps={(SAMPLE.steps ?? []).map(stepToDraft)}
+						deployments={[]}
+					/>
+				</div>
+			</Skeleton>
+		{/if}
 	{:else if !job}
-		<EmptyState title="Job not found" description="It may have been deleted.">
+		<EmptyState
+			kind="error"
+			title="Job not found"
+			description="It may have been deleted, or it couldn't be loaded."
+			onretry={() => jobQuery.refetch()}
+		>
 			<Button variant="secondary" href="/{orgSlug}/jobs">Back to jobs</Button>
 		</EmptyState>
 	{:else}
 		<div class="job-page-header">
 			<div class="job-page-header-main">
-				<a href="/{orgSlug}/jobs" class="jobs-back-link" data-lift="text">
-					<Icon icon={ArrowLeft} text="footnote" />
-					Jobs
-				</a>
-				<div class="job-page-title-row">
-					<h1
-						class="job-page-title"
-						{@attach tip(() => job.name)}
-						{@attach sharedPart('name', `/${orgSlug}/jobs/${jobId}`)}
-					>
-						{job.name}
-					</h1>
-					<ScheduleBadge
-						scheduleCron={job.scheduleCron}
-						timeZone={job.timeZone}
-						enabled={job.enabled}
-					/>
-				</div>
-				<p class="job-page-subtitle">
-					{job.projectName}
-					{#if job.description}· {job.description}{/if}
-				</p>
+				{@render back()}
+				{@render heading(job, true)}
 			</div>
 			<div class="job-page-header-actions">
-				{#if job.scheduleCron}
-					<Button variant="secondary" icon={job.enabled ? Pause : Play} onclick={togglePause}>
-						{job.enabled ? 'Pause' : 'Resume'}
-					</Button>
-				{/if}
-				{#if activeRun}
-					<Button icon={Square} variant="danger" loading={canceling} onclick={cancelActiveRun}>
-						Cancel run
-					</Button>
-				{:else}
-					<Button icon={Play} variant="primary" loading={runningNow} onclick={runNow}>
-						Run now
-					</Button>
-				{/if}
+				{@render controls(job)}
 			</div>
 		</div>
 
-		<div class="job-page-tabs">
-			<Tabs variant="toolbar" {tabs} bind:value={activeTab} />
-		</div>
+		{@render tabBar()}
 
 		{#if activeTab === 'overview'}
 			<div in:swap class="job-overview">
-				<Card title="Pipeline">
-					<StepPipeline
-						steps={(job.steps ?? []).map((s) => ({
-							stepOrder: s.stepOrder,
-							name: s.name,
-							type: s.type,
-							summary: stepSummary(s)
-						}))}
-					/>
-				</Card>
-
-				<div class="job-overview-cards">
-					<Card title="Latest run">
-						{#if job.lastRun}
-							<div class="job-overview-lastrun">
-								<JobStatusBadge status={job.lastRun.status} />
-								<span class="job-card-lastrun-time">
-									#{job.lastRun.number} · {relTime(job.lastRun.startedAt ?? job.lastRun.createdAt)}
-								</span>
-								{#if activeRun}
-									<LiveDuration startedAt={job.lastRun.startedAt} />
-								{/if}
-							</div>
-							<a
-								class="job-overview-link"
-								data-lift="text"
-								href="/{orgSlug}/jobs/{jobId}/runs/{job.lastRun.id}"
-							>
-								View run →
-							</a>
-						{:else}
-							<p class="job-overview-muted">No runs yet</p>
-						{/if}
-					</Card>
-					{#if job.scheduleCron && job.enabled && job.nextRunAt}
-						<Card title="Next run">
-							<p class="job-overview-next">
-								<Icon icon={CalendarClock} text="footnote" />
-								{relTime(job.nextRunAt)}
-							</p>
-						</Card>
-					{/if}
-				</div>
+				{@render overview(job)}
 			</div>
 		{:else if activeTab === 'runs'}
 			<Card flush>
-				{#if runs.length === 0}
-					<EmptyState title="No runs yet">
-						<Button variant="primary" loading={runningNow} onclick={runNow}>Run now</Button>
-					</EmptyState>
+				{#if runsQuery.isError && !runsQuery.data}
+					<EmptyState
+						kind="error"
+						size="sm"
+						title="Couldn't load runs"
+						description={runsQuery.error?.message}
+						onretry={() => runsQuery.refetch()}
+					/>
 				{:else}
-					<Table
-						inset={false}
-						label="Runs"
-						columns={RUN_COLUMNS}
-						rows={runs}
-						rowKey={(run) => run.id}
-						rowHref={(run) => `/${orgSlug}/jobs/${jobId}/runs/${run.id}`}
-						rowLabel={(run) => `Run #${run.number}`}
-					>
-						{#snippet cell(run, col)}
-							{#if col.id === 'run'}
-								<CellFacts
-									facts={[
-										{ text: triggerName(run), until: 'sm' },
-										{ text: relTime(run.startedAt ?? run.createdAt), until: 'sm' }
-									]}
-									><span class="job-runs-number type-ident">#{run.number}</span
-									>{#snippet more()}<StepDots steps={run.steps ?? []} />{/snippet}</CellFacts
-								>
-							{:else if col.id === 'status'}
-								<JobStatusBadge status={run.status} />
-							{:else if col.id === 'trigger'}
-								<span class="job-runs-muted" {@attach tip(() => triggerName(run))}
-									>{triggerName(run)}</span
-								>
-							{:else if col.id === 'started'}
-								<span class="job-runs-muted" {@attach tip(() => run.startedAt ?? '')}
-									>{relTime(run.startedAt ?? run.createdAt)}</span
-								>
-							{:else if col.id === 'duration'}
-								<LiveDuration startedAt={run.startedAt} finishedAt={run.finishedAt} />
-							{:else if col.id === 'steps'}
-								<StepDots steps={run.steps ?? []} />
-							{:else if ['pending', 'running'].includes(run.status)}
-								<span class="job-runs-cancel"
-									><Button variant="ghost" size="sm" onclick={() => cancelRun(run.id)}
-										>Cancel</Button
-									></span
-								>
-							{/if}
-						{/snippet}
-					</Table>
-					{#if nextCursor}
-						<div class="job-runs-more">
-							<Button variant="secondary" size="sm" loading={loadingMore} onclick={loadMore}>
-								Load more
-							</Button>
-						</div>
-					{/if}
+					{@render runTable()}
 				{/if}
 			</Card>
 		{:else if activeTab === 'settings'}

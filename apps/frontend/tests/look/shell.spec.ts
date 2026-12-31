@@ -120,7 +120,7 @@ const SCREENS: Record<string, Screen> = {
 				.getByPlaceholder('Search apps')
 				.filter({ visible: true })
 				.fill('zzzz');
-			await expect(page.getByText('Nothing matches')).toBeVisible();
+			await expect(page.getByText('No matching apps')).toBeVisible();
 		}
 	},
 	'new app': { path: '/ysws/new' },

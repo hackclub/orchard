@@ -1,5 +1,15 @@
 <script lang="ts">
-	import { Ban, ChevronsUpDown, Link2, Mail, Unlink, UserCheck, UserPlus, X } from '@lucide/svelte';
+	import {
+		Ban,
+		ChevronsUpDown,
+		Link2,
+		Mail,
+		Unlink,
+		UserCheck,
+		UserPlus,
+		Users,
+		X
+	} from '@lucide/svelte';
 	import {
 		CellFacts,
 		ItemLabel,
@@ -8,6 +18,7 @@
 		Button,
 		Card,
 		Dropdown,
+		EmptyState,
 		Field,
 		Input,
 		Popover,
@@ -16,7 +27,8 @@
 		type TableColumn,
 		type TableSort,
 		Tooltip,
-		SearchField
+		SearchField,
+		Icon
 	} from '@orchardlabs/ui';
 	import { Avatar } from '$lib/components/ui';
 	import { apiFetch, toasts, user } from '$lib/stores';
@@ -102,7 +114,14 @@
 		};
 	}
 
+	const SAMPLE: Member[] = (['owner', 'admin', 'member', 'member'] as const).map((role, i) => ({
+		id: String(i),
+		role,
+		user: { id: String(i), firstName: 'Someone', lastName: 'Here', email: 'someone@example.com' }
+	}));
+
 	let {
+		loading = false,
 		members,
 		invitations,
 		canInvite,
@@ -124,6 +143,7 @@
 		onResendInvitation,
 		onCancelInvitation
 	}: {
+		loading?: boolean;
 		members: Member[];
 		invitations: Invitation[];
 		canInvite: boolean;
@@ -233,9 +253,16 @@
 	];
 
 	let search = $state('');
+	let searchBox = $state<HTMLElement>();
 	let accessOpen = $state<Record<string, boolean>>({});
 	let roleFilter = $state<RoleFilter>('all');
 	let sort = $state<TableSort | null>(null);
+
+	function clearFilters() {
+		search = '';
+		roleFilter = 'all';
+		searchBox?.querySelector('input')?.focus();
+	}
 
 	function revokeAccess(projects: NonNullable<Member['projects']>, projectMemberId: string) {
 		const project = projects.find((proj) => proj.projectMemberId === projectMemberId);
@@ -260,8 +287,9 @@
 	}
 
 	const roleCounts = $derived.by(() => {
-		const c: Record<string, number> = { all: members.length };
-		for (const m of members) c[memberRole(m)] = (c[memberRole(m)] ?? 0) + 1;
+		const known = loading ? SAMPLE : members;
+		const c: Record<string, number> = { all: known.length };
+		for (const m of known) c[memberRole(m)] = (c[memberRole(m)] ?? 0) + 1;
 		return c;
 	});
 
@@ -338,13 +366,15 @@
 				bind:value={() => roleFilter, (v) => (roleFilter = v as RoleFilter)}
 			/>
 		</div>
-		<div class="search">
+		<div class="search" bind:this={searchBox}>
 			<SearchField size="sm" placeholder="Search members" bind:value={search} />
 		</div>
 		{#if canInvite}
 			<Popover placement="bottom-end">
 				{#snippet trigger(attrs)}
-					<Button {...attrs} size="sm" shape="capsule" icon={UserPlus}>Invite</Button>
+					<Button {...attrs} size="sm" shape="capsule" icon={UserPlus} disabled={loading}
+						>Invite</Button
+					>
 				{/snippet}
 				{#snippet children({ close })}
 					<form
@@ -398,8 +428,18 @@
 		bind:sort
 		inset={false}
 		label="Members"
-		emptyText={search ? `Nobody matches “${search}”` : 'Nobody has this role'}
+		{loading}
+		sample={SAMPLE}
 	>
+		{#snippet empty()}
+			{#if members.length}
+				<EmptyState size="sm" kind="filtered" title="No members match" onclear={clearFilters} />
+			{:else}
+				<EmptyState size="sm" title="No members yet">
+					{#snippet icon()}<Icon icon={Users} />{/snippet}
+				</EmptyState>
+			{/if}
+		{/snippet}
 		{#snippet cell(member, col)}
 			{#if col.id === 'member'}
 				<CellFacts indent

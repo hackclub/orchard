@@ -42,6 +42,20 @@
 		canEdit?: boolean;
 	} = $props();
 
+	const SAMPLE: Stack[] = ['web-stack', 'worker-stack', 'data-stack'].map((name) => ({
+		id: `sample-${name}`,
+		name,
+		status: 'active',
+		githubRepo: 'https://github.com/example/stack',
+		githubBranch: 'main',
+		createdAt: new Date().toISOString(),
+		deployments: ['web', 'worker'].map((service) => ({
+			id: `sample-${name}-${service}`,
+			name: service,
+			status: 'running'
+		}))
+	}));
+
 	const queryClient = useQueryClient();
 	const newHref = $derived(`/${orgSlug}/projects/${projectSlug}/compose-stacks/new`);
 	let redeploying = $state<string | null>(null);
@@ -91,8 +105,53 @@
 	}
 </script>
 
+{#snippet stack(cs: Stack, presence: boolean)}
+	<StackRow
+		{presence}
+		name={cs.name}
+		status={resourceStatus(cs.status, cs.buildStatus)}
+		services={services(cs)}
+		source={source(cs)}
+		error={cs.status === 'failed' ? cs.lastError : undefined}
+		updatedAt={cs.updatedAt ?? cs.createdAt}
+		href="/{orgSlug}/compose-stacks/{cs.id}"
+	>
+		{#snippet actions()}
+			<Menu placement="bottom-end">
+				{#snippet trigger(props)}
+					<Button {...props} size="sm" variant="ghost" icon={Ellipsis} label="Actions" />
+				{/snippet}
+				{#if canEdit}
+					<MenuItem icon={RotateCw} disabled={redeploying === cs.id} onclick={() => redeploy(cs)}
+						>Redeploy</MenuItem
+					>
+				{/if}
+				{#if cs.githubRepo}
+					<MenuItem icon={ExternalLink} href={cs.githubRepo} target="_blank"
+						>Open repository</MenuItem
+					>
+				{/if}
+				{#if cs.deployments?.length}
+					{#if canEdit || cs.githubRepo}<MenuSeparator />{/if}
+					<MenuLabel>Services</MenuLabel>
+					{#each services(cs) as s (s.id)}
+						<MenuItem href="/{orgSlug}/deployments/{s.id}" plain>
+							{#snippet leading()}<span class="service-dot"><StatusDot meta={s.status} /></span
+								>{/snippet}
+							{s.name}
+						</MenuItem>
+					{/each}
+				{/if}
+			</Menu>
+		{/snippet}
+	</StackRow>
+{/snippet}
+
 {#if composeStacks.length === 0 && !composeStacksLoading}
-	<EmptyState title="No compose stacks" description="Each service in the file becomes its own app.">
+	<EmptyState
+		title="No compose stacks yet"
+		description="Each service in the file becomes its own app."
+	>
 		{#snippet icon()}<Icon icon={Layers} />{/snippet}
 		{#if canEdit}
 			<Button href={newHref} variant="primary" icon={Plus}>Deploy compose file</Button>
@@ -108,52 +167,18 @@
 			</SectionTitle>
 		{/if}
 		{#if composeStacks.length === 0}
-			<Skeleton height="9.75rem" rounded="calc(var(--radius-card) * var(--corner-scale))" />
+			<span class="sr-only" role="status">Loading compose stacks</span>
+			<Skeleton>
+				<List label="Compose stacks">
+					{#each SAMPLE as cs (cs.id)}
+						{@render stack(cs, false)}
+					{/each}
+				</List>
+			</Skeleton>
 		{:else}
 			<List label="Compose stacks">
 				{#each composeStacks as cs (cs.id)}
-					<StackRow
-						presence
-						name={cs.name}
-						status={resourceStatus(cs.status, cs.buildStatus)}
-						services={services(cs)}
-						source={source(cs)}
-						error={cs.status === 'failed' ? cs.lastError : undefined}
-						updatedAt={cs.updatedAt ?? cs.createdAt}
-						href="/{orgSlug}/compose-stacks/{cs.id}"
-					>
-						{#snippet actions()}
-							<Menu placement="bottom-end">
-								{#snippet trigger(props)}
-									<Button {...props} size="sm" variant="ghost" icon={Ellipsis} label="Actions" />
-								{/snippet}
-								{#if canEdit}
-									<MenuItem
-										icon={RotateCw}
-										disabled={redeploying === cs.id}
-										onclick={() => redeploy(cs)}>Redeploy</MenuItem
-									>
-								{/if}
-								{#if cs.githubRepo}
-									<MenuItem icon={ExternalLink} href={cs.githubRepo} target="_blank"
-										>Open repository</MenuItem
-									>
-								{/if}
-								{#if cs.deployments?.length}
-									{#if canEdit || cs.githubRepo}<MenuSeparator />{/if}
-									<MenuLabel>Services</MenuLabel>
-									{#each services(cs) as s (s.id)}
-										<MenuItem href="/{orgSlug}/deployments/{s.id}" plain>
-											{#snippet leading()}<span class="service-dot"
-													><StatusDot meta={s.status} /></span
-												>{/snippet}
-											{s.name}
-										</MenuItem>
-									{/each}
-								{/if}
-							</Menu>
-						{/snippet}
-					</StackRow>
+					{@render stack(cs, true)}
 				{/each}
 			</List>
 		{/if}

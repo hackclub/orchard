@@ -7,6 +7,7 @@
 		Card,
 		Dialog,
 		Dropdown,
+		EmptyState,
 		Field,
 		Input,
 		Skeleton,
@@ -51,7 +52,26 @@
 		canEdit?: boolean;
 	} = $props();
 
+	const SAMPLE: AlertRule[] = ['CPU above 85% for 5 minutes', 'Memory above 90% for 5 minutes'].map(
+		(description, i) => ({
+			id: String(i),
+			scopeType: 'org',
+			scopeId: null,
+			metric: 'cpu_percent',
+			comparator: 'gt',
+			threshold: 85,
+			forSeconds: 300,
+			minRequestRate: null,
+			enabled: true,
+			inherited: false,
+			description,
+			activeEpisodes: 0,
+			createdAt: ''
+		})
+	);
+
 	let loading = $state(true);
+	let loadError = $state<string | null>(null);
 	let rules = $state<AlertRule[]>([]);
 	let states = $state<AlertState[]>([]);
 	let catalogue = $state<AlertMetric[]>([]);
@@ -80,17 +100,17 @@
 				catalogue.length ? Promise.resolve(catalogue) : fetchAlertCatalogue(organizationId)
 			]);
 			rules = r;
+			loadError = null;
 			catalogue = c;
 			states =
 				scopeType === 'deployment' && scopeId
 					? await fetchAlertStates(organizationId, scopeId)
 					: [];
 		} catch (e) {
-			toasts.add({
-				title: "Couldn't load alerts",
-				description: e instanceof Error ? e.message : undefined,
-				color: 'error'
-			});
+			const message = e instanceof Error ? e.message : undefined;
+			if (rules.length)
+				toasts.add({ title: "Couldn't load alerts", description: message, color: 'error' });
+			else loadError = message ?? '';
 		} finally {
 			loading = false;
 		}
@@ -98,6 +118,7 @@
 
 	$effect(() => {
 		const scope = [organizationId, scopeType, scopeId];
+		rules = [];
 		if (scope[0]) untrack(load);
 	});
 
@@ -181,83 +202,96 @@
 	const formId = $props.id();
 </script>
 
+{#snippet rows(list: AlertRule[])}
+	<List inset={false} label="Alerts">
+		{#each list as rule (rule.id)}
+			{@const st = stateByRule.get(rule.id)}
+			{@const meta = st
+				? statusMeta(statusTone(st.status), statusLabel(st.status), st.status === 'firing')
+				: statusMeta(rule.enabled ? 'success' : 'neutral', rule.enabled ? 'On' : 'Off')}
+			<ListRow flush presence title={rule.description}>
+				{#snippet leading()}
+					<span
+						class="tile motion-echo echo--{meta.kind}"
+						{@attach stateEcho(() => st?.status ?? (rule.enabled ? 'on' : 'off'))}
+					>
+						<ToneTile size={32} tone={st ? meta.kind : 'neutral'}><Icon icon={BellRing} /></ToneTile
+						>
+					</span>
+				{/snippet}
+				{#snippet subtitle()}
+					{#if rule.inherited}
+						<span>From {rule.scopeType === 'org' ? 'the organization' : 'the project'}</span>
+					{/if}
+					{#if st?.valueLabel}
+						{#if rule.inherited}<span class="sep" aria-hidden="true">·</span>{/if}
+						<span class="mono">now {st.valueLabel}</span>
+					{/if}
+					{#if rule.activeEpisodes > 0 && scopeType !== 'deployment'}
+						<span class="sep" aria-hidden="true">·</span>
+						<span
+							>{rule.activeEpisodes} app{rule.activeEpisodes === 1 ? '' : 's'} over the threshold</span
+						>
+					{/if}
+				{/snippet}
+				{#snippet trailing()}
+					<StatusBadge {meta} />
+				{/snippet}
+				{#snippet actions()}
+					{#if canEdit && !rule.inherited}
+						<Button
+							variant="ghost"
+							size="sm"
+							icon={rule.enabled ? Pause : Play}
+							disabled={busyId === rule.id}
+							onclick={() => toggle(rule)}
+						>
+							{rule.enabled ? 'Pause' : 'Resume'}
+						</Button>
+						<Button
+							variant="ghost"
+							size="sm"
+							icon={Trash2}
+							label="Delete alert"
+							loading={busyId === rule.id}
+							onclick={() => remove(rule)}
+						/>
+					{/if}
+				{/snippet}
+			</ListRow>
+		{/each}
+	</List>
+{/snippet}
+
 <Card title="Alerts">
 	{#snippet actions()}
-		{#if canEdit}
+		{#if canEdit && loadError === null && (loading || rules.length)}
 			<Button size="sm" icon={Plus} onclick={openCreate} disabled={loading}>Add alert</Button>
 		{/if}
 	{/snippet}
-	{#if loading}
-		<div class="loading">
-			<Skeleton height="2.5rem" />
-			<Skeleton height="2.5rem" />
-		</div>
+	{#if loading && !rules.length}
+		<Skeleton>{@render rows(SAMPLE)}</Skeleton>
+	{:else if loadError !== null}
+		<EmptyState
+			size="sm"
+			kind="error"
+			title="Couldn't load alerts"
+			description={loadError}
+			onretry={load}
+		/>
 	{:else if rules.length === 0}
-		<p class="quiet">
-			{canEdit
-				? 'No alerts yet. Add one to get notified when a metric crosses a threshold.'
-				: 'No alerts yet.'}
-		</p>
+		<EmptyState
+			size="sm"
+			title="No alerts yet"
+			description={canEdit ? 'Get notified when a metric crosses a threshold.' : undefined}
+		>
+			{#snippet icon()}<Icon icon={BellRing} />{/snippet}
+			{#if canEdit}
+				<Button size="sm" icon={Plus} onclick={openCreate}>Add alert</Button>
+			{/if}
+		</EmptyState>
 	{:else}
-		<List inset={false} label="Alerts">
-			{#each [...own, ...inherited] as rule (rule.id)}
-				{@const st = stateByRule.get(rule.id)}
-				{@const meta = st
-					? statusMeta(statusTone(st.status), statusLabel(st.status), st.status === 'firing')
-					: statusMeta(rule.enabled ? 'success' : 'neutral', rule.enabled ? 'On' : 'Off')}
-				<ListRow flush presence title={rule.description}>
-					{#snippet leading()}
-						<span
-							class="tile motion-echo echo--{meta.kind}"
-							{@attach stateEcho(() => st?.status ?? (rule.enabled ? 'on' : 'off'))}
-						>
-							<ToneTile size={32} tone={st ? meta.kind : 'neutral'}
-								><Icon icon={BellRing} /></ToneTile
-							>
-						</span>
-					{/snippet}
-					{#snippet subtitle()}
-						{#if rule.inherited}
-							<span>From {rule.scopeType === 'org' ? 'the organization' : 'the project'}</span>
-						{/if}
-						{#if st?.valueLabel}
-							{#if rule.inherited}<span class="sep" aria-hidden="true">·</span>{/if}
-							<span class="mono">now {st.valueLabel}</span>
-						{/if}
-						{#if rule.activeEpisodes > 0 && scopeType !== 'deployment'}
-							<span class="sep" aria-hidden="true">·</span>
-							<span
-								>{rule.activeEpisodes} app{rule.activeEpisodes === 1 ? '' : 's'} over the threshold</span
-							>
-						{/if}
-					{/snippet}
-					{#snippet trailing()}
-						<StatusBadge {meta} />
-					{/snippet}
-					{#snippet actions()}
-						{#if canEdit && !rule.inherited}
-							<Button
-								variant="ghost"
-								size="sm"
-								icon={rule.enabled ? Pause : Play}
-								disabled={busyId === rule.id}
-								onclick={() => toggle(rule)}
-							>
-								{rule.enabled ? 'Pause' : 'Resume'}
-							</Button>
-							<Button
-								variant="ghost"
-								size="sm"
-								icon={Trash2}
-								label="Delete alert"
-								loading={busyId === rule.id}
-								onclick={() => remove(rule)}
-							/>
-						{/if}
-					{/snippet}
-				</ListRow>
-			{/each}
-		</List>
+		{@render rows([...own, ...inherited])}
 	{/if}
 </Card>
 
@@ -319,7 +353,6 @@
 </Dialog>
 
 <style>
-	.loading,
 	.form {
 		display: flex;
 		flex-direction: column;

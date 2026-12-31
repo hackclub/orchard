@@ -102,10 +102,12 @@ for (const screen of SCREENS) {
   test(`${screen} recovers from its error and shows its code`, async ({ warmPage: page }) => {
     await open(page, screen);
     await show(page, 'Error');
-    await expect(stage(page).getByRole('alert')).toContainText('did not load');
+    await expect(stage(page).getByRole('alert')).toContainText("Couldn't load");
     await stage(page).getByRole('button', { name: 'Try again' }).click();
     await expect(page.getByRole('radio', { name: 'Filled' })).toBeChecked();
-    await expect(stage(page).getByRole('alert').filter({ hasText: 'did not load' })).toHaveCount(0);
+    await expect(stage(page).getByRole('alert').filter({ hasText: "Couldn't load" })).toHaveCount(
+      0
+    );
     await page.getByRole('button', { name: 'Show code' }).click();
     await expect(page.getByRole('region', { name: / source$/ })).toContainText('@orchardlabs/ui');
   });

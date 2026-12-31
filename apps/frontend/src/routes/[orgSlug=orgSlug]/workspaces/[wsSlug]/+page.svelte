@@ -4,7 +4,16 @@
 	import { group, lift } from '@orchardlabs/ui/motion';
 	import { rowMotion } from '$lib/utils/rows.svelte';
 	import { backdrop, fromTrigger } from '$lib/utils/transitions';
-	import { Button, Dropdown, Combobox, Breadcrumbs, tip, Icon } from '@orchardlabs/ui';
+	import {
+		Breadcrumbs,
+		Button,
+		Combobox,
+		Dropdown,
+		EmptyState,
+		Skeleton,
+		tip,
+		Icon
+	} from '@orchardlabs/ui';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
 	import { onDestroy, onMount } from 'svelte';
@@ -84,6 +93,28 @@
 		};
 	}
 
+	const SAMPLE_PROJECTS: Project[] = [1, 2, 3, 4].map((n) => ({
+		id: `sample-${n}`,
+		name: 'Project name',
+		slug: `sample-${n}`,
+		description: 'What this project is for',
+		_count: { deployments: 3 }
+	}));
+	const SAMPLE_MEMBERS: Member[] = [1, 2, 3].map((n) => ({
+		id: `sample-${n}`,
+		role: { name: 'member' },
+		user: { id: `sample-${n}`, firstName: 'Member', email: 'member@example.com' }
+	}));
+	const SAMPLE: Workspace = {
+		id: 'sample',
+		name: 'Workspace name',
+		slug: 'sample',
+		createdAt: new Date().toISOString(),
+		createdBy: { firstName: 'Member', email: 'member@example.com' },
+		projects: SAMPLE_PROJECTS,
+		members: SAMPLE_MEMBERS
+	};
+
 	const projectMenu = new SpatialMenu<Project>({
 		wrap: true,
 		crossAxis: true
@@ -93,10 +124,12 @@
 	let loading = $state(true);
 	let error = $state<string | null>(null);
 	let projectSearch = $state('');
+	let searchInput = $state<HTMLInputElement>();
 	let deleteError = $state<string | null>(null);
 	let deletingWorkspace = $state(false);
 	let orgMembers = $state<OrgMember[]>([]);
 	let loadingOrgMembers = $state(false);
+	let orgMembersFailed = $state(false);
 	let showInviteDialog = $state(false);
 	let selectedUserId = $state<string>('');
 	let selectedRoleId = $state<string>('');
@@ -108,6 +141,9 @@
 	let roles = $state<Array<{ id: string; name: string }>>([]);
 	let currentOrgMembership = $state<OrgMember | null>(null);
 
+	const availableMembers = $derived(
+		orgMembers.filter((om) => !workspace?.members?.some((m) => m.user.id === om.user.id))
+	);
 	const currentUserId = $derived($user?.id);
 	const currentUserMember = $derived.by(() => {
 		if (!workspace || !currentUserId) return null;
@@ -186,14 +222,17 @@
 		if (!workspace?.organization?.id) return;
 
 		loadingOrgMembers = true;
+		orgMembersFailed = false;
 		try {
 			const response = await apiFetch(`/apiv1/organizations/${workspace.organization.id}/members`);
 			if (response.ok) {
 				orgMembers = await response.json();
 			} else {
+				orgMembersFailed = true;
 				console.error('Failed to fetch org members:', response.status, await response.text());
 			}
 		} catch (e) {
+			orgMembersFailed = true;
 			console.error('Failed to fetch org members:', e);
 		} finally {
 			loadingOrgMembers = false;
@@ -352,12 +391,14 @@
 		if (refreshTimer) clearTimeout(refreshTimer);
 	});
 
-	onMount(async () => {
+	async function load() {
 		await user.fetchUser();
 		await fetchWorkspace();
 		await fetchRoles();
 		await fetchCurrentOrgMembership();
-	});
+	}
+
+	onMount(load);
 
 	function openProject(projectSlug: string) {
 		return goto(`/${orgSlug}/workspaces/${wsSlug}/projects/${projectSlug}`);
@@ -399,61 +440,122 @@
 	const moves = rowMotion(() => projectSearch);
 </script>
 
+{#snippet stats(workspace: Workspace)}
+	<div class="ws-stats">
+		<div class="ws-stat">
+			<Icon icon={FolderKanban} text="body" />
+			<span class="ws-stat-value">{workspace.projects?.length ?? 0}</span>
+			<span class="ws-stat-label">Projects</span>
+		</div>
+		<div class="ws-stat">
+			<Icon icon={Users} text="body" />
+			<span class="ws-stat-value">{workspace.members?.length ?? 0}</span>
+			<span class="ws-stat-label">Members</span>
+		</div>
+		<div class="ws-stat">
+			<Icon icon={Calendar} text="body" />
+			<span class="ws-stat-label">{new Date(workspace.createdAt).toLocaleDateString()}</span>
+		</div>
+		{#if workspace.createdBy}
+			<div class="ws-stat">
+				<Icon icon={User} text="body" />
+				<span class="ws-stat-label"
+					>by {workspace.createdBy.firstName || workspace.createdBy.email}</span
+				>
+			</div>
+		{/if}
+	</div>
+{/snippet}
+
+{#snippet projectCard(project: Project)}
+	<div class="ws-project-card-top">
+		<div class="ws-project-icon">
+			<Icon icon={FolderKanban} box={48} />
+		</div>
+		<div class="ws-project-deploy-badge">
+			<span class="ws-project-deploy-count">
+				{project._count?.deployments ?? 0}
+			</span>
+			<span>apps</span>
+		</div>
+	</div>
+	<div class="ws-project-card-body">
+		<span
+			class="ws-project-name"
+			{@attach sharedPart('name', `/${orgSlug}/workspaces/${wsSlug}/projects/${project.slug}`)}
+			>{project.name}</span
+		>
+		{#if project.description}
+			<span class="ws-project-desc">{project.description}</span>
+		{/if}
+	</div>
+{/snippet}
+
+{#snippet person(member: Member)}
+	{#if member.user.imageUrl}
+		<img
+			src={member.user.imageUrl}
+			alt={member.user.firstName || member.user.email}
+			class="ws-team-avatar"
+		/>
+	{:else}
+		<div class="ws-team-avatar-fallback">
+			{member.user.firstName?.[0] || member.user.email[0].toUpperCase()}
+		</div>
+	{/if}
+	<span class="ws-team-name">{member.user.firstName || member.user.email.split('@')[0]}</span>
+	<span class="ws-team-role">{member.role.name}</span>
+{/snippet}
+
 <div class="ws-page page-measure">
-	{#if error}
+	{#if error && workspace}
 		<div class="ws-error">{error}</div>
 	{/if}
 
 	{#if loading}
+		<span class="sr-only" role="status">Loading workspace</span>
+		<Skeleton class="mb-4">
+			<Breadcrumbs crumbs={[{ label: 'Home', href: `/${orgSlug}` }, { label: SAMPLE.name }]} />
+		</Skeleton>
 		<div class="ws-header">
-			<div class="ws-header-top">
-				<div class="ws-header-info">
-					<div
-						class="skeleton"
-						style="height: 1.5rem; width: 40%; margin-bottom: var(--space-2);"
-					></div>
-					<div class="skeleton" style="height: 0.875rem; width: 60%;"></div>
+			<Skeleton>
+				<div class="ws-header-top">
+					<div class="ws-header-info"><p class="ws-title">{SAMPLE.name}</p></div>
+					<Button variant="danger" icon={Trash2}>Delete</Button>
 				</div>
-			</div>
+			</Skeleton>
 		</div>
-		<div class="ws-stats">
-			{#each Array(3) as _, i (i)}
-				<div
-					class="skeleton h-7"
-					style="width: 5.5rem; border-radius: var(--radius-control); corner-shape: var(--corner-capsule);"
-				></div>
-			{/each}
-		</div>
+		<Skeleton>{@render stats(SAMPLE)}</Skeleton>
 		<div class="ws-projects-header">
-			<div class="skeleton" style="height: 1.125rem; width: 5rem;"></div>
-		</div>
-		<div class="ws-project-grid">
-			{#each Array(4) as _, i (i)}
-				<div class="ws-project-card" style="pointer-events: none;">
-					<div class="ws-project-card-top">
-						<div class="skeleton skeleton-icon"></div>
-						<div class="skeleton skeleton-badge"></div>
-					</div>
-					<div class="ws-project-card-body">
-						<div class="skeleton skeleton-title"></div>
-						<div class="skeleton skeleton-desc"></div>
-					</div>
-				</div>
-			{/each}
-		</div>
-		<div class="ws-team">
-			<div class="ws-team-header">
-				<div class="skeleton" style="height: 0.75rem; width: 4rem;"></div>
+			<h2 class="ws-section-title">Projects</h2>
+			<div class="ws-projects-toolbar">
+				<Button variant="primary" icon={Plus} href="/{orgSlug}/workspaces/{wsSlug}/projects/new"
+					>New project</Button
+				>
 			</div>
-			<div class="ws-team-avatars">
-				{#each Array(3) as _, i (i)}
-					<div
-						class="skeleton"
-						style="width: 5rem; height: var(--space-8); border-radius: var(--radius-pill);"
-					></div>
+		</div>
+		<Skeleton>
+			<div class="ws-project-grid">
+				{#each SAMPLE_PROJECTS as project (project.id)}
+					<div class="ws-project-card">{@render projectCard(project)}</div>
 				{/each}
 			</div>
-		</div>
+			<div class="ws-team">
+				<div class="ws-team-header">
+					<p class="ws-team-title"><Icon icon={Users} text="footnote" />Team (3)</p>
+					<div class="ws-team-actions">
+						<Button variant="secondary" size="sm" icon={UserPlus}>Add</Button>
+					</div>
+				</div>
+				<div class="ws-team-avatars">
+					{#each SAMPLE_MEMBERS as member (member.id)}
+						<div class="ws-team-member">{@render person(member)}</div>
+					{/each}
+				</div>
+			</div>
+		</Skeleton>
+	{:else if error && !workspace}
+		<EmptyState kind="error" title="Couldn't load this workspace" onretry={load} />
 	{:else if workspace}
 		<div class="mb-4">
 			<Breadcrumbs crumbs={[{ label: 'Home', href: `/${orgSlug}` }, { label: workspace.name }]} />
@@ -487,30 +589,7 @@
 			{/if}
 		</div>
 
-		<div class="ws-stats">
-			<div class="ws-stat">
-				<Icon icon={FolderKanban} text="body" />
-				<span class="ws-stat-value">{workspace.projects?.length ?? 0}</span>
-				<span class="ws-stat-label">Projects</span>
-			</div>
-			<div class="ws-stat">
-				<Icon icon={Users} text="body" />
-				<span class="ws-stat-value">{workspace.members?.length ?? 0}</span>
-				<span class="ws-stat-label">Members</span>
-			</div>
-			<div class="ws-stat">
-				<Icon icon={Calendar} text="body" />
-				<span class="ws-stat-label">{new Date(workspace.createdAt).toLocaleDateString()}</span>
-			</div>
-			{#if workspace.createdBy}
-				<div class="ws-stat">
-					<Icon icon={User} text="body" />
-					<span class="ws-stat-label"
-						>by {workspace.createdBy.firstName || workspace.createdBy.email}</span
-					>
-				</div>
-			{/if}
-		</div>
+		{@render stats(workspace)}
 
 		<div class="ws-projects-header">
 			<h2 class="ws-section-title">Projects</h2>
@@ -522,6 +601,7 @@
 							placeholder="Search projects"
 							class="ws-search-input"
 							bind:value={projectSearch}
+							bind:this={searchInput}
 							{...projectMenu.input}
 						/>
 					</div>
@@ -534,14 +614,13 @@
 
 		{#if !workspace.projects?.length}
 			<Reveal still={moves.still}>
-				<div class="ws-empty-card">
-					<span style:color="var(--surface-muted)"><Icon icon={FolderKanban} box={64} /></span>
-					<p>No projects yet</p>
-					<div class="mt-2">
+				<div class="mb-6">
+					<EmptyState title="No projects yet">
+						{#snippet icon()}<Icon icon={FolderKanban} />{/snippet}
 						<Button variant="primary" icon={Plus} href="/{orgSlug}/workspaces/{wsSlug}/projects/new"
 							>Create project</Button
 						>
-					</div>
+					</EmptyState>
 				</div>
 			</Reveal>
 		{:else if filteredProjects.length}
@@ -563,33 +642,23 @@
 								onclick: (event: Event) => handleProjectClick(event as MouseEvent, project.slug)
 							})}
 						>
-							<div class="ws-project-card-top">
-								<div class="ws-project-icon">
-									<Icon icon={FolderKanban} box={48} />
-								</div>
-								<div class="ws-project-deploy-badge">
-									<span class="ws-project-deploy-count">
-										{project._count?.deployments ?? 0}
-									</span>
-									<span>apps</span>
-								</div>
-							</div>
-							<div class="ws-project-card-body">
-								<span class="ws-project-name" {@attach sharedPart('name', href)}
-									>{project.name}</span
-								>
-								{#if project.description}
-									<span class="ws-project-desc">{project.description}</span>
-								{/if}
-							</div>
+							{@render projectCard(project)}
 						</a>
 					{/each}
 				</div>
 			</Reveal>
 		{:else}
 			<Reveal still={moves.still}>
-				<div class="ws-empty-card">
-					<p>No projects match "{projectSearch}"</p>
+				<div class="mb-6">
+					<EmptyState
+						kind="filtered"
+						title="No projects match “{projectSearch.trim()}”"
+						clearLabel="Clear search"
+						onclear={() => {
+							projectSearch = '';
+							searchInput?.focus();
+						}}
+					/>
 				</div>
 			</Reveal>
 		{/if}
@@ -648,26 +717,14 @@
 									})`
 							)}
 						>
-							{#if member.user.imageUrl}
-								<img
-									src={member.user.imageUrl}
-									alt={member.user.firstName || member.user.email}
-									class="ws-team-avatar"
-								/>
-							{:else}
-								<div class="ws-team-avatar-fallback">
-									{member.user.firstName?.[0] || member.user.email[0].toUpperCase()}
-								</div>
-							{/if}
-							<span class="ws-team-name"
-								>{member.user.firstName || member.user.email.split('@')[0]}</span
-							>
-							<span class="ws-team-role">{member.role.name}</span>
+							{@render person(member)}
 						</div>
 					{/each}
 				</div>
 			{:else}
-				<p class="ws-team-empty">No members yet</p>
+				<EmptyState size="sm" title="No members yet">
+					{#snippet icon()}<Icon icon={Users} />{/snippet}
+				</EmptyState>
 			{/if}
 		</div>
 	{/if}
@@ -702,34 +759,39 @@
 			<div class="ws-dialog-body">
 				<div class="ws-field">
 					<label class="ws-label">Organization member</label>
-					{#if loadingOrgMembers}
-						<p class="ws-field-hint">Loading members…</p>
-					{:else if orgMembers.length === 0}
-						<p class="ws-field-hint">No organization members found.</p>
+					{#if orgMembersFailed && !loadingOrgMembers}
+						<EmptyState
+							size="sm"
+							kind="error"
+							title="Couldn't load organization members"
+							onretry={fetchOrgMembers}
+						/>
+					{:else if !loadingOrgMembers && availableMembers.length === 0}
+						<EmptyState
+							size="sm"
+							title="No one left to add"
+							description="Every organization member is already in this workspace."
+						>
+							{#snippet icon()}<Icon icon={Users} />{/snippet}
+						</EmptyState>
 					{:else}
-						{@const availableMembers = orgMembers.filter(
-							(om) => !workspace?.members?.some((m) => m.user.id === om.user.id)
-						)}
-						{#if availableMembers.length === 0}
-							<p class="ws-field-hint">All organization members are already in this workspace.</p>
-						{:else}
-							<Combobox
-								bind:value={selectedUserId}
-								disabled={inviting}
-								placeholder="Select a member"
-								label="Organization member"
-								options={availableMembers.map((orgMember) => {
-									const name = [orgMember.user.firstName, orgMember.user.lastName]
-										.filter(Boolean)
-										.join(' ');
-									return {
-										value: orgMember.user.id,
-										label: name || orgMember.user.email,
-										description: name ? orgMember.user.email : undefined
-									};
-								})}
-							/>
-						{/if}
+						<Combobox
+							bind:value={selectedUserId}
+							loading={loadingOrgMembers}
+							disabled={inviting}
+							placeholder="Select a member"
+							label="Organization member"
+							options={availableMembers.map((orgMember) => {
+								const name = [orgMember.user.firstName, orgMember.user.lastName]
+									.filter(Boolean)
+									.join(' ');
+								return {
+									value: orgMember.user.id,
+									label: name || orgMember.user.email,
+									description: name ? orgMember.user.email : undefined
+								};
+							})}
+						/>
 					{/if}
 				</div>
 
@@ -793,17 +855,6 @@
 	.ws-page {
 		--page-w: 52rem;
 		padding: var(--space-10) var(--page-gutter) var(--space-12);
-	}
-
-	.ws-loading {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: var(--gap-row);
-		padding: var(--space-12) 0;
-		color: var(--surface-muted);
-		font-size: var(--text-callout);
-		line-height: var(--lh-callout);
 	}
 
 	.ws-error {
@@ -1016,21 +1067,6 @@
 		overflow: hidden;
 	}
 
-	.ws-empty-card {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: var(--gap-related);
-		padding: var(--space-12) var(--space-4);
-		color: var(--surface-muted);
-		font-size: var(--text-callout);
-		line-height: var(--lh-callout);
-		margin-bottom: var(--space-6);
-		border: 1px dashed var(--border-strong);
-		border-radius: calc(var(--radius-card) * var(--corner-scale));
-		corner-shape: var(--corner);
-	}
-
 	.ws-team {
 		margin-top: var(--space-2);
 		padding: var(--card-pad);
@@ -1124,13 +1160,6 @@
 		text-transform: capitalize;
 	}
 
-	.ws-team-empty {
-		font-size: var(--text-caption);
-		line-height: var(--lh-caption);
-		color: var(--surface-muted);
-		margin: 0;
-	}
-
 	.ws-dialog-overlay {
 		position: fixed;
 		inset: 0;
@@ -1185,14 +1214,5 @@
 		line-height: var(--lh-footnote);
 		font-weight: var(--weight-semibold);
 		color: var(--center-channel-color);
-	}
-
-	.ws-field-hint {
-		display: flex;
-		align-items: center;
-		min-height: var(--space-8);
-		font-size: var(--text-footnote);
-		line-height: var(--lh-footnote);
-		color: var(--surface-muted);
 	}
 </style>

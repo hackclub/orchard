@@ -1,0 +1,20 @@
+[data-shape] {
+  pointer-events: none;
+  user-select: none;
+}
+[data-shape] *:not([data-bone]) {
+  -webkit-text-fill-color: transparent !important;
+  text-decoration-color: transparent !important;
+  text-shadow: none !important;
+}
+[data-shape]:not([data-shape='traced']) {
+  visibility: hidden;
+}
+[data-shape] [data-traced] {
+  opacity: 0 !important;
+}
+[data-bones] {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}

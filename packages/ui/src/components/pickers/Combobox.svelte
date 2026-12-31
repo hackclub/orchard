@@ -8,6 +8,7 @@
   import { Combobox } from 'melt/builders';
   import { ownIds } from '../overlays/own-ids';
   import { Check, ChevronsUpDown, CornerDownLeft, Search, X } from '@lucide/svelte';
+  import RowBones from '../content/RowBones.svelte';
   import Spinner from '../content/Spinner.svelte';
   import { floating } from '../forms/internal/floating';
   import { presence } from '../forms/internal/presence.svelte';
@@ -231,11 +232,11 @@
         {#if trailing}<span class="ui-picker-trail">{@render trailing(option)}</span>{/if}
       </div>
     {:else}
-      {#if !view.create}
+      {#if loading && !view.create}
+        <RowBones />
+      {:else if !view.create}
         <div class="ui-dropdown-empty" role="presentation">
-          {#if loading}
-            <Spinner size={16} label="Loading" />
-          {:else if typeof empty === 'string'}
+          {#if typeof empty === 'string'}
             <span class="empty-text"
               >{empty}{#if view.typed}&nbsp;for “{view.typed}”{/if}</span
             >

@@ -44,6 +44,12 @@ async function pathOf(kind: 'deployments' | 'databases', name: string) {
 export const deploymentPath = (name: string) => pathOf('deployments', name);
 export const databasePath = (name: string) => pathOf('databases', name);
 
+export async function podPath(name: string) {
+	const id = (await deploymentPath(name)).split('/').at(-1);
+	const { pods } = await (await api(`/deployments/${id}/pods-live`)).json();
+	return `/ysws/pods/${pods[0].name}?namespace=flavortown`;
+}
+
 export async function whileTimePasses(page: Page, act: () => Promise<void>) {
 	await page.clock.setSystemTime(NOW);
 	await act();
@@ -178,6 +184,16 @@ export async function fitHeight(page: Page) {
 	await page.setViewportSize({ width, height: Math.min(height, TALLEST) });
 	await page.mouse.move(0, 0);
 	await answered(page, PARTS);
+}
+
+export async function repaint(page: Page) {
+	await page.evaluate(() => {
+		const main = document.querySelector('main');
+		if (!main) return;
+		main.style.display = 'none';
+		void main.offsetHeight;
+		main.style.display = '';
+	});
 }
 
 export async function hideVersion(page: Page) {

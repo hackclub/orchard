@@ -5,7 +5,7 @@
 	import { rowMotion } from '$lib/utils/rows.svelte';
 	import GoldenReticle from '$lib/components/ui/GoldenReticle.svelte';
 	import './home-page.css';
-	import { Button, AuthShell, tip, Icon } from '@orchardlabs/ui';
+	import { AuthShell, Button, EmptyState, Skeleton, tip, Icon } from '@orchardlabs/ui';
 	import { SignInFlow } from '$lib/components/login';
 	import type { LoginProvider, DiscoveredOrg } from '$lib/components/login';
 	import { page } from '$app/stores';
@@ -34,8 +34,7 @@
 		Database,
 		Globe,
 		ArrowRight,
-		Search,
-		Sparkles
+		Search
 	} from '@lucide/svelte';
 
 	interface Workspace {
@@ -53,6 +52,18 @@
 		};
 		createdAt: string;
 	}
+
+	const SAMPLE: Workspace[] = ['Storefront', 'Billing', 'Website', 'Internal tools'].map(
+		(name) => ({
+			id: name,
+			name,
+			slug: `sample-${name.length}`,
+			description: 'Apps and databases for the team',
+			organizationId: 'sample',
+			_count: { members: 3, projects: 4 },
+			createdAt: '2026-01-01T00:00:00Z'
+		})
+	);
 
 	let workspaces = $state<Workspace[]>([]);
 	let loading = $state(true);
@@ -176,6 +187,7 @@
 	});
 
 	let searchQuery = $state('');
+	let searchInput = $state<HTMLInputElement>();
 
 	let filteredWorkspaces = $derived.by(() => {
 		const query = searchQuery.trim().toLowerCase();
@@ -319,6 +331,54 @@
 
 {#snippet reticle()}<GoldenReticle />{/snippet}
 
+{#snippet amount(value: number)}
+	{#if loading}<Skeleton width="1.5rem" height="1.1em" />{:else}{value}{/if}
+{/snippet}
+
+{#snippet projectGrid(list: Workspace[])}
+	<div class="hp-grid" {@attach moves.reflow} {@attach group('dim')}>
+		{#each list as workspace (workspace.id)}
+			<a
+				in:moves.arrive
+				out:moves.depart
+				{@attach lift('card')}
+				href={projectPath(workspace)}
+				onclick={(event) => handleWorkspaceClick(event, workspace)}
+				class="hp-card"
+			>
+				<div class="hp-card-top">
+					<div class="hp-card-icon" {@attach sharedPart('icon', projectPath(workspace))}>
+						<Icon icon={FolderKanban} box={36} />
+					</div>
+					<div class="hp-card-arrow">
+						<Icon icon={ArrowRight} text="footnote" />
+					</div>
+				</div>
+				<div class="hp-card-body">
+					<span
+						class="hp-card-name"
+						{@attach tip(() => workspace.name)}
+						{@attach sharedPart('name', projectPath(workspace))}>{workspace.name}</span
+					>
+					{#if workspace.description}
+						<span class="hp-card-desc">{workspace.description}</span>
+					{/if}
+				</div>
+				<div class="hp-card-footer">
+					<span class="hp-card-count">
+						<Icon icon={FolderKanban} text="micro" />
+						{workspace._count?.projects ?? workspace.projects?.length ?? 0}
+					</span>
+					<span class="hp-card-count">
+						<Icon icon={Users} text="micro" />
+						{workspace._count?.members ?? workspace.members?.length ?? 0}
+					</span>
+				</div>
+			</a>
+		{/each}
+	</div>
+{/snippet}
+
 <svelte:head>
 	{#if !$isSignedIn}<title>Sign in to Orchard</title>{/if}
 </svelte:head>
@@ -373,41 +433,12 @@
 		</div>
 
 		{#if error}
-			<div class="hp-error">{error}</div>
-		{/if}
-
-		{#if loading}
-			<div class="hp-stats">
-				{#each Array(4) as _, i (i)}
-					<div class="hp-stat">
-						<div
-							class="hp-bone"
-							style="width: 2rem; height: 2rem; border-radius: calc(var(--radius-tile) * var(--corner-scale)); corner-shape: var(--corner);"
-						></div>
-						<div class="hp-stat-info">
-							<div class="hp-bone" style="width: 2rem; height: 1.25rem;"></div>
-							<div class="hp-bone" style="width: 4rem; height: 0.75rem;"></div>
-						</div>
-					</div>
-				{/each}
-			</div>
-			<div class="hp-grid">
-				{#each Array(4) as _, i (i)}
-					<div class="hp-card hp-skeleton-card">
-						<div class="hp-card-top">
-							<div class="hp-bone hp-bone--icon"></div>
-						</div>
-						<div class="hp-card-body">
-							<div class="hp-bone hp-bone--title"></div>
-							<div class="hp-bone hp-bone--desc"></div>
-						</div>
-						<div class="hp-card-footer">
-							<div class="hp-bone hp-bone--badge"></div>
-							<div class="hp-bone hp-bone--badge"></div>
-						</div>
-					</div>
-				{/each}
-			</div>
+			<EmptyState
+				kind="error"
+				title="Couldn't load your projects"
+				description={error}
+				onretry={fetchWorkspaces}
+			/>
 		{:else}
 			<div class="hp-stats">
 				<div class="hp-stat">
@@ -415,7 +446,7 @@
 						<Icon icon={FolderKanban} box={36} />
 					</div>
 					<div class="hp-stat-info">
-						<span class="hp-stat-value">{organizationWorkspaces.length}</span>
+						<span class="hp-stat-value">{@render amount(organizationWorkspaces.length)}</span>
 						<span class="hp-stat-label">Projects</span>
 					</div>
 				</div>
@@ -424,7 +455,7 @@
 						<Icon icon={Rocket} box={36} />
 					</div>
 					<div class="hp-stat-info">
-						<span class="hp-stat-value">{deploymentCount}</span>
+						<span class="hp-stat-value">{@render amount(deploymentCount)}</span>
 						<span class="hp-stat-label">Apps</span>
 					</div>
 				</div>
@@ -433,7 +464,7 @@
 						<Icon icon={Database} box={36} />
 					</div>
 					<div class="hp-stat-info">
-						<span class="hp-stat-value">{databaseCount}</span>
+						<span class="hp-stat-value">{@render amount(databaseCount)}</span>
 						<span class="hp-stat-label">Databases</span>
 					</div>
 				</div>
@@ -442,7 +473,7 @@
 						<Icon icon={Globe} box={36} />
 					</div>
 					<div class="hp-stat-info">
-						<span class="hp-stat-value">{ingressCount}</span>
+						<span class="hp-stat-value">{@render amount(ingressCount)}</span>
 						<span class="hp-stat-label">Domains</span>
 					</div>
 				</div>
@@ -451,86 +482,58 @@
 			<div class="hp-section">
 				<div class="hp-section-header">
 					<h2 class="hp-section-title">Projects</h2>
-					{#if organizationWorkspaces.length > 3}
+					{#if loading || organizationWorkspaces.length > 3}
 						<div class="hp-search-wrap">
 							<Icon icon={Search} text="footnote" class="hp-search-icon" />
 							<input
 								type="search"
 								placeholder="Filter"
 								class="hp-search"
+								bind:this={searchInput}
 								bind:value={searchQuery}
 							/>
 						</div>
 					{/if}
 				</div>
 
-				{#if !organizationWorkspaces.length}
+				{#if loading}
+					<Skeleton>{@render projectGrid(SAMPLE)}</Skeleton>
+				{:else if !organizationWorkspaces.length}
 					<Reveal still={moves.still}>
-						<div class="hp-empty hp-empty--dashed">
-							<div class="hp-empty-icon">
-								<Icon icon={Sparkles} box={48} />
-							</div>
-							{#if $selectedOrganization}
-								<h3 class="hp-empty-title">Deploy your first app</h3>
-								<p class="hp-empty-desc">Projects keep your apps, databases and team together.</p>
+						{#if $selectedOrganization}
+							<EmptyState
+								title="No projects yet"
+								description="Projects keep your apps, databases and team together."
+							>
+								{#snippet icon()}<Icon icon={FolderKanban} />{/snippet}
 								<Button variant="primary" icon={Plus} href={`/${$selectedOrganization.slug}/new`}
 									>New app</Button
 								>
-							{:else}
-								<h3 class="hp-empty-title">You aren't in an organization yet</h3>
-								<p class="hp-empty-desc">Ask an administrator to invite you to one.</p>
-							{/if}
-						</div>
+							</EmptyState>
+						{:else}
+							<EmptyState
+								title="No organization yet"
+								description="Ask an administrator to invite you to one."
+							>
+								{#snippet icon()}<Icon icon={Users} />{/snippet}
+							</EmptyState>
+						{/if}
 					</Reveal>
 				{:else if filteredWorkspaces.length}
 					<Reveal still={moves.still}>
-						<div class="hp-grid" {@attach moves.reflow} {@attach group('dim')}>
-							{#each filteredWorkspaces as workspace (workspace.id)}
-								<a
-									in:moves.arrive
-									out:moves.depart
-									{@attach lift('card')}
-									href={projectPath(workspace)}
-									onclick={(event) => handleWorkspaceClick(event, workspace)}
-									class="hp-card"
-								>
-									<div class="hp-card-top">
-										<div class="hp-card-icon" {@attach sharedPart('icon', projectPath(workspace))}>
-											<Icon icon={FolderKanban} box={36} />
-										</div>
-										<div class="hp-card-arrow">
-											<Icon icon={ArrowRight} text="footnote" />
-										</div>
-									</div>
-									<div class="hp-card-body">
-										<span
-											class="hp-card-name"
-											{@attach tip(() => workspace.name)}
-											{@attach sharedPart('name', projectPath(workspace))}>{workspace.name}</span
-										>
-										{#if workspace.description}
-											<span class="hp-card-desc">{workspace.description}</span>
-										{/if}
-									</div>
-									<div class="hp-card-footer">
-										<span class="hp-card-count">
-											<Icon icon={FolderKanban} text="micro" />
-											{workspace._count?.projects ?? workspace.projects?.length ?? 0}
-										</span>
-										<span class="hp-card-count">
-											<Icon icon={Users} text="micro" />
-											{workspace._count?.members ?? workspace.members?.length ?? 0}
-										</span>
-									</div>
-								</a>
-							{/each}
-						</div>
+						{@render projectGrid(filteredWorkspaces)}
 					</Reveal>
 				{:else}
 					<Reveal still={moves.still}>
-						<div class="hp-empty">
-							<p>No projects match "{searchQuery}"</p>
-						</div>
+						<EmptyState
+							kind="filtered"
+							title="No matching projects"
+							clearLabel="Clear search"
+							onclear={() => {
+								searchQuery = '';
+								searchInput?.focus();
+							}}
+						/>
 					</Reveal>
 				{/if}
 			</div>

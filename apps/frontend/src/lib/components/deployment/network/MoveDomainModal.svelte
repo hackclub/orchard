@@ -1,14 +1,16 @@
 <script lang="ts">
 	import Reveal from '$lib/components/Reveal.svelte';
-	import { ArrowRightLeft } from '@lucide/svelte';
+	import { AppWindow, ArrowRightLeft } from '@lucide/svelte';
 	import {
 		Alert,
 		Button,
 		Dialog,
 		Dropdown,
 		type DropdownOption,
+		EmptyState,
 		Field,
-		Spinner
+		Skeleton,
+		Icon
 	} from '@orchardlabs/ui';
 	import { Stack } from '$lib/components/ui';
 	import { apiFetch } from '$lib/stores/api';
@@ -20,10 +22,12 @@
 		project?: { id: string; name: string; slug: string } | null;
 	}
 
+	type PreviewItem = { kind: string; label: string; detail?: string };
+
 	interface DomainMovePreview {
 		blockers: string[];
 		warnings: { code: string; title: string; detail: string }[];
-		items?: { kind: string; label: string; detail?: string }[];
+		items?: PreviewItem[];
 		destinationDeployment?: {
 			id: string;
 			name: string;
@@ -46,6 +50,11 @@
 		onmoved?: (result: any) => void | Promise<void>;
 	} = $props();
 
+	const SAMPLE: PreviewItem[] = [
+		{ kind: 'sample', label: 'Route', detail: 'app.example.com' },
+		{ kind: 'sample', label: 'Certificate', detail: 'Kept as it is' }
+	];
+
 	const depFieldId = $props.id();
 
 	let deployments = $state<DeploymentChoice[]>([]);
@@ -54,6 +63,7 @@
 	let preview = $state<DomainMovePreview | null>(null);
 	let loadingPreview = $state(false);
 	let error = $state<string | null>(null);
+	let listError = $state<string | null>(null);
 	let submitting = $state(false);
 
 	let wasOpen = false;
@@ -78,16 +88,16 @@
 
 	async function loadDeployments() {
 		loadingList = true;
-		error = null;
+		listError = null;
 		try {
 			const res = await apiFetch(`/apiv1/deployments?orgId=${encodeURIComponent(organizationId)}`);
-			if (!res.ok) throw new Error('Could not load apps');
+			if (!res.ok) throw new Error(`HTTP ${res.status}`);
 			const list = (await res.json()) as DeploymentChoice[];
 			deployments = Array.isArray(list) ? list : [];
 			const first = deployments.find((d) => d.id !== currentDeploymentId);
 			selectedDeploymentId = first?.id ?? '';
 		} catch (e: any) {
-			error = e?.message || 'Could not load apps';
+			listError = e?.message || 'No connection';
 		} finally {
 			loadingList = false;
 		}
@@ -163,6 +173,31 @@
 	});
 </script>
 
+{#snippet destination()}
+	<Field label="Destination app" for={depFieldId}>
+		<Dropdown
+			id={depFieldId}
+			bind:value={selectedDeploymentId}
+			{options}
+			size="lg"
+			placeholder="Choose an app"
+		/>
+	</Field>
+{/snippet}
+
+{#snippet summary(items: PreviewItem[])}
+	<div class="dm-summary">
+		{#each items as item (`${item.kind}:${item.label}`)}
+			<div class="dm-row">
+				<span class="dm-label">{item.label}</span>
+				{#if item.detail}
+					<span class="dm-detail">{item.detail}</span>
+				{/if}
+			</div>
+		{/each}
+	</div>
+{/snippet}
+
 <Dialog bind:open size="md" title="Move domain">
 	<Stack gap="md">
 		{#if ingress}
@@ -173,28 +208,35 @@
 		{/if}
 
 		{#if loadingList}
-			<div class="dm-loading">
-				<Spinner size="sm" />
-				<span class="text-callout text-muted">Loading apps...</span>
-			</div>
+			<span class="sr-only" role="status">Loading apps</span>
+			<Skeleton>
+				<Stack gap="md">
+					{@render destination()}
+					{@render summary(SAMPLE)}
+				</Stack>
+			</Skeleton>
+		{:else if listError}
+			<EmptyState
+				size="sm"
+				kind="error"
+				title="Couldn't load apps"
+				description={listError}
+				onretry={loadDeployments}
+			/>
 		{:else if candidates.length === 0}
-			<Alert tone="info">No other apps in this organization to move this domain to.</Alert>
+			<EmptyState
+				size="sm"
+				title="No other apps yet"
+				description="A domain can move to another app in this organization."
+			>
+				{#snippet icon()}<Icon icon={AppWindow} />{/snippet}
+			</EmptyState>
 		{:else}
-			<Field label="Destination app" for={depFieldId}>
-				<Dropdown
-					id={depFieldId}
-					bind:value={selectedDeploymentId}
-					{options}
-					size="lg"
-					placeholder="Choose an app"
-				/>
-			</Field>
+			{@render destination()}
 
 			{#if loadingPreview}
-				<div class="dm-loading">
-					<Spinner size="sm" />
-					<span class="text-callout text-muted">Checking route...</span>
-				</div>
+				<span class="sr-only" role="status">Checking route</span>
+				<Skeleton>{@render summary(SAMPLE)}</Skeleton>
 			{:else if preview}
 				{#if preview.blockers.length > 0}
 					<Alert tone="error" title="Cannot move domain">
@@ -204,16 +246,7 @@
 					</Alert>
 				{/if}
 				{#if preview.items && preview.items.length > 0}
-					<div class="dm-summary">
-						{#each preview.items as item (`${item.kind}:${item.label}`)}
-							<div class="dm-row">
-								<span class="dm-label">{item.label}</span>
-								{#if item.detail}
-									<span class="dm-detail">{item.detail}</span>
-								{/if}
-							</div>
-						{/each}
-					</div>
+					{@render summary(preview.items)}
 				{/if}
 			{/if}
 		{/if}
@@ -240,12 +273,6 @@
 </Dialog>
 
 <style>
-	.dm-loading {
-		display: flex;
-		align-items: center;
-		gap: var(--gap-related);
-	}
-
 	.dm-summary {
 		display: flex;
 		flex-direction: column;

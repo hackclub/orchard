@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Database, Search, SearchX } from 'lucide-svelte';
+  import { Database, History, Search } from 'lucide-svelte';
   import { Button, EmptyState, Input } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
 
@@ -7,7 +7,27 @@
     { name: 'title', type: 'string', description: 'What is missing, in a few words.' },
     { name: 'description', type: 'string', description: 'One quiet line on what fills it.' },
     { name: 'icon', type: 'Snippet', description: 'A plain icon above the title.' },
-    { name: 'children', type: 'Snippet', description: 'The action that fills it.' }
+    { name: 'children', type: 'Snippet', description: 'The action that fills it.' },
+    {
+      name: 'kind',
+      type: "'empty' | 'filtered' | 'error' | 'offline'",
+      default: "'empty'",
+      description: 'Picks the icon. An error says so itself when the connection is lost.'
+    },
+    {
+      name: 'size',
+      type: "'sm' | 'md'",
+      default: "'md'",
+      description: 'Small in cards, tables and menus.'
+    },
+    { name: 'onretry', type: '() => void', description: 'Adds a Try again button.' },
+    { name: 'onclear', type: '() => void', description: 'Adds a button that clears the filters.' },
+    {
+      name: 'clearLabel',
+      type: 'string',
+      default: "'Clear filters'",
+      description: 'What that button says.'
+    }
   ];
 
   const databases = ['orders-primary', 'orders-replica', 'sessions'];
@@ -44,14 +64,31 @@
             {/each}
           </ul>
         {:else}
-          <EmptyState title="No matches for “{query.trim()}”" description="Try a shorter name.">
-            {#snippet icon()}<SearchX size={24} />{/snippet}
-            <Button onclick={() => (query = '')}>Clear search</Button>
-          </EmptyState>
+          <EmptyState
+            kind="filtered"
+            title="No databases match “{query.trim()}”"
+            clearLabel="Clear search"
+            onclear={() => (query = '')}
+          />
         {/if}
       </div>
     </State>
-    <State align="fill" label="Title only"><EmptyState title="No events yet" /></State>
+    <State align="fill" label="Failed">
+      <EmptyState
+        kind="error"
+        title="Couldn't load databases"
+        description="The server didn't answer."
+        onretry={() => {}}
+      />
+    </State>
+    <State align="fill" label="Offline">
+      <EmptyState kind="offline" title="Couldn't load databases" onretry={() => {}} />
+    </State>
+    <State align="fill" label="Small">
+      <EmptyState size="sm" title="No events yet">
+        {#snippet icon()}<History />{/snippet}
+      </EmptyState>
+    </State>
     <State label="Long text">
       <EmptyState
         title="No deployments in storefront-production-eu-west-1-with-a-name-nobody-shortened"
@@ -61,7 +98,8 @@
   </StateGrid>
 
   {#snippet good()}
-    <EmptyState title="No databases" description="Databases you create show up here.">
+    <EmptyState title="No databases yet">
+      {#snippet icon()}<Database />{/snippet}
       <Button>Create database</Button>
     </EmptyState>
   {/snippet}

@@ -1403,7 +1403,13 @@
         {:else if tip.length && cross !== null}<ChartTip rows={tip} at={cross} {plot} />{/if}
       </div>
     {/if}
-    <ChartNotice {status} {onretry} empty={filled ? undefined : empty} foot={AXIS} />
+    <ChartNotice
+      {status}
+      {onretry}
+      empty={filled ? undefined : empty}
+      foot={AXIS}
+      shape={barred ? 'bars' : 'area'}
+    />
   </div>
   <p class="summary" id="{uid}-summary">{summary}</p>
   <div class="names">

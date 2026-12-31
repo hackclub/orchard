@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Reveal from '$lib/components/Reveal.svelte';
-	import { onMount } from 'svelte';
+	import { onMount, type Snippet } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
 	import { Plus, RefreshCw, Server, Trash2, X } from '@lucide/svelte';
@@ -9,7 +9,6 @@
 	import {
 		CellFacts,
 		ItemLabel,
-		Alert,
 		Badge,
 		Button,
 		Card,
@@ -135,6 +134,21 @@
 		Pi: 1024 ** 5
 	};
 
+	const SAMPLE: NodeItem[] = ['orchard-node-1', 'orchard-node-2', 'orchard-node-3'].map((name) => ({
+		id: `sample-${name}`,
+		name,
+		clusterId: null,
+		schedulable: true,
+		notes: null,
+		cpuCapacity: '8',
+		memoryCapacity: '32Gi',
+		labels: null,
+		taints: null,
+		lastSeenAt: null,
+		_count: { assignments: 1 },
+		usage: { cpuMilli: 2500, memoryBytes: 8 * 1024 ** 3, pods: 24 }
+	}));
+
 	let nodes = $state<NodeItem[]>([]);
 	let loaded = $state(false);
 	let loadError = $state<string | null>(null);
@@ -166,7 +180,8 @@
 	}
 
 	let sheetOpen = $state(false);
-	let sheetName = $state('');
+	let sheetNode = $state<NodeItem | null>(null);
+	let sheetError = $state<string | null>(null);
 	let selectedNode = $state<NodeDetail | null>(null);
 	let togglingSchedulable = $state(false);
 
@@ -192,10 +207,11 @@
 	let savingLabels = $state(false);
 
 	const view = $derived(
-		!loaded ? 'loading' : loadError ? 'error' : nodes.length === 0 ? 'empty' : 'rows'
+		!loaded ? 'rows' : loadError ? 'error' : nodes.length === 0 ? 'empty' : 'rows'
 	);
 
 	const nodesSummary = $derived.by(() => {
+		if (!loaded) return '\u00a0';
 		if (view !== 'rows') return undefined;
 		const cordoned = shownNodes.filter((n) => !n.schedulable).length;
 		const count = `${shownNodes.length} node${shownNodes.length === 1 ? '' : 's'}`;
@@ -208,7 +224,25 @@
 			: orgs
 	);
 
-	const labelRows = $derived(Object.entries(selectedNode?.labels ?? {}) as [string, string][]);
+	const waiting = $derived(!selectedNode);
+	const shownNode = $derived<NodeDetail | null>(
+		selectedNode ??
+			(sheetNode && {
+				...sheetNode,
+				perOrgUsage: [],
+				assignments: Array.from({ length: sheetNode._count.assignments }, (_, i) => ({
+					id: `sample-${i}`,
+					organizationId: `sample-${i}`,
+					mode: 'allow',
+					cpuLimit: null,
+					memoryLimit: null,
+					maxServices: null,
+					organization: { id: `sample-${i}`, name: 'Data team', slug: 'sample', avatarUrl: null }
+				}))
+			})
+	);
+
+	const labelRows = $derived(Object.entries(shownNode?.labels ?? {}) as [string, string][]);
 
 	const taintPayload = $derived(
 		taintRows
@@ -222,20 +256,20 @@
 	const taintsDirty = $derived(JSON.stringify(taintPayload) !== savedTaints);
 
 	const capacityItems = $derived(
-		selectedNode
+		shownNode
 			? [
 					{
 						id: 'cpu',
 						label: 'CPU',
-						value: selectedNode.usage.cpuMilli,
-						max: cpuMilliOf(selectedNode.cpuCapacity),
+						value: shownNode.usage.cpuMilli,
+						max: cpuMilliOf(shownNode.cpuCapacity),
 						format: formatCpuMilli
 					},
 					{
 						id: 'memory',
 						label: 'Memory',
-						value: selectedNode.usage.memoryBytes,
-						max: memoryBytesOf(selectedNode.memoryCapacity),
+						value: shownNode.usage.memoryBytes,
+						max: memoryBytesOf(shownNode.memoryCapacity),
 						format: formatMemoryBytes
 					}
 				]
@@ -341,21 +375,23 @@
 
 	async function refreshNode(id: string) {
 		const res = await apiFetch(`/apiv1/admin/nodes/${id}`);
-		if (!res.ok) throw new Error("Couldn't load node");
+		if (!res.ok) throw new Error(`The server answered ${res.status}.`);
 		selectedNode = await res.json();
 	}
 
 	async function openNode(node: NodeItem) {
 		selectedNode = null;
-		sheetName = node.name;
+		sheetNode = node;
+		sheetError = null;
+		taintRows = toTaintRows(node.taints);
+		savedTaints = taintsSnapshot(taintRows);
 		sheetOpen = true;
 		try {
 			await refreshNode(node.id);
 			taintRows = toTaintRows(selectedNode?.taints);
 			savedTaints = taintsSnapshot(taintRows);
 		} catch (e) {
-			toasts.add({ title: e instanceof Error ? e.message : 'Request failed', color: 'error' });
-			sheetOpen = false;
+			sheetError = e instanceof Error ? e.message : 'Request failed';
 		}
 	}
 
@@ -536,6 +572,14 @@
 	</span>
 {/snippet}
 
+{#snippet held(content: Snippet)}
+	{#if waiting}
+		<Skeleton>{@render content()}</Skeleton>
+	{:else}
+		{@render content()}
+	{/if}
+{/snippet}
+
 <Card title="Nodes" description={nodesSummary} flush>
 	{#snippet actions()}
 		{#if view === 'rows'}
@@ -549,32 +593,25 @@
 					onchange={setClusterFilter}
 				/>
 			{/if}
-			<Button size="sm" icon={RefreshCw} loading={syncing} onclick={syncNow}>Sync nodes</Button>
+			<Button size="sm" icon={RefreshCw} loading={syncing} disabled={!loaded} onclick={syncNow}
+				>Sync nodes</Button
+			>
 		{/if}
 	{/snippet}
 
 	<Swap key={view}>
-		{#if view === 'loading'}
-			<div class="inset">
-				<Stack gap="xs">
-					<Skeleton height="2.75rem" />
-					<Skeleton height="2.75rem" />
-					<Skeleton height="2.75rem" />
-				</Stack>
-			</div>
-		{:else if view === 'error'}
-			<div class="inset">
-				<Alert tone="error" title="Couldn't load nodes">
-					{loadError}
-					{#snippet actions()}
-						<Button size="sm" onclick={retryLoad}>Retry</Button>
-					{/snippet}
-				</Alert>
-			</div>
+		{#if view === 'error'}
+			<EmptyState
+				kind="error"
+				size="sm"
+				title="Couldn't load nodes"
+				description={loadError ?? undefined}
+				onretry={retryLoad}
+			/>
 		{:else if view === 'empty'}
-			<EmptyState title="No nodes synced yet">
+			<EmptyState size="sm" title="No nodes synced yet">
 				{#snippet icon()}<Icon icon={Server} />{/snippet}
-				<Button variant="primary" icon={RefreshCw} loading={syncing} onclick={syncNow}>
+				<Button variant="primary" size="sm" icon={RefreshCw} loading={syncing} onclick={syncNow}>
 					Sync nodes
 				</Button>
 			</EmptyState>
@@ -584,7 +621,8 @@
 				columns={COLUMNS}
 				rows={shownNodes}
 				rowKey={(node) => node.id}
-				emptyText="No nodes on this cluster"
+				loading={!loaded}
+				sample={SAMPLE}
 				onRowClick={openNode}
 				rowLabel={(node) => `Open ${node.name}`}
 				inset={false}
@@ -629,6 +667,15 @@
 						{node._count.assignments}
 					{/if}
 				{/snippet}
+				{#snippet empty()}
+					<EmptyState
+						kind="filtered"
+						size="sm"
+						title="No nodes on {clusterName(clusters, clusterFilter)}"
+						clearLabel="Show all clusters"
+						onclear={() => setClusterFilter('')}
+					/>
+				{/snippet}
 			</Table>
 		{/if}
 	</Swap>
@@ -636,35 +683,58 @@
 
 <NodePoolsPanel {clusters} cluster={clusterFilter} />
 
-<Sheet bind:open={sheetOpen} title={sheetName} size="lg" onclose={closeDetail}>
-	<Swap key={selectedNode ? 'detail' : 'loading'}>
-		{#if !selectedNode}
-			<Stack gap="sm">
-				<Skeleton height="2rem" />
-				<Skeleton height="4rem" />
-				<Skeleton height="8rem" />
-				<Skeleton height="8rem" />
-			</Stack>
-		{:else}
-			{@const node = selectedNode}
+{#snippet requests()}
+	{#if shownNode}
+		{@const node = shownNode}
+		<Stack gap="sm">
+			<div class="state-row">
+				<StatusBadge meta={nodeStatus(node)} />
+				<span class="state-pods"
+					>{plural(node.usage.pods, 'pod')}{#if multiCluster && node.clusterId}
+						· {clusterName(clusters, node.clusterId)}{/if}</span
+				>
+				<Button size="sm" loading={togglingSchedulable} onclick={() => toggleSchedulable(node)}>
+					{node.schedulable ? 'Cordon' : 'Uncordon'}
+				</Button>
+			</div>
+			<CapacityList label="Requests on this node" items={capacityItems} format={formatCpuMilli} />
+		</Stack>
+	{/if}
+{/snippet}
+
+{#snippet taints()}
+	<RowList
+		label="Taints"
+		items={taintRows}
+		key={(taint) => taint.id}
+		columns={[{ label: 'Key' }, { label: 'Value' }, { label: 'Effect', width: '11rem' }]}
+		onremove={removeTaintRow}
+		removeLabel={(taint) => `Remove ${taint.key || 'taint'}`}
+	>
+		{#snippet row(taint)}
+			<Input bind:value={taint.key} mono placeholder="orchard.io/pool" aria-label="Key" />
+			<Input bind:value={taint.value} mono placeholder="background" aria-label="Value" />
+			<Dropdown bind:value={taint.effect} options={TAINT_EFFECTS} ariaLabel="Effect" />
+		{/snippet}
+	</RowList>
+{/snippet}
+
+<Sheet bind:open={sheetOpen} title={sheetNode?.name ?? ''} size="lg" onclose={closeDetail}>
+	<Swap key={sheetError ? 'error' : 'detail'}>
+		{#if sheetError}
+			<EmptyState
+				kind="error"
+				title="Couldn't load {sheetNode?.name ?? 'this node'}"
+				description={sheetError}
+				onretry={() => sheetNode && openNode(sheetNode)}
+			/>
+		{:else if shownNode}
+			{@const node = shownNode}
 			<Stack gap="lg">
-				<Stack gap="sm">
-					<div class="state-row">
-						<StatusBadge meta={nodeStatus(node)} />
-						<span class="state-pods"
-							>{plural(node.usage.pods, 'pod')}{#if multiCluster && node.clusterId}
-								· {clusterName(clusters, node.clusterId)}{/if}</span
-						>
-						<Button size="sm" loading={togglingSchedulable} onclick={() => toggleSchedulable(node)}>
-							{node.schedulable ? 'Cordon' : 'Uncordon'}
-						</Button>
-					</div>
-					<CapacityList
-						label="Requests on this node"
-						items={capacityItems}
-						format={formatCpuMilli}
-					/>
-				</Stack>
+				{#if waiting}
+					<span class="sr-only" role="status">Loading {node.name}</span>
+				{/if}
+				{@render held(requests)}
 
 				<Stack gap="sm">
 					<div class="group-head">
@@ -676,41 +746,18 @@
 					</div>
 					{#if taintRows.length > 0}
 						<Reveal>
-							<RowList
-								label="Taints"
-								items={taintRows}
-								key={(taint) => taint.id}
-								columns={[
-									{ label: 'Key' },
-									{ label: 'Value' },
-									{ label: 'Effect', width: '11rem' }
-								]}
-								onremove={removeTaintRow}
-								removeLabel={(taint) => `Remove ${taint.key || 'taint'}`}
-							>
-								{#snippet row(taint)}
-									<Input
-										bind:value={taint.key}
-										mono
-										placeholder="orchard.io/pool"
-										aria-label="Key"
-									/>
-									<Input
-										bind:value={taint.value}
-										mono
-										placeholder="background"
-										aria-label="Value"
-									/>
-									<Dropdown bind:value={taint.effect} options={TAINT_EFFECTS} ariaLabel="Effect" />
-								{/snippet}
-							</RowList>
+							{@render held(taints)}
 						</Reveal>
 					{/if}
 					<FormActions>
 						{#snippet hint()}
 							<span class="pull-ghost">
-								<Button variant="ghost" size="sm" icon={Plus} onclick={addTaintRow}
-									>Add taint</Button
+								<Button
+									variant="ghost"
+									size="sm"
+									icon={Plus}
+									disabled={waiting}
+									onclick={addTaintRow}>Add taint</Button
 								>
 							</span>
 						{/snippet}
@@ -718,7 +765,7 @@
 							variant="primary"
 							size="sm"
 							loading={savingTaints}
-							disabled={!taintsDirty}
+							disabled={waiting || !taintsDirty}
 							onclick={saveTaints}
 						>
 							Save taints
@@ -733,7 +780,9 @@
 							<Table
 								columnMin="0"
 								columns={LABEL_COLUMNS}
-								rows={labelRows}
+								rows={waiting ? [] : labelRows}
+								loading={waiting}
+								sample={labelRows}
 								rowKey={(entry) => entry[0]}
 								dense
 								inset={false}
@@ -767,7 +816,12 @@
 					>
 						<Input bind:value={newLabelKey} mono placeholder="orchard.io/pool" aria-label="Key" />
 						<Input bind:value={newLabelValue} mono placeholder="background" aria-label="Value" />
-						<Button type="submit" size="sm" loading={savingLabels} disabled={!newLabelKey.trim()}>
+						<Button
+							type="submit"
+							size="sm"
+							loading={savingLabels}
+							disabled={waiting || !newLabelKey.trim()}
+						>
 							Add label
 						</Button>
 					</form>
@@ -777,7 +831,7 @@
 					<div class="group-head">
 						<SectionTitle title="Organization assignments" size="md">
 							{#snippet actions()}
-								<Button size="sm" icon={Plus} onclick={openAssign}>Add</Button>
+								<Button size="sm" icon={Plus} disabled={waiting} onclick={openAssign}>Add</Button>
 							{/snippet}
 						</SectionTitle>
 						{#if node.assignments.length === 0}
@@ -788,40 +842,43 @@
 						{/if}
 					</div>
 					{#if node.assignments.length > 0}
-						<List inset={false} label="Organization assignments">
-							{#each node.assignments as a (a.id)}
-								<ListRow
-									flush
-									pinned
-									presence
-									title={a.organization.name}
-									subtitle={assignmentDetail(a)}
-								>
-									{#snippet leading()}
-										<Avatar
-											user={a.organization.avatarUrl
-												? { id: a.organization.id, imageUrl: a.organization.avatarUrl }
-												: undefined}
-											seed={a.organization.id}
-											size={32}
-											shape="organization"
-										/>
-									{/snippet}
-									{#snippet titleSuffix()}
-										<Badge>{a.mode === 'allow' ? 'Allow' : 'Deny'}</Badge>
-									{/snippet}
-									{#snippet actions()}
-										<Button
-											variant="ghost"
-											size="sm"
-											icon={Trash2}
-											label="Remove {a.organization.name}"
-											onclick={() => askRemoveAssignment(a)}
-										/>
-									{/snippet}
-								</ListRow>
-							{/each}
-						</List>
+						{#snippet assignments()}
+							<List inset={false} label="Organization assignments">
+								{#each node.assignments as a (a.id)}
+									<ListRow
+										flush
+										pinned
+										presence
+										title={a.organization.name}
+										subtitle={assignmentDetail(a)}
+									>
+										{#snippet leading()}
+											<Avatar
+												user={a.organization.avatarUrl
+													? { id: a.organization.id, imageUrl: a.organization.avatarUrl }
+													: undefined}
+												seed={a.organization.id}
+												size={32}
+												shape="organization"
+											/>
+										{/snippet}
+										{#snippet titleSuffix()}
+											<Badge>{a.mode === 'allow' ? 'Allow' : 'Deny'}</Badge>
+										{/snippet}
+										{#snippet actions()}
+											<Button
+												variant="ghost"
+												size="sm"
+												icon={Trash2}
+												label="Remove {a.organization.name}"
+												onclick={() => askRemoveAssignment(a)}
+											/>
+										{/snippet}
+									</ListRow>
+								{/each}
+							</List>
+						{/snippet}
+						{@render held(assignments)}
 					{/if}
 				</Stack>
 			</Stack>
@@ -888,9 +945,6 @@
 />
 
 <style>
-	.inset {
-		padding: 0 var(--space-4) var(--space-4);
-	}
 	.cluster-cell {
 		display: block;
 		min-width: 0;

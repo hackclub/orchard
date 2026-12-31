@@ -5,6 +5,7 @@
 		Button,
 		Card,
 		Dialog,
+		EmptyState,
 		Dropdown,
 		Field,
 		FieldGrid,
@@ -43,6 +44,7 @@
 	let connections = $state<GitConnection[]>([]);
 	let oauth = $state<OauthAvailability>({ gitlab: null, bitbucket: null });
 	let loaded = $state(false);
+	let loadError = $state<string | null>(null);
 	let formOpen = $state(false);
 	let saving = $state(false);
 	let busyId = $state<string | null>(null);
@@ -64,12 +66,14 @@
 	async function load() {
 		try {
 			[connections, oauth] = await Promise.all([fetchGitConnections(), fetchOauthAvailability()]);
+			loadError = null;
 		} catch (e) {
-			toasts.add({
-				title: "Couldn't load git providers",
-				description: e instanceof Error ? e.message : '',
-				color: 'error'
-			});
+			const message = e instanceof Error ? e.message : '';
+			if (loaded && !loadError) {
+				toasts.add({ title: "Couldn't load git providers", description: message, color: 'error' });
+			} else {
+				loadError = message || "Couldn't load git providers";
+			}
 		} finally {
 			loaded = true;
 		}
@@ -207,7 +211,15 @@
 		{/if}
 	{/snippet}
 
-	{#if loaded && connections.length > 0}
+	{#if loadError}
+		<EmptyState
+			size="sm"
+			kind="error"
+			title="Couldn't load git providers"
+			description={loadError}
+			onretry={load}
+		/>
+	{:else if loaded && connections.length > 0}
 		<List inset={false} label="Git providers">
 			{#each connections as c (c.id)}
 				<ListRow flush pinned presence title={c.name} subtitle={detail(c)}>

@@ -5,6 +5,7 @@
 		Badge,
 		Button,
 		Card,
+		EmptyState,
 		List,
 		ListRow,
 		ToneTile,
@@ -28,6 +29,7 @@
 		sessions,
 		sessionsLoading,
 		sessionsError,
+		onRetry,
 		revokingSessionId,
 		onConfirmRevokeSession,
 		onShowRevokeAll
@@ -35,6 +37,7 @@
 		sessions: SessionRecord[];
 		sessionsLoading: boolean;
 		sessionsError: string | null;
+		onRetry?: () => void;
 		revokingSessionId: string | null;
 		onConfirmRevokeSession: (session: SessionRecord) => void;
 		onShowRevokeAll: () => void;
@@ -80,18 +83,19 @@
 
 <Card title="Devices">
 	{#snippet actions()}
-		{#if !sessionsLoading && sessions.length > 1}
+		{#if sessions.length > 1}
 			<Button size="sm" icon={LogOut} onclick={onShowRevokeAll}>Sign out others</Button>
 		{/if}
 	{/snippet}
 	<div class="body">
-		{#if sessionsError}
+		{#if sessionsError && sessions.length > 0}
 			<Alert tone="error">{sessionsError}</Alert>
 		{/if}
 		<DataPane
-			data={sessionsLoading ? null : ordered}
+			data={sessionsLoading && sessions.length === 0 ? null : ordered}
 			sample={SAMPLE_SESSIONS}
-			empty={!sessionsLoading && sessions.length === 0}
+			empty={!sessionsLoading && !sessionsError && sessions.length === 0}
+			error={sessions.length === 0 ? (sessionsError ?? undefined) : undefined}
 			label="Loading signed-in devices"
 		>
 			{#snippet children(rows: SessionRecord[])}
@@ -122,7 +126,6 @@
 										variant="ghost"
 										icon={LogOut}
 										label={`Sign out ${session.deviceName || 'this device'}`}
-										{...{ 'skullet-ignore': '' }}
 										loading={revokingSessionId === session.id}
 										onclick={() => onConfirmRevokeSession(session)}
 									/>
@@ -133,9 +136,18 @@
 				</List>
 			{/snippet}
 			{#snippet emptyMessage()}
-				{#if !sessionsError}
-					<p class="quiet">No signed-in devices.</p>
-				{/if}
+				<EmptyState size="sm" title="No signed-in devices">
+					{#snippet icon()}<Monitor />{/snippet}
+				</EmptyState>
+			{/snippet}
+			{#snippet errorMessage()}
+				<EmptyState
+					size="sm"
+					kind="error"
+					title="Couldn't load signed-in devices"
+					description={sessionsError ?? undefined}
+					onretry={onRetry}
+				/>
 			{/snippet}
 		</DataPane>
 	</div>
@@ -146,10 +158,5 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--gap-field);
-	}
-	.quiet {
-		font-size: var(--text-callout);
-		line-height: var(--lh-callout);
-		color: var(--text-muted);
 	}
 </style>

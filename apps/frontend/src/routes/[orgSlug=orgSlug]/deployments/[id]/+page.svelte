@@ -28,6 +28,7 @@
 		Button,
 		Checkbox,
 		Dialog,
+		EmptyState,
 		Field,
 		Skeleton,
 		Tabs as PageTabs,
@@ -145,6 +146,7 @@
 		ObserveTab,
 		AppSettings
 	} from '$lib/components/deployment';
+	import TabWaiting from '$lib/components/deployment/TabWaiting.svelte';
 
 	const INGRESS_CNAME = env.PUBLIC_INGRESS_CNAME ?? '';
 
@@ -229,6 +231,20 @@
 	] as const;
 
 	type TabId = (typeof tabSections)[number]['id'] | `graft-${string}`;
+
+	const SAMPLE_APP = {
+		id: 'sample',
+		name: 'app',
+		githubRepo: 'https://github.com/example/app',
+		ingresses: [{ host: 'app-name.example.com', path: '/' }],
+		environment: { name: 'Production' }
+	};
+	const SAMPLE_BUILD = {
+		branch: 'main',
+		commitSha: '0000000',
+		commitMessage: 'Sample',
+		createdAt: new Date().toISOString()
+	};
 
 	let deployment = $state<Deployment | null>(null);
 	let permissions = $state<string[] | null>(null);
@@ -2031,11 +2047,11 @@
 			const data = await response.json();
 			const logs = data.logs || '';
 			buildLogCache[historyId] = logs;
-			logModalContent = logs;
+			if (logModalId === historyId) logModalContent = logs;
 		} catch {
-			logModalError = "Couldn't load the build logs.";
+			if (logModalId === historyId) logModalError = 'Try again in a moment.';
 		} finally {
-			logModalLoading = false;
+			if (logModalId === historyId) logModalLoading = false;
 		}
 	}
 
@@ -2969,7 +2985,7 @@
 
 <div
 	class="deployment-page dep-shell py-6 page-measure [--page-w:100rem]"
-	class:dep-shell--fit={tabs.value === 'overview' && !!deployment}
+	class:dep-shell--fit={tabs.value === 'overview' && (loading || !!deployment)}
 >
 	{#if deployment?.project?.slug}
 		<div class="mb-4">
@@ -2992,31 +3008,67 @@
 		</div>
 	{/if}
 
-	{#if error}
+	{#if error && deployment}
 		<div class="dep-error mb-6">{error}</div>
 	{/if}
 
 	{#if loading}
-		<div class="dep-skeleton" aria-busy="true">
-			<section class="dep-skeleton-head">
-				<div class="dep-skeleton-row">
-					<Skeleton width="12rem" height="2rem" />
-					<Skeleton width="4.5rem" height="1.5rem" rounded="var(--radius-control-sm)" />
-					<span class="dep-skeleton-fill"></span>
-					<Skeleton width="6rem" height="2.25rem" rounded="var(--radius-control)" />
-					<Skeleton width="6rem" height="2.25rem" rounded="var(--radius-control)" />
-				</div>
-				<div class="dep-skeleton-row">
-					<Skeleton width="16rem" height="0.875rem" />
-					<Skeleton width="10rem" height="0.875rem" />
-				</div>
-			</section>
-			<div class="dep-skeleton-tabs">
-				{#each Array(7) as _, i (i)}
-					<Skeleton width="6.5rem" height="2.25rem" rounded="var(--radius-control)" />
-				{/each}
+		<div class="dep-stack" aria-busy="true">
+			<span class="sr-only" role="status">Loading app</span>
+			<Skeleton>
+				<DeploymentHeader
+					sample
+					deployment={SAMPLE_APP}
+					{headerCollapsed}
+					deploymentStatusChip={statusMeta('success', 'Running')}
+					repoUrl={SAMPLE_APP.githubRepo}
+					rebuilding={false}
+					restarting={false}
+					stopped={false}
+					stopping={false}
+					starting={false}
+					deleting={false}
+					actionAnim={{}}
+					_isBuilding={false}
+					onRebuild={() => {}}
+					onRestart={() => {}}
+					onStop={() => {}}
+					onStart={() => {}}
+					onShowDeleteModal={() => {}}
+					onTriggerActionAnim={() => {}}
+					onViewBuildLogs={() => {}}
+					_commitLead={SAMPLE_BUILD.commitMessage}
+					_commitLeadMono={false}
+					_activeBuild={SAMPLE_BUILD}
+					_buildFailed={false}
+					branch="main"
+				/>
+			</Skeleton>
+			<div class="dep-tabs-bar">
+				<PageTabs
+					variant="pill"
+					class="capsule"
+					label="App sections"
+					tabs={visibleTabs.map((t) => ({ id: t.id, label: t.label, icon: t.icon ?? Puzzle }))}
+					value={tabs.value}
+					onchange={(v) => gotoTab(v)}
+				/>
+			</div>
+			<div class="tab-panel" data-active>
+				<TabWaiting tab={tabs.value} {observeView} />
 			</div>
 		</div>
+	{:else if error && !deployment}
+		<EmptyState
+			kind="error"
+			title="Couldn't load this app"
+			description={error}
+			onretry={() => {
+				error = null;
+				loading = true;
+				deploymentQuery.refetch();
+			}}
+		/>
 	{:else if deployment}
 		{@const _activeBuild = deployment.imageHistory?.find((h) => h.isActive)}
 		{@const _isBuilding =
@@ -3561,6 +3613,7 @@
 			lines={logModalLines}
 			loading={logModalLoading}
 			error={logModalError}
+			onretry={() => logModalId && openLogModal(logModalId)}
 			filename="{deployment?.name ?? 'app'}-build"
 		/>
 	</div>
@@ -3570,38 +3623,5 @@
 	.limits-hint {
 		font-size: var(--text-caption);
 		color: var(--text-muted);
-	}
-	.dep-skeleton {
-		display: flex;
-		flex-direction: column;
-		gap: var(--gap-group);
-	}
-	.dep-skeleton-head {
-		display: flex;
-		flex-direction: column;
-		gap: var(--gap-field);
-		padding: var(--card-pad-lg);
-		border-radius: calc(var(--radius-card) * var(--corner-scale));
-		corner-shape: var(--corner);
-		background: var(--bg-surface);
-		box-shadow: var(--shadow-raised);
-	}
-	.dep-skeleton-row {
-		display: flex;
-		align-items: center;
-		gap: var(--gap-row);
-	}
-	.dep-skeleton-fill {
-		flex: 1;
-	}
-	.dep-skeleton-tabs {
-		display: flex;
-		gap: var(--space-1);
-		align-self: flex-start;
-		max-width: 100%;
-		overflow: hidden;
-		padding: var(--space-1);
-		border-radius: var(--radius-pill);
-		background: var(--material-glass-bg);
 	}
 </style>

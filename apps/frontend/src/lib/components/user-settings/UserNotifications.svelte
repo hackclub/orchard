@@ -1,11 +1,21 @@
 <script lang="ts">
-	import { Ellipsis, Mail, MessageSquare, Plus, Send, Trash2, Webhook } from '@lucide/svelte';
+	import {
+		Ellipsis,
+		Mail,
+		MessageSquare,
+		Plus,
+		Send,
+		SlidersHorizontal,
+		Trash2,
+		Webhook
+	} from '@lucide/svelte';
 	import {
 		Badge,
 		Button,
 		Card,
 		Dialog,
 		Dropdown,
+		EmptyState,
 		Field,
 		Input,
 		Menu,
@@ -62,7 +72,40 @@
 		discord: { label: 'Discord', icon: MessageSquare }
 	};
 
+	const SAMPLE_SETTINGS: UserSettings = {
+		global: Object.fromEntries(
+			CORE_CATEGORIES.map((category) => [category, 'subscribed' as const])
+		) as UserSettings['global'],
+		defaultValue: 'subscribed',
+		overrides: [
+			{
+				scopeType: 'project',
+				scopeId: 'sample',
+				values: { deploys: 'always' },
+				label: 'Storefront',
+				context: null,
+				orgSlug: null,
+				missing: false
+			}
+		]
+	};
+
+	const SAMPLE_DESTINATIONS: UserDestination[] = [
+		{
+			id: 'sample',
+			type: 'email',
+			config: {},
+			enabled: true,
+			consecutiveFailures: 0,
+			circuitOpenUntil: null,
+			lastSuccessAt: '2026-01-01T00:00:00Z',
+			lastErrorAt: null,
+			lastError: null
+		}
+	];
+
 	let loading = $state(true);
+	let loadError = $state<string | null>(null);
 	let settings = $state<UserSettings | null>(null);
 	let destinations = $state<UserDestination[]>([]);
 	let savingCategory = $state<NotificationCategory | null>(null);
@@ -75,14 +118,11 @@
 
 	async function load() {
 		loading = true;
+		loadError = null;
 		try {
 			[settings, destinations] = await Promise.all([fetchUserSettings(), fetchDestinations()]);
 		} catch (e) {
-			toasts.add({
-				title: "Couldn't load your notification settings",
-				description: e instanceof Error ? e.message : undefined,
-				color: 'error'
-			});
+			loadError = e instanceof Error ? e.message : null;
 		} finally {
 			loading = false;
 		}
@@ -250,44 +290,114 @@
 	const webhookCount = $derived(destinations.filter((d) => d.type !== 'email').length);
 </script>
 
-{#if loading}
+{#snippet defaults(from: UserSettings)}
+	<SettingsList label="Your defaults">
+		{#each CATEGORIES as category (category)}
+			{@const current = from.global[category]}
+			<SettingRow label={CATEGORY_LABELS[category]} hint={settingLabel(category, current).hint}>
+				<SegmentedControl
+					label={CATEGORY_LABELS[category]}
+					value={current}
+					options={CATEGORY_OPTIONS[category].map((option) => ({
+						value: option,
+						label: settingLabel(category, option).label,
+						hint: settingLabel(category, option).hint,
+						disabled: savingCategory === category
+					}))}
+					onchange={(v) => choose(category, v as SettingValue)}
+				/>
+			</SettingRow>
+		{/each}
+	</SettingsList>
+{/snippet}
+
+{#snippet methods(list: UserDestination[])}
+	<List inset={false} label="Delivery methods">
+		{#each list as dest (dest.id)}
+			{@const meta = DEST_META[dest.type]}
+			<ListRow flush pinned presence title={meta.label} subtitle={destStatus(dest)}>
+				{#snippet leading()}
+					<ToneTile size={32}><Icon icon={meta.icon} /></ToneTile>
+				{/snippet}
+				{#snippet actions()}
+					<Switch
+						label={dest.enabled ? `Turn off ${meta.label}` : `Turn on ${meta.label}`}
+						bind:checked={() => dest.enabled, () => toggleDestination(dest)}
+						disabled={busyId === dest.id || (emailUnavailable(dest) && !dest.enabled)}
+					/>
+					<Menu>
+						{#snippet trigger(props)}
+							<Button
+								{...props}
+								size="sm"
+								variant="ghost"
+								icon={Ellipsis}
+								label={`More for ${meta.label}`}
+								loading={busyId === dest.id}
+							/>
+						{/snippet}
+						<MenuItem icon={Send} onclick={() => test(dest)}>Send a test</MenuItem>
+						{#if dest.type !== 'email'}
+							<MenuItem icon={Trash2} danger onclick={() => removeDestination(dest)}
+								>Remove</MenuItem
+							>
+						{/if}
+					</Menu>
+				{/snippet}
+			</ListRow>
+		{/each}
+	</List>
+{/snippet}
+
+{#snippet overrides(list: UserSettings['overrides'])}
+	<List inset={false} label="Overrides">
+		{#each list as override (overrideKey(override))}
+			{@const key = overrideKey(override)}
+			<ListRow
+				flush
+				presence
+				pinned={clearingKey === key}
+				title={override.label}
+				subtitle={overrideSummary(override)}
+			>
+				{#snippet titleSuffix()}
+					<Badge>{scopeLabel(override.scopeType)}</Badge>
+					{#if override.missing}<Badge>Deleted</Badge>{/if}
+				{/snippet}
+				{#snippet actions()}
+					<Button
+						variant="ghost"
+						size="sm"
+						loading={clearingKey === key}
+						onclick={() => clearOverride(override)}>Clear</Button
+					>
+				{/snippet}
+			</ListRow>
+		{/each}
+	</List>
+{/snippet}
+
+{#if !loading && !settings}
 	<Card title="Your defaults">
-		<div class="placeholder">
-			<Skeleton height="2.5rem" />
-			<Skeleton height="2.5rem" />
-			<Skeleton height="2.5rem" />
-		</div>
-	</Card>
-{:else if !settings}
-	<Card title="Notifications">
-		{#snippet actions()}
-			<Button variant="ghost" size="sm" onclick={load}>Retry</Button>
-		{/snippet}
-		<p class="quiet">Couldn't load your notification settings.</p>
+		<EmptyState
+			size="sm"
+			kind="error"
+			title="Couldn't load your notification settings"
+			description={loadError ?? undefined}
+			onretry={load}
+		/>
 	</Card>
 {:else}
+	{@const shown = loading ? null : settings}
 	<Card
 		title="Your defaults"
 		description="Applies everywhere unless you override it on a project or app. Team channels your organization set up are separate."
 	>
-		<SettingsList label="Your defaults">
-			{#each CATEGORIES as category (category)}
-				{@const current = settings.global[category]}
-				<SettingRow label={CATEGORY_LABELS[category]} hint={settingLabel(category, current).hint}>
-					<SegmentedControl
-						label={CATEGORY_LABELS[category]}
-						value={current}
-						options={CATEGORY_OPTIONS[category].map((option) => ({
-							value: option,
-							label: settingLabel(category, option).label,
-							hint: settingLabel(category, option).hint,
-							disabled: savingCategory === category
-						}))}
-						onchange={(v) => choose(category, v as SettingValue)}
-					/>
-				</SettingRow>
-			{/each}
-		</SettingsList>
+		{#if shown}
+			{@render defaults(shown)}
+		{:else}
+			<Skeleton>{@render defaults(SAMPLE_SETTINGS)}</Skeleton>
+		{/if}
 	</Card>
 
 	<Card
@@ -295,78 +405,26 @@
 		description="Nothing is sent until you turn one on. Your account email plus up to three Slack or Discord webhooks."
 	>
 		{#snippet actions()}
-			{#if webhookCount < 3}
-				<Button size="sm" icon={Plus} onclick={openAdd}>Add webhook</Button>
+			{#if loading || webhookCount < 3}
+				<Button size="sm" icon={Plus} disabled={loading} onclick={openAdd}>Add webhook</Button>
 			{/if}
 		{/snippet}
-		{#if destinations.length}
-			<List inset={false} label="Delivery methods">
-				{#each destinations as dest (dest.id)}
-					{@const meta = DEST_META[dest.type]}
-					<ListRow flush pinned presence title={meta.label} subtitle={destStatus(dest)}>
-						{#snippet leading()}
-							<ToneTile size={32}><Icon icon={meta.icon} /></ToneTile>
-						{/snippet}
-						{#snippet actions()}
-							<Switch
-								label={dest.enabled ? `Turn off ${meta.label}` : `Turn on ${meta.label}`}
-								bind:checked={() => dest.enabled, () => toggleDestination(dest)}
-								disabled={busyId === dest.id || (emailUnavailable(dest) && !dest.enabled)}
-							/>
-							<Menu>
-								{#snippet trigger(props)}
-									<Button
-										{...props}
-										size="sm"
-										variant="ghost"
-										icon={Ellipsis}
-										label={`More for ${meta.label}`}
-										loading={busyId === dest.id}
-									/>
-								{/snippet}
-								<MenuItem icon={Send} onclick={() => test(dest)}>Send a test</MenuItem>
-								{#if dest.type !== 'email'}
-									<MenuItem icon={Trash2} danger onclick={() => removeDestination(dest)}
-										>Remove</MenuItem
-									>
-								{/if}
-							</Menu>
-						{/snippet}
-					</ListRow>
-				{/each}
-			</List>
+		{#if !shown}
+			<Skeleton>{@render methods(SAMPLE_DESTINATIONS)}</Skeleton>
+		{:else if destinations.length}
+			{@render methods(destinations)}
 		{/if}
 	</Card>
 
 	<Card title="Overrides" description="Everywhere you have changed your defaults.">
-		{#if settings.overrides.length === 0}
-			<p class="quiet">None. Your defaults apply everywhere.</p>
+		{#if !shown}
+			<Skeleton>{@render overrides(SAMPLE_SETTINGS.overrides)}</Skeleton>
+		{:else if shown.overrides.length}
+			{@render overrides(shown.overrides)}
 		{:else}
-			<List inset={false} label="Overrides">
-				{#each settings.overrides as override (overrideKey(override))}
-					{@const key = overrideKey(override)}
-					<ListRow
-						flush
-						presence
-						pinned={clearingKey === key}
-						title={override.label}
-						subtitle={overrideSummary(override)}
-					>
-						{#snippet titleSuffix()}
-							<Badge>{scopeLabel(override.scopeType)}</Badge>
-							{#if override.missing}<Badge>Deleted</Badge>{/if}
-						{/snippet}
-						{#snippet actions()}
-							<Button
-								variant="ghost"
-								size="sm"
-								loading={clearingKey === key}
-								onclick={() => clearOverride(override)}>Clear</Button
-							>
-						{/snippet}
-					</ListRow>
-				{/each}
-			</List>
+			<EmptyState size="sm" title="No overrides yet" description="Your defaults apply everywhere.">
+				{#snippet icon()}<Icon icon={SlidersHorizontal} />{/snippet}
+			</EmptyState>
 		{/if}
 	</Card>
 {/if}
@@ -420,17 +478,6 @@
 </Dialog>
 
 <style>
-	.placeholder {
-		display: flex;
-		flex-direction: column;
-		gap: var(--gap-related);
-	}
-	.quiet {
-		margin: 0;
-		font-size: var(--text-callout);
-		line-height: var(--lh-callout);
-		color: var(--text-muted);
-	}
 	.form {
 		display: flex;
 		flex-direction: column;

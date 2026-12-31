@@ -3,6 +3,7 @@
 	import {
 		Button,
 		Card,
+		EmptyState,
 		Input,
 		Skeleton,
 		List,
@@ -65,6 +66,21 @@
 	const endpointHost = $derived(backupEndpoint.replace(/^https?:\/\//, '').replace(/\/$/, ''));
 </script>
 
+{#snippet storage(bucket: string, host: string, key: string)}
+	<List inset={false} label="Backup storage">
+		<ListRow flush title={bucket} subtitle="{host} · region {backupRegion || 'auto'}">
+			{#snippet leading()}<ToneTile size={32}><Icon icon={Archive} /></ToneTile>{/snippet}
+		</ListRow>
+		<ListRow
+			flush
+			title={key ? `Access key ${key}` : 'No access key ID'}
+			subtitle="Secret access key set"
+		>
+			{#snippet leading()}<ToneTile size={32}><Icon icon={KeyRound} /></ToneTile>{/snippet}
+		</ListRow>
+	</List>
+{/snippet}
+
 <Card
 	title="Database backups"
 	description={canEditOrg && reading && !isOwner
@@ -81,30 +97,19 @@
 		{#if !canEditOrg}
 			<p class="quiet">Only admins and owners can manage backups.</p>
 		{:else if backupLoading}
-			<div class="placeholder">
-				<Skeleton height="2.5rem" />
-				<Skeleton height="2.5rem" />
-				<Skeleton height="2.5rem" />
-			</div>
+			<Skeleton>
+				{@render storage('orchard-backups', 'account.r2.cloudflarestorage.com', '••••0000')}
+			</Skeleton>
 		{:else if !backupConfigured && !isOwner}
-			<p class="quiet">Backups aren't set up yet. Only the organization owner can set them up.</p>
+			<EmptyState
+				size="sm"
+				title="No backup storage yet"
+				description="Only the organization owner can set it up."
+			>
+				{#snippet icon()}<Icon icon={Archive} />{/snippet}
+			</EmptyState>
 		{:else if reading}
-			<List inset={false} label="Backup storage">
-				<ListRow
-					flush
-					title={backupBucket}
-					subtitle="{endpointHost} · region {backupRegion || 'auto'}"
-				>
-					{#snippet leading()}<ToneTile size={32}><Icon icon={Archive} /></ToneTile>{/snippet}
-				</ListRow>
-				<ListRow
-					flush
-					title={accessKeyShown ? `Access key ${accessKeyShown}` : 'No access key ID'}
-					subtitle="Secret access key set"
-				>
-					{#snippet leading()}<ToneTile size={32}><Icon icon={KeyRound} /></ToneTile>{/snippet}
-				</ListRow>
-			</List>
+			{@render storage(backupBucket, endpointHost, accessKeyShown)}
 		{:else}
 			<form
 				onsubmit={(e) => {
@@ -198,11 +203,6 @@
 		font-size: var(--text-callout);
 		line-height: var(--lh-callout);
 		color: var(--text-muted);
-	}
-	.placeholder {
-		display: flex;
-		flex-direction: column;
-		gap: var(--gap-related);
 	}
 	.save {
 		margin-top: var(--space-4);

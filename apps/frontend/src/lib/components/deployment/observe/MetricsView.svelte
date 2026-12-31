@@ -5,7 +5,7 @@
 	import { page } from '$app/stores';
 	import { SYMPTOM_PANELS, momentLink, releaseLink } from './permalink';
 	import { goto } from '$app/navigation';
-	import { Boxes, GitCommitHorizontal, Info, TriangleAlert } from '@lucide/svelte';
+	import { Boxes, GitCommitHorizontal, Info } from '@lucide/svelte';
 	import {
 		Button,
 		Dialog,
@@ -18,7 +18,7 @@
 		CapacityList,
 		capacityTone,
 		AlertStack,
-		LoadingBar,
+		Skeleton,
 		Icon
 	} from '@orchardlabs/ui';
 	import { LogViewer } from '$lib/components/ui';
@@ -699,6 +699,87 @@
 		});
 	});
 
+	type WaitingPanel = { title: string; modes: ChartMode[]; series?: number; headline?: boolean };
+	type WaitingSection = {
+		title: string;
+		key: keyof typeof open;
+		panels: WaitingPanel[];
+		lists?: string[];
+	};
+	const LINES: ChartMode[] = ['lines', 'areas', 'bars', 'top'];
+	const WAITING = $derived<WaitingSection[]>([
+		...(hasIngress
+			? [
+					{
+						title: 'Traffic and errors',
+						key: 'traffic' as const,
+						panels: [
+							{ title: 'Requests', modes: LINES.slice(0, 3), headline: true },
+							{ title: 'Error rate', modes: LINES.slice(0, 3), headline: true },
+							{ title: 'Response time', modes: LINES.slice(0, 2), series: 3, headline: true }
+						],
+						lists: [
+							'Slowest routes',
+							'Busiest routes',
+							'Routes throwing errors',
+							'Most frequent errors'
+						]
+					}
+				]
+			: []),
+		{
+			title: 'Resources',
+			key: 'resources',
+			panels: [
+				{ title: 'CPU', modes: LINES, headline: true },
+				{ title: 'Memory', modes: LINES, headline: true },
+				{ title: 'Network', modes: ['areas', 'lines', 'top'], series: 2 }
+			],
+			lists: ['Pods by memory']
+		},
+		{
+			title: 'Pods',
+			key: 'pods',
+			panels: [
+				{ title: 'Restarts and out-of-memory kills', modes: ['stacked'] },
+				{ title: 'Waiting containers by reason', modes: ['stacked'] },
+				{ title: 'Pods not ready', modes: ['bars'] },
+				{ title: 'Kubernetes warnings', modes: ['stacked'] }
+			]
+		},
+		{
+			title: 'Logs',
+			key: 'logs',
+			panels: [{ title: 'Error and warning lines', modes: ['stacked'] }],
+			lists: ['Latest errors']
+		},
+		{
+			title: 'Deploys',
+			key: 'deploys',
+			panels: [
+				{ title: 'Deploys', modes: ['stacked'] },
+				{ title: 'Build time', modes: ['bars'], headline: true },
+				{ title: 'Queue wait', modes: ['bars'], headline: true },
+				{ title: 'Where build time goes', modes: ['stacked'] }
+			]
+		}
+	]);
+	const samples = (series = 1): ChartSeries[] =>
+		Array.from({ length: series }, (_, s) => ({
+			id: `sample-${s}`,
+			label: 'Sample',
+			tone: 'neutral',
+			points: Array.from({ length: 30 }, (_, i) => ({
+				x: metrics.from + ((metrics.to - metrics.from) * i) / 29,
+				y: 50 + (i % 5)
+			}))
+		}));
+	const SAMPLE_ITEMS = ['one', 'two', 'three'].map((id, i) => ({
+		id,
+		label: 'example-item',
+		value: 90 - i * 20
+	}));
+
 	const dismissedFindings = new SvelteSet<string>();
 	const findingKey = (f: { symptomId: string }) => f.symptomId;
 	function findingRelease(f: { causeId: string | null }): string[] {
@@ -733,7 +814,7 @@
 			{#if items.length}
 				<TopList label={title} {items} {format} />
 			{:else}
-				<p class="empty">{empty}</p>
+				<EmptyState size="sm" title={empty} />
 			{/if}
 		</div>
 	</Widget>
@@ -791,18 +872,44 @@
 		}))}
 	/>
 	{#if !metrics.loaded && metrics.error}
-		<EmptyState title="Metrics aren't available" description={metrics.error}>
-			{#snippet icon()}<Icon icon={TriangleAlert} />{/snippet}
-			<Button variant="secondary" onclick={load}>Retry</Button>
-		</EmptyState>
+		<EmptyState
+			kind="error"
+			title="Couldn't load metrics"
+			description={metrics.error}
+			onretry={load}
+		/>
 	{:else if !metrics.loaded}
-		<div class="waiting">
-			<LoadingBar
-				label={metrics.loadTotal ? 'Charts ready' : 'Loading metrics'}
-				value={metrics.loadTotal ? metrics.loadDone / metrics.loadTotal : null}
-				detail={metrics.loadTotal ? `${metrics.loadDone} of ${metrics.loadTotal}` : undefined}
-			/>
-		</div>
+		<span class="sr-only" role="status">Loading metrics</span>
+		{#each WAITING as section (section.key)}
+			<Disclosure title={section.title} size="lg" bind:open={open[section.key]}>
+				<Skeleton>
+					<div class="grid">
+						{#each section.panels as panel (panel.title)}
+							<MetricPanel
+								title={panel.title}
+								info={panel.title}
+								series={samples(panel.series)}
+								from={metrics.from}
+								to={metrics.to}
+								format={count}
+								mode={panel.modes[0]}
+								modes={panel.modes}
+								headline={panel.headline ? { value: '100 typical' } : undefined}
+							/>
+						{/each}
+					</div>
+				</Skeleton>
+				{#if section.lists}
+					<Skeleton>
+						<div class="grid grid--lists">
+							{#each section.lists as list (list)}
+								{@render rank(list, list, SAMPLE_ITEMS, count, '')}
+							{/each}
+						</div>
+					</Skeleton>
+				{/if}
+			</Disclosure>
+		{/each}
 	{:else}
 		{#if metrics.error}
 			<p class="stale" role="status">
@@ -1261,15 +1368,6 @@
 </Dialog>
 
 <style>
-	.waiting {
-		display: grid;
-		place-items: center;
-		min-height: 17rem;
-		padding: 0 var(--control-pad-lg);
-	}
-	.waiting > :global(.ui-loadbar) {
-		max-width: 24rem;
-	}
 	.board {
 		container: board / inline-size;
 		display: flex;
@@ -1289,14 +1387,6 @@
 		max-height: 11rem;
 		overflow-y: auto;
 		overscroll-behavior: contain;
-	}
-	.empty {
-		display: grid;
-		place-items: center;
-		min-height: var(--row-list);
-		margin: 0;
-		color: var(--text-faint);
-		font-size: var(--text-callout);
 	}
 	.headline {
 		margin-right: var(--space-1);

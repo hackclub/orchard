@@ -70,7 +70,8 @@
 		branch,
 		canEdit = true,
 		canStop = true,
-		setup = undefined
+		setup = undefined,
+		sample = false
 	}: {
 		deployment: any;
 		headerCollapsed: boolean;
@@ -106,6 +107,7 @@
 		canEdit?: boolean;
 		canStop?: boolean;
 		setup?: Snippet;
+		sample?: boolean;
 	} = $props();
 
 	const pendingPush = $derived(deployment?.pendingPush ?? null);
@@ -157,11 +159,15 @@
 
 {#snippet identity()}
 	<div class="dh-identity">
-		<ResourceTile kind="deployment" image={deployment.icon} href={$page.url.pathname} />
+		<ResourceTile
+			kind="deployment"
+			image={deployment.icon}
+			href={sample ? undefined : $page.url.pathname}
+		/>
 		<h1
 			class="dh-name"
 			{@attach tip(() => deployment.displayName || deployment.name)}
-			{@attach sharedPart('name', $page.url.pathname)}
+			{@attach !sample && sharedPart('name', $page.url.pathname)}
 		>
 			{deployment.displayName || deployment.name}
 		</h1>
@@ -336,7 +342,7 @@
 	</div>
 {/snippet}
 
-<section class="dh-card" {@attach motionStagger({ index: 0, from: { y: 14 } })}>
+<section class="dh-card" {@attach !sample && motionStagger({ index: 0, from: { y: 14 } })}>
 	<div class="dh-top">
 		{@render identity()}
 		{@render actions()}
@@ -370,6 +376,7 @@
 	.dh-source {
 		display: inline-flex;
 		align-items: center;
+		min-height: var(--lh-callout);
 		gap: var(--gap-related);
 		min-width: 0;
 		max-width: 100%;
@@ -399,6 +406,7 @@
 	}
 	.dh-more-domains {
 		padding: 2px var(--space-2);
+		margin-block: -2px;
 		margin-left: calc(var(--space-1) * -1);
 		border: none;
 		border-radius: var(--radius-pill);
@@ -505,8 +513,6 @@
 		}
 		.dh-setup {
 			order: 1;
-			flex: 1 0 100%;
-			margin-left: calc(var(--space-2) * -1);
 		}
 	}
 	.dh-verdict {

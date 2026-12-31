@@ -4,6 +4,9 @@
 		Alert,
 		Button,
 		EmptyState,
+		EnvVarEditor,
+		ListRow,
+		SectionTitle,
 		Menu,
 		MenuItem,
 		Skeleton,
@@ -18,10 +21,11 @@
 		type ProjectSpotlightItem,
 		ProjectBackdrop,
 		NeedsAttention,
-		RecentBuilds
+		RecentBuilds,
+		Icon
 	} from '@orchardlabs/ui';
 	import { projectMark } from '$lib/components/patterns/ProjectMark.svelte';
-	import { recentBuilds } from '$lib/components/patterns/builds';
+	import { recentBuilds, sampleBuilds } from '$lib/components/patterns/builds';
 	import { settled } from '$lib/utils/view-transition';
 	import { goto, onNavigate } from '$app/navigation';
 	import { decorativeMotion } from '$lib/utils/motion.svelte';
@@ -33,9 +37,19 @@
 	import { apiFetch, toasts, subscribeOrgEvents, sseStatusFor, user } from '$lib/stores';
 	import { queryClient } from '$lib/query';
 	import type { PageData } from './$types';
-	import { Ellipsis, ExternalLink, Flag, Palette, Plus, RotateCw } from '@lucide/svelte';
+	import {
+		Boxes,
+		Ellipsis,
+		ExternalLink,
+		Flag,
+		Layers,
+		Palette,
+		Plus,
+		RotateCw
+	} from '@lucide/svelte';
 	import DeletedDatabases from '$lib/components/database/DeletedDatabases.svelte';
 	import InviteLinkModal from '$lib/components/InviteLinkModal.svelte';
+	import { Avatar } from '$lib/components/ui';
 	import EntityRow from '$lib/components/patterns/EntityRow.svelte';
 	import { fetchAnomalies } from '$lib/components/anomalies/anomalies';
 	import { attentionItems, type FailingApp } from '$lib/components/patterns/failing';
@@ -73,6 +87,34 @@
 		PendingInvitation
 	} from '$lib/components/project';
 
+	const SAMPLE_APPS: Deployment[] = ['web', 'worker', 'api', 'docs', 'admin'].map((name) => ({
+		id: `sample-${name}`,
+		name: `${name}-service`,
+		status: 'running',
+		replicas: 1,
+		githubRepo: 'https://github.com/example/app',
+		githubBranch: 'main'
+	}));
+	const SAMPLE_VARIABLES = ['DATABASE_URL', 'API_URL', 'LOG_LEVEL'].map((key) => ({
+		key,
+		value: 'sample',
+		secret: false
+	}));
+	const SAMPLE_MEMBERS = ['One Member', 'Two Member', 'Three Member'].map((name, i) => ({
+		name,
+		email: `member${i}@example.com`
+	}));
+	const SAMPLE_SPOTLIGHT: ProjectSpotlightItem[] = [
+		{
+			id: 'sample',
+			name: 'Project name',
+			href: '',
+			owner: 'Organization',
+			status: 'All running',
+			tone: 'success'
+		}
+	];
+
 	let { data } = $props<{ data: PageData }>();
 	const orgSlug = $derived(data.orgSlug);
 	const projectSlug = $derived(data.projectSlug);
@@ -90,6 +132,7 @@
 	let error = $state<string | null>(null);
 	let showDeleteModal = $state(false);
 	let deploymentSearch = $state('');
+	let searchBox = $state<HTMLElement>();
 	let projectMembers = $state<ProjectMember[]>([]);
 	let pendingInvitations = $state<PendingInvitation[]>([]);
 	let revokingInviteId = $state<string | null>(null);
@@ -704,7 +747,7 @@
 			if (!res.ok) {
 				if (res.status === 404) throw new Error('Project not found');
 				if (res.status === 403) throw new Error('Access denied');
-				throw new Error(`Project load failed: ${res.status}`);
+				throw new Error(`The server answered ${res.status}.`);
 			}
 			return res.json();
 		},
@@ -978,6 +1021,18 @@
 	</div>
 {/snippet}
 
+{#snippet sideWaiting()}
+	<div class="side">
+		<Skeleton>
+			<RecentBuilds
+				builds={sampleBuilds(resourceStatus('running'), ['web'])}
+				meta="Today"
+				mark={projectMark}
+			/>
+		</Skeleton>
+	</div>
+{/snippet}
+
 {#snippet deploymentRow(d: Deployment)}
 	<EntityRow
 		presence={!deploymentSearch}
@@ -1010,17 +1065,89 @@
 {/snippet}
 
 {#if loading}
-	<Page title="Project" width="wide">
+	<Page title="Project" width="wide" aside={activeTab === 'resources' ? sideWaiting : undefined}>
 		{#snippet hero()}
-			<div class="hero page-measure"><Skeleton height="21rem" rounded="1.5rem" /></div>
+			<div class="hero page-measure">
+				<span class="sr-only" role="status">Loading project</span>
+				<Skeleton>
+					<ProjectSpotlight
+						items={SAMPLE_SPOTLIGHT}
+						variant={activeTab === 'resources' ? 'spotlight' : 'banner'}
+						size="md"
+						primary={{ label: 'New app', href: `/${orgSlug}/new`, icon: Plus }}
+					/>
+				</Skeleton>
+				<div class="bar">
+					<Tabs
+						variant="pill"
+						class="capsule"
+						label="Project sections"
+						tabs={tabs.map(({ id, label }) => ({ id, label }))}
+						value={activeTab}
+						onchange={(v) => gotoTab(v)}
+					/>
+					{#if activeTab === 'resources' || activeTab === 'variables'}
+						<div class="bar-tools">
+							{#if activeTab === 'resources'}
+								<SearchField placeholder="Search" bind:value={deploymentSearch} />
+							{/if}
+							<Skeleton width="9rem" height="var(--control-md)" rounded="var(--radius-control)" />
+						</div>
+					{/if}
+				</div>
+			</div>
 		{/snippet}
-		<Skeleton height="16rem" rounded="1.125rem" />
+		{#if activeTab === 'compose'}
+			<ComposeTab
+				{canEdit}
+				composeStacks={[]}
+				composeStacksLoading
+				orgSlug={orgSlug ?? ''}
+				projectSlug={projectSlug ?? ''}
+			/>
+		{:else if activeTab === 'variables'}
+			<div class="overview">
+				<SectionTitle size="md" title="Shared variables" />
+				<Skeleton
+					><EnvVarEditor stack={false} rows={SAMPLE_VARIABLES} mode="grid" secrets /></Skeleton
+				>
+			</div>
+		{:else if activeTab === 'security'}
+			<ProjectSecurityTab projectId="" {orgSlug} />
+		{:else if activeTab === 'members'}
+			<div class="overview">
+				<SectionTitle size="md" title="Members" />
+				<Skeleton>
+					<List label="Members">
+						{#each SAMPLE_MEMBERS as m (m.email)}
+							<ListRow title={m.name} subtitle={m.email} pinned>
+								{#snippet leading()}<Avatar
+										user={{ firstName: m.name, email: m.email }}
+										size={32}
+									/>{/snippet}
+							</ListRow>
+						{/each}
+					</List>
+				</Skeleton>
+			</div>
+		{:else}
+			<Skeleton>
+				<List label="Resources">
+					{#each SAMPLE_APPS as d (d.id)}
+						{@render deploymentRow(d)}
+					{/each}
+				</List>
+			</Skeleton>
+		{/if}
 	</Page>
 {:else if error || !project}
 	<Page title="Project" width="default">
-		<EmptyState title="This project didn't load" description={error ?? 'Project not found'}>
-			<Button variant="secondary" onclick={fetchProject}>Try again</Button>
-		</EmptyState>
+		<EmptyState
+			kind="error"
+			title="Couldn't load this project"
+			description={error ?? 'Project not found'}
+			onretry={fetchProject}
+		/>
 	</Page>
 {:else}
 	<Page
@@ -1066,7 +1193,7 @@
 						value={activeTab}
 						onchange={(v) => gotoTab(v)}
 					/>
-					<div class="bar-tools">
+					<div class="bar-tools" bind:this={searchBox}>
 						{#if activeTab === 'resources'}
 							<SearchField placeholder="Search" bind:value={deploymentSearch} />
 						{/if}
@@ -1150,15 +1277,24 @@
 									/>
 								{/each}
 							</List>
+						{:else if deploymentSearch.trim()}
+							<EmptyState
+								kind="filtered"
+								title="No resources match “{deploymentSearch.trim()}”"
+								clearLabel="Clear search"
+								onclear={() => {
+									deploymentSearch = '';
+									searchBox?.querySelector('input')?.focus();
+								}}
+							/>
 						{:else}
 							<EmptyState
-								title={deploymentSearch
-									? `Nothing matches “${deploymentSearch}”`
-									: selectedEnvName
-										? `Nothing in ${selectedEnvName} yet`
-										: 'Nothing deployed yet'}
+								title={selectedEnvName
+									? `Nothing in ${selectedEnvName} yet`
+									: 'Nothing deployed yet'}
 							>
-								{#if !deploymentSearch && canEdit}
+								{#snippet icon()}<Icon icon={Boxes} />{/snippet}
+								{#if canEdit}
 									<Button
 										variant="primary"
 										icon={Plus}
@@ -1190,8 +1326,19 @@
 					{#if selectedEnvId}
 						<SharedVarsEditor environmentId={selectedEnvId} envName={selectedEnvName} />
 					{:else}
-						<EmptyState title="Pick an environment to edit its variables" />
+						<EmptyState
+							title="No environment selected"
+							description="Pick one to edit its variables."
+						>
+							{#snippet icon()}<Icon icon={Layers} />{/snippet}
+						</EmptyState>
 					{/if}
+				{:else if activeTab === 'compose' && composeQuery.isError && !composeQuery.data}
+					<EmptyState
+						kind="error"
+						title="Couldn't load compose stacks"
+						onretry={() => composeQuery.refetch()}
+					/>
 				{:else if activeTab === 'compose'}
 					<ComposeTab
 						{canEdit}
