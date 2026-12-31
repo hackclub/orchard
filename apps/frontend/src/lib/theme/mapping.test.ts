@@ -198,25 +198,41 @@ test('high contrast keeps borders at 3:1 and muted text at 4.5:1', () => {
 	assert.deepEqual(weak, []);
 });
 
-test('text, links and status keep 4.5:1 on every ground in each theme and preference', () => {
+const EXACT_PINS = [
+	'old Light: --text-muted',
+	'old Light: --status-success',
+	'old Light: --status-warning',
+	'old Light: --status-error',
+	'old Cream: --text-muted',
+	'old Cream: --status-success',
+	'old Cream: --status-warning',
+	'old Cream: --status-error',
+	'faint pins: --text-muted',
+	'dim pins: --text-muted'
+];
+
+test('text, links and status keep 4.5:1 on every ground except colors a theme pins', () => {
 	const weak: string[] = [];
-	const pinned = new Set(THEMES.filter(({ pins }) => pins).map(({ name }) => name));
+	const exact = new Set<string>();
 	const tones = ['--text-default', '--text-muted', '--text-faint', '--text-link'].concat(
 		['success', 'warning', 'error', 'info'].map((kind) => `--status-${kind}`)
 	);
 	let checked = 0;
 	everywhere((label, vars, { contrast }) => {
-		const exact = pinned.has(label.split(', ')[0]) && contrast !== 'high';
 		for (const ground of ['--bg-app', '--bg-surface', '--bg-raised', '--bg-sunken']) {
-			for (const tone of exact ? ['--text-default', '--text-faint'] : tones) {
+			for (const tone of tones) {
 				checked++;
 				const ratio = contrastRatio(color(tone, vars), color(ground, vars));
-				if (ratio < 4.5) weak.push(`${label}: ${tone} on ${ground} is ${ratio.toFixed(2)}:1`);
+				if (ratio >= 4.5) continue;
+				const pair = `${label.split(', ')[0]}: ${tone}`;
+				if (contrast !== 'high' && EXACT_PINS.includes(pair)) exact.add(pair);
+				else weak.push(`${label}: ${tone} on ${ground} is ${ratio.toFixed(2)}:1`);
 			}
 		}
 	});
 	assert.ok(checked > 9000);
 	assert.deepEqual(weak, []);
+	assert.deepEqual([...exact].sort(), [...EXACT_PINS].sort());
 });
 
 test('a pinned color paints exactly until high contrast is on', () => {

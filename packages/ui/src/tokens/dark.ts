@@ -35,14 +35,13 @@ export function darkBase(hue: number, vividness: number, blend: number): Oklch {
 }
 
 export function darkLevels(base: Oklch, card?: Oklch): DarkLevels {
-  const own = card ?? { ...base, l: base.l + DARK.elevated };
-  const top = Math.max(base.l, own.l);
+  const top = Math.max(base.l, card?.l ?? Math.max(base.l, DARK.base) + DARK.elevated);
   const chroma = Math.min(base.c, DARK.tintLimit);
   const at = (l: number, tint = 1) => {
     const level = clamp(l, 0.02, 0.999);
     return oklch(level, Math.min(chroma * tint, maxChroma(base.h, level)), base.h);
   };
-  const elevated = oklch(own.l, own.c, own.h);
+  const elevated = card ? oklch(card.l, card.c, card.h) : at(top);
   const popover = at(top + DARK.popover);
   const label = at(DARK.label.l, DARK.label.tint);
   const secondary = at(DARK.secondary.l, DARK.secondary.tint);
