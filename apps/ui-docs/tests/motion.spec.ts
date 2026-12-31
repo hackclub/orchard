@@ -4,6 +4,7 @@ import {
   everyMode,
   expectNoOverflow,
   gotoDocs,
+  paceOf,
   slowMotion,
   test
 } from '../e2e/helpers';
@@ -84,7 +85,7 @@ type Watched = 'opacity' | 'scale' | 'top' | 'width' | 'height' | 'gap';
 
 async function watch(page: Page, slot: string, selector: string, read: Watched, sticky = true) {
   await page.evaluate(
-    ({ slot, selector, read, sticky }) => {
+    ({ slot, selector, read, sticky, rate }) => {
       const samples: Sample[] = [];
       let frame = 0;
       let kept: Element | null = null;
@@ -103,17 +104,17 @@ async function watch(page: Page, slot: string, selector: string, read: Watched, 
         if (read === 'opacity') return Number(style.opacity);
         return style.scale === 'none' ? 1 : parseFloat(style.scale);
       };
-      const tick = () => {
+      const tick = (now: number) => {
         const el = sticky
           ? (kept ??= document.querySelector(selector))
           : document.querySelector(selector);
-        if (el?.isConnected) samples.push({ at: performance.now(), value: value(el) });
+        if (el?.isConnected) samples.push({ at: now / rate, value: value(el) });
         frame = requestAnimationFrame(tick);
       };
       frame = requestAnimationFrame(tick);
       (window.e2eWatch ??= {})[slot] = { samples, stop: () => cancelAnimationFrame(frame) };
     },
-    { slot, selector, read, sticky }
+    { slot, selector, read, sticky, rate: paceOf(page) }
   );
 }
 
@@ -141,9 +142,6 @@ const paced = (samples: Sample[]) =>
       (sample, i) =>
         Math.abs(sample.value - samples[i].value) / Math.max(1, (sample.at - samples[i].at) / 17)
     );
-
-const asDrawn = (samples: Sample[]) =>
-  samples.map(({ value }, i) => ({ value, at: samples[Math.max(0, i - 1)].at }));
 
 const whenOpacity = (page: Page, selector: string, past: number, act: string) =>
   page.evaluate(
@@ -831,6 +829,33 @@ test(
   }
 );
 
+const keepsRealTime = async (page: Page) => {
+  await watch(page, 'clock', '#lists .vars', 'top');
+  const { sampled, real } = await page.evaluate(async () => {
+    const frame = () => new Promise(requestAnimationFrame);
+    const { samples } = window.e2eWatch!.clock;
+    while (!samples.length) await frame();
+    const first = samples.at(-1)!.at;
+    const started = performance.now();
+    for (let i = 0; i < 60; i++) await frame();
+    return { sampled: samples.at(-1)!.at - first, real: performance.now() - started };
+  });
+  await watched(page, 'clock');
+  expect(sampled / real).toBeGreaterThan(0.7);
+  expect(sampled / real).toBeLessThan(1.4);
+};
+
+test('samples keep real time at the slowMotion rate', async ({ warmPage: page }) => {
+  await gotoDocs(page, '/motion');
+  await slowMotion(page);
+  await keepsRealTime(page);
+});
+
+test('samples keep real time at the slowPage rate', async ({ slowPage: page }) => {
+  await gotoDocs(page, '/motion');
+  await keepsRealTime(page);
+});
+
 test('turning back halfway through opening an app does not jump', async ({ slowPage: page }) => {
   await gotoDocs(page, '/motion');
   const row = page.locator('#shared .app').nth(2);
@@ -858,7 +883,7 @@ test('turning back halfway through opening an app does not jump', async ({ slowP
   expect(widest).toBeLessThan(63.5);
   expect(travel).toBeGreaterThan(20);
   expect(Math.max(...steps(widths))).toBeLessThan(12);
-  expect(Math.max(...paced(asDrawn(tops)))).toBeLessThan(travel * 0.45);
+  expect(Math.max(...paced(tops))).toBeLessThan(travel * 0.45);
 });
 
 test('removing a row while it arrives does not jump', async ({ warmPage: page }) => {
