@@ -115,7 +115,7 @@
   .card--interactive:has(> .hit:active) {
     --_scale: var(--press-scale);
     --_shadow: 0;
-    --_wash: calc(1 - var(--motion-move));
+    --_wash: calc((1 - var(--motion-move)) * 0.6);
     --_time: var(--spring-press-duration);
     --_curve: var(--spring-press);
   }
@@ -162,7 +162,7 @@
     .card--acts .text {
       mask-image: linear-gradient(
         90deg,
-        black calc(100% - var(--item-clear) * 1.5),
+        black calc(100% - var(--item-clear) * 1.25),
         transparent calc(100% - var(--item-clear) + 1px)
       );
       transition: --item-clear var(--fade-in) var(--curve-out);

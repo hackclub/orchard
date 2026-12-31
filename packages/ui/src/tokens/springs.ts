@@ -87,7 +87,7 @@ export const LIFT: Record<LiftKind, LiftSpec> = {
   card: { scale: 1.015, shadow: 'var(--shadow-lifted)', wash: 0, press: 0.98 }
 };
 
-export const PRESS_DIM = 0.75;
+export const PRESS_DIM = 0.8;
 
 export const LIFT_GROWTH = 4;
 

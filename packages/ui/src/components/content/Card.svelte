@@ -308,7 +308,7 @@
   .section--interactive:has(> .hit:active) {
     --_scale: var(--press-scale);
     --_shadow: 0;
-    --_wash: calc(1 - var(--motion-move));
+    --_wash: calc((1 - var(--motion-move)) * 0.6);
     --_time: var(--spring-press-duration);
     --_curve: var(--spring-press);
   }
