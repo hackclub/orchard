@@ -132,6 +132,11 @@ test.describe('contrast', () => {
         <span style="position:absolute;left:0">under</span>
         <span><i data-edge-fade="left" style="position:absolute;inset:0 auto 0 0;width:50px;background:#fff"></i></span>
       </div>
+      <div style="position:relative;color:#777;text-align:right">
+        <span><i data-edge-fade="right" style="position:absolute;top:0;right:0;width:90px;height:18px;background:#fff"></i></span>
+        <div>veiled</div>
+        <div>below</div>
+      </div>
       <p style="background:#222;color:#333">buried</p>
       <p style="color:#777;overflow-x:clip;text-box:trim-both cap alphabetic">trimmed</p>
       <button disabled style="color:#fff;background:#fff;border:0">gone</button>
@@ -144,6 +149,7 @@ test.describe('contrast', () => {
     expect(caught.sort()).toEqual([
       'edge edge',
       'icon icon',
+      'text "below"',
       'text "beside"',
       'text "buried"',
       'text "clear"',

@@ -25,6 +25,7 @@
 		sanitizeLogs
 	} from '$lib/components/deployment/deployment-helpers';
 	import {
+		Button,
 		Checkbox,
 		Dialog,
 		Field,
@@ -2798,8 +2799,6 @@
 		};
 		document.addEventListener('pointermove', onIconHover, { passive: true });
 
-		// Velocity-aware press lift on action buttons + tabs. Hover lifts ~2px;
-		// press compresses proportional to pointer speed at click; release overshoots.
 		const detachPress = pressSpringDelegate(
 			document.body,
 			'.dep-action-btn, .dep-meta-tabs button, .console-action-btn, .console-icon-btn, .console-source-btn, .btn-icon, .btn, .tabs-trigger, .dep-tab, .dep-tab2'
@@ -3073,10 +3072,9 @@
 							latest.</span
 						>
 					</div>
-					<button class="sse-reload-btn" onclick={() => location.reload()}>
-						<RotateCw size={16} />
-						<span>Reload page</span>
-					</button>
+					<Button icon={RotateCw} class="max-sm:w-full" onclick={() => location.reload()}
+						>Reload page</Button
+					>
 				</div>
 			{/if}
 

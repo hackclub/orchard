@@ -521,3 +521,101 @@ test('an action at the end of a header reads whole', async ({ page }) => {
     expect(await label.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
   }
 });
+
+test('buttons on a hovered card are evenly spaced and end on its inset (R-OPTICAL-2)', async ({
+  page
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, '/components/lists/item-card');
+  const card = page
+    .locator('main .card--acts')
+    .filter({ has: page.locator('.item--quick') })
+    .filter({ has: page.locator('[aria-haspopup]') })
+    .first();
+  await card.scrollIntoViewIfNeeded();
+  await card.hover();
+  await expect
+    .poll(() =>
+      card
+        .locator('.item')
+        .last()
+        .evaluate((el) => getComputedStyle(el).opacity)
+    )
+    .toBe('1');
+  const { gaps, end, inset, wanted } = await card.evaluate((el) => {
+    const fan = el.querySelector('[data-hover-actions]')!;
+    const boxes = [...fan.querySelectorAll('.item .button')].map((one) =>
+      one.getBoundingClientRect()
+    );
+    const scale = el.getBoundingClientRect().width / (el as HTMLElement).offsetWidth;
+    return {
+      gaps: boxes.slice(1).map((box, i) => (box.left - boxes[i].right) / scale),
+      end: (el.getBoundingClientRect().right - boxes.at(-1)!.right) / scale,
+      inset: parseFloat(getComputedStyle(fan).right),
+      wanted: parseFloat(getComputedStyle(fan).columnGap)
+    };
+  });
+  expect(gaps.length).toBeGreaterThan(0);
+  for (const gap of gaps) expect(Math.abs(gap - wanted)).toBeLessThan(1);
+  expect(inset).toBe(20);
+  expect(Math.abs(end - inset)).toBeLessThan(1);
+});
+
+test('buttons in the inline and corner layouts are evenly spaced at every size', async ({
+  page
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const seen = new Set<string>();
+  for (const path of [
+    '/components/lists/hover-actions',
+    '/components/lists/item-card',
+    '/components/lists/item-group'
+  ]) {
+    await open(page, path);
+    const fans = await page.locator('main [data-hover-actions]').evaluateAll((all) =>
+      all
+        .filter((fan) => fan.checkVisibility())
+        .map((fan) => {
+          const items = [...fan.querySelectorAll<HTMLElement>('.item')];
+          return {
+            kind: [...fan.classList]
+              .filter((one) => /^fan--(corner|inline|md)$/.test(one))
+              .join(' '),
+            off: items.map((item) => {
+              const [box, button] = [item, item.querySelector('.button')!].map((el) =>
+                el.getBoundingClientRect()
+              );
+              return Math.max(Math.abs(box.left - button.left), Math.abs(box.right - button.right));
+            })
+          };
+        })
+    );
+    for (const { kind, off } of fans) {
+      seen.add(kind);
+      expect(Math.max(...off), `${path} ${kind}`).toBeLessThan(1);
+    }
+  }
+  expect([...seen].join(' ')).toMatch(/corner/);
+  expect([...seen].join(' ')).toMatch(/inline/);
+});
+
+for (const path of ['/screens/app', '/screens/logs'])
+  test(`the setup ring starts where the header text does on a phone, ${path}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page, path);
+    const setup = page.getByRole('button', { name: /^Set up, / }).first();
+    const row = setup.locator('xpath=ancestor::div[contains(@class, "basis-full")]/..');
+    const ring = (await setup.locator('.leading svg').first().boundingBox())!;
+    const edge = (await row.boundingBox())!.x;
+    const lefts = await row
+      .getByRole('button')
+      .evaluateAll((all) =>
+        all
+          .filter((el) => !el.getAttribute('aria-label')?.startsWith('Set up'))
+          .map((el) => el.getBoundingClientRect().left)
+      );
+    expect(lefts.length).toBeGreaterThan(0);
+    expect(Math.abs(Math.min(...lefts) - edge)).toBeLessThan(1);
+    expect(Math.abs(ring.x - edge)).toBeLessThan(1);
+  });

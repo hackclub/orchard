@@ -1610,38 +1610,9 @@ a.dep-meta-lead-link {
 	line-height: 1.5;
 }
 
-.sse-reload-btn {
-	display: inline-flex;
-	align-items: center;
-	gap: var(--gap-related);
-	padding: var(--space-2) var(--space-4);
-	border-radius: var(--radius-control);
-	corner-shape: var(--corner-capsule);
-	font-size: var(--text-footnote);
-	line-height: var(--lh-footnote);
-	font-weight: 700;
-	border: 1.5px solid currentColor;
-	background: none;
-	color: inherit;
-	cursor: pointer;
-	white-space: nowrap;
-	flex-shrink: 0;
-	transition: background-color var(--fade-color) var(--curve-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-	.sse-reload-btn:hover {
-		background-color: color-mix(in srgb, currentColor 14%, transparent);
-	}
-}
-
 @media (max-width: 640px) {
 	.sse-reload-banner {
 		flex-wrap: wrap;
-	}
-	.sse-reload-btn {
-		width: 100%;
-		justify-content: center;
 	}
 }
 

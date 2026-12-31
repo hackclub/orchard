@@ -184,21 +184,21 @@
     --hang: calc((var(--ctl-icon) - var(--ctl-h)) / 2);
   }
   .button--icon.button--ghost:first-child:not(:only-child):not(
-      :global(.toolbar *, [role='toolbar'] *)
+      :global(.toolbar *, [role='toolbar'] *, [data-hover-actions] *)
     ),
   :global(
     .anchor:first-child:not(:has(+ .tip:last-child))
-      > .button--icon.button--ghost:not(.toolbar *, [role='toolbar'] *)
+      > .button--icon.button--ghost:not(.toolbar *, [role='toolbar'] *, [data-hover-actions] *)
   ) {
     max-width: none;
     margin-inline-start: var(--hang);
   }
   .button--icon.button--ghost:last-child:not(:only-child):not(
-      :global(.toolbar *, [role='toolbar'] *)
+      :global(.toolbar *, [role='toolbar'] *, [data-hover-actions] *)
     ),
   :global(
     .anchor:not(:first-child):has(+ .tip:last-child)
-      > .button--icon.button--ghost:not(.toolbar *, [role='toolbar'] *)
+      > .button--icon.button--ghost:not(.toolbar *, [role='toolbar'] *, [data-hover-actions] *)
   ) {
     max-width: none;
     margin-inline-end: var(--hang);

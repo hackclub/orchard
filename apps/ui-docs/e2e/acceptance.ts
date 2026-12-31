@@ -121,16 +121,26 @@ export const install = (page: Page) =>
       ]
         .filter((value) => value && !/^(none|1|0px( 0px)*)$/.test(value))
         .join(' ');
+    const placed = ({ transform, translate, opacity }: CSSStyleDeclaration) => {
+      const { e, f } = new DOMMatrix(transform === 'none' ? '' : transform);
+      const slid = /^(none|0px( 0px)*)$/.test(translate) ? '' : translate;
+      return { hidden: opacity === '0', at: `${Math.round(e)} ${Math.round(f)} ${slid}` };
+    };
+    const slides = (off: Look, on: Look) =>
+      [...on.places].some(([el, now]) => {
+        const then = off.places.get(el);
+        return !!then && !then.hidden && !now.hidden && then.at !== now.at;
+      });
     const spins = (one: Animation) => one.effect?.getComputedTiming().iterations === Infinity;
     const lookOf = (el: Element) => {
-      const near = around(el)
-        .filter((one) => !one.getAnimations().some(spins))
-        .flatMap(styles);
+      const steady = around(el).filter((one) => !one.getAnimations().some(spins));
+      const near = steady.flatMap(styles);
       const plates = [
         ...(el.closest('[data-group]')?.querySelectorAll('[data-group-plate]') ?? [])
       ];
       return {
         open: el.getAttribute('aria-expanded'),
+        places: new Map(steady.map((one) => [one, placed(getComputedStyle(one))])),
         ring: near
           .map((one) =>
             one.outlineStyle === 'none' ? '' : `${one.outlineWidth} ${one.outlineColor}`
@@ -201,7 +211,7 @@ export const install = (page: Page) =>
       if (!changed('ring') || !/[2-9]px/.test(on.ring)) met.bare.push(name(el));
       const owed = need(el);
       if (owed === 'lift' && !changed('rise', 'shadow')) met.flat.push(name(el));
-      if (owed === 'still' && changed('rise')) met.flat.push(`${name(el)} moves`);
+      if (owed === 'still' && slides(off, on)) met.flat.push(`${name(el)} slides`);
       if (owed === 'highlight' && !changed('rise', 'shadow', 'wash', 'plate'))
         met.flat.push(`${name(el)} has no highlight`);
     };

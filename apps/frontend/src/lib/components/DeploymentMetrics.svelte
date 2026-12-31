@@ -979,18 +979,16 @@
 				<Input size="sm" type="datetime-local" bind:value={customEndInput} />
 			</Field>
 			<div class="metrics-custompanel-actions">
-				<button class="btn-mini" type="button" onclick={() => (showCustom = false)}>Cancel</button>
-				<button class="btn-mini btn-mini--primary" type="button" onclick={applyCustomRange}
-					>Apply</button
-				>
+				<Button size="sm" onclick={() => (showCustom = false)}>Cancel</Button>
+				<Button size="sm" variant="primary" onclick={applyCustomRange}>Apply</Button>
 				{#if isCustom}
-					<button
-						class="btn-mini btn-mini--ghost"
-						type="button"
+					<Button
+						size="sm"
+						variant="ghost"
 						onclick={() => {
 							clearCustomRange();
 							showCustom = false;
-						}}>Clear</button
+						}}>Clear</Button
 					>
 				{/if}
 			</div>
@@ -1691,36 +1689,6 @@
 		color: #d04a4a;
 	}
 
-	.btn-mini {
-		font: inherit;
-		font-variation-settings: 'ROND' var(--rond);
-		font-size: var(--text-caption);
-		line-height: var(--lh-caption);
-		font-weight: 600;
-		padding: var(--space-1) var(--space-3);
-		border-radius: var(--radius-control);
-		corner-shape: var(--corner-capsule);
-		cursor: pointer;
-		border: 1px solid rgba(120, 120, 128, 0.2);
-		background: transparent;
-		color: var(--text-primary, inherit);
-	}
-	@media (hover: hover) and (pointer: fine) {
-		.btn-mini:hover {
-			background: rgba(120, 120, 128, 0.08);
-		}
-	}
-	.btn-mini--primary {
-		background: #5a3ed1;
-		color: white;
-		border-color: transparent;
-	}
-	@media (hover: hover) and (pointer: fine) {
-		.btn-mini--primary:hover {
-			filter: brightness(1.08);
-		}
-	}
-
 	.mtx-chip {
 		width: 8px;
 		height: 8px;
@@ -1905,12 +1873,6 @@
 			gap: var(--gap-related);
 			margin-left: auto;
 		}
-	}
-
-	.btn-mini--ghost {
-		border: 0;
-		padding: var(--space-1) var(--space-2);
-		color: var(--text-muted, rgba(140, 140, 150, 0.95));
 	}
 
 	.mtx-brush {

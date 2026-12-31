@@ -216,10 +216,13 @@ async function collect(page: Page, scope: string, state: string) {
           over: fade.parentElement!.parentElement!,
           rect: fade.getBoundingClientRect()
         }));
-      const unfaded = (el: Element, box: typeof everything) => {
+      const unfaded = (el: Element, box: typeof everything, text: DOMRect) => {
         const clear = { ...box };
         for (const { side, over, rect } of edgeFades) {
           if (!over.contains(el)) continue;
+          const beside = side === 'left' || side === 'right';
+          if (beside && (text.bottom <= rect.top || text.top >= rect.bottom)) continue;
+          if (!beside && (text.right <= rect.left || text.left >= rect.right)) continue;
           if (side === 'left') clear.left = Math.max(clear.left, rect.right);
           if (side === 'right') clear.right = Math.min(clear.right, rect.left);
           if (side === 'top') clear.top = Math.max(clear.top, rect.bottom);
@@ -228,14 +231,17 @@ async function collect(page: Page, scope: string, state: string) {
         return clear;
       };
       const clip = (el: Element, rects: Iterable<DOMRect>) => {
-        const box = unfaded(el, windowOf(el));
+        const shown = windowOf(el);
         return [...rects]
-          .map((rect) => [
-            Math.max(box.left, rect.left),
-            Math.max(box.top, rect.top),
-            Math.min(box.right, rect.right),
-            Math.min(box.bottom, rect.bottom)
-          ])
+          .map((rect) => {
+            const box = unfaded(el, shown, rect);
+            return [
+              Math.max(box.left, rect.left),
+              Math.max(box.top, rect.top),
+              Math.min(box.right, rect.right),
+              Math.min(box.bottom, rect.bottom)
+            ];
+          })
           .filter(([left, top, right, bottom]) => right - left >= 2 && bottom - top >= 2);
       };
       const strength = (el: Element) => {
@@ -470,7 +476,7 @@ async function collect(page: Page, scope: string, state: string) {
             const points = Array.from({ length: 16 }, (_, i) => {
               const at = line.getPointAtLength((length * (i + 0.5)) / 16).matrixTransform(matrix);
               return [at.x, at.y];
-            });
+            }).filter(([x, y]) => !covered(line, [x, y, x, y]));
             add(line, 'line', 'chart line', clip(svg, [rect]), [points]);
           }
         }
@@ -784,11 +790,12 @@ async function measure(page: Page, shapes: Shape[], clip: Clip, before?: Before)
 
       const traced = (points: number[][]): Measured => {
         const found = points.flatMap(([x, y]) => {
+          const [column, row] = [Math.floor(x), Math.floor(y)];
+          if (!inside(column - 1, row - 1) || !inside(column + 1, row + 1)) return [];
           let best: { ratio: number; over: Rgb; under: Rgb } | null = null;
           for (let dy = -1; dy <= 1; dy++)
             for (let dx = -1; dx <= 1; dx++) {
-              const [px, py] = [Math.floor(x) + dx, Math.floor(y) + dy];
-              if (!inside(px, py)) continue;
+              const [px, py] = [column + dx, row + dy];
               const [over, under] = [at(marks, px, py), at(ground, px, py)];
               const now = ratio(over, under);
               if (!best || now > best.ratio) best = { ratio: now, over, under };
