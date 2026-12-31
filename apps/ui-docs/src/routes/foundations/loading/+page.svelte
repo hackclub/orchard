@@ -104,9 +104,9 @@
     cpu: '100m'
   }));
   const VOLUMES = [
-    { id: 'orders', label: 'orders', value: 41e9, max: 50e9 },
-    { id: 'media', label: 'media', value: 12e9, max: 100e9 },
-    { id: 'cache', label: 'cache', value: 3e9, max: 10e9 }
+    { id: 'orders', label: 'orders', value: 41e3, max: 50e3 },
+    { id: 'media', label: 'media', value: 12e3, max: 100e3 },
+    { id: 'cache', label: 'cache', value: 3e3, max: 10e3 }
   ];
   const PATHS = [
     { id: 'a', label: '/checkout', value: 8_120 },
@@ -131,7 +131,7 @@
     'Sent receipt for order 1284'
   ].map((text, i) => ({ id: i, text, time: NOW - (5 - i) * 1000 }));
 
-  const memory = wave(60, 320e6, 60e6);
+  const memory = wave(60, 320, 60);
   const requests = wave(60, 180, 40);
   const live = statusMeta('success', 'Live');
 </script>
