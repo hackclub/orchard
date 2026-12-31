@@ -100,7 +100,7 @@ type Screen = {
 const SCREENS: Record<string, Screen> = {
 	'org database': { path: org('database'), ready: 'Apply minor updates automatically' },
 	'org backups': { path: org('backups'), ready: 'orchard-backups' },
-	'org status': { path: org('status'), ready: /^None yet\. A status page/ },
+	'org status': { path: org('status'), ready: 'No status pages yet' },
 	'org sso': { path: org('sso'), ready: 'Require single sign-on', data: projectRules },
 	'org scim': { path: org('scim'), ready: 'Sync members from your identity provider' },
 	'org notifications': { path: org('notifications'), ready: '#ysws-alerts', data: notifications },

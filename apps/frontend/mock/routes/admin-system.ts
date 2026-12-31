@@ -311,6 +311,7 @@ export function adminSystemRoutes(r: Router, { store }: MockContext) {
 		groupClaim: body?.groupClaim ?? 'groups',
 		rules: body?.rules ?? []
 	}));
+	r.get('/admin/sso/providers/:id/auto-create-rules', () => ({ rules: [] }));
 	let projectRules: any[] = [];
 	r.get('/admin/sso/providers/:id/project-rules', () => projectRules);
 	r.put('/admin/sso/providers/:id/project-rules', ({ body }) => {
@@ -544,6 +545,18 @@ export function adminSystemRoutes(r: Router, { store }: MockContext) {
 
 	let mcp = true;
 	const mcpView = () => ({ enabled: mcp, dbValue: mcp, envOverride: null });
+	const noLimits = {
+		cpuLimitMilli: null,
+		memoryLimitBytes: null,
+		maxProjects: null,
+		maxEnvironments: null,
+		maxDeployments: null
+	};
+	r.get('/admin/instance-settings/new-org-defaults', () => ({
+		value: noLimits,
+		stored: null,
+		fallback: noLimits
+	}));
 	r.get('/admin/instance-settings/mcp', () => mcpView());
 	r.patch('/admin/instance-settings/mcp', ({ body }) => {
 		mcp = Boolean(body?.enabled);
