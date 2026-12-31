@@ -1,7 +1,5 @@
 <script lang="ts">
   import type { DotStep, StatusDotProps } from '../../contracts';
-  import { movementAllowed } from './motion';
-  import { FADE, REDUCED, tempo } from '../../tokens/springs';
   import { tip } from '../overlays/tip.svelte';
 
   let {
@@ -25,6 +23,7 @@
   let settling = $state(false);
   let lastMode = $state<'gauge' | 'spin'>('spin');
   let lastSteps = $state.raw<DotStep[]>([]);
+  let gauge = $state<SVGSVGElement>();
   let wasLive = false;
 
   const mode = $derived(steps?.length ? 'gauge' : live ? 'spin' : lastMode);
@@ -39,13 +38,19 @@
     const landed = wasLive && !live;
     wasLive = live;
     settling = landed;
-    if (!landed) return;
-    const fade = movementAllowed() ? FADE.long * tempo() : REDUCED.fade;
-    const timer = setTimeout(() => {
+  });
+
+  $effect(() => {
+    if (!settling || !gauge) return;
+    let stale = false;
+    Promise.allSettled(gauge.getAnimations().map(({ finished }) => finished)).then(() => {
+      if (stale) return;
       settling = false;
       lastSteps = [];
-    }, fade * 2);
-    return () => clearTimeout(timer);
+    });
+    return () => {
+      stale = true;
+    };
   });
 
   const ring = $derived(live || settling);
@@ -79,7 +84,7 @@
 >
   <span class="core"></span>
   {#if ring}
-    <svg class="gauge" viewBox="0 0 24 24" aria-hidden="true">
+    <svg bind:this={gauge} class="gauge" viewBox="0 0 24 24" aria-hidden="true">
       <g class="spin-layer" class:layer--off={mode !== 'spin'}>
         <circle class="track" cx="12" cy="12" r={R} />
         <g class="orbit">
