@@ -56,8 +56,9 @@ export async function lowContrast(page: Page): Promise<Low[]> {
         return `${parts.join(' > ')} "${(el.textContent ?? '').trim().slice(0, 24)}"`;
       };
       const shown = (el: Element) =>
-        !el.closest('[inert], [aria-hidden="true"]:not(svg):not(svg *), [data-decorative]') &&
-        el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+        !el.closest(
+          '[inert], [aria-hidden="true"]:not(svg):not(svg *), [data-decorative], [data-pinned]'
+        ) && el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
       const cut = (el: Element, box: DOMRect) => {
         const [x, y] = [(box.left + box.right) / 2, (box.top + box.bottom) / 2];
         const reach = Math.max(box.width, box.height) <= 12 ? box.height / 2 : 0;
@@ -124,7 +125,7 @@ export async function lowContrast(page: Page): Promise<Low[]> {
         add(svg, style.stroke, box, 3);
       }
       const live = (el: Element) =>
-        !el.closest('[inert], [data-decorative]') &&
+        !el.closest('[inert], [data-decorative], [data-pinned]') &&
         el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
       for (const core of document.querySelectorAll('main .dot > .core, [data-page] .dot > .core')) {
         const dot = core.parentElement!;

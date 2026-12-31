@@ -8,6 +8,7 @@ export const foundations: NavItem[] = [
   { href: '/rules', title: 'Rules' },
   { href: '/tokens', title: 'Tokens' },
   { href: '/foundations/typography', title: 'Typography' },
+  { href: '/foundations/themes', title: 'Themes' },
   { href: '/corners', title: 'Corners' },
   { href: '/motion', title: 'Motion' },
   { href: '/materials', title: 'Materials' },
