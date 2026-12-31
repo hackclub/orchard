@@ -41,6 +41,16 @@ const STATES: Record<string, (route: Route) => Promise<void>> = {
 	error: (route) => route.fulfill({ status: 500, json: { error: 'The database is away' } })
 };
 
+const SETTLED: Record<string, (page: Page) => Promise<void>> = {
+	error: (page) => expect(page.getByText("Your apps didn't load")).toBeVisible()
+};
+
+async function dashboardIn(page: Page, state: string, answer = STATES[state]) {
+	await page.route(OVERVIEW, answer);
+	await visit(page, '/ysws');
+	await SETTLED[state]?.(page);
+}
+
 const folder = (info: TestInfo) => info.config.metadata.baseline as string;
 
 const late = (page: Page, kind: string) =>
@@ -68,6 +78,18 @@ test.describe('slow connections', () => {
 		);
 		expect(arrived === (await drawn())).toBe(true);
 		await signIn();
+	});
+
+	test('a dashboard error is pictured after its slow retry', async ({ page }) => {
+		await signIn();
+		await prepare(page, 'light', 390);
+		let asked = 0;
+		await dashboardIn(page, 'error', async (route) => {
+			if (++asked > 1) await new Promise((arrive) => setTimeout(arrive, 1500));
+			await STATES.error(route);
+		});
+		await matches(page, 'dashboard error 390 light');
+		expect(asked).toBe(2);
 	});
 
 	const hold = async (page: Page, file: RegExp) => {
@@ -283,12 +305,11 @@ test.describe('screens', () => {
 				});
 			}
 
-			for (const [state, answer] of Object.entries(STATES))
+			for (const state of Object.keys(STATES))
 				test(`dashboard ${state} at ${width} in ${scheme}`, async ({ page }) => {
 					await signIn();
 					await prepare(page, scheme, width);
-					await page.route(OVERVIEW, answer);
-					await visit(page, '/ysws');
+					await dashboardIn(page, state);
 					await matches(page, `dashboard ${state} ${width} ${scheme}`);
 				});
 
