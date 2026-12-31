@@ -32,6 +32,8 @@ const painted = (style: CSSStyleDeclaration) =>
 
 const invisible = (el: Element, style: CSSStyleDeclaration) =>
   style.display === 'none' ||
+  (style.visibility === 'hidden' &&
+    !!el.parentElement?.checkVisibility({ visibilityProperty: true })) ||
   (style.position === 'absolute' && /inset\(50%/.test(style.clipPath)) ||
   (style.opacity === '0' && !el.hasAttribute('data-traced') && !el.getAnimations().length);
 
@@ -92,6 +94,19 @@ export function trace(root: HTMLElement, over: HTMLElement = root): Trace[] {
     if (el.matches(ATOM)) {
       hide(el);
       if (width < 2 || height < 2) return;
+      if (el.matches('input, textarea') && !painted(style)) {
+        const start = parseFloat(style.paddingInlineStart) * scale;
+        const size = parseFloat(style.fontSize) * scale;
+        const middle = rect.top + Math.min(rect.height, STRIP * 2 * scale) / 2;
+        const left = rect.left + start;
+        const right = left + (rect.width - start) * 0.4;
+        const half = Math.max(3, size * 0.35);
+        return add(
+          meet({ left, right, top: middle - half, bottom: middle + half }, clip),
+          'var(--radius-pill)',
+          'round'
+        );
+      }
       const plain = el.matches('svg') || style.borderTopLeftRadius === '0px';
       const radius = plain ? 'var(--radius-mark)' : style.borderTopLeftRadius;
       const shape = plain ? 'round' : style.getPropertyValue('corner-top-left-shape') || 'round';

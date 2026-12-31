@@ -399,6 +399,13 @@
     box-shadow: var(--shadow-lifted);
     color: var(--on-media);
   }
+  :global([data-shape]) .shelf {
+    background: var(--bg-raised);
+    box-shadow: var(--shadow-raised);
+  }
+  :global([data-shape]) .stage {
+    display: none;
+  }
   .shelf--lg {
     --art-h: 22rem;
   }
@@ -604,6 +611,9 @@
     text-shadow: var(--on-media-shadow);
   }
   .description,
+  :global([data-shape]) .status-dot {
+    --dot-ground: transparent;
+  }
   .status-label {
     display: -webkit-box;
     overflow: hidden;

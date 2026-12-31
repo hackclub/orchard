@@ -31,7 +31,8 @@
   .row:has(> .actions) {
     min-height: var(--control-sm);
   }
-  .row:has(+ :global(.list--inset)) {
+  .row:has(+ :global(.list--inset)),
+  .row:has(+ :global([data-shape] > .real > .list--inset)) {
     padding-inline: var(--card-pad);
   }
   .title {
