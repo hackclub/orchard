@@ -527,7 +527,7 @@
 		display: flex;
 		flex: 1 0 auto;
 		flex-direction: column;
-		gap: var(--card-pad);
+		gap: var(--gap-row);
 	}
 	.sheet-head {
 		display: flex;
@@ -549,7 +549,12 @@
 		grid-template-columns: repeat(4, minmax(max-content, 1fr));
 		gap: var(--gap-row) var(--gap-related);
 	}
-	@container pod (max-width: 18rem) {
+	@container pod (width < 18rem) {
+		.stats {
+			column-gap: var(--space-1);
+		}
+	}
+	@container pod (width < 17rem) {
 		.stats {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}

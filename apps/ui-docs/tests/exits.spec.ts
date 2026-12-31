@@ -158,18 +158,21 @@ test('new data while alerts fan out does not make them jump', async ({ page }) =
     const swap = [...root.querySelectorAll('button')].find((el) =>
       el.textContent?.includes('Turn warning')
     )!;
-    const tops: number[] = [];
+    const seen: { at: number; top: number }[] = [];
     for (let i = 0; i < 150; i++) {
-      await new Promise(requestAnimationFrame);
+      const at = await new Promise<number>(requestAnimationFrame);
       if (i === 80) swap.click();
-      tops.push(note.getBoundingClientRect().top);
+      seen.push({ at, top: note.getBoundingClientRect().top });
     }
-    return tops.slice(1).map((top, i) => top - tops[i]);
+    return seen.slice(1).map(({ at, top }, i) => ({ by: top - seen[i].top, ms: at - seen[i].at }));
   });
-  expect(steps.slice(5, 79).reduce((sum, by) => sum + by)).toBeGreaterThan(5);
-  expect(steps.slice(90).reduce((sum, by) => sum + by)).toBeGreaterThan(1);
-  const usual = Math.max(...steps.slice(5, 79).map(Math.abs));
-  expect(Math.max(...steps.slice(79, 90).map(Math.abs))).toBeLessThan(usual * 2 + 0.5);
+  const travel = (part: typeof steps) => part.reduce((sum, { by }) => sum + by, 0);
+  expect(travel(steps.slice(5, 79))).toBeGreaterThan(5);
+  expect(travel(steps.slice(90))).toBeGreaterThan(1);
+  const before = steps.slice(5, 79).filter(({ ms }) => ms > 0);
+  const speed = Math.max(...before.map(({ by, ms }) => Math.abs(by) / ms));
+  const jumps = steps.slice(79, 90).map(({ by, ms }) => Math.abs(by) - speed * ms);
+  expect(Math.max(...jumps)).toBeLessThan(1);
 });
 
 for (const [name, id] of [

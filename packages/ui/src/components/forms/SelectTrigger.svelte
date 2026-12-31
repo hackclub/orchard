@@ -200,6 +200,12 @@
     cursor: not-allowed;
   }
   .leading {
+    --status-success-solid: var(--status-success);
+    --status-warning-solid: var(--status-warning);
+    --status-error-solid: var(--status-error);
+    --status-info-solid: var(--status-info);
+    --status-progress-solid: var(--status-progress);
+    --status-deploy-solid: var(--status-deploy);
     --tile-r-max: var(--radius-tile-sm);
     display: inline-flex;
     flex-shrink: 0;

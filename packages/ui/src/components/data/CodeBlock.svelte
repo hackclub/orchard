@@ -82,7 +82,9 @@
       <span class="actions">{@render actions()}</span>
     </figcaption>
   {:else if copyable || wrapToggle}
-    <span class="actions actions--float toolbar">{@render actions()}</span>
+    <span class="actions actions--float toolbar"
+      ><span class="veil" data-edge-fade="right" aria-hidden="true"></span>{@render actions()}</span
+    >
   {/if}
   <div class="view" {@attach wrapToggle && !fill ? resize() : undefined}>
     <div
@@ -213,12 +215,11 @@
     right: var(--code-end);
     z-index: 2;
   }
-  .actions--float::before {
+  .veil {
     position: absolute;
     inset: 0 calc(var(--space-2) * -1) 0 calc(var(--space-3) * -1);
     z-index: -1;
     background: linear-gradient(to right, transparent, var(--console-bg) var(--space-3));
-    content: '';
     pointer-events: none;
   }
   .view {

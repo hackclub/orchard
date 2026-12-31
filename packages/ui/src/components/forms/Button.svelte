@@ -277,7 +277,7 @@
     box-shadow: var(--mark-edge);
   }
   .button[aria-pressed='true']:active:not(:disabled) {
-    opacity: 0.9;
+    opacity: 0.95;
   }
   @media (hover: hover) and (pointer: fine) {
     .button--primary:hover:not(:disabled) {

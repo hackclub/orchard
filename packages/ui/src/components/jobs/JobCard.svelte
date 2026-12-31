@@ -247,7 +247,7 @@
         'about about'
         'history last';
       grid-template-columns: minmax(0, 1fr) auto;
-      gap: var(--card-pad);
+      gap: var(--gap-row);
     }
     .actions {
       margin-block: calc((var(--lh-headline) - var(--control-sm)) / 2);
