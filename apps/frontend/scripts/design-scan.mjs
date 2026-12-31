@@ -74,6 +74,7 @@ const SIZE_PROP = /^(?:min-)?(?:height|block-size)$/;
 const DURATION_PROP =
 	/^(?:transition|animation)(?:-(?:duration|delay|timing-function|property))?$|^--[\w-]*-(?:dur|duration|delay)$/;
 const TYPE_PROP = /^(?:font|font-size|font-weight|letter-spacing)$/;
+const STOCK_TEXT = /var\(--text-(?:xs|sm|base|lg|[2-9]?xl)[),]/;
 const TYPE_CLASS =
 	/(?<![\w-])(?:text-(?:xs|sm|base|lg|[2-9]?xl|\[(?:length:)?[\d.]+(?:px|rem|em)\])|font-(?:thin|extralight|light|bold|extrabold|black|\[\d+\])|tracking-(?:tighter|tight|wide|wider|widest|\[[^\]]+\]))(?![\w-])/g;
 const LENGTH = /(?<![\w.#-])-?(?:\d+\.?\d*|\.\d+)(?:rem|px|em|ch|vw|vh|vmin|vmax)\b/g;
@@ -227,6 +228,7 @@ function rawSize(value, rule) {
 }
 
 function rawType(prop, value) {
+	if (STOCK_TEXT.test(value)) return true;
 	if (prop === 'font-weight') return /^\d+$/.test(value);
 	return literals(value, LENGTH).length > 0 && !/var\(--|cq[a-z]+\b/.test(value);
 }

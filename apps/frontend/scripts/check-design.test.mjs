@@ -64,6 +64,7 @@ for (const [kind, source, key] of [
 	['a raw font size', '<p style="font-size: 13px">Hi</p>', 'rawType'],
 	['a raw weight', '<p style="font-weight: 600">Hi</p>', 'rawType'],
 	['a Tailwind font size', '<p class="text-sm">Hi</p>', 'rawType'],
+	['a stock size variable', '<p style="font-size: var(--text-sm)">Hi</p>', 'rawType'],
 	['a token the library does not have', '<p style="color: var(--made-up)">Hi</p>', 'unknownTokens'],
 	['an unknown token in a utility', '<p class="w-(--made-up)">Hi</p>', 'unknownTokens'],
 	[

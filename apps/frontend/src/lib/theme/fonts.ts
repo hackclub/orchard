@@ -2,6 +2,8 @@ import alloFont from '@orchardlabs/ui/fonts/Allo/Allo-Core.woff2';
 import jakartaFont from '@orchardlabs/ui/fonts/Plus_Jakarta_Sans/PlusJakartaSans-VariableFont_wght.woff2';
 import serifFont from '@orchardlabs/ui/fonts/Source_Serif_4/SourceSerif4-VariableFont_opsz,wght.woff2';
 import monoFont from '@orchardlabs/ui/fonts/JetBrains_Mono/JetBrainsMono-Regular.woff2';
+import monoMediumFont from '@orchardlabs/ui/fonts/JetBrains_Mono/JetBrainsMono-Medium.woff2';
+import monoBoldFont from '@orchardlabs/ui/fonts/JetBrains_Mono/JetBrainsMono-Bold.woff2';
 import hyperlegibleFont from '@orchardlabs/ui/fonts/Atkinson_Hyperlegible/AtkinsonHyperlegibleNext-VariableFont_wght.woff2';
 import dyslexicFont from '@orchardlabs/ui/fonts/OpenDyslexic/OpenDyslexic-Regular.woff2';
 
@@ -22,15 +24,16 @@ export type FontOption = {
 	preview: string;
 	preload?: string;
 	tokens?: Record<string, string>;
+	faces?: { family: string; files: Record<string, string> };
 };
 
 const FIXED_TRACKING: Record<string, string> = {
-	'--track-hero': '-0.035em',
-	'--track-display': '-0.022em',
-	'--track-title-1': '-0.018em',
-	'--track-title-2': '-0.014em',
-	'--track-title-3': '-0.01em',
-	'--track-headline': '-0.006em'
+	'--track-at-56': '-0.035em',
+	'--track-at-32': '-0.022em',
+	'--track-at-24': '-0.018em',
+	'--track-at-20': '-0.014em',
+	'--track-at-17': '-0.01em',
+	'--track-at-15': '-0.006em'
 };
 
 const CLASSIC_TOKENS: Record<string, string> = {
@@ -55,7 +58,8 @@ export const FONT_OPTIONS: FontOption[] = [
 		hint: 'Orchard default',
 		stack: `'Allo', 'Allo Fallback', ${SYSTEM}`,
 		preview: "'Allo', sans-serif",
-		preload: alloFont
+		preload: alloFont,
+		faces: { family: 'Allo', files: { '400 900': alloFont } }
 	},
 	{
 		id: 'jakarta',
@@ -90,7 +94,11 @@ export const FONT_OPTIONS: FontOption[] = [
 		stack: `'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace`,
 		preview: "'JetBrains Mono', monospace",
 		preload: monoFont,
-		tokens: FIXED_TRACKING
+		tokens: FIXED_TRACKING,
+		faces: {
+			family: 'JetBrains Mono',
+			files: { 400: monoFont, 520: monoMediumFont, 700: monoBoldFont }
+		}
 	},
 	{
 		id: 'hyperlegible',
@@ -120,4 +128,19 @@ export const FONT_TOKEN_NAMES = [
 
 export function fontById(id: string | null | undefined): FontOption {
 	return FONT_OPTIONS.find((f) => f.id === id) ?? FONT_OPTIONS[0];
+}
+
+const brought = new Set<FontId>();
+
+export function bringFont(id: FontId) {
+	const { faces } = fontById(id);
+	if (!faces || brought.has(id)) return;
+	brought.add(id);
+	for (const [weight, file] of Object.entries(faces.files)) {
+		const face = new FontFace(faces.family, `url(${JSON.stringify(file)})`, { weight });
+		face.load().then(
+			() => document.fonts.add(face),
+			() => brought.delete(id)
+		);
+	}
 }

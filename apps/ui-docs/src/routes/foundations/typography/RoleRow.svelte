@@ -4,7 +4,7 @@
 
   let { role, density }: { role: TypeRole; density: 'regular' | 'compact' } = $props();
 
-  let detail = $state('\u00a0');
+  let detail = $state('');
 
   const measure = (el: HTMLElement) => {
     void density;

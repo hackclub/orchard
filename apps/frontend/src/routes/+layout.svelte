@@ -89,7 +89,10 @@
 			window.removeEventListener('open-quick-search', openPalette);
 			unregister();
 		};
-		const cancelIdle = whenIdle(() => bootPalette(), 5000);
+		const cancelIdle = whenIdle(() => {
+			void document.fonts.load("1em 'JetBrains Mono'");
+			return bootPalette();
+		}, 5000);
 		return () => {
 			cancelIdle();
 			stopPaletteBoot?.();

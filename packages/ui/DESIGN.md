@@ -384,12 +384,12 @@ One face, Allo. Weights are 450, 550 and 650 in light, 20 less in dark. A style 
 | R-TEXT-13 | Fields use 16 px on touch                             | iOS zooms the page into anything smaller                                                                                                                                        |
 | R-TEXT-14 | Text can grow to 200%                                 | Sizes and heights in rem. At 200% nothing is cut off and nothing overlaps                                                                                                       |
 | R-TEXT-15 | Titles wrap evenly, long names cut in the right place | `text-wrap: balance`. A path, an id or a long name on one line keeps both ends: `build-7f3…c91`. The cut never splits a visible character (grapheme), so 👩🏽‍💻 stays whole or goes |
-| R-TEXT-16 | Tracking tightens as size grows                       | From 0 at 14 to -0.014em at 32. Never on ids or code                                                                                                                            |
+| R-TEXT-16 | Tracking tightens as size grows                       | From 0 at 14 to -0.014em at 32. Never on ids or code. Another typeface overrides `--track-at-32` and the rest, one per size, and both densities follow                          |
 | R-TEXT-17 | A role has its own tokens                             | `--text-nav`, `--lh-nav`, `--track-nav` and `--wt-nav` for a sidebar item. No size, weight or tracking is written as a number                                                   |
 | R-TEXT-18 | A dense view goes down one step                       | `data-density="compact"` on the view: body 13/20, table 12/16, title 2 17/24. Nothing goes under 11                                                                             |
 | R-TEXT-19 | Numbers that stack or change are tabular              | Tables, metrics and badges: `--font-features-figures`                                                                                                                           |
 | R-TEXT-20 | Ids are Allo, code is mono                            | `--font-features-ident` tells I, l, 1, O and 0 apart. JetBrains Mono is for logs, terminals, editors and diffs                                                                  |
-| R-TEXT-21 | Loading the font moves nothing                        | The first paint waits for Allo, up to 1 second. After that the page keeps a fallback with the same widths until the next page                                                   |
+| R-TEXT-21 | Loading the font moves nothing                        | Text shows from the first paint. Allo is `font-display: optional` over a fallback with the same widths, so a late file waits for the next load                                  |
 
 The roles, and what they use. Roundness is `--rond-*`.
 

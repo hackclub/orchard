@@ -652,9 +652,12 @@ normalising it against Plus Jakarta Sans, whose x-height is within 2% of Allo's.
 overrides and a heavy size reduction because its advance widths are half again as wide
 as the default.
 
-**No jump.** `hooks.server.ts` puts the library's `fontGate()` in the page: the first paint waits up to a
-second for the chosen font, and a later one keeps the matched fallback until the next page. Tracking
-is tuned to Allo's optical size, so every other typeface gets its own in `fonts.ts`.
+**No jump.** Allo and JetBrains Mono are `font-display: optional`: text is there from the first paint,
+and a font that comes too late waits for the next load instead of moving the page. The other typefaces
+are `swap`, so a font someone picked to read better always arrives. `bringFont()` loads Allo or Mono
+again when someone picks it, because a late one stays off until then. Tracking is tuned to Allo's
+optical size, so every other typeface sets its own `--track-at-*` in `fonts.ts`, one per size, and
+compact views keep it.
 
 **No flash.** `applyTheme` caches the generated custom-property text for both schemes in
 `localStorage['orchard-theme-boot']`; the inline script in `app.html` injects it before

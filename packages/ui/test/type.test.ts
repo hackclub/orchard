@@ -10,6 +10,14 @@ const number = (name: string, vars: Record<string, string>) =>
   parseFloat(resolve(`var(${name})`, vars));
 
 describe('type', () => {
+  it('takes the tracking of another typeface in a compact box', () => {
+    const wide = { ...compact, '--track-at-20': '0.5em' };
+    expect(number('--track-title-1', wide)).toBe(0.5);
+    const own = Object.keys(scopeVars(rules, '[data-density]'));
+    expect(own.length).toBeGreaterThan(50);
+    expect(own.filter((name) => name.startsWith('--track-at-'))).toEqual([]);
+  });
+
   it.each(scales)('gives every role a size, line, tracking and weight, %s', (_, vars) => {
     for (const { step } of TYPE_ROLES)
       for (const part of ['text', 'lh', 'track'])

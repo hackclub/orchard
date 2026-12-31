@@ -7,6 +7,7 @@ import {
   expectAllFocusable,
   expectNoOverflow,
   gotoDocs,
+  settle,
   isNarrow,
   slowly,
   test
@@ -553,7 +554,7 @@ test.describe('docs shell', () => {
     await page.getByTestId('scheme-toggle').click();
     await expect(html).toHaveClass(before ? /^(?!.*\bdark\b)/ : /\bdark\b/);
     await page.reload();
-    await page.locator('html[data-ready]:not(.font-wait)').waitFor({ state: 'attached' });
+    await settle(page);
     expect(await html.evaluate((el) => el.classList.contains('dark'))).toBe(!before);
   });
 
@@ -564,7 +565,7 @@ test.describe('docs shell', () => {
     await page.getByRole('radio', { name: 'Blue' }).click();
     await expect.poll(() => accent(page)).not.toBe(initial);
     await page.reload();
-    await page.locator('html[data-ready]:not(.font-wait)').waitFor({ state: 'attached' });
+    await settle(page);
     await expect.poll(() => accent(page)).not.toBe(initial);
     expect(await page.evaluate((k) => localStorage.getItem(k), ACCENT_KEY)).not.toBeNull();
     await page.getByRole('button', { name: 'Accent colour' }).click();

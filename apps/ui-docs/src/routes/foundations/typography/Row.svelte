@@ -7,7 +7,8 @@
 <li>
   <span class="sample">{@render children()}</span>
   <span class="note"
-    ><span class="name">{name}</span>{#if detail}<span class="detail">{detail}</span>{/if}</span
+    ><span class="name">{name}</span>{#if detail !== undefined}<span class="detail">{detail}</span
+      >{/if}</span
   >
 </li>
 
@@ -39,6 +40,8 @@
     line-height: var(--lh-footnote);
   }
   .detail {
+    flex: 1;
+    text-align: end;
     font-variant-numeric: tabular-nums;
   }
 </style>

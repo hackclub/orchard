@@ -6,16 +6,16 @@ Read on 2026-12-31. F is read from our font file, M is measured in Chromium or w
 
 ## Recommendation
 
-| Part         | What we do                                                                                                                  |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| Optical size | Leave it automatic. It already tightens big text, so tracking on titles is about half of what a font without it needs       |
-| Weight       | Three weights, 450, 550 and 650, and 20 less in dark. Order comes from weight before size                                   |
-| Roundness    | Says what a thing is: nearly sharp for ids and numbers, friendly for text, round for controls                               |
-| Figures      | Tabular wherever numbers stack, change or are compared. Proportional in sentences                                           |
-| Identifiers  | Allo with clear letter shapes and a slashed zero                                                                            |
-| Code         | JetBrains Mono, only where text has to line up character by character                                                       |
-| Dense views  | `data-density="compact"` moves every role down one step. Nothing goes under 11 px                                           |
-| Loading      | One preloaded file with the common characters. A fallback with the same widths, and a page that never changes font mid-view |
+| Part         | What we do                                                                                                                              |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Optical size | Leave it automatic. It already tightens big text, so tracking on titles is about half of what a font without it needs                   |
+| Weight       | Three weights, 450, 550 and 650, and 20 less in dark. Order comes from weight before size                                               |
+| Roundness    | Says what a thing is: nearly sharp for ids and numbers, friendly for text, round for controls                                           |
+| Figures      | Tabular wherever numbers stack, change or are compared. Proportional in sentences                                                       |
+| Identifiers  | Allo with clear letter shapes and a slashed zero                                                                                        |
+| Code         | JetBrains Mono, only where text has to line up character by character                                                                   |
+| Dense views  | `data-density="compact"` moves every role down one step. Nothing goes under 11 px                                                       |
+| Loading      | One preloaded file with the common characters. Text shows at once, and a font that comes late waits for the next load, so nothing moves |
 
 ## The family
 
@@ -34,7 +34,7 @@ Read on 2026-12-31. F is read from our font file, M is measured in Chromium or w
 | ------------ | ---------- | ------- | -------------------------------------------------------------------------------------------------------------- |
 | `wght`       | 100 to 900 | 400     | Nine named weights: Thin, Extra Light, Light, Regular, Medium, Semi Bold, Bold, Extra Bold, Black              |
 | `opsz`       | 9 to 32    | 14      | Small at 9, Text at 14, Display at 32. The browser sets it from the font size. Below 14 only the spacing opens |
-| `ROND`       | 0 to 100   | 0       | Sharp at 0, Friendly at 50, Round at 100. Ends of strokes and corners only                                     |
+| `ROND`       | 0 to 100   | 50      | Sharp at 0, Friendly at 50, Round at 100. Ends of strokes and corners only                                     |
 | Width `wdth` | None       |         | There is no condensed or expanded cut. A tight column needs a smaller step or fewer characters                 |
 | Slant `slnt` | None       |         | Obliques are separate files                                                                                    |
 
@@ -111,17 +111,18 @@ Touch fields stay at 16 px in both densities. iOS zooms into anything smaller.
 
 ## Loading
 
-| Part     | What we do                                                                                                                     | Why                                                                         |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
-| Files    | Core, 242 KB, has 116 characters. Extended, 368 KB, has the other 444. The whole font, 690 KB, is only for weights under 400   | An English page downloads a third of what it did                            |
-| Preload  | Core only                                                                                                                      | Everything else waits until a character needs it                            |
-| Display  | `swap`                                                                                                                         | Text is never missing, whatever happens to the file                         |
-| Fallback | Arial or a font with its widths, in three weight ranges, scaled to 105%, 106% and 100%                                         | The old one was one range at 93%, about 12% too narrow                      |
-| Gate     | The first paint waits for the font, up to 1 second in orchard. If it is later, the page keeps the fallback until the next page | A line can still wrap differently in the fallback, so nobody sees it change |
+| Part        | What we do                                                                                                                   | Why                                                                                                                         |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Files       | Core, 242 KB, has 116 characters. Extended, 368 KB, has the other 444. The whole font, 690 KB, is only for weights under 400 | An English page downloads a third of what it did                                                                            |
+| Preload     | Core only                                                                                                                    | Everything else waits until a character needs it                                                                            |
+| Display     | `optional` for Allo and JetBrains Mono, `swap` for the typefaces someone can pick                                            | Text is never missing, and a late file never changes a page someone is reading. A font picked to read better always arrives |
+| Fallback    | Arial or a font with its widths, in three weight ranges, scaled to 105%, 106% and 100%                                       | The old one was one range at 93%, about 12% too narrow                                                                      |
+| Picked live | Orchard loads the font again when someone picks Allo or Mono                                                                 | A browser keeps a late optional font off until the next load, even once the file is there                                   |
+| Code        | JetBrains Mono is fetched when the page is idle                                                                              | The first log or terminal someone opens already has it                                                                      |
 
 To cut the files again after an update of the font, run `subset-allo.py` in `packages/ui/scripts`. It needs `fonttools` and `brotli`, and fails when the character ranges in `fonts.css` don't match.
 
 ## Open
 
-- Android has no font with Arial's widths, so a late load there shows Roboto unscaled. The gate still stops the switch.
+- Android has no font with Arial's widths, so a late load there shows Roboto unscaled. The late font still waits, so nothing switches.
 - Version 1.2.5 adds round dots and local forms. Nothing we use changes, so the update can wait.

@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
 import { resolve } from 'node:path';
 import type { Page } from '@playwright/test';
+import { settle } from '../e2e/helpers';
 
 const app = resolve(import.meta.dirname, '..');
 
@@ -39,6 +40,5 @@ return { ${names.join(', ')} }; })();`;
 
 export async function open(page: Page, path: string) {
   await page.goto(path);
-  await page.locator('html[data-ready]:not(.font-wait)').waitFor({ state: 'attached' });
-  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  await settle(page);
 }

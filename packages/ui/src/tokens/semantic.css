@@ -689,6 +689,19 @@ html.reduce-transparency *::after {
   --wt-kbd: var(--weight-medium);
 }
 
+:root {
+  --track-at-56: -0.02em;
+  --track-at-32: -0.014em;
+  --track-at-24: -0.011em;
+  --track-at-20: -0.008em;
+  --track-at-17: -0.005em;
+  --track-at-15: -0.003em;
+  --track-at-14: 0em;
+  --track-at-13: 0em;
+  --track-at-12: 0em;
+  --track-at-11: 0.01em;
+}
+
 :root,
 [data-density] {
   --text-hero: 3.5rem;
@@ -717,18 +730,18 @@ html.reduce-transparency *::after {
   --lh-caption: var(--lh-footnote);
   --lh-micro: 1rem;
 
-  --track-hero: -0.02em;
-  --track-display: -0.014em;
-  --track-title-1: -0.011em;
-  --track-title-2: -0.008em;
-  --track-title-3: -0.005em;
-  --track-headline: -0.003em;
-  --track-body: 0em;
-  --track-callout: 0em;
+  --track-hero: var(--track-at-56);
+  --track-display: var(--track-at-32);
+  --track-title-1: var(--track-at-24);
+  --track-title-2: var(--track-at-20);
+  --track-title-3: var(--track-at-17);
+  --track-headline: var(--track-at-15);
+  --track-body: var(--track-at-14);
+  --track-callout: var(--track-at-13);
   --track-subhead: var(--track-callout);
-  --track-footnote: 0em;
+  --track-footnote: var(--track-at-12);
   --track-caption: var(--track-footnote);
-  --track-micro: 0.01em;
+  --track-micro: var(--track-at-11);
 
   --text-button: var(--text-headline);
   --text-button-sm: var(--text-callout);
@@ -792,14 +805,14 @@ html.reduce-transparency *::after {
   --lh-callout: 1rem;
   --lh-footnote: 1rem;
 
-  --track-display: -0.011em;
-  --track-title-1: -0.008em;
-  --track-title-2: -0.005em;
-  --track-title-3: -0.003em;
-  --track-headline: 0em;
-  --track-body: 0em;
-  --track-callout: 0em;
-  --track-footnote: 0.01em;
+  --track-display: var(--track-at-24);
+  --track-title-1: var(--track-at-20);
+  --track-title-2: var(--track-at-17);
+  --track-title-3: var(--track-at-15);
+  --track-headline: var(--track-at-14);
+  --track-body: var(--track-at-13);
+  --track-callout: var(--track-at-12);
+  --track-footnote: var(--track-at-11);
 }
 
 :root,
