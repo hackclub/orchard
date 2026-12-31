@@ -209,7 +209,8 @@ async function firstFrame(page: Page, open: () => Promise<void>, panel: Locator)
       top: rect.top,
       width: rect.width,
       height: rect.height,
-      scale: style.scale === 'none' ? 1 : parseFloat(style.scale),
+      scale: style.scale === 'none' ? 1 : parseFloat(style.scale.split(' ').at(-1)!),
+      shift: parseFloat(style.translate.split(' ')[1]) || 0,
       opacity: Number(style.opacity)
     };
   });
@@ -219,13 +220,14 @@ async function firstFrame(page: Page, open: () => Promise<void>, panel: Locator)
     const rect = el.getBoundingClientRect();
     return { left: rect.left, top: rect.top, width: rect.width, height: rect.height };
   });
-  const k = first.width / last.width;
+  const wide = first.width / last.width;
+  const tall = first.height / last.height;
   return {
     first,
     last,
     origin: {
-      x: (first.left - k * last.left) / (1 - k),
-      y: (first.top - k * last.top) / (1 - k)
+      x: (first.left - wide * last.left) / (1 - wide),
+      y: (first.top - first.shift - tall * last.top) / (1 - tall)
     }
   };
 }
@@ -481,7 +483,7 @@ test('a popover starts at the button that opened it', async ({ warmPage: page })
   const at = await middle(trigger);
   const { first, origin } = await firstFrame(page, () => trigger.click(), popover(page));
   expect(first.opacity).toBeLessThan(0.05);
-  expect(first.scale).toBeCloseTo(0.72, 2);
+  expect(first.scale).toBeCloseTo(0.92, 2);
   expect(Math.abs(origin.x - at.x)).toBeLessThan(1.5);
   expect(Math.abs(origin.y - at.y)).toBeLessThan(1.5);
   await page.keyboard.press('Escape');
@@ -497,7 +499,7 @@ test('a sheet starts at its button, and at its own centre from the keyboard', as
   await trigger.scrollIntoViewIfNeeded();
   const at = await middle(trigger);
   const clicked = await firstFrame(page, () => trigger.click(), sheet);
-  expect(clicked.first.scale).toBeCloseTo(0.84, 2);
+  expect(clicked.first.scale).toBeCloseTo(0.94, 2);
   expect(Math.abs(clicked.origin.x - at.x)).toBeLessThan(1.5);
   expect(Math.abs(clicked.origin.y - at.y)).toBeLessThan(1.5);
   await page.keyboard.press('Escape');
@@ -1252,7 +1254,7 @@ test('a popover with no room below opens above, inside the window', async ({ war
   const box = (await trigger.boundingBox())!;
   const at = await middle(trigger);
   expect(box.y + box.height).toBeGreaterThan(view.height - 60);
-  expect(first.scale).toBeCloseTo(0.72, 2);
+  expect(first.scale).toBeCloseTo(0.92, 2);
   expect(last.top).toBeGreaterThanOrEqual(8);
   expect(last.left).toBeGreaterThanOrEqual(8);
   expect(last.top + last.height).toBeLessThanOrEqual(view.height - 8);

@@ -83,22 +83,24 @@
 
 .ui-textbox[data-error] {
   background-color: color-mix(in oklab, var(--red-solid) 7%, transparent);
-  box-shadow: var(--field-depth);
+  box-shadow:
+    inset 0 0 0 1px var(--status-error),
+    var(--field-depth);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .ui-textbox[data-error]:hover:not(:disabled, [data-disabled]) {
     background-color: color-mix(in oklab, var(--red-solid) 7%, transparent);
-    box-shadow: var(--field-depth);
+    box-shadow:
+      inset 0 0 0 1px var(--status-error),
+      var(--field-depth);
   }
 }
 
 .ui-textbox[data-error]:focus-visible:not(:disabled),
 .ui-textbox[data-error]:has(> input:focus-visible):not([data-disabled]) {
   background-color: var(--bg-raised);
-  box-shadow:
-    inset 0 0 0 1px var(--status-error),
-    var(--field-depth);
+  box-shadow: var(--field-depth);
 }
 
 .ui-textbox:disabled,

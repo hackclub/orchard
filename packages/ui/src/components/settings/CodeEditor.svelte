@@ -106,20 +106,20 @@
     border-radius: var(--radius-field);
     corner-shape: var(--corner-capsule);
     background: var(--console-bg);
-    box-shadow: inset 0 0 0 1px var(--border-default);
+    box-shadow: inset 0 0 0 1px var(--control-edge);
     font-family: var(--font-mono);
     font-size: var(--text-footnote);
     line-height: var(--lh-body);
     transition: box-shadow var(--fade-color) var(--curve-out);
   }
-  .editor:has(.input:focus-visible) {
-    box-shadow: none;
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: 0;
-  }
   .editor--error,
   .editor:has(.input[aria-invalid='true']) {
     box-shadow: inset 0 0 0 1px var(--status-error);
+  }
+  .editor:has(.input:focus-visible):is(.editor, .editor--error) {
+    box-shadow: none;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: 0;
   }
   .numbers {
     flex-shrink: 0;

@@ -296,8 +296,8 @@
     }
   }
   .day.day--on {
-    background: var(--accent);
-    color: var(--text-on-accent);
+    background: var(--accent-solid);
+    color: var(--on-solid);
   }
   .day:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
@@ -305,7 +305,7 @@
   }
   .day--on:focus-visible {
     outline-offset: calc(var(--focus-ring-width) * -2);
-    outline-color: var(--text-on-accent);
+    outline-color: var(--on-solid);
   }
   .day:disabled {
     opacity: 0.35;

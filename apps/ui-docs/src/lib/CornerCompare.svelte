@@ -10,7 +10,7 @@
   let picked = $state('current');
 
   const options = $derived([
-    { value: 'current', label: 'Current' },
+    { value: 'current', label: 'Now' },
     ...choices.map((size) => ({ value: String(size), label: `${size}px` }))
   ]);
 

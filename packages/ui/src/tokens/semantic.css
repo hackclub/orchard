@@ -150,8 +150,8 @@
 
   --border-default: var(--neutral-border);
   --border-strong: var(--neutral-5);
-  --control-edge: var(--border-default);
-  --control-edge-strong: color-mix(in oklab, var(--ink) 18%, transparent);
+  --control-edge: color-mix(in oklab, var(--ink) 17%, transparent);
+  --control-edge-strong: color-mix(in oklab, var(--ink) 32%, transparent);
   --control-fill: color-mix(in oklab, var(--ink) 6%, transparent);
   --control-fill-hover: color-mix(in oklab, var(--ink) 9%, transparent);
   --control-well: color-mix(in oklab, var(--ink) 56%, var(--bg-surface));
@@ -186,7 +186,7 @@
   --accent: var(--accent-7);
   --accent-hover: var(--accent-8);
   --accent-subtle: var(--accent-2);
-  --focus-ring: color-mix(in oklab, var(--ink) 55%, var(--bg-surface));
+  --focus-ring: color-mix(in oklab, var(--ink) 70%, var(--bg-surface));
   --focus-ring-color: var(--focus-ring);
   --focus-ring-width: 2px;
   --focus-ring-offset: 2px;
@@ -208,7 +208,7 @@
   --status-neutral-mark: var(--status-neutral);
   --status-progress-mark: var(--status-progress);
 
-  --status-success-solid: var(--green-7);
+  --status-success-solid: var(--green-fill);
   --status-warning-solid: var(--amber-fill);
   --status-error-solid: var(--red-7);
   --status-info-solid: var(--blue-7);
@@ -222,6 +222,10 @@
   --progress-mark: var(--text-default);
   --progress-neutral: color-mix(in oklab, var(--neutral-9) 80%, var(--ink));
   --progress-idle: var(--neutral-8);
+  --latency-1: #c76800;
+  --latency-2: #b54812;
+  --latency-3: #982b16;
+  --latency-4: #691712;
   --progress-info: var(--blue-fill);
   --progress-violet: color-mix(in oklab, var(--hue-violet) 92%, var(--ink));
   --progress-accent: var(--accent-fill);
@@ -603,6 +607,10 @@ html.reduce-transparency *::after {
 
 :root.dark,
 [data-scheme='dark'] {
+  --latency-1: #a3661c;
+  --latency-2: #d2701f;
+  --latency-3: #ff8450;
+  --latency-4: #ffb59c;
   --status-deploy-solid: oklch(0.68 0.17 293);
 
   --status-deploy: oklch(0.78 0.13 293);
@@ -624,6 +632,7 @@ html.reduce-transparency *::after {
   --nf-wash: color-mix(in oklab, var(--neutral-10) 8%, transparent);
   --nf-wash-strong: color-mix(in oklab, var(--neutral-10) 14%, transparent);
   --status-warning-solid: var(--amber-7);
+  --status-success-solid: var(--green-7);
   --status-neutral-dot: var(--neutral-7);
   --job-live: #c084fc;
   --job-done-ink: #4ade80;
@@ -1019,6 +1028,10 @@ html.motion-reduce .lds-ellipsis div {
     --progress-idle: CanvasText;
     --progress-success-soft: Highlight;
     --progress-warning-soft: CanvasText;
+    --latency-1: Highlight;
+    --latency-2: LinkText;
+    --latency-3: CanvasText;
+    --latency-4: Highlight;
     --progress-success: Highlight;
     --progress-warning: CanvasText;
     --progress-error: CanvasText;

@@ -25,6 +25,7 @@ export const EDGE_TARGET = 3;
 export const SOLID_TARGET = 7;
 export const PRESS_WASH = 0.11;
 export const WELL_TINT = 0.1;
+const ROW_REST: Record<Scheme, string> = { light: '#e7e6e4', dark: '#2a2a2b' };
 
 type Tone = { l: number; c: number };
 type NeutralLadder = { steps: Tone[]; app: Tone; surface: Tone; raised: Tone };
@@ -301,12 +302,12 @@ export function generateScales(
     const solid = fitBackground(
       scale['7'],
       [{ hex: '#ffffff' }],
-      classic && name === 'accent' ? TEXT_TARGET : SOLID_TARGET
+      classic && name === 'accent' ? TEXT_TARGET + 0.1 : SOLID_TARGET
     );
     const { l, c, h } = hexToOklch(solid);
     vars[`--${name}-fill`] = fitFill(
       pinnedHex ?? scale['7'],
-      [...grounds, vars['--neutral-1']],
+      [...grounds, vars['--neutral-1'], ROW_REST[scheme]],
       scheme
     );
     vars[`--${name}-solid`] = solid;

@@ -108,7 +108,12 @@ for (const path of framed) {
     expect(Math.abs(copy.middle - control.middle)).toBeLessThanOrEqual(0.5);
     expect(frame.right - copy.right).toBeCloseTo(control.left - frame.left, 1);
     expect(panel.radius).toBeCloseTo(frame.radius - frame.pad, 1);
-    if (!isNarrow(page)) expect(control.radius).toBeLessThanOrEqual(frame.radius - frame.pad);
+    if (!isNarrow(page)) {
+      const reach = control.radius * (1 - Math.SQRT1_2);
+      const [x, y] = [control.left - frame.left + reach, control.top - frame.top + reach];
+      const out = Math.hypot(Math.max(0, frame.radius - x), Math.max(0, frame.radius - y));
+      expect(frame.radius - out).toBeGreaterThanOrEqual(4);
+    }
   });
 }
 

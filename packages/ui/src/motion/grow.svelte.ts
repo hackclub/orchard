@@ -1,6 +1,7 @@
 import { untrack } from 'svelte';
 import type { SpringName } from '../tokens/springs';
 import { centre, onScreen, viewport, type Box, type Point, type Viewport } from './geometry';
+import { watchKeys } from './keys';
 import { carryOn, peek } from './momentum';
 
 export type GrowKind = 'menu' | 'popover' | 'palette' | 'tooltip' | 'dialog' | 'sheet';
@@ -78,6 +79,7 @@ export function grownBox(el: HTMLElement): Box {
 
 export function grow(options: GrowOptions) {
   return (el: HTMLElement) => {
+    watchKeys();
     const kind = options.kind ?? 'popover';
     el.dataset.grow = kind;
     const side = untrack(() => options.edge?.());

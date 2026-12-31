@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { SettingsRail, PageLayout, Grid, GridCell, Breadcrumbs } from '@orchardlabs/ui';
+	import { SettingsColumns, SettingsRail, PageLayout, Breadcrumbs } from '@orchardlabs/ui';
 	import { browser } from '$app/environment';
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';

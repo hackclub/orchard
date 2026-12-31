@@ -74,6 +74,34 @@ describe('corner radii', () => {
     expect(found).toEqual([]);
   });
 
+  it('and every other variable the library reads is set somewhere', () => {
+    const sources = (readdirSync(resolve(root, 'packages/ui/src'), { recursive: true }) as string[])
+      .filter((name) => /\.(svelte|css|ts)$/.test(name))
+      .map((name) => [name, readFileSync(resolve(root, 'packages/ui/src', name), 'utf8')]);
+    const set = new Set(
+      sources.flatMap(([, source]) =>
+        [...source.matchAll(/(--[a-z][\w-]*)['"`\]]*\s*(?::|=|,|\))|@property (--[\w-]+)/g)]
+          .filter(
+            ({ 0: whole, index }) =>
+              !source.slice(index - 5, index + 1).includes('var(') || whole.includes(':')
+          )
+          .map(([, name, property]) => name ?? property)
+      )
+    );
+    const families = sources.flatMap(([, source]) =>
+      [...source.matchAll(/(--[a-z][\w-]*-)\$\{/g)].map(([, stem]) => stem)
+    );
+    const gone = sources.flatMap(([name, source]) =>
+      [...source.matchAll(/var\(\s*(--[a-z][\w-]*)\s*\)/g)]
+        .filter(
+          ([, variable]) =>
+            !set.has(variable) && !families.some((stem) => variable.startsWith(stem))
+        )
+        .map(([, variable]) => `${name}: ${variable}`)
+    );
+    expect(gone).toEqual([]);
+  });
+
   it('are caught when their token is gone, unless there is a fallback', () => {
     expect(missing('a { border-radius: calc(var(--radius-widget) * 1.6); }')).toEqual([
       '--radius-widget'

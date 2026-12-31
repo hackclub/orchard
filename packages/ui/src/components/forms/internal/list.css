@@ -127,8 +127,7 @@
 
 .ui-popover.ui-popover--menu.ui-popover--control {
   --float-pad: var(--space-1);
-  --float-r: calc((var(--float-radius) + var(--float-pad)) * var(--corner-scale));
-  --float-item-r: var(--float-radius);
+  --float-item-r: max(var(--radius-floor), var(--radius-float) - var(--float-pad));
 }
 
 .ui-popover.ui-popover--menu.ui-popover--control.ui-popover--lg {

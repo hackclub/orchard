@@ -136,7 +136,7 @@
     border-radius: var(--radius-field);
     corner-shape: var(--corner-capsule);
     background: color-mix(in oklab, var(--neutral-10) 6%, transparent);
-    box-shadow: inset 0 0 0 1px var(--border-default);
+    box-shadow: inset 0 0 0 1px var(--control-edge);
     font-feature-settings: var(--font-features-ident);
     --rond: var(--rond-ident);
     font-size: var(--text-title-3);
@@ -156,13 +156,13 @@
       background: color-mix(in oklab, var(--neutral-10) 8%, transparent);
     }
   }
-  .native:focus + .cells .cell--active {
+  .native:focus-visible + .cells .cell--active {
     background: var(--bg-surface);
     box-shadow: none;
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: 0;
   }
-  .native:focus + .cells .cell--caret::after {
+  .native:focus-visible + .cells .cell--caret::after {
     content: '';
     position: absolute;
     width: 1.5px;
@@ -175,7 +175,7 @@
     box-shadow: inset 0 0 0 1px var(--status-error);
     color: var(--red-9);
   }
-  .code--error .native:focus + .cells .cell--active {
+  .code--error .native:focus-visible + .cells .cell--active {
     background: color-mix(in oklab, var(--red-solid) 7%, transparent);
     box-shadow: none;
   }

@@ -284,7 +284,7 @@
       background: var(--bg-surface);
       box-shadow: var(--elev-1);
       --sheet-pad: var(--space-6);
-      --panel-radius: var(--radius-card);
+      --panel-radius: calc(var(--radius-sheet) - var(--frame-pad));
     }
     .view {
       box-shadow: none;

@@ -132,7 +132,7 @@
 	.ts-label {
 		font-size: var(--text-body);
 		line-height: var(--lh-body);
-		color: var(--text-fg);
+		color: var(--text-default);
 	}
 
 	.ts-stepper {
@@ -157,7 +157,7 @@
 
 	@media (hover: hover) and (pointer: fine) {
 		.ts-step:hover:not(:disabled) {
-			color: var(--text-fg);
+			color: var(--text-default);
 			border-color: var(--border-strong);
 		}
 	}
@@ -173,7 +173,7 @@
 		font-family: var(--font-mono-terminal);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
-		color: var(--text-fg);
+		color: var(--text-default);
 	}
 
 	.ts-hints {
@@ -200,7 +200,7 @@
 
 	@media (hover: hover) and (pointer: fine) {
 		.ts-reset:hover {
-			color: var(--text-fg);
+			color: var(--text-default);
 			text-decoration: underline;
 		}
 	}

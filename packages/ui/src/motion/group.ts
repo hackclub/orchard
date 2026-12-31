@@ -59,11 +59,16 @@ function plate(el: HTMLElement, options: GroupOptions) {
     return found.matches(SKIP) ? null : found;
   };
 
-  const boxOf = (item: HTMLElement): Box =>
-    localBox(el.getBoundingClientRect(), item.getBoundingClientRect(), layoutSize(el), {
+  const boxOf = (item: HTMLElement): Box => {
+    const box = localBox(el.getBoundingClientRect(), item.getBoundingClientRect(), layoutSize(el), {
       x: el.clientLeft - el.scrollLeft,
       y: el.clientTop - el.scrollTop
     });
+    const { translate } = getComputedStyle(item);
+    if (translate === 'none') return box;
+    const [x, y = 0] = translate.split(' ').map((part) => parseFloat(part) || 0);
+    return { ...box, left: box.left - x, top: box.top - y };
+  };
 
   const show = (item: HTMLElement) => {
     if (item === row && 'on' in mark.dataset) return;
@@ -78,7 +83,7 @@ function plate(el: HTMLElement, options: GroupOptions) {
   const settle = () => {
     const nav = marks();
     mark.toggleAttribute('data-quiet', nav);
-    const next = hovered ?? (nav ? null : focused);
+    const next = hovered ?? focused;
     if (next?.isConnected && next !== clicked && !picked(next, el)) return show(next);
     row = null;
     delete mark.dataset.on;

@@ -45,15 +45,15 @@
     min-width: 0;
     max-width: 28rem;
     height: var(--control-sm);
-    padding: 0 var(--space-1) 0 var(--space-2);
-    border-radius: var(--radius-control-sm);
+    padding: 0 var(--space-1) 0 var(--space-3);
+    border-radius: var(--radius-pill);
     corner-shape: var(--corner-capsule);
     background: color-mix(in oklab, var(--ink) 6%, transparent);
     color: var(--text-muted);
     font-size: var(--text-callout);
     line-height: var(--lh-callout);
   }
-  .field:has(.query:focus) {
+  .field:has(.query:focus-visible) {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: calc(var(--focus-ring-width) * -1);
   }
@@ -84,7 +84,7 @@
   .count {
     flex-shrink: 0;
     padding: 0 var(--space-1);
-    border-radius: calc(max(var(--radius-floor), var(--radius-control-sm) - var(--space-1)));
+    border-radius: var(--radius-pill);
     corner-shape: var(--corner-capsule);
     background: color-mix(in oklab, var(--ink) 5%, transparent);
     font-size: var(--text-micro);

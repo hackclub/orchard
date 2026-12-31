@@ -186,14 +186,9 @@
 
 <style>
   :global(.ui-menu.ui-access) {
-    --access-radius: var(--radius-control);
     --float-pad: var(--space-1);
-    --float-r: calc((var(--access-radius) + var(--float-pad)) * var(--corner-scale));
-    --float-item-r: var(--access-radius);
+    --float-item-r: max(var(--radius-floor), var(--radius-float) - var(--float-pad));
     width: min(20rem, calc(100vw - var(--space-4)));
-  }
-  :global(.ui-menu.ui-access--sm) {
-    --access-radius: var(--radius-control-sm);
   }
   .search {
     flex-shrink: 0;

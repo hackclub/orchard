@@ -172,7 +172,7 @@
     opacity: var(--press-dim);
   }
   .button--primary:active:not(:disabled) {
-    opacity: 0.85;
+    opacity: 0.93;
   }
   .button:disabled {
     cursor: default;
