@@ -330,6 +330,10 @@ export const install = (page: Page) =>
         }
         return false;
       };
+      const high =
+        document.documentElement.classList.contains('contrast-high') ||
+        matchMedia('(prefers-contrast: more)').matches;
+      const exact = (el: Element) => !high && el.closest('[data-pinned]') !== null;
       const covered = new Set<string>();
       const pictured = new Set<string>();
       const cut = (el: Element, x: number, y: number) => {
@@ -425,6 +429,7 @@ export const install = (page: Page) =>
         const worst = Math.min(
           ...grounds.map((ground) => ratio(over([r, g, b, faded], ground), ground))
         );
+        if (worst < least && exact(el)) return;
         if (worst < least && drawn.some(({ stops }) => stops)) pictured.add(name(el));
         else if (worst < least)
           low.push(

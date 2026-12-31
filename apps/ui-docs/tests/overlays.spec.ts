@@ -946,7 +946,7 @@ for (const grown of [
   test(
     `${grown.name} is a blurred material, and solid when asked`,
     bothThemes,
-    async ({ page }) => {
+    async ({ page, colorScheme }) => {
       await gotoDocs(page, at(grown.path));
       const panel = grown.panel(page).first();
       const show = async () => {
@@ -962,7 +962,7 @@ for (const grown of [
       await show();
       const glass = await ground(panel);
       expect(glass.filter).toContain(BLUR[grown.material]);
-      expect(glass.filter).toContain('saturate(1.8)');
+      expect(glass.filter).toContain(colorScheme === 'dark' ? 'saturate(1.5)' : 'saturate(1.8)');
       expect(alpha(glass.fill)).toBeLessThan(1);
       expect(alpha(glass.fill)).toBeGreaterThan(0.7);
       await hide();
@@ -1701,6 +1701,31 @@ for (const grown of GROWN.filter(({ name }) => ['popover', 'menu', 'dropdown'].i
     await expect(panel).toBeInViewport({ ratio: 1 });
   });
 }
+
+test('a calendar in a short window opens on its day and leaves the page still', async ({
+  page
+}) => {
+  await page.setViewportSize({ width: 1440, height: 340 });
+  await gotoDocs(page, '/components/forms/input');
+  const box = page
+    .locator('figure')
+    .filter({ has: page.locator('figcaption', { hasText: /^Date$/ }) });
+  await box.locator('input').fill('2026-12-31');
+  const opener = box.getByRole('button', { name: 'Open calendar' });
+  const before = await opener.evaluate((el) => {
+    scrollBy({ top: el.getBoundingClientRect().top - 80, behavior: 'instant' });
+    return scrollY;
+  });
+  await opener.click();
+  const calendar = page.getByRole('dialog', { name: 'Calendar' });
+  const day = calendar.getByRole('button', { name: /December 31, 2026/ });
+  await expect(day).toBeFocused();
+  await expect.poll(() => moving(calendar)).toBe(0);
+  const body = calendar.locator('.ui-float-body');
+  expect(await body.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeGreaterThan(20);
+  await expect(day).toBeInViewport({ ratio: 0.95 });
+  expect(await page.evaluate(() => scrollY)).toBe(before);
+});
 
 test('a dropdown too tall for a short window is scrolled into view', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 300 });

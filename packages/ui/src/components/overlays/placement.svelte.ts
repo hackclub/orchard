@@ -46,6 +46,17 @@ function fits(panel: HTMLElement) {
   return box.top >= 0 && box.top + box.height <= window.innerHeight;
 }
 
+function reveal(target: HTMLElement, panel: HTMLElement) {
+  for (let el = target.parentElement; el && panel.contains(el); el = el.parentElement) {
+    if (el.scrollHeight <= el.clientHeight) continue;
+    const room = el.getBoundingClientRect();
+    const box = target.getBoundingClientRect();
+    const scale = room.height / el.offsetHeight || 1;
+    if (box.top < room.top) el.scrollTop -= (room.top - box.top) / scale;
+    else if (box.bottom > room.bottom) el.scrollTop += (box.bottom - room.bottom) / scale;
+  }
+}
+
 export function focusInPlace(
   isOpen: () => boolean,
   target: (panel: HTMLElement) => HTMLElement
@@ -57,7 +68,12 @@ export function focusInPlace(
       if (open === was) return;
       was = open;
       if (!open) return;
-      const later = setTimeout(() => target(panel).focus({ preventScroll: fits(panel) }));
+      const later = setTimeout(() => {
+        const el = target(panel);
+        const still = fits(panel);
+        el.focus({ preventScroll: still });
+        if (still) reveal(el, panel);
+      });
       return () => clearTimeout(later);
     });
   };

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { ChevronLeft, ChevronRight } from '@lucide/svelte';
-  import { onDestroy, onMount, tick, untrack } from 'svelte';
+  import { onDestroy, tick, untrack } from 'svelte';
   import Button from '../Button.svelte';
   import IconButton from '../IconButton.svelte';
   import {
@@ -37,11 +37,6 @@
   const time = $derived(readTime(value));
   const weeks = $derived(monthGrid(shown, firstDay));
   const month = $derived(formatDay(shown, { month: 'long', year: 'numeric' }));
-
-  onMount(() => {
-    const frame = requestAnimationFrame(() => focusDay());
-    return () => cancelAnimationFrame(frame);
-  });
 
   $effect(() => {
     const read = () => {
