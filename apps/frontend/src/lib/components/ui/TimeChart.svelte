@@ -137,14 +137,17 @@
 	);
 	const gutter = $derived(Math.max(ownGutter, axis?.gutter ?? 0));
 
-	$effect(() => {
-		axis?.report(uid, ownGutter);
-	});
 	$effect(() => () => axis?.drop(uid));
 	const plotW = $derived(Math.max(1, width - gutter));
 	const barred = $derived(display === 'bars' || display === 'stacked');
-	const barW = $derived(Math.max(1, (step / (span + step)) * (plotW - EDGE * 2) * 0.72));
-	const inset = $derived(barred ? Math.max(EDGE, barW / 2 + 4) : EDGE);
+	const barW = $derived(
+		Math.min(24, Math.max(1, (step / (span + step)) * (plotW - EDGE * 2) * 0.72))
+	);
+	const ownInset = $derived(barred ? Math.max(EDGE, barW / 2 + 4) : EDGE);
+	const inset = $derived(Math.max(ownInset, axis?.inset ?? 0));
+	$effect(() => {
+		axis?.report(uid, ownGutter, ownInset);
+	});
 	const room = $derived(Math.max(1, plotW - inset * 2));
 	const sx = (t: number) => inset + ((t - from) / span) * room;
 	const kept = (x: number, wide: number) =>
@@ -908,6 +911,7 @@
 	}
 	.hit {
 		position: absolute;
+		pointer-events: auto;
 		top: 0;
 		left: 0;
 		touch-action: pan-y;
