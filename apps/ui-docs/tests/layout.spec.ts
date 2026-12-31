@@ -223,8 +223,8 @@ for (const [i, paths] of shards(COMPONENTS, 8).entries())
   });
 
 for (const width of [1440, 390])
-  for (const [i, paths] of shards(PAGES, 8).entries())
-    test(`nothing shifts while a page loads slowly at ${width}, ${i + 1} of 8 (R-LAYOUT-11)`, async ({
+  for (const [i, paths] of shards(PAGES, 24).entries())
+    test(`nothing shifts while a page loads slowly at ${width}, ${i + 1} of 24 (R-LAYOUT-11)`, async ({
       browser,
       baseURL
     }) => {
@@ -241,6 +241,7 @@ for (const width of [1440, 390])
         for (const pause of await page.getByRole('button', { name: 'Pause the demo' }).all())
           await pause.click();
         await page.waitForTimeout(150);
+        await settled(page);
         const fresh = await page.evaluate(
           (known) => {
             const kinds = new Set(known);
@@ -312,6 +313,24 @@ for (const path of [
     release();
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
     await page.waitForTimeout(500);
+    expect(await shiftsOf(page)).toEqual([]);
+  });
+
+for (const path of ['/components/metrics/overview', '/components/metrics/stat'])
+  test(`a browser hours ahead of the server never moves ${path} (R-LAYOUT-11)`, async ({
+    page
+  }) => {
+    await page.clock.setFixedTime(Date.now() + 12.3 * 3_600_000);
+    await watchShifts(page);
+    await open(page, path);
+    const [sent, shown] = await page.evaluate(async () => {
+      const figures = (root: Document) =>
+        [...root.querySelectorAll('.stat')].map((stat) => stat.textContent);
+      const html = await (await fetch(location.href)).text();
+      return [figures(new DOMParser().parseFromString(html, 'text/html')), figures(document)];
+    });
+    expect(shown.length).toBeGreaterThan(0);
+    expect(shown).toEqual(sent);
     expect(await shiftsOf(page)).toEqual([]);
   });
 

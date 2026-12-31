@@ -128,7 +128,8 @@ const BEATS: { phase?: number; outcome?: 'success' | 'error'; hold: number }[] =
 ];
 
 export class Cycle {
-  paused = $state(false);
+  #pausedAt = $state<number>();
+  paused = $derived(this.#pausedAt !== undefined);
   #beat = $state(0);
   #startedAt = $state(Date.now());
   #since = $state(Date.now());
@@ -151,26 +152,37 @@ export class Cycle {
         result: outcome && (outcome === 'success' ? 'Blog is ready' : 'Blog failed'),
         message: outcome === 'error' ? 'Build ran out of memory at 512 MB' : building.message,
         startedAt: this.#startedAt,
-        finishedAt: outcome ? this.#since : undefined,
-        phases: all.map((step, i) => ({
-          ...step,
-          ms: i < last || outcome ? step.ms / 10 : 0,
-          live: !outcome && i === last,
-          since: !outcome && i === last ? this.#since : undefined
-        }))
+        finishedAt: outcome ? this.#since : this.#pausedAt,
+        phases: all.map((step, i) => {
+          const live = !outcome && i === last;
+          const held = this.#pausedAt === undefined ? 0 : this.#pausedAt - this.#since;
+          return {
+            ...step,
+            ms: live ? held : step.ms / 10,
+            live,
+            since: live && !this.paused ? this.#since : undefined
+          };
+        })
       }
     ];
   });
 
   restart = () => {
-    this.paused = false;
+    this.#pausedAt = undefined;
     this.#go(0);
   };
 
   toggle = () => {
-    this.paused = !this.paused;
-    if (this.paused) this.stop();
-    else this.#wait();
+    const now = Date.now();
+    if (this.#pausedAt === undefined) {
+      this.#pausedAt = now;
+      this.stop();
+      return;
+    }
+    this.#startedAt += now - this.#pausedAt;
+    this.#since += now - this.#pausedAt;
+    this.#pausedAt = undefined;
+    this.#wait();
   };
 
   show = (seen: boolean) => {

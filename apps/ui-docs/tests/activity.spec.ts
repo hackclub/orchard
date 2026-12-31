@@ -75,6 +75,29 @@ for (const [name, root] of [
   });
 }
 
+for (const [name, clock] of [
+  ['notifier', '.head-clock .text'],
+  ['live-island', '.sheet-clock .text']
+])
+  test(`${name} keeps its time while the demo is paused`, async ({ page }) => {
+    await page.clock.install({ time: 0 });
+    await gotoDocs(page, at(name));
+    const stage = page.getByRole('region', { name: 'Preview' });
+    await stage.scrollIntoViewIfNeeded();
+    await stage.getByRole('button', { name: 'Pause the demo' }).click();
+    const time = stage.locator(clock).last();
+    await page.clock.runFor(1000);
+    const held = await time.textContent();
+    expect(held).toMatch(/^\d+s$/);
+    await page.clock.runFor(30_000);
+    await expect(time).toHaveText(held!);
+    await stage.getByRole('button', { name: 'Play the demo' }).click();
+    await page.clock.runFor(1000);
+    await expect
+      .poll(async () => parseInt((await time.textContent())!) - parseInt(held!))
+      .toBeLessThan(5);
+  });
+
 test('alert stack reads out a new problem', async ({ page }) => {
   await gotoDocs(page, at('alert-stack'));
   const said = page

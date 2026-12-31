@@ -54,10 +54,7 @@ export const deploys: ChartEvent[] = [
 
 const bad = (t: number) =>
   t < DEPLOY || t > FIXED + 6 * MINUTE ? 0 : Math.min(1, (t - DEPLOY) / (9 * MINUTE));
-const hours = (t: number) => {
-  const at = new Date(t);
-  return at.getHours() + at.getMinutes() / 60;
-};
+const hours = (t: number) => 15 + (t - NOW) / HOUR;
 const busy = (t: number) => 0.62 + 0.38 * Math.sin(((hours(t) - 8) / 24) * Math.PI * 2);
 
 export type Sizing = { span?: number; step?: number; end?: number; offset?: number };
