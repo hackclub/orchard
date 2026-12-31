@@ -137,7 +137,7 @@ export async function clipped(page: Page, intended: readonly Intended[], root = 
       };
       const shortens = (el: Element) => {
         const { textOverflow, webkitLineClamp } = getComputedStyle(el);
-        return textOverflow === 'ellipsis' || webkitLineClamp !== 'none';
+        return { x: textOverflow === 'ellipsis', y: webkitLineClamp !== 'none' };
       };
 
       const check = (el: Element, given: Box, clips: Clip[], what: string, text: boolean) => {
@@ -149,14 +149,19 @@ export async function clipped(page: Page, intended: readonly Intended[], root = 
           const meant = intended.some(
             (one) => clip.el.matches(one.clip) && (!one.drawn || el.matches(one.drawn))
           );
-          const { x, y } = scrolls(clip.el);
-          if (meant || (text && shortens(clip.el)) || x || y) {
+          const moves = scrolls(clip.el);
+          const short = text ? shortens(clip.el) : { x: false, y: false };
+          if (meant || moves.x || short.x) {
+            const least = Math.min(1, box.right - box.left);
             box.left = Math.max(box.left, at.left);
             box.right = Math.min(box.right, at.right);
+            if (box.right - box.left < least) return;
+          }
+          if (meant || moves.y || short.y) {
+            const least = Math.min(1, box.bottom - box.top);
             box.top = Math.max(box.top, at.top);
             box.bottom = Math.min(box.bottom, at.bottom);
-            if (box.right - box.left < 1 || box.bottom - box.top < 1) return;
-            continue;
+            if (box.bottom - box.top < least) return;
           }
           const drawing = clip.el instanceof SVGElement;
           const apart =

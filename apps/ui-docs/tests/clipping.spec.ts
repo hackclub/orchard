@@ -20,6 +20,28 @@ const INTENDED: Intended[] = [
   }
 ];
 
+test('a scrolling box excuses only the way it scrolls', async ({ page }) => {
+  const box = (name: string, overflow: string, mark: string, size: string) => `
+    <div class="${name}" style="width:100px;height:100px;${overflow}">
+      <svg style="display:block;overflow:visible;${size}"><path d="${mark}" stroke="red" stroke-width="8"/></svg>
+    </div>`;
+  const tall = 'width:80px;height:400px';
+  const wide = 'width:400px;height:80px';
+  await page.setContent(
+    box('left', 'overflow-y:auto', 'M0,20V60', tall) +
+      box('below', 'overflow-y:auto', 'M40,20V300', tall) +
+      box('top', 'overflow-x:auto', 'M20,0H60', wide) +
+      box('beside', 'overflow-x:auto', 'M20,40H300', wide) +
+      `<p class="short" style="width:100px;height:10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:16px;line-height:20px;margin:0">A name too long for its box</p>`
+  );
+  const found = await clipped(page, []);
+  expect(found).toEqual([
+    'mark div.left>svg>path is cut by html>body>div.left: left by 4.0',
+    'mark div.top>svg>path is cut by html>body>div.top: top by 4.0',
+    expect.stringMatching(/^text .*p\.short is cut by .*p\.short: bottom by [\d.]+$/)
+  ]);
+});
+
 for (const [i, paths] of shards(COMPONENTS, 8).entries())
   test(`nothing drawn is cut by its box, ${i + 1} of 8 (R-CHART-16)`, async ({ page }) => {
     test.setTimeout(120_000);
@@ -99,12 +121,12 @@ for (const size of SIZES)
           return top < box.bottom - 1 && bottom > box.bottom + 1;
         });
         const wide = region.scrollWidth > region.clientWidth;
-        return { near: wide ? 12 : Math.min(...cells), cut: cut.length };
+        return { near: wide ? 16 : Math.min(...cells), cut: cut.length };
       })
     );
     expect(boxes.length).toBeGreaterThan(3);
     for (const { near, cut } of boxes) {
-      expect(near).toBeGreaterThanOrEqual(11.5);
+      expect(near).toBeGreaterThanOrEqual(15.5);
       expect(cut).toBe(0);
     }
   });
