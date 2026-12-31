@@ -232,6 +232,72 @@ html {
 	color: var(--text-on-accent);
 }
 
+.btn {
+	@apply inline-flex items-center justify-center gap-2 rounded-control px-3 text-callout font-semibold;
+	min-height: var(--control-md);
+	corner-shape: var(--corner-capsule);
+	transition:
+		transform var(--spring-lift-duration) var(--spring-lift),
+		color var(--fade-color) var(--curve-out),
+		background-color var(--fade-color) var(--curve-out),
+		opacity var(--fade-in) var(--curve-out);
+}
+
+.btn:disabled {
+	opacity: 0.5;
+	pointer-events: none;
+}
+
+.btn-primary {
+	background-color: var(--accent);
+	color: var(--text-on-accent);
+}
+
+.btn-secondary {
+	background-color: color-mix(in oklab, var(--neutral-10) 8%, transparent);
+	color: var(--text-default);
+}
+
+.btn-ghost {
+	background-color: transparent;
+	color: var(--text-muted);
+}
+
+.btn-danger {
+	background-color: color-mix(in oklab, var(--red-solid) 12%, transparent);
+	color: var(--danger-text);
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.btn-primary:hover {
+		background-color: var(--accent-solid-hover);
+	}
+
+	.btn-secondary:hover {
+		background-color: color-mix(in oklab, var(--neutral-10) 12%, transparent);
+	}
+
+	.btn-ghost:hover {
+		color: var(--text-default);
+	}
+
+	.btn-danger:hover {
+		background-color: color-mix(in oklab, var(--red-solid) 18%, transparent);
+	}
+}
+
+.btn:active {
+	opacity: var(--press-dim);
+	transform: scale(calc(1 + (var(--press-scale-control) - 1) * var(--motion-move)));
+	transition-duration: var(--spring-press-duration);
+	transition-timing-function: var(--spring-press);
+}
+
+.btn-sm {
+	@apply px-2 text-caption rounded-control-sm;
+	min-height: var(--control-sm);
+}
+
 .ui-glass-rim::after {
 	content: '';
 	position: absolute;
