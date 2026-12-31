@@ -3,7 +3,7 @@
 		Button,
 		Widget,
 		Sparkline,
-		LoadingBar,
+		Skeleton,
 		NumberRoll,
 		ProgressTrack,
 		morphing,
@@ -108,9 +108,8 @@
 				</span>
 				<span class="trend">
 					{#if history.loading && row.values.length < 2}
-						<span class="trend-wait"
-							><LoadingBar label="Loading {row.label.toLowerCase()} history" labelHidden /></span
-						>
+						<span class="sr-only" role="status">Loading {row.label.toLowerCase()} history</span>
+						<Skeleton height="28px" rounded="var(--radius-mark)" />
 					{:else}
 						<Sparkline
 							values={row.values}
@@ -201,11 +200,6 @@
 	}
 	.mark--error {
 		color: var(--status-error);
-	}
-	.trend-wait {
-		display: flex;
-		align-items: center;
-		width: 100%;
 	}
 	.trend {
 		grid-area: trend;

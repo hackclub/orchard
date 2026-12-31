@@ -1,21 +1,23 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { untrack } from 'svelte';
 	import { apiFetch, toasts, selectedOrganization, subscribeOrgEvents } from '$lib/stores';
-	import { RefreshCw } from '@lucide/svelte';
+	import { History, RefreshCw } from '@lucide/svelte';
 	import { Avatar } from '$lib/components/ui';
 	import {
 		Button,
 		Card,
+		EmptyState,
 		Skeleton,
 		List,
 		ListRow,
 		RelativeTime,
 		SearchField,
-		tip
+		tip,
+		Icon
 	} from '@orchardlabs/ui';
 
 	interface Props {
-		scope: 'global' | { organizationId: string } | { deploymentId: string };
+		scope: 'global' | { organizationId: string } | { deploymentId: string } | null;
 		title?: string;
 	}
 
@@ -49,9 +51,37 @@
 	let loading = $state(true);
 	let loadingMore = $state(false);
 	let nextCursor = $state<string | null>(null);
+	let loadError = $state<string | null>(null);
 	let actionFilter = $state('');
+	let filterBox = $state<HTMLElement>();
+
+	const SAMPLE: Entry[] = [
+		'deployment.created',
+		'member.role_changed',
+		'database.updated',
+		'project.created',
+		'deployment.restarted',
+		'member.invited'
+	].map((action, i) => ({
+		id: String(i),
+		createdAt: new Date().toISOString(),
+		action,
+		actorUserId: null,
+		actorEmail: 'someone@example.com',
+		organizationId: null,
+		projectId: null,
+		deploymentId: null,
+		targetType: null,
+		targetId: null,
+		targetLabel: 'storefront',
+		metadata: null,
+		actor: null
+	}));
+
+	const source = $derived(scope ? JSON.stringify(scope) : null);
 
 	function endpoint(): string {
+		if (!scope) return '';
 		if (scope === 'global') return '/apiv1/audit-logs/global';
 		if ('organizationId' in scope) return `/apiv1/audit-logs/organization/${scope.organizationId}`;
 		return `/apiv1/audit-logs/deployment/${scope.deploymentId}`;
@@ -76,12 +106,16 @@
 			const data = await res.json();
 			entries = reset ? data.entries : [...entries, ...data.entries];
 			nextCursor = data.nextCursor;
+			loadError = null;
 		} catch (e) {
-			toasts.add({
-				title: "Couldn't load audit logs",
-				description: e instanceof Error ? e.message : "Couldn't load audit logs",
-				color: 'error'
-			});
+			const message = e instanceof Error ? e.message : "Couldn't load audit logs";
+			if (entries.length)
+				toasts.add({
+					title: "Couldn't load audit logs",
+					description: message,
+					color: 'error'
+				});
+			else loadError = message;
 		} finally {
 			loading = false;
 			loadingMore = false;
@@ -131,14 +165,21 @@
 	let searchTimer: ReturnType<typeof setTimeout> | null = null;
 	function onFilterInput() {
 		if (searchTimer) clearTimeout(searchTimer);
-		searchTimer = setTimeout(() => load(true), 300);
+		searchTimer = setTimeout(() => scope && load(true), 300);
 	}
 
-	onMount(() => {
+	function clearFilter() {
+		actionFilter = '';
+		filterBox?.querySelector('input')?.focus();
 		void load(true);
+	}
+
+	$effect(() => {
+		if (source) untrack(() => load(true));
 	});
 
 	function matchesScope(payload: { deploymentId?: string | null } | undefined): boolean {
+		if (!scope) return false;
 		if (scope === 'global' || 'organizationId' in scope) return true;
 		return payload?.deploymentId === scope.deploymentId;
 	}
@@ -158,9 +199,31 @@
 	});
 </script>
 
+{#snippet rows(list: Entry[])}
+	<List inset={false} label={title}>
+		{#each list as entry (entry.id)}
+			<ListRow flush title={entryTitle(entry)}>
+				{#snippet leading()}
+					<Avatar
+						user={entry.actor}
+						seed={entry.actor ? undefined : (entry.actorEmail ?? 'system')}
+						size={28}
+					/>
+				{/snippet}
+				{#snippet subtitle()}
+					{@const meta = formatMetadata(entry.metadata)}
+					<span class="who" {@attach tip(() => actorName(entry))}>{actorName(entry)}</span>
+					{#if meta}<span class="meta" {@attach tip(() => meta)}>· {meta}</span>{/if}
+				{/snippet}
+				{#snippet trailing()}<RelativeTime date={entry.createdAt} />{/snippet}
+			</ListRow>
+		{/each}
+	</List>
+{/snippet}
+
 <Card {title} description="Last 180 days">
 	{#snippet actions()}
-		<div class="filter">
+		<div class="filter" bind:this={filterBox}>
 			<SearchField
 				size="sm"
 				bind:value={actionFilter}
@@ -173,40 +236,35 @@
 			size="sm"
 			icon={RefreshCw}
 			label="Refresh audit log"
+			disabled={!scope}
 			onclick={() => load(true)}
 		/>
 	{/snippet}
 
 	{#if loading}
-		<div class="placeholder">
-			<Skeleton height="2.75rem" />
-			<Skeleton height="2.75rem" />
-			<Skeleton height="2.75rem" />
-		</div>
+		<Skeleton>{@render rows(SAMPLE)}</Skeleton>
+	{:else if loadError}
+		<EmptyState
+			size="sm"
+			kind="error"
+			title="Couldn't load audit logs"
+			description={loadError}
+			onretry={() => load(true)}
+		/>
+	{:else if entries.length === 0 && actionFilter.trim()}
+		<EmptyState
+			size="sm"
+			kind="filtered"
+			title="No entries match that action"
+			clearLabel="Clear search"
+			onclear={clearFilter}
+		/>
 	{:else if entries.length === 0}
-		<p class="quiet">
-			{actionFilter.trim() ? 'No entries match that action.' : 'Nothing has happened yet.'}
-		</p>
+		<EmptyState size="sm" title="No activity yet">
+			{#snippet icon()}<Icon icon={History} />{/snippet}
+		</EmptyState>
 	{:else}
-		<List inset={false} label={title}>
-			{#each entries as entry (entry.id)}
-				<ListRow flush title={entryTitle(entry)}>
-					{#snippet leading()}
-						<Avatar
-							user={entry.actor}
-							seed={entry.actor ? undefined : (entry.actorEmail ?? 'system')}
-							size={28}
-						/>
-					{/snippet}
-					{#snippet subtitle()}
-						{@const meta = formatMetadata(entry.metadata)}
-						<span class="who" {@attach tip(() => actorName(entry))}>{actorName(entry)}</span>
-						{#if meta}<span class="meta" {@attach tip(() => meta)}>· {meta}</span>{/if}
-					{/snippet}
-					{#snippet trailing()}<RelativeTime date={entry.createdAt} />{/snippet}
-				</ListRow>
-			{/each}
-		</List>
+		{@render rows(entries)}
 		{#if nextCursor}
 			<div class="more">
 				<Button variant="ghost" size="sm" loading={loadingMore} onclick={() => load(false)}>
@@ -220,17 +278,6 @@
 <style>
 	.filter {
 		width: 16rem;
-	}
-	.placeholder {
-		display: flex;
-		flex-direction: column;
-		gap: var(--gap-related);
-	}
-	.quiet {
-		margin: 0;
-		font-size: var(--text-callout);
-		line-height: var(--lh-callout);
-		color: var(--text-muted);
 	}
 	.who,
 	.meta {

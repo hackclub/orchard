@@ -2,11 +2,21 @@
 	import Reveal from '$lib/components/Reveal.svelte';
 	import { resize } from '@orchardlabs/ui/motion';
 	import { rowMotion } from '$lib/utils/rows.svelte';
-	import { Plus, Trash2 } from '@lucide/svelte';
-	import { Alert, Button, Card, Input, Skeleton, FormActions } from '@orchardlabs/ui';
+	import { Plus, ShieldCheck, Trash2 } from '@lucide/svelte';
+	import {
+		Alert,
+		Button,
+		Card,
+		EmptyState,
+		Input,
+		Skeleton,
+		FormActions,
+		Icon
+	} from '@orchardlabs/ui';
 	import { apiFetch, toasts } from '$lib/stores';
 
 	const ROLE = 'security_manager';
+	const SAMPLE = ['platform-security', 'security-leads'].map((value) => ({ key: value, value }));
 
 	let {
 		baseUrl,
@@ -34,6 +44,10 @@
 	function row(value: string) {
 		counter += 1;
 		return { key: `row-${counter}`, value };
+	}
+
+	function addRow() {
+		rows = [...rows, row('')];
 	}
 
 	function show(rules: { value: string }[]) {
@@ -79,63 +93,70 @@
 	const moves = rowMotion();
 </script>
 
+{#snippet groups(list: typeof rows)}
+	<ul class="rules" aria-label="Security manager groups" {@attach moves.reflow} {@attach resize()}>
+		{#each list as item (item.key)}
+			<li in:moves.arrive out:moves.depart class="rule">
+				<Input
+					bind:value={item.value}
+					placeholder="Group name"
+					aria-label="Group name"
+					autocomplete="off"
+					spellcheck={false}
+					disabled={readonly}
+				/>
+				{#if !readonly}
+					<Button
+						variant="ghost"
+						size="sm"
+						icon={Trash2}
+						label="Remove {item.value || 'this group'}"
+						onclick={() => (rows = rows.filter((r) => r.key !== item.key))}
+					/>
+				{/if}
+			</li>
+		{/each}
+	</ul>
+{/snippet}
+
 <Card
 	title="Security managers"
 	description="Members in these {providerName} groups become security managers when they sign in. Removing a group takes the role away and signs those people out."
 >
 	{#snippet actions()}
-		{#if !readonly}
-			<Button
-				size="sm"
-				shape="capsule"
-				icon={Plus}
-				disabled={loading}
-				onclick={() => (rows = [...rows, row('')])}
-			>
+		{#if !readonly && (loading || rows.length)}
+			<Button size="sm" shape="capsule" icon={Plus} disabled={loading} onclick={addRow}>
 				Add group
 			</Button>
 		{/if}
 	{/snippet}
 
 	{#if loading}
-		<Skeleton height="4rem" rounded="var(--radius-card)" />
+		<Skeleton>{@render groups(SAMPLE)}</Skeleton>
 	{:else if loadError}
-		<Alert tone="error">{loadError}</Alert>
+		<EmptyState
+			size="sm"
+			kind="error"
+			title="Couldn't load security manager groups"
+			onretry={() => load(baseUrl)}
+		/>
 	{:else}
 		{#if rows.length}
 			<Reveal>
-				<ul
-					class="rules"
-					aria-label="Security manager groups"
-					{@attach moves.reflow}
-					{@attach resize()}
-				>
-					{#each rows as item (item.key)}
-						<li in:moves.arrive out:moves.depart class="rule">
-							<Input
-								bind:value={item.value}
-								placeholder="Group name"
-								aria-label="Group name"
-								autocomplete="off"
-								spellcheck={false}
-								disabled={readonly}
-							/>
-							{#if !readonly}
-								<Button
-									variant="ghost"
-									size="sm"
-									icon={Trash2}
-									label="Remove {item.value || 'this group'}"
-									onclick={() => (rows = rows.filter((r) => r.key !== item.key))}
-								/>
-							{/if}
-						</li>
-					{/each}
-				</ul>
+				{@render groups(rows)}
 			</Reveal>
 		{:else}
 			<Reveal>
-				<p class="quiet">No groups. Owners pick security managers on the Members tab.</p>
+				<EmptyState
+					size="sm"
+					title="No groups yet"
+					description="Owners pick security managers on the Members tab."
+				>
+					{#snippet icon()}<Icon icon={ShieldCheck} />{/snippet}
+					{#if !readonly}
+						<Button size="sm" icon={Plus} onclick={addRow}>Add group</Button>
+					{/if}
+				</EmptyState>
 			</Reveal>
 		{/if}
 		{#if duplicate}
@@ -182,11 +203,6 @@
 		grid-template-columns: minmax(0, 1fr) auto;
 		align-items: center;
 		gap: var(--gap-related);
-	}
-	.quiet {
-		font-size: var(--text-callout);
-		line-height: var(--lh-callout);
-		color: var(--text-muted);
 	}
 	.notice,
 	.save {

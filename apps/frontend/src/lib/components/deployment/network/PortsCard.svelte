@@ -3,6 +3,7 @@
 	import {
 		Badge,
 		Button,
+		EmptyState,
 		Menu,
 		MenuItem,
 		MenuSeparator,
@@ -62,9 +63,9 @@
 	{/snippet}
 
 	{#if entries.length === 0}
-		<div class="empty">
-			<span>No ports yet</span>
-		</div>
+		<EmptyState size="sm" title="No ports yet">
+			{#snippet icon()}<EthernetPort />{/snippet}
+		</EmptyState>
 	{:else}
 		<List inset={false} label="Ports">
 			{#each entries as entry (entry.key)}
@@ -219,14 +220,5 @@
 	}
 	.link {
 		color: var(--text-link);
-	}
-	.empty {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: var(--gap-card);
-		min-height: var(--row-list);
-		color: var(--text-muted);
-		font-size: var(--text-callout);
 	}
 </style>

@@ -12,8 +12,10 @@
 		ListRow,
 		FieldGrid,
 		FormActions,
-		SecretInput
+		SecretInput,
+		EmptyState
 	} from '@orchardlabs/ui';
+	import DataPane from '$lib/components/ui/DataPane.svelte';
 	import { Stack } from '$lib/components/ui';
 
 	export interface TunnelRoute {
@@ -46,6 +48,8 @@
 		section,
 		draft = $bindable({}),
 		saving = false,
+		error = null,
+		onretry,
 		routing = null,
 		onSave,
 		onRoute
@@ -54,10 +58,20 @@
 		section: TunnelSection | null;
 		draft: Record<string, string>;
 		saving?: boolean;
+		error?: string | null;
+		onretry: () => void;
 		routing?: string | null;
 		onSave: () => void;
 		onRoute: (hostname: string) => void;
 	} = $props();
+
+	const SAMPLE: TunnelSection = {
+		id: 'tunnel',
+		configured: false,
+		values: {},
+		lockedFields: [],
+		secretFields: ['apiToken']
+	};
 
 	const FIELDS: Record<string, { label: string; hint: string }> = {
 		apiToken: {
@@ -69,6 +83,7 @@
 		zoneId: { label: 'Zone ID', hint: 'Optional. Without it, you create DNS records yourself' }
 	};
 
+	const waiting = $derived(!section);
 	const allLocked = $derived(
 		section ? section.lockedFields.length === Object.keys(FIELDS).length : false
 	);
@@ -129,41 +144,61 @@
 			{/if}
 		{/if}
 
-		{#if section}
-			{#if allLocked}
-				<Alert tone="info" title="Set by the environment">
-					Every field here comes from an environment variable, so you can't change it here.
-				</Alert>
-			{:else}
-				<Stack gap="sm">
-					<FieldGrid>
-						{#each Object.entries(FIELDS) as [name, field] (name)}
-							{@const locked = section.lockedFields.includes(name)}
-							{@const secret = section.secretFields.includes(name)}
-							<Field
-								label={field.label}
-								for="tunnel-{name}"
-								hint={locked ? 'Set by the environment' : field.hint}
-							>
-								{#if secret}
-									<SecretInput
-										id="tunnel-{name}"
-										disabled={locked}
-										placeholder={section.configured ? 'Unchanged' : ''}
-										bind:value={draft[name]}
-									/>
-								{:else}
-									<Input id="tunnel-{name}" disabled={locked} bind:value={draft[name]} />
-								{/if}
-							</Field>
-						{/each}
-					</FieldGrid>
-					<FormActions>
-						<Button variant="primary" loading={saving} onclick={onSave}>Save</Button>
-					</FormActions>
-				</Stack>
-			{/if}
-		{/if}
+		<DataPane
+			data={section}
+			sample={SAMPLE}
+			error={section ? null : error}
+			label="Loading Cloudflare settings"
+		>
+			{#snippet children(section)}
+				{#if allLocked}
+					<Alert tone="info" title="Set by the environment">
+						Every field here comes from an environment variable, so you can't change it here.
+					</Alert>
+				{:else}
+					<Stack gap="sm">
+						<FieldGrid>
+							{#each Object.entries(FIELDS) as [name, field] (name)}
+								{@const locked = section.lockedFields.includes(name)}
+								{@const secret = section.secretFields.includes(name)}
+								<Field
+									label={field.label}
+									for={waiting ? undefined : `tunnel-${name}`}
+									hint={locked ? 'Set by the environment' : field.hint}
+								>
+									{#if secret}
+										<SecretInput
+											id={waiting ? undefined : `tunnel-${name}`}
+											disabled={locked}
+											placeholder={section.configured ? 'Unchanged' : ''}
+											bind:value={draft[name]}
+										/>
+									{:else}
+										<Input
+											id={waiting ? undefined : `tunnel-${name}`}
+											disabled={locked}
+											bind:value={draft[name]}
+										/>
+									{/if}
+								</Field>
+							{/each}
+						</FieldGrid>
+						<FormActions>
+							<Button variant="primary" loading={saving} onclick={onSave}>Save</Button>
+						</FormActions>
+					</Stack>
+				{/if}
+			{/snippet}
+			{#snippet errorMessage()}
+				<EmptyState
+					kind="error"
+					size="sm"
+					title="Couldn't load Cloudflare settings"
+					description={error ?? undefined}
+					{onretry}
+				/>
+			{/snippet}
+		</DataPane>
 	</Stack>
 </Card>
 

@@ -2,11 +2,11 @@
 	import { Box, Fingerprint, GitCommit, ScanLine, Tag } from '@lucide/svelte';
 	import {
 		Button,
+		EmptyState,
 		Progress,
 		Skeleton,
 		StatusDot,
 		scanStatus,
-		statusMeta,
 		Widget,
 		RelativeTime
 	} from '@orchardlabs/ui';
@@ -59,6 +59,22 @@
 		trivy: 'Orchard scanner'
 	};
 
+	type Counts = DeploymentSecurity['scan']['counts'];
+	const SAMPLE: Counts = {
+		critical: 1,
+		high: 2,
+		medium: 3,
+		low: 4,
+		unknown: 0,
+		total: 10,
+		fixable: 5
+	};
+	const SAMPLE_FACTS = [
+		{ icon: GitCommit, label: '0000000', mono: true },
+		{ icon: Fingerprint, label: '000000000000', mono: true },
+		{ icon: ScanLine, label: 'Orchard scanner' }
+	];
+
 	const scan = $derived(data?.scan ?? null);
 	const state = $derived(scan?.state ?? null);
 	const key = $derived(
@@ -73,17 +89,9 @@
 					? (DETAILS[key] ?? null)
 					: null
 	);
-	const status = $derived(
-		loadError
-			? statusMeta('warning', 'Unavailable')
-			: scan
-				? scanStatus(scan.state, scan.severity)
-				: null
-	);
+	const status = $derived(scan ? scanStatus(scan.state, scan.severity) : null);
 	const hasResult = $derived(state === 'vulnerable' || state === 'clean');
-	const canRetry = $derived(
-		!!loadError || (state === 'error' && (key === 'unreachable' || key === 'unauthorized'))
-	);
+	const canRetry = $derived(state === 'error' && (key === 'unreachable' || key === 'unauthorized'));
 	const actionLabel = $derived(state === 'not_scanned' ? 'Scan now' : 'Scan again');
 	const showScan = $derived(
 		state !== 'error' &&
@@ -131,25 +139,40 @@
 	{/if}
 {/snippet}
 
+{#snippet tally(counts: Counts)}
+	<span class="value">{counts.total}</span>
+	<span class="of"
+		>{counts.total === 1 ? 'vulnerability' : 'vulnerabilities'} · {counts.fixable} fixable</span
+	>
+{/snippet}
+
 <Widget title="Image scan" meta={head} class="scan-summary">
-	{#if !data && !loadError}
-		<div class="body" aria-busy="true">
-			<Skeleton width="12rem" height="1.25rem" />
-			<Skeleton height="0.375rem" rounded="999px" />
-			<Skeleton width="16rem" height="0.875rem" />
-		</div>
+	{#if loadError}
+		<EmptyState
+			size="sm"
+			kind="error"
+			title="Couldn't load the security report"
+			description={loadError}
+			onretry={onRetry}
+		/>
+	{:else if !data}
+		<span class="sr-only" role="status">Loading the security report</span>
+		<Skeleton>
+			<div class="body">
+				<div class="reading">
+					<span class="dot"><StatusDot meta={scanStatus('clean', null)} /></span>
+					{@render tally(SAMPLE)}
+				</div>
+				<SeverityBar counts={SAMPLE} />
+				<div class="facts"><MetaList items={SAMPLE_FACTS} /></div>
+			</div>
+		</Skeleton>
 	{:else}
 		<div class="body">
 			<div class="reading">
 				{#if status}<span class="dot"><StatusDot meta={status} /></span>{/if}
-				{#if loadError}
-					<span class="headline">Couldn't load the security report</span>
-				{:else if scan && state === 'vulnerable'}
-					<span class="value">{scan.counts.total}</span>
-					<span class="of"
-						>{scan.counts.total === 1 ? 'vulnerability' : 'vulnerabilities'} · {scan.counts.fixable}
-						fixable</span
-					>
+				{#if scan && state === 'vulnerable'}
+					{@render tally(scan.counts)}
 				{:else if state === 'scanning'}
 					<span class="headline">{HEADLINES.scanning}</span>
 					{#if scan?.progress}<span class="of">{scan.progress}%</span>{/if}

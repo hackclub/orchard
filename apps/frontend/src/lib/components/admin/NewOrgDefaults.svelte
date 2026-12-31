@@ -1,7 +1,17 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { apiFetch, toasts } from '$lib/stores';
-	import { Alert, Button, Card, Field, Input, FieldGrid, FormActions } from '@orchardlabs/ui';
+	import {
+		Alert,
+		Button,
+		Card,
+		Field,
+		Input,
+		FieldGrid,
+		FormActions,
+		EmptyState
+	} from '@orchardlabs/ui';
+	import DataPane from '$lib/components/ui/DataPane.svelte';
 
 	const MIB = 1024 ** 2;
 
@@ -27,7 +37,17 @@
 		{ id: 'deployments', label: 'Deployments', unit: 'deployments', example: '200' }
 	];
 
+	const NO_LIMITS: Defaults = {
+		cpuLimitMilli: null,
+		memoryLimitBytes: null,
+		maxProjects: null,
+		maxEnvironments: null,
+		maxDeployments: null
+	};
+	const SAMPLE: State = { value: NO_LIMITS, stored: null, fallback: NO_LIMITS };
+
 	let state = $state<State | null>(null);
+	let failed: string | null = $state(null);
 	let draft = $state<Draft>(emptyDraft());
 	let saved = $state<Draft>(emptyDraft());
 	let saving = $state(false);
@@ -62,7 +82,7 @@
 
 	const invalid = $derived(FIELDS.some((f) => Number.isNaN(parse(draft[f.id]))));
 	const dirty = $derived(FIELDS.some((f) => draft[f.id].trim() !== saved[f.id]));
-	const anyCap = $derived(!!state && Object.values(state.value).some((v) => v !== null));
+	const unlimited = $derived(!!state && Object.values(state.value).every((v) => v === null));
 
 	function apply(next: State) {
 		state = next;
@@ -71,11 +91,13 @@
 	}
 
 	async function load() {
+		failed = null;
 		try {
 			const res = await apiFetch('/apiv1/admin/instance-settings/new-org-defaults');
-			if (res.ok) apply(await res.json());
-		} catch {
-			state = null;
+			if (!res.ok) throw new Error(`The server answered ${res.status}.`);
+			apply(await res.json());
+		} catch (e) {
+			failed = e instanceof Error ? e.message : 'Request failed';
 		}
 	}
 
@@ -117,48 +139,59 @@
 	onMount(load);
 </script>
 
-{#if state}
-	<Card
-		title="New organization limits"
-		description="The limits a new organization starts with. Blank means no limit."
-	>
-		<div class="body">
-			{#if !anyCap}
-				<Alert tone="warning" title="New organizations are unlimited">
-					Anyone who can create an organization can use as much compute as the server has and create
-					as many projects, environments and deployments as they like. If sign-up is open, set
-					limits here.
-				</Alert>
-			{/if}
-			<p class="hint">
-				Applied once, when an organization is created. Changing these never touches an organization
-				that already exists; edit those one by one under Organizations.
-			</p>
-			<FieldGrid>
-				{#each FIELDS as field (field.id)}
-					<Field
-						label={field.label}
-						for="new-org-{field.id}"
-						error={attempted ? fieldError(field.id) : null}
-					>
-						<Input
-							id="new-org-{field.id}"
-							type="number"
-							min="1"
-							bind:value={draft[field.id]}
-							placeholder="Unlimited"
-							suffix={field.unit}
-						/>
-					</Field>
-				{/each}
-			</FieldGrid>
-			<FormActions>
-				<Button variant="ghost" disabled={!dirty || saving} onclick={discard}>Discard</Button>
-				<Button variant="primary" loading={saving} disabled={!dirty} onclick={save}>Save</Button>
-			</FormActions>
-		</div>
-	</Card>
-{/if}
+<Card
+	title="New organization limits"
+	description="The limits a new organization starts with. Blank means no limit."
+>
+	<DataPane data={state} sample={SAMPLE} error={failed} label="Loading the new organization limits">
+		{#snippet children()}
+			<div class="body">
+				{#if unlimited}
+					<Alert tone="warning" title="New organizations are unlimited">
+						Anyone who can create an organization can use as much compute as the server has and
+						create as many projects, environments and deployments as they like. If sign-up is open,
+						set limits here.
+					</Alert>
+				{/if}
+				<p class="hint">
+					Applied once, when an organization is created. Changing these never touches an
+					organization that already exists; edit those one by one under Organizations.
+				</p>
+				<FieldGrid>
+					{#each FIELDS as field (field.id)}
+						<Field
+							label={field.label}
+							for={state ? `new-org-${field.id}` : undefined}
+							error={attempted ? fieldError(field.id) : null}
+						>
+							<Input
+								id={state ? `new-org-${field.id}` : undefined}
+								type="number"
+								min="1"
+								bind:value={draft[field.id]}
+								placeholder="Unlimited"
+								suffix={field.unit}
+							/>
+						</Field>
+					{/each}
+				</FieldGrid>
+				<FormActions>
+					<Button variant="ghost" disabled={!dirty || saving} onclick={discard}>Discard</Button>
+					<Button variant="primary" loading={saving} disabled={!dirty} onclick={save}>Save</Button>
+				</FormActions>
+			</div>
+		{/snippet}
+		{#snippet errorMessage()}
+			<EmptyState
+				kind="error"
+				size="sm"
+				title="Couldn't load the new organization limits"
+				description={failed ?? undefined}
+				onretry={load}
+			/>
+		{/snippet}
+	</DataPane>
+</Card>
 
 <style>
 	.body {

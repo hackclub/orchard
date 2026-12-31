@@ -88,6 +88,31 @@
 
 	type ParamRow = { key: string; label: string; value: string | null; mono: boolean };
 
+	const SAMPLE: TemplateInstance = {
+		id: 'sample',
+		name: 'sample-template',
+		status: 'running',
+		projectId: 'sample',
+		parameters: { name: 'sample', size: 'small', region: 'default' },
+		createdAt: new Date(Date.now() - 86_400_000).toISOString(),
+		project: { id: 'sample', name: 'Project', slug: 'sample' },
+		template: { id: 'sample', name: 'sample', displayName: 'Sample' },
+		deployments: [
+			{ id: 'sample', name: 'sample-app', status: 'running', image: 'example/sample:latest' }
+		],
+		databases: [{ id: 'sample', name: 'sample-db', status: 'ready', dbName: 'sample' }],
+		ingresses: [
+			{
+				id: 'sample',
+				name: 'sample',
+				host: 'sample.example.com',
+				path: '/',
+				url: 'https://sample.example.com',
+				deploymentId: null
+			}
+		]
+	};
+
 	let instance = $state<TemplateInstance | null>(null);
 	let loadError = $state<string | null>(null);
 	let deleting = $state(false);
@@ -99,20 +124,17 @@
 	const orgSlug = $derived($page.params.orgSlug);
 	const instanceId = $derived($page.params.instanceId);
 
-	const projectHref = $derived(
-		instance?.project ? `/${orgSlug}/projects/${instance.project.slug}` : null
-	);
-	const visitUrl = $derived(instance?.ingresses.find((i) => i.url)?.url ?? null);
-	const appName = $derived(
-		new Map((instance?.deployments ?? []).map((d) => [d.id, d.displayName || d.name]))
-	);
+	const shown = $derived(instance ?? SAMPLE);
+	const projectHref = $derived(shown.project ? `/${orgSlug}/projects/${shown.project.slug}` : null);
+	const visitUrl = $derived(shown.ingresses.find((i) => i.url)?.url ?? null);
+	const appName = $derived(new Map(shown.deployments.map((d) => [d.id, d.displayName || d.name])));
 
 	const params = $derived.by((): ParamRow[] => {
-		if (!instance?.parameters) return [];
-		const values = instance.parameters;
-		const defs = new Map((instance.parameterDefs ?? []).map((d) => [d.name, d]));
+		if (!shown.parameters) return [];
+		const values = shown.parameters;
+		const defs = new Map((shown.parameterDefs ?? []).map((d) => [d.name, d]));
 		const order = [
-			...(instance.parameterDefs ?? []).map((d) => d.name).filter((k) => k in values),
+			...(shown.parameterDefs ?? []).map((d) => d.name).filter((k) => k in values),
 			...Object.keys(values).filter((k) => !defs.has(k))
 		];
 		return order.map((key) => {
@@ -148,7 +170,7 @@
 		if (d.icon) return d.icon;
 		const known = knownIcon(d.image);
 		if (known) return known;
-		const host = instance?.ingresses.find((i) => i.deploymentId === d.id)?.host;
+		const host = shown.ingresses.find((i) => i.deploymentId === d.id)?.host;
 		return host ? favUrl(host.split('/')[0]) : null;
 	}
 
@@ -161,20 +183,17 @@
 	}
 
 	const contents = $derived.by(() => {
-		if (!instance) return '';
 		const parts = [
-			instance.deployments.length && plural(instance.deployments.length, 'app', 'apps'),
-			instance.databases.length && plural(instance.databases.length, 'database', 'databases'),
-			instance.ingresses.length && plural(instance.ingresses.length, 'domain', 'domains')
+			shown.deployments.length && plural(shown.deployments.length, 'app', 'apps'),
+			shown.databases.length && plural(shown.databases.length, 'database', 'databases'),
+			shown.ingresses.length && plural(shown.ingresses.length, 'domain', 'domains')
 		].filter(Boolean) as string[];
 		if (parts.length < 2) return parts[0] ?? '';
 		return `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
 	});
 
 	const resourceTotal = $derived(
-		(instance?.deployments.length ?? 0) +
-			(instance?.databases.length ?? 0) +
-			(instance?.ingresses.length ?? 0)
+		shown.deployments.length + shown.databases.length + shown.ingresses.length
 	);
 
 	async function failure(response: Response, fallback: string) {
@@ -291,176 +310,189 @@
 
 <svelte:head><title>{instance?.name ?? 'Template'}</title></svelte:head>
 
-<div class="ti-page page-measure">
-	{#if instance}
-		<Breadcrumbs
-			crumbs={[
-				{ label: 'Home', href: `/${orgSlug}` },
-				...(instance.project && projectHref
-					? [{ label: instance.project.name, href: `${projectHref}?tab=templates` }]
-					: []),
-				{ label: instance.name }
-			]}
-		/>
+{#snippet crumbs(instance: TemplateInstance)}
+	<Breadcrumbs
+		crumbs={[
+			{ label: 'Home', href: `/${orgSlug}` },
+			...(instance.project && projectHref
+				? [{ label: instance.project.name, href: `${projectHref}?tab=templates` }]
+				: []),
+			{ label: instance.name }
+		]}
+	/>
+{/snippet}
 
-		<ResourceHeader title={instance.name}>
-			{#snippet leading()}
-				<AvatarEdit
-					label={instance!.template.displayName}
-					size={56}
-					editable={false}
-					onchange={() => {}}
+{#snippet header(instance: TemplateInstance)}
+	<ResourceHeader title={instance.name}>
+		{#snippet leading()}
+			<AvatarEdit
+				label={instance.template.displayName}
+				size={56}
+				editable={false}
+				onchange={() => {}}
+			>
+				<IconTile
+					src={iconFailed ? null : (instance.template.icon ?? null)}
+					alt=""
+					tint="var(--bg-raised)"
+					onerror={() => (iconFailed = true)}
 				>
-					<IconTile
-						src={iconFailed ? null : (instance!.template.icon ?? null)}
-						alt=""
-						tint="var(--bg-raised)"
-						onerror={() => (iconFailed = true)}
-					>
-						{#snippet fallback()}<Icon icon={LayoutTemplate} box={56} class="glyph" />{/snippet}
-					</IconTile>
-				</AvatarEdit>
-			{/snippet}
-			{#snippet badges()}<StatusBadge meta={resourceStatus(instance!.status)} />{/snippet}
-			{#snippet actions()}
-				{#if visitUrl}
-					<Button
-						variant="secondary"
-						iconRight={ArrowUpRight}
-						href={visitUrl}
-						target="_blank"
-						rel="noopener noreferrer">Visit</Button
-					>
-				{/if}
-				<Menu placement="bottom-end">
-					{#snippet trigger(props)}
-						<Button {...props} variant="ghost" icon={Ellipsis} label="More actions" />
-					{/snippet}
-					<MenuItem icon={Pencil} onclick={() => (renameOpen = true)}>Rename</MenuItem>
-					<MenuSeparator />
-					<MenuItem icon={Trash2} danger disabled={deleting} onclick={() => (deleteOpen = true)}
-						>Delete everything</MenuItem
-					>
-				</Menu>
-			{/snippet}
-			{#snippet facts()}
-				<span class="fact"
-					><Icon icon={LayoutTemplate} text="footnote" />{instance!.template.displayName} template</span
+					{#snippet fallback()}<Icon icon={LayoutTemplate} box={56} class="glyph" />{/snippet}
+				</IconTile>
+			</AvatarEdit>
+		{/snippet}
+		{#snippet badges()}<StatusBadge meta={resourceStatus(instance.status)} />{/snippet}
+		{#snippet actions()}
+			{#if visitUrl}
+				<Button
+					variant="secondary"
+					iconRight={ArrowUpRight}
+					href={visitUrl}
+					target="_blank"
+					rel="noopener noreferrer">Visit</Button
 				>
-				{#if contents}<span>{contents}</span>{/if}
-				<span>Deployed <RelativeTime date={instance!.createdAt} /></span>
-			{/snippet}
-		</ResourceHeader>
+			{/if}
+			<Menu placement="bottom-end">
+				{#snippet trigger(props)}
+					<Button {...props} variant="ghost" icon={Ellipsis} label="More actions" />
+				{/snippet}
+				<MenuItem icon={Pencil} onclick={() => (renameOpen = true)}>Rename</MenuItem>
+				<MenuSeparator />
+				<MenuItem icon={Trash2} danger disabled={deleting} onclick={() => (deleteOpen = true)}
+					>Delete everything</MenuItem
+				>
+			</Menu>
+		{/snippet}
+		{#snippet facts()}
+			<span class="fact"
+				><Icon icon={LayoutTemplate} text="footnote" />{instance.template.displayName} template</span
+			>
+			{#if contents}<span>{contents}</span>{/if}
+			<span>Deployed <RelativeTime date={instance.createdAt} /></span>
+		{/snippet}
+	</ResourceHeader>
+{/snippet}
 
-		<div class="ti-body">
-			<div class="ti-main">
-				{#if resourceTotal}
-					<Card title="Resources">
-						<List inset={false} label="Resources">
-							{#each instance.deployments as dep (dep.id)}
-								<EntityRow
-									presence
-									flush
-									kind="deployment"
-									name={dep.displayName || dep.name}
-									status={resourceStatus(dep.status, dep.buildStatus)}
-									image={depIcon(dep)}
-									detail={dep.image}
-									href="/{orgSlug}/deployments/{dep.id}"
-								/>
-							{/each}
-							{#each instance.databases as db (db.id)}
-								<EntityRow
-									presence
-									flush
-									kind="database"
-									name={db.name}
-									status={resourceStatus(db.status)}
-									image={IMG_ICONS.postgres}
-									detail={db.dbName}
-									href="/{orgSlug}/databases/{db.id}"
-								/>
-							{/each}
-							{#each instance.ingresses as ing (ing.id)}
-								{@const target = ing.deploymentId ? appName.get(ing.deploymentId) : undefined}
-								<ListRow
-									flush
-									pinned
-									title={address(ing)}
-									subtitle={target ? `Goes to ${target}` : undefined}
-								>
-									{#snippet leading()}<ResourceTile kind="domain" />{/snippet}
-									{#snippet actions()}
-										{#if ing.url}
-											<span class="acts">
-												<Button
-													variant="ghost"
-													size="sm"
-													icon={Copy}
-													label="Copy link to {ing.host}"
-													onclick={() => copy(ing.url!)}
-												/>
-												<Button
-													variant="ghost"
-													size="sm"
-													icon={ArrowUpRight}
-													label="Open {ing.host}"
-													href={ing.url}
-													target="_blank"
-													rel="noopener noreferrer"
-												/>
-											</span>
-										{/if}
-									{/snippet}
-								</ListRow>
-							{/each}
-						</List>
-					</Card>
-				{/if}
-
-				<Card title="Danger zone" tone="danger">
-					<SettingsList>
-						<ActionRow label="Delete {instance.name}">
-							<Button
-								variant="danger"
-								size="sm"
-								loading={deleting}
-								onclick={() => (deleteOpen = true)}>Delete everything</Button
-							>
-						</ActionRow>
-					</SettingsList>
-				</Card>
-			</div>
-
-			{#if params.length}
-				<Card title="Parameters">
-					<SettingsList label="Parameters">
-						{#each params as p (p.key)}
-							<SettingRow label={p.label}>
-								{#if p.value === null}
-									<span class="hidden-value"><Icon icon={Lock} text="footnote" />Hidden</span>
-								{:else if p.value === ''}
-									<span class="empty-value">Not set</span>
-								{:else}
-									<span class="value" class:value--mono={p.mono} {@attach tip(() => p.value)}
-										>{p.value}</span
-									>
-								{/if}
-							</SettingRow>
+{#snippet body(instance: TemplateInstance)}
+	<div class="ti-body">
+		<div class="ti-main">
+			{#if resourceTotal}
+				<Card title="Resources">
+					<List inset={false} label="Resources">
+						{#each instance.deployments as dep (dep.id)}
+							<EntityRow
+								presence
+								flush
+								kind="deployment"
+								name={dep.displayName || dep.name}
+								status={resourceStatus(dep.status, dep.buildStatus)}
+								image={depIcon(dep)}
+								detail={dep.image}
+								href="/{orgSlug}/deployments/{dep.id}"
+							/>
 						{/each}
-					</SettingsList>
+						{#each instance.databases as db (db.id)}
+							<EntityRow
+								presence
+								flush
+								kind="database"
+								name={db.name}
+								status={resourceStatus(db.status)}
+								image={IMG_ICONS.postgres}
+								detail={db.dbName}
+								href="/{orgSlug}/databases/{db.id}"
+							/>
+						{/each}
+						{#each instance.ingresses as ing (ing.id)}
+							{@const target = ing.deploymentId ? appName.get(ing.deploymentId) : undefined}
+							<ListRow
+								flush
+								pinned
+								title={address(ing)}
+								subtitle={target ? `Goes to ${target}` : undefined}
+							>
+								{#snippet leading()}<ResourceTile kind="domain" />{/snippet}
+								{#snippet actions()}
+									{#if ing.url}
+										<span class="acts">
+											<Button
+												variant="ghost"
+												size="sm"
+												icon={Copy}
+												label="Copy link to {ing.host}"
+												onclick={() => copy(ing.url!)}
+											/>
+											<Button
+												variant="ghost"
+												size="sm"
+												icon={ArrowUpRight}
+												label="Open {ing.host}"
+												href={ing.url}
+												target="_blank"
+												rel="noopener noreferrer"
+											/>
+										</span>
+									{/if}
+								{/snippet}
+							</ListRow>
+						{/each}
+					</List>
 				</Card>
 			{/if}
+
+			<Card title="Danger zone" tone="danger">
+				<SettingsList>
+					<ActionRow label="Delete {instance.name}">
+						<Button
+							variant="danger"
+							size="sm"
+							loading={deleting}
+							onclick={() => (deleteOpen = true)}>Delete everything</Button
+						>
+					</ActionRow>
+				</SettingsList>
+			</Card>
 		</div>
+
+		{#if params.length}
+			<Card title="Parameters">
+				<SettingsList label="Parameters">
+					{#each params as p (p.key)}
+						<SettingRow label={p.label}>
+							{#if p.value === null}
+								<span class="hidden-value"><Icon icon={Lock} text="footnote" />Hidden</span>
+							{:else if p.value === ''}
+								<span class="empty-value">Not set</span>
+							{:else}
+								<span class="value" class:value--mono={p.mono} {@attach tip(() => p.value)}
+									>{p.value}</span
+								>
+							{/if}
+						</SettingRow>
+					{/each}
+				</SettingsList>
+			</Card>
+		{/if}
+	</div>
+{/snippet}
+
+<div class="ti-page page-measure">
+	{#if instance}
+		{@render crumbs(instance)}
+		{@render header(instance)}
+		{@render body(instance)}
 	{:else if loadError}
-		<EmptyState title="This template didn't load" description={loadError}>
-			<Button variant="secondary" onclick={fetchInstance}>Try again</Button>
-		</EmptyState>
+		<EmptyState
+			kind="error"
+			title="Couldn't load this template"
+			description={loadError}
+			onretry={fetchInstance}
+		/>
 	{:else}
-		<Skeleton width="12rem" height="1.25rem" rounded="999px" />
-		<Skeleton height="6.5rem" rounded="calc(var(--radius-card) * var(--corner-scale))" />
-		<Skeleton height="9rem" rounded="calc(var(--radius-card) * var(--corner-scale))" />
-		<Skeleton height="12rem" rounded="calc(var(--radius-card) * var(--corner-scale))" />
+		<span class="sr-only" role="status">Loading template</span>
+		<Skeleton>{@render crumbs(SAMPLE)}</Skeleton>
+		<Skeleton>{@render header(SAMPLE)}</Skeleton>
+		<Skeleton>{@render body(SAMPLE)}</Skeleton>
 	{/if}
 </div>
 

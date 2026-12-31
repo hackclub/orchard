@@ -3,7 +3,6 @@
 	import { Layers, Pencil, Plus, Trash2 } from '@lucide/svelte';
 	import { apiFetch, toasts } from '$lib/stores';
 	import {
-		Alert,
 		Badge,
 		Button,
 		Card,
@@ -70,6 +69,19 @@
 		{ value: 'PreferNoSchedule', label: 'PreferNoSchedule' },
 		{ value: 'NoExecute', label: 'NoExecute' }
 	];
+
+	const SAMPLE_POOLS: NodePool[] = ['General', 'Background', 'Databases', 'Builds'].map((name) => ({
+		id: `sample-${name}`,
+		name,
+		slug: name.toLowerCase(),
+		description: null,
+		clusterId: null,
+		nodeSelector: [{ key: 'orchard.io/pool', operator: 'In', values: [name] }],
+		tolerations: [],
+		affinityMode: 'preferred',
+		userSelectable: true,
+		_count: { deployments: 4, jobs: 1, databases: 1 }
+	}));
 
 	let pools = $state<NodePool[]>([]);
 	let loading = $state(true);
@@ -295,6 +307,35 @@
 	onMount(load);
 </script>
 
+{#snippet list(pools: NodePool[])}
+	<List inset={false} label="Node pools">
+		{#each pools as pool (pool.id)}
+			<ListRow flush pinned presence title={pool.name} subtitle={poolDetail(pool)}>
+				{#snippet titleSuffix()}
+					<Badge>{pool.affinityMode === 'required' ? 'Required' : 'Preferred'}</Badge>
+					{#if pool.userSelectable}<Badge>User-selectable</Badge>{/if}
+				{/snippet}
+				{#snippet actions()}
+					<Button
+						variant="ghost"
+						size="sm"
+						icon={Pencil}
+						label="Edit {pool.name}"
+						onclick={() => openEdit(pool)}
+					/>
+					<Button
+						variant="ghost"
+						size="sm"
+						icon={Trash2}
+						label="Delete {pool.name}"
+						onclick={() => askRemove(pool)}
+					/>
+				{/snippet}
+			</ListRow>
+		{/each}
+	</List>
+{/snippet}
+
 <UserspaceSchedulingToggle />
 
 <Card
@@ -309,49 +350,28 @@
 
 	<Swap key={view}>
 		{#if view === 'loading'}
-			<Stack gap="xs">
-				<Skeleton height="3.25rem" />
-				<Skeleton height="3.25rem" />
-			</Stack>
+			<span class="sr-only" role="status">Loading node pools</span>
+			<Skeleton>{@render list(SAMPLE_POOLS)}</Skeleton>
 		{:else if view === 'error'}
-			<Alert tone="error" title="Couldn't load node pools">
-				{loadError}
-				{#snippet actions()}
-					<Button size="sm" onclick={load}>Retry</Button>
-				{/snippet}
-			</Alert>
+			<EmptyState
+				kind="error"
+				size="sm"
+				title="Couldn't load node pools"
+				description={loadError ?? undefined}
+				onretry={load}
+			/>
 		{:else if view === 'empty'}
-			<EmptyState title="No node pools yet">
+			<EmptyState
+				size="sm"
+				title={pools.length > 0
+					? `No node pools for ${clusterName(clusters, cluster)}`
+					: 'No node pools yet'}
+			>
 				{#snippet icon()}<Icon icon={Layers} />{/snippet}
-				<Button icon={Plus} onclick={openCreate}>New pool</Button>
+				<Button size="sm" icon={Plus} onclick={openCreate}>New pool</Button>
 			</EmptyState>
 		{:else}
-			<List inset={false} label="Node pools">
-				{#each shownPools as pool (pool.id)}
-					<ListRow flush pinned presence title={pool.name} subtitle={poolDetail(pool)}>
-						{#snippet titleSuffix()}
-							<Badge>{pool.affinityMode === 'required' ? 'Required' : 'Preferred'}</Badge>
-							{#if pool.userSelectable}<Badge>User-selectable</Badge>{/if}
-						{/snippet}
-						{#snippet actions()}
-							<Button
-								variant="ghost"
-								size="sm"
-								icon={Pencil}
-								label="Edit {pool.name}"
-								onclick={() => openEdit(pool)}
-							/>
-							<Button
-								variant="ghost"
-								size="sm"
-								icon={Trash2}
-								label="Delete {pool.name}"
-								onclick={() => askRemove(pool)}
-							/>
-						{/snippet}
-					</ListRow>
-				{/each}
-			</List>
+			{@render list(shownPools)}
 		{/if}
 	</Swap>
 </Card>

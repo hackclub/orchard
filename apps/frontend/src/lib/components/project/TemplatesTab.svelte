@@ -65,7 +65,7 @@
 </script>
 
 {#if instances.length === 0}
-	<EmptyState title="No templates in this project">
+	<EmptyState title="No templates yet">
 		{#snippet icon()}<Icon icon={LayoutTemplate} />{/snippet}
 		{#if canEdit}
 			<Button href={browseHref} variant="primary" icon={Plus}>Deploy a template</Button>

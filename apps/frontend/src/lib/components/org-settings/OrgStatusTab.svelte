@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Reveal from '$lib/components/Reveal.svelte';
+	import { untrack } from 'svelte';
 	import { Activity, ArrowDown, ArrowUp, ArrowUpRight, Plus, Trash2 } from '@lucide/svelte';
 	import {
 		Badge,
@@ -7,6 +8,7 @@
 		Card,
 		Dialog,
 		Dropdown,
+		EmptyState,
 		Field,
 		Input,
 		Skeleton,
@@ -56,7 +58,21 @@
 		baseDomain?: string;
 	} = $props();
 
+	const SAMPLE: StatusPage[] = [
+		{
+			id: '',
+			slug: 'storefront',
+			title: 'Storefront status',
+			description: null,
+			subdomain: null,
+			host: 'status.example.com',
+			isPublic: true,
+			components: []
+		}
+	];
+
 	let loading = $state(true);
+	let loadError = $state<string | null>(null);
 	let pages = $state<StatusPage[]>([]);
 	let options = $state<Option[]>([]);
 	let saving = $state(false);
@@ -100,19 +116,23 @@
 			]);
 			pages = p;
 			options = o;
+			loadError = null;
 		} catch (e) {
-			toasts.add({
-				title: "Couldn't load status pages",
-				description: e instanceof Error ? e.message : undefined,
-				color: 'error'
-			});
+			const message = e instanceof Error ? e.message : '';
+			if (pages.length)
+				toasts.add({
+					title: "Couldn't load status pages",
+					description: message,
+					color: 'error'
+				});
+			else loadError = message;
 		} finally {
 			loading = false;
 		}
 	}
 
 	$effect(() => {
-		if (organization?.id) void load();
+		if (organization?.id) void untrack(load);
 	});
 
 	function startCreate() {
@@ -228,59 +248,75 @@
 	}
 </script>
 
+{#snippet rows(list: StatusPage[])}
+	<List inset={false} label="Status pages">
+		{#each list as p (p.id)}
+			<ListRow flush presence title={p.title}>
+				{#snippet leading()}<ToneTile size={32}><Icon icon={Activity} /></ToneTile>{/snippet}
+				{#snippet titleSuffix()}
+					{#if !p.isPublic}<Badge>Private</Badge>{/if}
+				{/snippet}
+				{#snippet subtitle()}
+					<a
+						class="url"
+						href={publicUrl(p)}
+						target="_blank"
+						rel="noopener noreferrer"
+						{@attach tip(() => p.host ?? `/status/${p.slug}`)}
+						><span class="url-text">{p.host ?? `/status/${p.slug}`}</span><Icon icon={ArrowUpRight} text="micro" /></a
+					>
+					<span>
+						· {p.components.length}
+						{p.components.length === 1 ? 'component' : 'components'}</span
+					>
+				{/snippet}
+				{#snippet actions()}
+					{#if isOwner}
+						<Button size="sm" onclick={() => startEdit(p)}>Edit</Button>
+						<Button
+							variant="ghost"
+							size="sm"
+							icon={Trash2}
+							label="Delete {p.title}"
+							onclick={() => (removeTarget = p)}
+						/>
+					{/if}
+				{/snippet}
+			</ListRow>
+		{/each}
+	</List>
+{/snippet}
+
 <Card title="Status pages">
 	{#snippet actions()}
-		{#if isOwner}
+		{#if isOwner && (loading || pages.length)}
 			<Button size="sm" icon={Plus} onclick={startCreate} disabled={loading}>New page</Button>
 		{/if}
 	{/snippet}
 
-	{#if loading}
-		<Skeleton height="2.5rem" />
+	{#if loading && !pages.length}
+		<Skeleton>{@render rows(SAMPLE)}</Skeleton>
+	{:else if loadError !== null}
+		<EmptyState
+			size="sm"
+			kind="error"
+			title="Couldn't load status pages"
+			description={loadError}
+			onretry={load}
+		/>
 	{:else if pages.length === 0}
-		<p class="quiet">
-			{isOwner ? 'None yet. A status page shows anyone whether your apps are up.' : 'None yet.'}
-		</p>
+		<EmptyState
+			size="sm"
+			title="No status pages yet"
+			description={isOwner ? 'A status page shows anyone whether your apps are up.' : undefined}
+		>
+			{#snippet icon()}<Icon icon={Activity} />{/snippet}
+			{#if isOwner}
+				<Button size="sm" icon={Plus} onclick={startCreate}>New page</Button>
+			{/if}
+		</EmptyState>
 	{:else}
-		<List inset={false} label="Status pages">
-			{#each pages as p (p.id)}
-				<ListRow flush presence title={p.title}>
-					{#snippet leading()}<ToneTile size={32}><Icon icon={Activity} /></ToneTile>{/snippet}
-					{#snippet titleSuffix()}
-						{#if !p.isPublic}<Badge>Private</Badge>{/if}
-					{/snippet}
-					{#snippet subtitle()}
-						<a
-							class="url"
-							href={publicUrl(p)}
-							target="_blank"
-							rel="noopener noreferrer"
-							{@attach tip(() => p.host ?? `/status/${p.slug}`)}
-							><span class="url-text">{p.host ?? `/status/${p.slug}`}</span><Icon
-								icon={ArrowUpRight}
-								text="micro"
-							/></a
-						>
-						<span>
-							· {p.components.length}
-							{p.components.length === 1 ? 'component' : 'components'}</span
-						>
-					{/snippet}
-					{#snippet actions()}
-						{#if isOwner}
-							<Button size="sm" onclick={() => startEdit(p)}>Edit</Button>
-							<Button
-								variant="ghost"
-								size="sm"
-								icon={Trash2}
-								label="Delete {p.title}"
-								onclick={() => (removeTarget = p)}
-							/>
-						{/if}
-					{/snippet}
-				</ListRow>
-			{/each}
-		</List>
+		{@render rows(pages)}
 	{/if}
 </Card>
 
@@ -421,12 +457,6 @@
 />
 
 <style>
-	.quiet {
-		margin: 0;
-		font-size: var(--text-callout);
-		line-height: var(--lh-callout);
-		color: var(--text-muted);
-	}
 	.url {
 		display: inline-flex;
 		align-items: center;

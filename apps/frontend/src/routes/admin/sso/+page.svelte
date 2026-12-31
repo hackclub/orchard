@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { MoreHorizontal, Pencil, Plus, Trash2 } from '@lucide/svelte';
+	import { Building2, KeyRound, MoreHorizontal, Pencil, Plus, Trash2 } from '@lucide/svelte';
 	import {
 		Alert,
 		Badge,
@@ -23,7 +23,8 @@
 		SettingsList,
 		Swap,
 		ToneTile,
-		tip
+		tip,
+		Icon
 	} from '@orchardlabs/ui';
 	import { Stack } from '$lib/components/ui';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
@@ -67,6 +68,23 @@
 		providersAvailable: boolean;
 	}
 
+	const SAMPLE_PROVIDERS = ['Okta', 'Google', 'GitHub'].map((name) => ({
+		id: `sample-${name}`,
+		name,
+		preset: 'generic',
+		protocol: 'oidc',
+		iconUrl: null,
+		allowedDomains: ['example.com'],
+		usable: true,
+		enabled: true
+	})) as unknown as SsoProvider[];
+	const SAMPLE_ENFORCEMENT: Enforcement = {
+		enabled: false,
+		dbValue: false,
+		envOverride: null,
+		providersAvailable: true
+	};
+
 	let loaded = $state(false);
 	let providers = $state<SsoProvider[]>([]);
 	let presets = $state<SsoProviderPreset[]>([]);
@@ -86,6 +104,7 @@
 	let showDelete = $state(false);
 	let togglingOrg = $state<string | null>(null);
 	let orgFilter = $state('');
+	let filterBox = $state<HTMLElement>();
 	let rulesProviderId = $state('');
 
 	const filteredOrgs = $derived.by(() => {
@@ -199,7 +218,7 @@
 		loadError = null;
 		try {
 			const res = await apiFetch('/apiv1/admin/sso');
-			if (!res.ok) throw new Error("Couldn't load SSO configuration");
+			if (!res.ok) throw new Error(`The server answered ${res.status}.`);
 			const data = await res.json();
 			providers = data.providers ?? [];
 			presets = data.presets ?? [];
@@ -207,10 +226,20 @@
 			envProvider = data.envProvider ?? null;
 			enforcement = data.enforcement ?? null;
 		} catch (e) {
-			loadError = e instanceof Error ? e.message : "Couldn't load SSO configuration";
+			loadError = e instanceof Error ? e.message : 'Request failed';
 		} finally {
 			loaded = true;
 		}
+	}
+
+	function retryLoad() {
+		loaded = false;
+		void load();
+	}
+
+	function clearFilter() {
+		orgFilter = '';
+		filterBox?.querySelector('input')?.focus();
 	}
 
 	function providerUrl(id: string) {
@@ -416,24 +445,116 @@
 	}
 </script>
 
-<Swap key={!loaded ? 'loading' : loadError && !organizations.length ? 'error' : 'ready'}>
-	{#if !loaded}
-		<Stack>
-			<Skeleton height="10rem" rounded="calc(var(--radius-card) * var(--corner-scale))" />
-			<Skeleton height="7rem" rounded="calc(var(--radius-card) * var(--corner-scale))" />
-			<Skeleton height="16rem" rounded="calc(var(--radius-card) * var(--corner-scale))" />
-		</Stack>
-	{:else if loadError && !organizations.length}
-		<Alert tone="error" title="Couldn't load sign-in settings">
-			{loadError}
-			{#snippet actions()}
-				<Button size="sm" variant="ghost" onclick={load}>Retry</Button>
+{#snippet providerList(list: SsoProvider[])}
+	<List inset={false} label="Identity providers">
+		{#if envProvider}
+			<ListRow flush title={envProvider.name} subtitle="Configured through environment variables">
+				{#snippet leading()}
+					<ToneTile size={32}>
+						<ProviderIcon preset={envProvider?.preset ?? 'generic'} size={16} />
+					</ToneTile>
+				{/snippet}
+				{#snippet trailing()}
+					<Badge>Read only</Badge>
+				{/snippet}
+			</ListRow>
+		{/if}
+		{#each list as provider (provider.id)}
+			{@const result = testResult?.id === provider.id ? testResult : null}
+			{#snippet detail()}
+				{#if testing === provider.id}
+					<Spinner size={12} />Testing
+				{:else if result}
+					<span
+						class="line"
+						class:ok={result.success}
+						class:bad={!result.success}
+						{@attach tip(() => (result.success ? undefined : `Test failed: ${result.error}`))}
+					>
+						{result.success ? 'Reached the provider' : `Test failed: ${result.error}`}
+					</span>
+				{:else}
+					<span class="line" {@attach tip(() => providerDetail(provider))}>
+						{providerDetail(provider)}
+					</span>
+				{/if}
 			{/snippet}
-		</Alert>
+			{#snippet controls()}
+				<span class="icons">
+					<Button
+						variant="ghost"
+						size="sm"
+						icon={Pencil}
+						label="Edit {provider.name}"
+						onclick={() => editProvider(provider)}
+					/>
+					<Menu>
+						{#snippet trigger(attrs)}
+							<Button
+								{...attrs}
+								variant="ghost"
+								size="sm"
+								icon={MoreHorizontal}
+								label="More for {provider.name}"
+							/>
+						{/snippet}
+						<MenuItem disabled={testing !== null} onclick={() => testProvider(provider)}>
+							Test connection
+						</MenuItem>
+						<MenuItem danger icon={Trash2} onclick={() => askDelete(provider)}>Remove</MenuItem>
+					</Menu>
+				</span>
+			{/snippet}
+			<ListRow presence flush pinned title={provider.name} subtitle={detail} actions={controls}>
+				{#snippet leading()}
+					<ToneTile size={32}>
+						<ProviderIcon preset={provider.preset} iconUrl={provider.iconUrl} size={16} />
+					</ToneTile>
+				{/snippet}
+				{#snippet titleSuffix()}
+					<StatusBadge meta={statusOf(provider)} variant="plain" />
+				{/snippet}
+			</ListRow>
+		{/each}
+	</List>
+{/snippet}
+
+{#snippet policy(enforcement: Enforcement)}
+	<SettingsList>
+		{#if enforcement.envOverride !== null}
+			<SettingRow label="Require single sign-on for everyone">
+				{#snippet hint()}
+					Pinned {enforcement.envOverride ? 'on' : 'off'} by the
+					<code>SSO_ENFORCED</code> environment variable.
+				{/snippet}
+				<Badge>env override</Badge>
+			</SettingRow>
+		{:else}
+			<ToggleRow
+				checked={enforcement.dbValue}
+				disabled={togglingEnforcement || (!enforcement.dbValue && !enforcement.providersAvailable)}
+				label="Require single sign-on for everyone"
+				hint={enforcement.providersAvailable
+					? "Stops email codes, passkeys and the superadmin password for everyone but superadmins, and signs out sessions that didn't come through a provider."
+					: 'Add and enable a working provider first, or nobody but a superadmin could sign in.'}
+				onchange={toggleEnforcement}
+			/>
+		{/if}
+	</SettingsList>
+{/snippet}
+
+<Swap key={loaded && loadError && !organizations.length ? 'error' : 'ready'}>
+	{#if loaded && loadError && !organizations.length}
+		<EmptyState
+			kind="error"
+			title="Couldn't load sign-in settings"
+			description={loadError}
+			onretry={retryLoad}
+		/>
 	{:else}
 		<Stack>
 			{#if loadError}
-				<Alert tone="error">{loadError}</Alert>
+				<Alert tone="error" title="Couldn't load sign-in settings">{loadError}</Alert>
 			{/if}
 
 			<Card
@@ -441,135 +562,39 @@
 				description="Identity providers on this instance's sign-in page."
 			>
 				{#snippet actions()}
-					{#if providers.length || envProvider}
-						<Button size="sm" shape="capsule" icon={Plus} onclick={addProvider}>Add provider</Button
+					{#if !loaded || providers.length || envProvider}
+						<Button size="sm" shape="capsule" icon={Plus} disabled={!loaded} onclick={addProvider}
+							>Add provider</Button
 						>
 					{/if}
 				{/snippet}
-				{#if providers.length || envProvider}
-					<List inset={false} label="Identity providers">
-						{#if envProvider}
-							<ListRow
-								flush
-								title={envProvider.name}
-								subtitle="Configured through environment variables"
-							>
-								{#snippet leading()}
-									<ToneTile size={32}>
-										<ProviderIcon preset={envProvider?.preset ?? 'generic'} size={16} />
-									</ToneTile>
-								{/snippet}
-								{#snippet trailing()}
-									<Badge>Read only</Badge>
-								{/snippet}
-							</ListRow>
-						{/if}
-						{#each providers as provider (provider.id)}
-							{@const result = testResult?.id === provider.id ? testResult : null}
-							{#snippet detail()}
-								{#if testing === provider.id}
-									<Spinner size={12} />Testing
-								{:else if result}
-									<span
-										class="line"
-										class:ok={result.success}
-										class:bad={!result.success}
-										{@attach tip(() =>
-											result.success ? undefined : `Test failed: ${result.error}`
-										)}
-									>
-										{result.success ? 'Reached the provider' : `Test failed: ${result.error}`}
-									</span>
-								{:else}
-									<span class="line" {@attach tip(() => providerDetail(provider))}>
-										{providerDetail(provider)}
-									</span>
-								{/if}
-							{/snippet}
-							{#snippet controls()}
-								<span class="icons">
-									<Button
-										variant="ghost"
-										size="sm"
-										icon={Pencil}
-										label="Edit {provider.name}"
-										onclick={() => editProvider(provider)}
-									/>
-									<Menu>
-										{#snippet trigger(attrs)}
-											<Button
-												{...attrs}
-												variant="ghost"
-												size="sm"
-												icon={MoreHorizontal}
-												label="More for {provider.name}"
-											/>
-										{/snippet}
-										<MenuItem disabled={testing !== null} onclick={() => testProvider(provider)}>
-											Test connection
-										</MenuItem>
-										<MenuItem danger icon={Trash2} onclick={() => askDelete(provider)}>
-											Remove
-										</MenuItem>
-									</Menu>
-								</span>
-							{/snippet}
-							<ListRow
-								presence
-								flush
-								pinned
-								title={provider.name}
-								subtitle={detail}
-								actions={controls}
-							>
-								{#snippet leading()}
-									<ToneTile size={32}>
-										<ProviderIcon preset={provider.preset} iconUrl={provider.iconUrl} size={16} />
-									</ToneTile>
-								{/snippet}
-								{#snippet titleSuffix()}
-									<StatusBadge meta={statusOf(provider)} variant="plain" />
-								{/snippet}
-							</ListRow>
-						{/each}
-					</List>
+				{#if !loaded}
+					<span class="sr-only" role="status">Loading sign-in settings</span>
+					<Skeleton>{@render providerList(SAMPLE_PROVIDERS)}</Skeleton>
+				{:else if providers.length || envProvider}
+					{@render providerList(providers)}
 				{:else}
 					<EmptyState
-						title="No platform providers"
+						size="sm"
+						title="No sign-in providers yet"
 						description="Add Google, GitHub, Microsoft, or any OIDC or SAML provider to the sign-in page."
 					>
-						<Button icon={Plus} onclick={addProvider}>Add provider</Button>
+						{#snippet icon()}<Icon icon={KeyRound} />{/snippet}
+						<Button size="sm" icon={Plus} onclick={addProvider}>Add provider</Button>
 					</EmptyState>
 				{/if}
 			</Card>
 
-			{#if enforcement}
+			{#if enforcement || !loaded}
 				<Card
 					title="Sign-in policy"
 					description="Superadmins can always sign in without a provider, so a broken one can't lock you out."
 				>
-					<SettingsList>
-						{#if enforcement.envOverride !== null}
-							<SettingRow label="Require single sign-on for everyone">
-								{#snippet hint()}
-									Pinned {enforcement?.envOverride ? 'on' : 'off'} by the
-									<code>SSO_ENFORCED</code> environment variable.
-								{/snippet}
-								<Badge>env override</Badge>
-							</SettingRow>
-						{:else}
-							<ToggleRow
-								checked={enforcement.dbValue}
-								disabled={togglingEnforcement ||
-									(!enforcement.dbValue && !enforcement.providersAvailable)}
-								label="Require single sign-on for everyone"
-								hint={enforcement.providersAvailable
-									? "Stops email codes, passkeys and the superadmin password for everyone but superadmins, and signs out sessions that didn't come through a provider."
-									: 'Add and enable a working provider first, or nobody but a superadmin could sign in.'}
-								onchange={toggleEnforcement}
-							/>
-						{/if}
-					</SettingsList>
+					{#if enforcement}
+						{@render policy(enforcement)}
+					{:else}
+						<Skeleton>{@render policy(SAMPLE_ENFORCEMENT)}</Skeleton>
+					{/if}
 				</Card>
 			{/if}
 
@@ -608,65 +633,75 @@
 				<InstanceIdentityPolicy {providers} />
 			{/if}
 
-			<OrgScimTab
-				isOwner
-				{scimLoading}
-				{scimBaseUrl}
-				{scimTokens}
-				bind:scimNewName
-				{scimCreating}
-				{scimRevokingId}
-				{scimCreatedToken}
-				description="Create and turn off accounts from your company directory. Access to organizations and projects still comes from the group rules."
-				onCreateToken={createScimToken}
-				onRevokeToken={revokeScimToken}
-				onDismissCreatedToken={() => (scimCreatedToken = null)}
-			/>
+			{#if loaded}
+				<OrgScimTab
+					isOwner
+					{scimLoading}
+					{scimBaseUrl}
+					{scimTokens}
+					bind:scimNewName
+					{scimCreating}
+					{scimRevokingId}
+					{scimCreatedToken}
+					description="Create and turn off accounts from your company directory. Access to organizations and projects still comes from the group rules."
+					onCreateToken={createScimToken}
+					onRevokeToken={revokeScimToken}
+					onDismissCreatedToken={() => (scimCreatedToken = null)}
+				/>
 
-			<Card
-				title="Organization access"
-				description="Single sign-on stays off for an organization until you allow it here. Turning it off keeps its setup, and its owner can't turn it back on."
-			>
-				{#snippet actions()}
-					{#if organizations.length}
-						<span class="filter">
-							<SearchField size="sm" bind:value={orgFilter} placeholder="Filter organizations" />
-						</span>
+				<Card
+					title="Organization access"
+					description="Single sign-on stays off for an organization until you allow it here. Turning it off keeps its setup, and its owner can't turn it back on."
+				>
+					{#snippet actions()}
+						{#if organizations.length}
+							<span class="filter" bind:this={filterBox}>
+								<SearchField size="sm" bind:value={orgFilter} placeholder="Filter organizations" />
+							</span>
+						{/if}
+					{/snippet}
+					{#if filteredOrgs.length}
+						<List inset={false} label="Organizations">
+							{#each filteredOrgs as org (org.organizationId)}
+								{@const status = orgStatus(org)}
+								{@const switchId = `sso-allow-${org.organizationId}`}
+								{#snippet controls()}
+									<span class="org-controls">
+										<span class="org-status"><StatusBadge meta={status} variant="plain" /></span>
+										<label class="allow" for={switchId}>Allowed</label>
+										<Switch
+											id={switchId}
+											checked={org.platformEnabled}
+											disabled={togglingOrg === org.organizationId}
+											onchange={() => toggleOrg(org)}
+										/>
+									</span>
+								{/snippet}
+								<ListRow
+									flush
+									pinned
+									title={org.name}
+									subtitle={orgDetail(org)}
+									actions={controls}
+								/>
+							{/each}
+						</List>
+					{:else if organizations.length}
+						<EmptyState
+							kind="filtered"
+							size="sm"
+							title="No organizations match “{orgFilter.trim()}”"
+							clearLabel="Clear search"
+							onclear={clearFilter}
+						/>
+					{:else}
+						<EmptyState size="sm" title="No organizations yet">
+							{#snippet icon()}<Icon icon={Building2} />{/snippet}
+							<Button size="sm" href="/admin/organizations">View organizations</Button>
+						</EmptyState>
 					{/if}
-				{/snippet}
-				{#if filteredOrgs.length}
-					<List inset={false} label="Organizations">
-						{#each filteredOrgs as org (org.organizationId)}
-							{@const status = orgStatus(org)}
-							{@const switchId = `sso-allow-${org.organizationId}`}
-							{#snippet controls()}
-								<span class="org-controls">
-									<span class="org-status"><StatusBadge meta={status} variant="plain" /></span>
-									<label class="allow" for={switchId}>Allowed</label>
-									<Switch
-										id={switchId}
-										checked={org.platformEnabled}
-										disabled={togglingOrg === org.organizationId}
-										onchange={() => toggleOrg(org)}
-									/>
-								</span>
-							{/snippet}
-							<ListRow flush pinned title={org.name} subtitle={orgDetail(org)} actions={controls} />
-						{/each}
-					</List>
-				{:else if organizations.length}
-					<EmptyState title="No organizations match" description="Nothing matches “{orgFilter}”.">
-						<Button onclick={() => (orgFilter = '')}>Clear filter</Button>
-					</EmptyState>
-				{:else}
-					<EmptyState
-						title="No organizations yet"
-						description="Organizations show up here once someone creates one."
-					>
-						<Button href="/admin/organizations">View organizations</Button>
-					</EmptyState>
-				{/if}
-			</Card>
+				</Card>
+			{/if}
 		</Stack>
 	{/if}
 </Swap>

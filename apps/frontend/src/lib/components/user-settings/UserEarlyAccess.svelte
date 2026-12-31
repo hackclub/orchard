@@ -1,7 +1,16 @@
 <script lang="ts">
-	import { ArrowUpRight } from '@lucide/svelte';
+	import { ArrowUpRight, FlaskConical } from '@lucide/svelte';
 	import type { EarlyAccessFeature } from '$lib/posthog';
-	import { Button, Card, Skeleton, Switch, SettingRow, SettingsList } from '@orchardlabs/ui';
+	import {
+		Button,
+		Card,
+		EmptyState,
+		Skeleton,
+		Switch,
+		SettingRow,
+		SettingsList,
+		Icon
+	} from '@orchardlabs/ui';
 
 	let {
 		earlyAccessFeatures,
@@ -19,60 +28,59 @@
 		index?: number;
 	} = $props();
 
+	const SAMPLE: EarlyAccessFeature[] = ['Preview apps', 'Log search', 'Cost reports'].map(
+		(name) => ({
+			name,
+			description: 'Try it before everyone else',
+			stage: 'beta',
+			documentationUrl: null,
+			flagKey: name
+		})
+	);
+
 	function stageLabel(stage: string) {
 		return stage ? stage.charAt(0).toUpperCase() + stage.slice(1) : '';
 	}
 </script>
 
+{#snippet features(list: EarlyAccessFeature[])}
+	<SettingsList label="Early access features">
+		{#each list as feature (feature.flagKey)}
+			{@const stage = stageLabel(feature.stage)}
+			<SettingRow
+				label={feature.name}
+				hint={[stage, feature.description].filter(Boolean).join(' · ')}
+			>
+				{#if feature.documentationUrl}
+					<Button
+						variant="ghost"
+						size="sm"
+						iconRight={ArrowUpRight}
+						href={feature.documentationUrl}
+						target="_blank"
+						rel="noopener noreferrer">Docs</Button
+					>
+				{/if}
+				<Switch
+					label={feature.name}
+					bind:checked={
+						() => earlyAccessEnrollment[feature.flagKey] ?? false, () => onToggleFeature(feature)
+					}
+					disabled={togglingFeature === feature.flagKey}
+				/>
+			</SettingRow>
+		{/each}
+	</SettingsList>
+{/snippet}
+
 <Card title="Early access" description="Features still in development. Expect rough edges.">
 	{#if earlyAccessLoading}
-		<div class="placeholder">
-			<Skeleton height="2.5rem" />
-			<Skeleton height="2.5rem" />
-		</div>
+		<Skeleton>{@render features(SAMPLE)}</Skeleton>
 	{:else if earlyAccessFeatures.length === 0}
-		<p class="quiet">Nothing to try right now.</p>
+		<EmptyState size="sm" title="No early access features">
+			{#snippet icon()}<Icon icon={FlaskConical} />{/snippet}
+		</EmptyState>
 	{:else}
-		<SettingsList label="Early access features">
-			{#each earlyAccessFeatures as feature (feature.flagKey)}
-				{@const stage = stageLabel(feature.stage)}
-				<SettingRow
-					label={feature.name}
-					hint={[stage, feature.description].filter(Boolean).join(' · ')}
-				>
-					{#if feature.documentationUrl}
-						<Button
-							variant="ghost"
-							size="sm"
-							iconRight={ArrowUpRight}
-							href={feature.documentationUrl}
-							target="_blank"
-							rel="noopener noreferrer">Docs</Button
-						>
-					{/if}
-					<Switch
-						label={feature.name}
-						bind:checked={
-							() => earlyAccessEnrollment[feature.flagKey] ?? false, () => onToggleFeature(feature)
-						}
-						disabled={togglingFeature === feature.flagKey}
-					/>
-				</SettingRow>
-			{/each}
-		</SettingsList>
+		{@render features(earlyAccessFeatures)}
 	{/if}
 </Card>
-
-<style>
-	.placeholder {
-		display: flex;
-		flex-direction: column;
-		gap: var(--gap-related);
-	}
-	.quiet {
-		margin: 0;
-		font-size: var(--text-callout);
-		line-height: var(--lh-callout);
-		color: var(--text-muted);
-	}
-</style>

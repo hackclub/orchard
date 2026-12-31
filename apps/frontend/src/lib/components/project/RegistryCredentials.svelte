@@ -5,6 +5,7 @@
 	import {
 		Button,
 		Dropdown,
+		EmptyState,
 		Field,
 		Input,
 		Dialog,
@@ -43,6 +44,7 @@
 
 	let credentials = $state<Credential[]>([]);
 	let loaded = $state(false);
+	let failure = $state<string | null>(null);
 	let saving = $state(false);
 	let removing = $state<string | null>(null);
 	let editorOpen = $state(false);
@@ -59,13 +61,18 @@
 	async function load() {
 		try {
 			const res = await apiFetch(endpoint);
-			if (!res.ok) throw new Error("Couldn't load registry credentials");
+			if (!res.ok) throw new Error(`HTTP ${res.status}`);
 			credentials = await res.json();
+			failure = null;
 		} catch (e) {
-			toasts.add({
-				title: e instanceof Error ? e.message : "Couldn't load credentials",
-				color: 'error'
-			});
+			failure = e instanceof Error ? e.message : 'No connection';
+			if (credentials.length > 0) {
+				toasts.add({
+					title: "Couldn't load registry credentials",
+					description: failure,
+					color: 'error'
+				});
+			}
 		} finally {
 			loaded = true;
 		}
@@ -162,6 +169,16 @@
 	</List>
 {/snippet}
 
+{#snippet failed()}
+	<EmptyState
+		size="sm"
+		kind="error"
+		title="Couldn't load registry credentials"
+		description={failure ?? undefined}
+		onretry={load}
+	/>
+{/snippet}
+
 {#snippet add()}
 	{#if canEdit}
 		<Button size="sm" icon={Plus} onclick={() => openEditor()}>Add</Button>
@@ -172,7 +189,7 @@
 	title="Registry credentials"
 	description={organizationId ? 'Every project uses these unless it sets its own.' : undefined}
 	actions={add}
-	children={loaded && credentials.length > 0 ? list : undefined}
+	children={!loaded ? undefined : credentials.length > 0 ? list : failure ? failed : undefined}
 />
 
 {#if canEdit}

@@ -5,12 +5,14 @@
 		Input,
 		Switch,
 		FormActions,
+		Skeleton,
 		SettingRow,
 		SettingsList,
 		ActionRow
 	} from '@orchardlabs/ui';
 
 	let {
+		loading = false,
 		canEditOrg,
 		publicIp = $bindable(''),
 		publicIpSaving,
@@ -21,6 +23,7 @@
 		postgresAutoUpdateSaving = false,
 		onTogglePostgresAutoUpdate
 	}: {
+		loading?: boolean;
 		canEditOrg: boolean;
 		publicIp: string;
 		publicIpSaving: boolean;
@@ -42,58 +45,70 @@
 	);
 </script>
 
-<Card title="Postgres updates">
-	{#if canEditOrg}
+{#snippet updates()}
+	<SettingsList>
+		<ActionRow label="Apply minor updates automatically" hint={autoHint}>
+			<Switch
+				label="Apply minor updates automatically"
+				checked={postgresAutoUpdate}
+				disabled={!postgresAutoUpdateAllowed || postgresAutoUpdateSaving}
+				onchange={onTogglePostgresAutoUpdate}
+			/>
+		</ActionRow>
+	</SettingsList>
+{/snippet}
+
+{#snippet address(field: string | undefined)}
+	<form
+		onsubmit={(e) => {
+			e.preventDefault();
+			onSavePublicIp();
+		}}
+	>
 		<SettingsList>
-			<ActionRow label="Apply minor updates automatically" hint={autoHint}>
-				<Switch
-					label="Apply minor updates automatically"
-					checked={postgresAutoUpdate}
-					disabled={!postgresAutoUpdateAllowed || postgresAutoUpdateSaving}
-					onchange={onTogglePostgresAutoUpdate}
+			<SettingRow
+				label="Address"
+				for={field}
+				hint="Public databases share it, each on its own port"
+				wide
+			>
+				<Input
+					id={field}
+					mono
+					placeholder={instanceDefaultPublicIp || '203.0.113.10'}
+					bind:value={publicIp}
+					autocomplete="off"
+					spellcheck="false"
 				/>
-			</ActionRow>
+			</SettingRow>
 		</SettingsList>
+		<div class="save">
+			<FormActions
+				hint={instanceDefaultPublicIp
+					? `Leave it blank to use this instance's default, ${instanceDefaultPublicIp}`
+					: undefined}
+			>
+				<Button type="submit" variant="primary" loading={publicIpSaving}>Save</Button>
+			</FormActions>
+		</div>
+	</form>
+{/snippet}
+
+<Card title="Postgres updates">
+	{#if loading}
+		<Skeleton>{@render updates()}</Skeleton>
+	{:else if canEditOrg}
+		{@render updates()}
 	{:else}
 		<p class="quiet">Only admins and owners can change this.</p>
 	{/if}
 </Card>
 
 <Card title="Public database IP">
-	{#if canEditOrg}
-		<form
-			onsubmit={(e) => {
-				e.preventDefault();
-				onSavePublicIp();
-			}}
-		>
-			<SettingsList>
-				<SettingRow
-					label="Address"
-					for="public-ip"
-					hint="Public databases share it, each on its own port"
-					wide
-				>
-					<Input
-						id="public-ip"
-						mono
-						placeholder={instanceDefaultPublicIp || '203.0.113.10'}
-						bind:value={publicIp}
-						autocomplete="off"
-						spellcheck="false"
-					/>
-				</SettingRow>
-			</SettingsList>
-			<div class="save">
-				<FormActions
-					hint={instanceDefaultPublicIp
-						? `Leave it blank to use this instance's default, ${instanceDefaultPublicIp}`
-						: undefined}
-				>
-					<Button type="submit" variant="primary" loading={publicIpSaving}>Save</Button>
-				</FormActions>
-			</div>
-		</form>
+	{#if loading}
+		<Skeleton>{@render address(undefined)}</Skeleton>
+	{:else if canEditOrg}
+		{@render address('public-ip')}
 	{:else}
 		<p class="quiet">Only admins and owners can change this.</p>
 	{/if}

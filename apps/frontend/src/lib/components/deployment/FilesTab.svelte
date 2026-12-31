@@ -11,6 +11,7 @@
 		Eye,
 		EyeOff,
 		FileUp,
+		FolderOpen,
 		FolderPlus,
 		FolderUp,
 		HardDrive,
@@ -150,7 +151,17 @@
 		void queryClient.invalidateQueries({ queryKey: ['pod-files', deploymentId, podName] });
 	}
 
+	const SAMPLE: PodFileEntry[] = Array.from({ length: 6 }, (_, i) => ({
+		name: `some-file-${i}.txt`,
+		kind: 'file',
+		size: 1000,
+		mtime: Date.now() / 1000,
+		mode: '-rw-r--r--',
+		owner: 'root'
+	}));
+
 	let filter = $state('');
+	let filterInput = $state<HTMLInputElement | null>(null);
 	let showHidden = $state(false);
 	let sort = $state<PodFileSort | null>(null);
 
@@ -619,6 +630,7 @@
 			title="No running pods"
 			description="Files are read from a running pod. Start the app to browse them."
 		>
+			{#snippet icon()}<Icon icon={Boxes} />{/snippet}
 			<Button size="sm" href="?tab=overview">Open overview</Button>
 		</EmptyState>
 	</Card>
@@ -653,6 +665,7 @@
 				<div class="filter">
 					<Input
 						bind:value={filter}
+						bind:element={filterInput}
 						size="sm"
 						shape="capsule"
 						icon={Search}
@@ -782,31 +795,42 @@
 			>
 				{#if listingError && !listing}
 					{#if listingError.status === 404}
-						<EmptyState title="This folder doesn't exist" description="{path} isn't in this pod.">
+						<EmptyState
+							kind="error"
+							title="This folder doesn't exist"
+							description="{path} isn't in this pod."
+						>
 							<Button size="sm" icon={ArrowUp} onclick={goUp}>Up one level</Button>
 						</EmptyState>
 					{:else}
-						<div class="state">
-							<Alert tone="error" title="Could not read this folder">
-								{describeFileError(listingError, 'list')}
-								{#snippet actions()}
-									<Button size="sm" variant="ghost" onclick={refresh}>Retry</Button>
-								{/snippet}
-							</Alert>
-						</div>
+						<EmptyState
+							kind="error"
+							title="Couldn't load this folder"
+							description={describeFileError(listingError, 'list')}
+							onretry={refresh}
+						/>
 					{/if}
 				{:else if !listing}
-					<div class="state loading" aria-busy="true">
-						<Skeleton height="1.75rem" />
-						<Skeleton height="1.75rem" />
-						<Skeleton height="1.75rem" />
-						<Skeleton height="1.75rem" />
-					</div>
+					<span class="sr-only" role="status">Loading this folder</span>
+					<Skeleton>
+						<FileListing
+							entries={SAMPLE}
+							path="/"
+							mounts={[]}
+							canWrite={false}
+							{readOnlyReason}
+							downloadHref={() => ''}
+							onopen={() => {}}
+							onaction={() => {}}
+							onup={() => {}}
+						/>
+					</Skeleton>
 				{:else if listing.entries.length === 0}
 					<EmptyState
-						title="Empty folder"
+						title="No files in this folder"
 						description={canWrite ? 'Drop files here or upload them.' : undefined}
 					>
+						{#snippet icon()}<Icon icon={FolderOpen} />{/snippet}
 						{#if canWrite}
 							<Button size="sm" icon={Upload} onclick={() => fileInput?.click()}
 								>Upload files</Button
@@ -816,18 +840,24 @@
 						{/if}
 					</EmptyState>
 				{:else if shown.length === 0}
-					<EmptyState
-						title="Nothing matches"
-						description={filter
-							? `No names here contain “${filter}”.`
-							: 'Every item here is hidden.'}
-					>
-						{#if filter}
-							<Button size="sm" onclick={() => (filter = '')}>Clear filter</Button>
-						{:else}
-							<Button size="sm" icon={Eye} onclick={() => (showHidden = true)}>Show hidden</Button>
-						{/if}
-					</EmptyState>
+					{#if filter}
+						<EmptyState
+							kind="filtered"
+							title="No files match “{filter}”"
+							onclear={() => {
+								filter = '';
+								filterInput?.focus();
+							}}
+							clearLabel="Clear search"
+						/>
+					{:else}
+						<EmptyState
+							kind="filtered"
+							title="Every file here is hidden"
+							onclear={() => (showHidden = true)}
+							clearLabel="Show dotfiles"
+						/>
+					{/if}
 				{:else}
 					<FileListing
 						bind:this={listingRef}
@@ -1070,14 +1100,6 @@
 	.side {
 		height: var(--pane-h);
 		padding: var(--pane-pad);
-	}
-	.state {
-		padding: var(--pane-pad);
-	}
-	.loading {
-		display: flex;
-		flex-direction: column;
-		gap: var(--gap-related);
 	}
 	.more-note {
 		flex-shrink: 0;

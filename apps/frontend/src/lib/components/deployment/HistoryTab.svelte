@@ -85,6 +85,17 @@
 	} = $props();
 
 	const PAGE_SIZE = 40;
+	const SAMPLE: DisplayEntry[] = ['one', 'two', 'three', 'four', 'five'].map((id) => ({
+		id: `sample-${id}`,
+		kind: 'release',
+		at: new Date().toISOString(),
+		title: 'Update the landing page',
+		detail: null,
+		status: 'success',
+		actor: null,
+		href: null,
+		meta: { branch: 'main', commitSha: '0000000' }
+	}));
 
 	let filter = $state<TimelineFilter>(DEFAULT_FILTER);
 
@@ -99,7 +110,7 @@
 			if (kinds) params.set('kinds', kinds);
 			if (pageParam) params.set('cursor', pageParam);
 			const res = await apiFetch(`/apiv1/observe/deployments/${deployment.id}/timeline?${params}`);
-			if (!res.ok) throw new Error(`timeline ${res.status}`);
+			if (!res.ok) throw new Error(`HTTP ${res.status}`);
 			return (await res.json()) as TimelinePage;
 		},
 		initialPageParam: null as string | null,
@@ -147,7 +158,7 @@
 		scrolledTo = id;
 		el.scrollIntoView({ block: 'center' });
 	});
-	const loading = $derived(timeline.isPending && !timeline.data);
+	const loading = $derived(!deployment.id || (timeline.isPending && !timeline.data));
 	const live = $derived((ends.live && entries.find((e) => e.id === ends.live?.id)) || ends.live);
 
 	const freshIds = new Set<string>();
@@ -358,15 +369,28 @@
 {/snippet}
 
 <div class="tl">
-	<ReleaseCard
-		{live}
-		previous={ends.previous}
-		{deployment}
-		{rollingBackId}
-		{onRollback}
-		{onOpenLogModal}
-		{onViewBuildLogs}
-	/>
+	{#if deployment.id}
+		<ReleaseCard
+			{live}
+			previous={ends.previous}
+			{deployment}
+			{rollingBackId}
+			{onRollback}
+			{onOpenLogModal}
+			{onViewBuildLogs}
+		/>
+	{:else}
+		<Skeleton>
+			<ReleaseCard
+				live={SAMPLE[0]}
+				previous={SAMPLE[1]}
+				{deployment}
+				{onRollback}
+				{onOpenLogModal}
+				{onViewBuildLogs}
+			/>
+		</Skeleton>
+	{/if}
 
 	<Widget title="History">
 		{#snippet meta()}
@@ -382,21 +406,21 @@
 
 		<Swap key={filter}>
 			{#if loading}
-				<div class="tl-list" aria-busy="true">
-					<ActivityGroup>
-						{#each [0, 1, 2, 3, 4] as i (i)}
-							<ActivityRow>
-								{#snippet tile()}<Skeleton
-										width="1.75rem"
-										height="1.75rem"
-										rounded="50%"
-									/>{/snippet}
-								{#snippet title()}<Skeleton width="14rem" height="0.75rem" />{/snippet}
-								{#snippet meta()}<Skeleton width="8rem" height="0.625rem" />{/snippet}
-							</ActivityRow>
-						{/each}
-					</ActivityGroup>
-				</div>
+				<span class="sr-only" role="status">Loading history</span>
+				<Skeleton>
+					<div class="tl-list">
+						<ActivityGroup>
+							{#each SAMPLE as entry (entry.id)}{@render row(entry)}{/each}
+						</ActivityGroup>
+					</div>
+				</Skeleton>
+			{:else if timeline.isError && !timeline.data}
+				<EmptyState
+					kind="error"
+					title="Couldn't load history"
+					description={timeline.error instanceof Error ? timeline.error.message : undefined}
+					onretry={() => timeline.refetch()}
+				/>
 			{:else if rows.length > 0}
 				<div class="tl-list">
 					{#each groups as group (group.key)}
@@ -468,13 +492,14 @@
 					</div>
 				{/if}
 			{:else}
-				<EmptyState title={emptyTitle(filter)} description={emptyHint(filter)}>
+				<EmptyState
+					title={emptyTitle(filter)}
+					description={emptyHint(filter)}
+					kind={filter === 'all' || filter === DEFAULT_FILTER ? 'empty' : 'filtered'}
+					onclear={filter === 'all' ? undefined : () => (filter = 'all')}
+					clearLabel="Show everything"
+				>
 					{#snippet icon()}<Icon icon={History} />{/snippet}
-					{#if filter !== 'all'}
-						<Button variant="secondary" size="sm" onclick={() => (filter = 'all')}
-							>Show everything</Button
-						>
-					{/if}
 				</EmptyState>
 			{/if}
 		</Swap>

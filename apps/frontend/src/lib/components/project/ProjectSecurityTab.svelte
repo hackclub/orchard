@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { CircleArrowUp, Database, RefreshCw } from '@lucide/svelte';
+	import { CircleArrowUp, Database } from '@lucide/svelte';
 	import {
 		Button,
 		EmptyState,
@@ -41,7 +41,29 @@
 	let confirmOpen = $state(false);
 	let updatingId = $state<string | null>(null);
 
+	const SAMPLE: ProjectDatabaseSecurity = {
+		autoUpdate: { instance: true, organization: true, enabled: true },
+		advisoriesFetchedAt: new Date().toISOString(),
+		databases: ['orders', 'sessions', 'reports'].map((name) => ({
+			id: `sample-${name}`,
+			name,
+			status: 'ready',
+			environmentId: null,
+			running: '17.5',
+			major: 17,
+			action: 'none',
+			vulnerabilities: 0,
+			highestScore: null,
+			supported: true,
+			eolDate: '2029-11-08',
+			endOfLifeSoon: false,
+			minorUpdate: null,
+			upgrades: []
+		}))
+	};
+
 	async function load() {
+		if (!projectId) return;
 		failed = false;
 		try {
 			const res = await apiFetch(`/apiv1/projects/${projectId}/database-security`);
@@ -70,14 +92,12 @@
 	const exposed = $derived(rows.filter((r) => r.vulnerabilities > 0).length);
 	const orgSettingsHref = $derived(`/${orgSlug}/settings?tab=database`);
 
-	const autoLine = $derived.by(() => {
-		const a = data?.autoUpdate;
-		if (!a) return '';
+	function autoLine(a: ProjectDatabaseSecurity['autoUpdate']) {
 		if (!a.instance) return 'Turned off for this whole instance by its operator.';
 		if (a.enabled)
 			return 'On for this organization. Orchard applies minor releases a few databases at a time each morning (UTC).';
 		return 'Off for this organization. Databases stay on their release until someone updates them here.';
-	});
+	}
 
 	function versionHint(r: ProjectDatabaseSecurityRow) {
 		const ended = r.supported === false || (!!r.eolDate && Date.parse(r.eolDate) < Date.now());
@@ -138,28 +158,12 @@
 	}
 </script>
 
-{#if failed}
-	<EmptyState title="Couldn't load database security">
-		<Button variant="secondary" icon={RefreshCw} onclick={load}>Try again</Button>
-	</EmptyState>
-{:else if !data}
-	<div class="stack">
-		<Skeleton height="4rem" />
-		<Skeleton height="10rem" />
-	</div>
-{:else if rows.length === 0}
-	<EmptyState
-		title="No dedicated databases in this project"
-		description="Security reports cover the Postgres databases Orchard runs for this project."
-	>
-		{#snippet icon()}<Icon icon={Database} />{/snippet}
-	</EmptyState>
-{:else}
+{#snippet board(report: ProjectDatabaseSecurity, shown: ProjectDatabaseSecurityRow[])}
 	<div class="stack">
 		<Card title="Postgres updates">
 			<SettingsList>
-				<ActionRow label="Automatic minor updates" hint={autoLine}>
-					{#if !data.autoUpdate.enabled && data.autoUpdate.instance}
+				<ActionRow label="Automatic minor updates" hint={autoLine(report.autoUpdate)}>
+					{#if !report.autoUpdate.enabled && report.autoUpdate.instance}
 						<Button size="sm" variant="ghost" href={orgSettingsHref}>Organization settings</Button>
 					{:else}
 						<span></span>
@@ -171,20 +175,20 @@
 		<section class="list" aria-label="Databases">
 			<SectionTitle
 				title={exposed
-					? `${exposed} of ${rows.length} ${rows.length === 1 ? 'database has' : 'databases have'} known vulnerabilities`
+					? `${exposed} of ${shown.length} ${shown.length === 1 ? 'database has' : 'databases have'} known vulnerabilities`
 					: 'Databases'}
 				size="md"
-				count={exposed ? undefined : rows.length}
+				count={exposed ? undefined : shown.length}
 			>
 				{#snippet actions()}
-					{#if data?.advisoriesFetchedAt}
+					{#if report.advisoriesFetchedAt}
 						<span class="checked"
-							>From postgresql.org, checked <RelativeTime date={data.advisoriesFetchedAt} /></span
+							>From postgresql.org, checked <RelativeTime date={report.advisoriesFetchedAt} /></span
 						>
 					{/if}
 				{/snippet}
 			</SectionTitle>
-			<Table columnMin="0" {columns} {rows} rowKey={(r) => r.id} label="Database security">
+			<Table columnMin="0" {columns} rows={shown} rowKey={(r) => r.id} label="Database security">
 				{#snippet cell(r, col)}
 					{#if col.id === 'name'}
 						<a class="name" href={securityHref(r)}>
@@ -235,6 +239,22 @@
 			</Table>
 		</section>
 	</div>
+{/snippet}
+
+{#if failed && !data}
+	<EmptyState kind="error" title="Couldn't load database security" onretry={load} />
+{:else if !data}
+	<span class="sr-only" role="status">Loading database security</span>
+	<Skeleton>{@render board(SAMPLE, SAMPLE.databases)}</Skeleton>
+{:else if rows.length === 0}
+	<EmptyState
+		title="No dedicated databases yet"
+		description="Security reports cover the Postgres databases Orchard runs for this project."
+	>
+		{#snippet icon()}<Icon icon={Database} />{/snippet}
+	</EmptyState>
+{:else}
+	{@render board(data, rows)}
 {/if}
 
 {#if pending?.minorUpdate}

@@ -16,6 +16,7 @@
 	import {
 		Badge,
 		Button,
+		EmptyState,
 		Menu,
 		MenuItem,
 		MenuSeparator,
@@ -109,9 +110,9 @@
 	{/snippet}
 
 	{#if domains.length === 0}
-		<div class="empty">
-			<span>No domains yet</span>
-		</div>
+		<EmptyState size="sm" title="No domains yet">
+			{#snippet icon()}<Globe />{/snippet}
+		</EmptyState>
 	{:else}
 		<List inset={false} label="Domains">
 			{#each domains as ingress (ingress.id)}
@@ -284,14 +285,5 @@
 		border-radius: var(--radius-pill);
 		background: none;
 		cursor: pointer;
-	}
-	.empty {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: var(--gap-card);
-		min-height: var(--row-list);
-		color: var(--text-muted);
-		font-size: var(--text-callout);
 	}
 </style>

@@ -1,10 +1,11 @@
 <script lang="ts">
-	import { Alert, Dropdown, Input, SettingRow } from '@orchardlabs/ui';
+	import { Alert, Dropdown, Input, SettingRow, Skeleton } from '@orchardlabs/ui';
 	import type { ParamMeta } from './types';
 
 	let {
 		param,
 		value,
+		loading = false,
 		invalid = false,
 		drift = undefined,
 		advisory = undefined,
@@ -12,6 +13,7 @@
 	}: {
 		param: ParamMeta;
 		value: string;
+		loading?: boolean;
 		invalid?: boolean;
 		drift?: string | null;
 		advisory?: string;
@@ -43,6 +45,31 @@
 	const read = (e: Event) => (e.currentTarget as HTMLInputElement).value;
 </script>
 
+{#snippet field()}
+	{#if param.kind === 'string' && param.enum}
+		<Dropdown
+			{id}
+			{value}
+			mono
+			options={param.enum.map((opt) => ({ value: opt, label: opt }))}
+			onchange={(v) => onchange(v)}
+		/>
+	{:else}
+		<Input
+			{id}
+			{value}
+			mono
+			error={invalid}
+			suffix={unit}
+			inputmode={param.kind === 'int' ? 'numeric' : undefined}
+			autocomplete="off"
+			spellcheck={false}
+			placeholder={param.autoSized ? 'Automatic' : param.defaultValue}
+			oninput={(e: Event) => onchange(read(e))}
+		/>
+	{/if}
+{/snippet}
+
 <div class="param">
 	<SettingRow label={title} for={id}>
 		{#snippet hint()}
@@ -62,28 +89,7 @@
 			{/if}
 		{/snippet}
 		<div class="control">
-			{#if param.kind === 'string' && param.enum}
-				<Dropdown
-					{id}
-					{value}
-					mono
-					options={param.enum.map((opt) => ({ value: opt, label: opt }))}
-					onchange={(v) => onchange(v)}
-				/>
-			{:else}
-				<Input
-					{id}
-					{value}
-					mono
-					error={invalid}
-					suffix={unit}
-					inputmode={param.kind === 'int' ? 'numeric' : undefined}
-					autocomplete="off"
-					spellcheck={false}
-					placeholder={param.autoSized ? 'Automatic' : param.defaultValue}
-					oninput={(e: Event) => onchange(read(e))}
-				/>
-			{/if}
+			{#if loading}<Skeleton>{@render field()}</Skeleton>{:else}{@render field()}{/if}
 		</div>
 	</SettingRow>
 	{#if advisory}

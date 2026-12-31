@@ -41,7 +41,7 @@ export function fetchCluster(id: string) {
 	return request<ClusterView>(
 		`/${encodeURIComponent(id)}`,
 		{ method: 'GET' },
-		"Couldn't load cluster"
+		'The server did not answer.'
 	);
 }
 

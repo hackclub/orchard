@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { apiFetch, instanceFeatures, toasts } from '$lib/stores';
-	import { Alert, Badge, Button, Card, Radio } from '@orchardlabs/ui';
+	import { Alert, Badge, Button, Card, Radio, EmptyState } from '@orchardlabs/ui';
+	import DataPane from '$lib/components/ui/DataPane.svelte';
 
 	type Routing = 'all' | 'per_app' | 'off' | 'flag';
 
@@ -43,9 +44,12 @@
 		}
 	};
 
+	const SAMPLE: State = { value: 'all', dbValue: null, fallback: 'all', available: true };
+
 	let state = $state<State | null>(null);
+	let failed: string | null = $state(null);
 	let saving = $state(false);
-	let picked = $state<string>('flag');
+	let picked = $state<string>('all');
 
 	const options = $derived(
 		ORDER.filter(
@@ -59,13 +63,14 @@
 	);
 
 	async function load() {
+		failed = null;
 		try {
 			const res = await apiFetch('/apiv1/admin/instance-settings/fast-builder');
-			if (!res.ok) return;
+			if (!res.ok) throw new Error(`The server answered ${res.status}.`);
 			state = await res.json();
 			picked = state?.value ?? 'flag';
-		} catch {
-			state = null;
+		} catch (e) {
+			failed = e instanceof Error ? e.message : 'Request failed';
 		}
 	}
 
@@ -100,50 +105,61 @@
 	onMount(load);
 </script>
 
-{#if state}
-	<Card title="Fast builder" description="Choose which apps build with the fast builder.">
-		<div class="body">
-			{#if !state.available}
-				<Alert tone="info" title="Fast builder hosts aren't running">
-					Every build uses the standard builder until they are. Run
-					<code>orchardctl fast-builder enable</code> on the server to start them.
-					{#snippet actions()}
-						<Button
-							size="sm"
-							variant="ghost"
-							href={DOCS_URL}
-							target="_blank"
-							rel="noopener noreferrer"
-						>
-							Read the guide
-						</Button>
+<Card title="Fast builder" description="Choose which apps build with the fast builder.">
+	<DataPane data={state} sample={SAMPLE} error={failed} label="Loading the fast builder setting">
+		{#snippet children(state)}
+			<div class="body">
+				{#if !state.available}
+					<Alert tone="info" title="Fast builder hosts aren't running">
+						Every build uses the standard builder until they are. Run
+						<code>orchardctl fast-builder enable</code> on the server to start them.
+						{#snippet actions()}
+							<Button
+								size="sm"
+								variant="ghost"
+								href={DOCS_URL}
+								target="_blank"
+								rel="noopener noreferrer"
+							>
+								Read the guide
+							</Button>
+						{/snippet}
+					</Alert>
+				{/if}
+				<Radio
+					label="Fast builder routing"
+					variant="cards"
+					columns={options.length === 4 ? 2 : 3}
+					{options}
+					bind:value={picked}
+					onchange={choose}
+				>
+					{#snippet extra(opt)}
+						{#if opt.value === state?.fallback}
+							<Badge>Default</Badge>
+						{/if}
 					{/snippet}
-				</Alert>
-			{/if}
-			<Radio
-				label="Fast builder routing"
-				variant="cards"
-				columns={options.length === 4 ? 2 : 3}
-				{options}
-				bind:value={picked}
-				onchange={choose}
-			>
-				{#snippet extra(opt)}
-					{#if opt.value === state?.fallback}
-						<Badge>Default</Badge>
-					{/if}
-				{/snippet}
-			</Radio>
-			{#if state.dbValue !== null}
-				<div class="reset">
-					<Button size="sm" variant="ghost" disabled={saving} onclick={() => save(null)}>
-						Use the default
-					</Button>
-				</div>
-			{/if}
-		</div>
-	</Card>
-{/if}
+				</Radio>
+				{#if state.dbValue !== null}
+					<div class="reset">
+						<Button size="sm" variant="ghost" disabled={saving} onclick={() => save(null)}>
+							Use the default
+						</Button>
+					</div>
+				{/if}
+			</div>
+		{/snippet}
+		{#snippet errorMessage()}
+			<EmptyState
+				kind="error"
+				size="sm"
+				title="Couldn't load the fast builder setting"
+				description={failed ?? undefined}
+				onretry={load}
+			/>
+		{/snippet}
+	</DataPane>
+</Card>
 
 <style>
 	.body {

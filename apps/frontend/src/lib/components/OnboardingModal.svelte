@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { swap } from '$lib/utils/transitions';
 	import { user, showOnboarding, lastAcceptedOrganization, apiFetch, toasts } from '$lib/stores';
-	import { Loader2, User, PartyPopper, ArrowRight, Check, Link2 } from '@lucide/svelte';
+	import { User, PartyPopper, ArrowRight, Check, Link2 } from '@lucide/svelte';
 	import { Avatar } from '$lib/components/ui';
-	import { Dialog, Button, Field, Input, tip, Icon, GithubMark } from '@orchardlabs/ui';
+	import { Dialog, Button, Field, Input, Skeleton, tip, Icon, GithubMark } from '@orchardlabs/ui';
 
 	type Step = 'profile' | 'github' | 'welcome';
 
@@ -127,6 +127,37 @@
 	}
 </script>
 
+{#snippet offer()}
+	<div class="space-y-4">
+		<div class="rounded-card border border-dashed border-edge-strong p-4 text-center">
+			<Icon icon={GithubMark} box={64} class="mx-auto" style="color: var(--text-muted);" />
+			<p class="mt-3 text-body" style="color: var(--text-muted);">
+				Sign in with GitHub to deploy from your repositories. You can deploy any repository your
+				GitHub account can see.
+			</p>
+		</div>
+
+		<div class="rounded-card bg-sunken p-4 shadow-[var(--shadow-raised)]">
+			<p class="text-body font-medium" style="color: var(--text-default);">With GitHub you can:</p>
+			<ul class="mt-2 list-disc pl-4 text-body" style="color: var(--text-muted);">
+				<li>Deploy directly from your repositories</li>
+				<li>Auto-build images from commits</li>
+				<li>View deployment history with commit info</li>
+			</ul>
+		</div>
+	</div>
+
+	<div class="mt-6 flex gap-3">
+		<Button variant="secondary" class="flex-1" onclick={handleGithubSkip}>
+			{githubAvailable ? 'Skip for now' : 'Continue'}
+		</Button>
+		<Button variant="primary" class="flex-1" disabled={!githubAvailable} onclick={handleLinkGithub}>
+			<Icon icon={Link2} text="body" />
+			Connect GitHub
+		</Button>
+	</div>
+{/snippet}
+
 <Dialog open={isOpen} closable={false} size="lg">
 	<div>
 		<div
@@ -245,9 +276,7 @@
 					</div>
 
 					{#if checkingGithub}
-						<div class="flex justify-center py-8">
-							<Icon icon={Loader2} box={64} class="animate-spin text-primary-600" />
-						</div>
+						<Skeleton>{@render offer()}</Skeleton>
 					{:else if githubLinked}
 						<div class="rounded-card bg-sunken p-4 shadow-[var(--shadow-raised)]">
 							<div class="flex items-center gap-3">
@@ -275,46 +304,7 @@
 							</Button>
 						</div>
 					{:else}
-						<div class="space-y-4">
-							<div class="rounded-card border border-dashed border-edge-strong p-4 text-center">
-								<Icon
-									icon={GithubMark}
-									box={64}
-									class="mx-auto"
-									style="color: var(--text-muted);"
-								/>
-								<p class="mt-3 text-body" style="color: var(--text-muted);">
-									Sign in with GitHub to deploy from your repositories. You can deploy any
-									repository your GitHub account can see.
-								</p>
-							</div>
-
-							<div class="rounded-card bg-sunken p-4 shadow-[var(--shadow-raised)]">
-								<p class="text-body font-medium" style="color: var(--text-default);">
-									With GitHub you can:
-								</p>
-								<ul class="mt-2 list-disc pl-4 text-body" style="color: var(--text-muted);">
-									<li>Deploy directly from your repositories</li>
-									<li>Auto-build images from commits</li>
-									<li>View deployment history with commit info</li>
-								</ul>
-							</div>
-						</div>
-
-						<div class="mt-6 flex gap-3">
-							<Button variant="secondary" class="flex-1" onclick={handleGithubSkip}>
-								{githubAvailable ? 'Skip for now' : 'Continue'}
-							</Button>
-							<Button
-								variant="primary"
-								class="flex-1"
-								disabled={!githubAvailable}
-								onclick={handleLinkGithub}
-							>
-								<Icon icon={Link2} text="body" />
-								Connect GitHub
-							</Button>
-						</div>
+						{@render offer()}
 					{/if}
 				</div>
 			{:else if currentStep === 'welcome'}

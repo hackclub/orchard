@@ -8,7 +8,8 @@
 		Input,
 		Textarea,
 		AvatarEdit,
-		ResourceHeader
+		ResourceHeader,
+		Skeleton
 	} from '@orchardlabs/ui';
 	import { uploadsEnabled } from '$lib/stores/instance-features';
 
@@ -18,7 +19,7 @@
 		slug: string;
 		description?: string;
 		avatarUrl?: string;
-		plan?: string;
+		plan?: string | null;
 		members?: unknown[];
 	}
 
@@ -38,6 +39,7 @@
 		onCancelEditing,
 		onSave,
 		onUploadAvatar,
+		loading = false,
 		onDeleteAvatar
 	}: {
 		organization: Organization;
@@ -51,6 +53,7 @@
 		updating: boolean;
 		uploadingAvatar: boolean;
 		deletingAvatar: boolean;
+		loading?: boolean;
 		onStartEditing: () => void;
 		onCancelEditing: () => void;
 		onSave: () => void;
@@ -75,7 +78,7 @@
 	{#snippet leading()}
 		<AvatarEdit
 			label="Change organization logo"
-			editable={canEditOrg && $uploadsEnabled}
+			editable={canEditOrg && $uploadsEnabled && !loading}
 			busy={uploadingAvatar || deletingAvatar}
 			removable={!!organization.avatarUrl}
 			onchange={onUploadAvatar}
@@ -87,7 +90,9 @@
 	{/snippet}
 	{#snippet actions()}
 		{#if canEditOrg}
-			<Button variant="secondary" icon={Pencil} onclick={onStartEditing}>Edit</Button>
+			<Button variant="secondary" icon={Pencil} disabled={loading} onclick={onStartEditing}
+				>Edit</Button
+			>
 		{/if}
 	{/snippet}
 	{#snippet facts()}
@@ -95,9 +100,13 @@
 		{#if organization.description}<span>{organization.description}</span>{/if}
 		<span>{formatRole(currentUserRole || 'member')}</span>
 		{#if organization.plan}<span>{formatRole(organization.plan)} plan</span>{/if}
-		<a data-lift="text" href={`/${organizationSlug}/settings?tab=members`}
-			>{memberCount} member{memberCount === 1 ? '' : 's'}</a
-		>
+		{#if loading}
+			<Skeleton width="4.5rem" height="1lh" />
+		{:else}
+			<a data-lift="text" href={`/${organizationSlug}/settings?tab=members`}
+				>{memberCount} member{memberCount === 1 ? '' : 's'}</a
+			>
+		{/if}
 		{#if pendingInvites > 0}
 			<a data-lift="text" href={`/${organizationSlug}/settings?tab=members`}
 				>{pendingInvites} pending invite{pendingInvites === 1 ? '' : 's'}</a

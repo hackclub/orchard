@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Reveal from '$lib/components/Reveal.svelte';
-	import { KeyRound, Plus, Trash2, VolumeX, Webhook } from '@lucide/svelte';
+	import { untrack } from 'svelte';
+	import { BellRing, KeyRound, Plus, Trash2, VolumeX, Webhook } from '@lucide/svelte';
 	import {
 		Badge,
 		Button,
@@ -8,6 +9,7 @@
 		Checkbox,
 		Dialog,
 		Dropdown,
+		EmptyState,
 		Field,
 		Input,
 		SegmentedControl,
@@ -56,7 +58,20 @@
 
 	const uid = $props.id();
 
+	const SAMPLE: NotificationRule[] = ['Team deploys', 'On call'].map((name, i) => ({
+		id: String(i),
+		channelId: '',
+		scopeType: 'org',
+		scopeId: null,
+		events: ['deploy.failed', 'pod.crashing'],
+		mode: 'deliver',
+		enabled: true,
+		inherited: false,
+		channel: { id: '', name, type: 'slack', enabled: true }
+	}));
+
 	let loading = $state(true);
+	let loadError = $state<string | null>(null);
 	let rules = $state<NotificationRule[]>([]);
 	let channels = $state<ScopedChannel[]>([]);
 	let busyId = $state<string | null>(null);
@@ -115,19 +130,26 @@
 		try {
 			rules = await fetchRules(organizationId, scopeType, scopeId);
 			channels = await fetchScopeChannels(organizationId, scopeType, scopeId);
+			loadError = null;
 		} catch (e) {
-			toasts.add({
-				title: "Couldn't load notification rules",
-				description: e instanceof Error ? e.message : undefined,
-				color: 'error'
-			});
+			const message = e instanceof Error ? e.message : '';
+			if (rules.length)
+				toasts.add({
+					title: "Couldn't load notification rules",
+					description: message,
+					color: 'error'
+				});
+			else loadError = message;
 		} finally {
 			loading = false;
 		}
 	}
 
 	$effect(() => {
-		if (organizationId) void load();
+		void scopeType;
+		void scopeId;
+		rules = [];
+		if (organizationId) void untrack(load);
 	});
 
 	function openCreate() {
@@ -232,59 +254,75 @@
 	}
 </script>
 
+{#snippet rows(list: NotificationRule[])}
+	<List inset={false} label={isOrg ? 'Rules' : 'Team channels'}>
+		{#each list as rule (rule.id)}
+			{@const Glyph = rule.mode === 'mute' ? VolumeX : typeIcon(rule.channel.type)}
+			<ListRow
+				flush
+				presence
+				title={rule.channel.name}
+				subtitle={`${rule.mode === 'mute' ? 'Muted for' : 'Gets'} ${summarize(rule)}`}
+			>
+				{#snippet leading()}<ToneTile size={32}><Icon icon={Glyph} /></ToneTile>{/snippet}
+				{#snippet titleSuffix()}
+					{#if rule.inherited}<Badge>{sourceLabel(rule)}</Badge>{/if}
+					{#if !rule.enabled || !rule.channel.enabled}
+						<StatusBadge meta={statusMeta('neutral', 'Paused')} />
+					{/if}
+				{/snippet}
+				{#snippet actions()}
+					{#if canEdit && rule.inherited && rule.mode === 'deliver'}
+						<Button variant="ghost" size="sm" icon={VolumeX} onclick={() => openMute(rule)}
+							>Mute here</Button
+						>
+					{:else if canEdit && !rule.inherited}
+						<Button
+							variant="ghost"
+							size="sm"
+							icon={Trash2}
+							label="Remove rule"
+							loading={busyId === rule.id}
+							onclick={() => remove(rule)}
+						/>
+					{/if}
+				{/snippet}
+			</ListRow>
+		{/each}
+	</List>
+{/snippet}
+
 <Card size="md" title={isOrg ? 'Rules' : 'Team channels'}>
 	{#snippet actions()}
-		{#if canEdit && !loading}
+		{#if canEdit && rules.length}
 			<Button size="sm" icon={Plus} onclick={openCreate}>{addLabel}</Button>
 		{/if}
 	{/snippet}
-	{#if loading}
-		<div class="placeholder">
-			<Skeleton height="2.75rem" />
-			<Skeleton height="2.75rem" />
-		</div>
+	{#if loading && !rules.length}
+		<Skeleton>{@render rows(SAMPLE)}</Skeleton>
+	{:else if loadError !== null}
+		<EmptyState
+			size="sm"
+			kind="error"
+			title={isOrg ? "Couldn't load rules" : "Couldn't load team channels"}
+			description={loadError}
+			onretry={load}
+		/>
 	{:else if rules.length === 0}
-		<p class="quiet">
-			{isOrg
-				? 'No rules yet, so destinations receive nothing.'
-				: `No team channel gets notified about this ${scopeNoun(scopeType)}.`}
-		</p>
+		<EmptyState
+			size="sm"
+			title={isOrg ? 'No rules yet' : 'No team channels yet'}
+			description={isOrg
+				? 'Destinations receive nothing until you add one.'
+				: `Nothing is sent about this ${scopeNoun(scopeType)}.`}
+		>
+			{#snippet icon()}<Icon icon={BellRing} />{/snippet}
+			{#if canEdit}
+				<Button size="sm" icon={Plus} onclick={openCreate}>{addLabel}</Button>
+			{/if}
+		</EmptyState>
 	{:else}
-		<List inset={false} label={isOrg ? 'Rules' : 'Team channels'}>
-			{#each ordered as rule (rule.id)}
-				{@const Glyph = rule.mode === 'mute' ? VolumeX : typeIcon(rule.channel.type)}
-				<ListRow
-					flush
-					presence
-					title={rule.channel.name}
-					subtitle={`${rule.mode === 'mute' ? 'Muted for' : 'Gets'} ${summarize(rule)}`}
-				>
-					{#snippet leading()}<ToneTile size={32}><Icon icon={Glyph} /></ToneTile>{/snippet}
-					{#snippet titleSuffix()}
-						{#if rule.inherited}<Badge>{sourceLabel(rule)}</Badge>{/if}
-						{#if !rule.enabled || !rule.channel.enabled}
-							<StatusBadge meta={statusMeta('neutral', 'Paused')} />
-						{/if}
-					{/snippet}
-					{#snippet actions()}
-						{#if canEdit && rule.inherited && rule.mode === 'deliver'}
-							<Button variant="ghost" size="sm" icon={VolumeX} onclick={() => openMute(rule)}
-								>Mute here</Button
-							>
-						{:else if canEdit && !rule.inherited}
-							<Button
-								variant="ghost"
-								size="sm"
-								icon={Trash2}
-								label="Remove rule"
-								loading={busyId === rule.id}
-								onclick={() => remove(rule)}
-							/>
-						{/if}
-					{/snippet}
-				</ListRow>
-			{/each}
-		</List>
+		{@render rows(ordered)}
 	{/if}
 </Card>
 
@@ -433,17 +471,6 @@
 </Dialog>
 
 <style>
-	.placeholder {
-		display: flex;
-		flex-direction: column;
-		gap: var(--gap-related);
-	}
-	.quiet {
-		margin: 0;
-		font-size: var(--text-callout);
-		line-height: var(--lh-callout);
-		color: var(--text-muted);
-	}
 	.events {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));

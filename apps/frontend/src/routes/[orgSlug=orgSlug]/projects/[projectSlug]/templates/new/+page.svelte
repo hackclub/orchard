@@ -2,11 +2,21 @@
 	import Reveal from '$lib/components/Reveal.svelte';
 	import { growRows, rowMotion } from '$lib/utils/rows.svelte';
 	import { swap } from '$lib/utils/transitions';
-	import { Button, Dropdown, Field, Input, Breadcrumbs, Checkbox, Icon } from '@orchardlabs/ui';
+	import {
+		Button,
+		Dropdown,
+		EmptyState,
+		Field,
+		Input,
+		Breadcrumbs,
+		Checkbox,
+		Icon
+	} from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
 	import { apiFetch, toasts, buildBasePath } from '$lib/stores';
 	import {
+		Boxes,
 		LayoutTemplate,
 		Plus,
 		Trash2,
@@ -711,7 +721,9 @@ resources:
 					</Reveal>
 				{:else}
 					<Reveal>
-						<div class="nt-empty-inline">No parameters yet</div>
+						<EmptyState size="sm" title="No parameters yet">
+							{#snippet icon()}<Icon icon={SlidersHorizontal} />{/snippet}
+						</EmptyState>
 					</Reveal>
 				{/if}
 			</section>
@@ -1026,7 +1038,13 @@ resources:
 					</Reveal>
 				{:else}
 					<Reveal>
-						<div class="nt-empty-inline">No resources yet. Add at least one resource.</div>
+						<EmptyState
+							size="sm"
+							title="No resources yet"
+							description="A template needs at least one."
+						>
+							{#snippet icon()}<Icon icon={Boxes} />{/snippet}
+						</EmptyState>
 					</Reveal>
 				{/if}
 			</section>
@@ -1432,17 +1450,6 @@ resources:
 	}
 	.nt-collapse-btn[aria-expanded='true'] > :global(svg) {
 		rotate: 180deg;
-	}
-
-	.nt-empty-inline {
-		text-align: center;
-		font-size: var(--text-footnote);
-		line-height: var(--lh-footnote);
-		color: var(--surface-muted);
-		padding: var(--card-pad);
-		border-radius: calc(var(--radius-card) * var(--corner-scale));
-		corner-shape: var(--corner);
-		border: 1px dashed var(--border-strong);
 	}
 
 	.nt-options {

@@ -73,7 +73,7 @@
 <div class="security">
 	<div class="top">
 		<ScanSummary {data} {loadError} {requesting} onScan={scan} onRetry={retry} />
-		<PostureCard findings={data?.posture ?? null} failed={!!loadError} />
+		<PostureCard findings={data?.posture ?? null} failed={!!loadError} onRetry={retry} />
 	</div>
 	<AttacksCard {deploymentId} {hasDomains} {active} />
 	{#if listed}

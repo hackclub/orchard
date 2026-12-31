@@ -3,11 +3,10 @@
 	import { apiFetch } from '$lib/stores';
 	import { formatCpuMilli, formatMemoryBytes } from '$lib/quantity';
 	import { springRotate } from '$lib/utils/motion.svelte';
-	import { ChevronRight, RefreshCw } from '@lucide/svelte';
+	import { ChevronRight, Gauge, RefreshCw } from '@lucide/svelte';
 	import {
 		CellFacts,
 		ItemLabel,
-		Alert,
 		Button,
 		Card,
 		EmptyState,
@@ -47,14 +46,28 @@
 		{ id: 'nodes', label: 'Nodes', numeric: true, from: 'md' }
 	];
 
+	const GIB = 1024 ** 3;
+	const SAMPLE_TOTALS = { cpuMilli: 12500, memoryBytes: 48 * GIB, pods: 86 };
+	const SAMPLE: TableRow[] = ['Storefront', 'Data team', 'Platform', 'Research', 'Labs'].map(
+		(name, i) => ({
+			kind: 'org',
+			key: name,
+			org: {
+				organization: { id: `sample-${i}`, name, slug: 'sample', avatarUrl: null },
+				cpuMilli: 2500,
+				memoryBytes: 8 * GIB,
+				pods: 16,
+				byNode: [{ nodeName: 'node', cpuMilli: 2500, memBytes: 8 * GIB, pods: 16 }]
+			}
+		})
+	);
+
 	let rows = $state<UsageRow[]>([]);
 	let loading = $state(true);
 	let error = $state<string | null>(null);
 	let expanded = $state<Record<string, boolean>>({});
 
-	const stage = $derived(
-		loading ? 'loading' : error ? 'error' : rows.length === 0 ? 'empty' : 'ready'
-	);
+	const stage = $derived(error ? 'error' : !loading && rows.length === 0 ? 'empty' : 'ready');
 
 	const tableRows = $derived(
 		rows.flatMap((org): TableRow[] => [
@@ -105,41 +118,47 @@
 	onMount(load);
 </script>
 
+{#snippet tiles(totals: { cpuMilli: number; memoryBytes: number; pods: number })}
+	<div class="metrics">
+		<Card>
+			<Metric label="Total CPU requested" value={formatCpuMilli(totals.cpuMilli)} />
+		</Card>
+		<Card>
+			<Metric label="Total memory requested" value={formatMemoryBytes(totals.memoryBytes)} />
+		</Card>
+		<Card><Metric label="Total pods" value={totals.pods} /></Card>
+	</div>
+{/snippet}
+
 <Swap key={stage}>
-	{#if stage === 'loading'}
-		<Stack gap="md">
-			<Skeleton height="5.5rem" rounded="var(--radius-card)" />
-			<Skeleton height="16rem" rounded="var(--radius-card)" />
-		</Stack>
-	{:else if stage === 'error'}
-		<Alert tone="error" title="Couldn't load usage">
-			{error}
-			{#snippet actions()}
-				<Button variant="secondary" size="sm" onclick={load}>Try again</Button>
-			{/snippet}
-		</Alert>
+	{#if stage === 'error'}
+		<EmptyState
+			kind="error"
+			title="Couldn't load usage"
+			description={error ?? undefined}
+			onretry={load}
+		/>
 	{:else if stage === 'empty'}
 		<Card flush>
 			<EmptyState title="No workloads running yet">
+				{#snippet icon()}<Icon icon={Gauge} />{/snippet}
 				<Button variant="secondary" icon={RefreshCw} onclick={load}>Refresh</Button>
 			</EmptyState>
 		</Card>
 	{:else}
 		<Stack gap="md">
-			<div class="metrics">
-				<Card>
-					<Metric label="Total CPU requested" value={formatCpuMilli(totals.cpuMilli)} />
-				</Card>
-				<Card>
-					<Metric label="Total memory requested" value={formatMemoryBytes(totals.memoryBytes)} />
-				</Card>
-				<Card><Metric label="Total pods" value={totals.pods} /></Card>
-			</div>
+			{#if loading}
+				<Skeleton>{@render tiles(SAMPLE_TOTALS)}</Skeleton>
+			{:else}
+				{@render tiles(totals)}
+			{/if}
 
 			<Table
 				columnMin="0"
 				columns={COLUMNS}
 				rows={tableRows}
+				{loading}
+				sample={SAMPLE}
 				rowKey={(row) => row.key}
 				onRowClick={toggle}
 				{rowLabel}

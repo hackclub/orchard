@@ -572,34 +572,7 @@ html {
 }
 
 .ui-skeleton {
-	background: linear-gradient(
-		100deg,
-		var(--skeleton-base) 40%,
-		var(--skeleton-sheen) 50%,
-		var(--skeleton-base) 60%
-	);
-	background-size: 200% 100%;
-	animation:
-		ui-skeleton-appear var(--fade-color) var(--curve-out) var(--fade-long) both,
-		ui-skeleton-shimmer 1.4s ease-in-out infinite;
-}
-
-@keyframes ui-skeleton-appear {
-	from {
-		opacity: 0;
-	}
-	to {
-		opacity: 1;
-	}
-}
-
-@keyframes ui-skeleton-shimmer {
-	from {
-		background-position: 200% 0;
-	}
-	to {
-		background-position: -200% 0;
-	}
+	background: var(--shimmer-base);
 }
 
 .input {
@@ -922,53 +895,6 @@ select.input:focus {
 	margin-left: var(--space-1);
 	font-size: var(--text-code-inline);
 	letter-spacing: var(--track-caps);
-}
-
-/* Skeleton loading */
-@keyframes skeleton-shimmer {
-	0% {
-		background-position: -200% 0;
-	}
-	100% {
-		background-position: 200% 0;
-	}
-}
-
-.skeleton {
-	background: linear-gradient(
-		90deg,
-		var(--skeleton-base) 25%,
-		var(--skeleton-sheen) 50%,
-		var(--skeleton-base) 75%
-	);
-	background-size: 200% 100%;
-	animation: skeleton-shimmer 1.5s ease-in-out infinite;
-	border-radius: var(--radius-mark);
-	corner-shape: var(--corner-capsule);
-}
-
-.skeleton-icon {
-	width: 2.25rem;
-	height: 2.25rem;
-	border-radius: calc(var(--radius-tile) * var(--corner-scale));
-	corner-shape: var(--corner);
-}
-
-.skeleton-title {
-	height: 1rem;
-	width: 60%;
-}
-
-.skeleton-desc {
-	height: 0.75rem;
-	width: 80%;
-}
-
-.skeleton-badge {
-	height: 0.875rem;
-	width: 2.5rem;
-	border-radius: var(--radius-mark);
-	corner-shape: var(--corner-capsule);
 }
 
 @property --echo {

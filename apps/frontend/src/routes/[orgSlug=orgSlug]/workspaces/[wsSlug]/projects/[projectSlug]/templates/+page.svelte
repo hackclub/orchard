@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, tip, Icon } from '@orchardlabs/ui';
+	import { Button, EmptyState, Skeleton, tip, Icon } from '@orchardlabs/ui';
 	import Reveal from '$lib/components/Reveal.svelte';
 	import { group, lift } from '@orchardlabs/ui/motion';
 	import { rowMotion } from '$lib/utils/rows.svelte';
@@ -32,7 +32,35 @@
 		isBuiltIn: boolean;
 	}
 
+	const SAMPLE: Template[] = ['cms', 'backend', 'database', 'cms', 'backend', 'database'].map(
+		(category, i) => ({
+			id: `sample-${i}`,
+			name: 'sample',
+			displayName: 'Template name',
+			description: 'What this template sets up, with the apps and databases it brings along',
+			version: '1.0.0',
+			category,
+			tags: ['sample', 'example', 'template'],
+			isBuiltIn: true
+		})
+	);
+	const sampleCategories = [
+		'ai',
+		'analytics',
+		'automation',
+		'backend',
+		'bot',
+		'cms',
+		'database',
+		'developer',
+		'docs',
+		'games',
+		'monitoring',
+		'security'
+	];
+
 	let templates = $state<Template[]>([]);
+	let searchBox = $state<HTMLElement>();
 	let loading = $state(true);
 	let error = $state<string | null>(null);
 	let search = $state('');
@@ -102,6 +130,7 @@
 
 	async function fetchTemplates() {
 		loading = true;
+		error = null;
 		try {
 			const response = await apiFetch('/apiv1/templates');
 			if (!response.ok) throw new Error("Couldn't load templates");
@@ -153,230 +182,225 @@
 		}
 	}
 
+	function clearFilters() {
+		search = '';
+		selectedCategory = null;
+		searchBox?.querySelector('input')?.focus();
+	}
+
 	onMount(fetchTemplates);
 
 	const moves = rowMotion(() => search);
 </script>
 
+{#snippet face(template: Template)}
+	{@const Mark = getIconForTemplate(template.icon)}
+	<div class="tpl-card-top">
+		<div
+			data-tile
+			class="tpl-card-icon"
+			style="background-color: color-mix(in srgb, {getCategoryColor(
+				template.category
+			)} 12%, transparent)"
+		>
+			<Icon icon={Mark} box={44} style="color: {getCategoryColor(template.category)}" />
+		</div>
+		<div class="tpl-card-top-right">
+			{#if template.category}
+				<span
+					class="tpl-card-badge"
+					style="background-color: color-mix(in srgb, {getCategoryColor(
+						template.category
+					)} 15%, transparent); color: {getCategoryColor(template.category)}"
+				>
+					{template.category}
+				</span>
+			{/if}
+			{#if !template.isBuiltIn}
+				<button
+					class="tpl-card-delete"
+					onclick={(e) => confirmDelete(template, e)}
+					{@attach tip('Delete template')}
+				>
+					<Icon icon={Trash2} text="footnote" />
+				</button>
+			{/if}
+		</div>
+	</div>
+	<div class="tpl-card-body">
+		<span class="tpl-card-name">{template.displayName}</span>
+		{#if template.description}
+			<p class="tpl-card-desc">{template.description}</p>
+		{/if}
+	</div>
+	{#if template.tags.length}
+		<div class="tpl-card-tags">
+			{#each template.tags.slice(0, 4) as tag (tag)}
+				<span class="tpl-card-tag">{tag}</span>
+			{/each}
+		</div>
+	{/if}
+{/snippet}
+
+{#snippet pills(list: string[])}
+	<div class="tpl-categories">
+		<button
+			class="tpl-cat-btn"
+			class:tpl-cat-active={!selectedCategory}
+			onclick={() => (selectedCategory = null)}
+		>
+			All
+		</button>
+		{#each list as cat (cat)}
+			<button
+				class="tpl-cat-btn"
+				class:tpl-cat-active={selectedCategory === cat}
+				style={selectedCategory === cat
+					? `background-color: ${getCategoryColor(cat)}; border-color: ${getCategoryColor(cat)};`
+					: ''}
+				onclick={() => (selectedCategory = selectedCategory === cat ? null : cat)}
+			>
+				{cat}
+			</button>
+		{/each}
+	</div>
+{/snippet}
+
+{#snippet stats(list: Template[])}
+	<div class="tpl-stats">
+		<div class="tpl-stat">
+			<Icon icon={Package} text="body" />
+			<span class="tpl-stat-value">{list.length}</span>
+			<span class="tpl-stat-label">Available</span>
+		</div>
+		{#if list.filter((t) => t.isBuiltIn).length}
+			<div class="tpl-stat">
+				<Icon icon={LayoutTemplate} text="body" />
+				<span class="tpl-stat-value">{list.filter((t) => t.isBuiltIn).length}</span>
+				<span class="tpl-stat-label">Built-in</span>
+			</div>
+		{/if}
+		{#if new Set(list.map((t) => t.category).filter(Boolean)).size}
+			<div class="tpl-stat">
+				<span class="tpl-stat-value"
+					>{new Set(list.map((t) => t.category).filter(Boolean)).size}</span
+				>
+				<span class="tpl-stat-label">Categories</span>
+			</div>
+		{/if}
+	</div>
+{/snippet}
+
 <div class="tpl-page page-measure">
-	{#if error}
-		<div class="tpl-error">{error}</div>
+	<button
+		onclick={() => goto(`/${orgSlug}/workspaces/${wsSlug}/projects/${projectSlug}`)}
+		class="tpl-back"
+	>
+		<Icon icon={ArrowLeft} text="body" />
+		Back to project
+	</button>
+
+	<div class="tpl-header">
+		<div class="tpl-header-info">
+			<h1 class="tpl-title">Templates</h1>
+			<p class="tpl-subtitle">Deploy preconfigured app stacks.</p>
+		</div>
+		<div class="tpl-header-actions">
+			<Button
+				variant="primary"
+				icon={Plus}
+				href="/{orgSlug}/workspaces/{wsSlug}/projects/{projectSlug}/templates/new"
+				>Create template</Button
+			>
+		</div>
+	</div>
+
+	{#if loading}
+		<Skeleton>{@render stats(SAMPLE)}</Skeleton>
+	{:else if !error}
+		{@render stats(templates)}
+	{/if}
+
+	<div class="tpl-section-header">
+		<h2 class="tpl-section-title">Browse templates</h2>
+		<div class="tpl-toolbar">
+			<div class="tpl-search-wrap" bind:this={searchBox}>
+				<Icon icon={Search} text="body" class="tpl-search-icon" />
+				<input
+					type="search"
+					placeholder="Search templates"
+					class="tpl-search"
+					bind:value={search}
+				/>
+			</div>
+		</div>
+	</div>
+
+	{#if loading}
+		<Skeleton>
+			<div class="tpl-categories">
+				<span class="tpl-cat-btn">All</span>
+				{#each sampleCategories as cat (cat)}
+					<span class="tpl-cat-btn">{cat}</span>
+				{/each}
+			</div>
+		</Skeleton>
+	{:else if templates.length}
+		{@render pills(categories())}
 	{/if}
 
 	{#if loading}
-		<div
-			class="skeleton"
-			style="height: 0.8125rem; width: 6rem; margin-bottom: var(--space-4);"
-		></div>
-		<div class="tpl-header">
-			<div class="tpl-header-info">
-				<div
-					class="skeleton"
-					style="height: 1.5rem; width: 10rem; margin-bottom: var(--space-2);"
-				></div>
-				<div class="skeleton" style="height: 0.875rem; width: 24rem;"></div>
-			</div>
-			<div class="tpl-header-actions">
-				<div
-					class="skeleton"
-					style="height: var(--space-8); width: 7rem; border-radius: var(--radius-control); corner-shape: var(--corner-capsule);"
-				></div>
-			</div>
-		</div>
-		<div class="tpl-filters">
-			<div
-				class="skeleton"
-				style="height: var(--row-menu); width: 100%; border-radius: var(--radius-control); corner-shape: var(--corner-capsule);"
-			></div>
-			<div style="display: flex; gap: var(--gap-related);">
-				{#each Array(4) as _, i (i)}
-					<div
-						class="skeleton h-7"
-						style="width: 4rem; border-radius: var(--radius-control); corner-shape: var(--corner-capsule);"
-					></div>
+		<span class="sr-only" role="status">Loading templates</span>
+		<Skeleton>
+			<div class="tpl-grid">
+				{#each SAMPLE as template (template.id)}
+					<div class="tpl-card">{@render face(template)}</div>
 				{/each}
 			</div>
-		</div>
-		<div class="tpl-grid">
-			{#each Array(6) as _, i (i)}
-				<div class="tpl-card" style="pointer-events: none;">
-					<div class="tpl-card-top">
-						<div
-							class="skeleton"
-							style="width: 2.75rem; height: 2.75rem; border-radius: calc(var(--radius-tile) * var(--corner-scale)); corner-shape: var(--corner);"
-						></div>
-						<div
-							class="skeleton"
-							style="height: 1.25rem; width: 3.5rem; border-radius: var(--radius-pill);"
-						></div>
-					</div>
-					<div class="tpl-card-body">
-						<div class="skeleton" style="height: 0.9375rem; width: 60%;"></div>
-						<div class="skeleton" style="height: 0.8125rem; width: 90%;"></div>
-						<div class="skeleton" style="height: 0.8125rem; width: 70%;"></div>
-					</div>
-					<div class="tpl-card-tags">
-						{#each Array(3) as _, i (i)}
-							<div
-								class="skeleton"
-								style="height: 1.125rem; width: 3rem; border-radius: var(--radius-mark); corner-shape: var(--corner-capsule);"
-							></div>
-						{/each}
-					</div>
-				</div>
-			{/each}
-		</div>
-	{:else}
-		<button
-			onclick={() => goto(`/${orgSlug}/workspaces/${wsSlug}/projects/${projectSlug}`)}
-			class="tpl-back"
-		>
-			<Icon icon={ArrowLeft} text="body" />
-			Back to project
-		</button>
-
-		<div class="tpl-header">
-			<div class="tpl-header-info">
-				<h1 class="tpl-title">Templates</h1>
-				<p class="tpl-subtitle">Deploy preconfigured app stacks.</p>
-			</div>
-			<div class="tpl-header-actions">
-				<Button
-					variant="primary"
-					icon={Plus}
-					href="/{orgSlug}/workspaces/{wsSlug}/projects/{projectSlug}/templates/new"
-					>Create template</Button
-				>
-			</div>
-		</div>
-
-		<div class="tpl-stats">
-			<div class="tpl-stat">
-				<Icon icon={Package} text="body" />
-				<span class="tpl-stat-value">{templates.length}</span>
-				<span class="tpl-stat-label">Available</span>
-			</div>
-			{#if templates.filter((t) => t.isBuiltIn).length}
-				<div class="tpl-stat">
-					<Icon icon={LayoutTemplate} text="body" />
-					<span class="tpl-stat-value">{templates.filter((t) => t.isBuiltIn).length}</span>
-					<span class="tpl-stat-label">Built-in</span>
-				</div>
-			{/if}
-			{#if categories().length}
-				<div class="tpl-stat">
-					<span class="tpl-stat-value">{categories().length}</span>
-					<span class="tpl-stat-label">Categories</span>
-				</div>
-			{/if}
-		</div>
-
-		<div class="tpl-section-header">
-			<h2 class="tpl-section-title">Browse templates</h2>
-			<div class="tpl-toolbar">
-				<div class="tpl-search-wrap">
-					<Icon icon={Search} text="body" class="tpl-search-icon" />
-					<input
-						type="search"
-						placeholder="Search templates"
-						class="tpl-search"
-						bind:value={search}
-					/>
-				</div>
-			</div>
-		</div>
-
-		<div class="tpl-categories">
-			<button
-				class="tpl-cat-btn"
-				class:tpl-cat-active={!selectedCategory}
-				onclick={() => (selectedCategory = null)}
+		</Skeleton>
+	{:else if error}
+		<EmptyState
+			kind="error"
+			title="Couldn't load templates"
+			description={error}
+			onretry={fetchTemplates}
+		/>
+	{:else if !templates.length}
+		<EmptyState title="No templates yet">
+			{#snippet icon()}<Icon icon={LayoutTemplate} />{/snippet}
+			<Button
+				variant="primary"
+				href="/{orgSlug}/workspaces/{wsSlug}/projects/{projectSlug}/templates/new"
+				>Create template</Button
 			>
-				All
-			</button>
-			{#each categories() as cat (cat)}
-				<button
-					class="tpl-cat-btn"
-					class:tpl-cat-active={selectedCategory === cat}
-					style={selectedCategory === cat
-						? `background-color: ${getCategoryColor(cat)}; border-color: ${getCategoryColor(cat)};`
-						: ''}
-					onclick={() => (selectedCategory = selectedCategory === cat ? null : cat)}
-				>
-					{cat}
-				</button>
-			{/each}
-		</div>
-
-		{#if filteredTemplates.length === 0}
-			<Reveal still={moves.still}>
-				<div class="tpl-empty">
-					<Icon icon={LayoutTemplate} box={64} style="color: var(--surface-muted)" />
-					<p>No templates found</p>
-				</div>
-			</Reveal>
-		{:else}
-			<Reveal still={moves.still}>
-				<div class="tpl-grid" {@attach moves.reflow} {@attach group('dim')}>
-					{#each filteredTemplates as template (template.id)}
-						{@const Mark = getIconForTemplate(template.icon)}
-						<a
-							in:moves.arrive
-							out:moves.depart
-							{@attach lift('card')}
-							href="/{orgSlug}/workspaces/{wsSlug}/projects/{projectSlug}/templates/deploy/{template.id}"
-							class="tpl-card"
-						>
-							<div class="tpl-card-top">
-								<div
-									data-tile
-									class="tpl-card-icon"
-									style="background-color: color-mix(in srgb, {getCategoryColor(
-										template.category
-									)} 12%, transparent)"
-								>
-									<Icon icon={Mark} box={44} style="color: {getCategoryColor(template.category)}" />
-								</div>
-								<div class="tpl-card-top-right">
-									{#if template.category}
-										<span
-											class="tpl-card-badge"
-											style="background-color: color-mix(in srgb, {getCategoryColor(
-												template.category
-											)} 15%, transparent); color: {getCategoryColor(template.category)}"
-										>
-											{template.category}
-										</span>
-									{/if}
-									{#if !template.isBuiltIn}
-										<button
-											class="tpl-card-delete"
-											onclick={(e) => confirmDelete(template, e)}
-											{@attach tip('Delete template')}
-										>
-											<Icon icon={Trash2} text="footnote" />
-										</button>
-									{/if}
-								</div>
-							</div>
-							<div class="tpl-card-body">
-								<span class="tpl-card-name">{template.displayName}</span>
-								{#if template.description}
-									<p class="tpl-card-desc">{template.description}</p>
-								{/if}
-							</div>
-							{#if template.tags.length}
-								<div class="tpl-card-tags">
-									{#each template.tags.slice(0, 4) as tag (tag)}
-										<span class="tpl-card-tag">{tag}</span>
-									{/each}
-								</div>
-							{/if}
-						</a>
-					{/each}
-				</div>
-			</Reveal>
-		{/if}
+		</EmptyState>
+	{:else if filteredTemplates.length === 0}
+		<Reveal still={moves.still}>
+			<EmptyState
+				kind="filtered"
+				title={search.trim()
+					? `No templates match “${search.trim()}”`
+					: 'No templates in this category'}
+				clearLabel={selectedCategory ? 'Clear filters' : 'Clear search'}
+				onclear={clearFilters}
+			/>
+		</Reveal>
+	{:else}
+		<Reveal still={moves.still}>
+			<div class="tpl-grid" {@attach moves.reflow} {@attach group('dim')}>
+				{#each filteredTemplates as template (template.id)}
+					<a
+						in:moves.arrive
+						out:moves.depart
+						{@attach lift('card')}
+						href="/{orgSlug}/workspaces/{wsSlug}/projects/{projectSlug}/templates/deploy/{template.id}"
+						class="tpl-card"
+					>
+						{@render face(template)}
+					</a>
+				{/each}
+			</div>
+		</Reveal>
 	{/if}
 </div>
 
@@ -503,25 +527,6 @@
 		display: flex;
 		align-items: center;
 		gap: var(--gap-related);
-	}
-
-	.tpl-error {
-		padding: var(--space-3) var(--space-4);
-		border-radius: calc(var(--radius-card) * var(--corner-scale));
-		corner-shape: var(--corner);
-		font-size: var(--text-callout);
-		line-height: var(--lh-callout);
-		background-color: color-mix(in srgb, var(--error-text-color) 10%, transparent);
-		color: var(--error-text-color);
-		border: 1px solid color-mix(in srgb, var(--error-text-color) 25%, transparent);
-		margin-bottom: var(--space-6);
-	}
-
-	.tpl-filters {
-		display: flex;
-		flex-direction: column;
-		gap: var(--gap-row);
-		margin-bottom: var(--space-6);
 	}
 
 	.tpl-search-wrap {
@@ -729,19 +734,5 @@
 		corner-shape: var(--corner-capsule);
 		background-color: color-mix(in srgb, var(--surface-border) 50%, transparent);
 		color: var(--surface-muted);
-	}
-
-	.tpl-empty {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: var(--gap-row);
-		padding: var(--space-16) var(--space-6);
-		color: var(--surface-muted);
-		font-size: var(--text-callout);
-		line-height: var(--lh-callout);
-		border: 1px dashed var(--border-strong);
-		border-radius: calc(var(--radius-card) * var(--corner-scale));
-		corner-shape: var(--corner);
 	}
 </style>

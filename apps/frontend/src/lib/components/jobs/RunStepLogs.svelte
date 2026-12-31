@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
-	import { StepLogs } from '@orchardlabs/ui';
+	import { EmptyState, StepLogs } from '@orchardlabs/ui';
 	import { apiFetch } from '$lib/stores';
 	import { logDisplaySignature } from '$lib/stores/log-display.svelte';
 	import { formatLogText, formatLogTime } from '$lib/utils/format';
@@ -19,6 +19,7 @@
 	let logs = $state('');
 	let loading = $state(false);
 	let loaded = $state(false);
+	let failed = $state(false);
 	let truncated = $state(false);
 	let pollTimer: ReturnType<typeof setInterval> | null = null;
 
@@ -27,12 +28,14 @@
 		loading = true;
 		try {
 			const res = await apiFetch(`/apiv1/job-runs/${runId}/steps/${stepOrder}/logs`);
-			if (res.ok) {
-				const data = await res.json();
-				logs = data.logs ?? '';
-				truncated = Boolean(data.truncated);
-				loaded = true;
-			}
+			if (!res.ok) throw new Error();
+			const data = await res.json();
+			logs = data.logs ?? '';
+			truncated = Boolean(data.truncated);
+			loaded = true;
+			failed = false;
+		} catch {
+			failed = true;
 		} finally {
 			loading = false;
 		}
@@ -50,15 +53,15 @@
 
 	let wasRunning = false;
 	$effect(() => {
-		if (!loaded && !loading) fetchLogs().catch(() => {});
+		if (!loaded && !loading && !failed) fetchLogs();
 		if (running && !pollTimer) {
 			pollTimer = setInterval(() => {
-				fetchLogs().catch(() => {});
+				fetchLogs();
 			}, 2000);
 		} else if (!running && pollTimer) {
 			clearInterval(pollTimer);
 			pollTimer = null;
-			if (wasRunning) fetchLogs().catch(() => {});
+			if (wasRunning) fetchLogs();
 		}
 		wasRunning = running;
 	});
@@ -68,14 +71,23 @@
 	});
 </script>
 
-<StepLogs
-	text={loaded ? output : null}
-	{formatTime}
-	{formatText}
-	{running}
-	{truncated}
-	{loading}
-	onrefresh={() => {
-		fetchLogs().catch(() => {});
-	}}
-/>
+{#if failed && !loaded}
+	<EmptyState
+		kind="error"
+		size="sm"
+		title="Couldn't load this output"
+		onretry={() => (failed = false)}
+	/>
+{:else}
+	<StepLogs
+		text={loaded ? output : null}
+		{formatTime}
+		{formatText}
+		{running}
+		{truncated}
+		{loading}
+		onrefresh={() => {
+			fetchLogs();
+		}}
+	/>
+{/if}

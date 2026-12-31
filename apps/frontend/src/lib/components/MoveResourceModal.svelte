@@ -6,10 +6,11 @@
 		Alert,
 		Button,
 		Dropdown,
+		EmptyState,
 		Field,
 		Input,
 		Dialog,
-		Spinner,
+		Skeleton,
 		type DropdownOption
 	} from '@orchardlabs/ui';
 	import { apiFetch } from '$lib/stores/api';
@@ -49,6 +50,14 @@
 		warnings: MoveWarning[];
 		items?: MovePreviewItem[];
 	}
+
+	const SAMPLE_PROJECT: DropdownOption[] = [{ value: 'sample', label: 'Storefront' }];
+
+	const SAMPLE_ITEMS: MovePreviewItem[] = [
+		{ kind: 'app', label: 'App settings', detail: '1 app' },
+		{ kind: 'env', label: 'Environment variables', detail: '12 variables' },
+		{ kind: 'domain', label: 'Domains', detail: '2 domains' }
+	];
 
 	const ROUTE_PREFIX: Record<MoveResourceType, string> = {
 		deployment: 'deployments',
@@ -91,6 +100,7 @@
 
 	let projects = $state<ProjectOption[]>([]);
 	let loadingProjects = $state(false);
+	let projectsError = $state<string | null>(null);
 	let environments = $state<EnvironmentOption[]>([]);
 	let loadingEnvs = $state(false);
 
@@ -154,10 +164,10 @@
 
 	async function loadProjects() {
 		loadingProjects = true;
-		previewError = null;
+		projectsError = null;
 		try {
 			const res = await apiFetch(`/apiv1/projects?orgId=${encodeURIComponent(organizationId)}`);
-			if (!res.ok) throw new Error('Could not load projects');
+			if (!res.ok) throw new Error("Couldn't load projects");
 			const list = (await res.json()) as ProjectOption[];
 			projects = Array.isArray(list) ? list : [];
 			const firstOther = projects.find((p) => p.id !== currentProjectId);
@@ -169,7 +179,7 @@
 				selectedProjectId = '';
 			}
 		} catch (e: any) {
-			previewError = e?.message || 'Could not load projects';
+			projectsError = e?.message || "Couldn't load projects";
 		} finally {
 			loadingProjects = false;
 		}
@@ -317,13 +327,44 @@
 	});
 </script>
 
+{#snippet summary(items: MovePreviewItem[])}
+	<div class="move-summary">
+		<div class="move-summary-head">Included in this move</div>
+		<ul class="move-items">
+			{#each items as item (`${item.kind}:${item.label}`)}
+				<li class="move-item">
+					<span class="move-item-label">{item.label}</span>
+					{#if item.detail}
+						<span class="move-item-detail">{item.detail}</span>
+					{/if}
+				</li>
+			{/each}
+		</ul>
+	</div>
+{/snippet}
+
 <Dialog bind:open size="md" title="Move {label} to another project">
 	<Stack gap="md">
 		{#if loadingProjects}
-			<div class="move-loading">
-				<Spinner size="sm" />
-				<span class="text-callout text-muted">Loading projects...</span>
-			</div>
+			<Skeleton>
+				<Stack gap="md">
+					<Field label="Destination project">
+						<Dropdown value="sample" options={SAMPLE_PROJECT} size="lg" />
+					</Field>
+					<Field label="Name in destination">
+						<Input value={resourceName} />
+					</Field>
+					{@render summary(SAMPLE_ITEMS)}
+				</Stack>
+			</Skeleton>
+		{:else if projectsError}
+			<EmptyState
+				size="sm"
+				kind="error"
+				title="Couldn't load projects"
+				description={projectsError}
+				onretry={loadProjects}
+			/>
 		{:else if candidateProjects.length === 0}
 			<Alert tone="info">
 				Create another project in this organization before moving {resourceName}.
@@ -362,10 +403,9 @@
 			</Field>
 
 			{#if loadingPreview}
-				<div class="move-loading">
-					<Spinner size="sm" />
-					<span class="text-callout text-muted">Checking what will move...</span>
-				</div>
+				<Skeleton>
+					{@render summary(preview?.items?.length ? preview.items : SAMPLE_ITEMS)}
+				</Skeleton>
 			{:else if previewError}
 				<Alert tone="error">{previewError}</Alert>
 			{:else if preview}
@@ -380,19 +420,7 @@
 				{/if}
 
 				{#if preview.items && preview.items.length > 0}
-					<div class="move-summary">
-						<div class="move-summary-head">Included in this move</div>
-						<ul class="move-items">
-							{#each preview.items as item (`${item.kind}:${item.label}`)}
-								<li class="move-item">
-									<span class="move-item-label">{item.label}</span>
-									{#if item.detail}
-										<span class="move-item-detail">{item.detail}</span>
-									{/if}
-								</li>
-							{/each}
-						</ul>
-					</div>
+					{@render summary(preview.items)}
 				{/if}
 
 				{#each preview.warnings as warning (warning.code)}
@@ -423,13 +451,6 @@
 </Dialog>
 
 <style>
-	.move-loading {
-		display: flex;
-		align-items: center;
-		gap: var(--gap-related);
-		padding: var(--space-2) 0;
-	}
-
 	.move-list {
 		margin: 0;
 		padding-left: var(--space-4);

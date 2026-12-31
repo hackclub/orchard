@@ -18,19 +18,21 @@
 		maxConnections = null,
 		backupsHref,
 		versionHref = undefined,
-		settingsHref = undefined
+		settingsHref = undefined,
+		placeholder = false
 	}: {
 		database: DatabaseDetail;
 		maxConnections?: number | null;
 		backupsHref: string;
 		versionHref?: string;
 		settingsHref?: string;
+		placeholder?: boolean;
 	} = $props();
 
 	let security = $state<DatabaseSecurity | null>(null);
 
 	onMount(async () => {
-		if (database.mode !== 'cnpg') return;
+		if (placeholder || database.mode !== 'cnpg') return;
 		try {
 			const res = await apiFetch(`/apiv1/databases/${database.id}/security`);
 			if (res.ok) security = await res.json();

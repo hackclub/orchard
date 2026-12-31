@@ -10,9 +10,9 @@
 		apiFetch,
 		toasts
 	} from '$lib/stores';
-	import { Loader2, User, ArrowRight, ArrowLeft, Check, Link2, PartyPopper } from '@lucide/svelte';
+	import { User, ArrowRight, ArrowLeft, Check, Link2, PartyPopper } from '@lucide/svelte';
 	import { Avatar } from '$lib/components/ui';
-	import { Button, Field, Input, Icon, GithubMark } from '@orchardlabs/ui';
+	import { Button, Field, Input, Skeleton, Icon, GithubMark } from '@orchardlabs/ui';
 
 	type Step = 'loading' | 'profile' | 'github' | 'done';
 
@@ -219,6 +219,29 @@
 	}
 </script>
 
+{#snippet offer()}
+	<div class="setup-github-info">
+		<p class="setup-github-info-title">With GitHub you can:</p>
+		<ul class="setup-github-info-list">
+			<li>Deploy directly from your repositories</li>
+			<li>Auto-build images from commits</li>
+			<li>View deployment history with commit info</li>
+		</ul>
+	</div>
+
+	<div class="setup-actions setup-actions--stacked">
+		<div class="flex gap-3 w-full">
+			<Button variant="secondary" class="flex-1" onclick={handleGithubSkip}>Skip for now</Button>
+			<Button variant="primary" class="flex-1" onclick={handleLinkGithub}>
+				<Icon icon={Link2} text="body" /> Connect GitHub
+			</Button>
+		</div>
+		<button onclick={handleBack} class="setup-back-link">
+			<Icon icon={ArrowLeft} text="footnote" /> Back
+		</button>
+	</div>
+{/snippet}
+
 <div class="setup-page">
 	<div class="setup-grid"></div>
 
@@ -365,9 +388,7 @@
 							</div>
 
 							{#if checkingGithub}
-								<div class="setup-loading-inline">
-									<Icon icon={Loader2} box={56} class="animate-spin text-primary-600" />
-								</div>
+								<Skeleton>{@render offer()}</Skeleton>
 							{:else if githubLinked}
 								<div class="setup-github-connected">
 									<div class="setup-github-check">
@@ -413,28 +434,7 @@
 									</button>
 								</div>
 							{:else}
-								<div class="setup-github-info">
-									<p class="setup-github-info-title">With GitHub you can:</p>
-									<ul class="setup-github-info-list">
-										<li>Deploy directly from your repositories</li>
-										<li>Auto-build images from commits</li>
-										<li>View deployment history with commit info</li>
-									</ul>
-								</div>
-
-								<div class="setup-actions setup-actions--stacked">
-									<div class="flex gap-3 w-full">
-										<Button variant="secondary" class="flex-1" onclick={handleGithubSkip}>
-											Skip for now
-										</Button>
-										<Button variant="primary" class="flex-1" onclick={handleLinkGithub}>
-											<Icon icon={Link2} text="body" /> Connect GitHub
-										</Button>
-									</div>
-									<button onclick={handleBack} class="setup-back-link">
-										<Icon icon={ArrowLeft} text="footnote" /> Back
-									</button>
-								</div>
+								{@render offer()}
 							{/if}
 						</div>
 					{:else if currentStep === 'done'}
@@ -564,12 +564,6 @@
 
 	.setup-loading {
 		text-align: center;
-		padding: var(--space-16) 0;
-	}
-
-	.setup-loading-inline {
-		display: flex;
-		justify-content: center;
 		padding: var(--space-16) 0;
 	}
 

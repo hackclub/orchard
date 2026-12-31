@@ -3,6 +3,7 @@
 	import { goto } from '$app/navigation';
 	import {
 		apiFetch,
+		organizations,
 		pinnedItems,
 		toasts,
 		subscribeOrgEvents,
@@ -23,8 +24,7 @@
 		RotateCw,
 		LayoutGrid,
 		List,
-		ChevronDown,
-		Sprout
+		ChevronDown
 	} from '@lucide/svelte';
 	import { onDestroy, untrack } from 'svelte';
 	import { SvelteMap, SvelteSet } from 'svelte/reactivity';
@@ -48,7 +48,11 @@
 	import ProjectGroup from '$lib/components/patterns/ProjectGroup.svelte';
 	import EntityCard from '$lib/components/patterns/EntityCard.svelte';
 	import EntityLine from '$lib/components/patterns/EntityLine.svelte';
-	import { recentBuilds as toRecentBuilds, type BuildItem } from '$lib/components/patterns/builds';
+	import {
+		recentBuilds as toRecentBuilds,
+		sampleBuilds,
+		type BuildItem
+	} from '$lib/components/patterns/builds';
 	import {
 		NEW_KINDS,
 		defaultProjectSlug,
@@ -76,8 +80,11 @@
 	let currentOrgRole = $state<'owner' | 'admin' | 'member' | 'guest' | null>(null);
 	let isSyntheticMembership = $state(false);
 	let joiningOrg = $state(false);
-	const canCreateProjects = $derived(currentOrgRole !== null && currentOrgRole !== 'guest');
 	let loading = $state(true);
+	const role = $derived(
+		loading ? ($organizations.find((o) => o.slug === orgSlug)?.myRole ?? null) : currentOrgRole
+	);
+	const canCreateProjects = $derived(role !== null && role !== 'guest');
 	let buildsLoading = $state(true);
 	let orgId = $state<string | null>(null);
 	let retrying = $state(false);
@@ -441,6 +448,7 @@
 	}
 
 	let searchQuery = $state('');
+	let searchBox = $state<HTMLElement>();
 	const pinnedIds = new SvelteSet<string>();
 	$effect(() => {
 		const next = new Set($pinnedItems.filter((i) => i.type === 'deployment').map((i) => i.id));
@@ -626,6 +634,39 @@
 		goto(newHref(id as NewKind, orgSlug, newProjectSlug));
 	}
 
+	const SAMPLE_AT = '2026-01-01T00:00:00Z';
+	const sampleProject = (name: string) => ({
+		id: name,
+		name,
+		slug: `sample-${name.toLowerCase()}`,
+		organizationId: 'sample'
+	});
+	const SAMPLE: Group[] = ['Storefront', 'Billing', 'Website', 'Tools'].map((name) => ({
+		...sampleProject(name),
+		deps: ['web', 'worker', 'api'].map((app) => ({
+			id: `sample-${name}-${app}`,
+			name: app,
+			status: 'running',
+			buildStatus: 'success',
+			githubBranch: 'main',
+			updatedAt: SAMPLE_AT,
+			replicas: 1,
+			ingresses: [],
+			project: sampleProject(name)
+		})),
+		dbs: [
+			{
+				id: `sample-${name}-db`,
+				name: 'postgres',
+				dbName: 'postgres',
+				status: 'running',
+				updatedAt: SAMPLE_AT,
+				project: sampleProject(name)
+			}
+		]
+	}));
+	const SAMPLE_BUILDS = sampleBuilds(resourceStatus('running'), ['web', 'worker', 'api', 'docs']);
+
 	function togglePin(d: DeploymentSummary) {
 		pinnedItems.toggle({
 			id: d.id,
@@ -689,11 +730,13 @@
 {#snippet side()}
 	<div class="side">
 		<NeedsAttention items={attentionItems(failing)} />
-		{#if builds.length}<RecentBuilds
-				builds={toRecentBuilds(builds)}
-				meta="Today"
-				mark={projectMark}
-			/>{/if}
+		{#if loading || buildsLoading}
+			<Skeleton>
+				<RecentBuilds builds={SAMPLE_BUILDS} meta="Today" mark={projectMark} />
+			</Skeleton>
+		{:else if builds.length}
+			<RecentBuilds builds={toRecentBuilds(builds)} meta="Today" mark={projectMark} />
+		{/if}
 	</div>
 {/snippet}
 
@@ -764,7 +807,34 @@
 	{/if}
 {/snippet}
 
-<Page title="Your apps" width="wide" aside={loading || loadError ? undefined : side}>
+{#snippet projectList(list: Group[], sample: boolean)}
+	<div class="projects" class:projects--compact={compact}>
+		{#each list as g, i (g.id)}
+			{@const meta = projectMetas.get(g.id)}
+			<ProjectGroup
+				name={g.name}
+				href="/{orgSlug}/projects/{g.slug}"
+				image={isUrl(meta?.icon) ? meta?.icon : null}
+				background={$projectGradientEnabled ? (meta?.backgroundImage ?? null) : null}
+				owner={meta?.owner?.username ?? undefined}
+				counts={counts(g)}
+				updatedAt={meta?.activityAt ?? latest(g)}
+				summary={summary(g)}
+				onNew={canCreateProjects ? () => goto(`/${orgSlug}/new?projectSlug=${g.slug}`) : undefined}
+				bind:expanded={
+					() => (sample ? i === 0 : isExpanded(g.id, i)), (v) => !sample && setExpanded(g.id, v)
+				}
+				density={compact ? 'compact' : 'regular'}
+				layout={compact ? 'lines' : 'dense'}
+			>
+				{#each g.deps as d (d.id)}{@render deploymentCard(d)}{/each}
+				{#each g.dbs as db (db.id)}{@render databaseCard(db)}{/each}
+			</ProjectGroup>
+		{/each}
+	</div>
+{/snippet}
+
+<Page title="Your apps" width="wide" aside={loadError ? undefined : side}>
 	{#snippet tools()}
 		<SegmentedControl
 			label="Project density"
@@ -779,7 +849,9 @@
 		/>
 	{/snippet}
 	{#snippet actions()}
-		<SearchField placeholder="Search apps" shortcut="/" bind:value={searchQuery} />
+		<div class="search" bind:this={searchBox}>
+			<SearchField placeholder="Search apps" shortcut="/" bind:value={searchQuery} />
+		</div>
 		{#if $isSuperAdmin && isSyntheticMembership}
 			<Button variant="secondary" loading={joiningOrg} onclick={joinOrganization}>
 				Join organization
@@ -795,55 +867,39 @@
 	{/snippet}
 
 	{#if loading}
-		<div class="projects">
-			{#each [0, 1, 2, 3] as i (i)}<Skeleton height="4.5rem" rounded="1.125rem" />{/each}
-		</div>
+		<Skeleton>{@render projectList(SAMPLE, true)}</Skeleton>
 	{:else if loadError}
 		<EmptyState
-			title="Your apps didn't load"
+			kind="error"
+			title="Couldn't load your apps"
 			description={loadError.status === 403
 				? "You aren't a member of this organization."
 				: loadError.message}
 		>
 			<Button variant="secondary" loading={retrying} onclick={retryOverview}>Try again</Button>
 		</EmptyState>
+	{:else if projectGroups.length === 0 && searchQuery.trim()}
+		<EmptyState
+			kind="filtered"
+			title="No matching apps"
+			clearLabel="Clear search"
+			onclear={() => {
+				searchQuery = '';
+				searchBox?.querySelector('input')?.focus();
+			}}
+		/>
 	{:else if projectGroups.length === 0}
 		<EmptyState
-			title={searchQuery ? `Nothing matches “${searchQuery}”` : 'Nothing deployed yet'}
-			description={searchQuery
-				? 'Try a project, app or domain name.'
-				: 'Deploy a repo, an image or a database to get started.'}
+			title="No apps yet"
+			description="Deploy a repo, an image or a database to get started."
 		>
-			{#snippet icon()}<Icon icon={Sprout} />{/snippet}
-			{#if !searchQuery && canCreateProjects}
+			{#snippet icon()}<Icon icon={Box} />{/snippet}
+			{#if canCreateProjects}
 				<Button variant="primary" href="/{orgSlug}/new">Deploy an app</Button>
 			{/if}
 		</EmptyState>
 	{:else}
-		<div class="projects" class:projects--compact={compact}>
-			{#each visibleProjectGroups as g, i (g.id)}
-				{@const meta = projectMetas.get(g.id)}
-				<ProjectGroup
-					name={g.name}
-					href="/{orgSlug}/projects/{g.slug}"
-					image={isUrl(meta?.icon) ? meta?.icon : null}
-					background={$projectGradientEnabled ? (meta?.backgroundImage ?? null) : null}
-					owner={meta?.owner?.username ?? undefined}
-					counts={counts(g)}
-					updatedAt={meta?.activityAt ?? latest(g)}
-					summary={summary(g)}
-					onNew={canCreateProjects
-						? () => goto(`/${orgSlug}/new?projectSlug=${g.slug}`)
-						: undefined}
-					bind:expanded={() => isExpanded(g.id, i), (v) => setExpanded(g.id, v)}
-					density={compact ? 'compact' : 'regular'}
-					layout={compact ? 'lines' : 'dense'}
-				>
-					{#each g.deps as d (d.id)}{@render deploymentCard(d)}{/each}
-					{#each g.dbs as db (db.id)}{@render databaseCard(db)}{/each}
-				</ProjectGroup>
-			{/each}
-		</div>
+		{@render projectList(visibleProjectGroups, false)}
 		{#if hiddenProjectCount > 0}
 			<div class="more">
 				<Button variant="ghost" icon={ChevronDown} onclick={() => (visibleCount += PROJECTS_STEP)}>
@@ -855,6 +911,9 @@
 </Page>
 
 <style>
+	.search {
+		display: contents;
+	}
 	.side {
 		display: flex;
 		flex-direction: column;

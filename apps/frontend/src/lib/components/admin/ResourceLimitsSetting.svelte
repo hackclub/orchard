@@ -13,8 +13,10 @@
 		ToggleRow,
 		FieldGrid,
 		SettingRow,
-		SettingsList
+		SettingsList,
+		EmptyState
 	} from '@orchardlabs/ui';
+	import DataPane from '$lib/components/ui/DataPane.svelte';
 	import {
 		formatCpu,
 		formatMemory,
@@ -49,7 +51,21 @@
 	}
 	type Draft = { memory: string; cpu: string };
 
+	const SAMPLE: State = {
+		value: 'on',
+		dbValue: 'on',
+		envOverride: null,
+		affected: { apps: 0, databases: 0 },
+		stale: { apps: 0, databases: 0 },
+		fallback: {
+			app: { cpuMilli: 1000, memoryBytes: 512 * MIB },
+			database: { cpuMilli: 1000, memoryBytes: 1024 * MIB }
+		},
+		organizations: []
+	};
+
 	let state = $state<State | null>(null);
+	let failed: string | null = $state(null);
 	let saving = $state(false);
 	let dialog = $state<Mode | null>(null);
 	let drafts = $state<Record<string, Draft>>({});
@@ -117,11 +133,13 @@
 	});
 
 	async function load() {
+		failed = null;
 		try {
 			const res = await apiFetch('/apiv1/admin/instance-settings/resource-limits');
-			if (res.ok) state = await res.json();
-		} catch {
-			state = null;
+			if (!res.ok) throw new Error(`The server answered ${res.status}.`);
+			state = await res.json();
+		} catch (e) {
+			failed = e instanceof Error ? e.message : 'Request failed';
 		}
 	}
 
@@ -207,49 +225,62 @@
 	const moves = rowMotion();
 </script>
 
-{#if state}
-	<Card
-		title="Resource limits"
-		description="Choose whether apps and databases are held to a limit on this server."
-	>
-		<div class="body">
-			<SettingsList>
-				{#if state.envOverride !== null}
-					<SettingRow label="Limit apps and databases">
-						{#snippet hint()}
-							Pinned to <code>{state?.envOverride}</code> by the
-							<code>INSTANCE_RESOURCE_LIMITS</code> environment variable.
-						{/snippet}
-						<Badge>env override</Badge>
-					</SettingRow>
-					{#if change}
-						<div>
-							<SettingCommand {change} />
-						</div>
+<Card
+	title="Resource limits"
+	description="Choose whether apps and databases are held to a limit on this server."
+>
+	<DataPane data={state} sample={SAMPLE} error={failed} label="Loading resource limits">
+		{#snippet children(state)}
+			<div class="body">
+				<SettingsList>
+					{#if state.envOverride !== null}
+						<SettingRow label="Limit apps and databases">
+							{#snippet hint()}
+								Pinned to <code>{state?.envOverride}</code> by the
+								<code>INSTANCE_RESOURCE_LIMITS</code> environment variable.
+							{/snippet}
+							<Badge>env override</Badge>
+						</SettingRow>
+						{#if change}
+							<div>
+								<SettingCommand {change} />
+							</div>
+						{/if}
+					{:else}
+						<ToggleRow
+							bind:checked={toggled}
+							label="Limit apps and databases"
+							hint={state.value === 'on'
+								? 'Apps and databases get their own limits or the organization default.'
+								: "Apps and databases can use all of this server's resources."}
+							disabled={saving}
+							onchange={() => openDialog(state?.value === 'on' ? 'off' : 'on')}
+						/>
 					{/if}
-				{:else}
-					<ToggleRow
-						bind:checked={toggled}
-						label="Limit apps and databases"
-						hint={state.value === 'on'
-							? 'Apps and databases get their own limits or the organization default.'
-							: "Apps and databases can use all of this server's resources."}
-						disabled={saving}
-						onchange={() => openDialog(state?.value === 'on' ? 'off' : 'on')}
-					/>
+				</SettingsList>
+				{#if notice}
+					<Alert tone="info" title="Restart to apply">
+						{notice}
+						{#snippet actions()}
+							<Button size="sm" variant="ghost" onclick={dismiss}>Dismiss</Button>
+						{/snippet}
+					</Alert>
 				{/if}
-			</SettingsList>
-			{#if notice}
-				<Alert tone="info" title="Restart to apply">
-					{notice}
-					{#snippet actions()}
-						<Button size="sm" variant="ghost" onclick={dismiss}>Dismiss</Button>
-					{/snippet}
-				</Alert>
-			{/if}
-		</div>
-	</Card>
+			</div>
+		{/snippet}
+		{#snippet errorMessage()}
+			<EmptyState
+				kind="error"
+				size="sm"
+				title="Couldn't load resource limits"
+				description={failed ?? undefined}
+				onretry={load}
+			/>
+		{/snippet}
+	</DataPane>
+</Card>
 
+{#if state}
 	<Dialog
 		bind:open={
 			() => dialog === 'off',

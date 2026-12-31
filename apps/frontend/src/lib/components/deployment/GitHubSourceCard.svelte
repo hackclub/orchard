@@ -7,6 +7,7 @@
 		Badge,
 		Button,
 		Card,
+		EmptyState,
 		FormActions,
 		SearchPicker,
 		SettingsList,
@@ -137,6 +138,11 @@
 		} finally {
 			loadingRepos = false;
 		}
+	}
+
+	function retryRepositories() {
+		reposFetched = false;
+		void fetchRepositories();
 	}
 
 	async function loadBranches(owner: string, repo: string, preferred?: string) {
@@ -361,10 +367,14 @@
 								{#if privateRepos.has(option.value)}<Badge tone="neutral">Private</Badge>{/if}
 							{/snippet}
 							{#snippet empty()}
-								{#if loadingRepos}
-									Loading your repositories
-								{:else if reposError}
-									{reposError}
+								{#if reposError}
+									<EmptyState
+										size="sm"
+										kind="error"
+										title="Couldn't load your repositories"
+										description={reposError}
+										onretry={retryRepositories}
+									/>
 								{:else}
 									Search your repos, or paste owner/repo or a GitHub URL
 								{/if}

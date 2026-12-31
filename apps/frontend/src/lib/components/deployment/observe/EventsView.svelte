@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { CircleCheck, Info, OctagonX, TriangleAlert } from '@lucide/svelte';
+	import { CircleCheck, Info, OctagonX, ScrollText, TriangleAlert } from '@lucide/svelte';
 	import {
 		Button,
 		EmptyState,
@@ -35,6 +35,22 @@
 
 	let open = $state<string | null>(null);
 	let mounted = $state<string[]>([]);
+
+	const SAMPLE: TimelineItem[] = ['sample-a', 'sample-b', 'sample-c'].map((key) => ({
+		kind: 'killed',
+		key,
+		at: Date.now(),
+		item: {
+			entryId: key,
+			pod: 'sample-app-00000',
+			container: 'sample',
+			reason: 'OOMKilled',
+			exitCode: 137,
+			finishedAt: null,
+			capturedAt: ''
+		}
+	}));
+	const SAMPLE_OUTPUT = Array(8).fill('A line of output from the container').join('\n');
 
 	const TONE: Record<string, StatusKind> = {
 		critical: 'error',
@@ -102,31 +118,21 @@
 	}
 </script>
 
-{#if events.error && !events.loaded}
-	<EmptyState title="Couldn't load events" description={events.error}>
-		{#snippet icon()}<Icon icon={TriangleAlert} />{/snippet}
-		<Button variant="secondary" onclick={refresh}>Retry</Button>
-	</EmptyState>
-{:else if !events.loaded}
-	<List label="Loading events">
-		{#each [0, 1, 2] as i (i)}
-			<div class="skeleton-row">
-				<Skeleton width="2rem" height="2rem" rounded="0.625rem" />
-				<div class="skeleton-text">
-					<Skeleton width="36%" height="0.875rem" />
-					<Skeleton width="22%" height="0.75rem" />
-				</div>
-			</div>
-		{/each}
-	</List>
-{:else if events.items.length === 0}
-	<EmptyState title="No crashes or Kubernetes warnings">
-		{#snippet icon()}<Icon icon={CircleCheck} />{/snippet}
-		<Button variant="secondary" loading={events.loading} onclick={refresh}>Check again</Button>
-	</EmptyState>
-{:else}
+{#snippet output(logs: string)}
+	<div class="captured">
+		<div class="captured-head">
+			<span>Last output before it stopped</span>
+			<CopyButton value={logs} label="Copy output" />
+		</div>
+		<div class="captured-body">
+			<LogViewer lines={ansiLogLines(logs)} surface="dark" />
+		</div>
+	</div>
+{/snippet}
+
+{#snippet timeline(items: TimelineItem[])}
 	<List label="Events">
-		{#each events.items as row (row.key)}
+		{#each items as row (row.key)}
 			{@const d = describe(row)}
 			{@const expanded = open === row.key}
 			<ListRow title={d.title} onclick={() => toggle(row)} selected={expanded}>
@@ -148,19 +154,13 @@
 						{#if row.kind === 'killed'}
 							{@const logs = events.captured[row.item.entryId]}
 							{#if events.capturing === row.item.entryId || logs === undefined}
-								<Skeleton height="6rem" rounded="0.75rem" />
+								<Skeleton>{@render output(SAMPLE_OUTPUT)}</Skeleton>
 							{:else if logs}
-								<div class="captured">
-									<div class="captured-head">
-										<span>Last output before it stopped</span>
-										<CopyButton value={logs} label="Copy output" />
-									</div>
-									<div class="captured-body">
-										<LogViewer lines={ansiLogLines(logs)} surface="dark" />
-									</div>
-								</div>
+								{@render output(logs)}
 							{:else}
-								<p class="quiet">Nothing was captured before it stopped</p>
+								<EmptyState size="sm" title="No output captured">
+									{#snippet icon()}<Icon icon={ScrollText} />{/snippet}
+								</EmptyState>
 							{/if}
 						{:else}
 							{@const human = humanizeWarning(row.item.message ?? '')}
@@ -172,6 +172,25 @@
 			{/if}
 		{/each}
 	</List>
+{/snippet}
+
+{#if events.error && !events.loaded}
+	<EmptyState
+		kind="error"
+		title="Couldn't load events"
+		description={events.error}
+		onretry={refresh}
+	/>
+{:else if !events.loaded}
+	<span class="sr-only" role="status">Loading events</span>
+	<Skeleton>{@render timeline(SAMPLE)}</Skeleton>
+{:else if events.items.length === 0}
+	<EmptyState title="No crashes or Kubernetes warnings">
+		{#snippet icon()}<Icon icon={CircleCheck} />{/snippet}
+		<Button variant="secondary" loading={events.loading} onclick={refresh}>Check again</Button>
+	</EmptyState>
+{:else}
+	{@render timeline(events.items)}
 {/if}
 
 <style>
@@ -226,25 +245,5 @@
 		line-height: var(--lh-caption);
 		color: var(--text-muted);
 		overflow-wrap: anywhere;
-	}
-	.quiet {
-		margin: 0;
-		font-size: var(--text-callout);
-		color: var(--text-muted);
-	}
-	.skeleton-row {
-		display: flex;
-		align-items: center;
-		gap: var(--gap-row);
-		padding: var(--space-2) var(--space-4);
-	}
-	.skeleton-row + .skeleton-row {
-		box-shadow: inset 0 1px 0 var(--border-default);
-	}
-	.skeleton-text {
-		display: flex;
-		flex: 1;
-		flex-direction: column;
-		gap: var(--gap-related);
 	}
 </style>

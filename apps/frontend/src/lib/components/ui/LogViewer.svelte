@@ -27,12 +27,18 @@
 		MenuItem,
 		Popover,
 		SegmentedControl,
+		Skeleton,
 		Spinner,
 		Tooltip,
 		tip,
 		Icon
 	} from '@orchardlabs/ui';
 	import { fade, scale } from '$lib/utils/transitions';
+
+	const WAITING = Array.from(
+		{ length: 32 },
+		(_, i) => `${[46, 62, 38, 54, 30, 58, 42, 50][i % 8]}%`
+	);
 
 	let {
 		lines,
@@ -703,9 +709,19 @@
 		</div>
 	{/if}
 	{#if loading && lines.length === 0}
-		<div class="lv-empty">
-			<Spinner size={16} />
-			<span>Loading logs</span>
+		<div class="lv-waiting">
+			<span class="sr-only" role="status">Loading logs</span>
+			{#each WAITING as width, i (i)}
+				<div class="lv-bones">
+					<Skeleton
+						width="4.5rem"
+						height="0.5625rem"
+						rounded="var(--radius-pill)"
+						class="shrink-0"
+					/>
+					<Skeleton {width} height="0.5625rem" rounded="var(--radius-pill)" />
+				</div>
+			{/each}
 		</div>
 	{:else if lines.length && !visible.length}
 		<div class="lv-empty">
@@ -1050,6 +1066,18 @@
 			opacity: 0;
 			scale: var(--grow-start);
 		}
+	}
+	.lv-waiting {
+		flex: 1;
+		min-height: 6rem;
+		contain: size;
+		overflow: hidden;
+	}
+	.lv-bones {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+		height: 1.125rem;
 	}
 	.lv-empty {
 		display: flex;

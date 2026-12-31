@@ -34,12 +34,15 @@
 		logsPrevious = $bindable(false),
 		killedList = [],
 		killedLoading = false,
+		killedError = null,
 		killedLogs = {},
 		killedLogsLoading = null,
+		killedLogsFailed = [],
 		expandedKilled = null,
 		onFetchLogs,
 		onFetchKilled,
 		onToggleKilled,
+		onRetryKilledLogs,
 		onOpenSqlShell,
 		sqlShellOpening = false,
 		onCloseTerminalTab,
@@ -68,12 +71,15 @@
 			finishedAt: string | null;
 		}[];
 		killedLoading?: boolean;
+		killedError?: string | null;
 		killedLogs?: Record<string, string>;
 		killedLogsLoading?: string | null;
+		killedLogsFailed?: string[];
 		expandedKilled?: string | null;
 		onFetchLogs: () => void | Promise<void>;
 		onFetchKilled?: () => void;
 		onToggleKilled?: (entryId: string) => void;
+		onRetryKilledLogs?: (entryId: string) => void;
 		onOpenSqlShell: () => void | Promise<void>;
 		sqlShellOpening?: boolean;
 		onCloseTerminalTab: (id: string) => void;
@@ -193,7 +199,9 @@
 		<EmptyState
 			title="Terminal needs a dedicated database"
 			description="Shared databases don't have their own terminal."
-		/>
+		>
+			{#snippet icon()}<Icon icon={SquareTerminal} />{/snippet}
+		</EmptyState>
 	</div>
 {:else}
 	<Console
@@ -309,25 +317,25 @@
 				onLoadEarlier={loadEarlier}
 			>
 				{#snippet empty()}
-					<div class="quiet">
-						<Icon icon={SquareTerminal} text="body" />
-						<span
-							>{selectedName
-								? 'No output yet'
-								: 'Waiting for the Postgres pod to be scheduled'}</span
-						>
-					</div>
+					<EmptyState
+						title={selectedName ? 'No output yet' : 'Waiting for the Postgres pod to be scheduled'}
+					>
+						{#snippet icon()}<Icon icon={SquareTerminal} />{/snippet}
+					</EmptyState>
 				{/snippet}
 			</LogViewer>
 		{:else if activeConsoleTab === 'killed'}
 			<ConsoleKilled
 				list={killedList}
 				loading={killedLoading}
+				error={killedError}
 				logs={killedLogs}
 				logsLoading={killedLogsLoading}
+				failedLogs={killedLogsFailed}
 				expanded={expandedKilled}
 				onToggle={onToggleKilled}
 				onRefresh={onFetchKilled}
+				onRetryLogs={onRetryKilledLogs}
 				{podShortName}
 			/>
 		{/if}
@@ -382,14 +390,5 @@
 		min-width: 0;
 		overflow-x: clip;
 		text-overflow: ellipsis;
-	}
-	.quiet {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: var(--gap-related);
-		padding: var(--space-12) var(--space-4);
-		color: var(--console-faint);
-		font-size: var(--text-callout);
 	}
 </style>

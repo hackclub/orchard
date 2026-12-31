@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { CircleCheck, OctagonX } from '@lucide/svelte';
+	import { CircleCheck, OctagonX, SquareTerminal } from '@lucide/svelte';
 	import {
 		Button,
 		EmptyState,
@@ -30,20 +30,26 @@
 	let {
 		list,
 		loading,
+		error = null,
 		logs,
 		logsLoading,
+		failedLogs = [],
 		expanded,
 		onToggle,
 		onRefresh,
+		onRetryLogs,
 		podShortName
 	}: {
 		list: Killed[];
 		loading: boolean;
+		error?: string | null;
 		logs: Record<string, string>;
 		logsLoading: string | null;
+		failedLogs?: string[];
 		expanded: string | null;
 		onToggle?: (entryId: string) => void;
 		onRefresh?: () => void;
+		onRetryLogs?: (entryId: string) => void;
 		podShortName: (name: string) => string;
 	} = $props();
 
@@ -53,6 +59,15 @@
 		warning: 'warning',
 		info: 'neutral'
 	};
+
+	const SAMPLE: Killed[] = [1, 2, 3].map((n) => ({
+		entryId: `sample-${n}`,
+		pod: 'postgres-1',
+		container: 'postgres',
+		reason: 'OOMKilled',
+		exitCode: 137,
+		finishedAt: new Date(Date.now() - n * 3_600_000).toISOString()
+	}));
 
 	let mounted = $state<string[]>([]);
 
@@ -78,19 +93,40 @@
 	}
 </script>
 
+{#snippet entry(k: Killed, open: boolean)}
+	{@const d = describe(k)}
+	<ListRow title={d.title} onclick={() => onToggle?.(k.entryId)} selected={open}>
+		{#snippet leading()}
+			<ToneTile tone={d.tone} size={32}><Icon icon={OctagonX} /></ToneTile>
+		{/snippet}
+		{#snippet subtitle()}
+			<span class="parts" {@attach tip(() => d.parts.join(' · '))}>{d.parts.join(' · ')}</span>
+		{/snippet}
+		{#snippet trailing()}
+			<span class="when"
+				>{#if k.finishedAt}<RelativeTime date={k.finishedAt} />{/if}</span
+			>
+		{/snippet}
+	</ListRow>
+{/snippet}
+
 <div class="killed">
 	{#if loading && list.length === 0}
-		<List label="Loading killed containers">
-			{#each [0, 1, 2] as i (i)}
-				<div class="skeleton-row">
-					<Skeleton width="2rem" height="2rem" rounded="0.625rem" />
-					<div class="skeleton-text">
-						<Skeleton width="36%" height="0.875rem" />
-						<Skeleton width="22%" height="0.75rem" />
-					</div>
-				</div>
-			{/each}
-		</List>
+		<span class="sr-only" role="status">Loading killed containers</span>
+		<Skeleton>
+			<List>
+				{#each SAMPLE as k (k.entryId)}
+					{@render entry(k, false)}
+				{/each}
+			</List>
+		</Skeleton>
+	{:else if error && list.length === 0}
+		<EmptyState
+			kind="error"
+			title="Couldn't load killed containers"
+			description={error}
+			onretry={() => onRefresh?.()}
+		/>
 	{:else if list.length === 0}
 		<EmptyState title="Nothing was killed in the last 24 hours">
 			{#snippet icon()}<Icon icon={CircleCheck} />{/snippet}
@@ -101,37 +137,33 @@
 	{:else}
 		<List label="Killed in the last 24 hours">
 			{#each list as k (k.entryId)}
-				{@const d = describe(k)}
 				{@const open = expanded === k.entryId}
-				<ListRow title={d.title} onclick={() => onToggle?.(k.entryId)} selected={open}>
-					{#snippet leading()}
-						<ToneTile tone={d.tone} size={32}><Icon icon={OctagonX} /></ToneTile>
-					{/snippet}
-					{#snippet subtitle()}
-						<span class="parts" {@attach tip(() => d.parts.join(' · '))}>{d.parts.join(' · ')}</span
-						>
-					{/snippet}
-					{#snippet trailing()}
-						<span class="when"
-							>{#if k.finishedAt}<RelativeTime date={k.finishedAt} />{/if}</span
-						>
-					{/snippet}
-				</ListRow>
+				{@render entry(k, open)}
 				{#if mounted.includes(k.entryId)}
 					<div class="fold" inert={!open} {@attach springCollapse(() => !open)}>
 						<div class="detail">
-							{#if logsLoading === k.entryId || logs[k.entryId] === undefined}
-								<Skeleton height="6rem" rounded="0.75rem" />
-							{:else if logs[k.entryId]}
+							{#if failedLogs.includes(k.entryId)}
+								<EmptyState
+									kind="error"
+									size="sm"
+									title="Couldn't load this output"
+									onretry={() => onRetryLogs?.(k.entryId)}
+								/>
+							{:else}
 								<div class="output">
 									<LogViewer
 										toolbar
 										filename="{podShortName(k.pod)}-killed"
-										lines={ansiLogLines(logs[k.entryId])}
-									/>
+										lines={ansiLogLines(logs[k.entryId] ?? '')}
+										loading={logsLoading === k.entryId || logs[k.entryId] === undefined}
+									>
+										{#snippet empty()}
+											<EmptyState size="sm" title="Nothing was captured before it stopped">
+												{#snippet icon()}<Icon icon={SquareTerminal} />{/snippet}
+											</EmptyState>
+										{/snippet}
+									</LogViewer>
 								</div>
-							{:else}
-								<p class="quiet">Nothing was captured before it stopped</p>
 							{/if}
 						</div>
 					</div>
@@ -173,25 +205,5 @@
 		display: flex;
 		flex-direction: column;
 		max-height: 18rem;
-	}
-	.quiet {
-		margin: 0;
-		font-size: var(--text-callout);
-		color: var(--text-muted);
-	}
-	.skeleton-row {
-		display: flex;
-		align-items: center;
-		gap: var(--gap-row);
-		padding: var(--space-2) var(--space-4);
-	}
-	.skeleton-row + .skeleton-row {
-		box-shadow: inset 0 1px 0 var(--border-default);
-	}
-	.skeleton-text {
-		display: flex;
-		flex: 1;
-		flex-direction: column;
-		gap: var(--gap-related);
 	}
 </style>

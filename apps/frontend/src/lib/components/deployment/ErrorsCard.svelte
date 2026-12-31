@@ -1,5 +1,14 @@
 <script lang="ts">
-	import { Button, Widget, Sparkline, LoadingBar, NumberRoll } from '@orchardlabs/ui';
+	import { Activity } from '@lucide/svelte';
+	import {
+		Button,
+		EmptyState,
+		NumberRoll,
+		Skeleton,
+		Sparkline,
+		Widget,
+		Icon
+	} from '@orchardlabs/ui';
 	import { apiFetch } from '$lib/stores';
 
 	let {
@@ -9,6 +18,8 @@
 		deploymentId: string;
 		onopen: () => void;
 	} = $props();
+
+	const SAMPLE = Array.from({ length: 30 }, (_, i) => 1 + (i % 3));
 
 	let rates = $state<number[] | null>(null);
 	let failed = $state(false);
@@ -55,58 +66,67 @@
 	<Button variant="ghost" size="sm" onclick={onopen}>All errors</Button>
 {/snippet}
 
+{#snippet reading(rates: number[], shown: number)}
+	<div class="body body--{tone}">
+		<div class="reading">
+			<span class="value"
+				>{#if scrub === null}<NumberRoll value={shown.toFixed(2)} />{:else}{shown.toFixed(
+						2
+					)}{/if}%</span
+			>
+			<span class="of">of requests failed{scrub === null ? ' · last 30 min' : ''}</span>
+		</div>
+		<div class="chart" bind:clientHeight={chartHeight}>
+			{#if chartHeight > 0}
+				<Sparkline
+					values={rates}
+					height={chartHeight}
+					{tone}
+					label="Error rate over the last 30 minutes"
+					interactive
+					onscrub={(i) => (scrub = i)}
+				/>
+			{/if}
+		</div>
+	</div>
+{/snippet}
+
 <Widget title="Error rate" meta={headRight} fill class="errors">
 	{#if shown != null && rates}
-		<div class="body body--{tone}">
-			<div class="reading">
-				<span class="value"
-					>{#if scrub === null}<NumberRoll value={shown.toFixed(2)} />{:else}{shown.toFixed(
-							2
-						)}{/if}%</span
-				>
-				<span class="of">of requests failed{scrub === null ? ' · last 30 min' : ''}</span>
-			</div>
-			<div class="chart" bind:clientHeight={chartHeight}>
-				{#if chartHeight > 0}
-					<Sparkline
-						values={rates}
-						height={chartHeight}
-						{tone}
-						label="Error rate over the last 30 minutes"
-						interactive
-						onscrub={(i) => (scrub = i)}
-					/>
-				{/if}
-			</div>
-		</div>
+		{@render reading(rates, shown)}
 	{:else if rates}
-		<p class="none">No requests recorded in the last 30 minutes.</p>
+		<div class="quiet">
+			<EmptyState size="sm" title="No requests in the last 30 minutes">
+				{#snippet icon()}<Icon icon={Activity} />{/snippet}
+			</EmptyState>
+		</div>
 	{:else if failed}
-		<div class="waiting">
-			<p class="none">The error rate didn't load.</p>
-			<Button
-				variant="secondary"
+		<div class="quiet">
+			<EmptyState
 				size="sm"
-				onclick={() => {
+				kind="error"
+				title="Couldn't load the error rate"
+				onretry={() => {
 					failed = false;
 					load(deploymentId);
-				}}>Retry</Button
-			>
+				}}
+			/>
 		</div>
 	{:else}
-		<div class="waiting"><LoadingBar label="Loading error rate" /></div>
+		<span class="sr-only" role="status">Loading error rate</span>
+		<Skeleton class="h-full">{@render reading(SAMPLE, 0)}</Skeleton>
 	{/if}
 </Widget>
 
 <style>
-	.waiting {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-		gap: var(--gap-row);
+	.quiet {
+		display: grid;
+		place-items: center;
 		height: 100%;
 		min-height: 4rem;
+	}
+	.quiet > :global([data-empty]) {
+		padding-block: 0;
 	}
 	.body {
 		display: flex;
@@ -151,11 +171,6 @@
 		position: absolute;
 		inset: 0;
 	}
-	.none {
-		margin: 0;
-		font-size: var(--text-callout);
-		color: var(--text-muted);
-	}
 	.mini {
 		display: none;
 		font-size: var(--text-callout);
@@ -170,12 +185,17 @@
 	.mini--error {
 		color: var(--status-error);
 	}
+	@container errors (max-height: 11rem) {
+		.quiet > :global([data-empty] > [aria-hidden]) {
+			display: none;
+		}
+	}
 	@container errors (max-height: 7rem) {
 		.mini {
 			display: inline;
 		}
 		.reading,
-		.none {
+		.quiet {
 			display: none;
 		}
 	}

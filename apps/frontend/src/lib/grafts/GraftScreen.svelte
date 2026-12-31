@@ -26,11 +26,15 @@
 {#if !match}
 	<EmptyState title="Nothing here" description="No installed graft has a page at this address." />
 {:else if !graftHost.ready}
-	<div class="graft-screen-loading" aria-busy="true"></div>
+	<div class="graft-screen-loading" aria-busy="true">
+		<span class="sr-only" role="status">Loading {match.graft.name}</span>
+	</div>
 {:else if graftHost.failed[match.graft.id]}
 	<EmptyState
-		title={`${match.graft.name} couldn't load`}
+		kind="error"
+		title={`Couldn't load ${match.graft.name}`}
 		description={graftHost.failed[match.graft.id]}
+		onretry={() => location.reload()}
 	/>
 {:else if loaded && mount}
 	{#key mount}
@@ -46,6 +50,7 @@
 	{/key}
 {:else}
 	<EmptyState
+		kind="error"
 		title="Screen missing"
 		description={`${match.graft.name} declares the "${match.screen.id}" screen but its UI doesn't provide it.`}
 	/>

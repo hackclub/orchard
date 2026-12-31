@@ -1,7 +1,7 @@
 <script lang="ts">
 	import {
-		Button,
 		Card,
+		EmptyState,
 		SegmentedControl,
 		Skeleton,
 		SettingRow,
@@ -36,6 +36,14 @@
 	let saving = $state<NotificationCategory | null>(null);
 	let settings = $state<ScopeSettings | null>(null);
 
+	const SAMPLE: ScopeSettings['categories'][NotificationCategory] = {
+		value: 'subscribed',
+		source: 'default',
+		own: false
+	};
+
+	let loadError = $state('');
+
 	const categories = $derived(categoriesForScope(scopeType));
 
 	async function load() {
@@ -43,11 +51,13 @@
 		try {
 			settings = await fetchScopeSettings(organizationId, scopeType, scopeId);
 		} catch (e) {
-			toasts.add({
-				title: "Couldn't load your notification settings",
-				description: e instanceof Error ? e.message : undefined,
-				color: 'error'
-			});
+			loadError = e instanceof Error ? e.message : '';
+			if (settings)
+				toasts.add({
+					title: "Couldn't load your notification settings",
+					description: loadError,
+					color: 'error'
+				});
 		} finally {
 			loading = false;
 		}
@@ -93,55 +103,45 @@
 		];
 	}
 
-	function hint(category: NotificationCategory): string | undefined {
-		const state = settings?.categories?.[category];
+	function hint(
+		category: NotificationCategory,
+		state: ScopeSettings['categories'][NotificationCategory] | undefined
+	): string | undefined {
 		if (!state) return undefined;
 		const choice = settingLabel(category, state.value);
 		return state.own ? choice.hint : `${choice.label}, from ${inheritedFrom(state.source)}`;
 	}
 </script>
 
-<Card title="Your notifications">
-	{#if loading && !settings}
-		<div class="placeholder">
-			<Skeleton height="2.75rem" />
-			<Skeleton height="2.75rem" />
-		</div>
-	{:else if settings}
-		<SettingsList label="Your notifications">
-			{#each categories as category (category)}
-				{@const state = settings.categories?.[category]}
-				<SettingRow label={CATEGORY_LABELS[category]} hint={hint(category)}>
-					<SegmentedControl
-						size="sm"
-						label={CATEGORY_LABELS[category]}
-						value={state?.own ? state.value : INHERIT}
-						options={options(category)}
-						onchange={(v) => choose(category, v === INHERIT ? null : (v as SettingValue))}
-					/>
-				</SettingRow>
-			{/each}
-		</SettingsList>
-	{:else}
-		<p class="quiet">Couldn't load your notification settings.</p>
-	{/if}
-	{#snippet actions()}
-		{#if !loading && !settings}
-			<Button variant="ghost" size="sm" onclick={load}>Retry</Button>
-		{/if}
-	{/snippet}
-</Card>
+{#snippet rows(from: ScopeSettings['categories'] | undefined)}
+	<SettingsList label="Your notifications">
+		{#each categories as category (category)}
+			{@const state = from ? from[category] : SAMPLE}
+			<SettingRow label={CATEGORY_LABELS[category]} hint={hint(category, state)}>
+				<SegmentedControl
+					size="sm"
+					label={CATEGORY_LABELS[category]}
+					value={state?.own ? state.value : INHERIT}
+					options={options(category)}
+					onchange={(v) => choose(category, v === INHERIT ? null : (v as SettingValue))}
+				/>
+			</SettingRow>
+		{/each}
+	</SettingsList>
+{/snippet}
 
-<style>
-	.placeholder {
-		display: flex;
-		flex-direction: column;
-		gap: var(--gap-related);
-	}
-	.quiet {
-		margin: 0;
-		font-size: var(--text-callout);
-		line-height: var(--lh-callout);
-		color: var(--text-muted);
-	}
-</style>
+<Card title="Your notifications">
+	{#if settings}
+		{@render rows(settings.categories ?? {})}
+	{:else if loading}
+		<Skeleton>{@render rows(undefined)}</Skeleton>
+	{:else}
+		<EmptyState
+			size="sm"
+			kind="error"
+			title="Couldn't load your notification settings"
+			description={loadError}
+			onretry={load}
+		/>
+	{/if}
+</Card>

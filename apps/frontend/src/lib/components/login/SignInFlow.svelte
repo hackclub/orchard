@@ -435,13 +435,24 @@
 						{/each}
 					</div>
 				{:else if !providersLoaded}
-					<Skeleton height="2.5rem" />
+					<Skeleton>
+						<div class="stack">
+							<Button variant="primary" size="lg" class="wide">Continue with SSO</Button>
+						</div>
+					</Skeleton>
 				{/if}
 				{#if (providers.length || !providersLoaded) && emailAccess !== 'none'}
 					<Divider label="or" />
 				{/if}
 				{#if emailAccess === 'loading'}
-					<Skeleton height="2.5rem" />
+					<Skeleton>
+						<div class="stack">
+							<Field label="Email">
+								<Input type="email" size="lg" placeholder="you@example.com" autocomplete="off" />
+							</Field>
+							<Button variant="secondary" size="lg" class="wide">Continue</Button>
+						</div>
+					</Skeleton>
 				{:else if emailOpen}
 					<form
 						class="stack"

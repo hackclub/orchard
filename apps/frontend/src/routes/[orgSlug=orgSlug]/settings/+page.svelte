@@ -2,13 +2,31 @@
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
 	import { onMount, onDestroy } from 'svelte';
-	import { apiFetch, toasts, subscribeOrgEvents, earlyAccessFlag } from '$lib/stores';
+	import {
+		apiFetch,
+		toasts,
+		organizations,
+		subscribeOrgEvents,
+		earlyAccessFlag
+	} from '$lib/stores';
 	import GraftMount from '$lib/grafts/GraftMount.svelte';
 	import { graftHost } from '$lib/grafts/host.svelte';
 	import { env } from '$env/dynamic/public';
 	import AuditLogList from '$lib/components/AuditLogList.svelte';
 	import RegistryCredentials from '$lib/components/project/RegistryCredentials.svelte';
-	import { Alert, Card, Skeleton, SettingsShell, Breadcrumbs } from '@orchardlabs/ui';
+	import {
+		Alert,
+		Card,
+		EmptyState,
+		List,
+		ListRow,
+		Skeleton,
+		SettingsShell,
+		Breadcrumbs,
+		ToneTile,
+		Icon
+	} from '@orchardlabs/ui';
+	import { Container } from '@lucide/svelte';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import LeaveOrganizationButton from '$lib/components/org-settings/LeaveOrganizationButton.svelte';
 	import InviteLinkModal from '$lib/components/InviteLinkModal.svelte';
@@ -73,6 +91,18 @@
 	let members = $state<Member[]>([]);
 	let invitations = $state<Invitation[]>([]);
 	let loading = $state(true);
+	const ready = $derived(loading ? null : organization);
+	type OrgSummary = Omit<Organization, 'workspaces' | 'members' | 'plan'> & {
+		plan?: string | null;
+		members?: unknown[];
+	};
+	const known = $derived($organizations.find((o) => o.slug === organizationSlug) ?? null);
+	const SAMPLE: OrgSummary = {
+		id: '',
+		name: 'Organization',
+		slug: 'organization',
+		members: []
+	};
 	let error = $state<string | null>(null);
 	let currentUserRole = $state<'owner' | 'admin' | 'member' | 'guest' | null>(null);
 
@@ -101,6 +131,7 @@
 	let updatingRoleMemberId = $state<string | null>(null);
 
 	let backupLoading = $state(false);
+	let backupError = $state<string | null>(null);
 	let backupSaving = $state(false);
 	let backupEndpoint = $state('');
 	let backupBucket = $state('');
@@ -119,6 +150,7 @@
 	let postgresAutoUpdateSaving = $state(false);
 
 	let notifLoading = $state(false);
+	let notifError = $state<string | null>(null);
 	let notifChannels = $state<NotificationChannel[]>([]);
 	let notifSaving = $state(false);
 	let notifDeletingId = $state<string | null>(null);
@@ -129,6 +161,7 @@
 	let notifCreatedSecret = $state<string | null>(null);
 
 	let scimLoading = $state(false);
+	let scimError = $state<string | null>(null);
 	let scimBaseUrl = $state('');
 	let scimTokens = $state<
 		{
@@ -155,7 +188,7 @@
 		...(permissions.includes('org.sso.read') ? ['sso'] : []),
 		...(permissions.includes('org.audit.read') ? ['audit'] : [])
 	]);
-	const canOpenTab = (id: string) => canEditOrg || readableTabs.includes(id);
+	const canOpenTab = (id: string) => loading || canEditOrg || readableTabs.includes(id);
 	const activeTab = $derived.by(() => {
 		const requested = $page.url.searchParams.get('tab') || 'members';
 		return canOpenTab(requested) ? requested : 'members';
@@ -353,7 +386,7 @@
 		backupLoading = true;
 		try {
 			const r = await apiFetch(`/apiv1/organizations/${organization.id}/backup-settings`);
-			if (!r.ok) return;
+			if (!r.ok) throw new Error(`The server answered ${r.status}`);
 			const d = await r.json();
 			backupEndpoint = d.endpoint || '';
 			backupBucket = d.bucket || '';
@@ -367,6 +400,9 @@
 			instanceDefaultPublicIp = d.instanceDefaultPublicIp || null;
 			postgresAutoUpdate = Boolean(d.postgresAutoUpdate);
 			postgresAutoUpdateAllowed = d.postgresAutoUpdateAllowed !== false;
+			backupError = null;
+		} catch (e) {
+			backupError = e instanceof Error ? e.message : '';
 		} finally {
 			backupLoading = false;
 		}
@@ -374,14 +410,17 @@
 
 	async function fetchNotificationChannels() {
 		if (!organization) return;
-		notifLoading = true;
+		notifLoading = !notifChannels.length;
 		try {
 			const channelsRes = await apiFetch(
 				`/apiv1/organizations/${organization.id}/notification-channels`
 			);
-			if (channelsRes.ok) notifChannels = await channelsRes.json();
+			if (!channelsRes.ok) throw new Error(`The server answered ${channelsRes.status}`);
+			notifChannels = await channelsRes.json();
+			notifError = null;
 		} catch (e) {
 			console.error('Failed to fetch notification channels:', e);
+			if (!notifChannels.length) notifError = e instanceof Error ? e.message : '';
 		} finally {
 			notifLoading = false;
 		}
@@ -943,13 +982,14 @@
 		scimLoading = true;
 		try {
 			const r = await apiFetch(`/apiv1/organizations/${organization.id}/scim/tokens`);
-			if (r.ok) {
-				const d = await r.json();
-				scimBaseUrl = d.baseUrl || '';
-				scimTokens = d.tokens || [];
-			}
+			if (!r.ok) throw new Error(`The server answered ${r.status}`);
+			const d = await r.json();
+			scimBaseUrl = d.baseUrl || '';
+			scimTokens = d.tokens || [];
+			scimError = null;
 		} catch (e) {
 			console.error('Failed to fetch SCIM tokens:', e);
+			if (!scimTokens.length) scimError = e instanceof Error ? e.message : '';
 		} finally {
 			scimLoading = false;
 		}
@@ -1052,16 +1092,50 @@
 	});
 </script>
 
-{#if error}
-	<div class="osp-state page-measure"><Alert tone="error">{error}</Alert></div>
+{#snippet hero(from: OrgSummary, role: string | null)}
+	<OrgHero
+		organization={from}
+		{organizationSlug}
+		currentUserRole={role}
+		loading={!ready}
+		canEditOrg={ready ? canEditOrg : role === 'owner' || role === 'admin'}
+		pendingInvites={invitations.length}
+		bind:isEditing
+		bind:editingName
+		bind:editingDescription
+		{updating}
+		{uploadingAvatar}
+		{deletingAvatar}
+		onStartEditing={startEditing}
+		onCancelEditing={cancelEditing}
+		onSave={saveOrganization}
+		onUploadAvatar={uploadAvatar}
+		onDeleteAvatar={deleteAvatar}
+	/>
+{/snippet}
+
+{#snippet failed(card: string, title: string, description: string, retry: () => void)}
+	<Card title={card}>
+		<EmptyState size="sm" kind="error" {title} {description} onretry={retry} />
+	</Card>
+{/snippet}
+
+{#if error && !loading}
+	<div class="osp-state page-measure">
+		{#if organization}
+			<Alert tone="error">{error}</Alert>
+		{:else}
+			<EmptyState
+				kind="error"
+				title="Couldn't load organization"
+				description={error}
+				onretry={fetchOrganization}
+			/>
+		{/if}
+	</div>
 {/if}
 
-{#if loading}
-	<div class="osp-state page-measure">
-		<Skeleton height="6rem" rounded="var(--radius-card)" />
-		<Skeleton height="20rem" rounded="var(--radius-card)" />
-	</div>
-{:else if organization}
+{#if loading || organization}
 	<SettingsShell groups={SETTINGS_RAIL} activeId={activeTab} label="Organization settings sections">
 		{#snippet trail()}
 			<Breadcrumbs
@@ -1069,24 +1143,13 @@
 			/>
 		{/snippet}
 		{#snippet header()}
-			<OrgHero
-				{organization}
-				{organizationSlug}
-				currentUserRole={isSecurityManager ? 'security_manager' : currentUserRole}
-				{canEditOrg}
-				pendingInvites={invitations.length}
-				bind:isEditing
-				bind:editingName
-				bind:editingDescription
-				{updating}
-				{uploadingAvatar}
-				{deletingAvatar}
-				onStartEditing={startEditing}
-				onCancelEditing={cancelEditing}
-				onSave={saveOrganization}
-				onUploadAvatar={uploadAvatar}
-				onDeleteAvatar={deleteAvatar}
-			/>
+			{#if ready}
+				{@render hero(ready, isSecurityManager ? 'security_manager' : currentUserRole)}
+			{:else if known}
+				{@render hero(known, known.myRole ?? null)}
+			{:else}
+				<Skeleton>{@render hero(SAMPLE, 'owner')}</Skeleton>
+			{/if}
 		{/snippet}
 
 		{#if activeGraftTab && graftProps}
@@ -1100,13 +1163,14 @@
 			{/key}
 		{/if}
 		{#if activeTab === 'audit'}
-			<AuditLogList scope={{ organizationId: organization.id }} />
+			<AuditLogList scope={ready && { organizationId: ready.id }} />
 		{/if}
 		{#if activeTab === 'members'}
 			<OrgMembersTab
-				{members}
+				{loading}
+				members={loading ? [] : members}
 				{invitations}
-				{canInvite}
+				canInvite={loading || canInvite}
 				{canDisable}
 				{isOwner}
 				bind:newMemberEmail
@@ -1130,24 +1194,41 @@
 				reissued={reissuedLink}
 				emailFailed={inviteEmailFailed}
 			/>
-			{#if currentUserRole && currentUserRole !== 'owner' && organization}
+			{#if currentUserRole && currentUserRole !== 'owner' && ready}
 				<Card
 					title="Leave organization"
 					description="You lose access to its projects. Your account and your other organizations stay as they are."
 				>
-					<LeaveOrganizationButton {organization} />
+					<LeaveOrganizationButton organization={ready} />
 				</Card>
 			{/if}
 		{/if}
-		{#if activeTab === 'registries' && canEditOrg}
-			{#key organization.id}<RegistryCredentials
-					organizationId={organization.id}
-					canEdit={canEditOrg}
-				/>{/key}
+		{#if activeTab === 'registries' && loading}
+			<Card title="Registry credentials">
+				<Skeleton>
+					<List inset={false}>
+						{#each ['ghcr.io', 'registry.example.com'] as registry (registry)}
+							<ListRow flush title={registry} subtitle="deploy-bot">
+								{#snippet leading()}<ToneTile size={32}><Icon icon={Container} /></ToneTile>{/snippet}
+							</ListRow>
+						{/each}
+					</List>
+				</Skeleton>
+			</Card>
+		{:else if activeTab === 'registries' && ready && canEditOrg}
+			{#key ready.id}<RegistryCredentials organizationId={ready.id} canEdit={canEditOrg} />{/key}
 		{/if}
 
-		{#if activeTab === 'database'}
+		{#if activeTab === 'database' && backupError !== null && !loading}
+			{@render failed(
+				'Database defaults',
+				"Couldn't load database defaults",
+				backupError,
+				fetchBackupSettings
+			)}
+		{:else if activeTab === 'database'}
 			<OrgDatabaseTab
+				{loading}
 				{canEditOrg}
 				bind:publicIp
 				{publicIpSaving}
@@ -1159,11 +1240,18 @@
 				onTogglePostgresAutoUpdate={togglePostgresAutoUpdate}
 			/>
 		{/if}
-		{#if activeTab === 'backups'}
+		{#if activeTab === 'backups' && backupError !== null && !loading && !backupLoading}
+			{@render failed(
+				'Database backups',
+				"Couldn't load backup settings",
+				backupError,
+				fetchBackupSettings
+			)}
+		{:else if activeTab === 'backups'}
 			<OrgBackupsTab
-				{canEditOrg}
+				canEditOrg={loading || canEditOrg}
 				{isOwner}
-				{backupLoading}
+				backupLoading={loading || backupLoading}
 				{backupSaving}
 				{backupConfigured}
 				bind:backupEditMode
@@ -1184,11 +1272,18 @@
 				}}
 			/>
 		{/if}
-		{#if activeTab === 'notifications' && $notificationsEnabled}
+		{#if activeTab === 'notifications' && $notificationsEnabled && notifError !== null && !loading && !notifLoading}
+			{@render failed(
+				'Notifications',
+				"Couldn't load destinations",
+				notifError,
+				fetchNotificationChannels
+			)}
+		{:else if activeTab === 'notifications' && $notificationsEnabled}
 			<OrgNotificationsTab
-				{canEditOrg}
-				organizationId={organization.id}
-				loading={notifLoading}
+				canEditOrg={loading || canEditOrg}
+				organizationId={ready?.id ?? ''}
+				loading={loading || notifLoading}
 				channels={notifChannels}
 				saving={notifSaving}
 				deletingId={notifDeletingId}
@@ -1208,15 +1303,27 @@
 			/>
 		{/if}
 		{#if activeTab === 'status'}
-			<OrgStatusTab {organization} {isOwner} {baseDomain} />
+			<OrgStatusTab organization={ready} isOwner={loading || isOwner} {baseDomain} />
 		{/if}
 		{#if activeTab === 'sso'}
-			<OrgSsoTab {organization} {isOwner} {baseDomain} onOrganizationChanged={fetchOrganization} />
-		{/if}
-		{#if activeTab === 'scim'}
-			<OrgScimTab
+			<OrgSsoTab
+				organization={ready}
 				{isOwner}
-				{scimLoading}
+				{baseDomain}
+				onOrganizationChanged={fetchOrganization}
+			/>
+		{/if}
+		{#if activeTab === 'scim' && scimError !== null && !loading && !scimLoading}
+			{@render failed(
+				'SCIM provisioning',
+				"Couldn't load SCIM settings",
+				scimError,
+				fetchScimTokens
+			)}
+		{:else if activeTab === 'scim'}
+			<OrgScimTab
+				isOwner={loading || isOwner}
+				scimLoading={loading || scimLoading}
 				{scimBaseUrl}
 				{scimTokens}
 				bind:scimNewName

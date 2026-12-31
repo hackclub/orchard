@@ -3,7 +3,7 @@
 	import Reveal from '$lib/components/Reveal.svelte';
 	import { group, lift } from '@orchardlabs/ui/motion';
 	import { rowMotion } from '$lib/utils/rows.svelte';
-	import { Button, Breadcrumbs, Icon } from '@orchardlabs/ui';
+	import { Breadcrumbs, Button, EmptyState, Skeleton, Icon } from '@orchardlabs/ui';
 	import { safeHttpUrl } from '$lib/utils/html';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
@@ -81,6 +81,22 @@
 		ingresses: { id: string }[];
 	}
 
+	const SAMPLE_APPS: Deployment[] = [1, 2, 3].map((n) => ({
+		id: `sample-${n}`,
+		name: 'app-name',
+		status: 'running',
+		replicas: 1,
+		githubRepo: 'example/app-name',
+		githubBranch: 'main'
+	}));
+	const SAMPLE: Project = {
+		id: 'sample',
+		name: 'Project name',
+		slug: 'sample',
+		namespace: 'org-workspace-project',
+		deployments: SAMPLE_APPS
+	};
+
 	const deploymentMenu = new SpatialMenu<Deployment>({
 		wrap: true,
 		crossAxis: true
@@ -106,6 +122,7 @@
 	let error = $state<string | null>(null);
 	let showDeleteModal = $state(false);
 	let deploymentSearch = $state('');
+	let searchInput = $state<HTMLInputElement>();
 	let showNewResourceModal = $state(false);
 	let wsMembers = $state<WorkspaceMember[]>([]);
 	let wsId = $state<string | null>(null);
@@ -319,65 +336,126 @@
 	const moves = rowMotion(() => deploymentSearch);
 </script>
 
+{#snippet stats(project: Project)}
+	<div class="pj-stats">
+		<div class="pj-stat">
+			<Icon icon={Boxes} text="body" />
+			<span class="pj-stat-value">{project.deployments?.length ?? 0}</span>
+			<span class="pj-stat-label">Apps</span>
+		</div>
+		{#if project.namespace}
+			<div class="pj-stat">
+				<Icon icon={Server} text="body" />
+				<code class="pj-stat-code">{project.namespace}</code>
+			</div>
+		{/if}
+		{#if safeHttpUrl(project.repositoryUrl)}
+			<a
+				href={safeHttpUrl(project.repositoryUrl)}
+				target="_blank"
+				rel="noopener noreferrer"
+				class="pj-stat pj-stat-link"
+			>
+				<Icon icon={ExternalLink} text="body" />
+				<span class="pj-stat-label">Repository</span>
+			</a>
+		{/if}
+	</div>
+{/snippet}
+
+{#snippet appCard(deployment: Deployment)}
+	{@const href = `/${orgSlug}/deployments/${deployment.id}`}
+	<div class="pj-deployment-card-top">
+		<div
+			class="pj-deployment-indicator {getStatusColor(deployment.status)}"
+			{@attach sharedPart('icon', href)}
+		>
+			<div class="pj-deployment-status-dot {getStatusColor(deployment.status)}"></div>
+		</div>
+		<span class="pj-deployment-status-badge {getStatusColor(deployment.status)}">
+			{getStatusLabel(deployment.status)}
+		</span>
+		{#if deployment.buildStatus && deployment.buildStatus !== 'none' && deployment.buildStatus !== 'succeeded'}
+			<span class="pj-deployment-build-badge pj-build-{deployment.buildStatus}">
+				Deploy: {deployment.buildStatus === 'building'
+					? 'Building'
+					: deployment.buildStatus === 'failed'
+						? 'Failed'
+						: deployment.buildStatus}
+			</span>
+		{/if}
+	</div>
+	<div class="pj-deployment-card-body">
+		<span class="pj-deployment-name" {@attach sharedPart('name', href)}>{deployment.name}</span>
+		{#if deployment.githubRepo}
+			<span class="pj-deployment-detail">{deployment.githubRepo}</span>
+			{#if deployment.githubBranch}
+				<span class="pj-deployment-branch">
+					<Icon icon={GitBranch} text="footnote" />
+					{deployment.githubBranch}
+				</span>
+			{/if}
+		{:else if deployment.image}
+			<span class="pj-deployment-detail">{deployment.image}</span>
+		{/if}
+	</div>
+	<div class="pj-deployment-card-footer">
+		<span class="pj-deployment-replicas">
+			{deployment.replicas} replica{deployment.replicas !== 1 ? 's' : ''}
+		</span>
+	</div>
+{/snippet}
+
 <div class="pj-page page-measure">
-	{#if error}
+	{#if error && project}
 		<div class="pj-error">{error}</div>
 	{/if}
 
 	{#if loading}
-		<div
-			class="skeleton"
-			style="height: 0.8125rem; width: 6rem; margin-bottom: var(--space-4);"
-		></div>
+		<span class="sr-only" role="status">Loading project</span>
+		<Skeleton class="mb-4">
+			<Breadcrumbs
+				crumbs={[
+					{ label: 'Home', href: `/${orgSlug}` },
+					{ label: 'Workspace', href: `/${orgSlug}/workspaces/${workspaceSlug}` },
+					{ label: SAMPLE.name }
+				]}
+			/>
+		</Skeleton>
 		<div class="pj-header">
-			<div class="pj-header-top">
-				<div class="pj-header-info">
-					<div
-						class="skeleton"
-						style="height: 1.5rem; width: 40%; margin-bottom: var(--space-2);"
-					></div>
-					<div class="skeleton" style="height: 0.875rem; width: 55%;"></div>
+			<Skeleton>
+				<div class="pj-header-top">
+					<div class="pj-header-info"><p class="pj-title">{SAMPLE.name}</p></div>
+					<div class="pj-header-actions">
+						<Button variant="secondary" icon={RefreshCw}>Sync</Button>
+						<Button variant="danger" icon={Trash2}>Delete</Button>
+					</div>
 				</div>
-				<div class="pj-header-actions">
-					<div
-						class="skeleton"
-						style="height: var(--space-8); width: 4.5rem; border-radius: var(--radius-control); corner-shape: var(--corner-capsule);"
-					></div>
-					<div
-						class="skeleton"
-						style="height: var(--space-8); width: 5rem; border-radius: var(--radius-control); corner-shape: var(--corner-capsule);"
-					></div>
-				</div>
+			</Skeleton>
+		</div>
+		<Skeleton>{@render stats(SAMPLE)}</Skeleton>
+		<div class="pj-deployments-header">
+			<h2 class="pj-section-title">Apps</h2>
+			<div class="pj-deployments-toolbar">
+				<Button variant="primary" icon={Plus} onclick={() => (showNewResourceModal = true)}
+					>New</Button
+				>
 			</div>
 		</div>
-		<div class="pj-stats">
-			{#each Array(3) as _, i (i)}
-				<div
-					class="skeleton h-7"
-					style="width: 6rem; border-radius: var(--radius-control); corner-shape: var(--corner-capsule);"
-				></div>
-			{/each}
-		</div>
-		<div class="pj-deployments-header">
-			<div class="skeleton" style="height: 1.125rem; width: 7rem;"></div>
-		</div>
-		<div class="pj-deployment-grid">
-			{#each Array(3) as _, i (i)}
-				<div class="pj-deployment-card" style="pointer-events: none;">
-					<div class="pj-deployment-card-top">
-						<div class="skeleton skeleton-icon"></div>
-						<div class="skeleton skeleton-badge"></div>
-					</div>
-					<div class="pj-deployment-card-body">
-						<div class="skeleton skeleton-title"></div>
-						<div class="skeleton skeleton-desc"></div>
-					</div>
-					<div class="pj-deployment-card-footer">
-						<div class="skeleton" style="height: 0.625rem; width: 3rem;"></div>
-					</div>
-				</div>
-			{/each}
-		</div>
+		<Skeleton>
+			<div class="pj-deployment-grid">
+				{#each SAMPLE_APPS as deployment (deployment.id)}
+					<div class="pj-deployment-card">{@render appCard(deployment)}</div>
+				{/each}
+			</div>
+		</Skeleton>
+	{:else if error && !project}
+		<EmptyState
+			kind="error"
+			title="Couldn't load this project"
+			description={error}
+			onretry={fetchProject}
+		/>
 	{:else if project}
 		<div class="mb-4">
 			<Breadcrumbs
@@ -426,30 +504,7 @@
 			</div>
 		</div>
 
-		<div class="pj-stats">
-			<div class="pj-stat">
-				<Icon icon={Boxes} text="body" />
-				<span class="pj-stat-value">{project.deployments?.length ?? 0}</span>
-				<span class="pj-stat-label">Apps</span>
-			</div>
-			{#if project.namespace}
-				<div class="pj-stat">
-					<Icon icon={Server} text="body" />
-					<code class="pj-stat-code">{project.namespace}</code>
-				</div>
-			{/if}
-			{#if safeHttpUrl(project.repositoryUrl)}
-				<a
-					href={safeHttpUrl(project.repositoryUrl)}
-					target="_blank"
-					rel="noopener noreferrer"
-					class="pj-stat pj-stat-link"
-				>
-					<Icon icon={ExternalLink} text="body" />
-					<span class="pj-stat-label">Repository</span>
-				</a>
-			{/if}
-		</div>
+		{@render stats(project)}
 
 		<div class="pj-deployments-header">
 			<h2 class="pj-section-title">Apps</h2>
@@ -461,6 +516,7 @@
 							placeholder="Search apps..."
 							class="pj-search-input"
 							bind:value={deploymentSearch}
+							bind:this={searchInput}
 							{...deploymentMenu.input}
 						/>
 					</div>
@@ -473,14 +529,13 @@
 
 		{#if !project.deployments?.length}
 			<Reveal still={moves.still}>
-				<div class="pj-empty-card">
-					<span style:color="var(--surface-muted)"><Icon icon={Server} box={64} /></span>
-					<p>No apps yet</p>
-					<div class="mt-2">
+				<div class="mb-6">
+					<EmptyState title="No apps yet">
+						{#snippet icon()}<Icon icon={Server} />{/snippet}
 						<Button variant="primary" icon={Plus} onclick={() => (showNewResourceModal = true)}
 							>Create resource</Button
 						>
-					</div>
+					</EmptyState>
 				</div>
 			</Reveal>
 		{:else if filteredDeployments.length}
@@ -502,55 +557,23 @@
 								onclick: (event: Event) => handleDeploymentClick(event as MouseEvent, deployment.id)
 							})}
 						>
-							<div class="pj-deployment-card-top">
-								<div
-									class="pj-deployment-indicator {getStatusColor(deployment.status)}"
-									{@attach sharedPart('icon', href)}
-								>
-									<div class="pj-deployment-status-dot {getStatusColor(deployment.status)}"></div>
-								</div>
-								<span class="pj-deployment-status-badge {getStatusColor(deployment.status)}">
-									{getStatusLabel(deployment.status)}
-								</span>
-								{#if deployment.buildStatus && deployment.buildStatus !== 'none' && deployment.buildStatus !== 'succeeded'}
-									<span class="pj-deployment-build-badge pj-build-{deployment.buildStatus}">
-										Deploy: {deployment.buildStatus === 'building'
-											? 'Building'
-											: deployment.buildStatus === 'failed'
-												? 'Failed'
-												: deployment.buildStatus}
-									</span>
-								{/if}
-							</div>
-							<div class="pj-deployment-card-body">
-								<span class="pj-deployment-name" {@attach sharedPart('name', href)}
-									>{deployment.name}</span
-								>
-								{#if deployment.githubRepo}
-									<span class="pj-deployment-detail">{deployment.githubRepo}</span>
-									{#if deployment.githubBranch}
-										<span class="pj-deployment-branch">
-											<Icon icon={GitBranch} text="footnote" />
-											{deployment.githubBranch}
-										</span>
-									{/if}
-								{:else if deployment.image}
-									<span class="pj-deployment-detail">{deployment.image}</span>
-								{/if}
-							</div>
-							<div class="pj-deployment-card-footer">
-								<span class="pj-deployment-replicas">
-									{deployment.replicas} replica{deployment.replicas !== 1 ? 's' : ''}
-								</span>
-							</div>
+							{@render appCard(deployment)}
 						</a>
 					{/each}
 				</div>
 			</Reveal>
 		{:else}
 			<Reveal still={moves.still}>
-				<div class="pj-empty-card">
-					<p>No apps match "{deploymentSearch}"</p>
+				<div class="mb-6">
+					<EmptyState
+						kind="filtered"
+						title="No apps match “{deploymentSearch.trim()}”"
+						clearLabel="Clear search"
+						onclear={() => {
+							deploymentSearch = '';
+							searchInput?.focus();
+						}}
+					/>
 				</div>
 			</Reveal>
 		{/if}
@@ -685,17 +708,6 @@
 	.pj-page {
 		--page-w: 52rem;
 		padding: var(--space-10) var(--page-gutter) var(--space-12);
-	}
-
-	.pj-loading {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: var(--gap-row);
-		padding: var(--space-12) 0;
-		color: var(--surface-muted);
-		font-size: var(--text-callout);
-		line-height: var(--lh-callout);
 	}
 
 	.pj-error {
@@ -1020,21 +1032,6 @@
 	.pj-deployment-build-badge.pj-build-failed {
 		background-color: color-mix(in srgb, var(--pj-color-red) 15%, transparent);
 		color: var(--pj-color-red);
-	}
-
-	.pj-empty-card {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: var(--gap-row);
-		padding: var(--space-16) var(--space-6);
-		color: var(--surface-muted);
-		font-size: var(--text-callout);
-		line-height: var(--lh-callout);
-		margin-bottom: var(--space-6);
-		border: 1px dashed var(--border-strong);
-		border-radius: calc(var(--radius-card) * var(--corner-scale));
-		corner-shape: var(--corner);
 	}
 
 	.pj-members-section {

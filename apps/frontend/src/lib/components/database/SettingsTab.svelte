@@ -1,13 +1,14 @@
 <script lang="ts">
+	import { SlidersHorizontal } from '@lucide/svelte';
 	import {
 		Alert,
 		Button,
 		Card,
 		EmptyState,
-		Skeleton,
 		SectionTitle,
 		FormActions,
-		SettingsList
+		SettingsList,
+		Icon
 	} from '@orchardlabs/ui';
 	import { presence } from '$lib/utils/transitions';
 	import ParamRow from './ParamRow.svelte';
@@ -16,7 +17,7 @@
 	let {
 		database,
 		paramSchema,
-		settingsLoading,
+		settingsError = null,
 		settingsLoaded,
 		settingsSaving,
 		settingsDirty,
@@ -31,7 +32,7 @@
 	}: {
 		database: DatabaseDetail;
 		paramSchema: ParamMeta[];
-		settingsLoading: boolean;
+		settingsError?: string | null;
 		settingsLoaded: boolean;
 		settingsSaving: boolean;
 		settingsDirty: boolean;
@@ -97,6 +98,8 @@
 		baseline = next;
 	});
 
+	const waiting = $derived(!everLoaded && !settingsLoaded);
+
 	const savedFor = (p: ParamMeta) =>
 		savedValues ? (savedValues[p.key] ?? p.defaultValue) : (baseline[p.key] ?? p.defaultValue);
 
@@ -130,22 +133,24 @@
 
 {#if database.mode !== 'cnpg'}
 	<Card title="Postgres parameters">
-		<EmptyState title="Parameters need a dedicated database" />
+		<EmptyState size="sm" title="Parameters need a dedicated database">
+			{#snippet icon()}<Icon icon={SlidersHorizontal} />{/snippet}
+		</EmptyState>
 	</Card>
-{:else if !everLoaded && !settingsLoaded}
+{:else if waiting && settingsError}
 	<Card title="Postgres parameters">
-		<SettingsList>
-			{#each [0, 1, 2, 3] as i (i)}
-				<div class="param-skeleton">
-					<Skeleton width="9rem" height="0.875rem" />
-					<Skeleton width="11rem" height="2rem" />
-				</div>
-			{/each}
-		</SettingsList>
+		<EmptyState
+			kind="error"
+			size="sm"
+			title="Couldn't load parameters"
+			description={settingsError}
+			onretry={onFetchSettings}
+		/>
 	</Card>
 {:else}
 	<Card title="Postgres parameters">
-		<div class="params">
+		<div class="params" aria-busy={waiting}>
+			{#if waiting}<span class="sr-only" role="status">Loading parameters</span>{/if}
 			{#each looseAdvisories as a (a.key)}
 				<Alert tone="warning">{a.message}</Alert>
 			{/each}
@@ -156,6 +161,7 @@
 						{#each g.params as p (p.key)}
 							<ParamRow
 								param={p}
+								loading={waiting}
 								value={paramValue(p.key)}
 								invalid={invalid(p, paramValue(p.key))}
 								drift={p.key in settingsDrift ? settingsDrift[p.key] : undefined}
@@ -195,12 +201,6 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--gap-row);
-	}
-	.param-skeleton {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: var(--gap-card);
 	}
 	.param-save {
 		position: sticky;

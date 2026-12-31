@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { apiFetch, toasts } from '$lib/stores';
-	import { Badge, Card, Radio, SettingRow, SettingsList } from '@orchardlabs/ui';
+	import { Badge, Card, Radio, SettingRow, SettingsList, EmptyState } from '@orchardlabs/ui';
+	import DataPane from '$lib/components/ui/DataPane.svelte';
 
 	type Scanner = 'off' | 'harbor' | 'trivy';
 
@@ -25,12 +26,24 @@
 		}
 	};
 
+	const SAMPLE: State = {
+		value: 'off',
+		dbValue: 'off',
+		envOverride: null,
+		options: [
+			{ value: 'off', available: true, reason: null },
+			{ value: 'harbor', available: true, reason: null },
+			{ value: 'trivy', available: true, reason: null }
+		]
+	};
+
 	let state = $state<State | null>(null);
+	let failed: string | null = $state(null);
 	let saving = $state(false);
 	let picked = $state<string>('off');
 
 	const options = $derived(
-		(state?.options ?? []).map((o) => ({
+		(state ?? SAMPLE).options.map((o) => ({
 			value: o.value,
 			label: COPY[o.value].label,
 			description: o.available
@@ -41,13 +54,14 @@
 	);
 
 	async function load() {
+		failed = null;
 		try {
 			const res = await apiFetch('/apiv1/admin/instance-settings/image-scanning');
-			if (!res.ok) return;
+			if (!res.ok) throw new Error(`The server answered ${res.status}.`);
 			state = await res.json();
 			picked = state?.value ?? 'off';
-		} catch {
-			state = null;
+		} catch (e) {
+			failed = e instanceof Error ? e.message : 'Request failed';
 		}
 	}
 
@@ -81,30 +95,41 @@
 	onMount(load);
 </script>
 
-{#if state}
-	<Card
-		title="Image scanning"
-		description="Checks each app's image for known vulnerabilities and shows them on its Security tab."
-	>
-		{#if state.envOverride !== null}
-			<SettingsList>
-				<SettingRow label="Scanner">
-					{#snippet hint()}
-						Pinned to <code>{state?.envOverride}</code> by the <code>IMAGE_SCANNER</code> environment
-						variable. Unset it to choose here.
-					{/snippet}
-					<Badge>env override</Badge>
-				</SettingRow>
-			</SettingsList>
-		{:else}
-			<Radio
-				label="Scanner"
-				variant="cards"
-				columns={3}
-				{options}
-				bind:value={picked}
-				onchange={choose}
+<Card
+	title="Image scanning"
+	description="Checks each app's image for known vulnerabilities and shows them on its Security tab."
+>
+	<DataPane data={state} sample={SAMPLE} error={failed} label="Loading image scanning">
+		{#snippet children(state)}
+			{#if state.envOverride !== null}
+				<SettingsList>
+					<SettingRow label="Scanner">
+						{#snippet hint()}
+							Pinned to <code>{state?.envOverride}</code> by the <code>IMAGE_SCANNER</code> environment
+							variable. Unset it to choose here.
+						{/snippet}
+						<Badge>env override</Badge>
+					</SettingRow>
+				</SettingsList>
+			{:else}
+				<Radio
+					label="Scanner"
+					variant="cards"
+					columns={3}
+					{options}
+					bind:value={picked}
+					onchange={choose}
+				/>
+			{/if}
+		{/snippet}
+		{#snippet errorMessage()}
+			<EmptyState
+				kind="error"
+				size="sm"
+				title="Couldn't load image scanning"
+				description={failed ?? undefined}
+				onretry={load}
 			/>
-		{/if}
-	</Card>
-{/if}
+		{/snippet}
+	</DataPane>
+</Card>

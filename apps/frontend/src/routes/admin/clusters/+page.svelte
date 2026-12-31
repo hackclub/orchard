@@ -1,12 +1,11 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
-	import { Activity, MoreHorizontal, Plus, Power, Star, Trash2 } from '@lucide/svelte';
+	import { Activity, MoreHorizontal, Plus, Power, Server, Star, Trash2 } from '@lucide/svelte';
 	import { toasts } from '$lib/stores';
 	import {
 		CellFacts,
 		ItemLabel,
-		Alert,
 		Badge,
 		Button,
 		Card,
@@ -14,14 +13,14 @@
 		Menu,
 		MenuItem,
 		MenuSeparator,
-		Skeleton,
 		StatusBadge,
 		Table,
 		type TableColumn,
 		RelativeTime,
-		Swap
+		Swap,
+		EmptyState,
+		Icon
 	} from '@orchardlabs/ui';
-	import { Stack } from '$lib/components/ui';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import ConnectClusterModal from '$lib/components/admin/ConnectClusterModal.svelte';
 	import {
@@ -46,6 +45,21 @@
 
 	const POLL_MS = 3000;
 
+	const SAMPLE: ClusterView[] = ['Home', 'Europe', 'Builds'].map((name) => ({
+		id: `sample-${name.toLowerCase()}`,
+		name,
+		isDefault: false,
+		isHome: false,
+		auth: 'kubeconfig',
+		apiServer: null,
+		status: 'ready',
+		statusMessage: null,
+		kubernetesVersion: 'v1.33.1',
+		lastSeenAt: new Date().toISOString(),
+		settings: {},
+		counts: { organizations: 4, environments: 24, nodes: 3 }
+	}));
+
 	let clusters = $state<ClusterView[]>([]);
 	let loaded = $state(false);
 	let loadError = $state<string | null>(null);
@@ -55,11 +69,12 @@
 	let deleting = $state<ClusterView | null>(null);
 	let deleteOpen = $state(false);
 
-	const view = $derived(!loaded ? 'loading' : loadError ? 'error' : 'rows');
+	const view = $derived(loaded && loadError ? 'error' : 'rows');
 	const anyConnecting = $derived(clusters.some((c) => c.status === 'connecting'));
 
 	const summary = $derived.by(() => {
-		if (view !== 'rows') return undefined;
+		if (view === 'error') return undefined;
+		if (!loaded) return '\u00a0';
 		const down = clusters.filter((c) => c.status === 'unreachable' || c.status === 'mismatch');
 		const count = plural(clusters.length, 'cluster');
 		return down.length ? `${count}, ${down.length} unreachable` : count;
@@ -162,34 +177,34 @@
 <Card title="Clusters" description={summary} flush>
 	{#snippet actions()}
 		{#if view === 'rows'}
-			<Button variant="primary" size="sm" icon={Plus} onclick={() => (connectOpen = true)}>
+			<Button
+				variant="primary"
+				size="sm"
+				icon={Plus}
+				disabled={!loaded}
+				onclick={() => (connectOpen = true)}
+			>
 				Connect cluster
 			</Button>
 		{/if}
 	{/snippet}
 
 	<Swap key={view}>
-		{#if view === 'loading'}
-			<div class="inset">
-				<Stack gap="xs">
-					<Skeleton height="2.75rem" />
-					<Skeleton height="2.75rem" />
-				</Stack>
-			</div>
-		{:else if view === 'error'}
-			<div class="inset">
-				<Alert tone="error" title="Couldn't load clusters">
-					{loadError}
-					{#snippet actions()}
-						<Button size="sm" onclick={retry}>Retry</Button>
-					{/snippet}
-				</Alert>
-			</div>
+		{#if view === 'error'}
+			<EmptyState
+				kind="error"
+				size="sm"
+				title="Couldn't load clusters"
+				description={loadError ?? undefined}
+				onretry={retry}
+			/>
 		{:else}
 			<Table
 				columnMin="0"
 				columns={COLUMNS}
 				rows={clusters}
+				loading={!loaded}
+				sample={SAMPLE}
 				rowKey={(c) => c.id}
 				rowHref={(c) => `/admin/clusters/${encodeURIComponent(c.id)}`}
 				rowLabel={(c) => `Open ${c.name}`}
@@ -259,6 +274,14 @@
 						</Menu>
 					{/if}
 				{/snippet}
+				{#snippet empty()}
+					<EmptyState size="sm" title="No clusters yet">
+						{#snippet icon()}<Icon icon={Server} />{/snippet}
+						<Button size="sm" icon={Plus} onclick={() => (connectOpen = true)}
+							>Connect cluster</Button
+						>
+					</EmptyState>
+				{/snippet}
 			</Table>
 		{/if}
 	</Swap>
@@ -281,9 +304,6 @@
 />
 
 <style>
-	.inset {
-		padding: 0 var(--space-4) var(--space-4);
-	}
 	.name {
 		display: flex;
 		align-items: center;

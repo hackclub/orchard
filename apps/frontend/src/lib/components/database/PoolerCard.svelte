@@ -1,10 +1,11 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { apiFetch, toasts } from '$lib/stores';
 	import {
 		Button,
 		Card,
 		Dropdown,
+		EmptyState,
 		Skeleton,
 		StatusDot,
 		Switch,
@@ -31,8 +32,25 @@
 
 	let pooler = $state<PoolerState | null>(null);
 	let draft = $state<PoolerConfig | null>(null);
+	let failed = $state(false);
 	let toggling = $state(false);
 	let saving = $state(false);
+
+	const sample = $state<PoolerState>(
+		untrack(() => ({
+			enabled: !!database.poolerEnabled,
+			config: database.poolerConfig ?? {
+				instances: 1,
+				poolMode: 'transaction',
+				defaultPoolSize: 20,
+				maxClientConn: 1000
+			},
+			host: database.internalHost,
+			port: 5432,
+			ready: true,
+			phase: null
+		}))
+	);
 
 	const MODES = [
 		{
@@ -55,9 +73,10 @@
 				draft.maxClientConn !== pooler.config.maxClientConn)
 	);
 
-	const address = $derived(pooler?.host ? `${pooler.host}:${pooler.port ?? 5432}` : '');
+	const shown = $derived(pooler ?? sample);
+	const address = $derived(shown.host ? `${shown.host}:${shown.port ?? 5432}` : '');
 	const live = $derived(
-		pooler?.ready ? statusMeta('success', 'Running') : statusMeta('progress', 'Starting', true)
+		shown.ready ? statusMeta('success', 'Running') : statusMeta('progress', 'Starting', true)
 	);
 
 	function adopt(next: PoolerState) {
@@ -67,11 +86,14 @@
 	}
 
 	async function load() {
+		if (!database.id) return;
+		failed = false;
 		try {
 			const res = await apiFetch(`/apiv1/databases/${database.id}/pooler`);
-			if (res.ok) adopt(await res.json());
+			if (!res.ok) throw new Error();
+			adopt(await res.json());
 		} catch {
-			return;
+			failed = true;
 		}
 	}
 
@@ -126,101 +148,103 @@
 	onMount(load);
 </script>
 
-<Card title="Connection pooler">
-	{#if !pooler || !draft}
-		<SettingsList>
-			<div class="skeleton-row">
-				<Skeleton width="10rem" height="0.875rem" />
-				<Skeleton width="2.25rem" height="1.25rem" rounded="999px" />
-			</div>
-		</SettingsList>
-	{:else}
-		<SettingsList>
-			<ActionRow
-				label="Pool connections"
-				hint={pooler.enabled
-					? 'Apps that connect through the pooler share a small set of server connections.'
-					: 'Apps connect to Postgres directly, one server connection each.'}
-			>
-				<Switch
-					label="Connection pooler"
-					checked={pooler.enabled}
-					disabled={toggling || database.mode !== 'cnpg'}
-					onchange={toggle}
-				/>
-			</ActionRow>
-			{#if pooler.enabled}
-				<div data-settings-group in:presence out:presence>
-					<SettingRow label="Address" hint={live.label}>
-						<span class="address">
-							<StatusDot meta={live} label={live.label} />
-							<code class="host" {@attach tip(() => address)}>{address}</code>
-							<CopyButton value={address} label="Copy address" />
-						</span>
-					</SettingRow>
-					<SettingRow
-						label="Mode"
-						for="pooler-mode"
-						hint={MODES.find((m) => m.value === draft!.poolMode)?.description}
-					>
-						<div class="picker">
-							<Dropdown
-								id="pooler-mode"
-								bind:value={
-									() => draft!.poolMode, (v) => (draft!.poolMode = v as PoolerConfig['poolMode'])
-								}
-								options={MODES.map((m) => ({ value: m.value, label: m.label }))}
-								placement="bottom-end"
-								disabled={saving}
-							/>
-						</div>
-					</SettingRow>
-					<SettingRow
+{#snippet settings(current: PoolerState, form: PoolerConfig)}
+	<SettingsList>
+		<ActionRow
+			label="Pool connections"
+			hint={current.enabled
+				? 'Apps that connect through the pooler share a small set of server connections.'
+				: 'Apps connect to Postgres directly, one server connection each.'}
+		>
+			<Switch
+				label="Connection pooler"
+				checked={current.enabled}
+				disabled={toggling || database.mode !== 'cnpg'}
+				onchange={toggle}
+			/>
+		</ActionRow>
+		{#if current.enabled}
+			<div data-settings-group in:presence out:presence>
+				<SettingRow label="Address" hint={live.label}>
+					<span class="address">
+						<StatusDot meta={live} label={live.label} />
+						<code class="host" {@attach tip(() => address)}>{address}</code>
+						<CopyButton value={address} label="Copy address" />
+					</span>
+				</SettingRow>
+				<SettingRow
+					label="Mode"
+					for="pooler-mode"
+					hint={MODES.find((m) => m.value === form.poolMode)?.description}
+				>
+					<div class="picker">
+						<Dropdown
+							id="pooler-mode"
+							bind:value={
+								() => form.poolMode, (v) => (form.poolMode = v as PoolerConfig['poolMode'])
+							}
+							options={MODES.map((m) => ({ value: m.value, label: m.label }))}
+							placement="bottom-end"
+							disabled={saving}
+						/>
+					</div>
+				</SettingRow>
+				<SettingRow
+					label="Pool size"
+					for="pooler-size"
+					hint="Server connections per database and user"
+				>
+					<Stepper
+						id="pooler-size"
 						label="Pool size"
-						for="pooler-size"
-						hint="Server connections per database and user"
-					>
-						<Stepper
-							id="pooler-size"
-							label="Pool size"
-							size="sm"
-							min={1}
-							max={100}
-							disabled={saving}
-							bind:value={draft.defaultPoolSize}
-						/>
-					</SettingRow>
-					<SettingRow
-						label="Max client connections"
-						for="pooler-clients"
-						hint="Clients the pooler accepts before it refuses new ones"
-					>
-						<Stepper
-							id="pooler-clients"
-							label="Max client connections"
-							size="sm"
-							min={10}
-							max={5000}
-							step={50}
-							disabled={saving}
-							bind:value={draft.maxClientConn}
-						/>
-					</SettingRow>
-				</div>
-			{/if}
-		</SettingsList>
-		{#if pooler.enabled && (dirty || saving)}
-			<div class="save" in:presence out:presence>
-				<FormActions hint="Clients reconnect once when the pooler restarts">
-					<Button
-						variant="ghost"
+						size="sm"
+						min={1}
+						max={100}
 						disabled={saving}
-						onclick={() => (draft = pooler ? { ...pooler.config } : draft)}>Discard</Button
-					>
-					<Button variant="primary" loading={saving} onclick={save}>Save</Button>
-				</FormActions>
+						bind:value={form.defaultPoolSize}
+					/>
+				</SettingRow>
+				<SettingRow
+					label="Max client connections"
+					for="pooler-clients"
+					hint="Clients the pooler accepts before it refuses new ones"
+				>
+					<Stepper
+						id="pooler-clients"
+						label="Max client connections"
+						size="sm"
+						min={10}
+						max={5000}
+						step={50}
+						disabled={saving}
+						bind:value={form.maxClientConn}
+					/>
+				</SettingRow>
 			</div>
 		{/if}
+	</SettingsList>
+	{#if current.enabled && (dirty || saving)}
+		<div class="save" in:presence out:presence>
+			<FormActions hint="Clients reconnect once when the pooler restarts">
+				<Button
+					variant="ghost"
+					disabled={saving}
+					onclick={() => (draft = pooler ? { ...pooler.config } : draft)}>Discard</Button
+				>
+				<Button variant="primary" loading={saving} onclick={save}>Save</Button>
+			</FormActions>
+		</div>
+	{/if}
+{/snippet}
+
+<Card title="Connection pooler">
+	{#if failed && !pooler}
+		<EmptyState kind="error" size="sm" title="Couldn't load the connection pooler" onretry={load} />
+	{:else if !pooler || !draft}
+		<span class="sr-only" role="status">Loading the connection pooler</span>
+		<Skeleton>{@render settings(sample, sample.config)}</Skeleton>
+	{:else}
+		{@render settings(pooler, draft)}
 	{/if}
 </Card>
 
@@ -248,10 +272,5 @@
 	}
 	.save {
 		margin-top: var(--space-4);
-	}
-	.skeleton-row {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
 	}
 </style>

@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { apiFetch, toasts } from '$lib/stores';
-	import { Badge, Card, ToggleRow, SettingRow, SettingsList } from '@orchardlabs/ui';
+	import { Badge, Card, ToggleRow, SettingRow, SettingsList, EmptyState } from '@orchardlabs/ui';
+	import DataPane from '$lib/components/ui/DataPane.svelte';
 
 	interface State {
 		enabled: boolean;
@@ -11,16 +12,20 @@
 
 	const url = '/apiv1/admin/instance-settings/public-ip-sharing';
 
+	const SAMPLE: State = { enabled: true, dbValue: true, envOverride: null };
+
 	let state = $state<State | null>(null);
+	let failed: string | null = $state(null);
 	let saving = $state(false);
 
 	async function load() {
+		failed = null;
 		try {
 			const res = await apiFetch(url);
-			if (!res.ok) return;
+			if (!res.ok) throw new Error(`The server answered ${res.status}.`);
 			state = await res.json();
-		} catch {
-			state = null;
+		} catch (e) {
+			failed = e instanceof Error ? e.message : 'Request failed';
 		}
 	}
 
@@ -51,26 +56,37 @@
 	onMount(load);
 </script>
 
-{#if state}
-	<Card title="Public IPs">
-		<SettingsList>
-			{#if state.envOverride !== null}
-				<SettingRow label="Allow organizations to share a public IP">
-					{#snippet hint()}
-						Pinned to <code>{state?.envOverride ? 'on' : 'off'}</code> by the
-						<code>PUBLIC_IP_SHARING</code> environment variable.
-					{/snippet}
-					<Badge>env override</Badge>
-				</SettingRow>
-			{:else}
-				<ToggleRow
-					checked={state.dbValue}
-					label="Allow organizations to share a public IP"
-					hint="Lets an organization put its load balancers on an IP another organization already uses. The instance's default IP is always shared."
-					disabled={saving}
-					onchange={toggle}
-				/>
-			{/if}
-		</SettingsList>
-	</Card>
-{/if}
+<Card title="Public IPs">
+	<DataPane data={state} sample={SAMPLE} error={failed} label="Loading public IP settings">
+		{#snippet children(state)}
+			<SettingsList>
+				{#if state.envOverride !== null}
+					<SettingRow label="Allow organizations to share a public IP">
+						{#snippet hint()}
+							Pinned to <code>{state?.envOverride ? 'on' : 'off'}</code> by the
+							<code>PUBLIC_IP_SHARING</code> environment variable.
+						{/snippet}
+						<Badge>env override</Badge>
+					</SettingRow>
+				{:else}
+					<ToggleRow
+						checked={state.dbValue}
+						label="Allow organizations to share a public IP"
+						hint="Lets an organization put its load balancers on an IP another organization already uses. The instance's default IP is always shared."
+						disabled={saving}
+						onchange={toggle}
+					/>
+				{/if}
+			</SettingsList>
+		{/snippet}
+		{#snippet errorMessage()}
+			<EmptyState
+				kind="error"
+				size="sm"
+				title="Couldn't load public IP settings"
+				description={failed ?? undefined}
+				onretry={load}
+			/>
+		{/snippet}
+	</DataPane>
+</Card>

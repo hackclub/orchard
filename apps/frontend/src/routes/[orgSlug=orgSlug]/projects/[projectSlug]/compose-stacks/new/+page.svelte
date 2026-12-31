@@ -9,6 +9,8 @@
 		Breadcrumbs,
 		SearchPicker,
 		Checkbox,
+		EmptyState,
+		Skeleton,
 		Icon,
 		GithubMark
 	} from '@orchardlabs/ui';
@@ -22,7 +24,7 @@
 		buildBasePath,
 		type ProjectContext
 	} from '$lib/stores';
-	import { Loader2, FileText } from '@lucide/svelte';
+	import { FileText } from '@lucide/svelte';
 	import ProjectSwitcher from '$lib/components/ProjectSwitcher.svelte';
 	import { EnvironmentSwitcher } from '$lib/components/environment';
 	import { parseRepoInput } from '$lib/utils/repo-input';
@@ -51,6 +53,7 @@
 	let githubAppInstallUrl = $state<string | null>(null);
 	let repositories = $state<Repository[]>([]);
 	let branches = $state<Branch[]>([]);
+	let githubChecked = $state(false);
 	let loadingRepos = $state(false);
 	let reposError = $state<string | null>(null);
 	let loadingBranches = $state(false);
@@ -95,6 +98,7 @@
 				hasGitHubApp = (status.installations?.length ?? 0) > 0;
 				if (status.linked) fetchRepositories();
 			}
+			githubChecked = true;
 			const installRes = await apiFetch('/apiv1/github/app/install');
 			if (installRes.ok) {
 				const data = await installRes.json();
@@ -102,6 +106,7 @@
 			}
 		} catch (e) {
 			console.error('Failed to check GitHub status:', e);
+			githubChecked = true;
 		}
 	}
 
@@ -280,16 +285,14 @@
 </script>
 
 <div class="cs-page page-measure">
-	{#if loading}
-		<div class="cs-loader">
-			<Icon icon={Loader2} text="callout" class="animate-spin" /> Loading project…
-		</div>
-	{:else if error}
-		<div class="cs-warning">
-			<p class="cs-warning-title">Couldn't load project</p>
-			<p class="cs-warning-desc">{error}</p>
-		</div>
-	{:else if project}
+	{#if error}
+		<EmptyState
+			kind="error"
+			title="Couldn't load this project"
+			description={error}
+			onretry={fetchProjectData}
+		/>
+	{:else}
 		<div class="mb-4">
 			<Breadcrumbs
 				crumbs={[
@@ -322,13 +325,16 @@
 				/>
 				{#if project?.id}
 					<EnvironmentSwitcher projectId={project.id} bind:selectedEnvId />
+				{:else if loading}
+					<span class="sr-only" role="status">Loading project</span>
+					<Skeleton width="9rem" height="var(--control-md)" rounded="var(--radius-control)" />
 				{/if}
 				<span class="cs-slash">/</span>
 				<input type="text" bind:value={name} placeholder="my-stack" class="cs-name-input" />
 			</div>
 
 			<div class="cs-card-body">
-				{#if !githubLinked}
+				{#if githubChecked && !githubLinked}
 					<Alert tone="warning" title="GitHub not connected">
 						Paste owner/repo into the repository search to deploy a public repo.
 						{#snippet actions()}
@@ -363,12 +369,22 @@
 						{/snippet}
 						{#snippet empty(typed)}
 							{#if reposError}
-								<span class="cs-picker-note">
-									{reposError}
-									<a href="/user/settings">Connect GitHub</a>
-								</span>
+								<EmptyState
+									size="sm"
+									kind="error"
+									title="Couldn't load repositories"
+									description={reposError}
+									onretry={fetchRepositories}
+								>
+									<Button variant="secondary" size="sm" href="/user/settings">Connect GitHub</Button
+									>
+								</EmptyState>
+							{:else if typed}
+								<EmptyState size="sm" kind="filtered" title="No repositories match “{typed}”" />
 							{:else}
-								No matching repositories{#if typed}&nbsp;for “{typed}”{/if}
+								<EmptyState size="sm" title="No repositories yet">
+									{#snippet icon()}<Icon icon={GithubMark} />{/snippet}
+								</EmptyState>
 							{/if}
 						{/snippet}
 					</SearchPicker>
@@ -419,9 +435,7 @@
 
 				{#if formError}
 					<Reveal>
-						<div class="cs-warning">
-							<p class="cs-warning-desc">{formError}</p>
-						</div>
+						<Alert tone="error">{formError}</Alert>
 					</Reveal>
 				{/if}
 
@@ -568,12 +582,6 @@
 		min-width: 0;
 	}
 
-	.cs-picker-note a {
-		color: var(--text-link);
-		font-weight: var(--weight-semibold);
-		text-decoration: underline;
-	}
-
 	.cs-hint {
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
@@ -593,39 +601,5 @@
 		display: flex;
 		justify-content: flex-end;
 		gap: var(--gap-related);
-	}
-
-	.cs-warning {
-		padding: var(--space-3) var(--space-4);
-		border-radius: calc(var(--radius-card) * var(--corner-scale));
-		corner-shape: var(--corner);
-		border: 1px solid color-mix(in srgb, var(--error-text-color) 30%, var(--surface-border));
-		background-color: color-mix(in srgb, var(--error-text-color) 5%, var(--surface-bg));
-	}
-
-	.cs-warning-title {
-		font-size: var(--text-footnote);
-		line-height: var(--lh-footnote);
-		font-weight: var(--weight-semibold);
-		margin: 0 0 var(--space-1);
-		color: var(--center-channel-color);
-	}
-
-	.cs-warning-desc {
-		font-size: var(--text-caption);
-		line-height: var(--lh-caption);
-		margin: 0;
-		color: var(--surface-muted);
-	}
-
-	.cs-loader {
-		display: flex;
-		align-items: center;
-		gap: var(--gap-related);
-		padding: var(--space-16) 0;
-		justify-content: center;
-		color: var(--surface-muted);
-		font-size: var(--text-callout);
-		line-height: var(--lh-callout);
 	}
 </style>

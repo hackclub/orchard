@@ -35,34 +35,6 @@
 	gap: var(--gap-row);
 }
 
-.jobs-empty {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	gap: var(--gap-related);
-	padding: var(--space-16) var(--space-6) var(--space-16);
-	border: 1px dashed var(--border-strong);
-	border-radius: calc(var(--radius-card) * var(--corner-scale));
-	corner-shape: var(--corner);
-}
-
-.jobs-empty-title {
-	font-size: var(--text-headline);
-	line-height: var(--lh-headline);
-	font-weight: var(--weight-semibold);
-	color: var(--text-default);
-	margin-top: var(--space-6);
-}
-
-.jobs-empty-desc {
-	text-align: center;
-	text-wrap: balance;
-	font-size: var(--text-footnote);
-	line-height: var(--lh-footnote);
-	color: var(--text-muted);
-	margin-bottom: var(--space-4);
-}
-
 .jobs-form-wrap {
 	display: flex;
 	flex-direction: column;

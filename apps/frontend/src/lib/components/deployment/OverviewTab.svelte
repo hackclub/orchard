@@ -5,6 +5,7 @@
 	import {
 		Button,
 		Console,
+		EmptyState,
 		Menu,
 		MenuItem,
 		SelectTrigger,
@@ -15,7 +16,7 @@
 	import { LogViewer } from '$lib/components/ui';
 	import UsageCard from './UsageCard.svelte';
 	import ErrorsCard from './ErrorsCard.svelte';
-	import PodsList from './PodsList.svelte';
+	import PodsList, { lastSheet } from './PodsList.svelte';
 	import { UsageHistory } from './usage-history.svelte';
 	import { animate } from 'motion';
 	import { decorativeMotion } from '$lib/utils/motion.svelte';
@@ -94,7 +95,7 @@
 		podLabel: (podName: string) => string;
 	} = $props();
 
-	let podSheet = $state(0);
+	let podSheet = $state(lastSheet.height);
 
 	const usage = new UsageHistory();
 
@@ -388,10 +389,12 @@
 					onLoadEarlier={() => logSource.loadEarlier()}
 				>
 					{#snippet empty()}
-						<div class="console-empty">
-							<Icon icon={SquareTerminal} text="body" />
-							<span>{selectedPod ? 'No output yet' : 'Pick a pod to read its logs'}</span>
-						</div>
+						<EmptyState
+							title={selectedPod ? 'No output yet' : 'No pod selected'}
+							description={selectedPod ? undefined : 'Pick a pod to read its logs.'}
+						>
+							{#snippet icon()}<Icon icon={SquareTerminal} />{/snippet}
+						</EmptyState>
 					{/snippet}
 				</LogViewer>
 			{/if}
@@ -522,15 +525,6 @@
 		container: errors / size;
 	}
 
-	.console-empty {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: var(--gap-related);
-		padding: var(--space-12) var(--space-4);
-		color: var(--console-faint);
-		font-size: var(--text-callout);
-	}
 	@media (max-width: 64rem) {
 		.overview-board {
 			grid-template-columns: minmax(0, 1fr);

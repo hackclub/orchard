@@ -10,8 +10,10 @@
 		statusMeta,
 		ToggleRow,
 		SettingRow,
-		SettingsList
+		SettingsList,
+		EmptyState
 	} from '@orchardlabs/ui';
+	import DataPane from '$lib/components/ui/DataPane.svelte';
 
 	type Key = 'ddlCheckpoints' | 'restoreDrills' | 'pluginMigration' | 'poolerByDefault';
 
@@ -57,21 +59,39 @@
 		}
 	];
 
+	const ON: Toggle = { enabled: true, dbValue: true, envOverride: null };
+	const SAMPLE: Record<Key, Toggle> = {
+		ddlCheckpoints: ON,
+		restoreDrills: ON,
+		pluginMigration: ON,
+		poolerByDefault: ON
+	};
+	const SAMPLE_MIGRATION: Migration = {
+		enabled: true,
+		pluginInstalled: true,
+		halted: null,
+		migrated: 12,
+		remaining: 0
+	};
+
 	let state = $state<Record<Key, Toggle> | null>(null);
+	let failed: string | null = $state(null);
 	let migration = $state<Migration | null>(null);
 	let saving = $state<Key | null>(null);
 	let resuming = $state(false);
 
 	async function load() {
+		failed = null;
 		try {
 			const [s, m] = await Promise.all([
 				apiFetch('/apiv1/admin/instance-settings/databases'),
 				apiFetch('/apiv1/admin/databases/plugin-migration')
 			]);
-			if (s.ok) state = await s.json();
+			if (!s.ok) throw new Error(`The server answered ${s.status}.`);
 			if (m.ok) migration = await m.json();
-		} catch {
-			state = state ?? null;
+			state = await s.json();
+		} catch (e) {
+			failed = e instanceof Error ? e.message : 'Request failed';
 		}
 	}
 
@@ -117,53 +137,65 @@
 		}
 	}
 
+	const progress = $derived(state ? migration : SAMPLE_MIGRATION);
 	const migrationMeta = $derived.by(() => {
-		if (!migration) return null;
-		if (!migration.pluginInstalled) return statusMeta('warning', 'Plugin not installed');
-		if (migration.halted) return statusMeta('error', 'Halted');
-		if (migration.remaining === 0) return statusMeta('success', 'Done');
-		if (!migration.enabled) return statusMeta('neutral', 'Off');
+		if (!progress) return null;
+		if (!progress.pluginInstalled) return statusMeta('warning', 'Plugin not installed');
+		if (progress.halted) return statusMeta('error', 'Halted');
+		if (progress.remaining === 0) return statusMeta('success', 'Done');
+		if (!progress.enabled) return statusMeta('neutral', 'Off');
 		return statusMeta('progress', 'Moving', true);
 	});
 
 	onMount(load);
 </script>
 
-{#if state}
-	<Card title="Databases">
-		<SettingsList>
-			{#each ROWS as row (row.key)}
-				{@const t = state[row.key]}
-				{#if t.envOverride !== null}
-					<SettingRow label={row.label}>
-						{#snippet hint()}
-							Pinned {t.envOverride ? 'on' : 'off'} by <code>{row.env}</code>. Unset it to control
-							this here.
-						{/snippet}
-						<Badge>env override</Badge>
-					</SettingRow>
-				{:else}
-					<ToggleRow
-						checked={t.dbValue && !t.unavailable}
-						label={row.label}
-						hint={t.unavailable ?? row.hint}
-						disabled={saving === row.key || !!t.unavailable}
-						onchange={() => toggle(row.key)}
-					/>
-				{/if}
-				{#if row.key === 'pluginMigration' && migration && migrationMeta}
-					<SettingRow
-						label="{migration.migrated} of {migration.migrated +
-							migration.remaining} databases moved"
-						hint={migration.halted ?? undefined}
-					>
-						<StatusBadge meta={migrationMeta} variant="plain" />
-						{#if migration.halted}
-							<Button size="sm" icon={Play} loading={resuming} onclick={resume}>Resume</Button>
-						{/if}
-					</SettingRow>
-				{/if}
-			{/each}
-		</SettingsList>
-	</Card>
-{/if}
+<Card title="Databases">
+	<DataPane data={state} sample={SAMPLE} error={failed} label="Loading database settings">
+		{#snippet children(state)}
+			<SettingsList>
+				{#each ROWS as row (row.key)}
+					{@const t = state[row.key]}
+					{#if t.envOverride !== null}
+						<SettingRow label={row.label}>
+							{#snippet hint()}
+								Pinned {t.envOverride ? 'on' : 'off'} by <code>{row.env}</code>. Unset it to control
+								this here.
+							{/snippet}
+							<Badge>env override</Badge>
+						</SettingRow>
+					{:else}
+						<ToggleRow
+							checked={t.dbValue && !t.unavailable}
+							label={row.label}
+							hint={t.unavailable ?? row.hint}
+							disabled={saving === row.key || !!t.unavailable}
+							onchange={() => toggle(row.key)}
+						/>
+					{/if}
+					{#if row.key === 'pluginMigration' && progress && migrationMeta}
+						<SettingRow
+							label="{progress.migrated} of {progress.migrated +
+								progress.remaining} databases moved"
+							hint={progress.halted ?? undefined}
+						>
+							<StatusBadge meta={migrationMeta} variant="plain" />
+							{#if progress.halted}
+								<Button size="sm" icon={Play} loading={resuming} onclick={resume}>Resume</Button>
+							{/if}
+						</SettingRow>
+					{/if}
+				{/each}
+			</SettingsList>
+		{/snippet}
+		{#snippet errorMessage()}
+			<EmptyState
+				kind="error"
+				size="sm"
+				title="Couldn't load database settings"
+				description={failed ?? undefined}
+				onretry={load}
+			/>
+		{/snippet}
+	</DataPane>
+</Card>

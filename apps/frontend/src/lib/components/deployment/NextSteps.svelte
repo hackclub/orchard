@@ -133,7 +133,9 @@
 						showValue={false}
 					/>
 				{/snippet}
-				Set up <span class="ns-count text-muted">{visible.length}</span>
+				<span class="ns-label"
+					>Set up <span class="ns-count text-muted">{visible.length}</span></span
+				>
 			</Button>
 		{/snippet}
 		{#snippet children({ close })}
@@ -190,6 +192,11 @@
 		font-size: var(--text-headline);
 		font-weight: var(--weight-medium);
 		color: var(--text-default);
+	}
+	@media (max-width: 640px) {
+		.ns-label {
+			display: none;
+		}
 	}
 	.ns-count {
 		font-variant-numeric: tabular-nums;

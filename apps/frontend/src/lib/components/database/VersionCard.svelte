@@ -2,7 +2,7 @@
 	import { safeHttpUrl } from '$lib/utils/html';
 	import { onMount } from 'svelte';
 	import { page } from '$app/stores';
-	import { ArrowUpRight, CircleArrowUp, RefreshCw, ShieldCheck } from '@lucide/svelte';
+	import { ArrowUpRight, CircleArrowUp, ShieldCheck } from '@lucide/svelte';
 	import { apiFetch, toasts } from '$lib/stores';
 	import {
 		Alert,
@@ -45,6 +45,7 @@
 	const orgSettingsHref = $derived(`/${$page.params.orgSlug}/settings?tab=database`);
 
 	async function load() {
+		if (!database.id) return;
 		failed = false;
 		try {
 			const res = await apiFetch(`/apiv1/databases/${database.id}/security`);
@@ -57,12 +58,31 @@
 
 	onMount(load);
 
+	const sample = $derived<DatabaseSecurity>({
+		running: null,
+		major: database.pgMajor ?? 17,
+		minor: null,
+		latestMinor: null,
+		supported: true,
+		eolDate: '2099-11-01',
+		endOfLifeSoon: false,
+		vulnerabilities: [],
+		highestScore: null,
+		action: 'none',
+		image: null,
+		minorUpdate: null,
+		autoUpdate: { enabled: true, organization: true, instance: true },
+		upgrades: [],
+		advisoriesFetchedAt: null
+	});
+	const facts = $derived(security ?? sample);
+
 	const upgrading = $derived(database.status === 'upgrading');
-	const newest = $derived(security ? (upgradeMajors(security).at(-1) ?? null) : null);
+	const newest = $derived(upgradeMajors(facts).at(-1) ?? null);
 	const busy = $derived(upgrading || database.status !== 'ready');
 
 	const autoLine = $derived.by(() => {
-		const a = security?.autoUpdate;
+		const a = facts.autoUpdate;
 		if (!a) return '';
 		if (!a.instance) return 'Turned off for this whole instance by its operator.';
 		if (a.enabled)
@@ -103,27 +123,24 @@
 		}
 	}
 	const ended = $derived(
-		!!security &&
-			(security.supported === false ||
-				(!!security.eolDate && Date.parse(security.eolDate) < Date.now()))
+		facts.supported === false || (!!facts.eolDate && Date.parse(facts.eolDate) < Date.now())
 	);
 
 	const supportLine = $derived.by(() => {
-		if (!security) return '';
 		if (ended)
-			return security.eolDate
-				? `No security fixes since ${monthYear(security.eolDate)}`
+			return facts.eolDate
+				? `No security fixes since ${monthYear(facts.eolDate)}`
 				: 'No longer supported';
-		if (security.eolDate) return `Supported until ${monthYear(security.eolDate)}`;
-		return security.supported ? 'Supported' : 'Support unknown';
+		if (facts.eolDate) return `Supported until ${monthYear(facts.eolDate)}`;
+		return facts.supported ? 'Supported' : 'Support unknown';
 	});
 
 	const fixedByMinor = $derived(
-		security?.minorUpdate ? security.vulnerabilities.filter((v) => !!v.fixedInVersion).length : 0
+		facts.minorUpdate ? facts.vulnerabilities.filter((v) => !!v.fixedInVersion).length : 0
 	);
 
 	const sorted = $derived(
-		[...(security?.vulnerabilities ?? [])].sort((a, b) => (b.score ?? -1) - (a.score ?? -1))
+		[...facts.vulnerabilities].sort((a, b) => (b.score ?? -1) - (a.score ?? -1))
 	);
 
 	const columns: TableColumn<Vulnerability>[] = [
@@ -155,91 +172,91 @@
 	}
 </script>
 
-<Card title="Version and security">
-	{#if failed}
-		<EmptyState title="Couldn't load version details">
-			<Button variant="secondary" icon={RefreshCw} onclick={load}>Try again</Button>
-		</EmptyState>
-	{:else if !security}
-		<div class="placeholder">
-			<Skeleton height="2.75rem" />
-			<Skeleton height="2.75rem" />
-		</div>
-	{:else}
-		<div class="body">
-			{#if ended}
-				<Alert tone="error" title={`Postgres ${security.major} no longer gets security fixes`}>
-					{newest
-						? `Upgrade to Postgres ${newest} to keep getting them.`
-						: 'Move the data to a database on a supported version.'}
-				</Alert>
-			{:else if security.endOfLifeSoon}
-				<Alert
-					tone="warning"
-					title={`Postgres ${security.major} support ends ${monthYear(security.eolDate)}`}
+{#snippet details(security: DatabaseSecurity)}
+	<div class="body">
+		{#if ended}
+			<Alert tone="error" title={`Postgres ${security.major} no longer gets security fixes`}>
+				{newest
+					? `Upgrade to Postgres ${newest} to keep getting them.`
+					: 'Move the data to a database on a supported version.'}
+			</Alert>
+		{:else if security.endOfLifeSoon}
+			<Alert
+				tone="warning"
+				title={`Postgres ${security.major} support ends ${monthYear(security.eolDate)}`}
+			>
+				{newest ? `Upgrade to Postgres ${newest} before then.` : 'Plan a move before then.'}
+			</Alert>
+		{/if}
+		<SettingsList>
+			<ActionRow label={`Postgres ${security.running ?? security.major}`} hint={supportLine}>
+				{#if newest}
+					<Button
+						size="sm"
+						icon={CircleArrowUp}
+						disabled={upgrading}
+						onclick={() => (sheetOpen = true)}
+					>
+						{upgrading ? 'Upgrading' : `Upgrade to Postgres ${newest}`}
+					</Button>
+				{:else}
+					<span></span>
+				{/if}
+			</ActionRow>
+			{#if security.minorUpdate}
+				<ActionRow
+					label={`Postgres ${security.minorUpdate.to} is available`}
+					hint={security.minorUpdate.blocked
+						? security.minorUpdate.blocked
+						: fixedByMinor
+							? `Fixes ${fixedByMinor === security.vulnerabilities.length ? 'every vulnerability' : `${fixedByMinor} of the vulnerabilities`} below. Instances restart one at a time, replicas first.`
+							: 'Bug and security fixes only. Instances restart one at a time, replicas first.'}
 				>
-					{newest ? `Upgrade to Postgres ${newest} before then.` : 'Plan a move before then.'}
-				</Alert>
-			{/if}
-			<SettingsList>
-				<ActionRow label={`Postgres ${security.running ?? security.major}`} hint={supportLine}>
-					{#if newest}
+					{#if security.minorUpdate.blocked}
+						<span></span>
+					{:else}
 						<Button
 							size="sm"
+							variant={newest ? 'secondary' : 'primary'}
 							icon={CircleArrowUp}
-							disabled={upgrading}
-							onclick={() => (sheetOpen = true)}
+							disabled={busy || updating}
+							loading={updating}
+							onclick={() => (confirmMinor = true)}
 						>
-							{upgrading ? 'Upgrading' : `Upgrade to Postgres ${newest}`}
+							Update to {security.minorUpdate.to}
 						</Button>
-					{:else}
-						<span></span>
 					{/if}
 				</ActionRow>
-				{#if security.minorUpdate}
-					<ActionRow
-						label={`Postgres ${security.minorUpdate.to} is available`}
-						hint={security.minorUpdate.blocked
-							? security.minorUpdate.blocked
-							: fixedByMinor
-								? `Fixes ${fixedByMinor === security.vulnerabilities.length ? 'every vulnerability' : `${fixedByMinor} of the vulnerabilities`} below. Instances restart one at a time, replicas first.`
-								: 'Bug and security fixes only. Instances restart one at a time, replicas first.'}
-					>
-						{#if security.minorUpdate.blocked}
-							<span></span>
-						{:else}
-							<Button
-								size="sm"
-								variant={newest ? 'secondary' : 'primary'}
-								icon={CircleArrowUp}
-								disabled={busy || updating}
-								loading={updating}
-								onclick={() => (confirmMinor = true)}
-							>
-								Update to {security.minorUpdate.to}
-							</Button>
-						{/if}
-					</ActionRow>
+			{/if}
+			<ActionRow label="Automatic minor updates" hint={autoLine}>
+				{#if !security.autoUpdate?.enabled && security.autoUpdate?.instance}
+					<Button size="sm" variant="ghost" href={orgSettingsHref}>Organization settings</Button>
+				{:else}
+					<span></span>
 				{/if}
-				<ActionRow label="Automatic minor updates" hint={autoLine}>
-					{#if !security.autoUpdate?.enabled && security.autoUpdate?.instance}
-						<Button size="sm" variant="ghost" href={orgSettingsHref}>Organization settings</Button>
-					{:else}
-						<span></span>
-					{/if}
+			</ActionRow>
+			{#if sorted.length === 0}
+				<ActionRow
+					label="No known vulnerabilities"
+					hint={security.advisoriesFetchedAt
+						? `Checked against postgresql.org ${formatRelativeTime(new Date(security.advisoriesFetchedAt))}`
+						: 'Checked against postgresql.org'}
+				>
+					<span class="clear"><Icon icon={ShieldCheck} text="body" /></span>
 				</ActionRow>
-				{#if sorted.length === 0}
-					<ActionRow
-						label="No known vulnerabilities"
-						hint={security.advisoriesFetchedAt
-							? `Checked against postgresql.org ${formatRelativeTime(new Date(security.advisoriesFetchedAt))}`
-							: 'Checked against postgresql.org'}
-					>
-						<span class="clear"><Icon icon={ShieldCheck} text="body" /></span>
-					</ActionRow>
-				{/if}
-			</SettingsList>
-		</div>
+			{/if}
+		</SettingsList>
+	</div>
+{/snippet}
+
+<Card title="Version and security">
+	{#if failed && !security}
+		<EmptyState kind="error" size="sm" title="Couldn't load version details" onretry={load} />
+	{:else if !security}
+		<span class="sr-only" role="status">Loading version details</span>
+		<Skeleton>{@render details(sample)}</Skeleton>
+	{:else}
+		{@render details(security)}
 	{/if}
 </Card>
 
@@ -299,14 +316,10 @@
 {/if}
 
 <style>
-	.body,
-	.placeholder {
+	.body {
 		display: flex;
 		flex-direction: column;
 		gap: var(--gap-field);
-	}
-	.placeholder {
-		gap: var(--gap-related);
 	}
 	.vulns {
 		display: flex;

@@ -80,6 +80,8 @@
 		orgSlug,
 		backups,
 		backupsLoading,
+		backupsError = null,
+		onRetryBackups = undefined,
 		creatingBackup,
 		restoringBackupId,
 		schedulePreset = $bindable(),
@@ -100,6 +102,8 @@
 		orgSlug: string;
 		backups: Backup[];
 		backupsLoading: boolean;
+		backupsError?: string | null;
+		onRetryBackups?: () => void;
 		creatingBackup: boolean;
 		restoringBackupId: string | null;
 		schedulePreset: string;
@@ -138,9 +142,10 @@
 		if (!activeCron) return 'none';
 		return schedulePresets.find((p) => p.cron && p.cron === activeCron)?.id ?? 'custom';
 	});
-	const activeMeaning = $derived(
-		activeCron ? (describeCron(activeCron) ?? activeCron) : 'Off, back up by hand'
-	);
+	const activeMeaning = $derived.by(() => {
+		if (!database.id) return 'Loading schedule';
+		return activeCron ? (describeCron(activeCron) ?? activeCron) : 'Off, back up by hand';
+	});
 
 	const scheduleOptions = $derived([
 		{ value: 'none', label: 'Off' },
@@ -229,6 +234,54 @@
 			}))
 		].sort((a, b) => b.t - a.t)
 	);
+	const SAMPLE: Point[] = [1, 2, 3, 4, 5].map((n) => {
+		const at = new Date(Date.now() - n * 86_400_000).toISOString();
+		return {
+			kind: 'backup',
+			key: `sample-${n}`,
+			t: 0,
+			backup: {
+				id: `sample-${n}`,
+				label: '',
+				backupName: '',
+				type: 'scheduled',
+				status: 'completed',
+				sizeBytes: 48_000_000,
+				errorMessage: null,
+				createdAt: at,
+				completedAt: at
+			}
+		};
+	});
+	const SAMPLE_TESTS: DatabaseOperation[] = [1, 2].map((n) => {
+		const at = new Date(Date.now() - n * 86_400_000).toISOString();
+		return {
+			id: `sample-test-${n}`,
+			databaseId: null,
+			kind: 'drill',
+			mode: null,
+			status: 'succeeded',
+			phase: 'finalizing',
+			target: null,
+			source: null,
+			targetNamespace: null,
+			targetClusterName: null,
+			targetDatabaseId: null,
+			result: null,
+			error: null,
+			createdAt: at,
+			startedAt: at,
+			finishedAt: at
+		};
+	});
+	const SAMPLE_PROTECTION: Protection = {
+		meta: statusMeta('success', 'Protected'),
+		title: 'Protected',
+		parts: [
+			{ text: 'recoverable back to', at: new Date(Date.now() - 7 * 86_400_000).toISOString() },
+			{ text: 'last backup', at: new Date(Date.now() - 7_200_000).toISOString(), relative: true }
+		]
+	};
 	const keptLabel = $derived(
 		completed.length >= maxBackups
 			? `${completed.length} of ${maxBackups} backups kept · the next one replaces the oldest`
@@ -291,6 +344,7 @@
 	let recovery = $state<RecoveryInfo | null>(null);
 	let operations = $state<DatabaseOperation[]>([]);
 	let recoveryLoaded = $state(false);
+	const summaryWaiting = $derived(!recoveryLoaded || (backupsLoading && backups.length === 0));
 	let sheetOpen = $state(false);
 	let sheetMode = $state<'in_place' | 'fork'>('in_place');
 	let sheetTarget = $state<RecoveryTarget | null>(null);
@@ -352,7 +406,7 @@
 	let backupSig = '';
 	$effect(() => {
 		const sig = `${database.id}:${backups.map((b) => b.id + b.status).join(',')}`;
-		if (!available || sig === backupSig) return;
+		if (!database.id || !available || sig === backupSig) return;
 		backupSig = sig;
 		untrack(loadRecovery);
 	});
@@ -564,6 +618,206 @@
 	}
 </script>
 
+{#snippet restorePoints(list: Point[])}
+	{#each list as p (p.key)}
+		{#if p.kind === 'checkpoint'}
+			{@const c = p.checkpoint}
+			{@const meta = checkpointStatus(c)}
+			{@const Mark = KIND_ICON[c.kind]}
+			<ListRow presence title={checkpointTitle(c)}>
+				{#snippet leading()}
+					<span class="row-dot"><StatusDot {meta} label={meta.label} /></span>
+				{/snippet}
+				{#snippet subtitle()}
+					<span class="kind"><Icon icon={Mark} text="micro" />{CHECKPOINT_KIND[c.kind]}</span>
+					{#if c.status !== 'durable'}
+						<span class="sep" aria-hidden="true">·</span>
+						<span class:failed={c.status === 'failed'}>{meta.label}</span>
+					{/if}
+					<span class="sep" aria-hidden="true">·</span>
+					<span class="when">{formatWhen(c.createdAt)}</span>
+					{#if checkpointDetail(c)}
+						<span class="sep" aria-hidden="true">·</span>
+						<span class="slug" {@attach tip(() => c.detail)}>{checkpointDetail(c)}</span>
+					{/if}
+					{#if c.status === 'failed' && c.error}
+						<span class="sep" aria-hidden="true">·</span>
+						<span class="error" {@attach tip(() => c.error)}>{c.error}</span>
+					{/if}
+				{/snippet}
+				{#snippet trailing()}
+					<RelativeTime date={c.createdAt} />
+				{/snippet}
+				{#snippet actions()}
+					{#if c.status === 'durable'}
+						<Button
+							size="sm"
+							icon={RotateCcw}
+							onclick={() => openSheet('in_place', { type: 'checkpoint', checkpointId: c.id })}
+						>
+							Restore
+						</Button>
+					{/if}
+					<Menu placement="bottom-end">
+						{#snippet trigger(props)}
+							<Button {...props} size="sm" variant="ghost" icon={Ellipsis} label="More" />
+						{/snippet}
+						{#if c.status === 'durable'}
+							<MenuItem
+								icon={Copy}
+								onclick={() => openSheet('fork', { type: 'checkpoint', checkpointId: c.id })}
+							>
+								Copy to a new database
+							</MenuItem>
+						{/if}
+						<MenuItem icon={EyeOff} onclick={() => hideCheckpoint(c)}>Hide</MenuItem>
+					</Menu>
+				{/snippet}
+			</ListRow>
+		{:else}
+			{@const backup = p.backup}
+			{@const meta = rowMeta(backup.status)}
+			{@const kind = backupKind(backup)}
+			{@const size = backupSize(backup)}
+			<ListRow
+				presence
+				pinned={restoringBackupId === backup.id}
+				title={kind ? `${kind} backup` : 'Backup'}
+			>
+				{#snippet leading()}
+					<span class="row-dot"><StatusDot {meta} label={meta.label} /></span>
+				{/snippet}
+				{#snippet subtitle()}
+					<span class="kind"><Icon icon={Archive} text="micro" />Backup</span>
+					{#if backup.status === 'failed'}
+						<span class="sep" aria-hidden="true">·</span>
+						<span class="failed">Failed</span>
+						{#if backup.errorMessage}
+							<span class="sep" aria-hidden="true">·</span>
+							<span class="error" {@attach tip(() => backup.errorMessage)}
+								>{backup.errorMessage}</span
+							>
+						{/if}
+					{:else}
+						{#if backup.status !== 'completed'}
+							<span class="sep" aria-hidden="true">·</span>
+							<span>{meta.label}</span>
+						{/if}
+						<span class="sep" aria-hidden="true">·</span>
+						<span class="when">{formatWhen(backup.completedAt ?? backup.createdAt)}</span>
+						{#if size}
+							<span class="sep" aria-hidden="true">·</span>
+							<span>{formatBytes(size)}</span>
+						{/if}
+					{/if}
+				{/snippet}
+				{#snippet trailing()}
+					<RelativeTime date={backup.completedAt ?? backup.createdAt} />
+				{/snippet}
+				{#snippet actions()}
+					{#if backup.status === 'completed'}
+						<Button
+							size="sm"
+							icon={RotateCcw}
+							onclick={() => requestRestore(backup)}
+							loading={restoringBackupId === backup.id}
+							disabled={!!restoringBackupId && restoringBackupId !== backup.id}
+						>
+							Restore
+						</Button>
+						{#if recoveryLoaded}
+							<Menu placement="bottom-end">
+								{#snippet trigger(props)}
+									<Button {...props} size="sm" variant="ghost" icon={Ellipsis} label="More" />
+								{/snippet}
+								<MenuItem
+									icon={Copy}
+									onclick={() => openSheet('fork', { type: 'backup', backupId: backup.id })}
+								>
+									Copy to a new database
+								</MenuItem>
+							</Menu>
+						{/if}
+					{/if}
+				{/snippet}
+			</ListRow>
+		{/if}
+	{/each}
+{/snippet}
+
+{#snippet summaryText(protection: Protection, tested: boolean)}
+	<div class="summary-text">
+		<p class="line">
+			<span class="dot"><StatusDot meta={protection.meta} label={protection.meta.label} /></span>
+			<span class="parts">
+				<span class="part state" class:state--bad={protection.meta.kind === 'error'}
+					>{protection.title}</span
+				>
+				{#each protection.parts as part, i (i)}
+					<span class="part"
+						>{part.text}{#if part.at}{' '}{#if part.relative}<RelativeTime
+									date={part.at}
+								/>{:else}<time datetime={part.at}>{formatWhen(part.at)}</time>{/if}{/if}</span
+					>
+				{/each}
+			</span>
+		</p>
+		{#if protection.detail}
+			<p class="detail" {@attach tip(() => protection.detail)}>{protection.detail}</p>
+		{/if}
+		{#if tested}
+			{@render testedLine()}
+		{/if}
+	</div>
+{/snippet}
+
+{#snippet testRows(list: DatabaseOperation[])}
+	{#each list as t (t.id)}
+		{@const passed = t.status === 'succeeded' && t.result?.verdict?.passed !== false}
+		{@const meta = opActive(t)
+			? opStatus(t)
+			: passed
+				? statusMeta('success', 'Passed')
+				: statusMeta('error', 'Failed')}
+		<ListRow presence title={formatWhen(t.createdAt)}>
+			{#snippet leading()}
+				<span class="row-dot"
+					><StatusDot
+						{meta}
+						label={meta.label}
+						steps={opActive(t) ? opSteps(t) : undefined}
+					/></span
+				>
+			{/snippet}
+			{#snippet subtitle()}
+				{#if opActive(t)}
+					<span>{stepLabel(t)}</span>
+				{:else if passed}
+					<span>Passed</span>
+					{#if t.result?.verdict?.tablesChecked}
+						<span class="sep" aria-hidden="true">·</span>
+						<span>{t.result.verdict.tablesChecked} tables checked</span>
+					{/if}
+					{#if t.result?.recoveryMs}
+						<span class="sep" aria-hidden="true">·</span>
+						<span class="when">recovered in {duration(t.result.recoveryMs)}</span>
+					{/if}
+				{:else}
+					{@const reason = t.error ?? t.result?.verdict?.reasons?.[0]}
+					<span class="failed">Failed</span>
+					{#if reason}
+						<span class="sep" aria-hidden="true">·</span>
+						<span class="error" {@attach tip(() => reason)}>{reason}</span>
+					{/if}
+				{/if}
+			{/snippet}
+			{#snippet trailing()}
+				<RelativeTime date={t.finishedAt ?? t.createdAt} />
+			{/snippet}
+		</ListRow>
+	{/each}
+{/snippet}
+
 <div class="backups">
 	{#if database.mode !== 'cnpg'}
 		<Widget>
@@ -618,32 +872,12 @@
 		<Widget>
 			<SettingsList label="Protection">
 				<div class="summary">
-					<div class="summary-text">
-						<p class="line">
-							<span class="dot"
-								><StatusDot meta={protection.meta} label={protection.meta.label} /></span
-							>
-							<span class="parts">
-								<span class="part state" class:state--bad={protection.meta.kind === 'error'}
-									>{protection.title}</span
-								>
-								{#each protection.parts as part, i (i)}
-									<span class="part"
-										>{part.text}{#if part.at}{' '}{#if part.relative}<RelativeTime
-													date={part.at}
-												/>{:else}<time datetime={part.at}>{formatWhen(part.at)}</time
-												>{/if}{/if}</span
-									>
-								{/each}
-							</span>
-						</p>
-						{#if protection.detail}
-							<p class="detail" {@attach tip(() => protection.detail)}>{protection.detail}</p>
-						{/if}
-						{#if recoveryLoaded && completed.length > 0}
-							{@render testedLine()}
-						{/if}
-					</div>
+					{#if summaryWaiting}
+						<span class="sr-only" role="status">Loading protection</span>
+						<Skeleton>{@render summaryText(SAMPLE_PROTECTION, true)}</Skeleton>
+					{:else}
+						{@render summaryText(protection, completed.length > 0)}
+					{/if}
 					<div class="summary-actions">
 						<Menu placement="bottom-end">
 							{#snippet trigger(props)}
@@ -822,170 +1056,41 @@
 			</SectionTitle>
 
 			{#if backupsLoading && points.length === 0}
-				<List label="Loading restore points">
-					{#each [0, 1, 2] as i (i)}
-						<div class="skeleton-row">
-							<Skeleton width="0.5rem" height="0.5rem" rounded="999px" />
-							<div class="skeleton-text">
-								<Skeleton width="9rem" height="0.75rem" />
-								<Skeleton width="6rem" height="0.625rem" />
-							</div>
-							<Skeleton width="3.5rem" height="0.75rem" />
-						</div>
-					{/each}
-				</List>
+				<span class="sr-only" role="status">Loading restore points</span>
+				<Skeleton><List>{@render restorePoints(SAMPLE)}</List></Skeleton>
+			{:else if backupsError && points.length === 0}
+				<Widget>
+					<EmptyState
+						kind="error"
+						size="sm"
+						title="Couldn't load backups"
+						description={backupsError}
+						onretry={() => onRetryBackups?.()}
+					/>
+				</Widget>
 			{:else if points.length === 0}
 				<Widget>
 					<EmptyState
+						size="sm"
 						title="No backups yet"
 						description={activeCron
 							? `The first one runs on schedule: ${(describeCron(activeCron) ?? activeCron).toLowerCase()}.`
 							: 'Save a backup now, or pick a schedule above.'}
 					>
 						{#snippet icon()}<Icon icon={Archive} />{/snippet}
+						<Button size="sm" loading={creatingBackup} disabled={inFlight} onclick={onCreateBackup}
+							>Back up now</Button
+						>
 					</EmptyState>
 				</Widget>
 			{:else}
 				<List label="Restore points">
-					{#each points as p (p.key)}
-						{#if p.kind === 'checkpoint'}
-							{@const c = p.checkpoint}
-							{@const meta = checkpointStatus(c)}
-							{@const Mark = KIND_ICON[c.kind]}
-							<ListRow presence title={checkpointTitle(c)}>
-								{#snippet leading()}
-									<span class="row-dot"><StatusDot {meta} label={meta.label} /></span>
-								{/snippet}
-								{#snippet subtitle()}
-									<span class="kind"
-										><Icon icon={Mark} text="micro" />{CHECKPOINT_KIND[c.kind]}</span
-									>
-									{#if c.status !== 'durable'}
-										<span class="sep" aria-hidden="true">·</span>
-										<span class:failed={c.status === 'failed'}>{meta.label}</span>
-									{/if}
-									<span class="sep" aria-hidden="true">·</span>
-									<span class="when">{formatWhen(c.createdAt)}</span>
-									{#if checkpointDetail(c)}
-										<span class="sep" aria-hidden="true">·</span>
-										<span class="slug" {@attach tip(() => c.detail)}>{checkpointDetail(c)}</span>
-									{/if}
-									{#if c.status === 'failed' && c.error}
-										<span class="sep" aria-hidden="true">·</span>
-										<span class="error" {@attach tip(() => c.error)}>{c.error}</span>
-									{/if}
-								{/snippet}
-								{#snippet trailing()}
-									<RelativeTime date={c.createdAt} />
-								{/snippet}
-								{#snippet actions()}
-									{#if c.status === 'durable'}
-										<Button
-											size="sm"
-											icon={RotateCcw}
-											onclick={() =>
-												openSheet('in_place', { type: 'checkpoint', checkpointId: c.id })}
-										>
-											Restore
-										</Button>
-									{/if}
-									<Menu placement="bottom-end">
-										{#snippet trigger(props)}
-											<Button {...props} size="sm" variant="ghost" icon={Ellipsis} label="More" />
-										{/snippet}
-										{#if c.status === 'durable'}
-											<MenuItem
-												icon={Copy}
-												onclick={() =>
-													openSheet('fork', { type: 'checkpoint', checkpointId: c.id })}
-											>
-												Copy to a new database
-											</MenuItem>
-										{/if}
-										<MenuItem icon={EyeOff} onclick={() => hideCheckpoint(c)}>Hide</MenuItem>
-									</Menu>
-								{/snippet}
-							</ListRow>
-						{:else}
-							{@const backup = p.backup}
-							{@const meta = rowMeta(backup.status)}
-							{@const kind = backupKind(backup)}
-							{@const size = backupSize(backup)}
-							<ListRow
-								presence
-								pinned={restoringBackupId === backup.id}
-								title={kind ? `${kind} backup` : 'Backup'}
-							>
-								{#snippet leading()}
-									<span class="row-dot"><StatusDot {meta} label={meta.label} /></span>
-								{/snippet}
-								{#snippet subtitle()}
-									<span class="kind"><Icon icon={Archive} text="micro" />Backup</span>
-									{#if backup.status === 'failed'}
-										<span class="sep" aria-hidden="true">·</span>
-										<span class="failed">Failed</span>
-										{#if backup.errorMessage}
-											<span class="sep" aria-hidden="true">·</span>
-											<span class="error" {@attach tip(() => backup.errorMessage)}
-												>{backup.errorMessage}</span
-											>
-										{/if}
-									{:else}
-										{#if backup.status !== 'completed'}
-											<span class="sep" aria-hidden="true">·</span>
-											<span>{meta.label}</span>
-										{/if}
-										<span class="sep" aria-hidden="true">·</span>
-										<span class="when">{formatWhen(backup.completedAt ?? backup.createdAt)}</span>
-										{#if size}
-											<span class="sep" aria-hidden="true">·</span>
-											<span>{formatBytes(size)}</span>
-										{/if}
-									{/if}
-								{/snippet}
-								{#snippet trailing()}
-									<RelativeTime date={backup.completedAt ?? backup.createdAt} />
-								{/snippet}
-								{#snippet actions()}
-									{#if backup.status === 'completed'}
-										<Button
-											size="sm"
-											icon={RotateCcw}
-											onclick={() => requestRestore(backup)}
-											loading={restoringBackupId === backup.id}
-											disabled={!!restoringBackupId && restoringBackupId !== backup.id}
-										>
-											Restore
-										</Button>
-										{#if recoveryLoaded}
-											<Menu placement="bottom-end">
-												{#snippet trigger(props)}
-													<Button
-														{...props}
-														size="sm"
-														variant="ghost"
-														icon={Ellipsis}
-														label="More"
-													/>
-												{/snippet}
-												<MenuItem
-													icon={Copy}
-													onclick={() => openSheet('fork', { type: 'backup', backupId: backup.id })}
-												>
-													Copy to a new database
-												</MenuItem>
-											</Menu>
-										{/if}
-									{/if}
-								{/snippet}
-							</ListRow>
-						{/if}
-					{/each}
+					{@render restorePoints(points)}
 				</List>
 			{/if}
 		</section>
 
-		{#if recoveryLoaded && completed.length > 0}
+		{#if summaryWaiting || completed.length > 0}
 			<section class="history" aria-label="Restore tests">
 				<SectionTitle title="Restore tests" size="md">
 					{#snippet actions()}
@@ -993,17 +1098,21 @@
 							size="sm"
 							icon={FlaskConical}
 							loading={testing}
-							disabled={testRunning}
+							disabled={summaryWaiting || testRunning}
 							onclick={startTest}
 						>
 							Test this backup
 						</Button>
 					{/snippet}
 				</SectionTitle>
-				{#if restoreTests.length === 0}
+				{#if summaryWaiting}
+					<span class="sr-only" role="status">Loading restore tests</span>
+					<Skeleton><List>{@render testRows(SAMPLE_TESTS)}</List></Skeleton>
+				{:else if restoreTests.length === 0}
 					<Widget>
 						<EmptyState
-							title="Never tested"
+							size="sm"
+							title="No restore tests yet"
 							description="A test restores the latest backup into a throwaway copy, checks every table and deletes it."
 						>
 							{#snippet icon()}<Icon icon={FlaskConical} />{/snippet}
@@ -1011,50 +1120,7 @@
 					</Widget>
 				{:else}
 					<List label="Restore tests">
-						{#each restoreTests.slice(0, 5) as t (t.id)}
-							{@const passed = t.status === 'succeeded' && t.result?.verdict?.passed !== false}
-							{@const meta = opActive(t)
-								? opStatus(t)
-								: passed
-									? statusMeta('success', 'Passed')
-									: statusMeta('error', 'Failed')}
-							<ListRow presence title={formatWhen(t.createdAt)}>
-								{#snippet leading()}
-									<span class="row-dot"
-										><StatusDot
-											{meta}
-											label={meta.label}
-											steps={opActive(t) ? opSteps(t) : undefined}
-										/></span
-									>
-								{/snippet}
-								{#snippet subtitle()}
-									{#if opActive(t)}
-										<span>{stepLabel(t)}</span>
-									{:else if passed}
-										<span>Passed</span>
-										{#if t.result?.verdict?.tablesChecked}
-											<span class="sep" aria-hidden="true">·</span>
-											<span>{t.result.verdict.tablesChecked} tables checked</span>
-										{/if}
-										{#if t.result?.recoveryMs}
-											<span class="sep" aria-hidden="true">·</span>
-											<span class="when">recovered in {duration(t.result.recoveryMs)}</span>
-										{/if}
-									{:else}
-										{@const reason = t.error ?? t.result?.verdict?.reasons?.[0]}
-										<span class="failed">Failed</span>
-										{#if reason}
-											<span class="sep" aria-hidden="true">·</span>
-											<span class="error" {@attach tip(() => reason)}>{reason}</span>
-										{/if}
-									{/if}
-								{/snippet}
-								{#snippet trailing()}
-									<RelativeTime date={t.finishedAt ?? t.createdAt} />
-								{/snippet}
-							</ListRow>
-						{/each}
+						{@render testRows(restoreTests.slice(0, 5))}
 					</List>
 				{/if}
 			</section>
@@ -1293,22 +1359,6 @@
 	.slug {
 		font-family: var(--font-mono);
 		font-size: var(--text-caption);
-	}
-	.skeleton-row {
-		display: flex;
-		align-items: center;
-		gap: var(--gap-row);
-		min-height: var(--row-list-lg);
-		padding: var(--space-2) var(--space-4);
-	}
-	.skeleton-row + .skeleton-row {
-		box-shadow: inset 0 1px 0 var(--border-default);
-	}
-	.skeleton-text {
-		display: flex;
-		flex: 1;
-		flex-direction: column;
-		gap: var(--gap-related);
 	}
 	@media (max-width: 640px) {
 		.kind {

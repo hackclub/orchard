@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Reveal from '$lib/components/Reveal.svelte';
-	import { Crown, Eye, Pencil, ShieldCheck, Trash2, UserPlus, X } from '@lucide/svelte';
+	import { Crown, Eye, Pencil, ShieldCheck, Trash2, UserPlus, Users, X } from '@lucide/svelte';
 	import {
 		Badge,
 		Button,
@@ -83,6 +83,7 @@
 	const canTransfer = $derived(canTransferOwnership && !transferPending && !!onTransferOwnership);
 
 	let filter = $state('');
+	let filterBox = $state<HTMLElement>();
 	let requestedRole = $state<Record<string, string>>({});
 
 	let inviting = $state(false);
@@ -218,7 +219,7 @@
 		<SectionTitle size="md" title="Members" count={members.length || undefined}>
 			{#snippet actions()}
 				{#if members.length > 6}
-					<div class="filter">
+					<div class="filter" bind:this={filterBox}>
 						<SearchField placeholder="Filter" size="sm" bind:value={filter} />
 					</div>
 				{/if}
@@ -293,9 +294,19 @@
 				{/each}
 			</List>
 		{:else if members.length > 0}
-			<EmptyState title="Nobody matches “{filter}”" />
+			<EmptyState
+				kind="filtered"
+				title="No members match “{filter.trim()}”"
+				clearLabel="Clear search"
+				onclear={() => {
+					filter = '';
+					filterBox?.querySelector('input')?.focus();
+				}}
+			/>
 		{:else}
-			<EmptyState title="No members yet" />
+			<EmptyState title="No members yet">
+				{#snippet icon()}<Icon icon={Users} />{/snippet}
+			</EmptyState>
 		{/if}
 	</Stack>
 

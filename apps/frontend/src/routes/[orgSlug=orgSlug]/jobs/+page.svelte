@@ -6,7 +6,7 @@
 	import { onDestroy } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { createQuery } from '@tanstack/svelte-query';
-	import { Plus } from '@lucide/svelte';
+	import { Plus, Timer } from '@lucide/svelte';
 	import {
 		apiFetch,
 		toasts,
@@ -20,8 +20,8 @@
 		Button,
 		ConfirmDialog,
 		Dropdown,
+		EmptyState,
 		JobCard,
-		PipelineArt,
 		Skeleton,
 		Icon
 	} from '@orchardlabs/ui';
@@ -62,6 +62,40 @@
 			return sseUp ? false : 30_000;
 		},
 		refetchIntervalInBackground: true
+	}));
+
+	const SAMPLE: Job[] = [1, 2, 3].map((n) => ({
+		id: `sample-${n}`,
+		name: 'nightly-cleanup',
+		description: n < 3 ? 'Clears out what is no longer needed' : null,
+		projectId: 'sample',
+		projectName: 'Project',
+		scheduleCron: '0 2 * * *',
+		timeZone: 'UTC',
+		enabled: true,
+		concurrencyPolicy: 'forbid',
+		runTimeoutSeconds: 3600,
+		stepCount: 1,
+		stepSummaries: [{ name: 'Run', type: 'script' }],
+		lastRun: {
+			id: `sample-run-${n}`,
+			number: 12,
+			status: 'succeeded',
+			trigger: 'cron',
+			startedAt: new Date(Date.now() - 7_200_000).toISOString(),
+			finishedAt: new Date(Date.now() - 7_160_000).toISOString(),
+			createdAt: new Date(Date.now() - 7_200_000).toISOString()
+		},
+		recentRuns: Array.from({ length: 12 }, (_, i) => ({
+			id: `sample-run-${n}-${i}`,
+			number: i + 1,
+			status: 'succeeded' as const,
+			startedAt: new Date(Date.now() - (12 - i) * 7_200_000).toISOString(),
+			finishedAt: new Date(Date.now() - (12 - i) * 7_200_000 + 40_000).toISOString()
+		})),
+		nextRunAt: new Date(Date.now() + 7_200_000).toISOString(),
+		createdAt: '2025-01-01T00:00:00.000Z',
+		updatedAt: '2025-01-01T00:00:00.000Z'
 	}));
 
 	const jobs = $derived((jobsQuery.data ?? []) as Job[]);
@@ -144,6 +178,23 @@
 	<title>Jobs · Orchard</title>
 </svelte:head>
 
+{#snippet card(job: Job)}
+	<JobCard
+		{job}
+		href="/{orgSlug}/jobs/{job.id}"
+		editHref="/{orgSlug}/jobs/{job.id}?tab=settings"
+		runHref={(run) => `/${orgSlug}/jobs/${job.id}/runs/${run.id}`}
+		next={job.nextRunAt ? formatRelativeTime(new Date(job.nextRunAt)) : undefined}
+		starting={runningNowId === job.id}
+		onrun={() => runNow(job)}
+		ontogglepause={() => togglePause(job)}
+		ondelete={() => {
+			deleteTarget = job;
+			deleteModalOpen = true;
+		}}
+	/>
+{/snippet}
+
 <div class="jobs-page page-measure">
 	<div class="jobs-page-header">
 		<div>
@@ -168,23 +219,37 @@
 	</div>
 
 	{#if loading}
-		<div class="jobs-list">
-			{#each [0, 1, 2] as i (i)}
-				<Skeleton height="86px" rounded="1rem" />
-			{/each}
-		</div>
+		<span class="sr-only" role="status">Loading jobs</span>
+		<Skeleton>
+			<div class="jobs-list">
+				{#each SAMPLE as job (job.id)}
+					<div>{@render card(job)}</div>
+				{/each}
+			</div>
+		</Skeleton>
+	{:else if jobsQuery.isError && !jobsQuery.data}
+		<EmptyState
+			kind="error"
+			title="Couldn't load jobs"
+			description={jobsQuery.error?.message}
+			onretry={() => jobsQuery.refetch()}
+		/>
 	{:else}
-		{#if visibleJobs.length === 0}
-			<Reveal>
-				<div class="jobs-empty">
-					<PipelineArt />
-					<h3 class="jobs-empty-title">No jobs yet</h3>
-					<p class="jobs-empty-desc">
-						Scripts, commands and containers on a schedule or on demand.
-					</p>
-					<Button variant="primary" href="/{orgSlug}/jobs/new">New job</Button>
-				</div>
-			</Reveal>
+		{#if jobs.length === 0}
+			<EmptyState
+				title="No jobs yet"
+				description="Scripts, commands and containers on a schedule or on demand."
+			>
+				{#snippet icon()}<Icon icon={Timer} />{/snippet}
+				<Button variant="primary" href="/{orgSlug}/jobs/new">New job</Button>
+			</EmptyState>
+		{:else if visibleJobs.length === 0}
+			<EmptyState
+				kind="filtered"
+				title="No jobs in this project"
+				clearLabel="Show all projects"
+				onclear={() => (projectFilter = 'all')}
+			/>
 		{:else}
 			<Reveal>
 				<div class="jobs-list" {@attach stagger()} {@attach moves.reflow} {@attach group('dim')}>
@@ -194,20 +259,7 @@
 							out:moves.depart
 							{@attach carries(`/${orgSlug}/jobs/${job.id}`, { name: '.title > .name' })}
 						>
-							<JobCard
-								{job}
-								href="/{orgSlug}/jobs/{job.id}"
-								editHref="/{orgSlug}/jobs/{job.id}?tab=settings"
-								runHref={(run) => `/${orgSlug}/jobs/${job.id}/runs/${run.id}`}
-								next={job.nextRunAt ? formatRelativeTime(new Date(job.nextRunAt)) : undefined}
-								starting={runningNowId === job.id}
-								onrun={() => runNow(job)}
-								ontogglepause={() => togglePause(job)}
-								ondelete={() => {
-									deleteTarget = job;
-									deleteModalOpen = true;
-								}}
-							/>
+							{@render card(job)}
 						</div>
 					{/each}
 				</div>

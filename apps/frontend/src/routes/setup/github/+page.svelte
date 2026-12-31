@@ -4,10 +4,19 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
-	import { Loader2, ExternalLink, Lock } from '@lucide/svelte';
+	import { ExternalLink, Lock } from '@lucide/svelte';
 	import { isSignedIn, isSuperAdmin, apiFetch, toasts } from '$lib/stores';
-	import { Alert, Button, Card, Field, Input, Icon, GithubMark } from '@orchardlabs/ui';
-	import { motionStagger } from '$lib/utils/motion.svelte';
+	import {
+		Alert,
+		Button,
+		Card,
+		EmptyState,
+		Field,
+		Input,
+		Skeleton,
+		Icon,
+		GithubMark
+	} from '@orchardlabs/ui';
 
 	interface Status {
 		configured: boolean;
@@ -18,6 +27,7 @@
 	}
 
 	let loading = $state(true);
+	let loadError = $state<string | null>(null);
 	let status = $state<Status | null>(null);
 	let organization = $state('');
 	let creating = $state(false);
@@ -41,11 +51,14 @@
 
 	async function refresh() {
 		loading = true;
+		loadError = null;
 		try {
 			const response = await apiFetch('/apiv1/setup/github-app/status');
-			status = response.ok ? await response.json() : null;
-		} catch {
+			if (!response.ok) throw new Error("The server didn't answer as expected.");
+			status = await response.json();
+		} catch (e) {
 			status = null;
+			loadError = e instanceof Error ? e.message : "The server couldn't be reached.";
 		} finally {
 			loading = false;
 		}
@@ -97,13 +110,41 @@
 	}
 </script>
 
+{#snippet form(id: string | undefined)}
+	<div class="github-form">
+		<Field
+			label="GitHub organization"
+			hint="Leave blank to create the App on your personal account."
+			for={id}
+		>
+			<Input
+				{id}
+				bind:value={organization}
+				placeholder="my-org"
+				autocomplete="off"
+				spellcheck="false"
+			/>
+		</Field>
+		<div class="github-actions">
+			<Button variant="primary" loading={creating} onclick={createApp}>
+				<Icon icon={GithubMark} text="body" />
+				Create GitHub App
+			</Button>
+		</div>
+	</div>
+{/snippet}
+
 <svelte:head><title>Connect GitHub</title></svelte:head>
 
 <div class="github-setup">
 	{#if loading}
-		<div class="github-loading" data-motion="progress">
-			<Icon icon={Loader2} box={40} class="animate-spin" />
-		</div>
+		<Card
+			size="md"
+			title="Connect GitHub"
+			description="Orchard deploys from GitHub through its own GitHub App. Create it here."
+		>
+			<Skeleton>{@render form(undefined)}</Skeleton>
+		</Card>
 	{:else if !$isSuperAdmin}
 		<Card size="md" title="Connect GitHub">
 			<Alert tone="info" title="Superadmin only">
@@ -111,7 +152,7 @@
 			</Alert>
 		</Card>
 	{:else}
-		<div {@attach motionStagger({ index: 0 })}>
+		<div>
 			<Card
 				size="md"
 				title="Connect GitHub"
@@ -124,7 +165,15 @@
 						</Reveal>
 					{/if}
 
-					{#if status?.configured}
+					{#if loadError}
+						<EmptyState
+							size="sm"
+							kind="error"
+							title="Couldn't load the GitHub App"
+							description={loadError}
+							onretry={refresh}
+						/>
+					{:else if status?.configured}
 						<Alert tone="success" title={status.slug ? `Connected as ${status.slug}` : 'Connected'}>
 							App ID {status.appId}. Install it on the accounts whose repositories you want to
 							deploy.
@@ -156,27 +205,7 @@
 							<Button variant="primary" onclick={() => goto('/setup')}>Continue</Button>
 						</div>
 					{:else}
-						<div class="github-form">
-							<Field
-								label="GitHub organization"
-								hint="Leave blank to create the App on your personal account."
-								for="github-org"
-							>
-								<Input
-									id="github-org"
-									bind:value={organization}
-									placeholder="my-org"
-									autocomplete="off"
-									spellcheck="false"
-								/>
-							</Field>
-							<div class="github-actions">
-								<Button variant="primary" loading={creating} onclick={createApp}>
-									<Icon icon={GithubMark} text="body" />
-									Create GitHub App
-								</Button>
-							</div>
-						</div>
+						{@render form('github-org')}
 					{/if}
 				</Stack>
 			</Card>
@@ -197,13 +226,6 @@
 	.github-setup > :global(section) {
 		width: 100%;
 		max-width: 32rem;
-	}
-
-	.github-loading {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		color: var(--text-muted);
 	}
 
 	.github-form {

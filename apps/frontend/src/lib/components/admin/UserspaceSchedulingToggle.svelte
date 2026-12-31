@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { apiFetch, toasts } from '$lib/stores';
-	import { Alert, Button, Card, Skeleton, ToggleRow, Swap } from '@orchardlabs/ui';
+	import { Card, ToggleRow, EmptyState } from '@orchardlabs/ui';
+	import DataPane from '$lib/components/ui/DataPane.svelte';
 
 	interface Setting {
 		enabled: boolean;
@@ -11,19 +12,20 @@
 
 	const HINT = 'Users can assign workloads to any user-selectable pool. Off, only superadmins can.';
 
+	const SAMPLE: Setting = { enabled: true, dbValue: true, envOverride: null };
+
 	let setting = $state<Setting | null>(null);
-	let loading = $state(true);
+	let failed = $state<string | null>(null);
 	let saving = false;
 
 	async function load() {
-		loading = true;
+		failed = null;
 		try {
 			const res = await apiFetch('/apiv1/admin/instance-settings/userspace-scheduling');
-			if (res.ok) setting = await res.json();
-		} catch {
-			setting = null;
-		} finally {
-			loading = false;
+			if (!res.ok) throw new Error(`The server answered ${res.status}.`);
+			setting = await res.json();
+		} catch (e) {
+			failed = e instanceof Error ? e.message : 'Request failed';
 		}
 	}
 
@@ -56,28 +58,31 @@
 </script>
 
 <Card title="Userspace scheduling">
-	<Swap key={loading ? 'loading' : setting ? 'setting' : 'error'}>
-		{#if loading}
-			<Skeleton height="2.5rem" />
-		{:else if !setting}
-			<Alert tone="error" title="Couldn't load this setting">
-				{#snippet actions()}
-					<Button size="sm" onclick={load}>Retry</Button>
-				{/snippet}
-			</Alert>
-		{:else if setting.envOverride !== null}
-			<ToggleRow
-				checked={setting.envOverride}
-				label="Let users pick a node pool"
-				hint="Pinned by USERSPACE_NODE_SCHEDULING. Unset it to control this here."
-				disabled
+	<DataPane data={setting} sample={SAMPLE} error={failed} label="Loading userspace scheduling">
+		{#snippet children(shown)}
+			{#if shown.envOverride !== null}
+				<ToggleRow
+					checked={shown.envOverride}
+					label="Let users pick a node pool"
+					hint="Pinned by USERSPACE_NODE_SCHEDULING. Unset it to control this here."
+					disabled
+				/>
+			{:else}
+				<ToggleRow
+					bind:checked={() => shown.dbValue, (v) => void apply(v)}
+					label="Let users pick a node pool"
+					hint={HINT}
+				/>
+			{/if}
+		{/snippet}
+		{#snippet errorMessage()}
+			<EmptyState
+				kind="error"
+				size="sm"
+				title="Couldn't load this setting"
+				description={failed ?? undefined}
+				onretry={load}
 			/>
-		{:else}
-			<ToggleRow
-				bind:checked={() => setting?.dbValue ?? false, (v) => void apply(v)}
-				label="Let users pick a node pool"
-				hint={HINT}
-			/>
-		{/if}
-	</Swap>
+		{/snippet}
+	</DataPane>
 </Card>

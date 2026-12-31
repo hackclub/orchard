@@ -4,6 +4,7 @@
 		Button,
 		Card,
 		Dialog,
+		EmptyState,
 		Field,
 		Input,
 		List,
@@ -16,6 +17,8 @@
 
 	let {
 		tailscaleLoading,
+		tailscaleError = null,
+		onRetry,
 		tailscaleLinked,
 		tailscaleTailnet,
 		unlinkingTailscale,
@@ -27,6 +30,8 @@
 		onUnlink
 	}: {
 		tailscaleLoading: boolean;
+		tailscaleError?: string | null;
+		onRetry?: () => void;
 		tailscaleLinked: boolean;
 		tailscaleTailnet: string | null;
 		unlinkingTailscale: boolean;
@@ -54,11 +59,19 @@
 
 <Card title="Tailscale" description="Reach your apps from your private network">
 	{#snippet actions()}
-		{#if !tailscaleLoading && !tailscaleLinked}
+		{#if !tailscaleLoading && !tailscaleError && !tailscaleLinked}
 			<Button size="sm" onclick={() => (showTailscaleForm = true)}>Connect</Button>
 		{/if}
 	{/snippet}
-	{#if !tailscaleLoading && tailscaleLinked}
+	{#if tailscaleError}
+		<EmptyState
+			size="sm"
+			kind="error"
+			title="Couldn't load Tailscale"
+			description={tailscaleError}
+			onretry={onRetry}
+		/>
+	{:else if !tailscaleLoading && tailscaleLinked}
 		<List inset={false} label="Tailnet">
 			<ListRow flush pinned title={tailscaleTailnet ?? ''}>
 				{#snippet leading()}<ToneTile size={32}><Icon icon={Globe} /></ToneTile>{/snippet}

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { apiFetch } from '$lib/stores';
-	import { Button, Widget, Sparkline } from '@orchardlabs/ui';
+	import { Activity } from '@lucide/svelte';
+	import { Button, EmptyState, Skeleton, Sparkline, Widget, Icon } from '@orchardlabs/ui';
 
 	let {
 		databaseId,
@@ -12,19 +13,22 @@
 	type Series = Record<string, Point[] | undefined>;
 
 	let data = $state<Series | null>(null);
+	let failed = $state(false);
 
 	async function load() {
+		if (!databaseId) return;
 		const end = Date.now();
 		const start = end - 60 * 60_000;
+		failed = false;
 		try {
 			const res = await apiFetch(
 				`/apiv1/databases/${databaseId}/metrics?start=${start}&end=${end}&step=60000`
 			);
-			if (!res.ok) return;
+			if (!res.ok) throw new Error();
 			const body = await res.json();
-			data = body?.data ?? null;
+			data = body?.data ?? {};
 		} catch {
-			data = null;
+			failed = true;
 		}
 	}
 
@@ -59,9 +63,13 @@
 		}
 	] as const;
 
+	const SAMPLE: Series = Object.fromEntries(
+		ROWS.map((row) => [row.id, Array.from({ length: 30 }, (_, x) => ({ x, y: 99.5 + (x % 2) }))])
+	);
+
 	const rows = $derived(
 		ROWS.flatMap((row) => {
-			const points = data?.[row.id] ?? [];
+			const points = (data ?? SAMPLE)[row.id] ?? [];
 			if (!points.length) return [];
 			const last = points[points.length - 1].y;
 			const unit = row.id === 'mem' ? (last >= 1024 ? 'GB' : 'MB') : row.unit;
@@ -75,28 +83,44 @@
 	<Button variant="ghost" size="sm" href={observeHref}>Observe</Button>
 {/snippet}
 
-{#if rows.length}
-	<Widget title="Activity" meta={details} fill>
-		<ul class="rows">
-			{#each rows as row (row.id)}
-				<li class="row">
-					<span class="label">{row.label}</span>
-					<span class="value">{row.value}<span class="unit">{row.unit}</span></span>
-					<span class="trend">
-						<Sparkline
-							values={row.values}
-							height={24}
-							tone={row.tone}
-							label="{row.label} over the last hour"
-						/>
-					</span>
-				</li>
-			{/each}
-		</ul>
-	</Widget>
-{/if}
+{#snippet list()}
+	<ul class="rows">
+		{#each rows as row (row.id)}
+			<li class="row">
+				<span class="label">{row.label}</span>
+				<span class="value">{row.value}<span class="unit">{row.unit}</span></span>
+				<span class="trend">
+					<Sparkline
+						values={row.values}
+						height={24}
+						tone={row.tone}
+						label="{row.label} over the last hour"
+					/>
+				</span>
+			</li>
+		{/each}
+	</ul>
+{/snippet}
+
+<Widget title="Activity" meta={details} fill>
+	{#if !data && failed}
+		<EmptyState kind="error" size="sm" title="Couldn't load activity" onretry={load} />
+	{:else if !data}
+		<span class="sr-only" role="status">Loading activity</span>
+		<Skeleton class="waiting">{@render list()}</Skeleton>
+	{:else if rows.length}
+		{@render list()}
+	{:else}
+		<EmptyState size="sm" title="No activity in the last hour">
+			{#snippet icon()}<Icon icon={Activity} />{/snippet}
+		</EmptyState>
+	{/if}
+</Widget>
 
 <style>
+	:global(.widget .waiting) {
+		height: 100%;
+	}
 	.rows {
 		display: flex;
 		flex-direction: column;

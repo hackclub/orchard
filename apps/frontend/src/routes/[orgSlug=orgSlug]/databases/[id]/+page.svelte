@@ -27,18 +27,23 @@
 		SettingsRail,
 		SettingsList,
 		Breadcrumbs,
-		ActionRow
+		ActionRow,
+		Icon
 	} from '@orchardlabs/ui';
 	import MoveResourceModal from '$lib/components/MoveResourceModal.svelte';
 	import {
 		Activity,
 		Archive,
+		Copy,
+		Cpu,
 		LayoutGrid,
 		Pause,
 		Pencil,
 		Play,
 		Settings as SettingsIcon,
-		ShieldCheck
+		ShieldCheck,
+		UserRound,
+		Waypoints
 	} from '@lucide/svelte';
 	import DatabaseProvisioning from '$lib/components/DatabaseProvisioning.svelte';
 	import ResourceLimits from '$lib/components/ResourceLimits.svelte';
@@ -64,6 +69,7 @@
 		ReplicasCard,
 		StorageCard
 	} from '$lib/components/database';
+	import { errorMessage } from '$lib/components/database/recovery';
 	import RenameModal from '$lib/components/RenameModal.svelte';
 	import type {
 		DatabaseDetail,
@@ -194,6 +200,46 @@
 	const dbId = $derived(data.dbId);
 	const orgSlug = $derived($page.params.orgSlug);
 
+	const SAMPLE: DatabaseDetail = {
+		id: '',
+		name: 'postgres',
+		dbName: 'sample',
+		dbUser: 'sample',
+		dbPassword: null,
+		host: 'sample',
+		port: 5432,
+		status: 'ready',
+		mode: 'cnpg',
+		pgMajor: 17,
+		storageSize: '10Gi',
+		replicas: 2,
+		backupsEnabled: true,
+		connectionString: '',
+		internalHost: '',
+		createdAt: '2025-01-01T00:00:00.000Z',
+		pods: [
+			{
+				name: 'sample-database-1',
+				role: 'primary',
+				containerStatuses: [{ name: 'postgres', ready: true, restartCount: 0 }]
+			},
+			{
+				name: 'sample-database-2',
+				role: 'replica',
+				containerStatuses: [{ name: 'postgres', ready: true, restartCount: 0 }]
+			}
+		],
+		liveStatus: {
+			exists: true,
+			ready: true,
+			verdict: 'healthy',
+			size: '42 MB',
+			connections: 8,
+			volume: { usedBytes: 1_073_741_824, capacityBytes: 10_737_418_240, percent: 10 },
+			lastSuccessfulBackup: new Date(Date.now() - 7_200_000).toISOString()
+		}
+	};
+
 	let database = $state<DatabaseDetail | null>(null);
 	let loading = $state(true);
 	let deleting = $state(false);
@@ -208,6 +254,8 @@
 
 	let backups = $state<Backup[]>([]);
 	let backupsLoading = $state(false);
+	let backupsLoaded = $state(false);
+	let backupsError = $state<string | null>(null);
 	let creatingBackup = $state(false);
 	let restoringBackupId = $state<string | null>(null);
 	let togglingPublic = $state(false);
@@ -220,6 +268,7 @@
 
 	let extensions = $state<ExtInfo[]>([]);
 	let preloadedExts = $state<string[]>([]);
+	let extensionsError = $state<string | null>(null);
 	let extensionsLoading = $state(false);
 	let extensionsLoaded = $state(false);
 	let extensionSearch = $state('');
@@ -227,6 +276,7 @@
 
 	let settings = $state<Record<string, string>>({});
 	let settingsLoading = $state(false);
+	let settingsError = $state<string | null>(null);
 	let settingsLoaded = $state(false);
 	let settingsSaving = $state(false);
 	let settingsDirty = $state(false);
@@ -252,6 +302,8 @@
 		}[]
 	>([]);
 	let killedLoading = $state(false);
+	let killedError = $state<string | null>(null);
+	let killedLogsFailed = $state<string[]>([]);
 	let killedFetched = $state(false);
 	let killedLogs = $state<Record<string, string>>({});
 	let killedLogsLoading = $state<string | null>(null);
@@ -388,6 +440,7 @@
 	}
 	let queryStats = $state<QueryStatsPayload | null>(null);
 	let queryStatsLoading = $state(false);
+	let queryStatsError = $state<string | null>(null);
 	let queryStatsRefreshing = $state(false);
 	let queryStatsResetting = $state(false);
 	let queryStatsEnabling = $state(false);
@@ -440,11 +493,13 @@
 	async function fetchQueryStats(silent = false) {
 		if (silent) queryStatsRefreshing = true;
 		else queryStatsLoading = true;
+		queryStatsError = null;
 		try {
 			const response = await apiFetch(`/apiv1/databases/${dbId}/query-stats`);
-			if (response.ok) queryStats = await response.json();
-		} catch {
-			queryStats = queryStats ?? null;
+			if (!response.ok) throw new Error(await errorMessage(response, 'Try again in a moment.'));
+			queryStats = await response.json();
+		} catch (e) {
+			queryStatsError = e instanceof Error ? e.message : 'Try again in a moment.';
 		} finally {
 			queryStatsLoading = false;
 			queryStatsRefreshing = false;
@@ -559,7 +614,8 @@
 			settingsSection === 'extensions' &&
 			database?.mode === 'cnpg' &&
 			!extensionsLoaded &&
-			!extensionsLoading
+			!extensionsLoading &&
+			!extensionsError
 		) {
 			fetchExtensions();
 		}
@@ -569,7 +625,8 @@
 				(activeTab === 'settings' && settingsSection === 'parameters')) &&
 			database?.mode === 'cnpg' &&
 			!settingsLoaded &&
-			!settingsLoading
+			!settingsLoading &&
+			!settingsError
 		) {
 			fetchSettings();
 		}
@@ -581,7 +638,9 @@
 			observeView === 'queries' &&
 			database?.mode === 'cnpg' &&
 			!queryStats &&
-			!queryStatsLoading
+			!queryStatsLoading &&
+			!queryStatsRefreshing &&
+			!queryStatsError
 		) {
 			fetchQueryStats();
 		}
@@ -867,11 +926,17 @@
 	}
 
 	async function fetchBackups() {
-		if (!backups.length) backupsLoading = true;
+		if (!backupsLoaded && !backupsError) backupsLoading = true;
 		try {
 			const response = await apiFetch(`/apiv1/databases/${dbId}/backups`);
-			if (!response.ok) return;
+			if (!response.ok) throw new Error(await errorMessage(response, 'Try again in a moment.'));
 			backups = await response.json();
+			backupsLoaded = true;
+			backupsError = null;
+		} catch (e) {
+			if (!backupsLoaded) {
+				backupsError = e instanceof Error ? e.message : 'Try again in a moment.';
+			}
 		} finally {
 			backupsLoading = false;
 		}
@@ -1082,14 +1147,18 @@
 
 	async function fetchExtensions() {
 		if (!extensionsLoaded) extensionsLoading = true;
+		extensionsError = null;
 		try {
 			const r = await apiFetch(`/apiv1/databases/${dbId}/extensions`);
-			if (r.ok) {
-				const data = await r.json();
-				extensions = data.extensions || [];
-				preloadedExts = data.sharedPreloadLibraries || [];
-			}
+			if (!r.ok) throw new Error(await errorMessage(r, 'Try again in a moment.'));
+			const data = await r.json();
+			extensions = data.extensions || [];
+			preloadedExts = data.sharedPreloadLibraries || [];
 			extensionsLoaded = true;
+		} catch (e) {
+			if (!extensionsLoaded) {
+				extensionsError = e instanceof Error ? e.message : 'Try again in a moment.';
+			}
 		} finally {
 			extensionsLoading = false;
 		}
@@ -1151,17 +1220,21 @@
 
 	async function fetchSettings() {
 		if (!settingsLoaded) settingsLoading = true;
+		settingsError = null;
 		try {
 			const r = await apiFetch(`/apiv1/databases/${dbId}/settings`);
-			if (r.ok) {
-				const data = await r.json();
-				settings = { ...(data.parameters || {}) };
-				settingsLoadedValues = { ...settings };
-				settingsAdvisories = data.advisories || [];
-				settingsDrift = data.drift || {};
-				settingsDirty = false;
-			}
+			if (!r.ok) throw new Error(await errorMessage(r, 'Try again in a moment.'));
+			const data = await r.json();
+			settings = { ...(data.parameters || {}) };
+			settingsLoadedValues = { ...settings };
+			settingsAdvisories = data.advisories || [];
+			settingsDrift = data.drift || {};
+			settingsDirty = false;
 			settingsLoaded = true;
+		} catch (e) {
+			if (!settingsLoaded) {
+				settingsError = e instanceof Error ? e.message : 'Try again in a moment.';
+			}
 		} finally {
 			settingsLoading = false;
 		}
@@ -1239,11 +1312,13 @@
 
 	async function fetchKilled() {
 		killedLoading = true;
+		killedError = null;
 		try {
 			const r = await apiFetch(`/apiv1/databases/${dbId}/killed-containers`);
-			killedList = r.ok ? await r.json() : [];
-		} catch {
-			killedList = [];
+			if (!r.ok) throw new Error(await errorMessage(r, 'Try again in a moment.'));
+			killedList = await r.json();
+		} catch (e) {
+			killedError = e instanceof Error ? e.message : 'Try again in a moment.';
 		} finally {
 			killedLoading = false;
 			killedFetched = true;
@@ -1256,13 +1331,18 @@
 			return;
 		}
 		expandedKilled = entryId;
-		if (killedLogs[entryId] !== undefined) return;
+		if (killedLogs[entryId] === undefined) await fetchKilledLogs(entryId);
+	}
+
+	async function fetchKilledLogs(entryId: string) {
+		killedLogsFailed = killedLogsFailed.filter((id) => id !== entryId);
 		killedLogsLoading = entryId;
 		try {
 			const r = await apiFetch(`/apiv1/databases/${dbId}/killed-containers/${entryId}/logs`);
-			killedLogs = { ...killedLogs, [entryId]: r.ok ? ((await r.json()).logs ?? '') : '' };
+			if (!r.ok) throw new Error();
+			killedLogs = { ...killedLogs, [entryId]: (await r.json()).logs ?? '' };
 		} catch {
-			killedLogs = { ...killedLogs, [entryId]: '' };
+			killedLogsFailed = [...killedLogsFailed, entryId];
 		} finally {
 			killedLogsLoading = null;
 		}
@@ -1574,31 +1654,295 @@
 	});
 </script>
 
+{#snippet tabBar()}
+	<div class="db-tabs-bar">
+		<Tabs
+			variant="pill"
+			class="capsule"
+			label="Database sections"
+			tabs={TABS}
+			value={activeTab}
+			onchange={(v) => gotoTab(v as DbTab)}
+		/>
+	</div>
+{/snippet}
+
+{#snippet facts(database: DatabaseDetail)}
+	<Card title="General">
+		<SettingsList>
+			<ActionRow label="Name" hint={database.name}>
+				<Button size="sm" icon={Pencil} onclick={() => (renameOpen = true)}>Rename</Button>
+			</ActionRow>
+			<ActionRow
+				label="Engine"
+				hint={database.pgMajor ? `Postgres ${database.pgMajor}` : 'Postgres'}
+			>
+				<span></span>
+			</ActionRow>
+			<ActionRow label="Database and user" hint={`${database.dbName} · ${database.dbUser}`}>
+				<span></span>
+			</ActionRow>
+		</SettingsList>
+	</Card>
+{/snippet}
+
+{#snippet network(database: DatabaseDetail)}
+	<Card title="Public access">
+		<SettingsList>
+			<ActionRow
+				label="Reachable from the internet"
+				hint={database.publicEnabled
+					? `On port ${database.publicPort ?? ''}. Anyone with the password can connect.`
+					: 'Off. Only apps in this project can connect.'}
+			>
+				<Switch
+					label="Public access"
+					checked={!!database.publicEnabled}
+					disabled={togglingPublic || database.mode !== 'cnpg'}
+					onchange={(on) => (on ? enablePublic() : (showDisablePublicModal = true))}
+				/>
+			</ActionRow>
+		</SettingsList>
+		{#if database.publicEnabled && (database.publicStatus?.state === 'pending' || database.publicStatus?.state === 'failed')}
+			<div in:presence out:presence class="public-address">
+				<PublicAddressLine address={null} status={database.publicStatus} />
+			</div>
+		{:else if database.publicEnabled && database.publicConnectionString}
+			<div class="public-address">
+				<SecretString
+					masked={database.publicConnectionString}
+					resolve={resolvePublicConnection}
+					label="Public connection string"
+				/>
+			</div>
+		{/if}
+	</Card>
+{/snippet}
+
+{#snippet danger(database: DatabaseDetail)}
+	<Card title="Danger zone" tone="danger">
+		<SettingsList>
+			{#if dbStopped}
+				<ActionRow label="Start this database" hint="Apps reconnect once it is ready.">
+					<Button
+						size="sm"
+						icon={Play}
+						loading={startingDb}
+						onclick={() => lifecycleAction('start')}>Start</Button
+					>
+				</ActionRow>
+			{:else}
+				<ActionRow
+					label="Stop this database"
+					hint="Apps lose their connection until you start it again. Data stays on disk."
+				>
+					<Button size="sm" icon={Pause} loading={stoppingDb} onclick={() => (showStopModal = true)}
+						>Stop</Button
+					>
+				</ActionRow>
+			{/if}
+			<ActionRow
+				label="Move this database"
+				hint="Move to another project or environment in this organization."
+			>
+				<Button size="sm" variant="secondary" onclick={() => (showMoveModal = true)}>
+					Move database
+				</Button>
+			</ActionRow>
+			<ActionRow
+				label="Delete this database"
+				hint={database.deletionProtection
+					? 'Deletion protection is on. Turn it off in Protection to delete.'
+					: 'Kept for 30 days in Recently deleted on the project, then removed with its backups.'}
+			>
+				<Button
+					variant="danger"
+					size="sm"
+					loading={deleting}
+					disabled={!!database.deletionProtection}
+					onclick={openDeleteModal}>Delete database</Button
+				>
+			</ActionRow>
+		</SettingsList>
+	</Card>
+{/snippet}
+
+{#snippet settingsWaiting()}
+	{#if settingsSection === 'resources'}
+		<Skeleton>
+			<div class="db-stack">
+				<ResourceLimits
+					entity={SAMPLE}
+					resourceCpuMilli={null}
+					resourceMemoryBytes={null}
+					{orgDefaultCpuMilli}
+					{orgDefaultMemoryBytes}
+					resourcesDirty={false}
+					savingResources={false}
+					onSaveResources={() => {}}
+				/>
+				<StorageCard
+					database={SAMPLE}
+					value={SAMPLE.storageSize ?? ''}
+					dirty={false}
+					warning={null}
+					saving={false}
+					onExpand={() => {}}
+				/>
+				<ReplicasCard
+					database={SAMPLE}
+					replicas={2}
+					replicasDirty={false}
+					saving={false}
+					onScale={() => {}}
+				/>
+			</div>
+		</Skeleton>
+	{:else if settingsSection === 'protection'}
+		<Skeleton><ProtectionCard database={SAMPLE} onchanged={() => {}} /></Skeleton>
+	{:else if settingsSection === 'availability'}
+		<ReplicationCard database={SAMPLE} resourcesHref={hrefFor('settings', 'resources')} />
+	{:else if settingsSection === 'pooler'}
+		<PoolerCard database={SAMPLE} />
+	{:else if settingsSection === 'users'}
+		<UsersCard database={SAMPLE} />
+	{:else if settingsSection === 'parameters'}
+		<SettingsTab
+			database={SAMPLE}
+			paramSchema={PARAM_SCHEMA}
+			settingsLoaded={false}
+			settingsSaving={false}
+			settingsDirty={false}
+			onFetchSettings={() => {}}
+			onSaveSettings={() => {}}
+			{paramValue}
+			{setParam}
+		/>
+	{:else if settingsSection === 'extensions'}
+		<ExtensionsTab
+			database={SAMPLE}
+			filteredExtensions={[]}
+			preloadedExts={[]}
+			extensionsLoading
+			extensionSearch=""
+			busyExtension={null}
+			onFetchExtensions={() => {}}
+			onInstallExtension={() => {}}
+			onUninstallExtension={() => {}}
+		/>
+	{:else if settingsSection === 'network'}
+		<Skeleton>{@render network(SAMPLE)}</Skeleton>
+	{:else if settingsSection === 'danger'}
+		<Skeleton>{@render danger(SAMPLE)}</Skeleton>
+	{:else}
+		<Skeleton>{@render facts(SAMPLE)}</Skeleton>
+	{/if}
+{/snippet}
+
 <div class="db-page page-measure">
 	{#if loading}
-		<div class="db-skeleton">
-			<div style="margin-bottom: var(--space-6);">
-				<Skeleton width="4rem" height="0.875rem" />
-			</div>
-			<div
-				style="display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-6);"
-			>
-				<div style="display: flex; align-items: center; gap: var(--gap-row);">
-					<Skeleton width="2rem" height="2rem" />
-					<Skeleton width="10rem" height="1.25rem" />
-					<Skeleton width="3.5rem" height="1rem" rounded="9999px" />
+		<span class="sr-only" role="status">Loading database</span>
+		<Skeleton>
+			<Breadcrumbs crumbs={[{ label: 'Home' }, { label: 'Project' }, { label: SAMPLE.name }]} />
+		</Skeleton>
+		<Skeleton>
+			<DatabaseHeader
+				database={SAMPLE}
+				placeholder
+				deleting={false}
+				onOpenDeleteModal={() => {}}
+				onConnect={() => {}}
+			/>
+		</Skeleton>
+		{@render tabBar()}
+		{#if activeTab === 'overview'}
+			<div class="db-overview">
+				<section class="db-console" aria-label="Console" inert>
+					<TerminalTab
+						database={{ ...SAMPLE, pods: [] }}
+						visible={false}
+						logs=""
+						logsLoading
+						logsRef={null}
+						activeConsoleTab="logs"
+						terminalTabs={[]}
+						consoleExpanded={false}
+						tailLines={200}
+						onFetchLogs={() => {}}
+						onOpenSqlShell={() => {}}
+						onCloseTerminalTab={() => {}}
+						{podShortName}
+					/>
+				</section>
+				<div class="db-side">
+					<Skeleton>
+						<DatabaseHealth
+							database={SAMPLE}
+							placeholder
+							maxConnections={100}
+							backupsHref={hrefFor('backups')}
+							settingsHref={hrefFor('settings', 'resources')}
+						/>
+					</Skeleton>
+					<DatabaseActivity databaseId="" observeHref={hrefFor('observe')} />
 				</div>
-				<Skeleton width="5rem" height="2rem" />
 			</div>
-			<div style="display: flex; gap: var(--gap-row); margin-bottom: var(--space-6);">
-				<Skeleton height="4rem" rounded="0.75rem" class="flex-1" />
-				<Skeleton height="4rem" rounded="0.75rem" class="flex-1" />
-				<Skeleton height="4rem" rounded="0.75rem" class="flex-1" />
-			</div>
-			<Skeleton height="12rem" rounded="0.75rem" />
-		</div>
+		{:else if activeTab === 'settings'}
+			<section class="db-panel db-settings">
+				<SettingsRail groups={SETTINGS_RAIL} activeId={settingsSection} label="Database settings" />
+				<div class="db-stack" inert>{@render settingsWaiting()}</div>
+			</section>
+		{:else if activeTab === 'backups'}
+			<section class="db-panel" inert>
+				<BackupsTab
+					database={SAMPLE}
+					orgSlug={orgSlug ?? ''}
+					backups={[]}
+					backupsLoading
+					creatingBackup={false}
+					restoringBackupId={null}
+					schedulePreset="none"
+					scheduleCustomCron=""
+					scheduleCron=""
+					scheduleLoaded={false}
+					scheduleSaving={false}
+					maxBackups={MAX_BACKUPS}
+					schedulePresets={[...SCHEDULE_PRESETS]}
+					onCreateBackup={() => {}}
+					onRestoreBackup={() => {}}
+					onSaveSchedule={() => {}}
+					{formatBytes}
+					{formatDate}
+				/>
+			</section>
+		{:else if activeTab === 'observe'}
+			<section class="db-panel db-stack" inert>
+				<DatabaseObserve
+					database={SAMPLE}
+					view={observeView}
+					active={false}
+					stats={null}
+					refreshing={false}
+					resetting={false}
+					enabling={false}
+					querySearch=""
+					onRefresh={() => {}}
+					onReset={() => {}}
+					onEnable={() => {}}
+				/>
+			</section>
+		{:else}
+			<section class="db-panel db-stack" inert>
+				<VersionCard database={SAMPLE} onupgrade={() => {}} />
+			</section>
+		{/if}
 	{:else if error}
-		<EmptyState title="Couldn't load this database" description={error} />
+		<EmptyState
+			kind="error"
+			title="Couldn't load this database"
+			description={error === "Couldn't load database" ? undefined : error}
+			onretry={() => fetchDatabase()}
+		/>
 	{:else if database}
 		{@const ls = database.liveStatus}
 		{@const isUnhealthy = !!(
@@ -1643,16 +1987,7 @@
 						: undefined}
 		/>
 
-		<div class="db-tabs-bar">
-			<Tabs
-				variant="pill"
-				class="capsule"
-				label="Database sections"
-				tabs={TABS}
-				value={activeTab}
-				onchange={(v) => gotoTab(v as DbTab)}
-			/>
-		</div>
+		{@render tabBar()}
 
 		<DatabaseAlerts
 			{database}
@@ -1687,9 +2022,12 @@
 							bind:logsPodName
 							bind:logsPrevious
 							{killedList}
-							{killedLoading}
+							killedLoading={killedLoading || !killedFetched}
 							{killedLogs}
 							{killedLogsLoading}
+							{killedLogsFailed}
+							{killedError}
+							onRetryKilledLogs={fetchKilledLogs}
 							{expandedKilled}
 							onFetchLogs={fetchLogs}
 							onFetchKilled={fetchKilled}
@@ -1727,6 +2065,11 @@
 						{orgSlug}
 						{backups}
 						{backupsLoading}
+						{backupsError}
+						onRetryBackups={() => {
+							backupsError = null;
+							fetchBackups();
+						}}
 						{creatingBackup}
 						{restoringBackupId}
 						bind:schedulePreset
@@ -1755,7 +2098,7 @@
 						defaultMemoryBytes={orgDefaultMemoryBytes}
 						maxConnections={settingsLoaded ? Number(paramValue('max_connections')) || null : null}
 						stats={queryStats}
-						loading={queryStatsLoading}
+						statsError={queryStatsError}
 						refreshing={queryStatsRefreshing}
 						resetting={queryStatsResetting}
 						enabling={queryStatsEnabling}
@@ -1777,7 +2120,9 @@
 							onupdated={() => fetchDatabase(true)}
 						/>
 					{:else}
-						<EmptyState title="Security reports need a dedicated database" />
+						<EmptyState title="Security reports need a dedicated database">
+							{#snippet icon()}<Icon icon={ShieldCheck} />{/snippet}
+						</EmptyState>
 					{/if}
 				</section>
 			{:else if activeTab === 'settings'}
@@ -1789,33 +2134,15 @@
 					/>
 					<div class="db-stack">
 						{#if settingsSection === 'general'}
-							<Card title="General">
-								<SettingsList>
-									<ActionRow label="Name" hint={database.name}>
-										<Button size="sm" icon={Pencil} onclick={() => (renameOpen = true)}
-											>Rename</Button
-										>
-									</ActionRow>
-									<ActionRow
-										label="Engine"
-										hint={database.pgMajor ? `Postgres ${database.pgMajor}` : 'Postgres'}
-									>
-										<span></span>
-									</ActionRow>
-									<ActionRow
-										label="Database and user"
-										hint={`${database.dbName} · ${database.dbUser}`}
-									>
-										<span></span>
-									</ActionRow>
-								</SettingsList>
-							</Card>
+							{@render facts(database)}
 						{:else if settingsSection === 'resources'}
 							{#if database.mode === 'shared'}
 								<EmptyState
 									title="Resources need a dedicated database"
 									description="A shared database runs on capacity Orchard manages."
-								/>
+								>
+									{#snippet icon()}<Icon icon={Cpu} />{/snippet}
+								</EmptyState>
 							{:else}
 								<ResourceLimits
 									entity={database}
@@ -1861,7 +2188,9 @@
 							{#if database.mode === 'cnpg'}
 								<ReplicationCard {database} resourcesHref={hrefFor('settings', 'resources')} />
 							{:else}
-								<EmptyState title="High availability needs a dedicated database" />
+								<EmptyState title="High availability needs a dedicated database">
+									{#snippet icon()}<Icon icon={Copy} />{/snippet}
+								</EmptyState>
 							{/if}
 						{:else if settingsSection === 'pooler'}
 							{#if database.mode === 'cnpg'}
@@ -1872,19 +2201,23 @@
 									}}
 								/>
 							{:else}
-								<EmptyState title="The pooler needs a dedicated database" />
+								<EmptyState title="The pooler needs a dedicated database">
+									{#snippet icon()}<Icon icon={Waypoints} />{/snippet}
+								</EmptyState>
 							{/if}
 						{:else if settingsSection === 'users'}
 							{#if database.mode === 'cnpg'}
 								<UsersCard {database} />
 							{:else}
-								<EmptyState title="Users need a dedicated database" />
+								<EmptyState title="Users need a dedicated database">
+									{#snippet icon()}<Icon icon={UserRound} />{/snippet}
+								</EmptyState>
 							{/if}
 						{:else if settingsSection === 'parameters'}
 							<SettingsTab
 								{database}
 								paramSchema={PARAM_SCHEMA}
-								{settingsLoading}
+								{settingsError}
 								{settingsLoaded}
 								{settingsSaving}
 								{settingsDirty}
@@ -1905,7 +2238,8 @@
 								{database}
 								{filteredExtensions}
 								{preloadedExts}
-								{extensionsLoading}
+								extensionsLoading={!extensionsLoaded && !extensionsError}
+								{extensionsError}
 								bind:extensionSearch
 								{busyExtension}
 								onFetchExtensions={fetchExtensions}
@@ -1913,85 +2247,9 @@
 								onUninstallExtension={uninstallExtension}
 							/>
 						{:else if settingsSection === 'network'}
-							<Card title="Public access">
-								<SettingsList>
-									<ActionRow
-										label="Reachable from the internet"
-										hint={database.publicEnabled
-											? `On port ${database.publicPort ?? ''}. Anyone with the password can connect.`
-											: 'Off. Only apps in this project can connect.'}
-									>
-										<Switch
-											label="Public access"
-											checked={!!database.publicEnabled}
-											disabled={togglingPublic || database.mode !== 'cnpg'}
-											onchange={(on) => (on ? enablePublic() : (showDisablePublicModal = true))}
-										/>
-									</ActionRow>
-								</SettingsList>
-								{#if database.publicEnabled && (database.publicStatus?.state === 'pending' || database.publicStatus?.state === 'failed')}
-									<div in:presence out:presence class="public-address">
-										<PublicAddressLine address={null} status={database.publicStatus} />
-									</div>
-								{:else if database.publicEnabled && database.publicConnectionString}
-									<div class="public-address">
-										<SecretString
-											masked={database.publicConnectionString}
-											resolve={resolvePublicConnection}
-											label="Public connection string"
-										/>
-									</div>
-								{/if}
-							</Card>
+							{@render network(database)}
 						{:else if settingsSection === 'danger'}
-							<Card title="Danger zone" tone="danger">
-								<SettingsList>
-									{#if dbStopped}
-										<ActionRow label="Start this database" hint="Apps reconnect once it is ready.">
-											<Button
-												size="sm"
-												icon={Play}
-												loading={startingDb}
-												onclick={() => lifecycleAction('start')}>Start</Button
-											>
-										</ActionRow>
-									{:else}
-										<ActionRow
-											label="Stop this database"
-											hint="Apps lose their connection until you start it again. Data stays on disk."
-										>
-											<Button
-												size="sm"
-												icon={Pause}
-												loading={stoppingDb}
-												onclick={() => (showStopModal = true)}>Stop</Button
-											>
-										</ActionRow>
-									{/if}
-									<ActionRow
-										label="Move this database"
-										hint="Move to another project or environment in this organization."
-									>
-										<Button size="sm" variant="secondary" onclick={() => (showMoveModal = true)}>
-											Move database
-										</Button>
-									</ActionRow>
-									<ActionRow
-										label="Delete this database"
-										hint={database.deletionProtection
-											? 'Deletion protection is on. Turn it off in Protection to delete.'
-											: 'Kept for 30 days in Recently deleted on the project, then removed with its backups.'}
-									>
-										<Button
-											variant="danger"
-											size="sm"
-											loading={deleting}
-											disabled={!!database.deletionProtection}
-											onclick={openDeleteModal}>Delete database</Button
-										>
-									</ActionRow>
-								</SettingsList>
-							</Card>
+							{@render danger(database)}
 						{/if}
 					</div>
 				</section>
@@ -2111,9 +2369,6 @@
 		border-radius: var(--radius-pill);
 		background: color-mix(in srgb, var(--bg-surface) 94%, transparent);
 		box-shadow: var(--elev-1);
-	}
-	.db-skeleton {
-		padding: var(--space-10) 0;
 	}
 	.db-overview {
 		display: grid;

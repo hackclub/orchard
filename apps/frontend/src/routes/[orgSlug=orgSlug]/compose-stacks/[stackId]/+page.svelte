@@ -9,6 +9,7 @@
 		FolderInput,
 		GitBranch,
 		GitCommitHorizontal,
+		Layers,
 		Pencil,
 		RefreshCw,
 		Trash2
@@ -35,7 +36,8 @@
 		SectionTitle,
 		Breadcrumbs,
 		Page,
-		GithubMark
+		GithubMark,
+		Icon
 	} from '@orchardlabs/ui';
 	import { Stack } from '$lib/components/ui';
 
@@ -65,6 +67,35 @@
 		deployments: ChildDeployment[];
 	}
 
+	const SAMPLE: ComposeStack = {
+		id: 'sample',
+		projectId: 'sample',
+		name: 'sample-stack',
+		composeYaml: [
+			'services:',
+			'  web:',
+			'    build: .',
+			'    ports:',
+			"      - '3000:3000'",
+			'  worker:',
+			'    build: .',
+			'    command: node worker.js',
+			'  redis:',
+			'    image: redis:7'
+		].join('\n'),
+		status: 'running',
+		githubRepo: 'https://github.com/example/sample-stack',
+		githubBranch: 'main',
+		autoDeployEnabled: true,
+		lastCommitSha: '0000000',
+		deployments: ['web', 'worker', 'redis'].map((name) => ({
+			id: `sample-${name}`,
+			name,
+			status: 'running',
+			image: 'example/sample-stack'
+		}))
+	};
+
 	let stack = $state<ComposeStack | null>(null);
 	let project = $state<{ name: string; slug: string } | null>(null);
 	let loadError = $state<string | null>(null);
@@ -80,23 +111,24 @@
 	const orgSlug = $derived($page.params.orgSlug);
 	const stackId = $derived($page.params.stackId);
 
-	const branch = $derived(stack?.autoDeployBranch ?? stack?.githubBranch ?? 'main');
-	const composePath = $derived(stack?.composePath ?? 'docker-compose.yml');
-	const repoPath = $derived(repoLabel(stack?.githubRepo));
+	const shown = $derived(stack ?? SAMPLE);
+	const branch = $derived(shown.autoDeployBranch ?? shown.githubBranch ?? 'main');
+	const composePath = $derived(shown.composePath ?? 'docker-compose.yml');
+	const repoPath = $derived(repoLabel(shown.githubRepo));
 	const projectHref = $derived(project ? `/${orgSlug}/projects/${project.slug}?tab=compose` : null);
 
 	const facts = $derived.by(() => {
-		if (!stack?.githubRepo) return [];
-		const repo = stack.githubRepo.replace(/\.git$/, '');
+		if (!shown.githubRepo) return [];
+		const repo = shown.githubRepo.replace(/\.git$/, '');
 		return [
 			{ label: repoPath, icon: GithubMark, href: repo, external: true },
-			{ label: stack.githubBranch ?? 'main', icon: GitBranch, mono: true },
-			...(stack.lastCommitSha
+			{ label: shown.githubBranch ?? 'main', icon: GitBranch, mono: true },
+			...(shown.lastCommitSha
 				? [
 						{
-							label: stack.lastCommitSha.slice(0, 7),
+							label: shown.lastCommitSha.slice(0, 7),
 							icon: GitCommitHorizontal,
-							href: `${repo}/commit/${stack.lastCommitSha}`,
+							href: `${repo}/commit/${shown.lastCommitSha}`,
 							external: true,
 							mono: true
 						}
@@ -106,8 +138,8 @@
 	});
 
 	const fileHref = $derived(
-		stack?.githubRepo
-			? `${stack.githubRepo.replace(/\.git$/, '')}/blob/${stack.githubBranch ?? 'main'}/${composePath}`
+		shown.githubRepo
+			? `${shown.githubRepo.replace(/\.git$/, '')}/blob/${shown.githubBranch ?? 'main'}/${composePath}`
 			: null
 	);
 
@@ -257,7 +289,7 @@
 	});
 </script>
 
-{#if stack}
+{#snippet view(stack: ComposeStack)}
 	{@const status = resourceStatus(stack.status, stack.buildStatus)}
 	<Page title={stack.name}>
 		{#snippet eyebrow()}
@@ -274,7 +306,7 @@
 			{#if facts.length}<MetaList items={facts} />{/if}
 		{/snippet}
 		{#snippet actions()}
-			{#if stack?.githubRepo}
+			{#if stack.githubRepo}
 				<Button variant="secondary" icon={RefreshCw} loading={redeploying} onclick={redeploy}
 					>Redeploy</Button
 				>
@@ -316,9 +348,12 @@
 					</List>
 				{:else}
 					<EmptyState
+						size="sm"
 						title="No services"
 						description="The compose file didn't define any services."
-					/>
+					>
+						{#snippet icon()}<Icon icon={Layers} />{/snippet}
+					</EmptyState>
 				{/if}
 			</section>
 
@@ -353,6 +388,10 @@
 			</section>
 		</Stack>
 	</Page>
+{/snippet}
+
+{#if stack}
+	{@render view(stack)}
 
 	<ConfirmModal
 		bind:open={deleteOpen}
@@ -392,17 +431,16 @@
 	{/if}
 {:else if loadError}
 	<Page title="Compose stack">
-		<EmptyState title="This stack didn't load" description={loadError}>
-			<Button variant="secondary" onclick={fetchStack}>Try again</Button>
-		</EmptyState>
+		<EmptyState
+			kind="error"
+			title="Couldn't load this stack"
+			description={loadError}
+			onretry={fetchStack}
+		/>
 	</Page>
 {:else}
-	<Page title="Compose stack">
-		<Stack gap="xl">
-			<Skeleton height="4.5rem" rounded="calc(var(--radius-card) * var(--corner-scale))" />
-			<Skeleton height="16rem" rounded="calc(var(--radius-card) * var(--corner-scale))" />
-		</Stack>
-	</Page>
+	<span class="sr-only" role="status">Loading compose stack</span>
+	<Skeleton>{@render view(SAMPLE)}</Skeleton>
 {/if}
 
 <style>

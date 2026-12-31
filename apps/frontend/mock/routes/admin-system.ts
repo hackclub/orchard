@@ -242,6 +242,10 @@ export function adminSystemRoutes(r: Router, { store }: MockContext) {
 		providersAvailable: instanceProviders().some((p) => p.enabled && p.usable)
 	});
 
+	r.get('/admin/sso/identity-policy', () => ({
+		autoCreateOrgs: { enabled: false, dbValue: false, envOverride: null },
+		superadminRule: null
+	}));
 	r.get('/admin/sso', () => ({
 		providers: instanceProviders(),
 		presets: SSO_PRESETS,

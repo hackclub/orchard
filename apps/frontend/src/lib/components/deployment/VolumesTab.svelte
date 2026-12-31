@@ -134,7 +134,7 @@
 	<div class="vt-body" oninput={() => (isEditing = true)}>
 		<Swap key={volumes.length === 0}>
 			{#if volumes.length === 0}
-				<EmptyState title="No volumes">
+				<EmptyState title="No volumes yet">
 					{#snippet icon()}<Icon icon={HardDrive} />{/snippet}
 					<Button variant="secondary" icon={Plus} onclick={addVolume}>Add volume</Button>
 				</EmptyState>

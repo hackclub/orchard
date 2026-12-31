@@ -101,6 +101,24 @@
 	let loaded = $state('loading');
 </script>
 
+{#snippet cpuTile()}
+	{#if loaded === 'loading'}
+		<Skeleton><Metric label="CPU" value="0.42" unit="cores" detail="of 1 core" /></Skeleton>
+	{:else}
+		<Metric label="CPU" value="0.42" unit="cores" detail="of 1 core" />
+	{/if}
+{/snippet}
+
+{#snippet memoryTile()}
+	{#if loaded === 'loading'}
+		<Skeleton>
+			<Metric label="Memory" value="471" unit="MB" detail="92% of 512 MB" tone="warning" />
+		</Skeleton>
+	{:else}
+		<Metric label="Memory" value="471" unit="MB" detail="92% of 512 MB" tone="warning" />
+	{/if}
+{/snippet}
+
 <div class="flex flex-col gap-6">
 	<div class="grid grid-cols-2 gap-6">
 		<Card title="Progress bars" description="Determinate springs to the value; unknown sweeps.">
@@ -184,16 +202,11 @@
 		<div class="grid grid-cols-2 gap-6">
 			<List>
 				{#if loaded === 'loading'}
-					{#each [0, 1, 2] as i (i)}
-						<div class="flex h-13 items-center gap-3 px-4 {i ? 'border-t border-edge' : ''}">
-							<Skeleton width="2rem" height="2rem" rounded="0.5rem" />
-							<div class="flex flex-1 flex-col gap-2">
-								<Skeleton width={['40%', '28%', '34%'][i]} height="0.75rem" rounded="0.25rem" />
-								<Skeleton width={['64%', '52%', '70%'][i]} height="0.625rem" rounded="0.25rem" />
-							</div>
-							<Skeleton width="2.5rem" height="0.625rem" rounded="0.25rem" />
-						</div>
-					{/each}
+					<Skeleton>
+						{#each PROJECTS[0].entities as e (e.name)}
+							<EntityRow {...e} href="#progress" />
+						{/each}
+					</Skeleton>
 				{:else}
 					{#each PROJECTS[0].entities as e (e.name)}
 						<EntityRow {...e} href="#progress" />
@@ -201,28 +214,8 @@
 				{/if}
 			</List>
 			<div class="grid grid-cols-2 gap-3">
-				{#if loaded === 'loading'}
-					{#each [0, 1] as i (i)}
-						<Card>
-							<div class="flex flex-col gap-3">
-								<Skeleton width="3rem" height="0.75rem" rounded="0.25rem" />
-								<Skeleton width="5rem" height="1.25rem" rounded="0.375rem" />
-								<Skeleton width="4rem" height="0.625rem" rounded="0.25rem" />
-							</div>
-						</Card>
-					{/each}
-				{:else}
-					<Card><Metric label="CPU" value="0.42" unit="cores" detail="of 1 core" /></Card>
-					<Card
-						><Metric
-							label="Memory"
-							value="471"
-							unit="MB"
-							detail="92% of 512 MB"
-							tone="warning"
-						/></Card
-					>
-				{/if}
+				<Card>{@render cpuTile()}</Card>
+				<Card>{@render memoryTile()}</Card>
 			</div>
 		</div>
 	</Card>

@@ -5,7 +5,13 @@
 	import { goto, invalidate } from '$app/navigation';
 	import { page } from '$app/stores';
 	import { browser } from '$app/environment';
-	import { apiFetch, instanceFeatures, toasts, subscribeOrgEvents } from '$lib/stores';
+	import {
+		apiFetch,
+		instanceFeatures,
+		organizations,
+		toasts,
+		subscribeOrgEvents
+	} from '$lib/stores';
 	import { formatCpuMilli, formatMemoryBytes } from '$lib/quantity';
 	import { Activity, BarChart3, Gauge, Pencil, Puzzle, Users } from '@lucide/svelte';
 	import GraftMount from '$lib/grafts/GraftMount.svelte';
@@ -23,6 +29,7 @@
 		Metric,
 		Progress,
 		SegmentedControl,
+		Skeleton,
 		StatusBadge,
 		statusMeta,
 		Table,
@@ -142,7 +149,7 @@
 	const usageProgress = $derived(fromStore<{ done: number; total: number }>(data.usageProgress));
 
 	let role = $state<Role>('member');
-	let isAdmin = $state(false);
+	let loadedAdmin = $state(false);
 	let orgId = $state<string | null>(null);
 	let orgQuota = $state<OrgQuota | null>(null);
 	let projects = $state<ProjectRow[]>([]);
@@ -150,9 +157,14 @@
 	let myUsage = $state<MyUsage | null>(null);
 	let provisioning = $state<ProvisioningRow[]>([]);
 	let loading = $state(true);
+	let loadError = $state<string | null>(null);
+	let memberSearch = $state<HTMLElement>();
+	let workloadSearch = $state<HTMLElement>();
 
 	const orgSlug = $derived(data.orgSlug);
 	const range = $derived(data.range);
+	const knownRole = $derived($organizations.find((o) => o.slug === orgSlug)?.myRole);
+	const isAdmin = $derived(loading ? knownRole === 'owner' || knownRole === 'admin' : loadedAdmin);
 
 	type Tab = 'overview' | 'me' | 'members' | 'provisioning' | `graft-${string}`;
 
@@ -216,7 +228,10 @@
 	$effect(() => {
 		const promise = data.usagePromise;
 		const isInitial = !hasLoadedOnce;
-		if (isInitial) loading = true;
+		if (isInitial) {
+			loading = true;
+			loadError = null;
+		}
 		promise
 			.then((p: any) => {
 				if (p.role === 'guest') {
@@ -224,7 +239,7 @@
 					return;
 				}
 				role = p.role;
-				isAdmin = p.isAdmin;
+				loadedAdmin = p.isAdmin;
 				orgId = p.orgId;
 				orgQuota = p.orgQuota;
 				projects = p.projectsData?.projects ?? [];
@@ -244,7 +259,11 @@
 				});
 			})
 			.catch((e: any) => {
-				if (isInitial) loading = false;
+				if (isInitial) {
+					loading = false;
+					loadError = e?.body?.message ?? e?.message ?? "The server didn't answer as expected.";
+					return;
+				}
 				toasts.add({
 					title: "Couldn't load usage",
 					description: e instanceof Error ? e.message : "Couldn't load usage",
@@ -879,7 +898,13 @@
 
 	<ResourceHeader title="Usage">
 		{#snippet facts()}
-			{#each headerFacts as fact (fact)}<span>{fact}</span>{/each}
+			{#if loading}
+				<Skeleton width="4rem" height="1lh" />
+				<Skeleton width="4.5rem" height="1lh" />
+				<Skeleton width="8.5rem" height="1lh" />
+			{:else}
+				{#each headerFacts as fact (fact)}<span>{fact}</span>{/each}
+			{/if}
 		{/snippet}
 	</ResourceHeader>
 
@@ -925,6 +950,13 @@
 				detail="{done} of {total}"
 			/>
 		</div>
+	{:else if loadError}
+		<EmptyState
+			kind="error"
+			title="Couldn't load usage"
+			description={loadError}
+			onretry={() => invalidate(`org:${orgSlug}:usage`)}
+		/>
 	{:else if activeTab === 'overview' && orgQuota}
 		<div class="tiles tiles--4">
 			{#each orgTiles as t (t.label)}{@render tile(t)}{/each}
@@ -943,7 +975,9 @@
 				{#if projectItems.length}
 					<TopList label="Projects" items={projectItems} format={projectFormat} />
 				{:else}
-					<p class="quiet">No projects yet.</p>
+					<EmptyState size="sm" title="No projects yet">
+						{#snippet icon()}<Activity />{/snippet}
+					</EmptyState>
 				{/if}
 			</Card>
 			<Card title="Right-sizing">
@@ -956,7 +990,9 @@
 						<p class="quiet">{reclaimLine}</p>
 					</div>
 				{:else}
-					<p class="quiet">No workload has enough history yet.</p>
+					<EmptyState size="sm" title="No usage history yet">
+						{#snippet icon()}<BarChart3 />{/snippet}
+					</EmptyState>
 				{/if}
 			</Card>
 		</div>
@@ -977,7 +1013,9 @@
 			{#if myItems.length}
 				<TopList label="Your workloads" items={myItems} format={myFormat} />
 			{:else}
-				<p class="quiet">Nothing of yours is running yet.</p>
+				<EmptyState size="sm" title="No workloads yet">
+					{#snippet icon()}<Activity />{/snippet}
+				</EmptyState>
 			{/if}
 		</Card>
 	{:else if activeTab === 'members' && membersData}
@@ -996,7 +1034,9 @@
 		</Card>
 		<Card title="Members">
 			{#snippet actions()}
-				<SearchField size="sm" placeholder="Search members" bind:value={memberQuery} />
+				<div class="search" bind:this={memberSearch}>
+					<SearchField size="sm" placeholder="Search members" bind:value={memberQuery} />
+				</div>
 			{/snippet}
 			<Table
 				columnMin="0"
@@ -1006,8 +1046,25 @@
 				bind:sort={memberSort}
 				inset={false}
 				label="Members"
-				emptyText={memberQuery ? `Nobody matches “${memberQuery}”` : 'No members'}
 			>
+				{#snippet empty()}
+					{#if memberQuery.trim()}
+						<EmptyState
+							size="sm"
+							kind="filtered"
+							title="No matching members"
+							clearLabel="Clear search"
+							onclear={() => {
+								memberQuery = '';
+								memberSearch?.querySelector('input')?.focus();
+							}}
+						/>
+					{:else}
+						<EmptyState size="sm" title="No members yet">
+							{#snippet icon()}<Users />{/snippet}
+						</EmptyState>
+					{/if}
+				{/snippet}
 				{#snippet cell(m, col)}
 					{#if col.id === 'member'}
 						<CellFacts
@@ -1080,7 +1137,9 @@
 					options={verdictFilterOptions}
 					bind:value={verdictFilter}
 				/>
-				<SearchField size="sm" placeholder="Search workloads" bind:value={workloadQuery} />
+				<div class="search" bind:this={workloadSearch}>
+					<SearchField size="sm" placeholder="Search workloads" bind:value={workloadQuery} />
+				</div>
 			{/snippet}
 			<Table
 				columnMin="0"
@@ -1090,8 +1149,26 @@
 				bind:sort={workloadSort}
 				inset={false}
 				label="Workloads"
-				emptyText={provisioning.length ? 'Nothing matches' : 'No workload has enough history yet'}
 			>
+				{#snippet empty()}
+					{#if provisioning.length}
+						<EmptyState
+							size="sm"
+							kind="filtered"
+							title="No matching workloads"
+							clearLabel={verdictFilter === 'all' ? 'Clear search' : 'Clear filters'}
+							onclear={() => {
+								workloadQuery = '';
+								verdictFilter = 'all';
+								workloadSearch?.querySelector('input')?.focus();
+							}}
+						/>
+					{:else}
+						<EmptyState size="sm" title="No usage history yet">
+							{#snippet icon()}<BarChart3 />{/snippet}
+						</EmptyState>
+					{/if}
+				{/snippet}
 				{#snippet cell(r, col)}
 					{#if col.id === 'name'}
 						<CellFacts
@@ -1153,10 +1230,9 @@
 			host={activeGraftTab.host}
 		/>
 	{:else}
-		<EmptyState
-			title="Nothing to show"
-			description="Usage for this organization isn't available."
-		/>
+		<EmptyState title="No usage yet" description="This organization has no usage to show.">
+			{#snippet icon()}<Activity />{/snippet}
+		</EmptyState>
 	{/if}
 </div>
 
@@ -1296,6 +1372,9 @@
 </Dialog>
 
 <style>
+	.search {
+		display: contents;
+	}
 	.limits-off {
 		margin-bottom: var(--space-4);
 	}

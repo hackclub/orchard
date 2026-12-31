@@ -1,11 +1,10 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { apiFetch, toasts } from '$lib/stores';
-	import { ChevronLeft, ChevronRight, Pencil, UserCheck, UserX } from '@lucide/svelte';
+	import { ChevronLeft, ChevronRight, Pencil, UserCheck, Users, UserX } from '@lucide/svelte';
 	import {
 		CellFacts,
 		ItemLabel,
-		Alert,
 		Badge,
 		Button,
 		Card,
@@ -13,7 +12,6 @@
 		EmptyState,
 		Field,
 		Input,
-		Skeleton,
 		Table,
 		type TableColumn,
 		ToggleRow,
@@ -21,7 +19,8 @@
 		FieldGrid,
 		RelativeTime,
 		Swap,
-		tip
+		tip,
+		Icon
 	} from '@orchardlabs/ui';
 	import { Avatar, Stack } from '$lib/components/ui';
 	import { plural } from '$lib/components/admin/clusters';
@@ -54,6 +53,19 @@
 		{ id: 'actions', width: '5rem', align: 'end' }
 	];
 
+	const SAMPLE: UserItem[] = ['avery', 'casey', 'jordan', 'morgan', 'riley', 'taylor'].map(
+		(username) => ({
+			id: `sample-${username}`,
+			email: `${username}@example.com`,
+			username,
+			firstName: username,
+			lastName: 'Winters',
+			isSuperAdmin: false,
+			createdAt: new Date(Date.now() - 86_400_000 * 20).toISOString(),
+			_count: { organizationMembers: 2, projectMembers: 4 }
+		})
+	);
+
 	let users = $state<UserItem[]>([]);
 	let loaded = $state(false);
 	let loading = $state(true);
@@ -62,6 +74,7 @@
 	let currentPage = $state(1);
 	let totalPages = $state(1);
 	let searchQuery = $state('');
+	let searchBox = $state<HTMLElement>();
 
 	let searchTimeout: ReturnType<typeof setTimeout>;
 	let lastQuery = '';
@@ -79,8 +92,8 @@
 	let deletingId = $state<string | null>(null);
 
 	const trimmedQuery = $derived(searchQuery.trim());
-	const stage = $derived(error && !loaded ? 'error' : loaded ? 'ready' : 'loading');
-	const showPager = $derived(totalPages > 1 && stage === 'ready');
+	const stage = $derived(loaded || loading ? 'ready' : 'error');
+	const showPager = $derived(totalPages > 1 && loaded);
 	const deleteDescription = $derived.by(() => {
 		if (!deletingUser) return '';
 		const name = displayName(deletingUser);
@@ -92,6 +105,11 @@
 
 	function displayName(user: UserItem) {
 		return [user.firstName, user.lastName].filter(Boolean).join(' ');
+	}
+
+	function clearSearch() {
+		searchQuery = '';
+		searchBox?.querySelector('input')?.focus();
 	}
 
 	async function fetchUsers(page: number = 1) {
@@ -236,12 +254,12 @@
 
 <Card
 	title="Users"
-	description={loaded ? `${total.toLocaleString()} total` : undefined}
+	description={loaded ? `${total.toLocaleString()} total` : loading ? '\u00a0' : undefined}
 	footer={showPager ? pager : undefined}
 	flush
 >
 	{#snippet actions()}
-		<div class="search">
+		<div class="search" bind:this={searchBox}>
 			<SearchField
 				size="sm"
 				bind:value={searchQuery}
@@ -251,30 +269,21 @@
 	{/snippet}
 
 	<Swap key={stage}>
-		{#if stage === 'loading'}
-			<div class="placeholder">
-				<Stack gap="sm">
-					{#each [0, 1, 2, 3, 4] as row (row)}
-						<Skeleton height="2.75rem" />
-					{/each}
-				</Stack>
-			</div>
-		{:else if stage === 'error'}
-			<div class="placeholder">
-				<Alert tone="error" title="Couldn't load users">
-					{error}
-					{#snippet actions()}
-						<Button variant="secondary" size="sm" {loading} onclick={() => fetchUsers(currentPage)}>
-							Try again
-						</Button>
-					{/snippet}
-				</Alert>
-			</div>
+		{#if stage === 'error'}
+			<EmptyState
+				kind="error"
+				size="sm"
+				title="Couldn't load users"
+				description={error ?? undefined}
+				onretry={() => fetchUsers(currentPage)}
+			/>
 		{:else}
 			<Table
 				columnMin="0"
 				columns={COLUMNS}
 				rows={users}
+				loading={!loaded}
+				sample={SAMPLE}
 				rowKey={(user) => user.id}
 				inset={false}
 				label="Users"
@@ -335,11 +344,19 @@
 					{/if}
 				{/snippet}
 				{#snippet empty()}
-					<EmptyState title={trimmedQuery ? `Nobody matches “${trimmedQuery}”` : 'No users yet'}>
-						{#if trimmedQuery}
-							<Button variant="secondary" onclick={() => (searchQuery = '')}>Clear search</Button>
-						{/if}
-					</EmptyState>
+					{#if trimmedQuery}
+						<EmptyState
+							kind="filtered"
+							size="sm"
+							title={`Nobody matches “${trimmedQuery}”`}
+							clearLabel="Clear search"
+							onclear={clearSearch}
+						/>
+					{:else}
+						<EmptyState size="sm" title="No users yet">
+							{#snippet icon()}<Icon icon={Users} />{/snippet}
+						</EmptyState>
+					{/if}
 				{/snippet}
 			</Table>
 		{/if}
@@ -380,9 +397,6 @@
 <style>
 	.search {
 		width: 19rem;
-	}
-	.placeholder {
-		padding: 0 var(--space-4) var(--space-4);
 	}
 	.username {
 		min-width: 0;
