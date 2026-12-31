@@ -410,8 +410,6 @@
   --shimmer-duration: 2800ms;
   --skeleton-base: var(--shimmer-base);
   --skeleton-sheen: var(--shimmer-sheen);
-  --skullet-base: var(--skeleton-base);
-  --skullet-highlight: var(--skeleton-sheen);
 
   --radius-xs: 0.5rem;
   --radius-sm: 0.75rem;
@@ -894,7 +892,6 @@ html.motion-reduce *::after {
 }
 
 html.motion-reduce {
-  --skullet-animation: none;
   --shimmer-duration: 0.01ms;
   --dur-fast: 0.01ms;
   --dur-base: 0.01ms;

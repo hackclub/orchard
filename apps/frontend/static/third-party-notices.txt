@@ -1407,15 +1407,6 @@ Copyright (c) 2015 Nathan Friedly <nathan@nfriedly.com> (http://nfriedly.com/)
 The rest of LICENSE is word for word the text printed under dequal 2.0.3.
 
 ================================================================================
-skullet 0.0.3
-Project: https://github.com/lochie/skullet
-Source for this version: https://registry.npmjs.org/skullet/-/skullet-0.0.3.tgz
-License: MIT
-
-Copyright (c) 2025 Lochie Axon
-The rest of LICENSE is word for word the text printed under @floating-ui/core 1.8.0.
-
-================================================================================
 Source Serif 4
 Project: https://github.com/adobe-fonts/source-serif
 License: OFL-1.1

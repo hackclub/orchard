@@ -7,6 +7,7 @@ export type Trace = {
   h: number;
   radius: string;
   shape: string;
+  clip?: string;
 };
 
 const ATOM =
@@ -63,18 +64,19 @@ function joined(lines: Box[]) {
   return out;
 }
 
-export function trace(root: HTMLElement): Trace[] {
-  const frame = root.getBoundingClientRect();
-  const scale = root.offsetWidth ? frame.width / root.offsetWidth : 1;
+export function trace(root: HTMLElement, over: HTMLElement = root): Trace[] {
+  const frame = over.getBoundingClientRect();
+  const scale = over.offsetWidth ? frame.width / over.offsetWidth : 1;
   const found: Trace[] = [];
-  const add = (box: Box, radius: string, shape: string) =>
+  const add = (box: Box, radius: string, shape: string, cut = 'none') =>
     found.push({
       x: (box.left - frame.left) / scale,
       y: (box.top - frame.top) / scale,
       w: (box.right - box.left) / scale,
       h: (box.bottom - box.top) / scale,
       radius,
-      shape
+      shape,
+      clip: cut === 'none' ? undefined : cut
     });
   const hide = (el: Element) => el.setAttribute('data-traced', '');
 
@@ -102,7 +104,8 @@ export function trace(root: HTMLElement): Trace[] {
       return add(
         meet(rect, clip),
         style.borderTopLeftRadius,
-        style.getPropertyValue('corner-top-left-shape') || 'round'
+        style.getPropertyValue('corner-top-left-shape') || 'round',
+        style.clipPath
       );
     }
     const inner =
@@ -125,13 +128,16 @@ export function trace(root: HTMLElement): Trace[] {
 const same = (a: Trace[] | undefined, b: Trace[]) =>
   !!a && a.length === b.length && JSON.stringify(a) === JSON.stringify(b);
 
-export function tracing(show: (traces: Trace[]) => void) {
+export function tracing(
+  show: (traces: Trace[]) => void,
+  over?: (root: HTMLElement) => HTMLElement | null
+) {
   return (root: HTMLElement) => {
     let gone = false;
     let last: Trace[] | undefined;
     const read = () => {
       if (gone) return;
-      const now = trace(root);
+      const now = trace(root, over?.(root) ?? root);
       if (same(last, now)) return;
       last = now;
       show(now);

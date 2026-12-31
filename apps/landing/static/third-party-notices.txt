@@ -14939,16 +14939,6 @@ Copyright (c) 2019 Jordan Harband
 The rest of LICENSE is word for word the text printed under @astrojs/starlight 0.43.1.
 
 ================================================================================
-skullet 0.0.3
-Ships in: Web app
-Project: https://github.com/lochie/skullet
-Source for this version: https://registry.npmjs.org/skullet/-/skullet-0.0.3.tgz
-License: MIT
-
-Copyright (c) 2025 Lochie Axon
-The rest of LICENSE is word for word the text printed under @astrojs/starlight 0.43.1.
-
-================================================================================
 slick 1.12.2
 Ships in: API server
 Project: https://github.com/kamicane/slick

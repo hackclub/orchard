@@ -38,7 +38,7 @@
   );
 </script>
 
-{#snippet card(items: SetupChecklistItem[], title: string, description?: string)}
+{#snippet card(items: readonly SetupChecklistItem[], title: string, description?: string)}
   <Card size="md" {title} {description}>
     <div class="tasks">
       <List inset={false}>

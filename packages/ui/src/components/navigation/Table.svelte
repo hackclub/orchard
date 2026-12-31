@@ -5,8 +5,11 @@
   import { arrive, depart, group, motionLevel, reflow, shared } from '../../motion/index';
   import { EASE, FADE, tempo } from '../../tokens/springs';
   import type { TableColumn, TableProps } from '../../contracts';
+  import '../content/shape.css';
   import Bone from '../content/Bone.svelte';
+  import Bones from '../content/Bones.svelte';
   import EmptyState from '../content/EmptyState.svelte';
+  import { tracing, type Trace } from '../content/trace';
   import { hideHint, isTruncated, showHint } from './hint';
   import { partKey } from './part';
   import { ariaSort, cellValue, nextSort, sortRows } from './sort';
@@ -37,6 +40,7 @@
     actions,
     actionsLabel = 'Actions',
     loading = false,
+    sample = undefined,
     loadingRows = 5,
     empty,
     emptyText = 'Nothing here yet',
@@ -70,6 +74,9 @@
   const isActive = (item: T) => interactive && (rowActive?.(item) ?? true);
   const sorted = $derived(onsort ? rows : sortRows(rows, columns, sort));
   const waiting = $derived(loading && rows.length === 0);
+  let traces = $state.raw<Trace[]>();
+  const bonesOf = (body: HTMLElement) =>
+    body.closest('.frame')?.querySelector<HTMLElement>(':scope > [data-bones]') ?? null;
 
   const nameOf = (item: T) => String(cellValue(item, columns[0]) ?? '').trim();
   const travelling = $derived(
@@ -284,6 +291,48 @@
   }
 </script>
 
+{#snippet cells(item: T, i: number)}
+  {#if row}
+    {@render row(item, i)}
+  {:else}
+    {#each columns as col, c (col.id)}
+      <td
+        class="td"
+        class:cell--end={col.align === 'end'}
+        class:cell--num={col.numeric}
+        data-from={col.from}
+      >
+        {#if c === 0 && rowHref && isActive(item)}
+          <a
+            class="hit"
+            href={rowHref(item)}
+            aria-label={rowLabel?.(item) ?? String(cellValue(item, col) ?? 'Open row')}
+          ></a>
+        {:else if c === 0 && onRowClick && isActive(item)}
+          <button
+            type="button"
+            class="hit"
+            aria-label={rowLabel?.(item) ?? String(cellValue(item, col) ?? 'Open row')}
+            onclick={() => onRowClick(item)}
+          ></button>
+        {/if}
+        {#if cell}
+          {@render cell(item, col, i)}
+        {:else}
+          <span
+            class="text"
+            data-allow-clip
+            {@attach c === 0 &&
+              travelling.has(nameOf(item)) &&
+              shared(partKey('title', nameOf(item)))}>{cellValue(item, col) ?? ''}</span
+          >
+        {/if}
+      </td>
+    {/each}
+  {/if}
+  {#if actions}<td class="td td--actions">{@render actions(item, i)}</td>{/if}
+{/snippet}
+
 <div
   class={['frame', className]}
   class:frame--inset={inset}
@@ -353,7 +402,7 @@
             </th>
           {/each}
           {#if actions}
-            <th class="th" scope="col"><span class="sr">{actionsLabel}</span></th>
+            <th class="th th--actions" scope="col"><span class="sr">{actionsLabel}</span></th>
           {/if}
         </tr>
       </thead>
@@ -366,10 +415,23 @@
       onpointerdown={letGo}
       {onfocusin}
       {onfocusout}
+      {@attach waiting && !!sample && tracing((found) => (traces = found), bonesOf)}
       {@attach appear}
       {@attach !still && reflow()}
     >
-      {#if waiting}
+      {#if waiting && sample}
+        {#each sample as item, i (i)}
+          <tr
+            class="tr"
+            aria-hidden="true"
+            inert
+            data-shape={traces ? 'traced' : ''}
+            data-allow-clip
+          >
+            {@render cells(item, i)}
+          </tr>
+        {/each}
+      {:else if waiting}
         {#each { length: loadingRows } as _, i (i)}
           <tr class="tr">
             {#each columns as col, c (col.id)}
@@ -407,45 +469,7 @@
             onfocusin={() => (focused = { key: keys[i] })}
             oncontextmenu={onRowContextMenu ? (e) => onRowContextMenu(item, e) : undefined}
           >
-            {#if row}
-              {@render row(item, i)}
-            {:else}
-              {#each columns as col, c (col.id)}
-                <td
-                  class="td"
-                  class:cell--end={col.align === 'end'}
-                  class:cell--num={col.numeric}
-                  data-from={col.from}
-                >
-                  {#if c === 0 && rowHref && isActive(item)}
-                    <a
-                      class="hit"
-                      href={rowHref(item)}
-                      aria-label={rowLabel?.(item) ?? String(cellValue(item, col) ?? 'Open row')}
-                    ></a>
-                  {:else if c === 0 && onRowClick && isActive(item)}
-                    <button
-                      type="button"
-                      class="hit"
-                      aria-label={rowLabel?.(item) ?? String(cellValue(item, col) ?? 'Open row')}
-                      onclick={() => onRowClick(item)}
-                    ></button>
-                  {/if}
-                  {#if cell}
-                    {@render cell(item, col, i)}
-                  {:else}
-                    <span
-                      class="text"
-                      data-allow-clip
-                      {@attach c === 0 &&
-                        travelling.has(nameOf(item)) &&
-                        shared(partKey('title', nameOf(item)))}>{cellValue(item, col) ?? ''}</span
-                    >
-                  {/if}
-                </td>
-              {/each}
-            {/if}
-            {#if actions}<td class="td td--actions">{@render actions(item, i)}</td>{/if}
+            {@render cells(item, i)}
           </tr>
         {:else}
           <tr class="tr tr--empty">
@@ -460,6 +484,10 @@
       {/if}
     </tbody>
   </table>
+  {#if waiting && sample}
+    <span class="sr" role="status">Loading</span>
+    <Bones {traces} />
+  {/if}
 </div>
 
 <style>
@@ -680,6 +708,9 @@
     font-weight: var(--wt-table-head);
     color: var(--text-muted);
     white-space: nowrap;
+  }
+  .th--actions {
+    min-width: calc(var(--control-sm) + var(--space-4) * 2);
   }
   .th-label {
     display: block;

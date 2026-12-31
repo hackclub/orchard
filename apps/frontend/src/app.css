@@ -1,5 +1,4 @@
 @import 'tailwindcss';
-@import 'skullet/styles.css';
 @import '@orchardlabs/ui/tokens.css';
 @import '@orchardlabs/ui/theme.css';
 @import '@orchardlabs/ui/components/overlays/overlays.css';

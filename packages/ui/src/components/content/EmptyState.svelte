@@ -5,7 +5,8 @@
   import Icon from '../icons/Icon.svelte';
   import IconBox from '../icons/IconBox.svelte';
   import Button from '../forms/Button.svelte';
-  import { appear, vanish } from './flow';
+  import { appear } from './flow';
+  import { leaving } from './handoff';
 
   const ICONS = { empty: Inbox, filtered: SearchX, error: CloudOff, offline: WifiOff };
   const OFFLINE = "You're offline. Reconnect, then try again.";
@@ -18,6 +19,7 @@
     icon = undefined,
     onretry = undefined,
     onclear = undefined,
+    clearLabel = 'Clear filters',
     children = undefined,
     class: className = ''
   }: EmptyStateProps = $props();
@@ -33,7 +35,7 @@
   data-empty={kind}
   role={failed ? 'alert' : undefined}
   in:appear
-  out:vanish
+  {@attach leaving}
 >
   <div class="icon" aria-hidden="true">
     <IconBox size={size === 'sm' ? 40 : 48}>
@@ -46,8 +48,7 @@
     <div class="action">
       {#if onretry}<Button size={size === 'sm' ? 'sm' : 'md'} onclick={onretry}>Try again</Button
         >{/if}
-      {#if onclear}<Button size={size === 'sm' ? 'sm' : 'md'} onclick={onclear}
-          >Clear filters</Button
+      {#if onclear}<Button size={size === 'sm' ? 'sm' : 'md'} onclick={onclear}>{clearLabel}</Button
         >{/if}
       {@render children?.()}
     </div>
@@ -74,8 +75,8 @@
     display: -webkit-box;
     overflow: hidden;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
     --rond: var(--rond-hero);
     font-size: var(--text-headline);
     line-height: var(--lh-headline);
@@ -83,11 +84,6 @@
     color: var(--text-default);
   }
   .desc {
-    display: -webkit-box;
-    overflow: hidden;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
     max-width: 44ch;
     font-size: var(--text-body);
     line-height: var(--lh-body);

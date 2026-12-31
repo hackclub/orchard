@@ -8,6 +8,8 @@
     Card,
     EmptyState,
     HeatmapChart,
+    IconButton,
+    ItemLabel,
     JobCard,
     List,
     ListRow,
@@ -33,6 +35,7 @@
     AppWindow,
     CalendarClock,
     Check,
+    Ellipsis,
     Gauge,
     Globe,
     HardDrive,
@@ -87,6 +90,9 @@
     { host: 'storefront.orchard.my', kind: 'Included', requests: 2_911 },
     { host: 'checkout.example.com', kind: 'Custom', requests: 764 }
   ];
+  const SOME_DOMAINS: Domain[] = ['some.example.com', 'another.example.com', 'one.example.com'].map(
+    (host) => ({ host, kind: 'Included', requests: 10_000 })
+  );
   const APPS = [
     { name: 'storefront', from: 'main', cpu: '184m' },
     { name: 'checkout', from: 'release', cpu: '92m' },
@@ -98,9 +104,9 @@
     cpu: '100m'
   }));
   const VOLUMES = [
-    { id: 'orders', label: 'orders', used: 41e9, limit: 50e9 },
-    { id: 'media', label: 'media', used: 12e9, limit: 100e9 },
-    { id: 'cache', label: 'cache', used: 3e9, limit: 10e9 }
+    { id: 'orders', label: 'orders', value: 41e9, max: 50e9 },
+    { id: 'media', label: 'media', value: 12e9, max: 100e9 },
+    { id: 'cache', label: 'cache', value: 3e9, max: 10e9 }
   ];
   const PATHS = [
     { id: 'a', label: '/checkout', value: 8_120 },
@@ -125,8 +131,8 @@
     'Sent receipt for order 1284'
   ].map((text, i) => ({ id: i, text, time: NOW - (5 - i) * 1000 }));
 
-  const memory = wave(320, 60);
-  const requests = wave(180, 40);
+  const memory = wave(60, 320e6, 60e6);
+  const requests = wave(60, 180, 40);
   const live = statusMeta('success', 'Live');
 </script>
 
@@ -161,7 +167,7 @@
       </Stage>
       <Stage
         title="Domains"
-        height="13rem"
+        height="17rem"
         own={['loading', 'empty']}
         {all}
         {turn}
@@ -173,14 +179,23 @@
               label="Domains"
               columns={[
                 { id: 'host', label: 'Domain' },
-                { id: 'kind', label: 'Kind', width: '6rem' },
-                { id: 'requests', label: 'Requests', numeric: true, width: '6.5rem' }
+                { id: 'requests', label: 'Requests', numeric: true }
               ]}
               rows={view === 'loaded' ? DOMAINS : []}
               rowKey={(row: Domain) => row.host}
               loading={view === 'loading'}
-              loadingRows={3}
+              sample={SOME_DOMAINS}
             >
+              {#snippet cell(row: Domain, column)}
+                {#if column.id === 'host'}
+                  <ItemLabel title={row.host} detail={row.kind} />
+                {:else}
+                  {count(row.requests)}
+                {/if}
+              {/snippet}
+              {#snippet actions()}
+                <IconButton size="sm" icon={Ellipsis} label="Domain options" />
+              {/snippet}
               {#snippet empty()}
                 <EmptyState size="sm" title="No domains yet">
                   {#snippet icon()}<Globe />{/snippet}
@@ -284,6 +299,7 @@
             to={NOW}
             format={bytes}
             aggregate="avg"
+            table={false}
             height={220}
             status={status(view)}
             onretry={retry}

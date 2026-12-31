@@ -489,6 +489,7 @@ export interface TableProps<T = unknown> {
   actionsLabel?: string;
   loading?: boolean;
   loadingRows?: number;
+  sample?: readonly T[];
   empty?: Snippet;
   emptyText?: string;
   maxHeight?: string;
@@ -510,6 +511,7 @@ export interface EmptyStateProps {
   icon?: Snippet;
   onretry?: () => void;
   onclear?: () => void;
+  clearLabel?: string;
   children?: Snippet;
   class?: string;
 }

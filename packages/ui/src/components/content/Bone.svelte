@@ -10,6 +10,7 @@
     x = undefined,
     y = undefined,
     mask = undefined,
+    clip = undefined,
     class: className = ''
   }: {
     width?: string;
@@ -19,6 +20,7 @@
     x?: number;
     y?: number;
     mask?: string;
+    clip?: string;
     class?: string;
   } = $props();
 </script>
@@ -35,6 +37,7 @@
   style:border-radius={radius}
   style:corner-shape={shape}
   style:mask
+  style:clip-path={clip}
   data-allow-clip
   data-bone
   {@attach handoff}

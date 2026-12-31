@@ -122,7 +122,6 @@
 										variant="ghost"
 										icon={LogOut}
 										label={`Sign out ${session.deviceName || 'this device'}`}
-										{...{ 'skullet-ignore': '' }}
 										loading={revokingSessionId === session.id}
 										onclick={() => onConfirmRevokeSession(session)}
 									/>

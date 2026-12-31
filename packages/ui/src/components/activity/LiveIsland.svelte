@@ -771,6 +771,7 @@
     pointer-events: none;
   }
   .waiting {
+    visibility: visible;
     position: absolute;
     top: 0;
     left: 50%;

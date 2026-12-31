@@ -78,6 +78,7 @@
   const applied = $derived<LogFilters>({ ...NO_FILTERS, ...filters });
   const save = () => saveText(plainText(visible), `${filename}.log`);
   const filtering = $derived(isFiltering(applied));
+  const onlyQuery = $derived(filtering && !isFiltering({ ...applied, query: '' }));
   const visible = $derived(filterLines(lines, applied, formatText));
   const match = $derived(matcher(applied.query));
 
@@ -398,6 +399,7 @@
           title={applied.query.trim()
             ? `No lines match “${applied.query.trim()}”`
             : 'No lines match'}
+          clearLabel={onlyQuery ? 'Clear search' : undefined}
           onclear={() => change(NO_FILTERS)}
         />
       {:else if error}
@@ -627,6 +629,9 @@
     min-height: 0;
     padding-top: var(--log-bar);
     overflow: auto;
+  }
+  .blank :global(.empty) {
+    padding-block: var(--space-1);
   }
   .spoken {
     position: absolute;

@@ -5,13 +5,17 @@ import { keepPhase } from './shimmer';
 import { typing } from './typing';
 
 const BONE = '[data-bone]';
+const EMPTY = '[data-empty]';
 
 const since = new WeakMap<Element, number>();
-let bones = 0;
+let watched = 0;
 let observer: MutationObserver | undefined;
 
-const holds = (node: Node): node is HTMLElement =>
-  node instanceof HTMLElement && (node.matches(BONE) || !!node.querySelector(BONE));
+const has = (node: Node, what: string): node is HTMLElement =>
+  node instanceof HTMLElement && (node.matches(what) || !!node.querySelector(what));
+const waits = (node: Node): boolean =>
+  has(node, BONE) || (node instanceof HTMLElement && node.matches('[data-shape]'));
+const leaves = (node: Node): node is HTMLElement => waits(node) || has(node, EMPTY);
 
 function windowOf(el: Element) {
   let box = { left: 0, top: 0, right: innerWidth, bottom: innerHeight };
@@ -66,6 +70,7 @@ function spanOf(came: HTMLElement[]) {
 
 function leaveBehind(gone: HTMLElement[], came: HTMLElement[]) {
   const [content] = came;
+  if (gone.some((node) => node.matches('tr[data-shape]'))) return;
   const rows = gone.every((node) => node.tagName === 'TR');
   if (!rows && (gone.length > 1 || /^(TR|TD|TBODY|LI)$/.test(gone[0].tagName))) return;
   const rect = spanOf(came);
@@ -105,38 +110,47 @@ function replaced(records: MutationRecord[]) {
   for (const { target, addedNodes, removedNodes } of records) {
     const place = places.get(target) ?? { gone: [], came: [] };
     places.set(target, place);
-    place.gone.push(...[...removedNodes].filter(holds).filter((node) => !node.isConnected));
+    place.gone.push(...[...removedNodes].filter(leaves).filter((node) => !node.isConnected));
     for (const node of addedNodes)
-      if (node instanceof HTMLElement && node.parentNode === target && !holds(node))
-        place.came.push(node);
+      if (node instanceof HTMLElement && node.parentNode === target) place.came.push(node);
   }
   if (typing() || motionLevel() === 'off') return;
-  for (const { gone, came } of places.values()) {
+  for (const [place, { gone, came }] of places) {
+    if (gone.length === 1 && gone[0].matches('[data-bones]') && place instanceof HTMLElement)
+      leaveBehind(gone, [place]);
     if (!gone.length || !came.length) continue;
+    if (gone.some(waits) && came.every(waits)) continue;
     leaveBehind(gone, came);
-    for (const node of came)
+    for (const node of came.filter((one) => !waits(one)))
       node.animate({ opacity: [0, 1] }, { duration: FADE.in * tempo(), easing: EASE.out });
   }
 }
 
-export function handoff(bone: HTMLElement) {
-  bones += 1;
-  bone.dataset.bone = '';
-  const frame = requestAnimationFrame((now) => {
-    const started = bone.getAnimations()[0]?.startTime;
-    since.set(bone, typeof started === 'number' ? started : now);
-  });
+export function leaving(_node: HTMLElement) {
+  watched += 1;
   if (!observer) {
     observer = new MutationObserver(replaced);
     observer.observe(document.body, { childList: true, subtree: true });
   }
   return () => {
-    bones -= 1;
-    cancelAnimationFrame(frame);
+    watched -= 1;
     setTimeout(() => {
-      if (bones || !observer) return;
+      if (watched || !observer) return;
       observer.disconnect();
       observer = undefined;
     });
+  };
+}
+
+export function handoff(bone: HTMLElement) {
+  bone.dataset.bone = '';
+  const leave = leaving(bone);
+  const frame = requestAnimationFrame((now) => {
+    const started = bone.getAnimations()[0]?.startTime;
+    since.set(bone, typeof started === 'number' ? started : now);
+  });
+  return () => {
+    cancelAnimationFrame(frame);
+    leave();
   };
 }

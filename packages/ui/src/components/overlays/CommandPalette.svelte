@@ -228,6 +228,11 @@
     else close();
   }
 
+  function clearSearch() {
+    query = '';
+    input?.focus({ preventScroll: true });
+  }
+
   function closed() {
     rendered = false;
     filtering = false;
@@ -467,6 +472,8 @@
                     kind="filtered"
                     title="No matches for “{results.term}”"
                     description="Check the spelling or try a shorter word."
+                    clearLabel="Clear search"
+                    onclear={clearSearch}
                   />
                 {:else}
                   <EmptyState size="sm" title="Nothing to search yet">

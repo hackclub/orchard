@@ -118,7 +118,7 @@
 
 <div class="stat stat--{tone} {className}" aria-busy={status === 'loading' || undefined}>
   {#if status === 'loading'}
-    <Metric {label} value=" " />
+    <Metric {label} value={'\u00a0'} />
     <div class="wait"><Skeleton height="1.25rem" width="5rem" rounded="var(--radius-pill)" /></div>
   {:else}
     <Metric
