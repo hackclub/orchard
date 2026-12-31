@@ -4,6 +4,7 @@ import {
 	deploymentPath,
 	matches,
 	prepare,
+	quiet,
 	readLook,
 	signIn,
 	signOut,
@@ -41,6 +42,16 @@ const STATES: Record<string, (route: Route) => Promise<void>> = {
 	error: (route) => route.fulfill({ status: 500, json: { error: 'The database is away' } })
 };
 
+const SETTLED: Record<string, (page: Page) => Promise<void>> = {
+	error: (page) => expect(page.getByText("Your apps didn't load")).toBeVisible()
+};
+
+async function dashboardIn(page: Page, state: string, answer = STATES[state]) {
+	await page.route(OVERVIEW, answer);
+	await visit(page, '/ysws');
+	await SETTLED[state]?.(page);
+}
+
 const folder = (info: TestInfo) => info.config.metadata.baseline as string;
 
 const late = (page: Page, kind: string) =>
@@ -68,6 +79,58 @@ test.describe('slow connections', () => {
 		);
 		expect(arrived === (await drawn())).toBe(true);
 		await signIn();
+	});
+
+	test('a dashboard error is pictured after its slow retry', async ({ page }) => {
+		await signIn();
+		await prepare(page, 'light', 390);
+		let asked = 0;
+		await dashboardIn(page, 'error', async (route) => {
+			if (++asked > 1) await new Promise((arrive) => setTimeout(arrive, 1500));
+			await STATES.error(route);
+		});
+		expect(asked).toBeGreaterThanOrEqual(2);
+		await matches(page, 'dashboard error 390 light');
+	});
+
+	test('a dashboard error stays while the app asks again', async ({ page }) => {
+		await signIn();
+		await prepare(page, 'light', 390);
+		let asked = 0;
+		let release = () => {};
+		const held = new Promise<void>((done) => (release = done));
+		let arrive = () => {};
+		const askedAgain = new Promise<void>((done) => (arrive = done));
+		await dashboardIn(page, 'error', async (route) => {
+			if (++asked <= 2) return STATES.error(route);
+			arrive();
+			await held;
+			await route.fallback();
+		});
+		await askedAgain;
+		await quiet(page);
+		await expect(page.getByText("Your apps didn't load")).toBeVisible();
+		await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
+		release();
+		await expect(page.getByText('flavortown').filter({ visible: true }).first()).toBeVisible();
+		await expect(page.getByText("Your apps didn't load")).toHaveCount(0);
+	});
+
+	test('Try again brings back the same apps after a failed refresh', async ({ page }) => {
+		await signIn();
+		await prepare(page, 'light', 390);
+		await page.route(/\/apiv1\/.*(events|stream)/, (route) => route.abort());
+		let failing = false;
+		await page.route(OVERVIEW, (route) => (failing ? STATES.error(route) : route.fallback()));
+		await visit(page, '/ysws');
+		const app = page.getByText('flavortown').filter({ visible: true }).first();
+		await expect(app).toBeVisible();
+		failing = true;
+		await expect(page.getByText("Your apps didn't load")).toBeVisible({ timeout: 30_000 });
+		failing = false;
+		await page.getByRole('button', { name: 'Try again' }).click();
+		await expect(app).toBeVisible();
+		await expect(page.getByText("Your apps didn't load")).toHaveCount(0);
 	});
 
 	const hold = async (page: Page, file: RegExp) => {
@@ -283,12 +346,11 @@ test.describe('screens', () => {
 				});
 			}
 
-			for (const [state, answer] of Object.entries(STATES))
+			for (const state of Object.keys(STATES))
 				test(`dashboard ${state} at ${width} in ${scheme}`, async ({ page }) => {
 					await signIn();
 					await prepare(page, scheme, width);
-					await page.route(OVERVIEW, answer);
-					await visit(page, '/ysws');
+					await dashboardIn(page, state);
 					await matches(page, `dashboard ${state} ${width} ${scheme}`);
 				});
 

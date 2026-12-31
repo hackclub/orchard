@@ -1,8 +1,11 @@
 import { expect, type Page, type Request, type Route } from '@playwright/test';
 import type { Scheme, Storage } from './preferences';
 
-export const PORT =
+export let PORT =
 	Number(process.env.LOOK_PORT ?? 3100) + Number(process.env.TEST_PARALLEL_INDEX ?? 0);
+export const usePort = (port: number) => {
+	PORT = port;
+};
 export const ORIGIN = 'http://look.localhost';
 export const WIDTHS = [1440, 390];
 const LIMITS = { threshold: 0.02, maxDiffPixels: 80 };
