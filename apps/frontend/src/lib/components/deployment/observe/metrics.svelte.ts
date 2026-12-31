@@ -36,6 +36,10 @@ export type HttpRoute = {
 	errorRate: number | null;
 	errorPercent: number | null;
 	latencyMs: number | null;
+	p50?: number | null;
+	p90?: number | null;
+	p95?: number | null;
+	max?: number | null;
 };
 export type Percentiles = { p50: ChartPoint[]; p95: ChartPoint[]; p99: ChartPoint[] };
 export type PodHealth = {

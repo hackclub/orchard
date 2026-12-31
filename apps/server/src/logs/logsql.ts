@@ -233,7 +233,8 @@ export function buildAccessPresence(opts: AccessOptions): string {
 export function buildRouteStats(opts: AccessOptions & { limit?: number }): string {
   return (
     `${accessScope(opts)} | stats by (host, route) count() requests, count() if (status:>=500) errors, ` +
-    'quantile(0.5, duration_ms) p50, quantile(0.95, duration_ms) p95, quantile(0.99, duration_ms) p99' +
+    'quantile(0.5, duration_ms) p50, quantile(0.9, duration_ms) p90, quantile(0.95, duration_ms) p95, ' +
+    'quantile(0.99, duration_ms) p99, max(duration_ms) slowest' +
     ` | sort by (requests desc)${limitPipe(opts.limit)}`
   );
 }

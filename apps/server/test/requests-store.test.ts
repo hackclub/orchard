@@ -11,8 +11,10 @@ test('route stats become rates, error shares and real percentiles', () => {
         requests: '600',
         errors: '6',
         p50: '20',
+        p90: '120',
         p95: '180',
-        p99: '420'
+        p99: '420',
+        slowest: '2100'
       }
     ],
     'api',
@@ -23,6 +25,8 @@ test('route stats become rates, error shares and real percentiles', () => {
   assert.equal(route.errorPercent, 1);
   assert.equal(route.latencyMs, 180);
   assert.equal(route.p99, 420);
+  assert.equal(route.p90, 120);
+  assert.equal(route.max, 2100);
 });
 
 test('routes with no requests are dropped', () => {
