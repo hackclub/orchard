@@ -5,6 +5,7 @@ export * from './components/content';
 export * from './components/data';
 export * from './components/navigation';
 export * from './components/lists';
+export * from './components/layout';
 export * from './components/activity';
 export * from './components/jobs';
 export * from './components/pickers';

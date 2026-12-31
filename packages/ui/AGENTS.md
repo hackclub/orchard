@@ -363,16 +363,20 @@ Lucide is the only icon set, and `pnpm lint` fails on any other. An `icon` prop 
 
 **Lists**
 
-| Component                         | Main props                                                                                                                        |
-| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `ItemLabel`                       | **`title`**, `detail`, `leading`, `wrap`, `done`. A name in a table cell, with a line under it or room to wrap.                   |
-| `List`, `ListRow`                 | `inset`, `label`; **`title`**, `subtitle`, `href` or `onclick`, `trailing`, `flush`, `selected`, snippets `leading` and `actions` |
-| `ItemRow`, `ItemCard`, `ItemLine` | **`name`**, **`icon`**, **`status`**, `href`, `detail`, `meta`, `actions`, `menu`. A running thing as a row, a card or one line.  |
-| `ItemGroup`, `ItemTile`           | **`name`**, **`icon`**, `details`, `expanded`, `layout`, with the items as children; **`icon`**, `image`, `status`                |
-| `SectionTitle`                    | **`title`**, `count`, `actions`. A heading over things that have no Card around them.                                             |
-| `Widget`                          | `title`, `meta`. A Card for a wall of small charts.                                                                               |
-| `Disclosure`                      | **`title`**, `note`, `open`                                                                                                       |
-| `HoverActions`                    | `actions` of `{ label, icon, onclick }`, `menu`. Shows on hover and focus.                                                        |
+| Component                         | Main props                                                                                                                                                                                       |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ItemLabel`                       | **`title`**, `detail`, `leading`, `wrap`, `done`. A name in a table cell, with a line under it or room to wrap.                                                                                  |
+| `List`, `ListRow`                 | `inset`, `label`; **`title`**, `subtitle`, `href` or `onclick`, `trailing`, `flush`, `selected`, snippets `leading` and `actions`                                                                |
+| `ItemRow`, `ItemCard`, `ItemLine` | **`name`**, **`icon`**, **`status`**, `href`, `detail`, `meta`, `actions`, `menu`. A running thing as a row, a card or one line.                                                                 |
+| `ItemGroup`, `ItemTile`           | **`name`**, **`icon`**, `details`, `expanded`, `layout`, with the items as children; **`icon`**, `image`, `status`                                                                               |
+| `SectionTitle`                    | **`title`**, `count`, `actions`. A heading over things that have no Card around them.                                                                                                            |
+| `Widget`                          | `title`, `meta`. A Card for a wall of small charts.                                                                                                                                              |
+| `PageLayout`                      | `header`, `width` grid or form, `density` comfortable or compact, `flush`. The column every app screen starts with: 1344 at most, the page gutter, 16 under the title row and 24 between groups. |
+| `Section`                         | **`title`**, `count`, `detail`, `actions`, `level`. An open group for a list or a table: a title row of 28, then its content. No box.                                                            |
+| `Grid`, `GridCell`                | `align`; on the cell `span` 3 to 12, `md`, `sm`, `rows`, `fill`. 12 columns with 16 between, by the width of its own box: 6 columns under 720, one under 480.                                    |
+| `StatGroup`                       | **`label`**, **`value`**, `unit`, `detail`, `tone`, `size` hero or lead, `items` with a `meter` or a `trend`, `chart`, `loading`, `missing`. One leading value and muted supporting ones.        |
+| `Disclosure`                      | **`title`**, `note`, `open`                                                                                                                                                                      |
+| `HoverActions`                    | `actions` of `{ label, icon, onclick }`, `menu`. Shows on hover and focus.                                                                                                                       |
 
 **Navigation**
 
@@ -944,7 +948,7 @@ Works with the `<head>` script from [Setup](#setup), which follows the system on
 
 ### Dashboard
 
-Numbers in one card, a chart, then the list people came for. A control that changes the whole page, such as its period, sits beside the title in `actions`. Two metrics to a row on a phone.
+One value leads with its chart in 8 columns, three values with meters support it in 4, then the list people came for. The rules are Composition in [DESIGN.md](DESIGN.md): one grid, one hero, a meter or a line for a number, a `Card` for one unit and an open `Section` for a list. A control that changes the whole page, such as its period, sits in the title row.
 
 ```svelte
 <script lang="ts">
@@ -952,10 +956,14 @@ Numbers in one card, a chart, then the list people came for. A control that chan
     Button,
     Card,
     Dropdown,
+    Grid,
+    GridCell,
     List,
     ListRow,
-    Metric,
-    Page,
+    PageHeader,
+    PageLayout,
+    Section,
+    StatGroup,
     StatusBadge,
     TimeChart,
     resourceStatus
@@ -967,49 +975,60 @@ Numbers in one card, a chart, then the list people came for. A control that chan
     x: new Date(2026, 2, i + 1).getTime(),
     y
   }));
+  const usage = [
+    { label: 'CPU', value: '0.4', unit: 'of 2 cores', meter: 0.2 },
+    { label: 'Memory', value: '3.1', unit: 'of 4 GB', meter: 0.78 },
+    { label: 'Storage', value: '318', unit: 'of 500 GB', meter: 0.64 }
+  ];
   const deploys = [
     { app: 'menu-planner', status: 'running', when: '3 min ago' },
     { app: 'volunteer-rota', status: 'failed', when: '1 hour ago' }
   ];
 </script>
 
-<Page title="Overview">
-  {#snippet actions()}
-    <div class="w-40">
-      <Dropdown
-        ariaLabel="Month"
-        options={[
-          { value: 'march', label: 'March 2026' },
-          { value: 'february', label: 'February 2026' }
-        ]}
-        bind:value={period}
-      />
-    </div>
+<PageLayout>
+  {#snippet header()}
+    <PageHeader title="Overview">
+      {#snippet actions()}
+        <div class="w-40">
+          <Dropdown
+            ariaLabel="Month"
+            options={[
+              { value: 'march', label: 'March 2026' },
+              { value: 'february', label: 'February 2026' }
+            ]}
+            bind:value={period}
+          />
+        </div>
+      {/snippet}
+    </PageHeader>
   {/snippet}
 
-  <Card padding="lg">
-    <div class="grid grid-cols-2 gap-(--gap-group) md:grid-cols-4">
-      <Metric label="Running" value={5} detail="of 6 apps" />
-      <Metric label="Failing" value={1} tone="error" detail="volunteer-rota" />
-      <Metric label="Requests" value="1,276,747" detail="Since midnight" />
-      <Metric label="Storage" value={318} unit="GB" detail="of 500 GB" />
-    </div>
-  </Card>
+  <Grid>
+    <GridCell span={8} sm={6} fill>
+      <Card>
+        <StatGroup label="Requests" value="1,276,747" size="hero" detail="Since midnight">
+          {#snippet chart()}
+            <TimeChart
+              label="Requests by day"
+              series={[{ id: 'requests', label: 'Requests', tone: 'neutral', points: days }]}
+              from={days[0].x}
+              to={days[days.length - 1].x}
+              format={(value) => value.toLocaleString('en')}
+            />
+          {/snippet}
+        </StatGroup>
+      </Card>
+    </GridCell>
+    <GridCell span={4} sm={6} fill>
+      <Card><StatGroup label="Running" value="5" unit="of 6 apps" items={usage} /></Card>
+    </GridCell>
+  </Grid>
 
-  <Card title="Requests">
-    <TimeChart
-      label="Requests by day"
-      series={[{ id: 'requests', label: 'Requests', tone: 'neutral', points: days }]}
-      from={days[0].x}
-      to={days[days.length - 1].x}
-      format={(value) => value.toLocaleString('en')}
-    />
-  </Card>
-
-  <Card title="Latest deploys" flush>
+  <Section title="Latest deploys">
     {#snippet actions()}<Button size="sm" variant="ghost" href="/deploys">All deploys</Button
       >{/snippet}
-    <List inset={false} label="Latest deploys">
+    <List label="Latest deploys">
       {#each deploys as deploy (deploy.app)}
         <ListRow title={deploy.app} subtitle={deploy.when}>
           {#snippet trailing()}
@@ -1018,8 +1037,8 @@ Numbers in one card, a chart, then the list people came for. A control that chan
         </ListRow>
       {/each}
     </List>
-  </Card>
-</Page>
+  </Section>
+</PageLayout>
 ```
 
 ### Metrics

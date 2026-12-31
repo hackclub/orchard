@@ -360,6 +360,81 @@ To check these, turn on the reticle with ⌥⇧G or the button in the docs top b
 
 # Part 2. The rest
 
+## Composition
+
+How a screen is put together. Tokens and components make the parts; these rules place them. The numbers come from [the composition research](research/design-systems.md), and the layout components in `src/components/layout` carry them, so a screen never sets a width, a gutter or a column of its own.
+
+### Page grid
+
+| Id          | Rule                         | Number or example                                                                                                                                                                                                              |
+| ----------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| R-COMPOSE-1 | One grid                     | `PageLayout` and `Grid`: 12 columns, 16 between, inside the page gutter (R-MEASURE-7), at most 1344 wide and centred beyond that. One left edge for title, tabs and content                                                    |
+| R-COMPOSE-2 | Five splits                  | 12, 8+4, 6+6, 4+4+4 and 5+7. Settings use 3+7 and leave 2 empty. Nothing else                                                                                                                                                  |
+| R-COMPOSE-3 | The grid follows its own box | `Grid` reads its width, not the window's. From 960: the spans as written. 720 to 959: 12 columns, `md` may change a span. 480 to 719: 6 columns, a span of 3, 4 or 6 takes half and the rest a full row. Under 480: one column |
+| R-COMPOSE-4 | Forms keep a measure         | `PageLayout width="form"`: 768 for a form or running text on its own                                                                                                                                                           |
+| R-COMPOSE-5 | Data first                   | The first row, chart or value starts at most 160 from the top of the app, or 200 with a second row of tabs. Title and actions share one row of 32, then tabs. No card around a title                                           |
+| R-COMPOSE-6 | One title size               | 24/32 on every app screen, from `PageHeader`. 32 is kept for the hero value                                                                                                                                                    |
+
+At 1440 with the sidebar open the content is 1120 wide and a column is 79. An 8+4 split is 741 and 363.
+
+### Focal point
+
+| Id           | Rule                       | Number or example                                                                                                                                                                                                            |
+| ------------ | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| R-COMPOSE-7  | One hero                   | Exactly one per screen: a 32/40 value with its chart (`StatGroup size="hero"`), the main list, or the chosen item beside its list. It takes 7 or more columns and comes first in reading order. Settings and forms have none |
+| R-COMPOSE-8  | A failure comes first      | When something is failing, its alert or its log takes the first row, above the hero                                                                                                                                          |
+| R-COMPOSE-9  | A value outranks its label | The value is larger or heavier than its label. The unit is 13 or smaller and muted: "214" at 20 semibold, "/s" at 13 muted                                                                                                   |
+| R-COMPOSE-10 | One lead per group         | In a card with several values one leads at 20/28 and the others support it at 13/20, muted, each with its meter or line. A fourth value becomes a table or one chart with a legend                                           |
+| R-COMPOSE-11 | Secondary data is muted    | Ages, ids, units, counts and healthy states use `--text-muted` at regular weight. Names are medium. Only what is wrong takes a status hue                                                                                    |
+| R-COMPOSE-12 | A fact appears once        | One place, one unit. "52% of 4 GB", never "2.1 GB, 52%, 4 GB". A count that repeats the length of the list under it goes                                                                                                     |
+
+### Groups and rhythm
+
+| Id           | Rule                   | Number or example                                                                                                                                         |
+| ------------ | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| R-COMPOSE-13 | Distance groups        | 8 inside a group, 12 from a section title to its content, 16 between cards and from the title row to the content, 24 between groups (R-GAP-8 to R-GAP-11) |
+| R-COMPOSE-14 | Peers share a baseline | Cards in one row have one header height, 28, so their charts start at the same y. A header never wraps                                                    |
+| R-COMPOSE-15 | Rows of one height     | A list uses one row height from top to bottom: 32 for a one-line resource row, 40 in a table, 48 in a list, 56 with two lines                             |
+
+### Card or open section
+
+| Id           | Use                | When                                                                                                                     |
+| ------------ | ------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| R-COMPOSE-16 | `Card` or `Widget` | One unit with at least two facts or a chart: a chart, a set of limits, a bill, a form group                              |
+| R-COMPOSE-17 | `Section`, open    | Anything that can grow: a list or a table under a title. The list is the only container. A title alone never gets a card |
+| R-COMPOSE-18 | Neither            | The title row, tabs, filters and a one-line fact sit on the page                                                         |
+| R-COMPOSE-19 | Never              | A card in a card, a card for each row of a list, or four equal tiles that open a page                                    |
+
+### Numbers as shapes
+
+| Id           | Question                      | Shape                                                                                                                   |
+| ------------ | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| R-COMPOSE-20 | How close to the limit is it? | A meter under or beside the value, 4 high. Neutral to 70%, amber to 90%, red above (`meterTone`)                        |
+| R-COMPOSE-21 | Is it going up?               | `Sparkline` beside the value, 24 high, 16 in a 32 row                                                                   |
+| R-COMPOSE-22 | Which is the largest?         | `TopList` or `CapacityList`: bars on one scale, sorted                                                                  |
+| R-COMPOSE-23 | Has it been fine?             | A strip of equal ticks, newest at the right, grey unless one failed (`RunHistoryStrip`)                                 |
+| R-COMPOSE-24 | When does it go wrong?        | A heat strip, 18 high, one line per item, at most 5 steps of one hue (`HeatmapChart`)                                   |
+| R-COMPOSE-25 | Is it up?                     | An 8 dot and a word (`StatusBadge`). Never a dot alone                                                                  |
+| R-COMPOSE-26 | How many shapes?              | At least one shape for every three numbers on a screen. A count under 10 that nothing depends on is words in a sentence |
+
+### Density
+
+| Part                 | Comfortable, default | Compact |
+| -------------------- | -------------------- | ------- |
+| Table row and header | 40                   | 32      |
+| List row             | 48                   | 36      |
+| Two-line row         | 56                   | 48      |
+| Menu and sidebar row | 36                   | 32      |
+| Card padding         | 20                   | 16      |
+| Log line             | 18                   | 18      |
+
+| Id           | Rule                       | Number or example                                                                                                  |
+| ------------ | -------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| R-COMPOSE-27 | One setting                | `PageLayout density="compact"`. Comfortable is the default. About 18 table rows fit in 900 px, and 23 when compact |
+| R-COMPOSE-28 | Compact keeps the type     | Heights and padding change, text keeps its size. Use R-TEXT-18 only for a view that also needs smaller type        |
+| R-COMPOSE-29 | Touch ignores it           | With a coarse pointer every row stays 44 or more                                                                   |
+| R-COMPOSE-30 | Denser never means smaller | To show more, lower the row or turn numbers into shapes. Never go under 12 for text people read                    |
+
 ## Type
 
 One face, Allo. Weights are 450, 550 and 650 in light, 20 less in dark. A style sets size, line height, tracking and weight together. Allo tightens big text on its own optical size axis, so tracking adds only a little. The family, the measurements and the reason for each choice are in [Typography](research/typography.md).
@@ -1023,6 +1098,20 @@ Read: [UI Stacks](https://uistacks.dev), [our note](docs/research/uistacks.md).
 | Keys in a table                          | Key, then what it does: 2 columns          | R-DOCS-2  |
 | A stage bar with width, theme and replay | 4 switches                                 | R-PAGE-4  |
 | Undo waits while hovered or focused      | 5 s, and the timer stops under the pointer | R-TOAST-2 |
+
+## Composition research
+
+[research/design-systems.md](research/design-systems.md) measured Linear, Vercel, GitHub, Stripe, Atlassian, Carbon, Railway, Render, Fly.io, Coolify and Apple's own apps, and counted what people praise and complain about.
+
+| What it found                                           | Evidence                                                              | Our rule                     |
+| ------------------------------------------------------- | --------------------------------------------------------------------- | ---------------------------- |
+| 12 columns and 16 between                               | Atlassian. 1344 is our widest page                                    | R-COMPOSE-1, R-COMPOSE-2     |
+| Whitespace before data is the top complaint             | 38 against 2 on Hacker News                                           | R-COMPOSE-5                  |
+| A screen that works has one thing that is clearly first | Railway usage, Stocks, App Store Connect                              | R-COMPOSE-7                  |
+| Value over label, unit smaller                          | Apple's charting guidance, Coolify (20 over 11)                       | R-COMPOSE-9, R-COMPOSE-10    |
+| Lists in one container, cards for unlike units          | GitHub, Linear. "Cards in cards", 9 against 4                         | R-COMPOSE-16 to R-COMPOSE-19 |
+| Shapes answer a question each                           | Vercel, Coolify, Railway. Orchard's Nodes page: 34 numbers, 14 meters | R-COMPOSE-20 to R-COMPOSE-26 |
+| Compact lowers rows, not type                           | Carbon. No measured product shrinks type to fit more                  | R-COMPOSE-27 to R-COMPOSE-30 |
 
 ## Emil Kowalski's skills
 
