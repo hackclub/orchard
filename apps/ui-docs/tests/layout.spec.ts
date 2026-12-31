@@ -316,6 +316,24 @@ for (const path of [
     expect(await shiftsOf(page)).toEqual([]);
   });
 
+for (const path of ['/components/metrics/overview', '/components/metrics/stat'])
+  test(`a browser hours ahead of the server never moves ${path} (R-LAYOUT-11)`, async ({
+    page
+  }) => {
+    await page.clock.setFixedTime(Date.now() + 12.3 * 3_600_000);
+    await watchShifts(page);
+    await open(page, path);
+    const [sent, shown] = await page.evaluate(async () => {
+      const figures = (root: Document) =>
+        [...root.querySelectorAll('.stat')].map((stat) => stat.textContent);
+      const html = await (await fetch(location.href)).text();
+      return [figures(new DOMParser().parseFromString(html, 'text/html')), figures(document)];
+    });
+    expect(shown.length).toBeGreaterThan(0);
+    expect(shown).toEqual(sent);
+    expect(await shiftsOf(page)).toEqual([]);
+  });
+
 for (const width of [1440, 390])
   test(`the setup opening never moves the page at ${width} (R-LAYOUT-11)`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
