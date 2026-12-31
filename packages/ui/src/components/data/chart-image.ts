@@ -10,7 +10,8 @@ import {
   timeTicks,
   valueScale,
   runsOf,
-  type Spot
+  type Spot,
+  fitted
 } from './chart';
 import { layersOf, prepared } from './chart-data';
 import { inkOf } from './chart-paint.svelte';
@@ -175,7 +176,11 @@ export async function chartImage(picture: Picture): Promise<Blob | null> {
       pen.stroke(new Path2D(`M0,${sy(limit.value)}H${plot}`));
       pen.setLineDash([]);
       pen.fillStyle = ink('var(--text-default)');
-      pen.fillText(limit.label, 4, sy(limit.value) - 10);
+      pen.fillText(
+        fitted(limit.label, plot - 8, (text) => pen.measureText(text).width),
+        4,
+        sy(limit.value) - 10
+      );
     }
     pen.restore();
 

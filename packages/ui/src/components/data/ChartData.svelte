@@ -22,63 +22,65 @@
   const left = $derived(rows.length - shown.length);
 </script>
 
-<div
-  class="data {className}"
-  style:--most="{height}px"
-  role="region"
-  aria-label="{label}, numbers"
-  {@attach scrollStop}
->
-  <table aria-label="{label}, numbers">
-    <thead>
-      <tr>
-        <th scope="col" class="time">Time</th>
-        {#each series as item (item.id)}<th scope="col"
-            ><span class="name" data-truncates {@attach titled(() => item.label ?? item.id)}
-              >{item.label ?? item.id}</span
-            ></th
-          >{/each}
-      </tr>
-    </thead>
-    <tbody>
-      {#each shown as row (row.x)}
+<div class="data {className}" style:--most="{height}px">
+  <div class="scroll" role="region" aria-label="{label}, numbers" {@attach scrollStop}>
+    <table aria-label="{label}, numbers">
+      <thead>
         <tr>
-          <th scope="row" class="time">{chartTime(row.x, to - from, true, daily)}</th>
-          {#each row.values as value, i (i)}
-            <td class:none={value === null}>{value === null ? 'No data' : format(value)}</td>
-          {/each}
+          <th scope="col" class="time">Time</th>
+          {#each series as item (item.id)}<th scope="col"
+              ><span class="name" data-truncates {@attach titled(() => item.label ?? item.id)}
+                >{item.label ?? item.id}</span
+              ></th
+            >{/each}
         </tr>
-      {/each}
-    </tbody>
-  </table>
-  {#if left > 0}
-    <p>
-      {shown.length.toLocaleString('en')} newest of {rows.length.toLocaleString('en')} times
-    </p>
-  {/if}
+      </thead>
+      <tbody>
+        {#each shown as row (row.x)}
+          <tr>
+            <th scope="row" class="time">{chartTime(row.x, to - from, true, daily)}</th>
+            {#each row.values as value, i (i)}
+              <td class:none={value === null}>{value === null ? 'No data' : format(value)}</td>
+            {/each}
+          </tr>
+        {/each}
+      </tbody>
+    </table>
+    {#if left > 0}
+      <p>
+        {shown.length.toLocaleString('en')} newest of {rows.length.toLocaleString('en')} times
+      </p>
+    {/if}
+  </div>
 </div>
 
 <style>
   .data {
     --row: calc(1.5rem + var(--space-1) * 2 + 1px);
     box-sizing: border-box;
-    max-height: max(var(--row) * 2, round(down, var(--most), var(--row)));
-    padding-inline: var(--data-pad, var(--space-4));
-    overflow: auto;
-    scroll-padding-top: var(--row);
+    min-width: 0;
+    padding: var(--space-2) var(--data-pad, var(--space-4));
     border-radius: calc(var(--data-corner, var(--radius-panel)) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--data-ground, var(--bg-surface));
-    overscroll-behavior: contain;
+    background: var(--data-fill, var(--data-ground, var(--bg-surface)));
     color: var(--text-muted);
     font-size: var(--text-caption);
     font-variant-numeric: tabular-nums;
     line-height: 1.5rem;
     --rond: var(--rond-data);
   }
-  .data:focus-visible {
+  .data:has(> .scroll:focus-visible) {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
+  }
+  .scroll {
+    max-height: max(var(--row) * 2, round(down, var(--most) - var(--space-2) * 2, var(--row)));
+    overflow: auto;
+    overscroll-behavior: contain;
+    scroll-padding-top: var(--row);
+  }
+  .scroll:focus-visible {
+    outline: none;
   }
   table {
     width: 100%;
@@ -95,6 +97,9 @@
   }
   td {
     color: var(--text-default);
+  }
+  tbody tr:last-child > * {
+    border-bottom-color: transparent;
   }
   .none {
     color: var(--text-muted);

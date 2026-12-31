@@ -655,7 +655,7 @@
             />
           </div>
         {:else if mode === 'data'}
-          <div class="numbers" in:swapIn out:swapOut>
+          <div class="numbers numbers--card" in:swapIn out:swapOut>
             <ChartData {series} {from} {to} {format} {height} label={title} />
           </div>
         {:else}
@@ -811,6 +811,9 @@
     --data-pad: var(--space-2);
     --data-corner: var(--radius-control-sm);
     margin-inline: calc(var(--space-2) * -1);
+  }
+  .numbers--card {
+    --data-fill: transparent;
   }
   .ranked {
     overflow-y: auto;

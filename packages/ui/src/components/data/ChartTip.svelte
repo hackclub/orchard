@@ -1,6 +1,6 @@
 <script lang="ts" module>
   export type TipRow = {
-    kind: 'series' | 'before' | 'total' | 'event' | 'note' | 'band' | 'finding' | 'cell';
+    kind: 'series' | 'before' | 'total' | 'event' | 'note' | 'band' | 'finding' | 'cell' | 'limit';
     name: string;
     value?: string;
     delta?: string;
@@ -34,6 +34,17 @@
   let el = $state<HTMLElement | null>(null);
   let width = $state(0);
   let height = $state(0);
+  let moved = $state(0);
+
+  $effect(() => {
+    const move = () => (moved += 1);
+    window.addEventListener('scroll', move, { capture: true, passive: true });
+    window.addEventListener('resize', move);
+    return () => {
+      window.removeEventListener('scroll', move, { capture: true });
+      window.removeEventListener('resize', move);
+    };
+  });
 
   const clips = $derived.by(() => {
     const all: Element[] = [];
@@ -47,6 +58,7 @@
     Math.max(least, Math.min(value, most));
 
   const target = $derived.by(() => {
+    void moved;
     const host = el?.offsetParent?.getBoundingClientRect();
     if (!width || !host) return null;
     let left = EDGE;
@@ -60,6 +72,7 @@
       right = Math.min(right, box.right);
       below = Math.min(below, box.bottom);
     }
+    if (host.bottom <= above || host.top >= below) return null;
     const wanted = at > plot / 2 ? at - GAP - width : at + GAP;
     const x = clamp(wanted, 0, Math.max(0, plot - width));
     const y = top ?? GAP;
@@ -93,7 +106,7 @@
     </div>
   {/if}
   {#each rows as row, i (i)}
-    <div class="row" class:row--strong={row.strong}>
+    <div class="row" class:row--strong={row.strong} class:row--limit={row.kind === 'limit'}>
       <span class="swatch swatch--{row.kind}" style:--series={row.color}></span>
       <span class="name"
         >{row.name}{#if row.detail}<span class="detail">{row.detail}</span>{/if}</span
@@ -154,6 +167,10 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  .row--limit .name {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
   .detail {
     display: block;
     white-space: normal;
@@ -189,6 +206,12 @@
   }
   .swatch--before {
     background: repeating-linear-gradient(90deg, var(--series) 0 2px, transparent 2px 5px);
+  }
+  .swatch--limit {
+    width: 0.75rem;
+    height: 2px;
+    margin-top: 0.4375rem;
+    background: repeating-linear-gradient(90deg, var(--series) 0 5px, transparent 5px 7px);
   }
   .swatch--total {
     background: none;

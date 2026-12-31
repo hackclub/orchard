@@ -9,6 +9,7 @@ import {
   SERIES_COLORS,
   barPath,
   chartTime,
+  fitted,
   heightAt,
   isDaily,
   seriesColor,
@@ -49,6 +50,21 @@ describe('the edges of a plot', () => {
     expect(ticks.map(({ value }) => value)).toContain(0);
     expect(valueScale(0, [], false, String, -80).max).toBe(0);
     expect(valueScale(60, [], false, String).min).toBe(0);
+  });
+
+  it('shortens a name by its real width, between whole characters', () => {
+    const widthOf = (text: string) =>
+      [...new Intl.Segmenter().segment(text)].reduce(
+        (sum, { segment }) => sum + (segment.length > 1 || segment > '\u2fff' ? 12 : 6),
+        0
+      );
+    expect(fitted('Limit, 512 MB', 78, widthOf)).toBe('Limit, 512 MB');
+    expect(fitted('Limit, 512 MB', 77, widthOf)).toBe('Limit, 512…');
+    expect(fitted('本番環境の上限', 60, widthOf)).toBe('本番環境…');
+    const family = '👨‍👩‍👧‍👦';
+    expect(fitted(family.repeat(4), 40, widthOf)).toBe(`${family.repeat(2)}…`);
+    expect(fitted('🇳🇱🇧🇪🇩🇪', 30, widthOf)).toBe('🇳🇱🇧🇪…');
+    expect(fitted('Limit', 1, widthOf)).toBe('…');
   });
 
   it('rounds the far end of a bar below zero', () => {

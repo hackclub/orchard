@@ -189,8 +189,14 @@ const steps = (values: readonly (number | null)[]): ChartPoint[] =>
 export const LONG_NAME =
   'storefront-production-eu-west-1-checkout-worker-with-a-very-long-name-7f9c4d5b6-x2x9q';
 
+export const WIDE_LIMIT =
+  'MAXIMUM MEMORY 🚨👩🏽‍💻 FOR EVERY WORKER 本番環境のメモリ上限 BEFORE ALL PODS RESTART IN EVERY REGION';
+
 export const extremes: ChartSeries[] = [
   { id: 'edges', label: 'edges', points: steps([100, 0, 60, 0, 100, 40, 0, 100]) }
+];
+export const batches: ChartSeries[] = [
+  { id: 'jobs', label: 'jobs', points: steps([4, 7, 3, 8, 5]) }
 ];
 export const signed: ChartSeries[] = [
   { id: 'in', label: 'in', points: steps([-40, 25, -10, 60, -80, 35, 0, -80]) },

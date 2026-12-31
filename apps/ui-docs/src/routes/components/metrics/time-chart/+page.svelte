@@ -2,7 +2,17 @@
   import type { ChartDisplay } from '@orchardlabs/ui/components/data/types.ts';
   import { Button, TimeChart } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
-  import { alone, bytes, extremes, HOUR_AGO, huge, NOW, signed, wave } from '../samples';
+  import {
+    alone,
+    bytes,
+    extremes,
+    HOUR_AGO,
+    huge,
+    NOW,
+    signed,
+    wave,
+    WIDE_LIMIT
+  } from '../samples';
 
   const props = [
     {
@@ -344,6 +354,15 @@
           { value: -200, label: 'Far below', tone: 'warning' },
           { value: 50, label: 'High', tone: 'error' }
         ]}
+      />
+    </State>
+    <State align="fill" label="A limit with a long, wide name">
+      <TimeChart
+        series={extremes}
+        {...range}
+        label="Load"
+        format={count}
+        thresholds={[{ value: 80, label: WIDE_LIMIT, tone: 'warning' }]}
       />
     </State>
     <State align="fill" label="Bars below zero">

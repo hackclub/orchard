@@ -115,6 +115,7 @@
   const BAR_ROUND = 4;
   const LEAST_ZOOM = 12;
   const NEAR = 6;
+  const NEAR_LIMIT = 18;
   const MOST_READINGS = 5;
   const CANVAS_AT = 3000;
   const PAGE = 10;
@@ -127,6 +128,7 @@
 
   let width = $state(0);
   let charWidth = $state(6.6);
+  let ruler = $state.raw<{ widthOf: (text: string) => number } | null>(null);
   let pointer = $state<{ x: number; y: number } | null>(null);
   let keyed = $state(false);
   let origin = $state<number | null>(null);
@@ -365,7 +367,6 @@
   const gutter = $derived(Math.max(ownGutter, axis?.gutter ?? 0));
   const plot = $derived(Math.max(1, width - gutter));
 
-  $effect(() => axis?.report(uid, ownGutter));
   $effect(() => () => axis?.drop(uid));
 
   const motion = new ChartMotion((): Frame => ({
@@ -388,7 +389,9 @@
   const barWidth = $derived(
     Math.min(24, Math.max(1, (view.step / (shownSpan + view.step)) * (plot - EDGE * 2) * 0.72))
   );
-  const inset = $derived(barred ? Math.max(EDGE, barWidth / 2 + 4) : EDGE);
+  const ownInset = $derived(barred ? Math.max(EDGE, barWidth / 2 + 4) : EDGE);
+  const inset = $derived(Math.max(ownInset, axis?.inset ?? 0));
+  $effect(() => axis?.report(uid, ownGutter, ownInset));
   const room = $derived(Math.max(1, plot - inset * 2));
 
   const sx = (t: number) => inset + ((t - view.from) / shownSpan) * room;
@@ -526,6 +529,11 @@
         )
   );
 
+  const limitNames = $derived(
+    new Map(
+      thresholds.map(({ label }) => [label, ruler ? fitted(label, plot - 8, ruler.widthOf) : label])
+    )
+  );
   const limits = $derived.by(() => {
     const sorted = [...thresholds].sort((a, b) => a.value - b.value);
     return sorted
@@ -534,7 +542,7 @@
         ...limit,
         crossed: limit.value >= scale.min,
         line: sy(Math.max(limit.value, scale.min)),
-        name: fitted(limit.label, (plot - 8) / charWidth),
+        name: limitNames.get(limit.label) ?? limit.label,
         top: sy(Math.min(Math.max(sorted[i + 1]?.value ?? scale.max, scale.min), scale.max))
       }));
   });
@@ -753,6 +761,18 @@
           kind: 'band' as const,
           name: band.label,
           color: `var(--status-${band.tone ?? 'error'}-solid)`
+        })),
+      ...limits
+        .filter(
+          (limit) =>
+            limit.crossed &&
+            (pointer ? Math.abs(pointer.y - limit.line) <= NEAR_LIMIT : limit.name !== limit.label)
+        )
+        .map((limit) => ({
+          kind: 'limit' as const,
+          name: limit.label,
+          value: format(limit.value),
+          color: `var(--status-${limit.tone}-solid)`
         })),
       ...rings
         .filter((ring) => near(ring.x, NEAR * 2))
@@ -1045,6 +1065,22 @@
     observer.observe(el);
     return () => observer.disconnect();
   }
+
+  function measureNames(el: HTMLElement) {
+    const observer = new ResizeObserver(() => {
+      ruler = {
+        widthOf: (text) => {
+          const { textContent } = el;
+          el.textContent = text;
+          const wide = el.offsetWidth;
+          el.textContent = textContent;
+          return wide;
+        }
+      };
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }
 </script>
 
 {#snippet ground()}
@@ -1283,6 +1319,9 @@
     bind:clientWidth={() => width, (next) => (width = next || width)}
   >
     <span class="probe" aria-hidden="true" {@attach probe}>0000000000</span>
+    {#if thresholds.length}
+      <span class="probe probe--limit" aria-hidden="true" {@attach measureNames}>0</span>
+    {/if}
     {#if width > 0}
       <svg {width} {height} aria-hidden="true" in:appear>
         <defs>
@@ -1459,6 +1498,11 @@
     position: absolute;
     visibility: hidden;
     font-weight: var(--weight-medium);
+  }
+  .probe--limit {
+    font-size: var(--text-footnote);
+    font-weight: inherit;
+    white-space: pre;
   }
   .tone--warning {
     --tone: var(--status-warning-solid);

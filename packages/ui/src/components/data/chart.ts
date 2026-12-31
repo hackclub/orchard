@@ -20,8 +20,21 @@ export function trimmed(points: readonly Spot[], left: number, right: number): S
 export const kept = (at: number, wide: number, room: number) =>
   Math.min(Math.max(at, wide / 2), Math.max(wide / 2, room - wide / 2));
 
-export const fitted = (text: string, most: number) =>
-  text.length <= most ? text : `${text.slice(0, Math.max(1, Math.floor(most) - 1)).trimEnd()}…`;
+const letters = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+
+export function fitted(text: string, most: number, widthOf: (text: string) => number): string {
+  if (widthOf(text) <= most) return text;
+  const parts = [...letters.segment(text)].map(({ segment }) => segment);
+  const cut = (count: number) => `${parts.slice(0, count).join('').trimEnd()}…`;
+  let low = 0;
+  let high = parts.length - 1;
+  while (low < high) {
+    const middle = Math.ceil((low + high) / 2);
+    if (widthOf(cut(middle)) <= most) low = middle;
+    else high = middle - 1;
+  }
+  return cut(low);
+}
 
 const TONES: Record<ChartTone, string> = {
   neutral: 'var(--neutral-9)',

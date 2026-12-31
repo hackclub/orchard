@@ -152,17 +152,18 @@
   );
   const gutter = $derived(Math.max(ownGutter, axis?.gutter ?? 0));
   const plot = $derived(Math.max(1, width - gutter));
-  const room = $derived(Math.max(1, plot - EDGE * 2));
-  $effect(() => axis?.report(uid, ownGutter));
+  const inset = $derived(Math.max(EDGE, axis?.inset ?? 0));
+  const room = $derived(Math.max(1, plot - inset * 2));
+  $effect(() => axis?.report(uid, ownGutter, EDGE));
   $effect(() => () => axis?.drop(uid));
 
   const motion = new ChartMotion((): Frame => ({ from, to, min: 0, max: 1, step, layers: [] }));
   const view = $derived(motion.view);
 
-  const sx = (t: number) => EDGE + ((t - view.from) / Math.max(1, view.to - view.from)) * room;
+  const sx = (t: number) => inset + ((t - view.from) / Math.max(1, view.to - view.from)) * room;
   const across = (x: number, width: number) => {
-    const left = Math.max(EDGE, x);
-    return { left, width: Math.max(0, Math.min(EDGE + room, x + width) - left) };
+    const left = Math.max(inset, x);
+    return { left, width: Math.max(0, Math.min(inset + room, x + width) - left) };
   };
   const rowY = (i: number) => bottom - (i / rows) * (bottom - TOP);
   const sy = (value: number) => {
@@ -171,7 +172,7 @@
     const low = bounds[above - 1];
     return rowY(above - 1 + (value - low) / (bounds[above] - low));
   };
-  const timeAt = (x: number) => from + Math.min(1, Math.max(0, (x - EDGE) / room)) * span;
+  const timeAt = (x: number) => from + Math.min(1, Math.max(0, (x - inset) / room)) * span;
   const rowAt = (y: number) =>
     Math.min(rows - 1, Math.max(0, Math.floor(((bottom - y) / (bottom - TOP)) * rows)));
   const columnAt = (t: number) => {
@@ -190,7 +191,7 @@
     if (!canvas || !ink) return;
     const pen = fitCanvas(canvas, plot, bottom + EDGE);
     const cellHeight = (bottom - TOP) / rows;
-    const cellWidth = sx(view.from + step) - EDGE;
+    const cellWidth = sx(view.from + step) - inset;
     const gap = Math.min(cellHeight, cellWidth) >= 5 ? 1 : 0;
     const round = Math.min(cellHeight, cellWidth) >= 8 ? 2 : 0;
     const rowOf = new Map(bounds.map((bound, i) => [bound, i]));
@@ -224,7 +225,7 @@
         runs[runs.length - 1].push([sx(column.x + step / 2), sy(value)]);
         last = column.x;
       }
-      const d = runs.map((run) => straight(trimmed(run, EDGE, EDGE + room))).join('');
+      const d = runs.map((run) => straight(trimmed(run, inset, inset + room))).join('');
       return { name: `p${Math.round(share * 100)}`, d };
     })
   );
@@ -291,19 +292,19 @@
         height: Math.abs(corner.y - origin.y)
       };
     if (selection) {
-      const x = Math.max(EDGE, sx(selection.from));
+      const x = Math.max(inset, sx(selection.from));
       const y = sy(selection.high);
       return {
         x,
         y,
-        width: Math.max(0, Math.min(EDGE + room, sx(selection.to)) - x),
+        width: Math.max(0, Math.min(inset + room, sx(selection.to)) - x),
         height: sy(selection.low) - y
       };
     }
     const picked = link?.measured;
     if (!picked || picked.to <= from || picked.from >= to) return null;
-    const x = Math.max(EDGE, sx(picked.from));
-    return { x, y: TOP, width: Math.min(EDGE + room, sx(picked.to)) - x, height: bottom - TOP };
+    const x = Math.max(inset, sx(picked.from));
+    return { x, y: TOP, width: Math.min(inset + room, sx(picked.to)) - x, height: bottom - TOP };
   });
 
   const summary = $derived.by(() => {
@@ -331,7 +332,7 @@
   function place(event: PointerEvent) {
     const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
     return {
-      x: Math.min(Math.max(event.clientX - rect.left, EDGE), EDGE + room - 0.01),
+      x: Math.min(Math.max(event.clientX - rect.left, inset), inset + room - 0.01),
       y: Math.min(Math.max(event.clientY - rect.top, TOP), bottom)
     };
   }
