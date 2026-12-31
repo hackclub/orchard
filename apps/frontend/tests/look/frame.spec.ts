@@ -5,6 +5,25 @@ import { test } from './server';
 const PANEL = 14;
 const CARD = 12;
 
+const clipped = () =>
+	[...document.querySelectorAll('body *')]
+		.filter((el) => getComputedStyle(el).maskImage.includes('svg'))
+		.flatMap((el) => {
+			const box = el.getBoundingClientRect();
+			return [...el.querySelectorAll('*')]
+				.filter((child) => {
+					const at = child.getBoundingClientRect();
+					if (!at.width || child.closest('svg') !== null) return false;
+					return (
+						at.left < box.left - 1 ||
+						at.top < box.top - 1 ||
+						at.right > box.right + 1 ||
+						at.bottom > box.bottom + 1
+					);
+				})
+				.map((child) => `${child.localName}.${child.className} is cut by ${el.className}`);
+		});
+
 test('every screen keeps one sidebar, one edge and one card corner', async ({ page }) => {
 	test.setTimeout(120_000);
 	await signIn();
@@ -20,10 +39,12 @@ test('every screen keeps one sidebar, one edge and one card corner', async ({ pa
 		'/user/settings',
 		'/admin'
 	];
+	const cut: string[] = [];
 	const seen: Record<string, { card: number | null } & Record<string, unknown>> = {};
 	for (const path of paths) {
 		await visit(page, path);
 		await quiet(page);
+		for (const one of await page.evaluate(clipped)) cut.push(`${path}: ${one}`);
 		seen[path] = await page.evaluate(() => {
 			const bar = document.querySelector('nav[aria-label="Main"]')!;
 			const org = bar.querySelector('button')!;
@@ -42,6 +63,7 @@ test('every screen keeps one sidebar, one edge and one card corner', async ({ pa
 			};
 		});
 	}
+	expect(cut).toEqual([]);
 	const [first] = Object.values(seen) as unknown as {
 		bar: number;
 		org: number[];

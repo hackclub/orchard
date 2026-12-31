@@ -204,6 +204,21 @@ function collisions(page: Page) {
   });
 }
 
+const clipped = () =>
+  [...document.querySelectorAll('body *')]
+    .filter((el) => getComputedStyle(el).maskImage.includes('svg'))
+    .flatMap((el) => {
+      const box = el.getBoundingClientRect();
+      return [...el.querySelectorAll('*')]
+        .filter((child) => {
+          const at = child.getBoundingClientRect();
+          if (!at.width || child.closest('svg')) return false;
+          const past = [box.left - at.left, box.top - at.top, at.right - box.right];
+          return Math.max(...past, at.bottom - box.bottom) > 1;
+        })
+        .map((child) => `${child.localName}.${child.className} is cut by ${el.className}`);
+    });
+
 for (const [i, paths] of shards(COMPONENTS, 8).entries())
   test(`nothing meets or is cut on a component page, ${i + 1} of 8 (R-LAYOUT-10)`, async ({
     page
@@ -214,6 +229,7 @@ for (const [i, paths] of shards(COMPONENTS, 8).entries())
     for (const path of paths) {
       await page.setViewportSize({ width: WIDTHS[0], height: 900 });
       await open(page, path);
+      found.push(...(await page.evaluate(clipped)).map((one) => `${path}: ${one}`));
       for (const width of WIDTHS) {
         await page.setViewportSize({ width, height: 900 });
         await settled(page);
@@ -234,6 +250,7 @@ for (const [i, paths] of shards(SCREENS, 7).entries())
       await page.setViewportSize({ width: BETWEEN[0], height: 900 });
       await open(page, path);
       await page.getByRole('button', { name: 'Full screen' }).click();
+      found.push(...(await page.evaluate(clipped)).map((one) => `${path}: ${one}`));
       for (const width of BETWEEN) {
         await page.setViewportSize({ width, height: 900 });
         await settled(page);

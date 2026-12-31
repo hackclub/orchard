@@ -251,6 +251,9 @@
     max-width: 60%;
     font-size: var(--text-body);
   }
+  .item--active .item-label {
+    font-weight: var(--weight-semibold);
+  }
   .item-hint {
     flex: 1;
     color: var(--material-text-muted, var(--text-muted));

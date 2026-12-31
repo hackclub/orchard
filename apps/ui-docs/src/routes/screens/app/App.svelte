@@ -88,7 +88,6 @@
     Boxes,
     Braces,
     CalendarRange,
-    ChevronDown,
     ChevronLeft,
     ChevronRight,
     Cloud,
@@ -1118,6 +1117,7 @@
   let errorState = $state('open');
   let errorWindow = $state('60');
   let openIssue = $state<string | null>(null);
+  let issueOpen = $state(false);
   let failures = $state<Issue[]>([
     {
       id: 'slug',
@@ -1150,10 +1150,12 @@
   );
   const failureTotal = $derived(shownFailures.reduce((sum, issue) => sum + failureCount(issue), 0));
 
+  const issueShown = $derived(failures.find(({ id }) => id === openIssue));
+
   function settle(issue: Issue, state: Issue['state']) {
     const before = issue.state;
     issue.state = state;
-    openIssue = null;
+    issueOpen = false;
     const word = { open: 'reopened', resolved: 'resolved', ignored: 'ignored' }[state];
     done(`Error ${word}`, () => (issue.state = before));
   }
@@ -2558,18 +2560,16 @@
       </p>
       <div class="flex flex-col gap-2">
         {#each shownFailures as issue (issue.id)}
-          {@const open = openIssue === issue.id}
           <Card padding="none">
             <button
               type="button"
               class="flex w-full items-center gap-3 px-(--card-pad) py-3 text-left"
-              aria-expanded={open}
-              onclick={() => (openIssue = open ? null : issue.id)}
+              aria-haspopup="dialog"
+              onclick={() => {
+                openIssue = issue.id;
+                issueOpen = true;
+              }}
             >
-              {#if open}<ChevronDown size={14} class="shrink-0" />{:else}<ChevronRight
-                  size={14}
-                  class="shrink-0"
-                />{/if}
               <span class="min-w-0 flex-1">
                 <span class="block text-body font-medium wrap-anywhere">{issue.title}</span>
                 <span class="block text-callout text-muted">{issue.type} · last seen 1m ago</span>
@@ -2577,22 +2577,8 @@
               <span class="shrink-0 text-callout text-muted"
                 ><span class="font-medium text-fg tabular-nums">{failureCount(issue)}</span> events</span
               >
+              <ChevronRight size={14} class="shrink-0" />
             </button>
-            {#if open}
-              <div class="flex flex-col gap-3 px-(--card-pad) pb-(--card-pad)">
-                <CodeBlock code={issue.trace} title="Stack trace" wrap />
-                <div class="flex gap-2">
-                  {#if issue.state === 'open'}
-                    <Button size="sm" onclick={() => settle(issue, 'resolved')}>Resolve</Button>
-                    <Button size="sm" variant="ghost" onclick={() => settle(issue, 'ignored')}
-                      >Ignore</Button
-                    >
-                  {:else}
-                    <Button size="sm" onclick={() => settle(issue, 'open')}>Reopen</Button>
-                  {/if}
-                </div>
-              </div>
-            {/if}
           </Card>
         {/each}
       </div>
@@ -3417,6 +3403,30 @@
   aria-label="App picture"
   onchange={choosePicture}
 />
+
+<Dialog
+  bind:open={issueOpen}
+  title={issueShown?.title ?? ''}
+  description={issueShown ? `${issueShown.type} · last seen 1m ago` : undefined}
+>
+  {#if issueShown}
+    <CodeBlock code={issueShown.trace} title="Stack trace" wrap />
+  {/if}
+  {#snippet footer()}
+    {#if issueShown?.state === 'open'}
+      <Button variant="ghost" onclick={() => issueShown && settle(issueShown, 'ignored')}
+        >Ignore</Button
+      >
+      <Button variant="primary" onclick={() => issueShown && settle(issueShown, 'resolved')}
+        >Resolve</Button
+      >
+    {:else}
+      <Button variant="primary" onclick={() => issueShown && settle(issueShown, 'open')}
+        >Reopen</Button
+      >
+    {/if}
+  {/snippet}
+</Dialog>
 
 <Dialog
   bind:open={() => dialog === 'rename', (open) => (dialog = open ? 'rename' : null)}

@@ -86,9 +86,8 @@
   {#if ring}
     <svg bind:this={gauge} class="gauge" viewBox="0 0 24 24" aria-hidden="true">
       <g class="spin-layer" class:layer--off={mode !== 'spin'}>
-        <circle class="track" cx="12" cy="12" r={R} />
         <g class="orbit">
-          <circle class="arc" cx="12" cy="12" r={R} stroke-dasharray="{C * 0.22} {C}" />
+          <circle class="arc" cx="12" cy="12" r={R} stroke-dasharray="{C * 0.3} {C}" />
         </g>
       </g>
       <g class="gauge-layer" class:layer--off={mode !== 'gauge'}>
@@ -190,15 +189,11 @@
   .layer--off {
     opacity: 0;
   }
-  .track,
   .arc,
   .seg {
     fill: none;
     stroke-width: var(--ring-stroke, 2.8);
     stroke-linecap: round;
-  }
-  .track {
-    stroke: color-mix(in oklab, var(--neutral-8) 28%, transparent);
   }
   .arc {
     stroke: var(--dot-color);

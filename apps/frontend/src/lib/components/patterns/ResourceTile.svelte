@@ -40,17 +40,23 @@
 <style>
 	.tile {
 		position: relative;
+		isolation: isolate;
 		display: grid;
 		flex-shrink: 0;
 		place-items: center;
 		width: 2rem;
 		height: 2rem;
 		border-radius: calc(var(--radius-tile) * var(--corner-scale));
-		mask: var(--squircle);
 		corner-shape: var(--corner);
-		background: var(--bg-raised);
-		box-shadow: var(--shadow-raised);
 		color: var(--text-muted);
+	}
+	.tile::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		background: var(--fill-soft);
+		mask: var(--squircle);
 	}
 	.tile :global(.tile-img) {
 		width: 1.25rem;

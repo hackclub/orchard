@@ -39,10 +39,10 @@
     --section-r: var(--radius-card);
     display: flex;
     flex-direction: column;
-    gap: var(--gap-page-title);
+    gap: var(--space-4);
     max-width: 100rem;
     margin: 0 auto;
-    padding: var(--page-gutter);
+    padding: var(--space-4) var(--page-gutter) var(--page-gutter);
   }
   .frame {
     container: settings / inline-size;
@@ -119,11 +119,6 @@
     .stack > *,
     .sections > :global(*) {
       flex-shrink: 0;
-    }
-  }
-  @media (max-width: 64rem) {
-    .shell {
-      gap: var(--gap-group);
     }
   }
   @container settings (width < 44rem) {

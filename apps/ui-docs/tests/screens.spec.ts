@@ -572,3 +572,36 @@ test('organization settings saves the sign-in page only when it changed', async 
   await expect(page.getByText('Sign-in page saved')).toBeVisible();
   await expect(save).toBeDisabled();
 });
+
+for (const tab of ['overview', 'observe', 'network', 'settings'])
+  test(`opening anything on the app ${tab} tab moves nothing around it`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await gotoDocs(page, `/screens/app?tab=${tab}`);
+    if (tab === 'observe') await stage(page).getByRole('tab', { name: 'Errors' }).click();
+    const spots = () =>
+      stage(page).evaluate((root) =>
+        [...root.querySelectorAll('button, a[href], h1, h2, h3, [data-surface]')]
+          .filter((el) => !el.closest('[popover], dialog'))
+          .map((el) => {
+            const { left, top, width, height } = el.getBoundingClientRect();
+            return [left, top + root.scrollTop, width, height].map(Math.round).join(' ');
+          })
+      );
+    const openers = stage(page).locator(
+      ':is(main, .content) [aria-haspopup]:visible:not([popover] *, dialog *)'
+    );
+    const count = Math.min(await openers.count(), 14);
+    expect(count).toBeGreaterThan(0);
+    for (let i = 0; i < count; i++) {
+      const opener = openers.nth(i);
+      await opener.scrollIntoViewIfNeeded();
+      const before = await spots();
+      await opener.click({ force: true });
+      const float = page.locator('dialog[open], [popover]:popover-open').first();
+      const name = await opener.evaluate((el) => el.ariaLabel || el.textContent!.trim());
+      await expect(float, name).toBeVisible();
+      expect(await spots(), name).toEqual(before);
+      await page.keyboard.press('Escape');
+      await expect(float).toBeHidden();
+    }
+  });

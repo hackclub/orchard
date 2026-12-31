@@ -1240,10 +1240,6 @@
 		gap: var(--space-1);
 		margin-left: auto;
 	}
-	.lv-actions :global(.button[aria-pressed='true']) {
-		background: var(--console-quiet, var(--bg-hover));
-		color: var(--console-text, var(--text-default));
-	}
 	.lv--toolbar {
 		container-type: inline-size;
 	}
