@@ -442,7 +442,7 @@
 			title="Metrics need a dedicated database"
 			description="Shared databases run alongside others, so their CPU and memory aren't measured on their own."
 		>
-			{#snippet icon()}<Icon icon={Activity} text="headline" weight="regular" />{/snippet}
+			{#snippet icon()}<Icon icon={Activity} />{/snippet}
 		</EmptyState>
 	{:else}
 		<div class="toolbar" class:toolbar--tabs={VIEWS.length > 1}>
@@ -471,11 +471,7 @@
 				<div class="board">
 					{#if !loaded && error}
 						<EmptyState title="Metrics aren't available" description={error}>
-							{#snippet icon()}<Icon
-									icon={TriangleAlert}
-									text="headline"
-									weight="regular"
-								/>{/snippet}
+							{#snippet icon()}<Icon icon={TriangleAlert} />{/snippet}
 							<Button variant="secondary" onclick={load}>Retry</Button>
 						</EmptyState>
 					{:else if !loaded}

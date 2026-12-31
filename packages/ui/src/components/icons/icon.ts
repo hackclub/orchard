@@ -1,4 +1,5 @@
 import type { SVGAttributes } from 'svelte/elements';
+import { getContext, setContext } from 'svelte';
 import type { IconComponent } from '../../contracts';
 
 export const ICON_PX = {
@@ -40,10 +41,24 @@ export const iconWeight = (text?: IconText, weight?: IconWeight): IconWeight =>
 
 export const iconStroke = (weight: IconWeight): number => STROKE[weight];
 
+export function boxText(box: number): IconText {
+  if (box <= 24) return 'micro';
+  if (box <= 36) return 'body';
+  if (box <= 44) return 'title-3';
+  if (box <= 48) return 'title-2';
+  return box <= 56 ? 'title-1' : 'display';
+}
+
+const BOX = Symbol('icon-box');
+
+export const holdIcons = (box: () => number) => setContext(BOX, box);
+export const iconBox = () => getContext<(() => number) | undefined>(BOX);
+
 export interface IconProps extends Omit<SVGAttributes<SVGSVGElement>, 'color' | 'stroke-width'> {
   icon: IconComponent;
   text?: IconText;
   weight?: IconWeight;
+  box?: number;
   size?: number;
   inline?: boolean;
 }

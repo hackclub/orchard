@@ -114,9 +114,7 @@
 			<List inset={false} label="Passkeys">
 				{#each passkeys as passkey (passkey.id)}
 					<ListRow flush presence title={passkey.friendlyName || 'Passkey'}>
-						{#snippet leading()}<ToneTile size={32}
-								><Icon icon={Fingerprint} text="body" /></ToneTile
-							>{/snippet}
+						{#snippet leading()}<ToneTile size={32}><Icon icon={Fingerprint} /></ToneTile>{/snippet}
 						{#snippet subtitle()}
 							<span>
 								{#if passkey.lastUsedAt}Used <RelativeTime date={passkey.lastUsedAt} />{:else}Never

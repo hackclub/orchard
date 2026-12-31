@@ -305,7 +305,7 @@
 					{@const meta = DEST_META[dest.type]}
 					<ListRow flush pinned presence title={meta.label} subtitle={destStatus(dest)}>
 						{#snippet leading()}
-							<ToneTile size={32}><Icon icon={meta.icon} text="body" /></ToneTile>
+							<ToneTile size={32}><Icon icon={meta.icon} /></ToneTile>
 						{/snippet}
 						{#snippet actions()}
 							<Switch

@@ -628,7 +628,7 @@
 			title="This image has no shell"
 			description="Orchard reads files through a shell inside the container, so this app's files can't be browsed. The terminal won't open either."
 		>
-			{#snippet icon()}<Icon icon={TerminalSquare} text="title-3" weight="regular" />{/snippet}
+			{#snippet icon()}<Icon icon={TerminalSquare} />{/snippet}
 			<Button size="sm" icon={ScrollText} href="?tab=observe&view=logs">View logs</Button>
 		</EmptyState>
 	</Card>
@@ -853,10 +853,10 @@
 				{#if dragging}
 					<div class="drop-cue" class:drop-cue--blocked={!canWrite}>
 						{#if canWrite}
-							<Icon icon={Upload} text="headline" weight="regular" />
+							<Icon icon={Upload} text="callout" weight="medium" />
 							<span>Drop to upload to <span class="mono">{path}</span></span>
 						{:else}
-							<Icon icon={Lock} text="headline" weight="regular" />
+							<Icon icon={Lock} text="callout" weight="medium" />
 							<span>{readOnlyReason}</span>
 						{/if}
 					</div>

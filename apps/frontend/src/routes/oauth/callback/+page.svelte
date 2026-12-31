@@ -52,7 +52,7 @@
 				class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full"
 				style="background-color: var(--control-bg);"
 			>
-				<Icon icon={Lock} text="title-2" weight="regular" style="color: var(--surface-muted);" />
+				<Icon icon={Lock} box={48} style="color: var(--surface-muted);" />
 			</div>
 			<h1 class="mb-2 text-xl font-semibold" style="color: var(--text-default);">
 				{signupsDisabled ? 'Sign-ups closed' : 'Invitation required'}
@@ -67,23 +67,13 @@
 			<div
 				class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-100 dark:bg-red-900/30"
 			>
-				<Icon
-					icon={AlertCircle}
-					text="title-2"
-					weight="regular"
-					class="text-red-600 dark:text-red-400"
-				/>
+				<Icon icon={AlertCircle} box={48} class="text-red-600 dark:text-red-400" />
 			</div>
 			<h1 class="mb-2 text-xl font-semibold" style="color: var(--text-default);">Sign-in failed</h1>
 			<p class="mb-4" style="color: var(--surface-muted);">{error}</p>
 			<Button href="/" variant="primary">Back to sign in</Button>
 		{:else}
-			<Icon
-				icon={Loader2}
-				text="display"
-				weight="regular"
-				class="mx-auto animate-spin text-primary-600"
-			/>
+			<Icon icon={Loader2} box={64} class="mx-auto animate-spin text-primary-600" />
 			<p class="mt-4" style="color: var(--surface-muted);">Signing you in…</p>
 		{/if}
 	</div>

@@ -92,7 +92,7 @@
 <div class="nw-page page-measure">
 	<div class="nw-header">
 		<div class="nw-header-icon">
-			<Icon icon={FolderKanban} text="title-2" weight="regular" />
+			<Icon icon={FolderKanban} box={48} />
 		</div>
 		<div>
 			<h1 class="nw-title">New workspace</h1>

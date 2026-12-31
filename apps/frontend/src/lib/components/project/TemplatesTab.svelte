@@ -66,7 +66,7 @@
 
 {#if instances.length === 0}
 	<EmptyState title="No templates in this project">
-		{#snippet icon()}<Icon icon={LayoutTemplate} text="title-3" weight="regular" />{/snippet}
+		{#snippet icon()}<Icon icon={LayoutTemplate} />{/snippet}
 		{#if canEdit}
 			<Button href={browseHref} variant="primary" icon={Plus}>Deploy a template</Button>
 		{/if}

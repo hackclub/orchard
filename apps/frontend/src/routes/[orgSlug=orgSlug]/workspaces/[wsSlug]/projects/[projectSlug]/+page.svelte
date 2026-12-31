@@ -474,9 +474,7 @@
 		{#if !project.deployments?.length}
 			<Reveal still={moves.still}>
 				<div class="pj-empty-card">
-					<span style:color="var(--surface-muted)"
-						><Icon icon={Server} text="display" weight="regular" /></span
-					>
+					<span style:color="var(--surface-muted)"><Icon icon={Server} box={64} /></span>
 					<p>No apps yet</p>
 					<div class="mt-2">
 						<Button variant="primary" icon={Plus} onclick={() => (showNewResourceModal = true)}
@@ -585,8 +583,7 @@
 								>
 									<Icon
 										icon={LayoutTemplate}
-										text="title-3"
-										weight="regular"
+										box={48}
 										style="color: var(--sidebar-text-active-border)"
 									/>
 								</div>

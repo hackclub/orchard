@@ -33,12 +33,7 @@
 				class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full"
 				style="background-color: var(--control-bg);"
 			>
-				<Icon
-					icon={CheckCircle2}
-					text="title-2"
-					weight="regular"
-					style="color: var(--online-indicator);"
-				/>
+				<Icon icon={CheckCircle2} box={48} style="color: var(--online-indicator);" />
 			</div>
 			<h1 class="mb-2 text-xl font-semibold" style="color: var(--text-default);">
 				You're signed in
@@ -47,12 +42,7 @@
 			<div
 				class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-100 dark:bg-red-900/30"
 			>
-				<Icon
-					icon={AlertCircle}
-					text="title-2"
-					weight="regular"
-					class="text-red-600 dark:text-red-400"
-				/>
+				<Icon icon={AlertCircle} box={48} class="text-red-600 dark:text-red-400" />
 			</div>
 			<h1 class="mb-2 text-xl font-semibold" style="color: var(--text-default);">Sign-in failed</h1>
 		{/if}

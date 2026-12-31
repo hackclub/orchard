@@ -61,8 +61,7 @@
 	{#if !tailscaleLoading && tailscaleLinked}
 		<List inset={false} label="Tailnet">
 			<ListRow flush pinned title={tailscaleTailnet ?? ''}>
-				{#snippet leading()}<ToneTile size={32}><Icon icon={Globe} text="body" /></ToneTile
-					>{/snippet}
+				{#snippet leading()}<ToneTile size={32}><Icon icon={Globe} /></ToneTile>{/snippet}
 				{#snippet actions()}
 					<Button size="sm" variant="ghost" loading={unlinkingTailscale} onclick={onUnlink}
 						>Disconnect</Button

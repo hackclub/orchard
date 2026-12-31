@@ -311,12 +311,7 @@
 		{#if filteredTemplates.length === 0}
 			<Reveal still={moves.still}>
 				<div class="tpl-empty">
-					<Icon
-						icon={LayoutTemplate}
-						text="display"
-						weight="regular"
-						style="color: var(--surface-muted)"
-					/>
+					<Icon icon={LayoutTemplate} box={64} style="color: var(--surface-muted)" />
 					<p>No templates found</p>
 				</div>
 			</Reveal>
@@ -340,12 +335,7 @@
 										template.category
 									)} 12%, transparent)"
 								>
-									<Icon
-										icon={Mark}
-										text="title-3"
-										weight="regular"
-										style="color: {getCategoryColor(template.category)}"
-									/>
+									<Icon icon={Mark} box={44} style="color: {getCategoryColor(template.category)}" />
 								</div>
 								<div class="tpl-card-top-right">
 									{#if template.category}

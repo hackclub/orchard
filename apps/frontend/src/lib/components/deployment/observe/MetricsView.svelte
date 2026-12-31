@@ -792,7 +792,7 @@
 	/>
 	{#if !metrics.loaded && metrics.error}
 		<EmptyState title="Metrics aren't available" description={metrics.error}>
-			{#snippet icon()}<Icon icon={TriangleAlert} text="headline" weight="regular" />{/snippet}
+			{#snippet icon()}<Icon icon={TriangleAlert} />{/snippet}
 			<Button variant="secondary" onclick={load}>Retry</Button>
 		</EmptyState>
 	{:else if !metrics.loaded}

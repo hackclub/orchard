@@ -88,9 +88,7 @@
 	>
 		<DialogIntro id="{uid}-title" {title}>
 			{#snippet media()}
-				<ToneTile tone="accent" size={44}
-					><Icon icon={Glyph} text="title-3" weight="regular" /></ToneTile
-				>
+				<ToneTile tone="accent" size={44}><Icon icon={Glyph} /></ToneTile>
 			{/snippet}
 		</DialogIntro>
 		<Field {label} for="{uid}-input" error={problem ?? shownError}>

@@ -239,8 +239,7 @@
 		<List inset={false} label="API tokens">
 			{#each tokens as token (token.id)}
 				<ListRow flush presence title={token.name}>
-					{#snippet leading()}<ToneTile size={32}><Icon icon={KeyRound} text="body" /></ToneTile
-						>{/snippet}
+					{#snippet leading()}<ToneTile size={32}><Icon icon={KeyRound} /></ToneTile>{/snippet}
 					{#snippet subtitle()}
 						<span>
 							{#if token.lastUsedAt}Used <RelativeTime date={token.lastUsedAt} />{:else}Never used{/if}

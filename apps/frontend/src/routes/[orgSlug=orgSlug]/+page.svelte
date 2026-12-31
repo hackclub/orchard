@@ -812,7 +812,7 @@
 				? 'Try a project, app or domain name.'
 				: 'Deploy a repo, an image or a database to get started.'}
 		>
-			{#snippet icon()}<Icon icon={Sprout} text="title-2" weight="regular" />{/snippet}
+			{#snippet icon()}<Icon icon={Sprout} />{/snippet}
 			{#if !searchQuery && canCreateProjects}
 				<Button variant="primary" href="/{orgSlug}/new">Deploy an app</Button>
 			{/if}

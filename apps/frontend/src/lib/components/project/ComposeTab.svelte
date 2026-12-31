@@ -93,7 +93,7 @@
 
 {#if composeStacks.length === 0 && !composeStacksLoading}
 	<EmptyState title="No compose stacks" description="Each service in the file becomes its own app.">
-		{#snippet icon()}<Icon icon={Layers} text="title-3" weight="regular" />{/snippet}
+		{#snippet icon()}<Icon icon={Layers} />{/snippet}
 		{#if canEdit}
 			<Button href={newHref} variant="primary" icon={Plus}>Deploy compose file</Button>
 		{/if}

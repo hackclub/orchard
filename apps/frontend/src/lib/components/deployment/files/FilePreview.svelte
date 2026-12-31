@@ -240,7 +240,7 @@
 				title="Binary file"
 				description="Preview shows text and images. Download it to open it locally."
 			>
-				{#snippet icon()}<Icon icon={FileQuestion} text="title-3" weight="regular" />{/snippet}
+				{#snippet icon()}<Icon icon={FileQuestion} />{/snippet}
 				<Button size="sm" icon={Download} {href} download={entry.name}>Download</Button>
 			</EmptyState>
 		{:else if editing}

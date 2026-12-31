@@ -420,12 +420,7 @@ resources:
 	</div>
 
 	<div class="nt-header">
-		<Icon
-			icon={LayoutTemplate}
-			text="title-2"
-			weight="regular"
-			style="color: var(--sidebar-text-active-border)"
-		/>
+		<Icon icon={LayoutTemplate} text="title-3" style="color: var(--sidebar-text-active-border)" />
 		<div>
 			<h1 class="nt-title">New template</h1>
 			<p class="nt-subtitle">Create a reusable app template</p>

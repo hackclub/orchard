@@ -152,19 +152,19 @@
 <div class="protect-page">
 	{#if loading}
 		<div class="protect-loading">
-			<Icon icon={Loader2} text="title-3" weight="regular" class="animate-spin" />
+			<Icon icon={Loader2} box={40} class="animate-spin" />
 		</div>
 	{:else if error && !info}
 		<div class="protect-stack">
 			<div class="protect-icon protect-icon--error" {@attach motionStagger({ index: 0 })}>
-				<Icon icon={ShieldX} text="title-2" weight="regular" />
+				<Icon icon={ShieldX} box={48} />
 			</div>
 			<h1 class="protect-title" {@attach motionStagger({ index: 1 })}>{error}</h1>
 		</div>
 	{:else if info}
 		<div class="protect-stack">
 			<div class="protect-icon" {@attach motionStagger({ index: 0 })}>
-				<Icon icon={Lock} text="title-2" weight="regular" />
+				<Icon icon={Lock} box={48} />
 			</div>
 			<h1 class="protect-title" {@attach motionStagger({ index: 1 })}>This app is protected</h1>
 			<p class="protect-subtitle" {@attach motionStagger({ index: 2 })}>

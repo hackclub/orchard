@@ -93,7 +93,7 @@
 		</List>
 	{:else if list.length === 0}
 		<EmptyState title="Nothing was killed in the last 24 hours">
-			{#snippet icon()}<Icon icon={CircleCheck} text="headline" weight="regular" />{/snippet}
+			{#snippet icon()}<Icon icon={CircleCheck} />{/snippet}
 			<Button variant="secondary" size="sm" {loading} onclick={() => onRefresh?.()}
 				>Check again</Button
 			>
@@ -105,7 +105,7 @@
 				{@const open = expanded === k.entryId}
 				<ListRow title={d.title} onclick={() => onToggle?.(k.entryId)} selected={open}>
 					{#snippet leading()}
-						<ToneTile tone={d.tone} size={32}><Icon icon={OctagonX} text="body" /></ToneTile>
+						<ToneTile tone={d.tone} size={32}><Icon icon={OctagonX} /></ToneTile>
 					{/snippet}
 					{#snippet subtitle()}
 						<span class="parts" {@attach tip(() => d.parts.join(' · '))}>{d.parts.join(' · ')}</span

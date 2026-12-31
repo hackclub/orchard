@@ -182,7 +182,7 @@
 					{#if iconPreview}
 						<img src={iconPreview} alt="" />
 					{:else}
-						<Icon icon={ImagePlus} text="title-3" weight="regular" />
+						<Icon icon={ImagePlus} box={64} />
 					{/if}
 				</button>
 				<input

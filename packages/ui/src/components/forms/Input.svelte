@@ -89,7 +89,7 @@
       class:wrap--short={width === 'short'}
     >
       {#if Leading}<span class="lead" aria-hidden="true"
-          ><Icon icon={Leading} text={size === 'lg' ? 'title-3' : 'body'} weight="regular" /></span
+          ><Icon icon={Leading} text={size === 'lg' ? 'headline' : 'body'} weight="regular" /></span
         >{/if}
       {@render input(tipId, '')}
       {#if suffix}

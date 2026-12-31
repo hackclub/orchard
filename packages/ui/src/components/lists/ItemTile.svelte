@@ -26,9 +26,7 @@
       {@attach catchEarly}
     />
   {:else}
-    <span class="icon" in:fade
-      ><Icon icon={Mark} text={size === 'lg' ? 'title-3' : 'body'} weight="regular" /></span
-    >
+    <span class="icon" in:fade><Icon icon={Mark} box={size === 'lg' ? 44 : 28} /></span>
   {/if}
   {#if status}
     <span class="dot"><StatusDot meta={status} size={8} label={status.label} /></span>

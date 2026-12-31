@@ -1559,8 +1559,8 @@
 								{#snippet leading()}
 									{#if appIconPreview}<img src={appIconPreview} alt="" />{:else}<Icon
 											icon={ImagePlus}
-											text="headline"
-											weight="regular"
+											text="body"
+											weight="medium"
 										/>{/if}
 								{/snippet}
 								{appIconFile ? 'Change app picture' : 'Add app picture'}

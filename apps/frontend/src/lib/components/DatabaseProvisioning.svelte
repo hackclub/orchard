@@ -312,8 +312,7 @@
 
 	{#if loading && !data}
 		<div class="prov-loading">
-			<Icon icon={Loader2} text="title-3" weight="regular" class="animate-spin" /> Loading provisioning
-			status…
+			<Icon icon={Loader2} class="animate-spin" /> Loading provisioning status…
 		</div>
 	{:else if error}
 		<div class="prov-error">{error}</div>

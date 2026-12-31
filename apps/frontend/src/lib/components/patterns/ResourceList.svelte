@@ -22,9 +22,9 @@
 	{#each items as item (`${item.type}:${item.name}`)}
 		<li class="row">
 			{#if item.type === 'ingress'}
-				<ToneTile tone="info" size={24}><Icon icon={Globe} text="footnote" /></ToneTile>
+				<ToneTile tone="info" size={24}><Icon icon={Globe} /></ToneTile>
 			{:else if item.type === 'volume'}
-				<ToneTile tone="neutral" size={24}><Icon icon={HardDrive} text="footnote" /></ToneTile>
+				<ToneTile tone="neutral" size={24}><Icon icon={HardDrive} /></ToneTile>
 			{:else}
 				<AppIcon name={item.name} kind={item.type} size="sm" />
 			{/if}

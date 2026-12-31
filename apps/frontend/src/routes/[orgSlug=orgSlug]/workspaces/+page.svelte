@@ -225,7 +225,7 @@
 		{#if workspaces.length === 0}
 			<Reveal>
 				<EmptyState title="No workspaces yet" description="Create one to get started.">
-					{#snippet icon()}<Icon icon={Boxes} text="title-1" weight="regular" />{/snippet}
+					{#snippet icon()}<Icon icon={Boxes} />{/snippet}
 				</EmptyState>
 			</Reveal>
 		{:else}

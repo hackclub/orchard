@@ -143,8 +143,7 @@
 	{:else}
 		<List inset={false} label="Database users">
 			<ListRow flush pinned title={database.dbUser} subtitle="Owner · used by apps in this project">
-				{#snippet leading()}<ToneTile size={32}><Icon icon={UserRound} text="body" /></ToneTile
-					>{/snippet}
+				{#snippet leading()}<ToneTile size={32}><Icon icon={UserRound} /></ToneTile>{/snippet}
 			</ListRow>
 			{#each users as user (user.name)}
 				<ListRow
@@ -153,8 +152,7 @@
 					title={user.name}
 					subtitle={user.access === 'read' ? 'Read only' : 'Read and write'}
 				>
-					{#snippet leading()}<ToneTile size={32}><Icon icon={UserRound} text="body" /></ToneTile
-						>{/snippet}
+					{#snippet leading()}<ToneTile size={32}><Icon icon={UserRound} /></ToneTile>{/snippet}
 					{#snippet actions()}
 						<Button
 							size="sm"
@@ -189,9 +187,7 @@
 				description="Copy the password now. It isn't shown again."
 			>
 				{#snippet media()}
-					<ToneTile tone="success" solid size={44}
-						><Icon icon={UserPlus} text="title-3" weight="medium" /></ToneTile
-					>
+					<ToneTile tone="success" solid size={44}><Icon icon={UserPlus} /></ToneTile>
 				{/snippet}
 			</DialogIntro>
 			<Field label="Password">

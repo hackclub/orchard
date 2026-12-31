@@ -115,7 +115,7 @@
 
 	<div class="speedo-readout" style="font-size: {dims.fs}px;">
 		{#if isUnlimited}
-			<Icon icon={InfinityIcon} text="title-2" weight="regular" class="speedo-infinity" />
+			<Icon icon={InfinityIcon} weight="semibold" class="speedo-infinity" />
 		{:else}
 			<span class="speedo-pct" class:over={overLimit}>{Math.round(pct * 100)}%</span>
 		{/if}

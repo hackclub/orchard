@@ -282,7 +282,7 @@
 <div class="cs-page page-measure">
 	{#if loading}
 		<div class="cs-loader">
-			<Icon icon={Loader2} text="title-3" weight="regular" class="animate-spin" /> Loading project…
+			<Icon icon={Loader2} text="callout" class="animate-spin" /> Loading project…
 		</div>
 	{:else if error}
 		<div class="cs-warning">

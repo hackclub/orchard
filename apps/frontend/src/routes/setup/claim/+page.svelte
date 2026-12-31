@@ -73,7 +73,7 @@
 <div class="claim-page">
 	{#if state === 'checking'}
 		<div class="claim-loading" data-motion="progress">
-			<Icon icon={Loader2} text="title-3" weight="regular" class="animate-spin" />
+			<Icon icon={Loader2} box={40} class="animate-spin" />
 		</div>
 	{:else}
 		<div class="claim-card" {@attach motionStagger({ index: 0 })}>

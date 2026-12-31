@@ -264,7 +264,7 @@
 			</Alert>
 		{:else if view === 'empty'}
 			<EmptyState title="No shared variables in {place}">
-				{#snippet icon()}<Icon icon={KeyRound} text="headline" weight="regular" />{/snippet}
+				{#snippet icon()}<Icon icon={KeyRound} />{/snippet}
 				<Button variant="primary" icon={Plus} onclick={addFirst}>Add variable</Button>
 			</EmptyState>
 		{:else}

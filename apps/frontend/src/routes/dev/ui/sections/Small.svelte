@@ -57,11 +57,9 @@
 			<Divider label="or" />
 		</div>
 		<div class="flex items-center gap-3">
-			<ToneTile tone="accent" size={32}><Icon icon={KeyRound} text="body" /></ToneTile>
-			<ToneTile tone="success" solid size={40}
-				><Icon icon={Check} text="headline" weight="semibold" /></ToneTile
-			>
-			<ToneTile tone="error" size={32}><Icon icon={KeyRound} text="body" /></ToneTile>
+			<ToneTile tone="accent" size={32}><Icon icon={KeyRound} /></ToneTile>
+			<ToneTile tone="success" solid size={40}><Icon icon={Check} /></ToneTile>
+			<ToneTile tone="error" size={32}><Icon icon={KeyRound} /></ToneTile>
 			<Monogram name="Northwind" size="sm" />
 			<Monogram name="Northwind" />
 			<Monogram name="Northwind" size="lg" />

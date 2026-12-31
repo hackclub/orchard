@@ -812,7 +812,7 @@ html.motion-off *::after {
    testing: the hover still lands on the button around it, which is what the
    colour change reads from. Prop-driven `animate` is gated in JS by
    `iconAnimation()`. */
-html.motion-reduce [role='img'][aria-label] {
+html.motion-reduce div[role='img'][aria-label] {
   pointer-events: none;
 }
 

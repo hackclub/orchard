@@ -83,7 +83,7 @@
 				title="Requests aren't recorded yet"
 				description="Attack attempts appear here once access logs reach Orchard's log store."
 			>
-				{#snippet icon()}<Icon icon={ScrollText} text="headline" weight="regular" />{/snippet}
+				{#snippet icon()}<Icon icon={ScrollText} />{/snippet}
 				<Button href={ACCESS_LOGS_DOCS} target="_blank" rel="noreferrer">Set up access logs</Button>
 			</EmptyState>
 		</Widget>

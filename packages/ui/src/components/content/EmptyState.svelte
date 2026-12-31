@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { EmptyStateProps } from '../../contracts';
+  import IconBox from '../icons/IconBox.svelte';
   import { appear, vanish } from './flow';
 
   let {
@@ -14,7 +15,9 @@
 </script>
 
 <div class="empty {className}" in:appear out:vanish>
-  {#if icon}<div class="icon" aria-hidden="true">{@render icon()}</div>{/if}
+  {#if icon}<div class="icon" aria-hidden="true">
+      <IconBox size={48}>{@render icon()}</IconBox>
+    </div>{/if}
   <h3 class="title">{title}</h3>
   {#if description && !said}<p class="desc">{description}</p>{/if}
   {#if children}<div class="action">{@render children()}</div>{/if}
@@ -35,11 +38,6 @@
     display: flex;
     margin-bottom: var(--space-2);
     color: var(--text-muted);
-  }
-  .icon > :global(svg) {
-    width: 1.5rem;
-    height: 1.5rem;
-    stroke-width: 1.75;
   }
   .title {
     display: -webkit-box;

@@ -4,7 +4,16 @@ import type { Component } from 'svelte';
 import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
 import { GithubMark, Icon, SlackMark } from '../src/components/icons';
-import { ICON_PX, iconStroke, iconWeight, type IconText } from '../src/components/icons/icon';
+import {
+  boxText,
+  ICON_PX,
+  iconStroke,
+  iconWeight,
+  type IconText
+} from '../src/components/icons/icon';
+import EmptyState from '../src/components/content/EmptyState.svelte';
+import GitHostMark from '../src/components/shell/GitHostMark.svelte';
+import ToneTile from '../src/components/shell/ToneTile.svelte';
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const theme = read('../src/tokens/theme.css');
@@ -65,10 +74,53 @@ describe('Icon', () => {
     expect(svg({ 'aria-label': 'Database' })).not.toContain('aria-hidden');
   });
 
-  it.each([GithubMark, SlackMark])('draws a brand mark like any other icon', (icon) => {
+  it.each([
+    [20, 12],
+    [28, 16],
+    [44, 20],
+    [48, 24],
+    [56, 28],
+    [64, 36]
+  ])('fits a box of %spx with a %spx icon', (box, size) => {
+    expect(ICON_PX[boxText(box)]).toBe(size);
+    expect(svg({ box })).toContain(`width="${size}"`);
+    expect(svg({ box })).toContain('stroke-width="2"');
+  });
+
+  const inside = (parent: Component<any>, props: object, slot: string, icon: object) => {
+    const draw = ((renderer: unknown) =>
+      (Icon as any)(renderer, { icon: Database, ...icon })) as unknown;
+    return render(parent, { props: { ...props, [slot]: draw } }).body.match(/<svg[^>]*>/)![0];
+  };
+
+  it('takes its size from the tile it stands in', () => {
+    expect(inside(ToneTile, { size: 20 }, 'children', {})).toContain('width="12"');
+    expect(inside(ToneTile, { size: 32 }, 'children', {})).toContain('width="16"');
+    expect(inside(ToneTile, { size: 44 }, 'children', {})).toContain('width="20"');
+    expect(inside(ToneTile, { size: 44 }, 'children', { text: 'micro' })).toContain('width="12"');
+  });
+
+  it('takes its size from an empty state', () => {
+    const mark = inside(EmptyState, { title: 'No jobs' }, 'icon', {});
+    expect(mark).toContain('width="24"');
+    expect(mark).toContain('stroke-width="2"');
+  });
+
+  it.each([
+    [GithubMark, 'fill'],
+    [SlackMark, 'stroke']
+  ])('draws a brand mark in the color of the text', (icon, paint) => {
     const mark = svg({ icon, text: 'body', class: 'mine' });
     expect(mark).toContain('width="16"');
-    expect(mark).toContain('stroke="currentColor"');
+    expect(mark).toContain(`${paint}="currentColor"`);
+    expect(mark).toContain(`${paint === 'fill' ? 'stroke' : 'fill'}="none"`);
     expect(mark).toContain('ui-icon--body mine');
+  });
+
+  it('has one GitHub logo', () => {
+    const path = (html: string) => html.match(/ d="([^"]+)"/)![1];
+    expect(path(render(GitHostMark, { props: { host: 'github' } }).body)).toBe(
+      path(render(Icon as Component<any>, { props: { icon: GithubMark } }).body)
+    );
   });
 });

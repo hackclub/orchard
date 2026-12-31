@@ -89,7 +89,7 @@
           {
             "patterns": [
               {
-                "regex": "^(lucide|[a-z0-9-]*(icon|phosphor|feather|fontawesome)|@[a-z0-9-]*(icon|phosphor|tabler|fortawesome|material-symbols)[a-z0-9-]*/|@[a-z0-9-]+/[a-z0-9-]*(icon|lucide))",
+                "regex": "^(~icons/|virtual:icons/|lucide|svelte-radix|[a-z0-9-]*(icon|phosphor|feather|fontawesome)|@[a-z0-9-]*(icon|phosphor|tabler|fortawesome|material-symbols)[a-z0-9-]*/|@[a-z0-9-]+/[a-z0-9-]*(icon|lucide))",
                 "message": "Icons come from @lucide/svelte and are drawn with Icon from @orchardlabs/ui"
               }
             ]

@@ -70,7 +70,7 @@
 <div class="command" data-material="regular">
   <div class="search">
     <span class="search-icon" aria-hidden="true"
-      ><Icon icon={Search} text="title-3" weight="regular" /></span
+      ><Icon icon={Search} text="headline" weight="regular" /></span
     >
     <input
       class="field"

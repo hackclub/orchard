@@ -72,9 +72,7 @@
 				{@const busy = !!entry.port.id && busyPortId === entry.port.id}
 				<ListRow flush pinned presence title="Port {entry.port.targetPort}">
 					{#snippet leading()}
-						<ToneTile tone="neutral" solid size={32}
-							><Icon icon={EthernetPort} text="body" weight="medium" /></ToneTile
-						>
+						<ToneTile tone="neutral" solid size={32}><Icon icon={EthernetPort} /></ToneTile>
 					{/snippet}
 					{#snippet titleSuffix()}
 						<Badge>{(entry.port.protocol || 'TCP').toUpperCase()}</Badge>
@@ -146,9 +144,7 @@
 			{#if tailnet.enabled}
 				<ListRow flush pinned title="Tailscale">
 					{#snippet leading()}
-						<ToneTile tone="neutral" solid size={32}
-							><Icon icon={MonitorSmartphone} text="body" weight="medium" /></ToneTile
-						>
+						<ToneTile tone="neutral" solid size={32}><Icon icon={MonitorSmartphone} /></ToneTile>
 					{/snippet}
 					{#snippet subtitle()}
 						{#if tailnet.exposed && tailnet.host}

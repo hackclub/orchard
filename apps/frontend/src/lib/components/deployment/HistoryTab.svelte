@@ -255,15 +255,15 @@
 			{:else}
 				<ToneTile tone={tileTone(entry)} size={28}>
 					{#if entry.kind === 'pod'}
-						<Icon icon={Box} text="footnote" />
+						<Icon icon={Box} />
 					{:else if entry.kind === 'error'}
-						<Icon icon={Bug} text="footnote" />
+						<Icon icon={Bug} />
 					{:else if entry.kind === 'build' && entry.meta.buildStatus === 'failed'}
-						<Icon icon={CircleX} text="footnote" />
+						<Icon icon={CircleX} />
 					{:else if entry.kind === 'audit'}
-						<Icon icon={Settings2} text="footnote" />
+						<Icon icon={Settings2} />
 					{:else}
-						<Icon icon={GitCommitHorizontal} text="footnote" />
+						<Icon icon={GitCommitHorizontal} />
 					{/if}
 				</ToneTile>
 			{/if}
@@ -410,9 +410,9 @@
 										{#snippet tile()}
 											<ToneTile tone={tileTone(entry)} size={28}>
 												{#if entry.meta.buildStatus === 'failed'}
-													<Icon icon={CircleX} text="footnote" />
+													<Icon icon={CircleX} />
 												{:else}
-													<Icon icon={GitCommitHorizontal} text="footnote" />
+													<Icon icon={GitCommitHorizontal} />
 												{/if}
 											</ToneTile>
 										{/snippet}
@@ -469,7 +469,7 @@
 				{/if}
 			{:else}
 				<EmptyState title={emptyTitle(filter)} description={emptyHint(filter)}>
-					{#snippet icon()}<Icon icon={History} text="headline" weight="regular" />{/snippet}
+					{#snippet icon()}<Icon icon={History} />{/snippet}
 					{#if filter !== 'all'}
 						<Button variant="secondary" size="sm" onclick={() => (filter = 'all')}
 							>Show everything</Button

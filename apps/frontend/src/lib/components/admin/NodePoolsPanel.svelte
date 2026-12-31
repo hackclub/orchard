@@ -322,7 +322,7 @@
 			</Alert>
 		{:else if view === 'empty'}
 			<EmptyState title="No node pools yet">
-				{#snippet icon()}<Icon icon={Layers} text="title-3" weight="regular" />{/snippet}
+				{#snippet icon()}<Icon icon={Layers} />{/snippet}
 				<Button icon={Plus} onclick={openCreate}>New pool</Button>
 			</EmptyState>
 		{:else}

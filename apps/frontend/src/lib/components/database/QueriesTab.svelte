@@ -177,7 +177,7 @@
 			title="Query statistics need a dedicated database"
 			description="Create a dedicated database to see how long each query takes."
 		>
-			{#snippet icon()}<Icon icon={Timer} text="headline" weight="regular" />{/snippet}
+			{#snippet icon()}<Icon icon={Timer} />{/snippet}
 		</EmptyState>
 	{:else if loading && !stats}
 		<div class="loading" aria-busy="true">
@@ -190,7 +190,7 @@
 			title="Query statistics are off"
 			description="Enabling pg_stat_statements records how long every query takes and restarts the database once."
 		>
-			{#snippet icon()}<Icon icon={Timer} text="headline" weight="regular" />{/snippet}
+			{#snippet icon()}<Icon icon={Timer} />{/snippet}
 			<Button variant="primary" size="sm" loading={enabling} onclick={onEnable}>Enable</Button>
 		</EmptyState>
 	{:else}

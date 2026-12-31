@@ -124,7 +124,7 @@
 				>
 					{#snippet tile()}
 						<ToneTile tone={failed ? 'error' : progress.kind} size={28}>
-							<Icon icon={Package} text="footnote" />
+							<Icon icon={Package} />
 						</ToneTile>
 					{/snippet}
 					{#snippet title()}
@@ -163,7 +163,7 @@
 							<Avatar user={live.actor} size={28} />
 						{:else}
 							<ToneTile tone="success" size={28}>
-								<Icon icon={Package} text="footnote" />
+								<Icon icon={Package} />
 							</ToneTile>
 						{/if}
 					{/snippet}

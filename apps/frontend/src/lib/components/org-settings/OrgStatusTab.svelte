@@ -245,8 +245,7 @@
 		<List inset={false} label="Status pages">
 			{#each pages as p (p.id)}
 				<ListRow flush presence title={p.title}>
-					{#snippet leading()}<ToneTile size={32}><Icon icon={Activity} text="body" /></ToneTile
-						>{/snippet}
+					{#snippet leading()}<ToneTile size={32}><Icon icon={Activity} /></ToneTile>{/snippet}
 					{#snippet titleSuffix()}
 						{#if !p.isPublic}<Badge>Private</Badge>{/if}
 					{/snippet}

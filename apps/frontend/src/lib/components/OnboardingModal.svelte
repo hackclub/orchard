@@ -169,7 +169,7 @@
 						<div
 							class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-100 dark:bg-primary-900/30"
 						>
-							<Icon icon={User} text="title-1" weight="regular" class="text-primary-600" />
+							<Icon icon={User} box={56} class="text-primary-600" />
 						</div>
 						<h2 class="text-xl font-semibold" style="color: var(--text-default);">
 							Confirm your profile
@@ -234,12 +234,7 @@
 						<div
 							class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gray-900 dark:bg-white"
 						>
-							<Icon
-								icon={GithubMark}
-								text="title-1"
-								weight="regular"
-								class="text-white dark:text-gray-900"
-							/>
+							<Icon icon={GithubMark} box={56} class="text-white dark:text-gray-900" />
 						</div>
 						<h2 class="text-xl font-semibold" style="color: var(--text-default);">
 							Connect GitHub
@@ -251,12 +246,7 @@
 
 					{#if checkingGithub}
 						<div class="flex justify-center py-8">
-							<Icon
-								icon={Loader2}
-								text="display"
-								weight="regular"
-								class="animate-spin text-primary-600"
-							/>
+							<Icon icon={Loader2} box={64} class="animate-spin text-primary-600" />
 						</div>
 					{:else if githubLinked}
 						<div class="rounded-card bg-sunken p-4 shadow-[var(--shadow-raised)]">
@@ -265,12 +255,7 @@
 									class="flex h-10 w-10 items-center justify-center rounded-full"
 									style="background-color: color-mix(in srgb, var(--online-indicator) 15%, transparent);"
 								>
-									<Icon
-										icon={Check}
-										text="title-3"
-										weight="regular"
-										style="color: var(--success-muted);"
-									/>
+									<Icon icon={Check} box={40} style="color: var(--success-muted);" />
 								</div>
 								<div>
 									<p class="font-medium" style="color: var(--text-default);">GitHub connected</p>
@@ -294,8 +279,7 @@
 							<div class="rounded-card border border-dashed border-edge-strong p-4 text-center">
 								<Icon
 									icon={GithubMark}
-									text="display"
-									weight="regular"
+									box={64}
 									class="mx-auto"
 									style="color: var(--text-muted);"
 								/>
@@ -339,7 +323,7 @@
 						<div
 							class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary-100 dark:bg-primary-900/30"
 						>
-							<Icon icon={PartyPopper} text="display" weight="regular" class="text-primary-600" />
+							<Icon icon={PartyPopper} box={64} class="text-primary-600" />
 						</div>
 						<h2 class="text-2xl font-bold" style="color: var(--text-default);">You're all set</h2>
 						{#if organization}

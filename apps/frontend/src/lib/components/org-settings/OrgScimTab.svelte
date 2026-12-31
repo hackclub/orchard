@@ -148,8 +148,7 @@
 						/>
 					{/snippet}
 					<ListRow flush presence title={token.name} subtitle={tokenDetail(token)} actions={revoke}>
-						{#snippet leading()}<ToneTile size={32}><Icon icon={KeyRound} text="body" /></ToneTile
-							>{/snippet}
+						{#snippet leading()}<ToneTile size={32}><Icon icon={KeyRound} /></ToneTile>{/snippet}
 					</ListRow>
 				{/each}
 			</List>

@@ -127,13 +127,9 @@
 					{/snippet}
 					{#snippet leading()}
 						{#if ingress.redirectTarget}
-							<ToneTile tone="neutral" solid size={32}
-								><Icon icon={CornerUpRight} text="body" weight="medium" /></ToneTile
-							>
+							<ToneTile tone="neutral" solid size={32}><Icon icon={CornerUpRight} /></ToneTile>
 						{:else}
-							<ToneTile tone="info" solid size={32}
-								><Icon icon={Globe} text="body" weight="medium" /></ToneTile
-							>
+							<ToneTile tone="info" solid size={32}><Icon icon={Globe} /></ToneTile>
 						{/if}
 					{/snippet}
 					{#snippet subtitle()}

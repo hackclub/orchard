@@ -412,7 +412,7 @@
 			<div class="hp-stats">
 				<div class="hp-stat">
 					<div class="hp-stat-icon hp-stat-icon--workspaces">
-						<Icon icon={FolderKanban} text="headline" weight="regular" />
+						<Icon icon={FolderKanban} box={36} />
 					</div>
 					<div class="hp-stat-info">
 						<span class="hp-stat-value">{organizationWorkspaces.length}</span>
@@ -421,7 +421,7 @@
 				</div>
 				<div class="hp-stat">
 					<div class="hp-stat-icon hp-stat-icon--deployments">
-						<Icon icon={Rocket} text="headline" weight="regular" />
+						<Icon icon={Rocket} box={36} />
 					</div>
 					<div class="hp-stat-info">
 						<span class="hp-stat-value">{deploymentCount}</span>
@@ -430,7 +430,7 @@
 				</div>
 				<div class="hp-stat">
 					<div class="hp-stat-icon hp-stat-icon--databases">
-						<Icon icon={Database} text="headline" weight="regular" />
+						<Icon icon={Database} box={36} />
 					</div>
 					<div class="hp-stat-info">
 						<span class="hp-stat-value">{databaseCount}</span>
@@ -439,7 +439,7 @@
 				</div>
 				<div class="hp-stat">
 					<div class="hp-stat-icon hp-stat-icon--ingresses">
-						<Icon icon={Globe} text="headline" weight="regular" />
+						<Icon icon={Globe} box={36} />
 					</div>
 					<div class="hp-stat-info">
 						<span class="hp-stat-value">{ingressCount}</span>
@@ -468,7 +468,7 @@
 					<Reveal still={moves.still}>
 						<div class="hp-empty hp-empty--dashed">
 							<div class="hp-empty-icon">
-								<Icon icon={Sparkles} text="title-2" weight="regular" />
+								<Icon icon={Sparkles} box={48} />
 							</div>
 							{#if $selectedOrganization}
 								<h3 class="hp-empty-title">Deploy your first app</h3>
@@ -496,7 +496,7 @@
 								>
 									<div class="hp-card-top">
 										<div class="hp-card-icon" {@attach sharedPart('icon', projectPath(workspace))}>
-											<Icon icon={FolderKanban} text="headline" weight="regular" />
+											<Icon icon={FolderKanban} box={36} />
 										</div>
 										<div class="hp-card-arrow">
 											<Icon icon={ArrowRight} text="footnote" />

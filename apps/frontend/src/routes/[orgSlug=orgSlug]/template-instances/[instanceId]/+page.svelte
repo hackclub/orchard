@@ -317,12 +317,7 @@
 						tint="var(--bg-raised)"
 						onerror={() => (iconFailed = true)}
 					>
-						{#snippet fallback()}<Icon
-								icon={LayoutTemplate}
-								text="title-2"
-								weight="regular"
-								class="glyph"
-							/>{/snippet}
+						{#snippet fallback()}<Icon icon={LayoutTemplate} box={56} class="glyph" />{/snippet}
 					</IconTile>
 				</AvatarEdit>
 			{/snippet}

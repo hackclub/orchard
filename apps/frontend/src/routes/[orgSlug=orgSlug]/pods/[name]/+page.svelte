@@ -185,12 +185,7 @@
 	{#if loading}
 		<div class="flex justify-center py-12">
 			<div class="text-center">
-				<Icon
-					icon={Loader2}
-					text="display"
-					weight="regular"
-					class="mx-auto animate-spin text-primary-600"
-				/>
+				<Icon icon={Loader2} box={64} class="mx-auto animate-spin text-primary-600" />
 				<p class="mt-2 text-sm text-muted">Loading pod details…</p>
 			</div>
 		</div>

@@ -734,7 +734,7 @@
 		{:else if view === 'empty'}
 			{#if pristine}
 				<EmptyState title="No organizations yet">
-					{#snippet icon()}<Icon icon={Building2} text="title-3" weight="regular" />{/snippet}
+					{#snippet icon()}<Icon icon={Building2} />{/snippet}
 					<Button variant="primary" icon={Plus} onclick={openCreateModal}>New organization</Button>
 				</EmptyState>
 			{:else}

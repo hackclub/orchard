@@ -3042,7 +3042,7 @@
 		<div class="dep-stack">
 			{#if sseReloadPrompt || debugAlerts}
 				<div class="sse-reload-banner" role="alert" in:presence out:presence>
-					<div class="sse-reload-icon"><Icon icon={WifiOff} text="title-2" weight="regular" /></div>
+					<div class="sse-reload-icon"><Icon icon={WifiOff} box={48} /></div>
 					<div class="sse-reload-body">
 						<span class="sse-reload-title">Live updates disconnected</span>
 						<span class="sse-reload-text"

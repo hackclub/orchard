@@ -287,7 +287,7 @@
 						<div in:swap>
 							<div class="setup-step-header">
 								<div class="setup-step-icon setup-step-icon--primary">
-									<Icon icon={User} text="title-3" weight="regular" />
+									<Icon icon={User} box={40} />
 								</div>
 								<div>
 									<h2 class="setup-step-title">Confirm your profile</h2>
@@ -352,7 +352,7 @@
 						<div in:swap>
 							<div class="setup-step-header">
 								<div class="setup-step-icon setup-step-icon--github">
-									<Icon icon={GithubMark} text="title-3" weight="regular" />
+									<Icon icon={GithubMark} box={40} />
 								</div>
 								<div>
 									<h2 class="setup-step-title">Connect GitHub</h2>
@@ -366,12 +366,7 @@
 
 							{#if checkingGithub}
 								<div class="setup-loading-inline">
-									<Icon
-										icon={Loader2}
-										text="title-1"
-										weight="regular"
-										class="animate-spin text-primary-600"
-									/>
+									<Icon icon={Loader2} box={56} class="animate-spin text-primary-600" />
 								</div>
 							{:else if githubLinked}
 								<div class="setup-github-connected">
@@ -446,7 +441,7 @@
 						<div in:swap>
 							<div class="setup-step-header">
 								<div class="setup-step-icon setup-step-icon--primary">
-									<Icon icon={PartyPopper} text="title-3" weight="regular" />
+									<Icon icon={PartyPopper} box={40} />
 								</div>
 								<div>
 									<h2 class="setup-step-title">You're all set</h2>

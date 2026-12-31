@@ -102,7 +102,7 @@
 <div class="github-setup">
 	{#if loading}
 		<div class="github-loading" data-motion="progress">
-			<Icon icon={Loader2} text="title-3" weight="regular" class="animate-spin" />
+			<Icon icon={Loader2} box={40} class="animate-spin" />
 		</div>
 	{:else if !$isSuperAdmin}
 		<Card size="md" title="Connect GitHub">

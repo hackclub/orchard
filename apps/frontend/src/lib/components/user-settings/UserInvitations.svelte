@@ -46,7 +46,7 @@
 									onerror={() => (broken[invitation.id] = true)}
 								/>
 							{:else}
-								<Icon icon={Building2} text="body" />
+								<Icon icon={Building2} />
 							{/if}
 						</ToneTile>
 					{/snippet}

@@ -30,9 +30,7 @@
 </script>
 
 {#snippet media()}
-	<ToneTile tone={danger ? 'error' : 'warning'} size={44}
-		><Icon icon={Glyph} text="title-3" weight="regular" /></ToneTile
-	>
+	<ToneTile tone={danger ? 'error' : 'warning'} size={44}><Icon icon={Glyph} /></ToneTile>
 {/snippet}
 
 {#snippet markup()}

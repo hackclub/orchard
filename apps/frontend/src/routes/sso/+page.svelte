@@ -6,7 +6,7 @@
 </script>
 
 <div class="sso-redirect">
-	<Icon icon={Loader2} text="title-3" weight="regular" class="animate-spin" />
+	<Icon icon={Loader2} box={40} class="animate-spin" />
 	<p>Taking you to your sign-in page…</p>
 </div>
 

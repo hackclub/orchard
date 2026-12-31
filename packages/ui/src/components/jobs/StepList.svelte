@@ -129,7 +129,7 @@
     <div class="kinds" data-list-add in:appear {@attach group('dim')}>
       {#each KINDS as { type, label, icon: KindIcon } (type)}
         <button type="button" class="kind" onclick={() => add(type)} {@attach lift('tile')}>
-          <Icon icon={KindIcon} text="title-3" weight="regular" />
+          <Icon icon={KindIcon} box={40} />
           <span class="kind-title">{label}</span>
           {#if type === 'script'}
             <span class="langs"><code>bash</code><code>python</code><code>node</code></span>

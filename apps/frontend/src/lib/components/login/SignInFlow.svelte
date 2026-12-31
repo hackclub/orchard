@@ -495,15 +495,14 @@
 							}}
 						>
 							{#snippet leading()}<ToneTile tone="accent" size={32}
-									><Icon icon={KeyRound} text="body" /></ToneTile
+									><Icon icon={KeyRound} /></ToneTile
 								>{/snippet}
 							{#snippet trailing()}<Icon icon={ChevronRight} text="body" class="chev" />{/snippet}
 						</ListRow>
 					{/if}
 					{#if hasPassword}
 						<ListRow title="Password" onclick={() => go('password')}>
-							{#snippet leading()}<ToneTile tone="accent" size={32}
-									><Icon icon={Lock} text="body" /></ToneTile
+							{#snippet leading()}<ToneTile tone="accent" size={32}><Icon icon={Lock} /></ToneTile
 								>{/snippet}
 							{#snippet trailing()}<Icon icon={ChevronRight} text="body" class="chev" />{/snippet}
 						</ListRow>
@@ -514,8 +513,7 @@
 							subtitle="A 6-digit code, valid for 10 minutes"
 							onclick={() => sendCode()}
 						>
-							{#snippet leading()}<ToneTile tone="accent" size={32}
-									><Icon icon={Mail} text="body" /></ToneTile
+							{#snippet leading()}<ToneTile tone="accent" size={32}><Icon icon={Mail} /></ToneTile
 								>{/snippet}
 							{#snippet trailing()}<Icon icon={ChevronRight} text="body" class="chev" />{/snippet}
 						</ListRow>
@@ -647,9 +645,7 @@
 			{:else if step === 'blocked'}
 				<header class="head">
 					<div class="lead">
-						<ToneTile tone="accent" size={40}
-							><Icon icon={Sprout} text="headline" weight="regular" /></ToneTile
-						>
+						<ToneTile tone="accent" size={40}><Icon icon={Sprout} /></ToneTile>
 					</div>
 					<h1 class="title">
 						{blocked === 'signups_disabled' ? 'Sign-ups are closed' : 'Orchard is invite-only'}
@@ -668,7 +664,7 @@
 					<div class="lead">
 						<span class="pop"
 							><ToneTile tone="success" solid size={40} label="Signed in"
-								><Icon icon={Check} text="headline" weight="semibold" /></ToneTile
+								><Icon icon={Check} /></ToneTile
 							></span
 						>
 					</div>

@@ -152,7 +152,7 @@
 		title="No dedicated databases in this project"
 		description="Security reports cover the Postgres databases Orchard runs for this project."
 	>
-		{#snippet icon()}<Icon icon={Database} text="title-3" weight="regular" />{/snippet}
+		{#snippet icon()}<Icon icon={Database} />{/snippet}
 	</EmptyState>
 {:else}
 	<div class="stack">

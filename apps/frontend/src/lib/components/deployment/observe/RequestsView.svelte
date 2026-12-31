@@ -300,7 +300,7 @@
 	<Skeleton height="20rem" rounded="calc(var(--radius-card) * var(--corner-scale))" />
 {:else if error}
 	<EmptyState title="Requests aren't recorded here" description={error}>
-		{#snippet icon()}<Icon icon={Globe} text="headline" weight="regular" />{/snippet}
+		{#snippet icon()}<Icon icon={Globe} />{/snippet}
 	</EmptyState>
 {:else if rows.length === 0}
 	<EmptyState
@@ -309,7 +309,7 @@
 			? undefined
 			: 'Requests show up here as they reach the app through its domains.'}
 	>
-		{#snippet icon()}<Icon icon={Globe} text="headline" weight="regular" />{/snippet}
+		{#snippet icon()}<Icon icon={Globe} />{/snippet}
 		{#if filtered}<Button variant="secondary" size="sm" onclick={clearFilters}>Clear filters</Button
 			>{/if}
 	</EmptyState>

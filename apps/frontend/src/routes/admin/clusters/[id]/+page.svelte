@@ -360,7 +360,7 @@
 	{:else if view === 'missing'}
 		<Card size="md">
 			<EmptyState title="No cluster called {id}">
-				{#snippet icon()}<Icon icon={Server} text="title-3" weight="regular" />{/snippet}
+				{#snippet icon()}<Icon icon={Server} />{/snippet}
 				<Button href="/admin/clusters">All clusters</Button>
 			</EmptyState>
 		</Card>

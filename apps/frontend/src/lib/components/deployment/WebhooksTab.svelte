@@ -127,7 +127,7 @@
 				{#each webhookTokens as token (token.id)}
 					<ActivityRow muted={!token.lastUsedAt}>
 						{#snippet tile()}
-							<ToneTile size={28}><Icon icon={KeyRound} text="footnote" /></ToneTile>
+							<ToneTile size={28}><Icon icon={KeyRound} /></ToneTile>
 						{/snippet}
 						{#snippet title()}<span class="name">{token.label || 'Unnamed token'}</span>{/snippet}
 						{#snippet meta()}{lastUsed(token)}{/snippet}

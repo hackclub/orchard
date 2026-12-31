@@ -143,8 +143,7 @@
 	<List inset={false} label="Registry credentials">
 		{#each credentials as cred (cred.id)}
 			<ListRow flush presence title={cred.registry} subtitle={cred.username}>
-				{#snippet leading()}<ToneTile size={32}><Icon icon={KeyRound} text="body" /></ToneTile
-					>{/snippet}
+				{#snippet leading()}<ToneTile size={32}><Icon icon={KeyRound} /></ToneTile>{/snippet}
 				{#snippet actions()}
 					{#if canEdit}
 						<Button size="sm" onclick={() => openEditor(cred)}>Replace</Button>

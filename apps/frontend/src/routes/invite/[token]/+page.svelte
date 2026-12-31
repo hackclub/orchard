@@ -263,12 +263,7 @@
 		</div>
 		{#if loading}
 			<div class="text-center">
-				<Icon
-					icon={Loader2}
-					text="display"
-					weight="regular"
-					class="mx-auto animate-spin text-primary-600"
-				/>
+				<Icon icon={Loader2} box={64} class="mx-auto animate-spin text-primary-600" />
 				<p class="mt-4" style="color: var(--surface-muted);">Loading invitation…</p>
 			</div>
 		{:else if error}
@@ -278,12 +273,7 @@
 						class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full"
 						style="background-color: color-mix(in srgb, var(--error-text-color) 12%, transparent);"
 					>
-						<Icon
-							icon={AlertCircle}
-							text="title-2"
-							weight="regular"
-							style="color: var(--error-text-color);"
-						/>
+						<Icon icon={AlertCircle} box={48} style="color: var(--error-text-color);" />
 					</div>
 					<h1 class="mb-2 text-xl font-semibold" style="color: var(--text-default);">
 						Invalid invitation
@@ -299,12 +289,7 @@
 							class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full"
 							style="background-color: var(--warning-bg);"
 						>
-							<Icon
-								icon={LogOut}
-								text="title-2"
-								weight="regular"
-								style="color: var(--warning-text);"
-							/>
+							<Icon icon={LogOut} box={48} style="color: var(--warning-text);" />
 						</div>
 						<h1 class="mb-2 text-xl font-semibold" style="color: var(--text-default);">
 							No organization access
@@ -333,7 +318,7 @@
 								class="h-16 w-16 rounded-2xl object-cover"
 							/>
 						{:else}
-							<Icon icon={Building2} text="display" weight="regular" class="text-primary-600" />
+							<Icon icon={Building2} box={64} class="text-primary-600" />
 						{/if}
 					</div>
 					<h1 class="text-xl font-semibold" style="color: var(--text-default);">
@@ -441,12 +426,7 @@
 						<Reveal>
 							<Stack gap="md">
 								<div class="rounded-card border border-dashed border-edge-strong p-4 text-center">
-									<Icon
-										icon={UserPlus}
-										text="display"
-										weight="regular"
-										class="mx-auto text-primary-600"
-									/>
+									<Icon icon={UserPlus} box={64} class="mx-auto text-primary-600" />
 									<p class="mt-2 text-sm wrap-anywhere" style="color: var(--surface-muted);">
 										{#if invitation.email}
 											Sign in with <strong>{invitation.email}</strong> to accept this invitation.

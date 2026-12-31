@@ -225,12 +225,7 @@
 										class="nr-quick-icon"
 										style="background-color: color-mix(in srgb, {action.color} 12%, transparent)"
 									>
-										<Icon
-											icon={Mark}
-											text="title-3"
-											weight="regular"
-											style="color: {action.color}"
-										/>
+										<Icon icon={Mark} box={40} style="color: {action.color}" />
 									</div>
 									<div class="nr-quick-info">
 										<span class="nr-quick-label">{action.label}</span>
@@ -275,12 +270,7 @@
 						</div>
 					{:else if filteredTemplates.length === 0}
 						<div class="nr-tpl-empty">
-							<Icon
-								icon={LayoutTemplate}
-								text="title-2"
-								weight="regular"
-								style="color: var(--text-muted)"
-							/>
+							<Icon icon={LayoutTemplate} text="footnote" style="color: var(--text-muted)" />
 							<span
 								>{search.trim() ? 'No templates match your search' : 'No templates available'}</span
 							>

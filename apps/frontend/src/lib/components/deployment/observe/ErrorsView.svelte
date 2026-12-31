@@ -140,7 +140,7 @@
 
 {#if errors.error && !errors.loaded}
 	<EmptyState title="Couldn't load errors" description={errors.error}>
-		{#snippet icon()}<Icon icon={TriangleAlert} text="headline" weight="regular" />{/snippet}
+		{#snippet icon()}<Icon icon={TriangleAlert} />{/snippet}
 		<Button variant="secondary" onclick={() => errors.fetch(deploymentId, demo)}>Retry</Button>
 	</EmptyState>
 {:else if !errors.loaded}
@@ -158,7 +158,7 @@
 			? `No errors in ${windowLong}`
 			: `No ${STATUS_WORD[errors.status]} errors in ${windowLong}`}
 	>
-		{#snippet icon()}<Icon icon={CircleCheck} text="headline" weight="regular" />{/snippet}
+		{#snippet icon()}<Icon icon={CircleCheck} />{/snippet}
 		<Button variant="secondary" onclick={onOpenLogs}>Open logs</Button>
 	</EmptyState>
 {:else}

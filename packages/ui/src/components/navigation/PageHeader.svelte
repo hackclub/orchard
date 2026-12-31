@@ -73,7 +73,7 @@
           {@attach press('tint')}
           {@attach hint(() => (open ? null : collapseLabel), 'bottom')}
         >
-          <Icon icon={Ellipsis} text="title-3" weight="display" />
+          <Icon icon={Ellipsis} text="title-3" />
         </button>
         <div
           id="{id}-actions"

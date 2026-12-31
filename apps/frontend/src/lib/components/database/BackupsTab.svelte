@@ -571,7 +571,7 @@
 				title="Backups need a dedicated database"
 				description="Only dedicated Postgres databases are backed up. Create one in this project and move your data over."
 			>
-				{#snippet icon()}<Icon icon={DatabaseZap} text="headline" weight="regular" />{/snippet}
+				{#snippet icon()}<Icon icon={DatabaseZap} />{/snippet}
 				{#if database.project?.slug}
 					<Button href={`/${orgSlug}/projects/${database.project.slug}/databases/new`}>
 						New database
@@ -587,7 +587,7 @@
 					? 'Add a backup bucket for this organization to turn on backups and restores.'
 					: 'An organization admin needs to add a backup bucket before this database can be backed up.'}
 			>
-				{#snippet icon()}<Icon icon={HardDrive} text="headline" weight="regular" />{/snippet}
+				{#snippet icon()}<Icon icon={HardDrive} />{/snippet}
 				{#if canManageOrg}
 					<Button href={`/${orgSlug}/settings?tab=backups`}>Set up backup storage</Button>
 				{/if}
@@ -842,7 +842,7 @@
 							? `The first one runs on schedule: ${(describeCron(activeCron) ?? activeCron).toLowerCase()}.`
 							: 'Save a backup now, or pick a schedule above.'}
 					>
-						{#snippet icon()}<Icon icon={Archive} text="headline" weight="regular" />{/snippet}
+						{#snippet icon()}<Icon icon={Archive} />{/snippet}
 					</EmptyState>
 				</Widget>
 			{:else}
@@ -1006,11 +1006,7 @@
 							title="Never tested"
 							description="A test restores the latest backup into a throwaway copy, checks every table and deletes it."
 						>
-							{#snippet icon()}<Icon
-									icon={FlaskConical}
-									text="headline"
-									weight="regular"
-								/>{/snippet}
+							{#snippet icon()}<Icon icon={FlaskConical} />{/snippet}
 						</EmptyState>
 					</Widget>
 				{:else}

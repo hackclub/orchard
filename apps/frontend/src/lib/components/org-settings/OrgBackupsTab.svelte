@@ -95,16 +95,14 @@
 					title={backupBucket}
 					subtitle="{endpointHost} · region {backupRegion || 'auto'}"
 				>
-					{#snippet leading()}<ToneTile size={32}><Icon icon={Archive} text="body" /></ToneTile
-						>{/snippet}
+					{#snippet leading()}<ToneTile size={32}><Icon icon={Archive} /></ToneTile>{/snippet}
 				</ListRow>
 				<ListRow
 					flush
 					title={accessKeyShown ? `Access key ${accessKeyShown}` : 'No access key ID'}
 					subtitle="Secret access key set"
 				>
-					{#snippet leading()}<ToneTile size={32}><Icon icon={KeyRound} text="body" /></ToneTile
-						>{/snippet}
+					{#snippet leading()}<ToneTile size={32}><Icon icon={KeyRound} /></ToneTile>{/snippet}
 				</ListRow>
 			</List>
 		{:else}

@@ -1,10 +1,11 @@
 <script lang="ts">
-  import { ICON_PX, iconStroke, iconWeight, type IconProps } from './icon';
+  import { boxText, ICON_PX, iconBox, iconStroke, iconWeight, type IconProps } from './icon';
 
   let {
     icon,
     text = undefined,
     weight = undefined,
+    box = undefined,
     size = undefined,
     inline = false,
     class: className = '',
@@ -12,14 +13,17 @@
   }: IconProps = $props();
 
   const Mark = $derived(icon);
-  const heft = $derived(iconWeight(text, weight));
+  const held = iconBox();
+  const room = $derived(box ?? (text || size !== undefined ? undefined : held?.()));
+  const style = $derived(room === undefined ? text : boxText(room));
+  const heft = $derived(room === undefined ? iconWeight(text, weight) : (weight ?? 'regular'));
   const named = $derived(!!(rest['aria-label'] || rest['aria-labelledby']));
   const classes = $derived(
     [
       'ui-icon',
       `ui-icon--${heft === 'display' ? 'heavy' : heft}`,
       size === undefined && 'ui-icon--fit',
-      size === undefined && text && `ui-icon--${text}`,
+      size === undefined && style && `ui-icon--${style}`,
       inline && 'ui-icon--inline',
       className
     ]
@@ -32,7 +36,7 @@
   role={named ? 'img' : undefined}
   aria-hidden={named ? undefined : 'true'}
   {...rest}
-  size={size ?? ICON_PX[text ?? 'body']}
+  size={size ?? ICON_PX[style ?? 'body']}
   strokeWidth={iconStroke(heft)}
   class={classes}
 />

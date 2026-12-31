@@ -573,7 +573,7 @@
 			</div>
 		{:else if view === 'empty'}
 			<EmptyState title="No nodes synced yet">
-				{#snippet icon()}<Icon icon={Server} text="title-3" weight="regular" />{/snippet}
+				{#snippet icon()}<Icon icon={Server} />{/snippet}
 				<Button variant="primary" icon={RefreshCw} loading={syncing} onclick={syncNow}>
 					Sync nodes
 				</Button>

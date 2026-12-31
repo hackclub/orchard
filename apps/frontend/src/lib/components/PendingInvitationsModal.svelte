@@ -133,12 +133,7 @@
 					class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full"
 					style="background-color: var(--status-warning-bg);"
 				>
-					<Icon
-						icon={LogOut}
-						text="title-2"
-						weight="regular"
-						style="color: var(--status-warning);"
-					/>
+					<Icon icon={LogOut} box={48} style="color: var(--status-warning);" />
 				</div>
 				<h2 class="text-xl font-semibold" style="color: var(--text-default);">
 					No organization access
@@ -160,7 +155,7 @@
 				<div
 					class="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-100 dark:bg-primary-900/30"
 				>
-					<Icon icon={UserPlus} text="title-3" weight="regular" class="text-primary-600" />
+					<Icon icon={UserPlus} box={40} class="text-primary-600" />
 				</div>
 				<div>
 					<h2 class="font-semibold" style="color: var(--text-default);">Pending invitations</h2>
@@ -188,7 +183,7 @@
 										class="h-12 w-12 rounded-xl object-cover"
 									/>
 								{:else}
-									<Icon icon={Building2} text="title-2" weight="regular" class="text-primary-600" />
+									<Icon icon={Building2} box={48} class="text-primary-600" />
 								{/if}
 							</div>
 							<div class="min-w-0 flex-1">

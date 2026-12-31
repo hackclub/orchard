@@ -104,7 +104,7 @@
 
 {#if events.error && !events.loaded}
 	<EmptyState title="Couldn't load events" description={events.error}>
-		{#snippet icon()}<Icon icon={TriangleAlert} text="headline" weight="regular" />{/snippet}
+		{#snippet icon()}<Icon icon={TriangleAlert} />{/snippet}
 		<Button variant="secondary" onclick={refresh}>Retry</Button>
 	</EmptyState>
 {:else if !events.loaded}
@@ -121,7 +121,7 @@
 	</List>
 {:else if events.items.length === 0}
 	<EmptyState title="No crashes or Kubernetes warnings">
-		{#snippet icon()}<Icon icon={CircleCheck} text="headline" weight="regular" />{/snippet}
+		{#snippet icon()}<Icon icon={CircleCheck} />{/snippet}
 		<Button variant="secondary" loading={events.loading} onclick={refresh}>Check again</Button>
 	</EmptyState>
 {:else}
@@ -131,7 +131,7 @@
 			{@const expanded = open === row.key}
 			<ListRow title={d.title} onclick={() => toggle(row)} selected={expanded}>
 				{#snippet leading()}
-					<ToneTile tone={d.tone} size={32}><Icon icon={d.icon} text="body" /></ToneTile>
+					<ToneTile tone={d.tone} size={32}><Icon icon={d.icon} /></ToneTile>
 				{/snippet}
 				{#snippet subtitle()}
 					<span class="parts">{d.parts.join(' · ')}</span>

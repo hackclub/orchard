@@ -19,8 +19,7 @@
   {#if media}
     <div class="media">{@render media()}</div>
   {:else if Mark}
-    <span class="icon" data-tone={tone} aria-hidden="true"
-      ><Icon icon={Mark} text="title-2" weight="regular" /></span
+    <span class="icon" data-tone={tone} aria-hidden="true"><Icon icon={Mark} text="title-2" /></span
     >
   {/if}
   <div class="copy">

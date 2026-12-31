@@ -185,9 +185,7 @@
 					>
 						{#snippet leading()}
 							<ToneTile size={32}>
-								{#if isOrg}<Icon icon={Building2} text="body" />{:else}<GitHostMark
-										host="github"
-									/>{/if}
+								{#if isOrg}<Icon icon={Building2} />{:else}<GitHostMark host="github" />{/if}
 							</ToneTile>
 						{/snippet}
 						{#snippet actions()}

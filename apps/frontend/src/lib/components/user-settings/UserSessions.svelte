@@ -100,10 +100,9 @@
 						<ListRow flush presence title={session.deviceName || 'Unknown device'}>
 							{#snippet leading()}
 								<ToneTile size={32}>
-									{#if isMobile(session.deviceName)}<Icon
-											icon={Smartphone}
-											text="body"
-										/>{:else}<Icon icon={Monitor} text="body" />{/if}
+									{#if isMobile(session.deviceName)}<Icon icon={Smartphone} />{:else}<Icon
+											icon={Monitor}
+										/>{/if}
 								</ToneTile>
 							{/snippet}
 							{#snippet titleSuffix()}

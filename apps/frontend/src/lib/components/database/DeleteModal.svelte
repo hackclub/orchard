@@ -25,7 +25,7 @@
 
 <Dialog bind:open size="sm" title={`Delete "${databaseName}"?`} onclose={onCancelDelete}>
 	<div class="modal-icon-danger">
-		<Icon icon={AlertTriangle} text="title-3" weight="regular" />
+		<Icon icon={AlertTriangle} box={40} />
 	</div>
 	<p class="modal-desc">
 		{#if recoverable}

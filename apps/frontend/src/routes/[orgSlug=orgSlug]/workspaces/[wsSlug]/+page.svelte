@@ -535,9 +535,7 @@
 		{#if !workspace.projects?.length}
 			<Reveal still={moves.still}>
 				<div class="ws-empty-card">
-					<span style:color="var(--surface-muted)"
-						><Icon icon={FolderKanban} text="display" weight="regular" /></span
-					>
+					<span style:color="var(--surface-muted)"><Icon icon={FolderKanban} box={64} /></span>
 					<p>No projects yet</p>
 					<div class="mt-2">
 						<Button variant="primary" icon={Plus} href="/{orgSlug}/workspaces/{wsSlug}/projects/new"
@@ -567,7 +565,7 @@
 						>
 							<div class="ws-project-card-top">
 								<div class="ws-project-icon">
-									<Icon icon={FolderKanban} text="title-2" weight="regular" />
+									<Icon icon={FolderKanban} box={48} />
 								</div>
 								<div class="ws-project-deploy-badge">
 									<span class="ws-project-deploy-count">

@@ -135,7 +135,7 @@
 		<Swap key={volumes.length === 0}>
 			{#if volumes.length === 0}
 				<EmptyState title="No volumes">
-					{#snippet icon()}<Icon icon={HardDrive} text="headline" weight="regular" />{/snippet}
+					{#snippet icon()}<Icon icon={HardDrive} />{/snippet}
 					<Button variant="secondary" icon={Plus} onclick={addVolume}>Add volume</Button>
 				</EmptyState>
 			{:else}

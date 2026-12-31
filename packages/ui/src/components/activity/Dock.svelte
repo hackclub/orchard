@@ -48,9 +48,7 @@
           {:else if item.image}
             <span class="shown" in:appear out:vanish><img src={item.image} alt="" /></span>
           {:else if Glyph}
-            <span class="shown" in:appear out:vanish
-              ><Icon icon={Glyph} text="title-1" weight="regular" /></span
-            >
+            <span class="shown" in:appear out:vanish><Icon icon={Glyph} box={56} /></span>
           {/if}
         </span>
         {#if item.badge}<span class="tag"><Badge tone="accent">{item.badge}</Badge></span>{/if}

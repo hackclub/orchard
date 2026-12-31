@@ -259,8 +259,7 @@
 					title={rule.channel.name}
 					subtitle={`${rule.mode === 'mute' ? 'Muted for' : 'Gets'} ${summarize(rule)}`}
 				>
-					{#snippet leading()}<ToneTile size={32}><Icon icon={Glyph} text="body" /></ToneTile
-						>{/snippet}
+					{#snippet leading()}<ToneTile size={32}><Icon icon={Glyph} /></ToneTile>{/snippet}
 					{#snippet titleSuffix()}
 						{#if rule.inherited}<Badge>{sourceLabel(rule)}</Badge>{/if}
 						{#if !rule.enabled || !rule.channel.enabled}

@@ -88,13 +88,7 @@
 		</div>
 	{:else if !page || !overall}
 		<div class="sp-empty">
-			<Icon
-				icon={Loader2}
-				text="title-3"
-				weight="regular"
-				class="animate-spin"
-				data-motion="progress"
-			/>
+			<Icon icon={Loader2} box={40} class="animate-spin" data-motion="progress" />
 		</div>
 	{:else}
 		<header class="sp-head" {@attach motionStagger({ index: 0, from: { y: 8 } })}>

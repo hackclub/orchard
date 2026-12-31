@@ -212,7 +212,7 @@
 							{@attach stateEcho(() => st?.status ?? (rule.enabled ? 'on' : 'off'))}
 						>
 							<ToneTile size={32} tone={st ? meta.kind : 'neutral'}
-								><Icon icon={BellRing} text="body" /></ToneTile
+								><Icon icon={BellRing} /></ToneTile
 							>
 						</span>
 					{/snippet}

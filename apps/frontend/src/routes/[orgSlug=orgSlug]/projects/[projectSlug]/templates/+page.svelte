@@ -266,7 +266,7 @@
 		{#if filteredTemplates.length === 0}
 			<Reveal still={moves.still}>
 				<EmptyState title="No templates found">
-					{#snippet icon()}<Icon icon={LayoutTemplate} text="title-1" weight="regular" />{/snippet}
+					{#snippet icon()}<Icon icon={LayoutTemplate} />{/snippet}
 				</EmptyState>
 			</Reveal>
 		{:else}
@@ -283,7 +283,7 @@
 						>
 							<div class="tpl-card-top">
 								<div data-tile class="tpl-card-icon">
-									<Icon icon={Mark} text="title-3" weight="regular" />
+									<Icon icon={Mark} box={44} />
 								</div>
 								<div class="tpl-card-top-right">
 									{#if template.category}

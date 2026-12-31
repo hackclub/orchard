@@ -61,7 +61,7 @@
 
 {#if mode === 'checking'}
 	<div class="setup-boot" data-motion="progress">
-		<Icon icon={Loader2} text="title-3" weight="regular" class="animate-spin" />
+		<Icon icon={Loader2} box={40} class="animate-spin" />
 	</div>
 {:else if mode === 'instance'}
 	<InstanceSetup />

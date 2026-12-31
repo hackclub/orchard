@@ -293,7 +293,7 @@
 		<Swap key={empty ? 'empty' : 'editor'}>
 			{#if empty}
 				<EmptyState title="No variables yet">
-					{#snippet icon()}<Icon icon={KeyRound} text="headline" weight="regular" />{/snippet}
+					{#snippet icon()}<Icon icon={KeyRound} />{/snippet}
 					<div class="empty-actions">
 						<Button variant="primary" icon={Plus} onclick={addFirst}>Add variable</Button>
 						{#if picks.length > 0}

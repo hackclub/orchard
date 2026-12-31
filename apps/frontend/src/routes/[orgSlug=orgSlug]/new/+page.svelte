@@ -339,7 +339,7 @@
 					title="No templates match “{query.trim()}”"
 					description="Try a name like Ghost or Postgres, or start from a repo or an image."
 				>
-					{#snippet icon()}<Icon icon={LayoutTemplate} text="title-2" weight="regular" />{/snippet}
+					{#snippet icon()}<Icon icon={LayoutTemplate} />{/snippet}
 				</EmptyState>
 			{/if}
 		{:else}

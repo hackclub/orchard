@@ -154,7 +154,7 @@
 						}}
 					>
 						{#snippet leading()}
-							<ToneTile tone="neutral" size={32}><Icon icon={copy.icon} text="body" /></ToneTile>
+							<ToneTile tone="neutral" size={32}><Icon icon={copy.icon} /></ToneTile>
 						{/snippet}
 						{#snippet actions()}
 							<Button

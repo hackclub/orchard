@@ -99,7 +99,7 @@
 				title="No databases yet"
 				description="Spin up Postgres or Redis next to your app in a few seconds."
 			>
-				{#snippet icon()}<Icon icon={Box} text="headline" weight="regular" />{/snippet}
+				{#snippet icon()}<Icon icon={Box} />{/snippet}
 				<Button variant="primary" size="sm" icon={Plus}>New database</Button>
 			</EmptyState>
 		</Card>
