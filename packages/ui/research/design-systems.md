@@ -12,7 +12,7 @@ Orchard's parts are fine. Its screens lack an order: headers take the first thir
 2. **Data starts within 160 px of the top**, or 200 under a second row of tabs. The title is a plain row, not a card. App, Observe starts at 318 today.
 3. **One thing leads.** One hero value at 32 px or one main list. Everything else is 20 px or less.
 4. **Rows for collections, cards for units.** Orchard's own list view of Your apps is the closest thing we have to the target, so the overview pattern is built on it.
-5. **A number gets a scale.** A limit makes it a meter, time makes it a line, three of a kind make it bars, and past states make it a strip.
+5. **A number gets a scale.** A limit makes it a meter, time makes it a line, three of a kind make it bars, and past states make it a strip that is grey where all went well.
 6. **Colour means something is wrong or changing.** Healthy things keep a small dot and a quiet grey word, and a healthy screen has less than 2% of its pixels coloured.
 
 The full rules are [C-1 to C-12](#rules), the sizes are [below them](#sizes), and [five patterns](#patterns) show them drawn. [Which screens break this](#which-screens-break-this) goes through ours.
@@ -253,15 +253,15 @@ What separates the screens that work from the ones that don't.
 
 **Data as shapes.** Each shape answers one question, so the question picks the shape:
 
-| Question                          | Shape                                | Size                              | Seen in                       |
-| --------------------------------- | ------------------------------------ | --------------------------------- | ----------------------------- |
-| How close to the limit is it?     | Meter under the value                | 4 high, full width                | Coolify, orchard's Nodes      |
-| Is it going up?                   | Sparkline beside the value           | 24 high, 16 in a 32 px row        | Coolify, App Store Connect    |
-| Which one is the largest?         | Grey bar behind the row or in a cell | row height, or 64 by 4            | Vercel, Railway, Coolify      |
-| What is it made of?               | One proportion bar                   | 8 to 12 high                      | Railway usage, GitHub Pulse   |
-| Has it been fine?                 | Strip of equal ticks                 | 24 high, 5 wide, 3 apart          | Vercel status, orchard's Jobs |
-| When does it go wrong, and where? | Heat strip, one line per item        | 18 high, up to 5 steps of one hue | our own choice                |
-| Is it up?                         | Dot and a word                       | 8                                 | Fly, Coolify                  |
+| Question                          | Shape                                        | Size                              | Seen in                       |
+| --------------------------------- | -------------------------------------------- | --------------------------------- | ----------------------------- |
+| How close to the limit is it?     | Meter under the value                        | 4 high, full width                | Coolify, orchard's Nodes      |
+| Is it going up?                   | Sparkline beside the value                   | 24 high, 16 in a 32 px row        | Coolify, App Store Connect    |
+| Which one is the largest?         | Grey bar behind the row or in a cell         | row height, or 64 by 4            | Vercel, Railway, Coolify      |
+| What is it made of?               | One proportion bar                           | 8 to 12 high                      | Railway usage, GitHub Pulse   |
+| Has it been fine?                 | Strip of equal ticks, grey unless one failed | 24 high, 5 wide, 3 apart          | Vercel status, orchard's Jobs |
+| When does it go wrong, and where? | Heat strip, one line per item                | 18 high, up to 5 steps of one hue | our own choice                |
+| Is it up?                         | Dot and a word                               | 8                                 | Fly, Coolify                  |
 
 **Number hierarchy.** App Store Connect uses about 40, 26 and 13. Railway uses one size and ranks by tone, white then grey. Both work. What fails is one size and one tone for everything. The unit is always smaller or greyer than its value: "5.31 requests/s" in a single weight, as Railway's tiles have it, is harder to read than it needs to be.
 
@@ -275,20 +275,20 @@ What separates the screens that work from the ones that don't.
 
 The evidence column says where a rule comes from. "Ours" is a judgement that the research supports but didn't measure.
 
-| Rule                               | Value                                                                                                                                                                                                                                                                                                                                                                                                              | Evidence                                                                  |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
-| **C-1** One grid                   | 12 columns, 16 between, inside the page gutter, at most 1344 wide and centred beyond that. Splits: 12, 8+4, 6+6, 4+4+4 and 5+7. Settings use 3+7 with 2 left empty. One left edge on every page                                                                                                                                                                                                                    | Atlassian (12 and 16), 1344 is our widest page today; the splits are ours |
-| **C-2** Data first                 | The first row, chart or value starts at most 160 px from the top of the app, or 200 when the page has a second row of tabs. Title and actions share one row of 32, then tabs. No card around a title                                                                                                                                                                                                               | Whitespace is the top complaint; 160 and 200 are ours                     |
-| **C-3** One hero                   | Exactly one per screen: a 32 px value with its chart, the main list, or the chosen item beside its list. It takes 7 or more columns, and no other value is 32. When something is failing, the failure comes first. Settings and forms have no hero                                                                                                                                                                 | Railway usage, Stocks, App Store Connect                                  |
-| **C-4** A value outranks its label | A value is larger or heavier than its label. The unit is 13 or smaller and muted                                                                                                                                                                                                                                                                                                                                   | Apple's charting guidance, Coolify (20 over 11)                           |
-| **C-5** Rows for collections       | Anything that can grow is a list or a table in one container. A card holds one unit with at least two facts or a chart. Four equal tiles never open a page                                                                                                                                                                                                                                                         | GitHub, Linear, Coolify's own rules; "cards in cards"                     |
-| **C-6** Numbers become shapes      | See [the thresholds](#when-a-number-becomes-a-shape)                                                                                                                                                                                                                                                                                                                                                               | Vercel, Coolify, Railway                                                  |
-| **C-7** Rows show activity         | A row for something that runs carries a shape of what it's doing: a sparkline, a bar or a strip                                                                                                                                                                                                                                                                                                                    | Railway traces; missing in Render and Fly                                 |
-| **C-8** A fact appears once        | One place, one unit. A count that only repeats the length of a list below it goes. So does a column that says the same in every row. Three repeats are allowed: an alert that adds the cause and an action, a group header that sums up rows it can hide, and a chosen row in its own detail                                                                                                                       | Fly, Coolify's environment table; the exceptions are ours                 |
-| **C-9** Colour marks exceptions    | Under 2% of pixels coloured on a healthy screen. Every state has a word: muted when healthy, in the status hue when not. Meters are neutral until 70% (disk 80%), then amber, and red from 90%. A chart with one series is neutral. Series that are a status take the status hue, or grey when normal. Unlike series side by side keep today's fixed colours. News is neutral, and a switch that is on stays green | Measured share; Coolify's thresholds; R-COLOR-6                           |
-| **C-10** Peers share baselines     | Cards in one row have the same header height, so charts start at the same y. A header never wraps: shorten the text                                                                                                                                                                                                                                                                                                | Ours, from Database, Observe                                              |
-| **C-11** One title size            | 24/32 on every page                                                                                                                                                                                                                                                                                                                                                                                                | Linear and Coolify 24                                                     |
-| **C-12** Nothing is cut            | A table drops its least useful column before it cuts one                                                                                                                                                                                                                                                                                                                                                           | R-MEASURE-17                                                              |
+| Rule                               | Value                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Evidence                                                                  |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| **C-1** One grid                   | 12 columns, 16 between, inside the page gutter, at most 1344 wide and centred beyond that. Splits: 12, 8+4, 6+6, 4+4+4 and 5+7. Settings use 3+7 with 2 left empty. One left edge on every page                                                                                                                                                                                                                                                                                                               | Atlassian (12 and 16), 1344 is our widest page today; the splits are ours |
+| **C-2** Data first                 | The first row, chart or value starts at most 160 px from the top of the app, or 200 when the page has a second row of tabs. Title and actions share one row of 32, then tabs. No card around a title                                                                                                                                                                                                                                                                                                          | Whitespace is the top complaint; 160 and 200 are ours                     |
+| **C-3** One hero                   | Exactly one per screen: a 32 px value with its chart, the main list, or the chosen item beside its list. It takes 7 or more columns, and no other value is 32. When something is failing, the failure comes first. Settings and forms have no hero                                                                                                                                                                                                                                                            | Railway usage, Stocks, App Store Connect                                  |
+| **C-4** A value outranks its label | A value is larger or heavier than its label. The unit is 13 or smaller and muted                                                                                                                                                                                                                                                                                                                                                                                                                              | Apple's charting guidance, Coolify (20 over 11)                           |
+| **C-5** Rows for collections       | Anything that can grow is a list or a table in one container. A card holds one unit with at least two facts or a chart. Four equal tiles never open a page                                                                                                                                                                                                                                                                                                                                                    | GitHub, Linear, Coolify's own rules; "cards in cards"                     |
+| **C-6** Numbers become shapes      | See [the thresholds](#when-a-number-becomes-a-shape)                                                                                                                                                                                                                                                                                                                                                                                                                                                          | Vercel, Coolify, Railway                                                  |
+| **C-7** Rows show activity         | A row for something that runs carries a shape of what it's doing: a sparkline, a bar or a strip                                                                                                                                                                                                                                                                                                                                                                                                               | Railway traces; missing in Render and Fly                                 |
+| **C-8** A fact appears once        | One place, one unit. A count that only repeats the length of a list below it goes. So does a column that says the same in every row. Three repeats are allowed: an alert that adds the cause and an action, a group header that sums up rows it can hide, and a chosen row in its own detail                                                                                                                                                                                                                  | Fly, Coolify's environment table; the exceptions are ours                 |
+| **C-9** Colour marks exceptions    | Under 2% of pixels coloured on a healthy screen. Every state has a word: muted when healthy, in the status hue when not. A healthy tick in a strip is the same neutral grey as a bar, and only a failed one is red. Meters are neutral until 70% (disk 80%), then amber, and red from 90%. A chart with one series is neutral. Series that are a status take the status hue, or grey when normal. Unlike series side by side keep today's fixed colours. News is neutral, and a switch that is on stays green | Measured share; Coolify's thresholds; R-COLOR-6                           |
+| **C-10** Peers share baselines     | Cards in one row have the same header height, so charts start at the same y. A header never wraps: our own words get shorter, and names follow [the rule for long names](#long-names)                                                                                                                                                                                                                                                                                                                         | Ours, from Database, Observe                                              |
+| **C-11** One title size            | 24/32 on every page                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Linear and Coolify 24                                                     |
+| **C-12** Nothing is cut            | No text is clipped at an edge. A table drops its least useful column before it shortens one. Only names that people type may end in "…", as [below](#long-names)                                                                                                                                                                                                                                                                                                                                              | R-MEASURE-17                                                              |
 
 ### Sizes
 
@@ -340,18 +340,18 @@ Figures are tabular wherever they stack or change. Muted text keeps a contrast o
 
 ### When a number becomes a shape
 
-| Situation                                | Do this                                                          |
-| ---------------------------------------- | ---------------------------------------------------------------- |
-| One value with a limit                   | Add a meter at once. "52% of 4 GB", never "2.1 GB, 52%, 4 GB"    |
-| One value that changes over time         | Add a sparkline at once                                          |
-| Up to 3 values in a card                 | One leads and two support it                                     |
-| A 4th value in a card                    | Switch to a table, or to one chart with a legend                 |
-| 3 or more values of one kind             | Bars on one shared scale, sorted                                 |
-| Parts of a total                         | One proportion bar with a legend                                 |
-| 5 or more past results                   | A strip, newest at the right                                     |
-| 3 or more items over the same time       | Heat strip, or small charts with one shared scale                |
-| Average, minimum, maximum for a series   | Show "now" beside the title. The rest goes in the full-size view |
-| A count under 10 that nothing depends on | Words in a sentence: "5 users, 2 organizations"                  |
+| Situation                                | Do this                                                                                                                            |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| One value with a limit                   | Add a meter at once. "52% of 4 GB", never "2.1 GB, 52%, 4 GB"                                                                      |
+| One value that changes over time         | Add a sparkline at once                                                                                                            |
+| Up to 3 values in a card                 | One leads and two support it                                                                                                       |
+| A 4th value in a card                    | Switch to a table, or to one chart with a legend                                                                                   |
+| 3 or more values of one kind             | Bars on one shared scale, sorted                                                                                                   |
+| Parts of a total                         | One proportion bar with a legend                                                                                                   |
+| 5 or more past results                   | A strip, newest at the right: neutral grey ticks, red for a failure, an outline for no data. As many as fit, 41 in a 4 column card |
+| 3 or more items over the same time       | Heat strip for at most 5 items, or small charts with one shared scale                                                              |
+| Average, minimum, maximum for a series   | Show "now" beside the title. The rest opens under the chart from a visible "Figures" button                                        |
+| A count under 10 that nothing depends on | Words in a sentence: "5 users, 2 organizations"                                                                                    |
 
 - As a check on a whole screen: at least one shape for every three numbers. Orchard's Nodes page has 34 and 14 and reads calmly. App, Observe has 46 and 3 and doesn't. The ratio is ours, taken from those two.
 - No row of values above the charts that plot them. The value lives in its chart's header (C-8).
@@ -359,19 +359,59 @@ Figures are tabular wherever they stack or change. Muted text keeps a contrast o
 - Every chart shows its current value in words beside the title, so nobody has to hover (R-CHART-13).
 - Age is relative in a row ("7 h ago"). The exact time is in the tooltip.
 
+### Many results and many items
+
+- **Few results**: one tick each, for deploys and job runs. Older ones than fit are on the page the strip opens.
+- **More results than ticks**: each tick is an equal slice of time. Checks every minute are 1,440 a day, so with 41 ticks a slice is 35 minutes. A slice takes its worst result, so one failure in it makes it red. The words above count results, not slices: "2 of 1,440 failed, 3 h ago". Its tooltip gives the time and the count.
+- **Heat strips**: the 5 worst items, worst first, then "All 214 routes", which opens the full list. 32 slices in 8 columns, 16 on a phone, each the sum of its time.
+- **Ranked lists**: 5 rows and the same kind of button.
+- **Alerts**: always one row of 48 px, however many things fail. One failure shows its name, cause and action. Several show "7 apps are failing", the first two names and "Show failing", which filters the list under it. The first data stays within C-2 in an outage.
+
+### Long names
+
+App, project, domain, branch and commit names belong to people, so they can't be rewritten. They stay on one line and end in "…", with the full name in a tooltip on hover, focus and a long press. Test them with the names in R-STATE-4.
+
+The title row gives up room in this order, and the actions never move:
+
+1. Age, commit and branch go to a second line, whatever the window's width. The first data then starts 24 lower, still within C-2.
+2. The address ends in "…", but keeps 160 px. Then it joins the second line.
+3. The project in the breadcrumb ends in "…", at 80 px or more.
+4. The app name ends in "…" last, at 200 px or more. On a phone it has a line of its own and the actions go below it.
+
+In a row the address gives way first, then the name. The state word and the numbers never do.
+
+### When there is no data
+
+A failed fetch must never look like a calm zero. Every hero, shape and list has these states, in the same box, so nothing moves (R-STATE-1):
+
+| State                          | Hero value and chart                                                                           | Meter, line or strip in a card or row                              | List                                                                      |
+| ------------------------------ | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| Loading, first time            | Skeleton of the value and an empty plot                                                        | Skeleton of the same size                                          | Skeleton rows of the real height (R-STATE-2)                              |
+| Loading again                  | The old data stays, with a quiet progress mark after 300 ms (R-STATE-3)                        | The old data stays                                                 | The old rows stay                                                         |
+| Nothing yet, such as a new app | No number. One sentence and the next step: "No requests yet" and "Add a domain"                | "No data yet" in muted text, no line and no empty meter            | One sentence and the action that adds the first item                      |
+| Really zero                    | "0", and the line drawn at zero (R-CHART-12)                                                   | "0" with its line                                                  | n/a                                                                       |
+| Failed or timed out            | "Couldn't load requests" and "Try again" in the plot. The other cards keep working             | "Not available" with a warning icon, never 0 and never a flat line | The same sentence and button in the list's place. Rows already shown stay |
+| Stale                          | The last value turns muted and says "as of 23:41". The line ends there and the gap stays empty | The same words in the tooltip, and the value muted                 | "Updated 12 min ago" and "Refresh" above the rows                         |
+| Paused by the person           | "Paused at 23:41" beside the time range, and Pause becomes "Resume"                            | As stale                                                           | n/a                                                                       |
+| Filter finds nothing           | n/a                                                                                            | n/a                                                                | "Nothing matches" and "Clear filter"                                      |
+
+- An empty page still has its hero: the sentence and its one action take the hero's place.
+- A row whose state is unknown says "Unknown" in muted text with a grey dot. It's never "Running".
+- When several cards fail for one reason, one alert says it once and the cards only say "Not available".
+
 ### Patterns
 
-All five are drawn at 1440 on the C-1 grid, with invented data. Corners, shadows and buttons are placeholders: two other tasks decide those. No feature goes away in any of them. Each pattern lists where today's controls and facts go.
+All five are drawn at 1440 on the C-1 grid, with invented data. Corners, shadows and buttons are placeholders: two other tasks decide those. No feature is meant to go away. Each pattern lists where today's controls and facts go, read from the screens and their source, and says what is new. If something isn't listed, it stays as it is.
 
 Each drawing was checked against C-1 to C-12:
 
 | Pattern         | First data                    | Hero                         | Numbers / shapes | Coloured |
 | --------------- | ----------------------------- | ---------------------------- | ---------------- | -------- |
 | Overview        | 80 px                         | The list, 8 columns          | 23 / 12          | 0.4%     |
-| Resource detail | 120 px                        | Requests at 32, 8 columns    | 16 / 12          | 1.1%     |
-| List and detail | 120 px                        | The chosen deploy, 7 columns | 12 / 10          | 0.8%     |
-| Monitoring      | 188 px, with two rows of tabs | Requests at 32, 8 columns    | 16 / 7           | 1.3%     |
-| Settings        | 120 px                        | None, by C-3                 | 0 / 0            | 0.3%     |
+| Resource detail | 120 px                        | Requests at 32, 8 columns    | 20 / 12          | 0.3%     |
+| List and detail | 120 px                        | The chosen deploy, 7 columns | 11 / 9           | 0.8%     |
+| Monitoring      | 188 px, with two rows of tabs | Requests at 32, 8 columns    | 32 / 19          | 0.9%     |
+| Settings        | 120 px                        | None, by C-3                 | 0 / 0            | 0.2%     |
 
 #### Overview
 
@@ -385,18 +425,18 @@ This is today's list view with its faults fixed, in one container instead of fiv
 - CPU over all apps is a new, optional card. Its value is 20 px, since the list is the hero.
 - On a phone a row is 44 px and keeps the dot, icon, name, word and age. Under the name, only a failing row shows its address. A project header takes two lines, the name and then owner and counts, so neither is cut. The side column goes underneath.
 
-| Today                                  | In the pattern                                                                                                                                |
-| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cards and List switch                  | Same place, now with words. Cards stays a view of its own, and which one opens first is still the person's last choice                        |
-| Fold a project                         | The arrow on its 44 px header. What someone folded is remembered, as today                                                                    |
-| Project icon, name, owner, counts, age | On the header, in that order                                                                                                                  |
-| "1 failing", "All running"             | On the header, as the sum of rows that may be folded away                                                                                     |
-| Add to a project, open a project       | "New" and "Open" on the header, always visible. Today they're icons that show on hover                                                        |
-| App or database icon, address          | On the row. A database says its engine there instead of "app" or "0"                                                                          |
-| Needs attention                        | The alert row on top, with the cause and "Open logs". It's absent when nothing is wrong, and it lists each failing app when there are several |
-| Recent builds                          | Side column, with the newest build and its phases first and a state word on every row                                                         |
-| Visit, Restart and the menu on a card  | Stay on cards. The list gains them too, in a "more" menu at the end of each row that is always visible                                        |
-| Search, New                            | Same place                                                                                                                                    |
+| Today                                  | In the pattern                                                                                                                                                 |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cards and List switch                  | Same place, now with words. Cards stays a view of its own, and which one opens first is still the person's last choice                                         |
+| Fold a project                         | The arrow on its 44 px header. What someone folded is remembered, as today                                                                                     |
+| Project icon, name, owner, counts, age | On the header, in that order                                                                                                                                   |
+| "1 failing", "All running"             | On the header, as the sum of rows that may be folded away                                                                                                      |
+| Add to a project, open a project       | "New" and "Open" on the header, always visible. Today they're icons that show on hover                                                                         |
+| App or database icon, address          | On the row. A database says its engine there instead of "app" or "0"                                                                                           |
+| Needs attention                        | The alert row on top, with the cause and "Open logs". It's absent when nothing is wrong, and stays one row when [many apps fail](#many-results-and-many-items) |
+| Recent builds                          | Side column, with the newest build and its phases first and a state word on every row                                                                          |
+| Visit, Restart and the menu on a card  | Stay on cards. The list gains them too, in a "more" menu at the end of each row that is always visible                                                         |
+| Search, New                            | Same place                                                                                                                                                     |
 
 #### Resource detail
 
@@ -405,56 +445,78 @@ This is today's list view with its faults fixed, in one container instead of fiv
 - Name, state and address share one row without a card. The first card starts at 120.
 - Requests lead with a 32 px value. CPU, memory and errors support it at 17, each with a line, and with a meter when there's a limit.
 - The log comes second. When the app is failing, the log and the chart change places.
-- Pods are rows with two meters each. Checks and deploys are strips, and the words above them say how many failed and when, so red is never alone.
+- Pods are rows with two meters each, and a row opens the pod.
+- Checks and deploys are new here, as strips. Healthy ticks are grey, and the words above say how many failed and when, so red is never alone.
 
-| Today                                                                             | In the pattern                                                                                             |
-| --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Breadcrumb, state, Production, address with "+4", branch, commit, age             | The title row. Under 1280 the branch, commit and age go to a second line                                   |
-| "Set up 2", Restart, Redeploy, the menu                                           | Right end of the title row                                                                                 |
-| All eight tabs                                                                    | Unchanged, in the same order                                                                               |
-| CPU, memory, errors, Details, All errors                                          | The Usage card                                                                                             |
-| Log: pod picker, Pause, Shell, Options, Full screen, filter, Wrap, Copy, Download | All in the log card's two header rows                                                                      |
-| Pods, replica stepper, checks, deploys                                            | The Pods card                                                                                              |
-| Announcements                                                                     | One neutral row at the bottom with their number and "Show all". One that affects this app moves to the top |
+| Today                                                                    | In the pattern                                                                                             |
+| ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| Breadcrumb, state, Production, address with "+4", branch, commit, age    | The title row, which makes room as in [long names](#long-names)                                            |
+| "Set up 2", Restart, Redeploy, the menu                                  | Right end of the title row                                                                                 |
+| All eight tabs                                                           | Unchanged, in the same order                                                                               |
+| CPU, memory, errors, Details, All errors                                 | The Usage card                                                                                             |
+| Log: pod picker, Pause, Shell, display options, Full screen              | First header row of the log card                                                                           |
+| Log: filter, "100 lines", filter options, Wrap, Copy, Download           | Second header row, with the number of lines inside the filter field                                        |
+| Marks for warnings and errors beside the log's scroll bar                | Same place, not drawn                                                                                      |
+| Pods, replica stepper                                                    | The Pods card                                                                                              |
+| A pod's state, its version during a deploy, "Logs" on the pod being read | On its row. A failing pod says its reason in red, such as "Out of memory", and its restarts: "4×"          |
+| Opening a pod: uptime, CPU, memory, restarts, last exit                  | The row opens the same sheet as today                                                                      |
+| Logs, Before crash, Shell                                                | Buttons in that sheet                                                                                      |
+| Copy pod name, Pod details, Delete pod                                   | The menu in that sheet                                                                                     |
+| Announcements                                                            | One neutral row at the bottom with their number and "Show all". One that affects this app moves to the top |
 
 #### List and detail
 
-![List and detail: nine two-line deploys in 5 columns, and the chosen one in 7 with its phases as one bar and its log](assets/pattern-list-detail.svg)
+![List and detail: the live deploy with its actions, then seven two-line deploys in 5 columns, and the chosen one in 7 with its phases as one bar and its log](assets/pattern-list-detail.svg)
 
 - Use it when people compare neighbours or step through them: deploys, job runs, errors, audit entries.
-- Every row has a state word, "Live", "Done" or "Failed", and only "Live" and "Failed" are coloured.
+- Every row has a state word, "Live", "Done" or "Failed". "Done" is muted, "Live" is black and heavier, and only "Failed" has a colour.
 - The bar at the right of each row is the duration, on one scale. The slow deploy is visible without reading a digit.
 - Clone, install and build are one proportion bar. The failed part is red and says "Build failed".
 - Under 1024 the list fills the page, and a row opens the detail as its own page.
 
-| Today                                                | In the pattern         |
-| ---------------------------------------------------- | ---------------------- |
-| Filter by Deploys, Everything, Changes, Pods, Errors | Above the list         |
-| Author, commit, branch, age                          | On the row             |
-| Roll back, Build logs                                | In the detail's header |
+| Today                                                     | In the pattern                                                                                                                                                              |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Filter by Deploys, Everything, Changes, Pods, Errors      | Above the list                                                                                                                                                              |
+| Author, commit, branch, age                               | On the row. The commit still links to GitHub                                                                                                                                |
+| Card for the current release                              | The first row, pinned above the others: the live deploy with its actions. While a new version builds or has failed, that one is pinned above it with its timer or its error |
+| Verdict on a deploy, such as "Errors and speed unchanged" | In place of the commit on its row, red when it got worse, and in the detail                                                                                                 |
+| "Copy a link to this deploy", for a deploy with a verdict | Pinned row and the detail's header                                                                                                                                          |
+| Roll back                                                 | On the pinned row it goes to the previous release. In the detail of any older release it goes to that one. A failed build has none, as in the drawing                       |
+| Logs of a deploy, Build logs                              | The detail shows them at once, and the button opens the full view                                                                                                           |
+| Folded runs of the same kind, "Older"                     | Same place in the list, not drawn                                                                                                                                           |
+| Webhooks, for apps from a Docker image                    | A card under the list and the detail, 12 columns wide                                                                                                                       |
 
 #### Monitoring dashboard
 
-![Monitoring: one row of controls, then requests in 8 columns beside the error rate, three smaller charts and a heat strip per route](assets/pattern-monitoring.svg)
+![Monitoring: one row of controls, requests in 8 columns beside the error rate, response time beside the slowest and busiest routes, errors per route, and four folded groups](assets/pattern-monitoring.svg)
 
-- Two levels: requests beside the error rate answer "is it fine", and three equal charts show the causes.
+- Two levels: requests beside the error rate answer "is it fine", and the rows under them say where it isn't.
+- All five groups stay. Four are drawn closed to fit the page; all start open, as today. A closed group sums itself up in one line, so nobody has to open it to see that it's fine.
 - Requests are the hero at 32 px. Every other value is 20, in its own chart's header. There's no strip of values on top, because it would say each of them twice.
 - Normal traffic is grey. Only 4xx and 5xx have a hue, and the legend names each with its value.
-- The heat strip counts errors at the right of each row and says what darker means.
+- "Routes throwing errors" gains a heat strip, which says when each route failed. Its share of failed requests stays at the right.
 - One time range for the page and one shared cross-hair ([metrics.md](metrics.md)). Deploys are dotted lines across every chart.
 
 **The chart-type control** is one quiet button in each chart's header, always visible, 28 px high. It says the current type and opens a menu with an icon and a word for each. One labelled button is quieter than the three icons there now, and nobody has to find it by hovering. On touch it's the same button with a 44 px target, and the menu opens as a sheet. Each chart keeps its own choice, as today.
 
-| Today                                                                  | In the pattern                                                               |
-| ---------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| Metrics, Logs, Requests, Errors, Events                                | Second row of tabs                                                           |
-| Total or By pod, time range with its steps, Zoom out, Pause, Copy link | Same row, at the right                                                       |
-| Folding groups                                                         | "Traffic and errors" and "Response and resources"                            |
-| Line, Area, Bars per chart                                             | The labelled button                                                          |
-| Add note, CSV, image, link                                             | The "more" menu beside it                                                    |
-| "Measured at Traefik"                                                  | Same place, at the right of the group title                                  |
-| Info icon on each chart                                                | First entry of the "more" menu                                               |
-| Average, minimum, maximum, now per series                              | "Now" in the legend. The full table is in the full-size view, one click away |
+| Today                                                                                                     | In the pattern                                                                                                           |
+| --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Metrics, Logs, Requests, Errors, Events                                                                   | Second row of tabs                                                                                                       |
+| Total or By pod, time range with its steps, Zoom out, Pause, Copy link                                    | Same row, at the right                                                                                                   |
+| Findings above the charts, with View deploy, Show, Copy link, dismiss                                     | One alert row under the controls, "3 findings" and "Show all" when there are more. Absent in the drawing                 |
+| Traffic and errors: Requests, Error rate, Response time                                                   | 8, 4 and 4 columns                                                                                                       |
+| Traffic and errors: Slowest routes, Busiest routes, Routes throwing errors, Most frequent errors          | 4, 4, 8 and 4 columns                                                                                                    |
+| Resources: CPU, CPU throttling, Memory, Network, Pods by memory, Disk                                     | CPU, Memory and Network at 4 each, then CPU throttling, Pods by memory and Disk at 4 each                                |
+| Pods: Restarts and out-of-memory kills, Waiting containers by reason, Pods not ready, Kubernetes warnings | Two rows of 6+6                                                                                                          |
+| Logs: Error and warning lines, Latest errors                                                              | 4 and 8 columns. A row still opens the lines around it                                                                   |
+| Deploys: Deploys, Build time, Queue wait, Where build time goes                                           | Two rows of 6+6                                                                                                          |
+| Deploy marks, incident bands, drag to zoom                                                                | In every plot, as today                                                                                                  |
+| Chart type per chart: lines, areas, stacked, bars or a ranked list, whichever it offers                   | The labelled button                                                                                                      |
+| Info icon on each panel                                                                                   | Beside its title                                                                                                         |
+| "Measured at Traefik"                                                                                     | Same place, at the right of the group title                                                                              |
+| Table under each chart: now, average or total, minimum and maximum per series                             | "Now" goes in the legend. "Figures" opens the same table under the chart, and stays open once chosen. Nothing is removed |
+
+"Figures" and the one-line summaries are new. Observe has no full-size view and no menu for notes, CSV, image or link; those exist only in the chart card of `packages/ui`. If Observe moves to that card, they come with it, but this pattern doesn't need them.
 
 #### Settings
 
@@ -465,12 +527,14 @@ This is today's list view with its faults fixed, in one container instead of fiv
 - The app's title row and tabs stay on top, as on its other tabs. No identity card.
 - On a phone the section list is its own page and controls go under their labels.
 
-| Today                                            | In the pattern                         |
-| ------------------------------------------------ | -------------------------------------- |
-| Sections in groups: App, Reliability, Admin      | The list at the left                   |
-| Source with Change                               | The first card                         |
-| Build method, what was detected, the five fields | The second card                        |
-| Discard and Save                                 | The last row of the card they apply to |
+| Today                                                                                               | In the pattern                                                                                    |
+| --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Sections in groups: App, Reliability, Admin                                                         | The list at the left, with Notifications under Reliability when the app has it                    |
+| Source with Change, and the image settings for apps from an image                                   | The first card                                                                                    |
+| Build method, what was detected, the five fields                                                    | The second card                                                                                   |
+| Discard and Save                                                                                    | The last row of the card they apply to                                                            |
+| Builder, for apps from GitHub: Build from repository root, Fast builder                             | The third card. Persistent build cache and super builds join it for the people who see them today |
+| Every other section: Resources, Storage, Health checks, Deploy behavior, Notifications, Danger zone | Its own cards in the same 7 columns                                                               |
 
 ### What to avoid
 
@@ -484,7 +548,7 @@ This is today's list view with its faults fixed, in one container instead of fiv
 | Four equal tiles over a chart                              | The recognisable template, and it has no focal point                                                          | C-3, C-5  |
 | Equal weight for everything                                | "uncurated density … everything screams at the same volume"                                                   | C-3       |
 | Cards in cards                                             | 9 against 4                                                                                                   | C-5       |
-| Large areas of green                                       | Healthy things shout, and the one red thing is lost                                                           | C-9       |
+| Large areas of green, healthy ticks included               | Healthy things shout, and the one red thing is lost                                                           | C-9       |
 | A dot without a word                                       | Colour alone can't be read by everyone, and a word costs 50 px                                                | R-COLOR-6 |
 | Smaller type to fit more                                   | No measured product does it. Lower the row instead                                                            | Density   |
 
@@ -513,25 +577,27 @@ Suggested order: the shared page header (C-2, C-11) first, since it fixes the mo
 
 ## Which screens break this
 
-All shots are 1440 by 900 in the light theme, from orchard's mock data and the docs app on 2026-12-31. First data is how far the first row, chart or value sits from the top of the app. Numbers are values on the first screen, axis ticks and table cells included, ages and log lines left out; shapes are charts, meters, bars and strips. Blue marks match the numbers below each picture. Clipping, depth and button alignment belong to two other tasks; they're listed here only where they break composition.
+All shots are 1440 by 900 in the light theme, from orchard's mock data and the docs app on 2026-12-31. First data is how far the first row, chart or value sits from the top of the app. Numbers are values on the first screen, axis ticks and table cells included, ages and log lines left out; shapes are charts, meters, bars and strips. Counts on tabs are left out too. A row names C-2 above 160 px, or above 200 with a second row of tabs, and C-6 when it has more than three numbers per shape. Blue marks match the numbers below each picture. Clipping, depth and button alignment belong to two other tasks; they're listed here only where they break composition.
 
-| Screen                                                                | First data | Numbers / shapes     | What breaks                                                                         | Rules          |
-| --------------------------------------------------------------------- | ---------- | -------------------- | ----------------------------------------------------------------------------------- | -------------- |
-| App, Observe                                                          | 318 px     | 46 / 3               | Value smaller than its title, 20 table figures under 2 charts                       | C-2, C-4, C-6  |
-| Usage, and `/screens/usage`                                           | 248 px     | 12 / 9               | Four equal tiles, no focal point, a card around the title                           | C-2, C-3, C-5  |
-| Your apps, Cards, and `/screens/your-apps`                            | 104 px     | 14 / 4               | Every project and app in a card, one failure stated three times                     | C-5, C-8       |
-| Your apps, List                                                       | 104 px     | 19 / 9               | Close to the target. Small names, no word on healthy rows, lines that don't line up | R-COLOR-6, C-7 |
-| App, Overview, and `/screens/app`                                     | 242 px     | 10 / 4, plus the log | A healthy log is the focal point, the error rate is the smallest thing              | C-3, C-9       |
-| Database, Overview                                                    | 232 px     | 10 / 7, plus the log | Same focal point problem, disk use stated three ways                                | C-3, C-8       |
-| Database, Observe                                                     | 344 px     | 39 / 6               | A wrapped header pushes one chart 32 px below its neighbours                        | C-2, C-10      |
-| Admin, Overview                                                       | 360 px     | 4 / 0                | Four cards for four small numbers, a card around the title                          | C-2, C-5, C-6  |
-| Jobs, and `/screens/jobs`                                             | 88 px      | 0 / 3                | A third title size and a second left edge                                           | C-1, C-11      |
-| Admin, Nodes                                                          | 308 px     | 34 / 14              | Closest to the target. Only the header breaks it                                    | C-2            |
-| `/screens/members`                                                    | 328 px     | 0 / 0                | The last column is cut in the preview frame                                         | C-12           |
-| `/screens/database`, `/screens/logs`                                  | 260 px     | 0 / 0, plus the log  | Header card, tabs and a filter row before the first line                            | C-2, C-3       |
-| `/screens/job`                                                        | 184 px     | 0 / 0                | Two half-width cards that hold one short line each                                  | C-5            |
-| `/screens/project`                                                    | 360 px     | 0 / 0                | A 248 px banner above the tabs, and tabs that scroll sideways                       | C-2, C-9       |
-| `/screens/org-settings`, `/screens/user-settings`, `/screens/new-app` | n/a        | 0 / 0                | A 96 px identity card repeated on every section                                     | C-2            |
+| Screen                                            | First data               | Numbers / shapes     | What breaks                                                                                                                        | Rules                               |
+| ------------------------------------------------- | ------------------------ | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| App, Observe                                      | 318 px                   | 46 / 3               | Late start, no chart leads, value smaller than its title, 20 table figures under 2 charts                                          | C-2, C-3, C-4, C-6                  |
+| Usage, and `/screens/usage`                       | 248 px, docs 260         | 12 / 9               | Late start, four equal tiles, no focal point, a card around the title, each share said twice                                       | C-1, C-2, C-3, C-5, C-8             |
+| Your apps, Cards, and `/screens/your-apps`        | 104 px                   | 14 / 4               | Every project and app in a card, one failure stated three times, few shapes, a 32 px title                                         | C-1, C-5, C-6, C-8, C-11            |
+| Your apps, List                                   | 104 px                   | 19 / 9               | Close to the target. Small names, no word on healthy rows, lines that don't line up, one failure stated three times, a 32 px title | C-1, C-7, C-8, C-9, C-11            |
+| App, Overview, and `/screens/app`                 | 242 px, docs 255         | 10 / 4, plus the log | Late start, a healthy log is the focal point, the error rate has little weight, coloured news                                      | C-1, C-2, C-3, C-9                  |
+| Database, Overview                                | 232 px                   | 10 / 7, plus the log | Late start, same focal point problem, disk use stated three ways                                                                   | C-1, C-2, C-3, C-8                  |
+| Database, Observe                                 | 344 px                   | 39 / 6               | Late start, no chart leads, a wrapped header pushes one chart 32 px below its neighbours, tables repeat the header's value         | C-2, C-3, C-6, C-8, C-10            |
+| Admin, Overview                                   | 360 px                   | 4 / 0                | Late start, four equal cards for four small numbers, a card around the title                                                       | C-1, C-2, C-3, C-5, C-6             |
+| Jobs, and `/screens/jobs`                         | 88 px                    | 0 / 3                | A third title size, a second left edge, a card for every job, green ticks                                                          | C-1, C-5, C-9, C-11                 |
+| Admin, Nodes                                      | 308 px                   | 34 / 14              | Closest to the target. Only the header and the section list's width break it                                                       | C-1, C-2                            |
+| `/screens/members`                                | 328 px                   | 0 / 0                | Late start, and the last column is cut in the preview frame                                                                        | C-1, C-2, C-12                      |
+| `/screens/database`                               | 260 px                   | 3 / 0, plus the log  | Header card, tabs and a filter row before the first line, the log leads while all is well, disk use as two bare numbers            | C-2, C-3, C-6, C-8                  |
+| `/screens/logs`                                   | 278 px, two rows of tabs | 0 / 0, plus the log  | Header card, two rows of tabs and a filter row before the first line. The log leading is right here                                | C-2                                 |
+| `/screens/job`                                    | 184 px                   | 0 / 0                | Late start, two half-width cards that hold one short line each, cards in a card, a 20 px title                                     | C-2, C-5, C-11                      |
+| `/screens/project`                                | 360 px                   | 0 / 0                | A 248 px banner above the tabs, tabs cut at the edge, rows without activity, one failure stated three times, a 32 px title         | C-1, C-2, C-7, C-8, C-9, C-11, C-12 |
+| `/screens/org-settings`, `/screens/user-settings` | 220 px                   | 2 / 0, 2 / 0         | A 96 px identity card repeated on every section, which causes the late start                                                       | C-1, C-2                            |
+| `/screens/new-app`                                | 136 px                   | 0 / 0                | No identity card, but a 32 px title and its own side column                                                                        | C-1, C-11                           |
 
 `/screens/sign-in` and `/screens/setup` hold one task each and have nothing to compose; the density rules don't apply to them.
 
@@ -543,7 +609,7 @@ The same three splits recur across screens. The side column starts at x = 1110 o
 
 1. Three stacked rows of controls: identity card, tabs, sub-tabs with the time range. The first chart starts at 318 px, 35% down the screen.
 2. "12/s" is 13 px and its label "Requests" is 15 px. The answer is quieter than the question.
-3. Average, minimum, maximum and now for four series are 16 figures, all visible by default. Show "now" and put the rest behind the full-size view.
+3. Average, minimum, maximum and now for four series are 16 figures, all visible by default. Show "now" in the legend and open the rest under the chart with a "Figures" button.
 4. Three icons for the chart type repeat in every card header, louder than the value beside them. One quiet button that says "Area" does the same job and stays visible, on touch as well.
 
 ### Usage
@@ -553,6 +619,8 @@ The same three splits recur across screens. The side column starts at x = 1110 o
 1. A 104 px card holds the word "Usage" and three counts. As a plain title row it takes 32.
 2. CPU, memory, pods and services have the same size, weight and shape. CPU is the one that runs out first here, at 21%, but nothing says so. Each tile also says its share twice, as text and as a meter.
 3. About 240 px stay empty while there's no line over time anywhere on the page.
+
+`/screens/usage` was compared and shows the same faults 1 and 2: the 104 px title card and the four equal tiles. It has less empty space.
 
 The "By project" bars are right: sorted, one hue, the name inside the bar.
 
@@ -588,6 +656,8 @@ In the docs preview the tray falls to one column (1), so four resources fill the
 2. The error rate is the figure people open this page for, and it has the smallest card and no line.
 3. Three announcements in amber, green and blue are the only large areas of colour. None is about this app, and green here means "news", not "healthy".
 
+`/screens/app` was compared and shows fault 1: the healthy log is the biggest thing, under a header card that is just as tall. Its error rate does have a line and a card of normal height, and it has no announcements, so 2 and 3 are orchard's alone.
+
 ### Database
 
 ![Database overview with three marked problems](assets/orchard-db-overview.webp)
@@ -600,6 +670,14 @@ In the docs preview the tray falls to one column (1), so four resources fill the
 
 1. "5.53 GB of 20.00 GB · 28%" doesn't fit beside its title and wraps, so this chart starts 32 px below its two neighbours. "28% of 20 GB" fits.
 2. A table with one row under every chart repeats the value in the header.
+
+![Docs database screen with three marked problems](assets/docs-database.webp)
+
+1. The header card and the tabs take 160 px before anything about the database's health.
+2. "20GB disk" and "4915 MB of data" are one fact in two units, without a meter.
+3. A row of nine controls comes before the first line.
+
+`/screens/logs` shares 1 and 3, with a second row of tabs between them, so its card starts at 278.
 
 ### Admin
 
@@ -620,6 +698,40 @@ In the docs preview the tray falls to one column (1), so four resources fill the
 1. The title is 20 px here, 24 on details and 32 on Your apps, and the page starts at x = 388 instead of 308.
 2. Three jobs in three cards of 72 to 100 px. As two-line rows of 56 they take 168.
 3. Worth keeping: the run strip. It tells the history of ten runs without a single number.
+
+`/screens/jobs` was compared and shows faults 1 and 2: a 20 px title, a left edge at 568 where Your apps and Project have 576, and three jobs in cards of 112 to 140 px. Its strips have green ticks for runs that went well, as orchard's do; C-9 makes them grey.
+
+### Job
+
+![Docs job screen with three marked problems](assets/docs-job.webp)
+
+1. Back link, title, description and tabs are four rows before the first card. The title is 20 px.
+2. Two half-width cards hold one short line each: the latest run and the next one. As two rows in one card they'd take the space of one, and the next run could sit in the title row.
+3. Two steps are bordered cards inside a card. Rows with a number do the same.
+
+### Project
+
+![Docs project screen with three marked problems](assets/docs-project.webp)
+
+1. A 248 px banner comes before the tabs, so the first app starts at 360. It's also the largest area of colour on the page, and it's decoration. The picture can stay as the project's icon in the title row.
+2. The tabs don't fit: "Templates" is cut at the edge and scrolls sideways beside a search field that could be shorter.
+3. "worker" is failing in the banner, in its row and here.
+
+Six apps are rows here, not cards, which is right. None shows what it's doing, though (C-7).
+
+### Settings and new app
+
+![Docs organization settings with two marked problems](assets/docs-org-settings.webp)
+
+1. A 96 px identity card is on top of every section, so the first setting starts at 220. Name and plan belong in the title row, and the rest on a section of its own.
+2. The section list is 194 px wide and the settings 584. By C-1 they're 3 and 7 columns.
+
+`/screens/user-settings` was compared and has the same card, size and columns.
+
+![Docs new app screen with two marked problems](assets/docs-new-app.webp)
+
+1. The title is 32 px, where 24 does.
+2. The side column is 288 px, as on Your apps, not 4 columns. The form itself starts at 136, which is fine, and it has no identity card.
 
 ### Members
 
