@@ -1,17 +1,7 @@
 <script lang="ts">
-	import { group } from '@orchardlabs/ui/motion';
 	import { onMount } from 'svelte';
 	import { apiFetch, instanceChecklist } from '$lib/stores';
-	import {
-		Card,
-		Metric,
-		SetupChecklist,
-		Skeleton,
-		SectionTitle,
-		Swap,
-		EmptyState
-	} from '@orchardlabs/ui';
-	import { Stack } from '$lib/components/ui';
+	import { SetupChecklist, Skeleton, Swap, EmptyState } from '@orchardlabs/ui';
 
 	interface Stats {
 		userCount: number;
@@ -27,11 +17,16 @@
 
 	const SAMPLE: Stats = { userCount: 10, orgCount: 4, projectCount: 12, deploymentCount: 30 };
 
-	const metricsOf = (stats: Stats) => [
-		{ label: 'Users', value: stats.userCount, href: '/admin/users' },
-		{ label: 'Organizations', value: stats.orgCount, href: '/admin/organizations' },
-		{ label: 'Projects', value: stats.projectCount, href: undefined },
-		{ label: 'Apps', value: stats.deploymentCount, href: undefined }
+	const count = (value: number, one: string, many: string) =>
+		`${value.toLocaleString()} ${value === 1 ? one : many}`;
+	const factsOf = (stats: Stats) => [
+		{ text: count(stats.userCount, 'user', 'users'), href: '/admin/users' },
+		{
+			text: count(stats.orgCount, 'organization', 'organizations'),
+			href: '/admin/organizations'
+		},
+		{ text: count(stats.projectCount, 'project', 'projects'), href: undefined },
+		{ text: count(stats.deploymentCount, 'app', 'apps'), href: undefined }
 	];
 
 	async function loadStats() {
@@ -56,15 +51,34 @@
 	onMount(loadStats);
 </script>
 
-{#snippet tiles(stats: Stats)}
-	<div class="metrics" {@attach group('dim')}>
-		{#each metricsOf(stats) as metric (metric.label)}
-			<Card href={metric.href}>
-				<Metric label={metric.label} value={metric.value.toLocaleString()} />
-			</Card>
+{#snippet facts(stats: Stats)}
+	<p class="facts">
+		{#each factsOf(stats) as fact (fact.text)}
+			{#if fact.href}
+				<a data-lift="text" href={fact.href}>{fact.text}</a>
+			{:else}
+				<span>{fact.text}</span>
+			{/if}
 		{/each}
-	</div>
+	</p>
 {/snippet}
+
+<Swap key={loading ? 'loading' : error ? 'error' : 'stats'}>
+	{#if loading}
+		<span class="sr-only" role="status">Loading instance stats</span>
+		<Skeleton>{@render facts(SAMPLE)}</Skeleton>
+	{:else if error}
+		<EmptyState
+			kind="error"
+			size="sm"
+			title="Couldn't load instance stats"
+			description={error}
+			onretry={loadStats}
+		/>
+	{:else if stats}
+		{@render facts(stats)}
+	{/if}
+</Swap>
 
 <SetupChecklist
 	items={$instanceChecklist}
@@ -73,30 +87,21 @@
 	doneTitle="This instance is fully set up"
 />
 
-<Stack gap="sm">
-	<SectionTitle title="What is running here" />
-	<Swap key={loading ? 'loading' : error ? 'error' : 'stats'}>
-		{#if loading}
-			<span class="sr-only" role="status">Loading instance stats</span>
-			<Skeleton>{@render tiles(SAMPLE)}</Skeleton>
-		{:else if error}
-			<EmptyState
-				kind="error"
-				size="sm"
-				title="Couldn't load instance stats"
-				description={error}
-				onretry={loadStats}
-			/>
-		{:else if stats}
-			{@render tiles(stats)}
-		{/if}
-	</Swap>
-</Stack>
-
 <style>
-	.metrics {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-		gap: var(--gap-row);
+	.facts {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-1) var(--space-4);
+		margin: 0;
+		color: var(--text-muted);
+		font-size: var(--text-callout);
+		line-height: var(--lh-callout);
+		font-variant-numeric: tabular-nums;
+	}
+	.facts a {
+		color: inherit;
+		text-decoration: underline;
+		text-decoration-color: var(--border-default);
+		text-underline-offset: 2px;
 	}
 </style>

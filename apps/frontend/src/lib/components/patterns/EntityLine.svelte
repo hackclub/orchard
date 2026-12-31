@@ -35,7 +35,9 @@
 
 	const KIND_ICON = { deployment: Box, database: Database, job: Timer };
 	const KindIcon = $derived(KIND_ICON[kind]);
-	const loud = $derived(status.kind === 'error' || status.kind === 'progress');
+	const loud = $derived(
+		status.kind === 'error' || status.kind === 'progress' || status.kind === 'warning'
+	);
 	let scrub = $state<number | null>(null);
 	const reading = $derived(traffic ? trafficReading(traffic, scrub) : null);
 </script>
@@ -46,14 +48,14 @@
 		><Icon icon={KindIcon} text="footnote" /></span
 	>
 	<span class="name" {@attach tip(() => name)} {@attach sharedPart('name', href)}>{name}</span>
-	{#if loud}<span class="state state--{status.kind}">{status.label}</span>{/if}
-	<span class="detail">{detail ?? ''}</span>
-	{#if traffic}
-		<span class="traffic">
+	<span class={['state', loud && `state--loud status--${status.kind}`]}>{status.label}</span>
+	<span class="detail" {@attach tip(() => detail)}>{detail ?? ''}</span>
+	<span class="reading">
+		{#if traffic}
 			<span class="spark"
 				><Sparkline
 					values={traffic.values}
-					height={12}
+					height={16}
 					tone="neutral"
 					interactive
 					onscrub={(i) => (scrub = i)}
@@ -62,9 +64,11 @@
 			<span class="num num--traffic" style:min-width="{reading?.width}ch">
 				{#if reading?.scrubbing}{reading.text}{:else}<NumberRoll value={traffic.label} />{/if}
 			</span>
-		</span>
-	{:else if metrics}<span class="num">{metrics}</span>{/if}
-	{#if updatedAt}<span class="when"><RelativeTime date={updatedAt} /></span>{/if}
+		{:else if metrics}<span class="num">{metrics}</span>{/if}
+	</span>
+	<span class="when"
+		>{#if updatedAt}<RelativeTime date={updatedAt} />{/if}</span
+	>
 </a>
 
 <style>
@@ -72,12 +76,13 @@
 		display: flex;
 		align-items: center;
 		gap: var(--gap-row);
-		height: var(--control-sm);
-		padding: 0 var(--control-pad-sm);
+		min-height: var(--row-menu);
+		padding: 0 var(--space-3);
 		border-radius: var(--radius-control);
 		corner-shape: var(--corner-capsule);
 		color: var(--text-default);
 		font-size: var(--text-caption);
+		line-height: var(--lh-caption);
 		text-decoration: none;
 		--motion-also: background-color var(--fade-color) var(--curve-out);
 	}
@@ -98,55 +103,83 @@
 	.num,
 	.when {
 		white-space: nowrap;
-		text-box: trim-both cap alphabetic;
 	}
 	.name {
-		min-width: 0;
-		overflow-x: clip;
+		flex: 0 1 clamp(6rem, 22cqi, 11rem);
+		min-width: 3rem;
+		overflow: hidden;
 		text-overflow: ellipsis;
+		font-size: var(--text-callout);
+		line-height: var(--lh-callout);
+		font-weight: var(--weight-medium);
 	}
 	.state {
-		flex-shrink: 0;
-		font-size: var(--text-caption);
+		flex: 0 0 4.25rem;
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
-	.state--error {
-		color: var(--red-9);
+	.state:not(.state--loud) {
+		color: var(--text-muted);
 	}
-	.state--progress {
-		color: var(--amber-9);
+	.state--loud {
+		font-weight: var(--weight-semibold);
 	}
 	.detail {
-		flex: 1;
+		flex: 1 1 0;
 		min-width: 0;
 		overflow: hidden;
 		text-overflow: ellipsis;
-		color: var(--text-faint);
-		padding-block: var(--space-1);
-		margin-block: calc(var(--space-1) * -1);
+		color: var(--text-muted);
 	}
-	.traffic {
+	.reading {
 		display: inline-flex;
 		align-items: center;
+		justify-content: flex-end;
 		gap: var(--gap-related);
-		flex-shrink: 0;
+		flex: 0 0 7.5rem;
+		min-width: 0;
 	}
 	.spark {
-		width: 3rem;
+		flex: 0 0 3rem;
 	}
 	.num,
 	.when {
-		flex-shrink: 0;
-		color: var(--text-faint);
-		font-size: var(--text-caption);
+		color: var(--text-muted);
 		font-variant-numeric: tabular-nums;
 		--rond: var(--rond-data);
+	}
+	.num {
+		flex: 1 1 auto;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		text-align: right;
 	}
 	.num--traffic {
 		display: inline-flex;
 		justify-content: flex-end;
 	}
 	.when {
-		min-width: 3.25rem;
+		flex: 0 0 4.25rem;
 		text-align: right;
+	}
+	@container (max-width: 40rem) {
+		.reading {
+			display: none;
+		}
+	}
+	@container (max-width: 30rem) {
+		.name {
+			flex: 1 1 0;
+		}
+		.state {
+			flex: 0 0 auto;
+		}
+		.detail {
+			display: none;
+		}
+		.when {
+			flex-basis: auto;
+		}
 	}
 </style>

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
 	import { createQuery } from '@tanstack/svelte-query';
-	import { ArrowLeft, Square } from '@lucide/svelte';
+	import { Square } from '@lucide/svelte';
 	import {
 		apiFetch,
 		toasts,
@@ -14,19 +14,18 @@
 	import {
 		Alert,
 		Button,
-		Card,
 		EmptyState,
 		LiveDuration,
+		PageHeader,
+		PageLayout,
 		Skeleton,
 		StepPipeline,
-		tip,
-		Icon
+		tip
 	} from '@orchardlabs/ui';
 	import { JobStatusBadge, RunStepLogs } from '$lib/components/jobs';
 	import { formatRelativeTime } from '$lib/utils/format';
 	import type { JobRun } from '$lib/types/jobs';
 	import type { PageData } from './$types';
-	import '$lib/components/jobs/jobs.css';
 	import '../../job-page.css';
 
 	let { data } = $props<{ data: PageData }>();
@@ -138,81 +137,84 @@
 	<title>{run ? `${run.jobName ?? 'Run'} #${run.number}` : 'Run'} · Orchard</title>
 </svelte:head>
 
-{#snippet view(run: JobRun)}
-	<div class="job-run-header">
-		<div class="job-page-header-main">
-			<a
-				href="/{orgSlug}/jobs/{jobId}?tab=runs"
-				class="jobs-back-link"
-				data-lift="text"
-				{@attach tip(() => run.jobName ?? undefined)}
-			>
-				<Icon icon={ArrowLeft} text="footnote" />
-				<span class="jobs-back-label">{run.jobName ?? 'Job'}</span>
-			</a>
-			<div class="job-run-title-row">
-				<h1 class="job-page-title">Run #{run.number}</h1>
-				<JobStatusBadge status={run.status} />
-			</div>
-			<div class="job-run-meta">
+{#snippet head(run: JobRun)}
+	<PageHeader
+		title="Run #{run.number}"
+		back={{ label: run.jobName ?? 'Job', href: `/${orgSlug}/jobs/${jobId}?tab=runs` }}
+		collapse={false}
+	>
+		{#snippet badge()}<JobStatusBadge status={run.status} />{/snippet}
+		{#snippet meta()}
+			<span class="flex flex-wrap items-baseline gap-x-3 text-callout text-muted">
 				<span>{triggerLabel(run)}</span>
-				{#if run.startedAt}<span>started {relTime(run.startedAt)}</span>{/if}
-				<LiveDuration startedAt={run.startedAt} finishedAt={run.finishedAt} />
-			</div>
-		</div>
-		{#if runActive}
-			<Button icon={Square} variant="danger" loading={canceling} onclick={cancelRun}>
-				Cancel run
-			</Button>
-		{/if}
-	</div>
-
-	{#if run.errorMessage}
-		<div class="job-run-error">
-			<Alert tone="error">{run.errorMessage}</Alert>
-		</div>
-	{/if}
-
-	<Card>
-		<StepPipeline
-			expandable
-			bind:expanded
-			steps={(run.steps ?? []).map((s) => ({
-				stepOrder: s.stepOrder,
-				name: s.name,
-				type: s.type,
-				summary: s.command ?? s.resolvedImage ?? '',
-				runStep: s
-			}))}
-		>
-			{#snippet detail(step)}
-				{#if step.runStep && !['pending', 'skipped'].includes(step.runStep.status)}
-					<RunStepLogs
-						{runId}
-						stepOrder={step.stepOrder}
-						running={step.runStep.status === 'running'}
-					/>
-					{#if step.runStep.exitCode != null || step.runStep.reason}
-						<p class="job-run-step-meta">
-							{#if step.runStep.exitCode != null}exit code {step.runStep.exitCode}{/if}
-							{#if step.runStep.reason}
-								{step.runStep.exitCode != null ? ' · ' : ''}{step.runStep.reason}
-							{/if}
-						</p>
-					{/if}
-				{:else}
-					<p class="job-overview-muted">
-						{step.runStep?.status === 'skipped' ? 'Skipped' : 'Waiting to start'}
-					</p>
+				{#if run.startedAt}
+					<span {@attach tip(() => run.startedAt ?? undefined)}
+						>started {relTime(run.startedAt)}</span
+					>
 				{/if}
-			{/snippet}
-		</StepPipeline>
-	</Card>
+				<LiveDuration startedAt={run.startedAt} finishedAt={run.finishedAt} />
+			</span>
+		{/snippet}
+		{#snippet actions()}
+			{#if runActive}
+				<Button icon={Square} variant="danger" loading={canceling} onclick={cancelRun}>
+					Cancel run
+				</Button>
+			{/if}
+		{/snippet}
+	</PageHeader>
 {/snippet}
 
-<div class="job-page page-measure">
+{#snippet view(run: JobRun)}
+	{#if run.errorMessage}
+		<Alert tone="error">{run.errorMessage}</Alert>
+	{/if}
+
+	<StepPipeline
+		expandable
+		bind:expanded
+		steps={(run.steps ?? []).map((s) => ({
+			stepOrder: s.stepOrder,
+			name: s.name,
+			type: s.type,
+			summary: s.command ?? s.resolvedImage ?? '',
+			runStep: s
+		}))}
+	>
+		{#snippet detail(step)}
+			{#if step.runStep && !['pending', 'skipped'].includes(step.runStep.status)}
+				<RunStepLogs
+					{runId}
+					stepOrder={step.stepOrder}
+					running={step.runStep.status === 'running'}
+				/>
+				{#if step.runStep.exitCode != null || step.runStep.reason}
+					<p class="job-run-step-meta">
+						{#if step.runStep.exitCode != null}exit code {step.runStep.exitCode}{/if}
+						{#if step.runStep.reason}
+							{step.runStep.exitCode != null ? ' · ' : ''}{step.runStep.reason}
+						{/if}
+					</p>
+				{/if}
+			{:else}
+				<p class="job-overview-muted">
+					{step.runStep?.status === 'skipped' ? 'Skipped' : 'Waiting to start'}
+				</p>
+			{/if}
+		{/snippet}
+	</StepPipeline>
+{/snippet}
+
+<PageLayout>
+	{#snippet header()}
+		{#if runQuery.isPending}
+			<span class="sr-only" role="status">Loading run</span>
+			<Skeleton>{@render head(SAMPLE)}</Skeleton>
+		{:else if run}
+			{@render head(run)}
+		{/if}
+	{/snippet}
 	{#if runQuery.isPending}
-		<span class="sr-only" role="status">Loading run</span>
 		<Skeleton>{@render view(SAMPLE)}</Skeleton>
 	{:else if !run}
 		<EmptyState
@@ -226,7 +228,7 @@
 	{:else}
 		{@render view(run)}
 	{/if}
-</div>
+</PageLayout>
 
 <style>
 	.job-run-step-meta {

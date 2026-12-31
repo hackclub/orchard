@@ -5,4 +5,4 @@
 	let { status }: { status: RunStatus } = $props();
 </script>
 
-<StatusBadge meta={runStatus(status)} />
+<StatusBadge variant="plain" meta={runStatus(status)} />

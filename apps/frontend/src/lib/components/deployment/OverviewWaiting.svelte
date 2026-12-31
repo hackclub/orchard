@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Console, Skeleton } from '@orchardlabs/ui';
+	import { Console, Grid, GridCell, Skeleton } from '@orchardlabs/ui';
 	import { LogViewer } from '$lib/components/ui';
 	import type { Pod } from '$lib/types/deployment';
 	import ErrorsCard from './ErrorsCard.svelte';
@@ -19,20 +19,37 @@
 	const noop = () => {};
 </script>
 
-<div class="overview-board">
-	<div class="main">
-		<Console
-			tabs={[{ id: 'logs', label: 'Logs' }]}
-			value="logs"
-			height="auto"
-			class="console-panel"
-		>
-			<LogViewer toolbar filename="logs" lines={[]} loading />
-		</Console>
-	</div>
-	<div class="side" style:--pods-sheet="{podSheet}px">
-		<div class="pods-waiting">
+<div class="overview-board" style:--pods-sheet="{podSheet}px">
+	<Grid>
+		<GridCell span={8} md={7} sm={6} fill>
+			<ErrorsCard deploymentId="" onopen={noop} />
+		</GridCell>
+		<GridCell span={4} md={5} sm={6} fill>
 			<Skeleton>
+				<UsageCard
+					cpu={0.1}
+					mem={128}
+					cpuLimit={1}
+					memLimit={256}
+					cpuRatio={0.1}
+					memRatio={0.5}
+					{history}
+					onopen={noop}
+				/>
+			</Skeleton>
+		</GridCell>
+		<GridCell span={8} md={7} sm={6} class="main">
+			<Console
+				tabs={[{ id: 'logs', label: 'Logs' }]}
+				value="logs"
+				height="auto"
+				class="console-panel"
+			>
+				<LogViewer toolbar filename="logs" lines={[]} loading />
+			</Console>
+		</GridCell>
+		<GridCell span={4} md={5} sm={6} class="side">
+			<Skeleton class="pods-waiting">
 				<PodsList
 					bind:sheetHeight={podSheet}
 					deploymentId=""
@@ -54,77 +71,6 @@
 					onSimulated={noop}
 				/>
 			</Skeleton>
-		</div>
-		<div class="usage-waiting">
-			<Skeleton>
-				<UsageCard
-					cpu={0.1}
-					mem={128}
-					cpuLimit={1}
-					memLimit={256}
-					cpuRatio={0.1}
-					memRatio={0.5}
-					{history}
-					onopen={noop}
-				/>
-			</Skeleton>
-		</div>
-		<ErrorsCard deploymentId="" onopen={noop} />
-	</div>
+		</GridCell>
+	</Grid>
 </div>
-
-<style>
-	.overview-board {
-		display: grid;
-		grid-template-columns: minmax(0, 1.618fr) minmax(21rem, 1fr);
-		gap: var(--gap-card);
-		height: 100%;
-		min-height: 0;
-	}
-	.main {
-		display: flex;
-		flex-direction: column;
-		gap: var(--gap-field);
-		min-width: 0;
-		min-height: 0;
-	}
-	.main > :global(.console-panel) {
-		flex: 1 1 0;
-		min-height: 14rem;
-	}
-	.main > :global(.console-panel) {
-		border-color: color-mix(in srgb, var(--border-default) 50%, transparent);
-	}
-	.side {
-		display: flex;
-		flex-direction: column;
-		gap: var(--gap-field);
-		min-width: 0;
-	}
-	.pods-waiting {
-		flex: 0 0 auto;
-	}
-	.pods-waiting :global(.pods) {
-		min-height: var(--pods-sheet);
-		max-height: max(var(--pods-sheet), 18rem);
-	}
-	.usage-waiting {
-		flex: 0 0 auto;
-	}
-	.side > :global(.errors) {
-		flex: 1 1 0;
-		min-height: var(--row-list-lg);
-		container: errors / size;
-	}
-
-	@media (max-width: 64rem) {
-		.overview-board {
-			grid-template-columns: minmax(0, 1fr);
-			height: auto;
-		}
-		.main > :global(.console-panel) {
-			flex: none;
-			height: 32rem !important;
-		}
-	}
-</style>

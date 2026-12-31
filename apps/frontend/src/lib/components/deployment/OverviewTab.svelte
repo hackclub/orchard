@@ -6,6 +6,8 @@
 		Button,
 		Console,
 		EmptyState,
+		Grid,
+		GridCell,
 		Menu,
 		MenuItem,
 		SelectTrigger,
@@ -218,6 +220,10 @@
 		)
 	);
 
+	const failing = $derived(
+		shellCombos.some(({ podName, container }) => backingOff(podName, container))
+	);
+
 	function revealConsole() {
 		const el = consoleRef;
 		if (!el) return;
@@ -263,194 +269,199 @@
 
 <svelte:document bind:visibilityState={visibility} />
 
-<div class="overview-board">
-	<div class="main">
-		<Console
-			tabs={[
-				{ id: 'logs', label: 'Logs' },
-				...terminalTabs.map((t) => ({
-					id: t.id,
-					label: t.title || t.label,
-					icon: SquareTerminal,
-					closable: true,
-					bell: t.bell
-				}))
-			]}
-			bind:value={activeConsoleTab}
-			bind:element={consoleRef}
-			expanded={consoleExpanded}
-			bind:animating={consoleAnimating}
-			onexpand={onToggleConsoleExpand}
-			onselect={(id) => {
-				const t = terminalTabs.find((x) => x.id === id);
-				if (t) t.bell = false;
-			}}
-			onclose={onCloseTerminalTab}
-			height="auto"
-			class="console-panel"
-			notice={activeConsoleTab === 'logs' &&
-			selectedPod &&
-			!showPreviousLogs &&
-			(podGone || logsPaused || logStream === 'down')
-				? logsNotice
-				: undefined}
-		>
-			{#snippet tools()}
-				{#if activeConsoleTab === 'logs'}
-					<Menu placement="bottom-end">
-						{#snippet trigger(attrs, isOpen)}
-							<SelectTrigger
-								shape="capsule"
-								{...attrs}
-								open={isOpen}
-								size="sm"
-								mono
-								value={sourceLabel}
-								placeholder="Pick a pod"
-							/>
-						{/snippet}
-						{#each deployment.pods ?? [] as pod (pod.name)}
-							{#each pod.containers ?? [] as cont (cont.name)}
-								{@const here = selectedPod === pod.name && selectedContainer === cont.name}
-								{@const crashed = !!cont.lastTermination?.reason || (cont.restartCount ?? 0) > 0}
-								<MenuItem
-									icon={Boxes}
-									checked={here && !showPreviousLogs}
-									onclick={() => openCurrentLogs(pod, cont.name)}
-								>
-									{podLabel(pod.name)} / {cont.name}
-								</MenuItem>
-								{#if crashed}
+<div class="overview-board" style:--pods-sheet="{podSheet}px">
+	<Grid>
+		<GridCell span={8} md={7} sm={6} fill>
+			<ErrorsCard deploymentId={deployment.id} onopen={() => onSetTabMetrics('errors')} />
+		</GridCell>
+		<GridCell span={4} md={5} sm={6} fill>
+			<UsageCard
+				cpu={deployment.totalCpuUsage}
+				mem={deployment.totalMemoryUsage}
+				cpuLimit={resourcePressure?.cpuLimit ?? null}
+				memLimit={resourcePressure?.memLimit ?? null}
+				cpuRatio={resourcePressure?.cpuRatio ?? null}
+				memRatio={resourcePressure?.memRatio ?? null}
+				history={usage}
+				onopen={() => onSetTabMetrics('metrics')}
+			/>
+		</GridCell>
+		<GridCell span={8} md={7} sm={6} class={failing ? 'main first' : 'main'}>
+			<Console
+				tabs={[
+					{ id: 'logs', label: 'Logs' },
+					...terminalTabs.map((t) => ({
+						id: t.id,
+						label: t.title || t.label,
+						icon: SquareTerminal,
+						closable: true,
+						bell: t.bell
+					}))
+				]}
+				bind:value={activeConsoleTab}
+				bind:element={consoleRef}
+				expanded={consoleExpanded}
+				bind:animating={consoleAnimating}
+				onexpand={onToggleConsoleExpand}
+				onselect={(id) => {
+					const t = terminalTabs.find((x) => x.id === id);
+					if (t) t.bell = false;
+				}}
+				onclose={onCloseTerminalTab}
+				height="auto"
+				class="console-panel"
+				notice={activeConsoleTab === 'logs' &&
+				selectedPod &&
+				!showPreviousLogs &&
+				(podGone || logsPaused || logStream === 'down')
+					? logsNotice
+					: undefined}
+			>
+				{#snippet tools()}
+					{#if activeConsoleTab === 'logs'}
+						<Menu placement="bottom-end">
+							{#snippet trigger(attrs, isOpen)}
+								<SelectTrigger
+									shape="capsule"
+									{...attrs}
+									open={isOpen}
+									size="sm"
+									mono
+									value={sourceLabel}
+									placeholder="Pick a pod"
+								/>
+							{/snippet}
+							{#each deployment.pods ?? [] as pod (pod.name)}
+								{#each pod.containers ?? [] as cont (cont.name)}
+									{@const here = selectedPod === pod.name && selectedContainer === cont.name}
+									{@const crashed = !!cont.lastTermination?.reason || (cont.restartCount ?? 0) > 0}
 									<MenuItem
-										icon={SquareTerminal}
-										checked={here && showPreviousLogs}
-										description="Output from before the last crash"
-										onclick={() => openCrashLogs(pod, cont.name)}
+										icon={Boxes}
+										checked={here && !showPreviousLogs}
+										onclick={() => openCurrentLogs(pod, cont.name)}
 									>
 										{podLabel(pod.name)} / {cont.name}
 									</MenuItem>
-								{/if}
+									{#if crashed}
+										<MenuItem
+											icon={SquareTerminal}
+											checked={here && showPreviousLogs}
+											description="Output from before the last crash"
+											onclick={() => openCrashLogs(pod, cont.name)}
+										>
+											{podLabel(pod.name)} / {cont.name}
+										</MenuItem>
+									{/if}
+								{/each}
 							{/each}
+						</Menu>
+						{#if !showPreviousLogs}
+							<Button
+								shape="capsule"
+								variant="ghost"
+								size="sm"
+								icon={logsPaused ? Play : Pause}
+								label={logsPaused ? 'Resume logs' : 'Pause logs'}
+								onclick={() => (logsPaused = !logsPaused)}
+							/>
+						{/if}
+					{/if}
+
+					<Menu placement="bottom-end">
+						{#snippet trigger(attrs)}
+							<Button
+								shape="capsule"
+								{...attrs}
+								variant="secondary"
+								size="sm"
+								icon={SquareTerminal}
+								disabled={shellCombos.length === 0}
+								onclick={(e: MouseEvent) => {
+									if (shellCombos.length === 1) {
+										onOpenShell(shellCombos[0].podName, shellCombos[0].container);
+										return;
+									}
+									(attrs as { onclick?: (e: Event) => void }).onclick?.(e);
+								}}>Shell</Button
+							>
+						{/snippet}
+						{#each shellCombos as combo (`${combo.podName}/${combo.container}`)}
+							<MenuItem
+								icon={SquareTerminal}
+								onclick={() => onOpenShell(combo.podName, combo.container)}
+							>
+								{podLabel(combo.podName)} / {combo.container}
+							</MenuItem>
 						{/each}
 					</Menu>
-					{#if !showPreviousLogs}
-						<Button
-							shape="capsule"
-							variant="ghost"
-							size="sm"
-							icon={logsPaused ? Play : Pause}
-							label={logsPaused ? 'Resume logs' : 'Pause logs'}
-							onclick={() => (logsPaused = !logsPaused)}
-						/>
-					{/if}
+
+					<TerminalSettings />
+				{/snippet}
+
+				{#if activeConsoleTab === 'logs'}
+					<LogViewer
+						toolbar
+						filename={selectedPod || 'logs'}
+						lines={logSource.lines}
+						loading={logSource.loading}
+						loadingMore={logSource.loadingMore}
+						error={logSource.error}
+						onretry={() => logSource.refresh()}
+						atStart={logSource.atStart}
+						earlierFailed={logSource.earlierFailed}
+						bind:scrolledUp={logsScrolledUp}
+						onLoadEarlier={() => logSource.loadEarlier()}
+					>
+						{#snippet empty()}
+							<EmptyState
+								title={selectedPod ? 'No output yet' : 'No pod selected'}
+								description={selectedPod ? undefined : 'Pick a pod to read its logs.'}
+							>
+								{#snippet icon()}<Icon icon={SquareTerminal} />{/snippet}
+							</EmptyState>
+						{/snippet}
+					</LogViewer>
 				{/if}
-
-				<Menu placement="bottom-end">
-					{#snippet trigger(attrs)}
-						<Button
-							shape="capsule"
-							{...attrs}
-							variant="secondary"
-							size="sm"
-							icon={SquareTerminal}
-							disabled={shellCombos.length === 0}
-							onclick={(e: MouseEvent) => {
-								if (shellCombos.length === 1) {
-									onOpenShell(shellCombos[0].podName, shellCombos[0].container);
-									return;
-								}
-								(attrs as { onclick?: (e: Event) => void }).onclick?.(e);
-							}}>Shell</Button
-						>
-					{/snippet}
-					{#each shellCombos as combo (`${combo.podName}/${combo.container}`)}
-						<MenuItem
-							icon={SquareTerminal}
-							onclick={() => onOpenShell(combo.podName, combo.container)}
-						>
-							{podLabel(combo.podName)} / {combo.container}
-						</MenuItem>
-					{/each}
-				</Menu>
-
-				<TerminalSettings />
-			{/snippet}
-
-			{#if activeConsoleTab === 'logs'}
-				<LogViewer
-					toolbar
-					filename={selectedPod || 'logs'}
-					lines={logSource.lines}
-					loading={logSource.loading}
-					loadingMore={logSource.loadingMore}
-					error={logSource.error}
-					onretry={() => logSource.refresh()}
-					atStart={logSource.atStart}
-					earlierFailed={logSource.earlierFailed}
-					bind:scrolledUp={logsScrolledUp}
-					onLoadEarlier={() => logSource.loadEarlier()}
-				>
-					{#snippet empty()}
-						<EmptyState
-							title={selectedPod ? 'No output yet' : 'No pod selected'}
-							description={selectedPod ? undefined : 'Pick a pod to read its logs.'}
-						>
-							{#snippet icon()}<Icon icon={SquareTerminal} />{/snippet}
-						</EmptyState>
-					{/snippet}
-				</LogViewer>
-			{/if}
-			{#each terminalTabs as ttab (ttab.id)}
-				<PodTerminal
-					podName={ttab.podName}
-					namespace={deployment.namespace || 'default'}
-					container={ttab.container}
-					visible={consoleVisible && activeConsoleTab === ttab.id}
-					resizeFrozen={consoleAnimating}
-					sessionHandle={ttab.sessionHandle}
-					onTitle={(title) => onTerminalTitle?.(ttab.id, title)}
-					onBell={() => onTerminalBell?.(ttab.id)}
-					onSession={(handle) => onTerminalSession?.(ttab.id, handle)}
-				/>
-			{/each}
-		</Console>
-	</div>
-
-	<div class="side" style:--pods-sheet="{podSheet}px">
-		<PodsList
-			bind:sheetHeight={podSheet}
-			versions={podVersions}
-			deploymentId={deployment.id}
-			pods={activePods}
-			warnings={deployment.warnings ?? []}
-			replicas={deployment.replicas ?? 0}
-			bind:scaleReplicas
-			{scaling}
-			{drift}
-			{selectedPod}
-			{podLabel}
-			podHref={(name) =>
-				`/${$page.params.orgSlug}/pods/${name}?namespace=${deployment?.namespace ?? 'default'}`}
-			onScale={onScaleDeployment}
-			onChange={onScaleChange}
-			onSelect={(pod) => openCurrentLogs(pod)}
-			onCrashLogs={(pod) => openCrashLogs(pod)}
-			onShell={onOpenShell}
-			onDelete={onDeletePod}
-			onSimulated={onRefreshPods}
-		/>
-		<UsageCard
-			cpu={deployment.totalCpuUsage}
-			mem={deployment.totalMemoryUsage}
-			cpuLimit={resourcePressure?.cpuLimit ?? null}
-			memLimit={resourcePressure?.memLimit ?? null}
-			cpuRatio={resourcePressure?.cpuRatio ?? null}
-			memRatio={resourcePressure?.memRatio ?? null}
-			history={usage}
-			onopen={() => onSetTabMetrics('metrics')}
-		/>
-		<ErrorsCard deploymentId={deployment.id} onopen={() => onSetTabMetrics('errors')} />
-	</div>
+				{#each terminalTabs as ttab (ttab.id)}
+					<PodTerminal
+						podName={ttab.podName}
+						namespace={deployment.namespace || 'default'}
+						container={ttab.container}
+						visible={consoleVisible && activeConsoleTab === ttab.id}
+						resizeFrozen={consoleAnimating}
+						sessionHandle={ttab.sessionHandle}
+						onTitle={(title) => onTerminalTitle?.(ttab.id, title)}
+						onBell={() => onTerminalBell?.(ttab.id)}
+						onSession={(handle) => onTerminalSession?.(ttab.id, handle)}
+					/>
+				{/each}
+			</Console>
+		</GridCell>
+		<GridCell span={4} md={5} sm={6} class={failing ? 'side first' : 'side'}>
+			<PodsList
+				bind:sheetHeight={podSheet}
+				versions={podVersions}
+				deploymentId={deployment.id}
+				pods={activePods}
+				warnings={deployment.warnings ?? []}
+				replicas={deployment.replicas ?? 0}
+				bind:scaleReplicas
+				{scaling}
+				{drift}
+				{selectedPod}
+				{podLabel}
+				podHref={(name) =>
+					`/${$page.params.orgSlug}/pods/${name}?namespace=${deployment?.namespace ?? 'default'}`}
+				onScale={onScaleDeployment}
+				onChange={onScaleChange}
+				onSelect={(pod) => openCurrentLogs(pod)}
+				onCrashLogs={(pod) => openCrashLogs(pod)}
+				onShell={onOpenShell}
+				onDelete={onDeletePod}
+				onSimulated={onRefreshPods}
+			/>
+		</GridCell>
+	</Grid>
 </div>
 
 {#snippet logsNotice()}
@@ -480,61 +491,3 @@
 		>
 	{/if}
 {/snippet}
-
-<style>
-	.overview-board {
-		display: grid;
-		grid-template-columns: minmax(0, 1.618fr) minmax(21rem, 1fr);
-		gap: var(--gap-card);
-		height: 100%;
-		min-height: 0;
-	}
-	.main {
-		display: flex;
-		flex-direction: column;
-		gap: var(--gap-field);
-		min-width: 0;
-		min-height: 0;
-	}
-	.main > :global(.console-panel) {
-		--console-flash: 0;
-		flex: 1 1 0;
-		min-height: 14rem;
-		outline: calc(var(--console-flash) * 2px) solid
-			color-mix(in srgb, var(--accent) calc(var(--console-flash) * 70%), transparent);
-		outline-offset: 3px;
-	}
-	.main > :global(.console-panel:not(.surface--full)) {
-		border-color: color-mix(in srgb, var(--border-default) 50%, transparent);
-	}
-	.side {
-		display: flex;
-		flex-direction: column;
-		gap: var(--gap-field);
-		min-width: 0;
-	}
-	.side > :global(.pods) {
-		flex: 0 0 auto;
-		min-height: var(--pods-sheet);
-		max-height: max(var(--pods-sheet), 18rem);
-	}
-	.side > :global(.usage-card) {
-		flex: 0 0 auto;
-	}
-	.side > :global(.errors) {
-		flex: 1 1 0;
-		min-height: var(--row-list-lg);
-		container: errors / size;
-	}
-
-	@media (max-width: 64rem) {
-		.overview-board {
-			grid-template-columns: minmax(0, 1fr);
-			height: auto;
-		}
-		.main > :global(.console-panel:not(.surface--full)) {
-			flex: none;
-			height: 32rem !important;
-		}
-	}
-</style>

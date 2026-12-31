@@ -28,7 +28,10 @@
 		rawToEnvVars,
 		type DropdownOption,
 		Breadcrumbs,
-		Page,
+		PageHeader,
+		PageLayout,
+		Grid,
+		GridCell,
 		Swap,
 		FilePicker,
 		Icon,
@@ -1397,8 +1400,8 @@
 
 <svelte:head><title>New app</title></svelte:head>
 
-<Page title="New app" width="default">
-	{#snippet eyebrow()}
+<PageLayout>
+	{#snippet header()}
 		<Breadcrumbs
 			crumbs={[
 				{ label: 'Home', href: `/${orgSlug}` },
@@ -1409,33 +1412,7 @@
 				{ label: 'App' }
 			]}
 		/>
-	{/snippet}
-
-	{#snippet aside()}
-		{#if !error && (loading || project || pendingProjectName)}
-			<Stack sticky>
-				<Card title="Deploy into">
-					<Stack gap="sm">
-						<ProjectSwitcher
-							block
-							currentProjectName={project?.name || projectSlug}
-							pathSuffix={`/deployments/new?source=${deploymentSource}`}
-							{pendingProjectName}
-							onPendingProjectChange={(n) => (pendingProjectName = n)}
-						/>
-						{#if project?.id && !pendingProjectName}
-							<EnvironmentSwitcher block projectId={project.id} bind:selectedEnvId />
-						{:else if loading && !pendingProjectName}
-							<span class="sr-only" role="status">Loading project</span>
-							<Skeleton height="var(--control-md)" rounded="var(--radius-control)" />
-						{/if}
-					</Stack>
-				</Card>
-				<Card title="What gets created">
-					<ResourceList items={created} />
-				</Card>
-			</Stack>
-		{/if}
+		<PageHeader title="New app" />
 	{/snippet}
 
 	{#if error}
@@ -1446,481 +1423,526 @@
 			onretry={fetchProjectData}
 		/>
 	{:else if loading || project || pendingProjectName}
-		<form
-			novalidate
-			onsubmit={(e) => {
-				e.preventDefault();
-				submit();
-			}}
-		>
-			<Stack gap="lg">
-				<Card title="Source">
-					{#snippet actions()}
-						<div
-							class="contents"
-							onpointerenter={preloadConnections}
-							onfocusin={preloadConnections}
-						>
-							<SegmentedControl
-								label="Source"
-								size="sm"
-								options={SOURCE_OPTIONS}
-								bind:value={
-									() => deploymentSource, (v) => switchSource(v as typeof deploymentSource)
-								}
-							/>
-						</div>
-					{/snippet}
-
-					<Stack gap="md">
-						<Swap
-							key={deploymentSource === 'image'
-								? 'image'
-								: git?.failed
-									? 'failed'
-									: unlinked
-										? 'unlinked'
-										: 'repository'}
-						>
-							<Stack gap="md">
-								{#if deploymentSource === 'image'}
-									<Field label="Image" hint={imagePortHint}>
-										<Input
-											bind:value={image}
-											size="lg"
-											placeholder="ghcr.io/org/app:latest"
-											mono
-											icon={Container}
-										/>
-									</Field>
-								{:else if git?.failed}
-									<EmptyState
-										size="sm"
-										kind="error"
-										title="Couldn't load git providers"
-										onretry={() => git?.load()}
-									/>
-								{:else if unlinked}
-									<Alert tone="info" title="No git providers linked">
-										Link GitLab, Gitea, Codeberg, Bitbucket or any git host in
-										<a href="/user/settings?section=git">your settings</a>.
-									</Alert>
-								{:else}
-									{#if deploymentSource === 'github' && githubLinked === false}
-										<Alert tone="warning" title="GitHub not connected">
-											Paste owner/repo into the repository search to deploy a public repo.
-											{#snippet actions()}
-												<Button variant="secondary" size="sm" href="/user/settings"
-													>Connect GitHub</Button
-												>
-											{/snippet}
-										</Alert>
-									{:else if deploymentSource === 'github' && githubLinked && installations.length === 0}
-										<Alert tone="warning" title="Install the GitHub App to list your repositories">
-											{#snippet actions()}
-												{#if githubAppInstallUrl}
-													<Button
-														variant="secondary"
-														size="sm"
-														href={githubAppInstallUrl}
-														target="_blank">Install</Button
-													>
-												{/if}
-											{/snippet}
-										</Alert>
-									{/if}
-									<RepositoryFields source={repositorySource} />
-								{/if}
-							</Stack>
-						</Swap>
-
-						<div class="app-name-picture">
-							<Field label="Name" for="nd-name">
-								<Input
-									id="nd-name"
-									size="lg"
-									bind:value={name}
-									oninput={() => (nameTouched = true)}
-									placeholder="app-name"
-									mono
-								/>
-							</Field>
-							<FilePicker
-								bind:element={appIconInput}
-								accept="image/jpeg,image/png,image/gif,image/webp"
-								onchange={(event) => {
-									const file = (event.currentTarget as HTMLInputElement).files?.[0];
-									if (file && file.size <= 2 * 1024 * 1024) {
-										appIconFile = file;
-										appIconPreview = URL.createObjectURL(file);
-									} else if (file) {
-										toasts.add({ title: 'Use an image under 2 MB', color: 'error' });
-									}
-								}}
-							/>
-							<Button
-								variant="secondary"
-								size="lg"
-								type="button"
-								class="app-picture"
-								onclick={() => appIconInput?.click()}
-							>
-								{#snippet leading()}
-									{#if appIconPreview}<img src={appIconPreview} alt="" />{:else}<Icon
-											icon={ImagePlus}
-											text="body"
-											weight="medium"
-										/>{/if}
-								{/snippet}
-								{appIconFile ? 'Change app picture' : 'Add app picture'}
-							</Button>
-						</div>
-
-						{#if isRepoSource}
-							<Field label="Build with">
-								<Dropdown
-									size="lg"
-									value={frameworkValue}
-									options={FRAMEWORK_OPTIONS}
-									onchange={onFrameworkPicked}
-									loading={build.loadingDockerfiles}
-									ariaLabel="Build with"
-								>
-									{#snippet icon(value)}
-										<FrameworkIcon framework={value === DOCKERFILE_OPTION ? 'dockerfile' : value} />
-									{/snippet}
-								</Dropdown>
-							</Field>
-							{#if build.buildType === 'railpack' && build.detectedApps.length > 1}
-								<Reveal>
-									<Field label="App in this repository">
-										<Dropdown
-											size="lg"
-											mono
-											ariaLabel="App in this repository"
-											value={build.rootDirectory}
-											options={rootDirectoryOptions}
-											onchange={(dir) => {
-												const app = build.detectedApps.find((a) => a.dir === dir);
-												if (app) build.pickApp(app);
-											}}
-										>
-											{#snippet icon(dir)}<FrameworkIcon
-													framework={frameworkOfDir(dir)}
-												/>{/snippet}
-										</Dropdown>
-									</Field>
-								</Reveal>
-							{/if}
-						{/if}
-
-						<Divider />
-
-						{#if isRepoSource}
-							<Disclosure title="Build and output settings" note={buildNote}>
-								{#if build.buildType === 'dockerfile'}
-									<Reveal>
-										<Stack gap="md">
-											<FieldGrid ratio="golden">
-												<Field label="Dockerfile">
-													{#if build.dockerfiles.length > 1}
-														<SearchPicker
-															size="lg"
-															block
-															mono
-															value={build.dockerfilePath}
-															options={dockerfileOptions}
-															searchPlaceholder="Search or type a path"
-															creatable
-															createLabel={(q) => `Use ${q}`}
-															onchange={selectDockerfile}
-														/>
-													{:else}
-														<Input
-															size="lg"
-															value={build.dockerfilePath}
-															oninput={(e: Event) =>
-																handleDockerfileInput((e.currentTarget as HTMLInputElement).value)}
-															placeholder="Dockerfile"
-															mono
-														/>
-													{/if}
-												</Field>
-												<Field label="Stage">
-													<Dropdown
-														size="lg"
-														bind:value={build.selectedStage}
-														options={stageOptions}
-														loading={build.loadingStages}
-														ariaLabel="Stage"
-													/>
-												</Field>
-											</FieldGrid>
-											<ToggleRow
-												bind:checked={build.buildFromRoot}
-												label="Build from the repository root"
-												hint="For a Dockerfile that copies files from outside its own folder."
-											/>
-										</Stack>
-									</Reveal>
-								{:else}
-									<Reveal>
-										<FieldGrid ratio="golden">
-											<Field label="Install command">
-												<Input
-													size="lg"
-													value={build.installCommand}
-													oninput={(e: Event) => {
-														build.installCommand = (e.currentTarget as HTMLInputElement).value;
-														build.buildSettingsTouched = true;
-													}}
-													placeholder="Detected"
-													mono
-												/>
-											</Field>
-											<Field label="Build command">
-												<Input
-													size="lg"
-													value={build.buildCommand}
-													oninput={(e: Event) => {
-														build.buildCommand = (e.currentTarget as HTMLInputElement).value;
-														build.buildSettingsTouched = true;
-													}}
-													placeholder="Detected"
-													mono
-												/>
-											</Field>
-											<Field label="Start command">
-												<Input
-													size="lg"
-													value={build.startCommand}
-													oninput={(e: Event) => {
-														build.startCommand = (e.currentTarget as HTMLInputElement).value;
-														build.buildSettingsTouched = true;
-													}}
-													placeholder={build.outputDirectory
-														? 'Not used for a static site'
-														: 'Detected'}
-													disabled={Boolean(build.outputDirectory)}
-													mono
-												/>
-											</Field>
-											<Field label="Output directory" hint="Serves the files as a static site.">
-												<Input
-													size="lg"
-													value={build.outputDirectory}
-													oninput={(e: Event) => {
-														build.outputDirectory = (e.currentTarget as HTMLInputElement).value;
-														build.buildSettingsTouched = true;
-													}}
-													placeholder="Detected"
-													mono
-												/>
-											</Field>
-										</FieldGrid>
-									</Reveal>
-								{/if}
-							</Disclosure>
-						{:else}
-							<Disclosure
-								title="Run settings"
-								note={imageStartCommand.trim() ? 'Custom command' : 'Image defaults'}
-							>
-								<Field label="Start command">
-									<Input
-										size="lg"
-										bind:value={imageStartCommand}
-										placeholder="Image default"
-										mono
-									/>
-								</Field>
-								<Field
-									label="Pull policy"
-									hint={imagePullPolicy === 'auto'
-										? isMutableTag(image)
-											? 'This tag can move, so every start re-pulls it.'
-											: 'Pinned tags reuse the copy already on the node.'
-										: imagePullPolicy === 'Always'
-											? 'Every start fetches the image again.'
-											: 'Starts reuse the copy already on the node.'}
+		<Grid>
+			<GridCell span={8} sm={6}>
+				<form
+					novalidate
+					onsubmit={(e) => {
+						e.preventDefault();
+						submit();
+					}}
+				>
+					<Stack gap="lg">
+						<Card title="Source">
+							{#snippet actions()}
+								<div
+									class="contents"
+									onpointerenter={preloadConnections}
+									onfocusin={preloadConnections}
 								>
 									<SegmentedControl
-										label="Image pull policy"
-										bind:value={imagePullPolicy}
-										options={[
-											{ value: 'auto', label: 'Automatic' },
-											{ value: 'IfNotPresent', label: 'Use cached' },
-											{ value: 'Always', label: 'Always re-pull' }
-										]}
+										label="Source"
+										size="sm"
+										options={SOURCE_OPTIONS}
+										bind:value={
+											() => deploymentSource, (v) => switchSource(v as typeof deploymentSource)
+										}
 									/>
-								</Field>
-								{#if imagePullPolicy === 'IfNotPresent' && isMutableTag(image)}
-									<Reveal>
-										<Alert tone="warning" title="This tag can move">
-											A new push to this tag doesn't appear on restart. Automatic handles this.
-										</Alert>
-									</Reveal>
-								{/if}
-							</Disclosure>
-						{/if}
+								</div>
+							{/snippet}
 
-						{#if build.detectedScore && isRepoSource}
-							<Alert tone="info" title="Configured by {build.detectedScore.file}">
-								{#if build.detectedScore.resources.filter((r) => r.type === 'postgres').length > 0}
-									Provisions {build.detectedScore.resources
-										.filter((r) => r.type === 'postgres')
-										.map((r) => `Postgres “${r.name}”`)
-										.join(', ')} and connects it.
-								{/if}
-								{#if build.detectedScore.ports.length > 0}
-									Ports {build.detectedScore.ports.join(', ')}.
-								{/if}
-								{#if build.detectedScore.domain}
-									Routes {build.detectedScore.domain}.
-								{/if}
-								{#if build.detectedScore.warnings.length > 0}
-									<p class="text-warning">{build.detectedScore.warnings[0]}</p>
-								{/if}
-							</Alert>
-						{/if}
-					</Stack>
-				</Card>
+							<Stack gap="md">
+								<Swap
+									key={deploymentSource === 'image'
+										? 'image'
+										: git?.failed
+											? 'failed'
+											: unlinked
+												? 'unlinked'
+												: 'repository'}
+								>
+									<Stack gap="md">
+										{#if deploymentSource === 'image'}
+											<Field label="Image" hint={imagePortHint}>
+												<Input
+													bind:value={image}
+													size="lg"
+													placeholder="ghcr.io/org/app:latest"
+													mono
+													icon={Container}
+												/>
+											</Field>
+										{:else if git?.failed}
+											<EmptyState
+												size="sm"
+												kind="error"
+												title="Couldn't load git providers"
+												onretry={() => git?.load()}
+											/>
+										{:else if unlinked}
+											<Alert tone="info" title="No git providers linked">
+												Link GitLab, Gitea, Codeberg, Bitbucket or any git host in
+												<a href="/user/settings?section=git">your settings</a>.
+											</Alert>
+										{:else}
+											{#if deploymentSource === 'github' && githubLinked === false}
+												<Alert tone="warning" title="GitHub not connected">
+													Paste owner/repo into the repository search to deploy a public repo.
+													{#snippet actions()}
+														<Button variant="secondary" size="sm" href="/user/settings"
+															>Connect GitHub</Button
+														>
+													{/snippet}
+												</Alert>
+											{:else if deploymentSource === 'github' && githubLinked && installations.length === 0}
+												<Alert
+													tone="warning"
+													title="Install the GitHub App to list your repositories"
+												>
+													{#snippet actions()}
+														{#if githubAppInstallUrl}
+															<Button
+																variant="secondary"
+																size="sm"
+																href={githubAppInstallUrl}
+																target="_blank">Install</Button
+															>
+														{/if}
+													{/snippet}
+												</Alert>
+											{/if}
+											<RepositoryFields source={repositorySource} />
+										{/if}
+									</Stack>
+								</Swap>
 
-				<Card title="Environment variables">
-					{#snippet actions()}
-						<SegmentedControl
-							label="Editor mode"
-							size="sm"
-							options={ENV_MODE_OPTIONS}
-							bind:value={() => envViewMode, (v) => (envViewMode = v as typeof envViewMode)}
-							onchange={() => (envsManuallyEdited = true)}
-						/>
-					{/snippet}
-					<EnvVarEditor
-						stack={false}
-						bind:rows={envVars}
-						bind:mode={envViewMode}
-						bind:raw={envRawText}
-						secrets
-						minRows={1}
-						onedit={() => (envsManuallyEdited = true)}
-					/>
-				</Card>
+								<div class="app-name-picture">
+									<Field label="Name" for="nd-name">
+										<Input
+											id="nd-name"
+											size="lg"
+											bind:value={name}
+											oninput={() => (nameTouched = true)}
+											placeholder="app-name"
+											mono
+										/>
+									</Field>
+									<FilePicker
+										bind:element={appIconInput}
+										accept="image/jpeg,image/png,image/gif,image/webp"
+										onchange={(event) => {
+											const file = (event.currentTarget as HTMLInputElement).files?.[0];
+											if (file && file.size <= 2 * 1024 * 1024) {
+												appIconFile = file;
+												appIconPreview = URL.createObjectURL(file);
+											} else if (file) {
+												toasts.add({ title: 'Use an image under 2 MB', color: 'error' });
+											}
+										}}
+									/>
+									<Button
+										variant="secondary"
+										size="lg"
+										type="button"
+										class="app-picture"
+										onclick={() => appIconInput?.click()}
+									>
+										{#snippet leading()}
+											{#if appIconPreview}<img src={appIconPreview} alt="" />{:else}<Icon
+													icon={ImagePlus}
+													text="body"
+													weight="medium"
+												/>{/if}
+										{/snippet}
+										{appIconFile ? 'Change app picture' : 'Add app picture'}
+									</Button>
+								</div>
 
-				<Card title="Networking">
-					<RowList
-						label="Ports"
-						items={ports}
-						key={(p) => p.id}
-						columns={[
-							{ label: 'Port', width: '8rem' },
-							{ label: 'Protocol', width: '5.25rem' },
-							{ label: 'Reach' }
-						]}
-						addLabel="Add port"
-						onadd={addPort}
-						onremove={removePort}
-						removeLabel={(p) => `Remove port ${p.containerPort}`}
-						minRows={1}
-					>
-						{#snippet row(port, index)}
-							<Input
-								type="number"
-								bind:value={port.containerPort}
-								oninput={() => (portsManuallyEdited = true)}
-								min="1"
-								placeholder="80"
-								aria-label="Port"
-								mono
+								{#if isRepoSource}
+									<Field label="Build with">
+										<Dropdown
+											size="lg"
+											value={frameworkValue}
+											options={FRAMEWORK_OPTIONS}
+											onchange={onFrameworkPicked}
+											loading={build.loadingDockerfiles}
+											ariaLabel="Build with"
+										>
+											{#snippet icon(value)}
+												<FrameworkIcon
+													framework={value === DOCKERFILE_OPTION ? 'dockerfile' : value}
+												/>
+											{/snippet}
+										</Dropdown>
+									</Field>
+									{#if build.buildType === 'railpack' && build.detectedApps.length > 1}
+										<Reveal>
+											<Field label="App in this repository">
+												<Dropdown
+													size="lg"
+													mono
+													ariaLabel="App in this repository"
+													value={build.rootDirectory}
+													options={rootDirectoryOptions}
+													onchange={(dir) => {
+														const app = build.detectedApps.find((a) => a.dir === dir);
+														if (app) build.pickApp(app);
+													}}
+												>
+													{#snippet icon(dir)}<FrameworkIcon
+															framework={frameworkOfDir(dir)}
+														/>{/snippet}
+												</Dropdown>
+											</Field>
+										</Reveal>
+									{/if}
+								{/if}
+
+								<Divider />
+
+								{#if isRepoSource}
+									<Disclosure title="Build and output settings" note={buildNote}>
+										{#if build.buildType === 'dockerfile'}
+											<Reveal>
+												<Stack gap="md">
+													<FieldGrid ratio="golden">
+														<Field label="Dockerfile">
+															{#if build.dockerfiles.length > 1}
+																<SearchPicker
+																	size="lg"
+																	block
+																	mono
+																	value={build.dockerfilePath}
+																	options={dockerfileOptions}
+																	searchPlaceholder="Search or type a path"
+																	creatable
+																	createLabel={(q) => `Use ${q}`}
+																	onchange={selectDockerfile}
+																/>
+															{:else}
+																<Input
+																	size="lg"
+																	value={build.dockerfilePath}
+																	oninput={(e: Event) =>
+																		handleDockerfileInput(
+																			(e.currentTarget as HTMLInputElement).value
+																		)}
+																	placeholder="Dockerfile"
+																	mono
+																/>
+															{/if}
+														</Field>
+														<Field label="Stage">
+															<Dropdown
+																size="lg"
+																bind:value={build.selectedStage}
+																options={stageOptions}
+																loading={build.loadingStages}
+																ariaLabel="Stage"
+															/>
+														</Field>
+													</FieldGrid>
+													<ToggleRow
+														bind:checked={build.buildFromRoot}
+														label="Build from the repository root"
+														hint="For a Dockerfile that copies files from outside its own folder."
+													/>
+												</Stack>
+											</Reveal>
+										{:else}
+											<Reveal>
+												<FieldGrid ratio="golden">
+													<Field label="Install command">
+														<Input
+															size="lg"
+															value={build.installCommand}
+															oninput={(e: Event) => {
+																build.installCommand = (e.currentTarget as HTMLInputElement).value;
+																build.buildSettingsTouched = true;
+															}}
+															placeholder="Detected"
+															mono
+														/>
+													</Field>
+													<Field label="Build command">
+														<Input
+															size="lg"
+															value={build.buildCommand}
+															oninput={(e: Event) => {
+																build.buildCommand = (e.currentTarget as HTMLInputElement).value;
+																build.buildSettingsTouched = true;
+															}}
+															placeholder="Detected"
+															mono
+														/>
+													</Field>
+													<Field label="Start command">
+														<Input
+															size="lg"
+															value={build.startCommand}
+															oninput={(e: Event) => {
+																build.startCommand = (e.currentTarget as HTMLInputElement).value;
+																build.buildSettingsTouched = true;
+															}}
+															placeholder={build.outputDirectory
+																? 'Not used for a static site'
+																: 'Detected'}
+															disabled={Boolean(build.outputDirectory)}
+															mono
+														/>
+													</Field>
+													<Field label="Output directory" hint="Serves the files as a static site.">
+														<Input
+															size="lg"
+															value={build.outputDirectory}
+															oninput={(e: Event) => {
+																build.outputDirectory = (e.currentTarget as HTMLInputElement).value;
+																build.buildSettingsTouched = true;
+															}}
+															placeholder="Detected"
+															mono
+														/>
+													</Field>
+												</FieldGrid>
+											</Reveal>
+										{/if}
+									</Disclosure>
+								{:else}
+									<Disclosure
+										title="Run settings"
+										note={imageStartCommand.trim() ? 'Custom command' : 'Image defaults'}
+									>
+										<Field label="Start command">
+											<Input
+												size="lg"
+												bind:value={imageStartCommand}
+												placeholder="Image default"
+												mono
+											/>
+										</Field>
+										<Field
+											label="Pull policy"
+											hint={imagePullPolicy === 'auto'
+												? isMutableTag(image)
+													? 'This tag can move, so every start re-pulls it.'
+													: 'Pinned tags reuse the copy already on the node.'
+												: imagePullPolicy === 'Always'
+													? 'Every start fetches the image again.'
+													: 'Starts reuse the copy already on the node.'}
+										>
+											<SegmentedControl
+												label="Image pull policy"
+												bind:value={imagePullPolicy}
+												options={[
+													{ value: 'auto', label: 'Automatic' },
+													{ value: 'IfNotPresent', label: 'Use cached' },
+													{ value: 'Always', label: 'Always re-pull' }
+												]}
+											/>
+										</Field>
+										{#if imagePullPolicy === 'IfNotPresent' && isMutableTag(image)}
+											<Reveal>
+												<Alert tone="warning" title="This tag can move">
+													A new push to this tag doesn't appear on restart. Automatic handles this.
+												</Alert>
+											</Reveal>
+										{/if}
+									</Disclosure>
+								{/if}
+
+								{#if build.detectedScore && isRepoSource}
+									<Alert tone="info" title="Configured by {build.detectedScore.file}">
+										{#if build.detectedScore.resources.filter((r) => r.type === 'postgres').length > 0}
+											Provisions {build.detectedScore.resources
+												.filter((r) => r.type === 'postgres')
+												.map((r) => `Postgres “${r.name}”`)
+												.join(', ')} and connects it.
+										{/if}
+										{#if build.detectedScore.ports.length > 0}
+											Ports {build.detectedScore.ports.join(', ')}.
+										{/if}
+										{#if build.detectedScore.domain}
+											Routes {build.detectedScore.domain}.
+										{/if}
+										{#if build.detectedScore.warnings.length > 0}
+											<p class="text-warning">{build.detectedScore.warnings[0]}</p>
+										{/if}
+									</Alert>
+								{/if}
+							</Stack>
+						</Card>
+
+						<Card title="Environment variables">
+							{#snippet actions()}
+								<SegmentedControl
+									label="Editor mode"
+									size="sm"
+									options={ENV_MODE_OPTIONS}
+									bind:value={() => envViewMode, (v) => (envViewMode = v as typeof envViewMode)}
+									onchange={() => (envsManuallyEdited = true)}
+								/>
+							{/snippet}
+							<EnvVarEditor
+								stack={false}
+								bind:rows={envVars}
+								bind:mode={envViewMode}
+								bind:raw={envRawText}
+								secrets
+								minRows={1}
+								onedit={() => (envsManuallyEdited = true)}
 							/>
-							<SegmentedControl
-								label="Protocol"
-								size="sm"
-								options={PROTOCOL_OPTIONS}
-								bind:value={() => port.protocol, (v) => setProtocol(index, v)}
-							/>
-							<Dropdown
-								bind:value={() => port.reach, (v) => (port.reach = v as Reach)}
-								options={reachOptions(port.protocol)}
-								ariaLabel="Reach for port {port.containerPort}"
-							/>
-						{/snippet}
-					</RowList>
-				</Card>
+						</Card>
 
-				<Card title="Advanced">
-					<DisclosureGroup>
-						<Disclosure
-							title="Storage"
-							note={volumes.length
-								? `${volumes.length} ${volumes.length === 1 ? 'volume' : 'volumes'}`
-								: 'None'}
-						>
+						<Card title="Networking">
 							<RowList
-								label="Volumes"
-								items={volumes}
-								key={(v) => v.id}
+								label="Ports"
+								items={ports}
+								key={(p) => p.id}
 								columns={[
-									{ label: 'Name' },
-									{ label: 'Mount path' },
-									{ label: 'Read-only', width: '4rem' }
+									{ label: 'Port', width: '8rem' },
+									{ label: 'Protocol', width: '5.25rem' },
+									{ label: 'Reach' }
 								]}
-								addLabel="Add volume"
-								onadd={addVolume}
-								onremove={removeVolume}
-								removeLabel={(v) => `Remove ${v.pvcName || 'volume'}`}
+								addLabel="Add port"
+								onadd={addPort}
+								onremove={removePort}
+								removeLabel={(p) => `Remove port ${p.containerPort}`}
+								minRows={1}
 							>
-								{#snippet row(volume)}
-									<Input bind:value={volume.pvcName} placeholder="data" aria-label="Volume name" />
+								{#snippet row(port, index)}
 									<Input
-										bind:value={volume.mountPath}
-										placeholder="/data"
-										aria-label="Mount path"
+										type="number"
+										bind:value={port.containerPort}
+										oninput={() => (portsManuallyEdited = true)}
+										min="1"
+										placeholder="80"
+										aria-label="Port"
 										mono
 									/>
-									<Switch bind:checked={volume.readOnly} label="Read-only" />
+									<SegmentedControl
+										label="Protocol"
+										size="sm"
+										options={PROTOCOL_OPTIONS}
+										bind:value={() => port.protocol, (v) => setProtocol(index, v)}
+									/>
+									<Dropdown
+										bind:value={() => port.reach, (v) => (port.reach = v as Reach)}
+										options={reachOptions(port.protocol)}
+										ariaLabel="Reach for port {port.containerPort}"
+									/>
 								{/snippet}
 							</RowList>
-						</Disclosure>
+						</Card>
 
-						<Disclosure title="Resources" note={resourcesNote}>
-							<ResourcePicker
-								bind:cpuMilli={resourceCpuMilli}
-								bind:memoryBytes={resourceMemoryBytes}
-								kind={podKind}
-							/>
-						</Disclosure>
+						<Card title="Advanced">
+							<DisclosureGroup>
+								<Disclosure
+									title="Storage"
+									note={volumes.length
+										? `${volumes.length} ${volumes.length === 1 ? 'volume' : 'volumes'}`
+										: 'None'}
+								>
+									<RowList
+										label="Volumes"
+										items={volumes}
+										key={(v) => v.id}
+										columns={[
+											{ label: 'Name' },
+											{ label: 'Mount path' },
+											{ label: 'Read-only', width: '4rem' }
+										]}
+										addLabel="Add volume"
+										onadd={addVolume}
+										onremove={removeVolume}
+										removeLabel={(v) => `Remove ${v.pvcName || 'volume'}`}
+									>
+										{#snippet row(volume)}
+											<Input
+												bind:value={volume.pvcName}
+												placeholder="data"
+												aria-label="Volume name"
+											/>
+											<Input
+												bind:value={volume.mountPath}
+												placeholder="/data"
+												aria-label="Mount path"
+												mono
+											/>
+											<Switch bind:checked={volume.readOnly} label="Read-only" />
+										{/snippet}
+									</RowList>
+								</Disclosure>
 
-						<Disclosure
-							title="Scaling"
-							note={`${replicas} ${replicas === 1 ? 'replica' : 'replicas'}`}
-						>
-							<Field label="Replicas" layout="row">
-								<Stepper bind:value={replicas} min={1} max={20} label="Replicas" />
-							</Field>
-							{#if $isSuperAdmin && isRepoSource && $instanceFeatures.superBuilds}
-								<ToggleRow bind:checked={buildWithDepot} label="Orchard's super builds" />
-							{/if}
-						</Disclosure>
-					</DisclosureGroup>
-				</Card>
+								<Disclosure title="Resources" note={resourcesNote}>
+									<ResourcePicker
+										bind:cpuMilli={resourceCpuMilli}
+										bind:memoryBytes={resourceMemoryBytes}
+										kind={podKind}
+									/>
+								</Disclosure>
 
-				{#if formError}
-					<Reveal>
-						<Alert tone="error">{formError}</Alert>
-					</Reveal>
-				{/if}
+								<Disclosure
+									title="Scaling"
+									note={`${replicas} ${replicas === 1 ? 'replica' : 'replicas'}`}
+								>
+									<Field label="Replicas" layout="row">
+										<Stepper bind:value={replicas} min={1} max={20} label="Replicas" />
+									</Field>
+									{#if $isSuperAdmin && isRepoSource && $instanceFeatures.superBuilds}
+										<ToggleRow bind:checked={buildWithDepot} label="Orchard's super builds" />
+									{/if}
+								</Disclosure>
+							</DisclosureGroup>
+						</Card>
 
-				<FormActions>
-					<Button variant="ghost" href={basePath}>Cancel</Button>
-					<Button variant="primary" size="lg" type="submit" loading={submitting} disabled={loading}
-						>Deploy</Button
-					>
-				</FormActions>
-			</Stack>
-		</form>
+						{#if formError}
+							<Reveal>
+								<Alert tone="error">{formError}</Alert>
+							</Reveal>
+						{/if}
+
+						<FormActions>
+							<Button variant="ghost" href={basePath}>Cancel</Button>
+							<Button
+								variant="primary"
+								size="lg"
+								type="submit"
+								loading={submitting}
+								disabled={loading}>Deploy</Button
+							>
+						</FormActions>
+					</Stack>
+				</form>
+			</GridCell>
+			<GridCell span={4} sm={6}>
+				<aside class="contents">
+					<Stack sticky>
+						<Card title="Deploy into">
+							<Stack gap="sm">
+								<ProjectSwitcher
+									block
+									currentProjectName={project?.name || projectSlug}
+									pathSuffix={`/deployments/new?source=${deploymentSource}`}
+									{pendingProjectName}
+									onPendingProjectChange={(n) => (pendingProjectName = n)}
+								/>
+								{#if project?.id && !pendingProjectName}
+									<EnvironmentSwitcher block projectId={project.id} bind:selectedEnvId />
+								{:else if loading && !pendingProjectName}
+									<span class="sr-only" role="status">Loading project</span>
+									<Skeleton height="var(--control-md)" rounded="var(--radius-control)" />
+								{/if}
+							</Stack>
+						</Card>
+						<Card title="What gets created">
+							<ResourceList items={created} />
+						</Card>
+					</Stack>
+				</aside>
+			</GridCell>
+		</Grid>
 	{/if}
-</Page>
+</PageLayout>
 
 <style>
 	.app-name-picture {

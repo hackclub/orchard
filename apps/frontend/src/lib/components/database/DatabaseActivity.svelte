@@ -1,7 +1,16 @@
 <script lang="ts">
 	import { apiFetch } from '$lib/stores';
 	import { Activity } from '@lucide/svelte';
-	import { Button, EmptyState, Skeleton, Sparkline, Widget, Icon } from '@orchardlabs/ui';
+	import {
+		Button,
+		EmptyState,
+		Skeleton,
+		Sparkline,
+		StatGroup,
+		Widget,
+		Icon
+	} from '@orchardlabs/ui';
+	import TimeChart from '$lib/components/ui/TimeChart.svelte';
 
 	let {
 		databaseId,
@@ -77,6 +86,11 @@
 			return [{ ...row, value: row.format(last), unit, values: points.map((p) => p.y), tone }];
 		})
 	);
+
+	const CHART = 176;
+	const lead = $derived(rows.find((row) => row.id === 'tps'));
+	const rest = $derived(rows.filter((row) => row.id !== 'tps'));
+	const drawn = $derived(data?.tps ?? []);
 </script>
 
 {#snippet details()}
@@ -85,14 +99,14 @@
 
 {#snippet list()}
 	<ul class="rows">
-		{#each rows as row (row.id)}
+		{#each rest as row (row.id)}
 			<li class="row">
 				<span class="label">{row.label}</span>
 				<span class="value">{row.value}<span class="unit">{row.unit}</span></span>
 				<span class="trend">
 					<Sparkline
 						values={row.values}
-						height={24}
+						height={16}
 						tone={row.tone}
 						label="{row.label} over the last hour"
 					/>
@@ -102,14 +116,48 @@
 	</ul>
 {/snippet}
 
+{#snippet figures(waiting: boolean)}
+	<div class="activity">
+		{#if lead}
+			<StatGroup
+				label={lead.label}
+				value={lead.value}
+				unit={lead.unit}
+				size="hero"
+				status={waiting ? 'loading' : 'ready'}
+				chartHeight={CHART}
+			>
+				{#snippet chart()}
+					{#if drawn.length > 1}
+						<TimeChart
+							series={[{ id: 'tps', label: 'Per second', points: drawn, tone: 'neutral' }]}
+							from={drawn[0].x}
+							to={drawn[drawn.length - 1].x}
+							formatY={(v) => `${Math.round(v).toLocaleString()}/s`}
+							height={CHART}
+							label="Transactions over the last hour"
+							display="areas"
+						/>
+					{/if}
+				{/snippet}
+			</StatGroup>
+		{/if}
+		{#if waiting}
+			<Skeleton>{@render list()}</Skeleton>
+		{:else}
+			{@render list()}
+		{/if}
+	</div>
+{/snippet}
+
 <Widget title="Activity" meta={details} fill>
 	{#if !data && failed}
 		<EmptyState kind="error" size="sm" title="Couldn't load activity" onretry={load} />
 	{:else if !data}
 		<span class="sr-only" role="status">Loading activity</span>
-		<Skeleton class="waiting">{@render list()}</Skeleton>
+		{@render figures(true)}
 	{:else if rows.length}
-		{@render list()}
+		{@render figures(false)}
 	{:else}
 		<EmptyState size="sm" title="No activity in the last hour">
 			{#snippet icon()}<Icon icon={Activity} />{/snippet}
@@ -118,13 +166,17 @@
 </Widget>
 
 <style>
-	:global(.widget .waiting) {
-		height: 100%;
-	}
-	.rows {
+	.activity {
+		container: db-activity / inline-size;
 		display: flex;
 		flex-direction: column;
-		height: 100%;
+		gap: var(--gap-row);
+		min-width: 0;
+	}
+	.rows {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		column-gap: var(--gap-group);
 		margin: 0;
 		padding: 0;
 		list-style: none;
@@ -133,19 +185,21 @@
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) auto 6rem;
 		align-items: center;
-		column-gap: var(--gap-card);
-		flex: 1 1 auto;
+		column-gap: var(--gap-row);
 		min-height: var(--control-sm);
-		max-height: 3.5rem;
-		margin-inline: calc(var(--card-pad) * -1);
-		padding-inline: var(--card-pad);
+		border-top: var(--hairline) solid var(--border-default);
 	}
-	.row + .row {
-		box-shadow: inset 0 1px 0 var(--border-default);
+	@container db-activity (max-width: 30rem) {
+		.rows {
+			grid-template-columns: minmax(0, 1fr);
+		}
 	}
 	.label {
+		overflow: hidden;
 		font-size: var(--text-callout);
 		color: var(--text-muted);
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 	.value {
 		font-size: var(--text-callout);

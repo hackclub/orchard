@@ -1,12 +1,9 @@
 <script lang="ts">
 	import Reveal from '$lib/components/Reveal.svelte';
-	import { carries } from '$lib/utils/shared-parts';
-	import { group, stagger } from '@orchardlabs/ui/motion';
-	import { rowMotion } from '$lib/utils/rows.svelte';
 	import { onDestroy } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { createQuery } from '@tanstack/svelte-query';
-	import { Plus, Timer } from '@lucide/svelte';
+	import { EllipsisVertical, Pause, Pencil, Play, Plus, Timer, Trash2 } from '@lucide/svelte';
 	import {
 		apiFetch,
 		toasts,
@@ -21,15 +18,24 @@
 		ConfirmDialog,
 		Dropdown,
 		EmptyState,
-		JobCard,
+		Icon,
+		List,
+		ListRow,
+		LiveDuration,
+		Menu,
+		MenuItem,
+		PageHeader,
+		PageLayout,
+		RunHistoryStrip,
 		Skeleton,
-		Icon
+		StatusBadge,
+		describeCron,
+		runStatus,
+		timeAgo
 	} from '@orchardlabs/ui';
 	import { formatRelativeTime } from '$lib/utils/format';
-	import { motionStagger } from '$lib/utils/motion.svelte';
 	import type { Job } from '$lib/types/jobs';
 	import type { PageData } from './$types';
-	import './jobs-page.css';
 
 	let { data } = $props<{ data: PageData }>();
 	const orgSlug = $derived(data.orgSlug);
@@ -171,71 +177,127 @@
 		}
 	}
 
-	const moves = rowMotion();
+	const scheduleOf = (job: Job) => {
+		if (!job.scheduleCron) return 'Manual only';
+		const words = describeCron(job.scheduleCron, job.timeZone);
+		if (!job.enabled) return `${words}, paused`;
+		return job.nextRunAt ? `${words}, next ${formatRelativeTime(new Date(job.nextRunAt))}` : words;
+	};
+	const aboutOf = (job: Job) =>
+		[scheduleOf(job), job.projectName, job.description].filter(Boolean).join(' · ');
+	const isActive = (job: Job) =>
+		!!job.lastRun && ['pending', 'running'].includes(job.lastRun.status);
 </script>
 
 <svelte:head>
 	<title>Jobs · Orchard</title>
 </svelte:head>
 
-{#snippet card(job: Job)}
-	<JobCard
-		{job}
-		href="/{orgSlug}/jobs/{job.id}"
-		editHref="/{orgSlug}/jobs/{job.id}?tab=settings"
-		runHref={(run) => `/${orgSlug}/jobs/${job.id}/runs/${run.id}`}
-		next={job.nextRunAt ? formatRelativeTime(new Date(job.nextRunAt)) : undefined}
-		starting={runningNowId === job.id}
-		onrun={() => runNow(job)}
-		ontogglepause={() => togglePause(job)}
-		ondelete={() => {
-			deleteTarget = job;
-			deleteModalOpen = true;
-		}}
-	/>
+{#snippet row(job: Job)}
+	<ListRow title={job.name} subtitle={aboutOf(job)} href="/{orgSlug}/jobs/{job.id}" pinned presence>
+		{#snippet titleSuffix()}
+			{#if job.lastRun}
+				<StatusBadge variant="plain" meta={runStatus(job.lastRun.status)} />
+			{/if}
+		{/snippet}
+		{#snippet trailing()}
+			<span class="pointer-events-auto flex max-w-full min-w-0 items-center gap-4">
+				{#if job.recentRuns?.length}
+					<span class="flex max-w-30 min-w-0 shrink @xl:max-w-none">
+						<RunHistoryStrip
+							runs={job.recentRuns}
+							href={(run) => `/${orgSlug}/jobs/${job.id}/runs/${run.id}`}
+						/>
+					</span>
+				{/if}
+				<span class="shrink-0 text-right @xl:min-w-20">
+					{#if job.lastRun && isActive(job)}
+						<LiveDuration startedAt={job.lastRun.startedAt} />
+					{:else if job.lastRun}
+						{timeAgo(job.lastRun.finishedAt ?? job.lastRun.createdAt)}
+					{:else}
+						Never run
+					{/if}
+				</span>
+			</span>
+		{/snippet}
+		{#snippet actions()}
+			<Button
+				variant="ghost"
+				size="sm"
+				icon={Play}
+				loading={runningNowId === job.id}
+				onclick={() => runNow(job)}>Run</Button
+			>
+			<Menu label="Actions for {job.name}">
+				{#snippet trigger(props)}
+					<Button
+						{...props}
+						variant="ghost"
+						size="sm"
+						icon={EllipsisVertical}
+						label="Actions for {job.name}"
+					/>
+				{/snippet}
+				{#if job.scheduleCron}
+					<MenuItem icon={job.enabled ? Pause : Play} onclick={() => togglePause(job)}>
+						{job.enabled ? 'Pause schedule' : 'Resume schedule'}
+					</MenuItem>
+				{/if}
+				<MenuItem icon={Pencil} href="/{orgSlug}/jobs/{job.id}?tab=settings">Edit</MenuItem>
+				<MenuItem
+					icon={Trash2}
+					danger
+					onclick={() => {
+						deleteTarget = job;
+						deleteModalOpen = true;
+					}}>Delete</MenuItem
+				>
+			</Menu>
+		{/snippet}
+	</ListRow>
 {/snippet}
 
-<div class="jobs-page page-measure">
-	<div class="jobs-page-header">
-		<div>
-			<h1 class="jobs-page-title">Jobs</h1>
-		</div>
-		<div class="jobs-page-header-actions">
-			{#if projectOptions.length > 1}
-				<Dropdown
-					bind:value={projectFilter}
-					placement="bottom-end"
-					options={[
-						{ value: 'all', label: 'All projects' },
-						...projectOptions.map((p) => ({ value: p.id, label: p.name }))
-					]}
-				/>
-			{/if}
-			<Button variant="primary" href="/{orgSlug}/jobs/new">
-				<Icon icon={Plus} text="body" />
-				New job
-			</Button>
-		</div>
-	</div>
+<PageLayout>
+	{#snippet header()}
+		<PageHeader title="Jobs" collapse={false}>
+			{#snippet actions()}
+				{#if projectOptions.length > 1}
+					<Dropdown
+						bind:value={projectFilter}
+						placement="bottom-end"
+						options={[
+							{ value: 'all', label: 'All projects' },
+							...projectOptions.map((p) => ({ value: p.id, label: p.name }))
+						]}
+					/>
+				{/if}
+				<Button variant="primary" href="/{orgSlug}/jobs/new">
+					<Icon icon={Plus} text="body" />
+					New job
+				</Button>
+			{/snippet}
+		</PageHeader>
+	{/snippet}
 
-	{#if loading}
-		<span class="sr-only" role="status">Loading jobs</span>
-		<Skeleton>
-			<div class="jobs-list">
-				{#each SAMPLE as job (job.id)}
-					<div>{@render card(job)}</div>
-				{/each}
-			</div>
-		</Skeleton>
-	{:else if jobsQuery.isError && !jobsQuery.data}
-		<EmptyState
-			kind="error"
-			title="Couldn't load jobs"
-			description={jobsQuery.error?.message}
-			onretry={() => jobsQuery.refetch()}
-		/>
-	{:else}
-		{#if jobs.length === 0}
+	<div class="@container">
+		{#if loading}
+			<span class="sr-only" role="status">Loading jobs</span>
+			<Skeleton>
+				<List label="Jobs">
+					{#each SAMPLE as job (job.id)}
+						{@render row(job)}
+					{/each}
+				</List>
+			</Skeleton>
+		{:else if jobsQuery.isError && !jobsQuery.data}
+			<EmptyState
+				kind="error"
+				title="Couldn't load jobs"
+				description={jobsQuery.error?.message}
+				onretry={() => jobsQuery.refetch()}
+			/>
+		{:else if jobs.length === 0}
 			<EmptyState
 				title="No jobs yet"
 				description="Scripts, commands and containers on a schedule or on demand."
@@ -252,21 +314,15 @@
 			/>
 		{:else}
 			<Reveal>
-				<div class="jobs-list" {@attach stagger()} {@attach moves.reflow} {@attach group('dim')}>
+				<List label="Jobs">
 					{#each visibleJobs as job (job.id)}
-						<div
-							in:moves.arrive
-							out:moves.depart
-							{@attach carries(`/${orgSlug}/jobs/${job.id}`, { name: '.title > .name' })}
-						>
-							{@render card(job)}
-						</div>
+						{@render row(job)}
 					{/each}
-				</div>
+				</List>
 			</Reveal>
 		{/if}
-	{/if}
-</div>
+	</div>
+</PageLayout>
 
 <ConfirmDialog
 	bind:open={deleteModalOpen}

@@ -21,6 +21,7 @@
 		onNew = undefined,
 		layout = 'cards',
 		density = 'regular',
+		flat = false,
 		children
 	}: {
 		name: string;
@@ -35,6 +36,7 @@
 		onNew?: () => void;
 		layout?: 'cards' | 'rows' | 'dense' | 'lines';
 		density?: 'regular' | 'compact';
+		flat?: boolean;
 		children: Snippet;
 	} = $props();
 
@@ -75,6 +77,7 @@
 	bind:this={host}
 	class="project project--{density} project--{layout}"
 	class:project--media={!!background}
+	class:project--flat={flat}
 	class:project--awake={awake}
 	aria-label={name}
 	onpointerenter={() => (awake = true)}
@@ -106,7 +109,7 @@
 					{name}
 					kind="project"
 					icon={image}
-					size={density === 'compact' ? 'sm' : 'lg'}
+					size={density === 'compact' ? 'sm' : 'md'}
 				/></span
 			>
 			<span class="text">
@@ -161,7 +164,7 @@
 
 <style>
 	.project {
-		--head-h: 5rem;
+		--head-h: 3.5rem;
 		--h-fg: var(--text-default);
 		--h-muted: var(--text-muted);
 		--h-fill: color-mix(in oklab, var(--neutral-10) 6%, transparent);
@@ -188,6 +191,34 @@
 		align-items: center;
 		gap: var(--gap-row);
 	}
+	.project--flat {
+		border-radius: 0;
+		background: none;
+		box-shadow: none;
+	}
+	.project--flat + .project--flat {
+		border-top: 1px solid var(--border-default);
+	}
+	.project.project--flat:not(.project--media) .head {
+		box-shadow: none;
+	}
+	.project--compact .actions {
+		opacity: 1;
+	}
+	.project--compact .round:not(:hover) {
+		background: none;
+	}
+	@media (min-width: 641px) {
+		.project--regular .text {
+			flex-direction: row;
+			align-items: baseline;
+			gap: var(--gap-row);
+		}
+		.project--regular .name {
+			flex-shrink: 0;
+			max-width: 60%;
+		}
+	}
 	.project--compact .name {
 		min-width: 0;
 		font-size: var(--text-callout);
@@ -212,6 +243,40 @@
 	.project--compact .summary {
 		width: 5.75rem;
 		font-size: var(--text-caption);
+	}
+	@media (max-width: 640px) {
+		.project--compact .head {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) auto;
+			align-items: center;
+			gap: 0 var(--gap-related);
+			height: auto;
+			min-height: var(--row-list-lg);
+			padding-block: var(--space-2);
+		}
+		.project--compact .toggle {
+			grid-area: 1 / 1 / 3 / 2;
+		}
+		.project--compact .text {
+			flex-direction: column;
+			align-items: flex-start;
+			gap: var(--gap-row);
+		}
+		.project--compact .meta {
+			max-width: 100%;
+		}
+		.project--compact .owner {
+			flex-shrink: 0;
+		}
+		.project--compact .actions {
+			grid-area: 1 / 2;
+			justify-self: end;
+		}
+		.project--compact .summary {
+			grid-area: 2 / 2;
+			justify-self: end;
+			width: auto;
+		}
 	}
 	.project--media {
 		--h-fg: var(--on-media);
@@ -548,9 +613,10 @@
 		corner-shape: var(--corner);
 	}
 	.project .cards--lines {
+		container-type: inline-size;
 		grid-template-columns: minmax(0, 1fr);
 		gap: 0;
-		padding: var(--space-1) var(--space-2);
+		padding: 0 var(--space-2) var(--space-2);
 		background: none;
 	}
 	.project .cards--rows {

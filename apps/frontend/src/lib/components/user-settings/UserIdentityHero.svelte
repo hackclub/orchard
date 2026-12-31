@@ -10,7 +10,7 @@
 		Field,
 		Input,
 		AvatarEdit,
-		ResourceHeader,
+		PageHeader,
 		Skeleton,
 		tip
 	} from '@orchardlabs/ui';
@@ -129,10 +129,11 @@
 	const busy = $derived(saving || uploadingAvatar || deletingAvatar);
 </script>
 
-<ResourceHeader title={displayName}>
-	{#snippet leading()}
+<PageHeader title={displayName} collapse={false}>
+	{#snippet icon()}
 		<AvatarEdit
 			label="Change profile photo"
+			size={32}
 			editable={$uploadsEnabled}
 			busy={uploadingAvatar || deletingAvatar}
 			removable={!!user?.imageUrl}
@@ -145,31 +146,34 @@
 	{#snippet actions()}
 		<Button variant="secondary" icon={Pencil} onclick={onStartEditing}>Edit</Button>
 	{/snippet}
-	{#snippet facts()}
-		{#if user?.username}<span class="mono" {@attach tip(() => user.username)}>{user.username}</span
-			>{/if}
-		<span class="email">
-			<span class="email-text" {@attach tip(() => displayEmail)}>{displayEmail}</span>
-			<Button
-				variant="ghost"
-				size="sm"
-				shape="capsule"
-				icon={emailRevealed ? EyeOff : Eye}
-				label={emailRevealed ? 'Hide email' : 'Show email'}
-				onclick={() => (emailRevealed = !emailRevealed)}
-			/>
-		</span>
-		{#each chips as chip (chip.id)}
-			<a href={chip.href}
-				>{#if chip.valueFirst}{chip.value} {chip.label}{:else}{chip.label}
-					{chip.value.toLowerCase()}{/if}</a
-			>
-		{/each}
-		{#if loading.passkeys}<Skeleton width="4.5rem" height="1lh" />{/if}
-		{#if loading.sessions}<Skeleton width="3.5rem" height="1lh" />{/if}
-		{#if loading.github}<Skeleton width="7rem" height="1lh" />{/if}
+	{#snippet meta()}
+		<div class="facts">
+			{#if user?.username}<span class="mono" {@attach tip(() => user.username)}
+					>{user.username}</span
+				>{/if}
+			<span class="email">
+				<span class="email-text" {@attach tip(() => displayEmail)}>{displayEmail}</span>
+				<Button
+					variant="ghost"
+					size="sm"
+					shape="capsule"
+					icon={emailRevealed ? EyeOff : Eye}
+					label={emailRevealed ? 'Hide email' : 'Show email'}
+					onclick={() => (emailRevealed = !emailRevealed)}
+				/>
+			</span>
+			{#each chips as chip (chip.id)}
+				<a href={chip.href}
+					>{#if chip.valueFirst}{chip.value} {chip.label}{:else}{chip.label}
+						{chip.value.toLowerCase()}{/if}</a
+				>
+			{/each}
+			{#if loading.passkeys}<Skeleton width="4.5rem" height="1lh" />{/if}
+			{#if loading.sessions}<Skeleton width="3.5rem" height="1lh" />{/if}
+			{#if loading.github}<Skeleton width="7rem" height="1lh" />{/if}
+		</div>
 	{/snippet}
-</ResourceHeader>
+</PageHeader>
 
 <Dialog bind:open={isEditing} size="sm" title="Edit profile" onclose={onCancelEditing}>
 	<div class="uh-form">
@@ -193,6 +197,13 @@
 </Dialog>
 
 <style>
+	.facts {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-1) var(--space-4);
+		min-width: 0;
+	}
 	.mono {
 		max-width: 100%;
 		overflow-x: clip;

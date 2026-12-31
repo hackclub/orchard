@@ -163,7 +163,11 @@ const edges = (page: Page) =>
 				'top bar height': height
 			});
 		}
-		const content = [...document.querySelectorAll('main [data-surface=card], main .frame > *')]
+		const content = [
+			...document.querySelectorAll(
+				'main [data-surface=card], main .frame > *, main .page > .head > *, main .page > .body > *'
+			)
+		]
 			.filter(shown)
 			.map((el) => el.getBoundingClientRect());
 		if (content.length) {

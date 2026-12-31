@@ -21,7 +21,10 @@
 		List,
 		ListRow,
 		Skeleton,
-		SettingsShell,
+		SettingsRail,
+		PageLayout,
+		Grid,
+		GridCell,
 		Breadcrumbs,
 		ToneTile,
 		Icon
@@ -236,6 +239,7 @@
 			: []
 	);
 	const activeGraftTab = $derived(graftTabs.find((t) => t.key === activeTab));
+	const wideTab = $derived(activeTab === 'members' || !!activeGraftTab);
 
 	const SETTINGS_RAIL = $derived(
 		[
@@ -1136,13 +1140,11 @@
 {/if}
 
 {#if loading || organization}
-	<SettingsShell groups={SETTINGS_RAIL} activeId={activeTab} label="Organization settings sections">
-		{#snippet trail()}
+	<PageLayout>
+		{#snippet header()}
 			<Breadcrumbs
 				crumbs={[{ label: 'Home', href: `/${organizationSlug}` }, { label: 'Settings' }]}
 			/>
-		{/snippet}
-		{#snippet header()}
 			{#if ready}
 				{@render hero(ready, isSecurityManager ? 'security_manager' : currentUserRole)}
 			{:else if known}
@@ -1152,193 +1154,207 @@
 			{/if}
 		{/snippet}
 
-		{#if activeGraftTab && graftProps}
-			{#key activeGraftTab.key}
-				<GraftMount
-					graftId={activeGraftTab.graftId}
-					mount={activeGraftTab.mount}
-					props={graftProps}
-					host={activeGraftTab.host}
+		<Grid align="start">
+			<GridCell span={3} sm={6}>
+				<SettingsRail
+					groups={SETTINGS_RAIL}
+					activeId={activeTab}
+					label="Organization settings sections"
 				/>
-			{/key}
-		{/if}
-		{#if activeTab === 'audit'}
-			<AuditLogList scope={ready && { organizationId: ready.id }} />
-		{/if}
-		{#if activeTab === 'members'}
-			<OrgMembersTab
-				{loading}
-				members={loading ? [] : members}
-				{invitations}
-				canInvite={loading || canInvite}
-				{canDisable}
-				{isOwner}
-				bind:newMemberEmail
-				bind:newMemberRole
-				{addingMember}
-				{resendingInvitationId}
-				{cancellingInvitationId}
-				{removingMemberId}
-				{organizationSlug}
-				organizationId={organization?.id ?? ''}
-				{revokingAccessId}
-				onRevokeProjectAccess={revokeProjectAccess}
-				onAddMember={addMember}
-				onRemoveMember={requestRemoveMember}
-				onUpdateMemberRole={updateMemberRole}
-				onResendInvitation={resendInvitation}
-				onCancelInvitation={cancelInvitation}
-			/>
-			<InviteLinkModal
-				bind:links={inviteLinks}
-				reissued={reissuedLink}
-				emailFailed={inviteEmailFailed}
-			/>
-			{#if currentUserRole && currentUserRole !== 'owner' && ready}
-				<Card
-					title="Leave organization"
-					description="You lose access to its projects. Your account and your other organizations stay as they are."
-				>
-					<LeaveOrganizationButton organization={ready} />
-				</Card>
-			{/if}
-		{/if}
-		{#if activeTab === 'registries' && loading}
-			<Card title="Registry credentials">
-				<Skeleton>
-					<List inset={false}>
-						{#each ['ghcr.io', 'registry.example.com'] as registry (registry)}
-							<ListRow flush title={registry} subtitle="deploy-bot">
-								{#snippet leading()}<ToneTile size={32}><Icon icon={Container} /></ToneTile
-									>{/snippet}
-							</ListRow>
-						{/each}
-					</List>
-				</Skeleton>
-			</Card>
-		{:else if activeTab === 'registries' && ready && canEditOrg}
-			{#key ready.id}<RegistryCredentials organizationId={ready.id} canEdit={canEditOrg} />{/key}
-		{/if}
+			</GridCell>
+			<GridCell span={wideTab ? 9 : 7} md={9} sm={6}>
+				{#if activeGraftTab && graftProps}
+					{#key activeGraftTab.key}
+						<GraftMount
+							graftId={activeGraftTab.graftId}
+							mount={activeGraftTab.mount}
+							props={graftProps}
+							host={activeGraftTab.host}
+						/>
+					{/key}
+				{/if}
+				{#if activeTab === 'audit'}
+					<AuditLogList scope={ready && { organizationId: ready.id }} />
+				{/if}
+				{#if activeTab === 'members'}
+					<OrgMembersTab
+						{loading}
+						members={loading ? [] : members}
+						{invitations}
+						canInvite={loading || canInvite}
+						{canDisable}
+						{isOwner}
+						bind:newMemberEmail
+						bind:newMemberRole
+						{addingMember}
+						{resendingInvitationId}
+						{cancellingInvitationId}
+						{removingMemberId}
+						{organizationSlug}
+						organizationId={organization?.id ?? ''}
+						{revokingAccessId}
+						onRevokeProjectAccess={revokeProjectAccess}
+						onAddMember={addMember}
+						onRemoveMember={requestRemoveMember}
+						onUpdateMemberRole={updateMemberRole}
+						onResendInvitation={resendInvitation}
+						onCancelInvitation={cancelInvitation}
+					/>
+					<InviteLinkModal
+						bind:links={inviteLinks}
+						reissued={reissuedLink}
+						emailFailed={inviteEmailFailed}
+					/>
+					{#if currentUserRole && currentUserRole !== 'owner' && ready}
+						<Card
+							title="Leave organization"
+							description="You lose access to its projects. Your account and your other organizations stay as they are."
+						>
+							<LeaveOrganizationButton organization={ready} />
+						</Card>
+					{/if}
+				{/if}
+				{#if activeTab === 'registries' && loading}
+					<Card title="Registry credentials">
+						<Skeleton>
+							<List inset={false}>
+								{#each ['ghcr.io', 'registry.example.com'] as registry (registry)}
+									<ListRow flush title={registry} subtitle="deploy-bot">
+										{#snippet leading()}<ToneTile size={32}><Icon icon={Container} /></ToneTile
+											>{/snippet}
+									</ListRow>
+								{/each}
+							</List>
+						</Skeleton>
+					</Card>
+				{:else if activeTab === 'registries' && ready && canEditOrg}
+					{#key ready.id}<RegistryCredentials
+							organizationId={ready.id}
+							canEdit={canEditOrg}
+						/>{/key}
+				{/if}
 
-		{#if activeTab === 'database' && backupError !== null && !loading}
-			{@render failed(
-				'Database defaults',
-				"Couldn't load database defaults",
-				backupError,
-				fetchBackupSettings
-			)}
-		{:else if activeTab === 'database'}
-			<OrgDatabaseTab
-				{loading}
-				{canEditOrg}
-				bind:publicIp
-				{publicIpSaving}
-				{instanceDefaultPublicIp}
-				onSavePublicIp={savePublicIp}
-				{postgresAutoUpdate}
-				{postgresAutoUpdateAllowed}
-				{postgresAutoUpdateSaving}
-				onTogglePostgresAutoUpdate={togglePostgresAutoUpdate}
-			/>
-		{/if}
-		{#if activeTab === 'backups' && backupError !== null && !loading && !backupLoading}
-			{@render failed(
-				'Database backups',
-				"Couldn't load backup settings",
-				backupError,
-				fetchBackupSettings
-			)}
-		{:else if activeTab === 'backups'}
-			<OrgBackupsTab
-				canEditOrg={loading || canEditOrg}
-				{isOwner}
-				backupLoading={loading || backupLoading}
-				{backupSaving}
-				{backupConfigured}
-				bind:backupEditMode
-				bind:backupEndpoint
-				bind:backupBucket
-				bind:backupRegion
-				bind:backupAccessKey
-				bind:backupSecretKey
-				{backupAccessKeyConfigured}
-				{backupAccessKeyLast4}
-				{backupSecretConfigured}
-				onSaveBackupSettings={saveBackupSettings}
-				onClearBackupSettings={clearBackupSettings}
-				onCancelEdit={() => {
-					backupEditMode = false;
-					backupSecretKey = '';
-					fetchBackupSettings();
-				}}
-			/>
-		{/if}
-		{#if activeTab === 'notifications' && $notificationsEnabled && notifError !== null && !loading && !notifLoading}
-			{@render failed(
-				'Notifications',
-				"Couldn't load destinations",
-				notifError,
-				fetchNotificationChannels
-			)}
-		{:else if activeTab === 'notifications' && $notificationsEnabled}
-			<OrgNotificationsTab
-				canEditOrg={loading || canEditOrg}
-				organizationId={ready?.id ?? ''}
-				loading={loading || notifLoading}
-				channels={notifChannels}
-				saving={notifSaving}
-				deletingId={notifDeletingId}
-				testingId={notifTestingId}
-				togglingId={notifTogglingId}
-				createdSecret={notifCreatedSecret}
-				onDismissSecret={() => {
-					notifCreatedSecret = null;
-				}}
-				onSaveChannel={saveNotificationChannel}
-				onDeleteChannel={(channel) => {
-					channelToDelete = channel;
-					showDeleteChannelModal = true;
-				}}
-				onTestChannel={testNotificationChannel}
-				onToggleChannel={toggleNotificationChannel}
-			/>
-		{/if}
-		{#if activeTab === 'status'}
-			<OrgStatusTab organization={ready} isOwner={loading || isOwner} {baseDomain} />
-		{/if}
-		{#if activeTab === 'sso'}
-			<OrgSsoTab
-				organization={ready}
-				{isOwner}
-				{baseDomain}
-				onOrganizationChanged={fetchOrganization}
-			/>
-		{/if}
-		{#if activeTab === 'scim' && scimError !== null && !loading && !scimLoading}
-			{@render failed(
-				'SCIM provisioning',
-				"Couldn't load SCIM settings",
-				scimError,
-				fetchScimTokens
-			)}
-		{:else if activeTab === 'scim'}
-			<OrgScimTab
-				isOwner={loading || isOwner}
-				scimLoading={loading || scimLoading}
-				{scimBaseUrl}
-				{scimTokens}
-				bind:scimNewName
-				{scimCreating}
-				{scimRevokingId}
-				{scimCreatedToken}
-				onCreateToken={createScimToken}
-				onRevokeToken={revokeScimToken}
-				onDismissCreatedToken={() => {
-					scimCreatedToken = null;
-				}}
-			/>
-		{/if}
-	</SettingsShell>
+				{#if activeTab === 'database' && backupError !== null && !loading}
+					{@render failed(
+						'Database defaults',
+						"Couldn't load database defaults",
+						backupError,
+						fetchBackupSettings
+					)}
+				{:else if activeTab === 'database'}
+					<OrgDatabaseTab
+						{loading}
+						{canEditOrg}
+						bind:publicIp
+						{publicIpSaving}
+						{instanceDefaultPublicIp}
+						onSavePublicIp={savePublicIp}
+						{postgresAutoUpdate}
+						{postgresAutoUpdateAllowed}
+						{postgresAutoUpdateSaving}
+						onTogglePostgresAutoUpdate={togglePostgresAutoUpdate}
+					/>
+				{/if}
+				{#if activeTab === 'backups' && backupError !== null && !loading && !backupLoading}
+					{@render failed(
+						'Database backups',
+						"Couldn't load backup settings",
+						backupError,
+						fetchBackupSettings
+					)}
+				{:else if activeTab === 'backups'}
+					<OrgBackupsTab
+						canEditOrg={loading || canEditOrg}
+						{isOwner}
+						backupLoading={loading || backupLoading}
+						{backupSaving}
+						{backupConfigured}
+						bind:backupEditMode
+						bind:backupEndpoint
+						bind:backupBucket
+						bind:backupRegion
+						bind:backupAccessKey
+						bind:backupSecretKey
+						{backupAccessKeyConfigured}
+						{backupAccessKeyLast4}
+						{backupSecretConfigured}
+						onSaveBackupSettings={saveBackupSettings}
+						onClearBackupSettings={clearBackupSettings}
+						onCancelEdit={() => {
+							backupEditMode = false;
+							backupSecretKey = '';
+							fetchBackupSettings();
+						}}
+					/>
+				{/if}
+				{#if activeTab === 'notifications' && $notificationsEnabled && notifError !== null && !loading && !notifLoading}
+					{@render failed(
+						'Notifications',
+						"Couldn't load destinations",
+						notifError,
+						fetchNotificationChannels
+					)}
+				{:else if activeTab === 'notifications' && $notificationsEnabled}
+					<OrgNotificationsTab
+						canEditOrg={loading || canEditOrg}
+						organizationId={ready?.id ?? ''}
+						loading={loading || notifLoading}
+						channels={notifChannels}
+						saving={notifSaving}
+						deletingId={notifDeletingId}
+						testingId={notifTestingId}
+						togglingId={notifTogglingId}
+						createdSecret={notifCreatedSecret}
+						onDismissSecret={() => {
+							notifCreatedSecret = null;
+						}}
+						onSaveChannel={saveNotificationChannel}
+						onDeleteChannel={(channel) => {
+							channelToDelete = channel;
+							showDeleteChannelModal = true;
+						}}
+						onTestChannel={testNotificationChannel}
+						onToggleChannel={toggleNotificationChannel}
+					/>
+				{/if}
+				{#if activeTab === 'status'}
+					<OrgStatusTab organization={ready} isOwner={loading || isOwner} {baseDomain} />
+				{/if}
+				{#if activeTab === 'sso'}
+					<OrgSsoTab
+						organization={ready}
+						{isOwner}
+						{baseDomain}
+						onOrganizationChanged={fetchOrganization}
+					/>
+				{/if}
+				{#if activeTab === 'scim' && scimError !== null && !loading && !scimLoading}
+					{@render failed(
+						'SCIM provisioning',
+						"Couldn't load SCIM settings",
+						scimError,
+						fetchScimTokens
+					)}
+				{:else if activeTab === 'scim'}
+					<OrgScimTab
+						isOwner={loading || isOwner}
+						scimLoading={loading || scimLoading}
+						{scimBaseUrl}
+						{scimTokens}
+						bind:scimNewName
+						{scimCreating}
+						{scimRevokingId}
+						{scimCreatedToken}
+						onCreateToken={createScimToken}
+						onRevokeToken={revokeScimToken}
+						onDismissCreatedToken={() => {
+							scimCreatedToken = null;
+						}}
+					/>
+				{/if}
+			</GridCell>
+		</Grid>
+	</PageLayout>
 {/if}
 
 <ConfirmModal

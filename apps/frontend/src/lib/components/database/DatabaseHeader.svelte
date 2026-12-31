@@ -17,9 +17,9 @@
 		Menu,
 		MenuItem,
 		MenuSeparator,
+		PageHeader,
 		StatusBadge,
-		resourceStatus,
-		ResourceHeader
+		resourceStatus
 	} from '@orchardlabs/ui';
 	import type { DatabaseDetail } from './types';
 
@@ -60,6 +60,9 @@
 	const status = $derived(resourceStatus(statusOverride ?? database.status));
 	const instances = $derived(Math.max(1, database.replicas ?? 1));
 	const engine = $derived(database.pgMajor ? `Postgres ${database.pgMajor}` : 'Postgres');
+	const measured = $derived(
+		database.liveStatus?.volume?.usedBytes != null && !!database.liveStatus.volume.capacityBytes
+	);
 	const factList = $derived(
 		[
 			engine,
@@ -68,18 +71,25 @@
 				: database.mode === 'shared'
 					? 'Shared'
 					: null,
-			database.storageSize ? `${database.storageSize.replace(/i$/, '')}B disk` : null,
-			database.liveStatus?.size ? `${database.liveStatus.size} of data` : null
+			!measured && database.storageSize ? `${database.storageSize.replace(/i$/, '')}B disk` : null,
+			!measured && database.liveStatus?.size ? `${database.liveStatus.size} of data` : null
 		].filter(Boolean) as string[]
 	);
 </script>
 
+{#snippet identity()}
+	<StatusBadge meta={status} />
+	<span class="facts facts--row">{factList.join(' · ')}</span>
+{/snippet}
+
 <div {@attach placeholder ? undefined : carries($page.url.pathname, { name: 'h1' })}>
-	<ResourceHeader title={database.name}>
-		{#snippet leading()}
+	<PageHeader title={database.name} badge={identity}>
+		{#snippet icon()}
 			<ResourceTile kind="database" href={placeholder ? undefined : $page.url.pathname} />
 		{/snippet}
-		{#snippet badges()}<StatusBadge meta={status} />{/snippet}
+		{#snippet meta()}
+			<span class="facts facts--below">{factList.join(' · ')}</span>
+		{/snippet}
 		{#snippet actions()}
 			{#if stopped}
 				<Button variant="primary" icon={Play} loading={starting} onclick={onStart}>Start</Button>
@@ -114,8 +124,28 @@
 				</MenuItem>
 			</Menu>
 		{/snippet}
-		{#snippet facts()}
-			{#each factList as fact (fact)}<span>{fact}</span>{/each}
-		{/snippet}
-	</ResourceHeader>
+	</PageHeader>
 </div>
+
+<style>
+	.facts {
+		min-width: 0;
+		overflow: hidden;
+		color: var(--text-muted);
+		font-size: var(--text-callout);
+		line-height: var(--lh-callout);
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.facts--below {
+		display: none;
+	}
+	@container page-header (max-width: 36rem) {
+		.facts--row {
+			display: none;
+		}
+		.facts--below {
+			display: block;
+		}
+	}
+</style>
