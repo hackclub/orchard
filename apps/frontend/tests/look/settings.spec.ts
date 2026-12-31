@@ -1,5 +1,5 @@
 import { expect, type Page, type Route } from '@playwright/test';
-import { PORT, fitHeight, hideVersion, prepare, signIn, visit } from './app';
+import { PORT, fitHeight, hideVersion, prepare, repaint, signIn, visit } from './app';
 import { SCHEMES } from './preferences';
 import { test } from './server';
 
@@ -213,6 +213,7 @@ for (const width of [...WIDTHS, LAPTOP]) {
 				await fitHeight(page);
 				await page.setViewportSize({ width, height: width === LAPTOP ? 800 : 900 });
 				await fitHeight(page);
+				await repaint(page);
 				await open?.(page);
 				await hideVersion(page);
 				await expect(page).toHaveScreenshot(

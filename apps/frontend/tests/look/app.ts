@@ -180,6 +180,16 @@ export async function fitHeight(page: Page) {
 	await answered(page, PARTS);
 }
 
+export async function repaint(page: Page) {
+	await page.evaluate(() => {
+		const main = document.querySelector('main');
+		if (!main) return;
+		main.style.display = 'none';
+		void main.offsetHeight;
+		main.style.display = '';
+	});
+}
+
 export async function hideVersion(page: Page) {
 	await page.evaluate(() => {
 		const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
