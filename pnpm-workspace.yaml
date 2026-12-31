@@ -45,7 +45,7 @@ overrides:
   dompurify: ^3.5.0
   effect: ^3.22.1
   fast-uri@3: ^3.1.8
-  glob@10: ^14.0.6
+  glob@10: ^15.0.0
   glob@11: ^14.0.6
   glob@13: ^14.0.6
   glob@14: ^14.0.6
