@@ -310,6 +310,24 @@ test.describe('page header', () => {
     await expect(header.getByRole('button', { name: 'Actions' })).toBeVisible({ visible: narrow });
   });
 
+  test('wrapped actions stay visible under the title', everyMode, async ({ warmPage: page }) => {
+    await open(page, 'page-header');
+    const header = page.getByTestId('wrapped');
+    const deploy = header.getByRole('button', { name: 'Deploy' });
+    const logs = header.getByRole('button', { name: 'View logs' });
+    await expect(deploy).toBeVisible();
+    await expect(logs).toBeVisible();
+    await expect(header.getByRole('button', { name: 'Actions' })).toHaveCount(0);
+    const frame = (await header.boundingBox())!;
+    const title = (await header.getByRole('heading', { name: 'flavortown' }).boundingBox())!;
+    for (const button of [deploy, logs]) {
+      const box = (await button.boundingBox())!;
+      expect(box.y).toBeGreaterThanOrEqual(title.y + title.height);
+      expect(box.x).toBeGreaterThanOrEqual(frame.x - 0.5);
+      expect(box.x + box.width).toBeLessThanOrEqual(frame.x + frame.width + 0.5);
+    }
+  });
+
   test('the actions close when Tab leaves them', async ({ warmPage: page }) => {
     await open(page, 'page-header');
     const header = page.getByTestId('narrow');
