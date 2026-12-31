@@ -408,19 +408,19 @@ The roles, and what they use. Roundness is `--rond-*`.
 
 ## Elevation
 
-An edge is one hairline, never a glow: 1 px, or 0.5 px on a 2x screen, black at 10% in light and white at 10% in dark (14% and 16% at 0.5 px). Nothing is lit from above. Shadows are black. The alphas in brackets are for dark.
+An edge is one hairline, never a glow: 1 px, or 0.5 px on a 2x screen, black at 10% in light and white at 10% in dark (14% and 16% at 0.5 px). Nothing is lit from above. Shadows are black. The values in brackets are for dark.
 
-| Id       | Level       | Shadow under the edge                                                         | Ground                             | Used by                              |
-| -------- | ----------- | ----------------------------------------------------------------------------- | ---------------------------------- | ------------------------------------ |
-| R-ELEV-1 | 0, page     | None, and no edge                                                             | `--bg-app`                         | Page, sunken trays                   |
-| R-ELEV-2 | 1, resting  | 0 1px 2px at 3% (none)                                                        | `--elev-bg-1`                      | Cards, grouped lists, sidebar        |
-| R-ELEV-3 | 2, lifted   | 0 0 4px at 4% (16%), 0 0 20px at 9% (0 0 18px at 26%), the same on every side | `--elev-bg-2`                      | Hovered or focused card, dragged row |
-| R-ELEV-4 | 3, floating | 0 2px 4px at 4% (16%), 0 8px 16px at 6% (20%), 0 16px 40px at 8% (28%)        | `--elev-bg-3`, or regular material | Menus, popovers, tooltips, toasts    |
-| R-ELEV-5 | 4, modal    | 0 4px 8px at 4% (20%), 0 16px 32px at 8% (28%), 0 32px 72px at 14% (40%)      | `--elev-bg-4`, or thick material   | Dialogs, sheets, command palette     |
+| Id       | Level       | Shadow under the edge                                                            | Ground                             | Used by                              |
+| -------- | ----------- | -------------------------------------------------------------------------------- | ---------------------------------- | ------------------------------------ |
+| R-ELEV-1 | 0, page     | None, and no edge                                                                | `--bg-app`                         | Page, sunken trays                   |
+| R-ELEV-2 | 1, resting  | 0 1px 2px at 3% (none)                                                           | `--elev-bg-1`                      | Cards, grouped lists, sidebar        |
+| R-ELEV-3 | 2, lifted   | 0 0 4px at 4%, 0 0 20px at 9% (only 0 0 16px at 18%), the same on every side     | `--elev-bg-2`                      | Hovered or focused card, dragged row |
+| R-ELEV-4 | 3, floating | 0 2px 4px at 4%, 0 8px 16px at 6%, 0 16px 40px at 8% (only 0 8px 24px at 24%)    | `--elev-bg-3`, or regular material | Menus, popovers, tooltips, toasts    |
+| R-ELEV-5 | 4, modal    | 0 4px 8px at 4%, 0 16px 32px at 8%, 0 32px 72px at 14% (only 0 24px 56px at 32%) | `--elev-bg-4`, or thick material   | Dialogs, sheets, command palette     |
 
 | Id       | Rule                            | Number or example                                                                                                                          |
 | -------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| R-ELEV-6 | In dark, higher is also lighter | Page `#180c0d`, card `#241919`, raised `#322425`                                                                                           |
+| R-ELEV-6 | In dark, higher is also lighter | Page `#120d0d`, card `#1e1818`, popover `#2a2424`: about 5% lightness each                                                                 |
 | R-ELEV-7 | One step at a time              | A hovered card goes from 1 to 2, never to 3. No card inside a card                                                                         |
 | R-ELEV-8 | One edge, nothing lit           | Every level has a 1 px hairline and no highlight. The ring and the shadow follow the radius of the element                                 |
 | R-ELEV-9 | A press lowers it               | Hover goes from level 1 to 2, press back to 1 with the scale of its kind: a card 0.98, a row 0.98 (R-LIFT-1, R-LIFT-4). Neither adds light |
@@ -472,14 +472,14 @@ Buttons are flat, as on iOS. No gradient, bevel, border or shadow in any state.
 
 ## Materials
 
-The tint is `--neutral-raised`. Tint strengths are the lowest that keep 4.5:1 over any backdrop, computed over a grid of the whole sRGB cube, for the text each material allows. The light tint is `#fffbfb` and the dark one `#241919`.
+The tint is `--neutral-raised`, and in dark thick and chrome take `--neutral-surface`, the ground of a card. Tint strengths are the lowest that keep 4.5:1 over any backdrop, computed over a grid of the whole sRGB cube, for the text each material allows. The light tint is `#fffbfb` and the dark ones `#2a2424` and `#1e1818`. Saturation is 150% in dark, so a bright picture doesn't glow through.
 
 | Id           | Material | Blur  | Saturation | Tint light | Tint dark | Edge                                | Goes on                                         |
 | ------------ | -------- | ----- | ---------- | ---------- | --------- | ----------------------------------- | ----------------------------------------------- |
-| R-MATERIAL-1 | Thin     | 12 px | 180%       | 60%        | 74%       | 1 px, ink at 10%                    | A label or control over one picture shown large |
+| R-MATERIAL-1 | Thin     | 12 px | 180%       | 60%        | 76%       | 1 px, ink at 10%                    | A label or control over one picture shown large |
 | R-MATERIAL-2 | Regular  | 20 px | 180%       | 78%        | 88%       | 1 px, ink at 10%                    | Menus, popovers, tooltips, palette, toasts      |
-| R-MATERIAL-3 | Thick    | 32 px | 180%       | 92%        | 96%       | 1 px, ink at 10%                    | Dialogs, sheets                                 |
-| R-MATERIAL-4 | Chrome   | 24 px | 180%       | 78%        | 88%       | 1 px on the content side, ink at 9% | Sidebar, top bar                                |
+| R-MATERIAL-3 | Thick    | 32 px | 180%       | 92%        | 92%       | 1 px, ink at 10%                    | Dialogs, sheets                                 |
+| R-MATERIAL-4 | Chrome   | 24 px | 180%       | 78%        | 84%       | 1 px on the content side, ink at 9% | Sidebar, top bar                                |
 
 | Id            | Rule                                                                | Number or example                                                                                                                                                                                                                                                                  |
 | ------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -550,7 +550,7 @@ The tint is `--neutral-raised`. Tint strengths are the lowest that keep 4.5:1 ov
 | R-TONE-8  | Color has one meaning                                              | Red broken, amber in progress, green healthy, blue information, accent the main action and current place                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | R-TONE-9  | Color is never alone                                               | A red dot has "Failed" beside it                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | R-TONE-10 | Color goes on fills and icons before text                          | A failed row has 1 red icon and default text, not a red row                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| R-TONE-11 | Dark is chosen, not flipped                                        | Error text is `#b1282b` in light and `#eaaca6` in dark                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| R-TONE-11 | Dark is chosen, not flipped                                        | Error text is `#b1282b` in light and `#e8ada7` in dark                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | R-TONE-12 | Test high contrast, reduced transparency and dark together         | 2 x 2 x 2 = 8 combinations                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | R-TONE-13 | Amber marks reach 3:1 too                                          | `--status-warning-solid` leans to `--amber-9` in light. Next to it there is still text: a dot with "Building"                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | R-TONE-14 | Contrast is measured on what is drawn                              | Each letter, icon, status dot, focus ring and control edge against the pixels around it, at its worst point, in every variant and state, light and dark: 4.5:1 for text, 3:1 for the rest. A text field at rest needs 1.3:1, because its label, value or placeholder identifies it (R-TONE-5). An invalid field, and any field in high contrast, needs 3:1. A status dot on a picture sits on a black disc, `--dot-ground`. No `opacity` on text to dim it: disabled text is `--text-faint`. The one exception is a neighbor stepping back at 0.92 (R-NEIGHBOR-1), which still holds 4.5:1 |
@@ -561,6 +561,56 @@ The tint is `--neutral-raised`. Tint strengths are the lowest that keep 4.5:1 ov
 | R-TONE-19 | Pixels decide, not only tokens                                     | `pnpm --filter ui-docs test:contrast` measures every page, state, surface and overlay in 4 looks, and fails on any miss                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | R-TONE-20 | A sample of a color is measured by its verdict                     | The "Aa" in `ColorPanel` has `data-audit-sample` and is skipped. That one element only: the ratio and verdict beside it are measured                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | R-TONE-21 | An area with its own theme sets `data-scheme`, never single tokens | `data-scheme="light"` redeclares every color, material and shadow. Pinning only the text colors left a light menu with a dark surface at 1.5:1                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+
+## Themes
+
+A theme is one to three colors on a wheel, a blend and a grain (`ThemeSpec`). Light and dark both come from it. The page `/foundations/themes` in the docs shows every one.
+
+| Theme            | Colors, by hue | Blend | Grain |
+| ---------------- | -------------- | ----- | ----- |
+| Orchard, default | 20             | 14%   | 0     |
+| Paper            | 55, muted      | 50%   | 20%   |
+| Cream            | 24, 204        | 55%   | 14%   |
+| Sunset           | 12, 132, 252   | 60%   | 8%    |
+| Orchid           | 312, 72, 192   | 60%   | 0     |
+| Lagoon           | 196, 16        | 50%   | 0     |
+| Forest           | 148, 328       | 48%   | 10%   |
+| Midnight         | 252, 72        | 40%   | 0     |
+| Electric         | 178, 298, 58   | 45%   | 0     |
+| Slate            | 245, faint     | 45%   | 0     |
+| Mono             | None           | 0     | 16%   |
+
+Five Classic themes, `tokens/legacy.ts`, are twelve fixed colors each: Light and Cream in light, Dark, Midnight and Electric in dark. They paint exactly as they did, so some of their muted, status and accent button text is below 4.5:1 until high contrast is on. The contrast tests list each of those pairs by name, and measure every one in high contrast. `data-pinned` marks an area with fixed colors: the browser tests skip it in normal contrast only.
+
+`sharpenScales` in `tokens/high-contrast.ts` makes the high contrast colors. `paletteVars(spec, scheme, palette, 'high')` calls it, for orchard and for the docs samples alike.
+
+`darkLevels` in `tokens/dark.ts` makes every dark ground, text and line from the page color and, when someone picked one, the card color.
+
+| Id        | Rule                                    | Number or example                                                                                                                                                                        |
+| --------- | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| R-THEME-1 | Higher is lighter                       | Lightness 0.165 for the page, 0.218 for a card, 0.268 for a popover, in every theme                                                                                                      |
+| R-THEME-2 | A picked page moves everything above it | On `#2a2a2a` a card is `#373737`. Above a page darker than 0.165, a card stays at 0.218. The steps shrink above a page lighter than 0.395, so no ground passes 0.55 and text keeps 4.5:1 |
+| R-THEME-3 | Grounds are nearly gray                 | Chroma up to 0.034 at full blend, never above 0.045                                                                                                                                      |
+| R-THEME-4 | Text has three steps                    | Lightness 0.948 for the label, 0.785 for muted, 0.7 for faint                                                                                                                            |
+| R-THEME-5 | A separator is the label color, thinned | 12%, so it shows the same on a page, a card and a popover                                                                                                                                |
+| R-THEME-6 | Accents are calmer in dark              | 80% of the chroma that light gives the same color                                                                                                                                        |
+| R-THEME-7 | A picture or aura is shaded before text | `--aura-shade` is the page at 45% in dark, and `--backdrop-veil` starts at 60% in light, 68% in dark                                                                                     |
+| R-THEME-8 | A picked color is painted exactly       | High contrast is the one exception: it moves text, lines, status colors and the accent fill until they read                                                                              |
+
+**Orchard is the default in light and dark.** It has one color and no grain, and the least tint of the themes with color, so a screen full of numbers stays quiet and the only strong color is the action. Its red is close to the error red, so an error always has an icon or a word too.
+
+### Gradients
+
+The aura behind a project is the one gradient behind content. The wheel and chips in the theme picker only preview colors. The project's name picks one of six mixes, `PALETTES` in `Aura.svelte`. Its colors are steps 4 to 7 of the theme's scales, so they follow the theme, light and dark. An uploaded picture replaces it.
+
+| Mix | Colors             |
+| --- | ------------------ |
+| 1   | Red, amber, accent |
+| 2   | Blue, green, blue  |
+| 3   | Green, blue, green |
+| 4   | Amber, red, amber  |
+| 5   | Blue, accent, blue |
+| 6   | Accent, amber, red |
 
 ## Grouped lists and inset cards
 
@@ -620,7 +670,7 @@ The tint is `--neutral-raised`. Tint strengths are the lowest that keep 4.5:1 ov
 | R-CHART-15 | Heights                                  | 24 for a sparkline, 160 in a card, 280 on its own page                                                                                                                         |
 | R-CHART-16 | Nothing touches or crosses a clip edge   | 12 px inside the plot: half the widest stroke plus the largest marker. First, last, 0 and peak are whole. End labels move in, a tooltip flips or stops 8 px from the window    |
 
-Both color sets pass the palette check for lightness, chroma, color blindness and 3:1 on `#fffafa` and `#241919`.
+Both color sets pass the palette check for lightness, chroma, color blindness and 3:1 on `#fffafa` and `#1e1818`.
 
 ## Loading, empty and real content
 
@@ -702,8 +752,8 @@ Read: [Color](https://developer.apple.com/design/human-interface-guidelines/colo
 
 | Rule taken                                           | Number or example                              | Became    |
 | ---------------------------------------------------- | ---------------------------------------------- | --------- |
-| Colors are named by purpose and chosen for each mode | Error is `#b1282b` in light, `#eaaca6` in dark | R-TONE-11 |
-| Dark has base and raised grounds                     | `#241919`, then `#322425`                      | R-ELEV-6  |
+| Colors are named by purpose and chosen for each mode | Error is `#b1282b` in light, `#e8ada7` in dark | R-TONE-11 |
+| Dark has base and raised grounds                     | `#1e1818`, then `#2a2424`                      | R-ELEV-6  |
 | Color goes behind symbols, sparingly                 | 1 red icon in a failed row                     | R-TONE-10 |
 
 ### Accessibility

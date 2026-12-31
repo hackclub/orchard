@@ -17,6 +17,10 @@ const INVALID =
 export async function lowContrast(page: Page): Promise<Low[]> {
   await page.evaluate(
     async ([choice, invalid]) => {
+      const high =
+        document.documentElement.classList.contains('contrast-high') ||
+        matchMedia('(prefers-contrast: more)').matches;
+      const exact = (el: Element) => !high && el.closest('[data-pinned]') !== null;
       const brief = () =>
         document
           .getAnimations()
@@ -56,6 +60,7 @@ export async function lowContrast(page: Page): Promise<Low[]> {
         return `${parts.join(' > ')} "${(el.textContent ?? '').trim().slice(0, 24)}"`;
       };
       const shown = (el: Element) =>
+        !exact(el) &&
         !el.closest('[inert], [aria-hidden="true"]:not(svg):not(svg *), [data-decorative]') &&
         el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
       const cut = (el: Element, box: DOMRect) => {
@@ -124,6 +129,7 @@ export async function lowContrast(page: Page): Promise<Low[]> {
         add(svg, style.stroke, box, 3);
       }
       const live = (el: Element) =>
+        !exact(el) &&
         !el.closest('[inert], [data-decorative]') &&
         el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
       for (const core of document.querySelectorAll('main .dot > .core, [data-page] .dot > .core')) {

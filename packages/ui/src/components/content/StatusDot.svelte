@@ -106,7 +106,7 @@
 
 <style>
   .dot {
-    --dot-color: var(--status-neutral-solid);
+    --dot-color: var(--status-neutral-dot);
     position: relative;
     display: inline-grid;
     flex-shrink: 0;

@@ -95,7 +95,12 @@ describe('color tokens', () => {
       '--status-info-bg',
       '--status-neutral-bg'
     ];
-    for (const scheme of SCHEMES) for (const name of names) color(name, scheme);
+    for (const scheme of SCHEMES)
+      for (const name of names)
+        if (scheme === 'light' || name !== '--border-default') color(name, scheme);
+    expect(resolve('var(--border-default)', allVars('dark'))).toBe(
+      `color-mix(in oklab, ${color('--text-default', 'dark')} 12%, transparent)`
+    );
   });
 });
 
@@ -286,7 +291,8 @@ describe('theme contract', () => {
     for (const scheme of SCHEMES) {
       const plain: UiThemeOverrides = { tint: 0 };
       expect(grey(color('--bg-app', scheme))).toBeGreaterThan(1);
-      for (const name of ['--bg-app', '--bg-surface', '--bg-raised', '--border-default']) {
+      const edge = scheme === 'light' ? '--border-default' : '--border-strong';
+      for (const name of ['--bg-app', '--bg-surface', '--bg-raised', edge]) {
         expect(grey(color(name, scheme, plain)), `${name} (${scheme})`).toBeLessThanOrEqual(1);
       }
       expect(color('--accent', scheme, plain)).toBe(color('--accent', scheme));
@@ -525,7 +531,7 @@ describe('elevation', () => {
       )
     ].map(([, y, blur]) => [Number(y), Number(blur)]);
 
-  it('has the shadows of R-ELEV-1 to R-ELEV-5, deeper in dark', () => {
+  it('has the shadows of R-ELEV-1 to R-ELEV-5, one soft one in dark', () => {
     expect([0, 1, 2, 3, 4].map((level) => alphas(level, 'light'))).toEqual([
       [],
       [0.03],
@@ -536,9 +542,9 @@ describe('elevation', () => {
     expect([0, 1, 2, 3, 4].map((level) => alphas(level, 'dark'))).toEqual([
       [],
       [],
-      [0.16, 0.26],
-      [0.16, 0.2, 0.28],
-      [0.2, 0.28, 0.4]
+      [0.18],
+      [0.24],
+      [0.32]
     ]);
   });
 
@@ -546,7 +552,7 @@ describe('elevation', () => {
     const reach = (scheme: Scheme) =>
       [1, 2, 3, 4].map((level) => Math.max(0, ...drops(level, scheme).map(([y]) => y)));
     expect(reach('light')).toEqual([1, 0, 16, 32]);
-    expect(reach('dark')).toEqual([0, 0, 16, 32]);
+    expect(reach('dark')).toEqual([0, 0, 8, 24]);
   });
 
   it('draws one hairline and nothing lit', () => {
@@ -565,7 +571,7 @@ describe('elevation', () => {
     const vars = allVars('dark');
     expect([1, 2, 3, 4].map((level) => vars[`--elev-bg-${level}`])).toEqual([
       'var(--bg-surface)',
-      'color-mix(in oklab, var(--bg-surface) 97%, var(--neutral-10))',
+      'color-mix(in oklab, var(--bg-surface) 96%, var(--neutral-10))',
       'var(--bg-raised)',
       'color-mix(in oklab, var(--bg-raised) 96%, var(--neutral-10))'
     ]);

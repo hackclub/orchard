@@ -36,7 +36,7 @@ Production build, Chromium headless at 1440 × 900, 8 cores, no graphics card. T
 
 The slower frames are not the chart: the trace puts them on the compositor, which draws `backdrop-filter` on the processor when there is no graphics card. The main thread takes about 7 ms of each frame. This was not checked on a machine with a graphics card.
 
-Both series palettes pass the check for lightness, chroma, colour blindness and contrast on `#fffafa` and `#241919`.
+Both series palettes pass the check for lightness, chroma, colour blindness and contrast on `#fffafa` and `#1e1818`.
 
 # Products
 

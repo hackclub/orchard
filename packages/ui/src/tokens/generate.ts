@@ -10,6 +10,7 @@ import {
   oklch,
   oklchAlpha
 } from './color';
+import { DARK, darkBase, darkLevels } from './dark';
 import {
   angleToHue,
   maxChroma,
@@ -104,17 +105,12 @@ type Ladder = {
   control: number;
   controlHover: number;
   overlay: number;
-  border: number;
-  ink: number;
   inkStrong: number;
-  muted: number;
   accent: number;
   accentChroma: number;
   statusVividness: number;
   tintedBg: number;
   hoverBg: number;
-  neutralChroma: number;
-  surfaceShift: number;
   surface: {
     bg: number;
     card: number;
@@ -139,17 +135,12 @@ const LADDERS: Record<Scheme, Ladder> = {
     control: 0.952,
     controlHover: 0.932,
     overlay: 0.998,
-    border: 0.916,
-    ink: 0.239,
     inkStrong: 0.16,
-    muted: 0.552,
     accent: 0.575,
     accentChroma: 1,
     statusVividness: 0.9,
     tintedBg: 0.932,
     hoverBg: 0.938,
-    neutralChroma: 0.1,
-    surfaceShift: -0.062,
     surface: { bg: 0.55, card: 0.42, sidebar: 0.72, ink: 0.55, muted: 1, border: 1.3 },
     field: 0.7,
     ramp: [0.985, 0.93, 0.855, 0.77, 0.675, 0.575, 0.505, 0.44, 0.375, 0.31, 0.215],
@@ -159,23 +150,18 @@ const LADDERS: Record<Scheme, Ladder> = {
     chromeOpacity: 0.45
   },
   dark: {
-    bg: 0.145,
-    sidebar: 0.135,
-    card: 0.183,
-    control: 0.183,
+    bg: DARK.base,
+    sidebar: DARK.base + DARK.elevated,
+    card: DARK.base + DARK.elevated,
+    control: DARK.base + DARK.elevated / 2,
     controlHover: 0.235,
-    overlay: 0.165,
-    border: 0.262,
-    ink: 0.947,
+    overlay: DARK.base + DARK.elevated + DARK.popover,
     inkStrong: 0.99,
-    muted: 0.7,
     accent: 0.625,
-    accentChroma: 0.9,
-    statusVividness: 0.78,
-    tintedBg: 0.255,
+    accentChroma: DARK.accentChroma,
+    statusVividness: 0.7,
+    tintedBg: DARK.base + DARK.elevated + DARK.rise.active,
     hoverBg: 0.205,
-    neutralChroma: 0.115,
-    surfaceShift: 0.075,
     surface: { bg: 0.8, card: 1.15, sidebar: 0.7, ink: 0.45, muted: 0.95, border: 1.35 },
     field: 0.62,
     ramp: [0.965, 0.925, 0.855, 0.79, 0.71, 0.625, 0.555, 0.485, 0.41, 0.34, 0.245],
@@ -184,6 +170,14 @@ const LADDERS: Record<Scheme, Ladder> = {
     chromeAlpha: 0.4,
     chromeOpacity: 0.7
   }
+};
+
+const LIGHT = {
+  border: 0.916,
+  ink: 0.239,
+  muted: 0.552,
+  tint: 0.1,
+  shift: -0.062
 };
 
 export const CONTRAST = { text: 4.5, faintAlpha: 0.86, defaultAlpha: 0.88 };
@@ -270,33 +264,73 @@ export function pageWash(spec: ThemeSpec, scheme: Scheme): { hex: string; alpha:
   return { hex, alpha: clamp(spec.blend * L.chromeAlpha * L.chromeOpacity * coverage, 0, 1) };
 }
 
-export function deriveSimpleColors(spec: ThemeSpec, scheme: Scheme): SimpleThemeColors {
+type Grounds = Pick<
+  SimpleThemeColors,
+  | 'background'
+  | 'foreground'
+  | 'muted'
+  | 'border'
+  | 'card'
+  | 'sidebarBackground'
+  | 'sidebarForeground'
+>;
+
+function lightGrounds(spec: ThemeSpec, hue: number, vividness: number): Grounds {
+  const L = LADDERS.light;
+  const colourfulness = Math.pow(clamp(vividness, 0, 1), 0.6);
+  const tint = spec.blend * LIGHT.tint * colourfulness;
+  const shift = spec.blend * LIGHT.shift * (0.3 + 0.7 * colourfulness);
+  const neutral = (base: number, scale: number, weight = 1) => {
+    const l = clamp(base + shift * weight, 0.02, 0.999);
+    return oklch(l, Math.min(tint * scale, maxChroma(hue, l)), hue);
+  };
+  const wash = pageWash(spec, 'light');
+  return {
+    background: mixHex(wash.hex, neutral(L.bg, L.surface.bg), wash.alpha),
+    foreground: neutral(LIGHT.ink, L.surface.ink, 0),
+    muted: neutral(LIGHT.muted, L.surface.muted, 0.6),
+    border: neutral(LIGHT.border, L.surface.border, 0.6),
+    card: neutral(L.card, L.surface.card),
+    sidebarBackground: neutral(L.sidebar, L.surface.sidebar),
+    sidebarForeground: neutral(LIGHT.ink, L.surface.ink, 0)
+  };
+}
+
+function darkGrounds(
+  spec: ThemeSpec,
+  hue: number,
+  vividness: number,
+  { background, card }: Partial<SimpleThemeColors>
+): Grounds {
+  const page = background ? hexToOklch(background) : darkBase(hue, vividness, spec.blend);
+  const levels = darkLevels(page, card ? hexToOklch(card) : undefined);
+  return {
+    background: levels.base,
+    foreground: levels.label,
+    muted: levels.secondary,
+    border: levels.separator,
+    card: levels.elevated,
+    sidebarBackground: levels.elevated,
+    sidebarForeground: levels.label
+  };
+}
+
+export function deriveSimpleColors(
+  spec: ThemeSpec,
+  scheme: Scheme,
+  picked: Partial<SimpleThemeColors> = {}
+): SimpleThemeColors {
   const L = LADDERS[scheme];
   const samples = samplePalette(spec);
   const accent = samples[0];
   const neutralHue = meanHue(samples.map((s) => s.hue));
-
-  const colourfulness = Math.pow(clamp(accent.vividness, 0, 1), 0.6);
-  const tint = spec.blend * L.neutralChroma * colourfulness;
-  const shift = spec.blend * L.surfaceShift * (0.3 + 0.7 * colourfulness);
-  const neutral = (base: number, scale: number, weight = 1) => {
-    const l = clamp(base + shift * weight, 0.02, 0.999);
-    return oklch(l, Math.min(tint * scale, maxChroma(neutralHue, l)), neutralHue);
-  };
-
   const accentHex = tone(L.accent, accent.hue, accent.vividness, L.accentChroma);
-  const wash = pageWash(spec, scheme);
+  const grounds = scheme === 'dark' ? darkGrounds : lightGrounds;
 
   return {
     accent: accentHex,
     accentForeground: readableOn(accentHex),
-    background: mixHex(wash.hex, neutral(L.bg, L.surface.bg), wash.alpha),
-    foreground: neutral(L.ink, L.surface.ink, 0),
-    muted: neutral(L.muted, L.surface.muted, 0.6),
-    border: neutral(L.border, L.surface.border, 0.6),
-    card: neutral(L.card, L.surface.card),
-    sidebarBackground: neutral(L.sidebar, L.surface.sidebar),
-    sidebarForeground: neutral(L.ink, L.surface.ink, 0),
+    ...grounds(spec, neutralHue, accent.vividness, picked),
     error: tone(L.status.error, STATUS_HUES.error, L.statusVividness, 1),
     success: tone(L.status.success, STATUS_HUES.success, L.statusVividness, 1),
     warning: tone(L.status.warning, STATUS_HUES.warning, L.statusVividness, 1)
@@ -359,6 +393,10 @@ export function generateThemeColors(
 
   const accentTint = (l: number, scale: number) =>
     oklch(l, maxChroma(acc.h, l) * clamp(accentVividness * scale, 0, 1), acc.h);
+
+  const levels = isDark ? darkLevels(neu, hexToOklch(simple.card)) : null;
+  const controlBg = levels?.sunken ?? neutral(L.control, L.surface.card);
+  const dropdownBg = levels?.popover ?? neutral(L.overlay, L.surface.card);
 
   const sidebarL = hexToOklch(simple.sidebarBackground).l;
   const sidebarHoverBg = steppedFrom(simple.sidebarBackground);
@@ -423,20 +461,20 @@ export function generateThemeColors(
     surfaceMuted: simple.muted,
     cardBg: simple.card,
 
-    controlBg: neutral(L.control, L.surface.card),
-    controlHoverBg: steppedFrom(neutral(L.control, L.surface.card)),
+    controlBg,
+    controlHoverBg: steppedFrom(controlBg),
     controlText: simple.foreground,
 
-    dropdownBg: neutral(L.overlay, L.surface.card),
+    dropdownBg,
     dropdownBorder: simple.border,
-    dropdownHoverBg: steppedFrom(neutral(L.overlay, L.surface.card)),
+    dropdownHoverBg: steppedFrom(dropdownBg),
 
     dividerColor: simple.border,
     orgTriggerBg: simple.card,
     orgTriggerHoverBg: steppedFrom(simple.card)
   };
 
-  return enforceReadability(colors, dangerBg, pinnedFields(pinned));
+  return enforceReadability(colors, dangerBg, pinnedFields(pinned), isDark);
 }
 
 export type ComposedPalette = {
@@ -453,7 +491,7 @@ export function composePalette(
   const pinned = new Set(
     (Object.keys(overrides) as (keyof SimpleThemeColors)[]).filter((key) => overrides[key])
   );
-  const simple = { ...deriveSimpleColors(spec, scheme), ...overrides };
+  const simple = { ...deriveSimpleColors(spec, scheme, overrides), ...overrides };
   return { simple, pinned, colors: generateThemeColors(simple, scheme === 'dark', pinned) };
 }
 
@@ -527,7 +565,8 @@ export function hoverChecks(): HoverPair[] {
 function enforceReadability(
   colors: ThemeColors,
   dangerBg: string,
-  fixed: Set<keyof ThemeColors>
+  fixed: Set<keyof ThemeColors>,
+  isDark: boolean
 ): ThemeColors {
   const out = { ...colors };
 
@@ -535,7 +574,12 @@ function enforceReadability(
     if (fixed.has(pair.fg)) continue;
     out[pair.fg] = ensureContrastAll(
       out[pair.fg],
-      [out[pair.anchor]],
+      [
+        out[pair.anchor],
+        ...(isDark && pair.anchor === 'centerChannelBg' ? (pair.also ?? []) : []).map(
+          (key) => out[key]
+        )
+      ],
       CONTRAST.text,
       pair.alpha ?? 1
     );

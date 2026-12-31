@@ -21,7 +21,7 @@ function surfaces(page: Page) {
       probe.style.color = `var(${name})`;
       return paint(getComputedStyle(probe).color);
     };
-    const [raised, strong] = [token('--bg-raised'), token('--border-strong')];
+    const [raised, card, strong] = ['--bg-raised', '--bg-surface', '--border-strong'].map(token);
     probe.remove();
     return all.map((el) => {
       const style = getComputedStyle(el);
@@ -31,6 +31,7 @@ function surfaces(page: Page) {
         filter: style.backdropFilter,
         alpha: fill[3] / 255,
         raised: fill.join() === raised.join(),
+        card: fill.join() === card.join(),
         strong: paint(style.borderBottomColor).join() === strong.join()
       };
     });
@@ -45,13 +46,11 @@ async function emulate(page: Page, name: string, value: string) {
   );
 }
 
-const solid = names.map((name) => ({
-  name,
-  filter: 'none',
-  alpha: 1,
-  raised: true,
-  strong: true
-}));
+const solid = (dark: boolean) =>
+  names.map((name) => {
+    const card = dark && (name === 'thick' || name === 'chrome');
+    return { name, filter: 'none', alpha: 1, raised: !card, card, strong: true };
+  });
 
 test('each material blurs what is under it', bothThemes, async ({ page }) => {
   await gotoDocs(page, '/materials');
@@ -77,7 +76,7 @@ for (const [name, value, scheme] of [
       scheme === 'dark'
     );
     await emulate(page, name, value);
-    expect(await surfaces(page)).toEqual(solid);
+    expect(await surfaces(page)).toEqual(solid(scheme === 'dark'));
   });
 }
 
@@ -85,7 +84,8 @@ for (const name of ['reduce-transparency', 'contrast-high']) {
   test(`materials are solid with html.${name}`, bothThemes, async ({ page }) => {
     await gotoDocs(page, '/materials');
     await page.evaluate((added) => document.documentElement.classList.add(added), name);
-    expect(await surfaces(page)).toEqual(solid);
+    const isDark = await page.evaluate(() => document.documentElement.classList.contains('dark'));
+    expect(await surfaces(page)).toEqual(solid(isDark));
   });
 }
 
