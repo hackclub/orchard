@@ -28,7 +28,7 @@ overrides:
   glob@10: ^14.0.6
   glob@11: ^14.0.6
   glob@13: ^14.0.6
-  glob@14: ^14.0.6
+  glob@14: ^15.0.0
   hono: ^4.13.11
   js-cookie: ^3.0.8
   jsonpath-plus: ^10.4.0
