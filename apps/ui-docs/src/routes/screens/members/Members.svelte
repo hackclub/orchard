@@ -159,30 +159,27 @@
   let search = $state('');
   let sort = $state<TableSort | null>(null);
   let openAccess = $state<string | null>(null);
-  let width = $state(1000);
-
-  const narrow = $derived(width < 560);
   const memberColumns = $derived<TableColumn<Member>[]>([
     {
       id: 'member',
       label: 'Member',
-      width: narrow ? 'minmax(7rem, 1fr)' : 'minmax(12rem, 1fr)',
+      width: 'minmax(7rem, 1fr)',
       sortable: true,
       sortValue: (member) => member.name.toLowerCase()
     },
-    ...(narrow ? [] : [{ id: 'access', label: 'Access', width: '9.5rem' }]),
+    { id: 'access', label: 'Access', width: '9.5rem', from: 'sm' },
     {
       id: 'role',
       label: 'Role',
-      width: narrow ? '9.5rem' : '10rem',
+      width: '9.5rem',
       sortable: true,
       sortValue: (member) => ORDER.indexOf(member.role)
     },
-    { id: 'actions', width: narrow ? '2.5rem' : '5rem', align: 'end' }
+    { id: 'actions', width: '2.5rem', align: 'end' }
   ]);
   const inviteColumns = $derived<TableColumn<Invitation>[]>([
-    { id: 'member', width: narrow ? 'minmax(7rem, 1fr)' : 'minmax(12rem, 1fr)' },
-    { id: 'role', width: narrow ? '5rem' : '10rem' },
+    { id: 'member', width: 'minmax(7rem, 1fr)' },
+    { id: 'role', width: 'minmax(5rem, 10rem)' },
     { id: 'actions', width: '5rem', align: 'end' }
   ]);
 
@@ -395,9 +392,8 @@
     <span class="flex shrink-0"><Avatar user={{ name: title, imageUrl: image }} size={32} /></span>
     <span class="flex min-w-0 flex-col">
       <span class="truncate text-body font-medium text-fg" {@attach tip(() => title)}>{title}</span>
-      <span
-        class="{narrow ? 'break-all' : 'truncate'} text-callout text-muted"
-        {@attach tip(() => detail)}>{detail}</span
+      <span class="truncate text-callout text-muted" data-truncates {@attach tip(() => detail)}
+        >{detail}</span
       >
     </span>
   </span>
@@ -579,7 +575,7 @@
         <SettingsRail {groups} activeId="members" label="Organization settings" />
       </GridCell>
       <GridCell span={7} md={9} sm={6}>
-        <div class="flex min-w-0 flex-col gap-(--gap-group)" bind:clientWidth={width}>
+        <div class="flex min-w-0 flex-col gap-(--gap-group)">
           {#if view === 'error'}
             <EmptyState
               kind="error"
@@ -639,13 +635,11 @@
                     )}
                   {:else if column.id === 'access'}
                     {@render access(member)}
-                  {:else if column.id === 'role' && narrow}
-                    <span class="flex min-w-0 flex-col items-start py-1">
-                      {@render role(member)}
-                      {@render access(member)}
-                    </span>
                   {:else if column.id === 'role'}
-                    {@render role(member)}
+                    <span class="flex min-w-0 flex-col items-start">
+                      {@render role(member)}
+                      <span class="contents @[30rem]:hidden">{@render access(member)}</span>
+                    </span>
                   {:else if member.role !== 'owner'}
                     <IconButton
                       size="sm"

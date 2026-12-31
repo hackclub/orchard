@@ -273,24 +273,26 @@
         {/snippet}
         {#snippet actions()}
           <Button variant="ghost" size="sm" icon={Play} onclick={() => run(job)}>Run</Button>
-          <Menu label="Actions for {job.name}">
-            {#snippet trigger(props)}
-              <Button
-                {...props}
-                variant="ghost"
-                size="sm"
-                icon={EllipsisVertical}
-                label="Actions for {job.name}"
-              />
-            {/snippet}
-            {#if job.scheduleCron}
-              <MenuItem icon={job.enabled ? Pause : Play} onclick={() => togglePause(job)}>
-                {job.enabled ? 'Pause schedule' : 'Resume schedule'}
-              </MenuItem>
-            {/if}
-            <MenuItem icon={Pencil} href="/screens/job?tab=settings">Edit</MenuItem>
-            <MenuItem icon={Trash2} danger onclick={() => remove(job)}>Delete</MenuItem>
-          </Menu>
+          <span class="flex @max-xl:pr-1">
+            <Menu label="Actions for {job.name}">
+              {#snippet trigger(props)}
+                <Button
+                  {...props}
+                  variant="ghost"
+                  size="sm"
+                  icon={EllipsisVertical}
+                  label="Actions for {job.name}"
+                />
+              {/snippet}
+              {#if job.scheduleCron}
+                <MenuItem icon={job.enabled ? Pause : Play} onclick={() => togglePause(job)}>
+                  {job.enabled ? 'Pause schedule' : 'Resume schedule'}
+                </MenuItem>
+              {/if}
+              <MenuItem icon={Pencil} href="/screens/job?tab=settings">Edit</MenuItem>
+              <MenuItem icon={Trash2} danger onclick={() => remove(job)}>Delete</MenuItem>
+            </Menu>
+          </span>
         {/snippet}
       </ListRow>
     {/each}
