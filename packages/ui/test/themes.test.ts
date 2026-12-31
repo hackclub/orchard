@@ -3,8 +3,7 @@ import { contrastRatio, hexToOklch, hexToRgb, mixHex, oklch, rgbToHex } from '..
 import { DARK, darkBase, darkLevels } from '../src/tokens/dark';
 import { composePalette, type SimpleThemeColors } from '../src/tokens/generate';
 import { LEGACY_THEMES } from '../src/tokens/legacy';
-import { materialVars } from '../src/tokens/materials';
-import { HUE_SCALES, generateScales } from '../src/tokens/scales';
+import { HUE_SCALES } from '../src/tokens/scales';
 import {
   DEFAULT_PRESET_ID,
   PALETTE_PRESETS,
@@ -13,6 +12,7 @@ import {
   type Scheme,
   type ThemeSpec
 } from '../src/tokens/spec';
+import { paletteVars } from '../src/tokens/theme';
 import { mediaRules, parseRules, readToken, resolve, scopeVars } from './css';
 
 type Vars = Record<string, string>;
@@ -30,15 +30,14 @@ function painted(
   mode: Mode = 'default',
   pins: Partial<SimpleThemeColors> = {}
 ): Vars {
-  const scales = generateScales(spec, scheme, composePalette(spec, scheme, pins));
+  const palette = composePalette(spec, scheme, pins);
   const dark = scheme === 'dark';
   const [rules, root] = mode === 'high contrast' ? [semantic, 'html'] : [more, 'html:root'];
   const high = mode === 'high contrast' ? '.contrast-high' : '';
   return {
     ...scopeVars(semantic, ':root'),
     ...(dark ? scopeVars(semantic, ':root.dark') : {}),
-    ...scales,
-    ...materialVars(scales, scheme),
+    ...paletteVars(spec, scheme, palette, mode === 'default' ? 'default' : 'high'),
     ...(mode === 'default' ? {} : scopeVars(rules, `${root}${high}`)),
     ...(mode === 'default' || !dark ? {} : scopeVars(rules, `${root}.dark${high}`))
   };
@@ -84,11 +83,11 @@ const classic = LEGACY_THEMES.flatMap(({ name, spec, mode: scheme, colours }) =>
 const combinations = [...generated, ...classic];
 
 const LIGHT_PINS = ['--text-muted', 'success', 'warning', 'error', 'neutral', 'progress'];
-const EXACT_PINS: Record<string, { default: string[]; high: string[] }> = {
-  'Classic Light': { default: LIGHT_PINS, high: LIGHT_PINS },
-  'Classic Cream': { default: LIGHT_PINS, high: LIGHT_PINS },
-  'Classic Dark': { default: ['the accent'], high: ['--text-muted', 'the accent'] },
-  'Classic Midnight': { default: ['the accent'], high: ['the accent'] }
+const EXACT_PINS: Record<string, string[]> = {
+  'Classic Light': LIGHT_PINS,
+  'Classic Cream': LIGHT_PINS,
+  'Classic Dark': ['the accent'],
+  'Classic Midnight': ['the accent']
 };
 
 const GROUNDS = ['--bg-app', '--bg-surface', '--bg-raised', '--bg-sunken', '--bg-hover'];
@@ -116,7 +115,7 @@ describe('every theme in every mode', () => {
     (name, scheme, mode, spec, pins) => {
       const vars = painted(spec, scheme, mode, pins);
       const low: string[] = [];
-      const exact = EXACT_PINS[name]?.[mode === 'default' ? 'default' : 'high'] ?? [];
+      const exact = (mode === 'default' && EXACT_PINS[name]) || [];
       const used = new Set<string>();
       const check = (fg: string, bg: string, need: number, label: string, tone = '') => {
         const ratio = contrastRatio(fg, bg);
@@ -255,6 +254,33 @@ describe('dark mode', () => {
         for (const text of ['--text-default', '--text-muted', '--text-faint', '--text-link'])
           for (const ground of [page, card, popover])
             expect(contrastRatio(read(text, vars), ground), name).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  );
+
+  it.each(['#4b4b4b', '#5e5e5e', '#636363', '#8a3b52', '#00677e'])(
+    'keeps text readable above the page %s, near the lightest dark one',
+    (background) => {
+      expect(lightness(background)).toBeLessThanOrEqual(0.5);
+      for (const { name, spec } of PALETTE_PRESETS) {
+        const vars = painted(spec, 'dark', 'default', { background });
+        const [page, card, popover, hover, active] = [
+          '--bg-app',
+          '--bg-surface',
+          '--bg-raised',
+          '--bg-hover',
+          '--bg-active'
+        ].map((token) => read(token, vars));
+        const rises = [page, card, popover, hover, active].map(lightness);
+        expect(page, name).toBe(background);
+        expect(rises, name).toEqual([...rises].sort((a, b) => a - b));
+        expect(new Set(rises).size, name).toBe(rises.length);
+        for (const text of ['--text-default', '--text-muted', '--text-faint', '--text-link'])
+          for (const ground of [page, card, popover, hover, active])
+            expect(
+              contrastRatio(read(text, vars), ground),
+              `${name}: ${text}`
+            ).toBeGreaterThanOrEqual(4.5);
       }
     }
   );

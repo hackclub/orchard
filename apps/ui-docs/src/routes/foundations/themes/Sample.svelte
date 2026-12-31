@@ -11,6 +11,7 @@
   import type { ComposedPalette } from '@orchardlabs/ui/tokens/generate';
   import type { Scheme, ThemeSpec } from '@orchardlabs/ui/tokens/spec';
   import { paletteVars } from '@orchardlabs/ui/tokens';
+  import { activeContrast } from './contrast.svelte';
 
   let {
     name,
@@ -20,7 +21,7 @@
   }: { name: string; spec: ThemeSpec; scheme: Scheme; palette?: ComposedPalette } = $props();
 
   const vars = $derived(
-    Object.entries(paletteVars(spec, scheme, palette))
+    Object.entries(paletteVars(spec, scheme, palette, activeContrast()))
       .map(([key, value]) => `${key}: ${value}`)
       .join('; ')
   );
@@ -97,6 +98,7 @@
     justify-self: end;
     width: 11rem;
     margin-top: calc(var(--space-10) * -1);
+    margin-bottom: var(--space-2);
     padding: var(--float-pad);
     border-radius: var(--float-r);
     corner-shape: var(--corner);
@@ -108,7 +110,7 @@
     height: var(--row-menu);
     padding-inline: var(--float-item-px);
     border-radius: var(--float-item-r);
-    corner-shape: var(--corner);
+    corner-shape: var(--corner-capsule);
   }
   .item--on {
     background: var(--float-hover);

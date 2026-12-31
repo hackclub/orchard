@@ -174,7 +174,7 @@ test('every library token has a value in each theme and preference', () => {
 	assert.deepEqual([...missing].slice(0, 20), []);
 });
 
-test('high contrast keeps borders at 3:1 and muted text at 4.5:1', () => {
+test('high contrast keeps borders at 3:1, muted text and text on the accent at 4.5:1', () => {
 	const weak: string[] = [];
 	everywhere((label, vars, { contrast }) => {
 		if (contrast !== 'high') return;
@@ -193,6 +193,10 @@ test('high contrast keeps borders at 3:1 and muted text at 4.5:1', () => {
 				const ratio = contrastRatio(color(name, vars), color(ground, vars));
 				if (ratio < target) weak.push(`${label}: ${name} on ${ground} is ${ratio.toFixed(2)}:1`);
 			}
+		}
+		for (const fill of ['--accent', '--accent-hover']) {
+			const ratio = contrastRatio(color('--text-on-accent', vars), color(fill, vars));
+			if (ratio < 4.5) weak.push(`${label}: text on ${fill} is ${ratio.toFixed(2)}:1`);
 		}
 	});
 	assert.deepEqual(weak, []);

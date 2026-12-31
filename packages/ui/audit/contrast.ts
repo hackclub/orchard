@@ -160,10 +160,11 @@ export async function paint(page: Page, theme: Theme) {
   }, theme);
 }
 
-async function collect(page: Page, scope: string, state: string) {
+async function collect(page: Page, scope: string, state: string, high: boolean) {
   return page.evaluate(
-    ({ scope, controls, caretOnly, focused, moving, skip }) => {
+    ({ scope, controls, caretOnly, focused, moving, skip, exact }) => {
       document.documentElement.dataset.audit = 'find';
+      const unmeasured = exact ? `${skip}, [data-pinned]` : skip;
       const asleep = [...document.querySelectorAll<HTMLElement>('[inert]')];
       for (const el of asleep) {
         el.dataset.auditInert = '';
@@ -347,7 +348,7 @@ async function collect(page: Page, scope: string, state: string) {
         if (focused && kind !== 'focus ring') return;
         if (kind === 'focus ring' && disabled(el)) return;
         if (faded(el, rects[0])) return;
-        if (!rects.length || el.closest(skip) || strength(el) < 0.05 || covered(el, rects[0]))
+        if (!rects.length || el.closest(unmeasured) || strength(el) < 0.05 || covered(el, rects[0]))
           return;
         shapes.push({
           kind,
@@ -622,7 +623,8 @@ async function collect(page: Page, scope: string, state: string) {
       caretOnly: CARET_ONLY,
       focused: state === 'focused',
       moving: state in STATES && state !== 'rest',
-      skip: SKIP
+      skip: SKIP,
+      exact: !high
     }
   );
 }
@@ -918,7 +920,7 @@ async function look(
   kept: Map<string, Before>
 ): Promise<Finding[]> {
   const focused = state === 'focused';
-  const shapes = await collect(page, scope, state);
+  const shapes = await collect(page, scope, state, theme.high);
   if (!shapes.length) return [];
   const clip = around(shapes, page.viewportSize()!);
   await shoot(cdp, page, 'ground', clip);

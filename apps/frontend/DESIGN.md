@@ -89,8 +89,9 @@ These make a screen read as generic. The rule for each:
   pinned). Every other step is derived from them and takes its tint from the
   background's own chroma, so a pinned near-black paints exactly and its ladder stays
   grey. The contrast guarantee only moves derived colours; a pinned value is never
-  refitted. A pinned accent is `--accent-7` exactly and a pinned status colour is its
-  step 9.
+  refitted, until high contrast is on: then `sharpenScales` in the library moves text,
+  lines, status colours and the accent fill until they read. A pinned accent is
+  `--accent-7` exactly and a pinned status colour is its step 9.
 - The default accent is `DEFAULT_ACCENT` in `packages/ui/src/tokens/spec.ts`. Change it and run
   `gen:tokens`: Orchard and the docs app both follow.
 - Step meanings: 1 component bg, 2 hover bg, 3 active bg, 4 border, 5 hover border,
