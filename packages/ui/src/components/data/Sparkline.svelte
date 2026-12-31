@@ -4,7 +4,7 @@
   import { appear, ChartMotion, vanish, type Frame } from './chart-motion.svelte';
   import ChartTip from './ChartTip.svelte';
   import DeltaChip from './DeltaChip.svelte';
-  import { shapeOf } from './sparkline';
+  import { knobOf, padOf, shapeOf } from './sparkline';
   import type { SparklineProps } from './types';
 
   let {
@@ -42,7 +42,7 @@
     variant === 'area' && !markers && !band && !previous && !delta && !live && !color
   );
   const shape = $derived(shapeOf(height, plain));
-  const knobSize = $derived(height < 32 ? { size: 6, ring: 1.5 } : { size: 8, ring: 2 });
+  const knobSize = $derived(knobOf(height));
   const edge = $derived(
     Math.max(
       barred ? 0 : shape.stroke / 2,
@@ -51,7 +51,7 @@
       live ? shape.dot * 2 : 0
     )
   );
-  const pad = $derived((Math.max(shape.pad, edge) / height) * 100);
+  const pad = $derived(padOf(height, Math.max(shape.pad, edge)));
   const zero = $derived(base ?? 0);
 
   const bounds = $derived.by(() => {

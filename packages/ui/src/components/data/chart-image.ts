@@ -167,7 +167,7 @@ export async function chartImage(picture: Picture): Promise<Blob | null> {
       }
     });
     for (const limit of thresholds) {
-      if (limit.value > scale.max) continue;
+      if (limit.value < scale.min || limit.value > scale.max) continue;
       const tone = ink(`var(--status-${limit.tone}-solid)`);
       pen.strokeStyle = tone;
       pen.lineWidth = 1.5;

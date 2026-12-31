@@ -334,6 +334,18 @@
     <State align="fill" label="Below zero">
       <TimeChart series={signed} {...range} label="Net change" format={count} />
     </State>
+    <State align="fill" label="A limit below the lowest value">
+      <TimeChart
+        series={signed}
+        {...range}
+        label="Net change"
+        format={count}
+        thresholds={[
+          { value: -200, label: 'Far below', tone: 'warning' },
+          { value: 50, label: 'High', tone: 'error' }
+        ]}
+      />
+    </State>
     <State align="fill" label="Bars below zero">
       <TimeChart series={signed} {...range} label="Net change" format={count} display="stacked" />
     </State>

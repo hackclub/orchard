@@ -7,3 +7,11 @@ export function shapeOf(height: number, plain = false): SparkShape {
   if (height <= 32) return { stroke: 1.75, dot: 2.5, pad: 3.5, area: true };
   return { stroke: 2, dot: 3, pad: 4, area: true };
 }
+
+export function knobOf(height: number) {
+  if (height < 16) return { size: 3, ring: 0.5 };
+  if (height < 24) return { size: 4, ring: 1 };
+  return height < 32 ? { size: 6, ring: 1.5 } : { size: 8, ring: 2 };
+}
+
+export const padOf = (height: number, room: number) => Math.min(25, (room / height) * 100);

@@ -809,6 +809,7 @@
   }
   .numbers {
     --data-pad: var(--space-2);
+    --data-corner: var(--radius-control-sm);
     margin-inline: calc(var(--space-2) * -1);
   }
   .ranked {

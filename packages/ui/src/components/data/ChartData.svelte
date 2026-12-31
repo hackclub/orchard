@@ -34,7 +34,7 @@
       <tr>
         <th scope="col" class="time">Time</th>
         {#each series as item (item.id)}<th scope="col"
-            ><span class="name" {@attach titled(() => item.label ?? item.id)}
+            ><span class="name" data-truncates {@attach titled(() => item.label ?? item.id)}
               >{item.label ?? item.id}</span
             ></th
           >{/each}
@@ -63,10 +63,10 @@
     --row: calc(1.5rem + var(--space-1) * 2 + 1px);
     box-sizing: border-box;
     max-height: max(var(--row) * 2, round(down, var(--most), var(--row)));
-    padding-inline: var(--data-pad, var(--space-3));
+    padding-inline: var(--data-pad, var(--space-4));
     overflow: auto;
     scroll-padding-top: var(--row);
-    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+    border-radius: calc(var(--data-corner, var(--radius-panel)) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--data-ground, var(--bg-surface));
     overscroll-behavior: contain;

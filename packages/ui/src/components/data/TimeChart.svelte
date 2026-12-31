@@ -532,9 +532,10 @@
       .filter((limit) => limit.value < scale.max)
       .map((limit, i) => ({
         ...limit,
-        line: sy(limit.value),
+        crossed: limit.value >= scale.min,
+        line: sy(Math.max(limit.value, scale.min)),
         name: fitted(limit.label, (plot - 8) / charWidth),
-        top: sy(Math.min(sorted[i + 1]?.value ?? scale.max, scale.max))
+        top: sy(Math.min(Math.max(sorted[i + 1]?.value ?? scale.max, scale.min), scale.max))
       }));
   });
 
@@ -1149,7 +1150,7 @@
         {/each}
       {/each}
     </svg>
-    {#each limits as limit, i (i)}
+    {#each limits.filter((limit) => limit.crossed) as limit, i (i)}
       <g in:appear out:vanish>
         <line class="limit tone--{limit.tone}" x1="0" x2={plot} y1={limit.line} y2={limit.line} />
         <text class="limit-name" x="4" y={limit.line < TOP + 8 ? limit.line + 14 : limit.line - 5}
