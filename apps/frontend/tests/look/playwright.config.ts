@@ -1,7 +1,7 @@
 import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, devices } from '@playwright/test';
-import { ORIGIN, PORT } from './app';
+import { ORIGIN } from './app';
 
 const channel = process.env.PW_CHROMIUM_CHANNEL;
 const executablePath = process.env.PW_CHROMIUM_PATH;
@@ -31,7 +31,6 @@ export default defineConfig({
 		launchOptions: {
 			...(executablePath ? { executablePath } : {}),
 			args: [
-				`--host-resolver-rules=MAP look.localhost:80 127.0.0.1:${PORT}`,
 				'--font-render-hinting=none',
 				'--disable-lcd-text',
 				'--disable-gpu',
