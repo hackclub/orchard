@@ -384,12 +384,17 @@
 
   .setup-band {
     position: absolute;
+    top: 0;
     left: 0;
     right: 0;
-    bottom: 0;
     z-index: 1;
-    height: var(--setup-band);
-    background: linear-gradient(180deg, var(--setup-crimson) 0%, var(--setup-crimson-deep) 100%);
+    height: 200%;
+    transform: translateY(calc(50% - var(--setup-band)));
+    background: linear-gradient(
+      180deg,
+      var(--setup-crimson) 0,
+      var(--setup-crimson-deep) var(--setup-band)
+    );
   }
 
   .setup-crest {
