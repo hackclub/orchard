@@ -471,8 +471,8 @@
 <style>
   .new-menu {
     --float-pad: var(--space-1);
-    --float-r: calc((var(--ctl-radius) + var(--float-pad)) * var(--corner-scale));
-    --float-item-r: var(--ctl-radius);
+    --float-r: calc(var(--radius-panel) * var(--corner-scale));
+    --float-item-r: max(var(--radius-floor), var(--radius-panel) - var(--float-pad));
     position: relative;
     display: inline-flex;
     flex-shrink: 0;

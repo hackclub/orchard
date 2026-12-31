@@ -1169,7 +1169,7 @@
     top: 0;
     padding: 0;
     border: none;
-    border-radius: var(--radius-strip);
+    border-radius: var(--radius-pill);
     corner-shape: var(--corner-capsule);
     background: transparent;
     cursor: pointer;

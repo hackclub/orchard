@@ -466,7 +466,7 @@
 		min-width: 0;
 		align-self: flex-end;
 		border: none;
-		border-bottom: 2px solid var(--surface-border);
+		border-bottom: 1px solid var(--border-default);
 		background: transparent;
 		color: var(--center-channel-color);
 		font-size: var(--text-title-2);
@@ -523,12 +523,10 @@
 	}
 
 	.np-card--on {
-		box-shadow: 0 0 0 2px var(--accent);
 	}
 
 	@media (hover: hover) and (pointer: fine) {
 		.np-card--on:hover {
-			box-shadow: 0 0 0 2px var(--accent);
 		}
 	}
 

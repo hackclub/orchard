@@ -238,7 +238,6 @@
     inset: 0;
     border-radius: inherit;
     corner-shape: inherit;
-    box-shadow: 0 0 0 1.5px currentColor;
     opacity: 0;
     pointer-events: none;
   }

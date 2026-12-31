@@ -8,6 +8,7 @@
     type PaletteItem
   } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
+  import CornerCompare from '$lib/CornerCompare.svelte';
   import Panel from '$lib/Panel.svelte';
   import { CircleCheck, CircleX, House, Moon, Plus, Search, Settings, Users } from 'lucide-svelte';
 
@@ -204,6 +205,9 @@
   guide={['Name commands with a verb.', 'List bare nouns that hide the action.']}
 >
   <StateGrid>
+    <State label="Compare corners">
+      <CornerCompare token="--radius-palette" label="Palette corners" choices={[20, 24, 28]} />
+    </State>
     <State label="Grouped results, opens with ⌘J or Ctrl J">
       <Button icon={Search} onclick={() => (main = true)}>Search</Button>
     </State>

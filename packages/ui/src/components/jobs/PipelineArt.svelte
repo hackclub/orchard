@@ -34,8 +34,8 @@
     gap: var(--gap-row);
     height: var(--row-list-lg);
     padding: 0 var(--card-pad);
-    border-radius: var(--radius-strip);
-    corner-shape: var(--corner-capsule);
+    border-radius: calc(var(--radius-strip) * var(--corner-scale));
+    corner-shape: var(--corner);
     background: var(--bg-surface);
     box-shadow: var(--shadow-raised);
   }
@@ -43,8 +43,8 @@
     flex-shrink: 0;
     width: 20px;
     height: 20px;
-    border: 1.5px solid var(--border-default);
     border-radius: 50%;
+    background: var(--bg-active);
   }
   .line {
     height: 8px;

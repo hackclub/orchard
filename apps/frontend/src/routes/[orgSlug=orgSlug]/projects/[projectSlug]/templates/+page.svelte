@@ -492,7 +492,7 @@
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
 		font-weight: var(--weight-semibold);
-		border: 1px solid var(--surface-border);
+		border: 0;
 		background: transparent;
 		color: var(--surface-muted);
 		cursor: pointer;
@@ -557,6 +557,7 @@
 		width: 2.75rem;
 		height: 2.75rem;
 		border-radius: calc(var(--radius-tile) * var(--corner-scale));
+		mask: var(--squircle);
 		corner-shape: var(--corner);
 		flex-shrink: 0;
 		background-color: color-mix(in srgb, var(--sidebar-text-active-border) 12%, transparent);

@@ -54,7 +54,6 @@
 		overflow: hidden;
 		border-radius: calc(var(--size) * 0.28);
 		corner-shape: var(--corner);
-		box-shadow: 0 0 0 0.5px color-mix(in oklab, currentColor 35%, transparent);
 	}
 	.tile :global(.tile-img) {
 		width: 100%;

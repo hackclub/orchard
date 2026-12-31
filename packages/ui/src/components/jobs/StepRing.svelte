@@ -46,7 +46,7 @@
     justify-content: center;
     width: 22px;
     height: 22px;
-    border: 1.5px solid var(--border-default);
+    border: 0;
     border-radius: 50%;
     transition:
       background-color var(--fade-color) var(--curve-out),
@@ -54,7 +54,7 @@
       color var(--fade-color) var(--curve-out);
   }
   .state--pending {
-    background: var(--bg-surface);
+    background: var(--fill-medium);
     color: var(--text-muted);
   }
   .state--running {

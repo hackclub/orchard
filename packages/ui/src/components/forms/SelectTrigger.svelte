@@ -188,7 +188,7 @@
     padding-left: var(--ctl-pad-icon);
   }
   .trigger--error {
-    box-shadow: 0 0 0 1px var(--status-error);
+    box-shadow: inset 0 0 0 1px var(--status-error);
   }
   .trigger:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);

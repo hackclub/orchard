@@ -54,7 +54,7 @@
     scale: calc(1 + 0.25 * var(--motion-move));
   }
   .dot--pending {
-    box-shadow: inset 0 0 0 1.5px var(--border-strong);
+    background: var(--border-strong);
   }
   .dot--skipped {
     background: var(--border-default);

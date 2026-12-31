@@ -438,7 +438,7 @@
   .key:has(.cell--key:focus-visible) {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: calc(var(--space-1) * -1);
-    border-radius: var(--radius-control-lg);
+    border-radius: var(--radius-field);
     corner-shape: var(--corner-capsule);
   }
   .key .cell--key:focus-visible {

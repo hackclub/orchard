@@ -243,7 +243,6 @@
 		gap: var(--gap-row);
 		padding: var(--space-4) var(--space-5);
 		background: color-mix(in srgb, var(--sp-tone) 10%, var(--bg-raised));
-		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sp-tone) 25%, transparent);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 	}
@@ -280,13 +279,11 @@
 		gap: var(--gap-row);
 		padding: var(--space-4) var(--space-5);
 		background: var(--status-error-bg);
-		box-shadow: inset 0 0 0 1px var(--status-error-border);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 	}
 	.sp-incident--past {
 		background: var(--bg-raised);
-		box-shadow: inset 0 0 0 1px var(--rule);
 	}
 	.sp-incident-name {
 		min-width: 0;
@@ -317,7 +314,7 @@
 		flex-direction: column;
 		gap: var(--gap-related);
 		padding: var(--space-4) var(--space-5);
-		border-top: 1px solid var(--rule);
+		border-top: 1px solid var(--border-default);
 	}
 	.sp-comp:first-child {
 		border-top: none;

@@ -890,7 +890,6 @@
 	}
 	.tip-swatch--finding {
 		border-radius: 50%;
-		box-shadow: inset 0 0 0 1.5px var(--status-warning-solid);
 	}
 	.tip-name {
 		overflow: hidden;

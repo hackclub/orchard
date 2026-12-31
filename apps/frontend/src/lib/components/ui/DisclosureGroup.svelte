@@ -13,7 +13,7 @@
 	}
 	.group > :global(*) {
 		padding-top: var(--space-2);
-		border-top: 0.5px solid var(--rule);
+		border-top: 1px solid var(--border-default);
 	}
 	.group > :global(* + *) {
 		margin-top: var(--space-2);

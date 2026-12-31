@@ -97,7 +97,6 @@
     padding: var(--space-3) var(--inset-strip);
     border-radius: var(--notice-r);
     corner-shape: var(--corner-capsule);
-    box-shadow: inset 0 0 0 1px var(--tone-border);
     background: var(--tone-bg);
     color: var(--text-default);
     transition:

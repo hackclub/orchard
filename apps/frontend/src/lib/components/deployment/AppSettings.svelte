@@ -203,8 +203,12 @@
 	]);
 </script>
 
-<div class="as-grid">
-	<SettingsRail groups={RAIL} activeId={activeSection} label="App settings sections" />
+<SettingsColumns>
+	{#snippet rail()}<SettingsRail
+			groups={RAIL}
+			activeId={activeSection}
+			label="App settings sections"
+		/>{/snippet}
 	<div class="as-stack">
 		{#if activeSection === 'source'}
 			{#if isImageSourceDeployment}
@@ -328,26 +332,14 @@
 			</Card>
 		{/if}
 	</div>
-</div>
+</SettingsColumns>
 
 <style>
-	.as-grid {
-		display: grid;
-		grid-template-columns: 12rem minmax(0, 1fr);
-		gap: var(--gap-group);
-		align-items: start;
-	}
 	.as-stack {
 		--section-r: var(--radius-card);
 		display: flex;
 		flex-direction: column;
 		gap: var(--gap-field);
 		min-width: 0;
-	}
-	@media (max-width: 900px) {
-		.as-grid {
-			grid-template-columns: 1fr;
-			gap: var(--gap-card);
-		}
 	}
 </style>

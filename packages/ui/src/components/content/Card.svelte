@@ -176,9 +176,7 @@
   }
   .section--danger {
     background: color-mix(in oklab, var(--status-error) 5%, var(--bg-surface));
-    box-shadow:
-      0 0 0 var(--hairline) color-mix(in oklab, var(--status-error) 40%, var(--border-default)),
-      0 1px 2px rgb(0 0 0 / 0.05);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
   }
   .section--danger .title {
     color: var(--status-error);

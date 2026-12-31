@@ -115,7 +115,7 @@
 		padding: var(--space-3) var(--space-3);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
-		border: 1px solid var(--setup-line);
+		border: 0;
 		background: rgba(255, 255, 255, 0.55);
 		color: var(--setup-ink);
 	}

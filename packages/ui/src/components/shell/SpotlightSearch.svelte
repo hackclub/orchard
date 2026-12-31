@@ -680,10 +680,9 @@
   .plate {
     position: absolute;
     inset: 0;
-    border-radius: var(--radius-control);
+    border-radius: var(--radius-row);
     corner-shape: var(--corner-capsule);
     background: var(--float-hover);
-    box-shadow: inset 0 0 0 0.5px color-mix(in oklab, var(--neutral-10) 6%, transparent);
     transition: background-color var(--fade-color) var(--curve-out);
   }
   @media (hover: hover) and (pointer: fine) {
@@ -947,7 +946,7 @@
     right: 0.375rem;
     left: 0.375rem;
     height: var(--row-table);
-    border-radius: var(--radius-control-lg);
+    border-radius: var(--radius-row);
     corner-shape: var(--corner-capsule);
     background: var(--float-hover);
     box-shadow: var(--mark-edge);

@@ -147,7 +147,7 @@
 		flex-shrink: 0;
 		width: 0.75rem;
 		height: 0;
-		border-top: 2px solid var(--swatch);
+		border-top: 1px solid var(--border-default);
 		border-radius: var(--radius-pill);
 	}
 	.swatch--dashed {

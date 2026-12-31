@@ -33,7 +33,6 @@ const groundOf = (material: Material, scheme: Scheme) =>
   scheme === 'dark' && (material === 'thick' || material === 'chrome')
     ? '--bg-surface'
     : '--bg-raised';
-const EDGE: Record<Material, number> = { thin: 0.1, regular: 0.1, thick: 0.1, chrome: 0.09 };
 const PRESS = 0.11;
 const RINGS = ['--focus-ring', '--focus-ring-color'];
 
@@ -293,9 +292,9 @@ describe('materials', () => {
         const tint = token(`--material-${material}-tint`, vars);
         expect(tint.hex, name).toBe(token(groundOf(material, scheme), vars).hex);
         expect(tint.alpha, name).toBeCloseTo(TINTS[scheme][material] / 100);
-        const edge = token(`--material-${material}-border`, vars);
-        expect(edge.hex, name).toBe(token('--ink', vars).hex);
-        expect(edge.alpha, name).toBeCloseTo(EDGE[material]);
+        expect(resolve(`var(--material-${material}-border)`, vars), name).toBe(
+          material === 'chrome' ? resolve('var(--border-default)', vars) : 'transparent'
+        );
       }
     }
   });

@@ -718,7 +718,7 @@
 		line-height: var(--lh-callout);
 		background-color: color-mix(in srgb, var(--error-text-color) 10%, transparent);
 		color: var(--error-text-color);
-		border: 1px solid color-mix(in srgb, var(--error-text-color) 25%, transparent);
+		border: 0;
 		margin-bottom: var(--space-6);
 	}
 
@@ -835,7 +835,7 @@
 		padding: var(--space-2) var(--space-3);
 		border-radius: var(--radius-control);
 		corner-shape: var(--corner-capsule);
-		border: 1px solid var(--surface-border);
+		border: 1px solid var(--border-default);
 		background-color: var(--bg-app);
 		color: var(--center-channel-color);
 		font-size: var(--text-footnote);
@@ -890,6 +890,7 @@
 		width: 3rem;
 		height: 3rem;
 		border-radius: calc(var(--radius-tile) * var(--corner-scale));
+		mask: var(--squircle);
 		corner-shape: var(--corner);
 		flex-shrink: 0;
 	}
@@ -1051,7 +1052,7 @@
 	}
 
 	.pj-member + .pj-member {
-		border-top: 1px solid color-mix(in srgb, var(--surface-border) 40%, transparent);
+		border-top: 1px solid var(--border-default);
 	}
 
 	.pj-member-avatar {

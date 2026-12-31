@@ -75,7 +75,7 @@
     margin: 0;
     padding: 0 var(--space-2) 0 0.375rem;
     border: none;
-    border-radius: var(--nav-radius, var(--radius-control));
+    border-radius: var(--nav-radius, var(--radius-row));
     corner-shape: var(--corner-capsule);
     background: none;
     color: var(--material-text, var(--text-default));

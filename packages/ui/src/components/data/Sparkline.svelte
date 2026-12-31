@@ -511,8 +511,7 @@
   }
   .mark--min,
   .mark--max {
-    background: var(--ground);
-    box-shadow: inset 0 0 0 1.5px var(--spark);
+    background: var(--spark);
   }
   .mark--live::after {
     content: '';

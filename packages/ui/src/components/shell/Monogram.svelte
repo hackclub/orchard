@@ -24,10 +24,10 @@
     width: var(--tile-sm);
     height: var(--tile-sm);
     border-radius: calc(var(--radius-tile-sm) * var(--corner-scale));
+    mask: var(--squircle);
     corner-shape: var(--corner);
     background: var(--tone-bg);
     color: var(--tone-fg);
-    box-shadow: inset 0 0 0 0.5px color-mix(in oklab, var(--tone-fg) 18%, transparent);
     font-weight: var(--weight-semibold);
     line-height: 1;
   }
@@ -39,6 +39,7 @@
     height: var(--tile-md);
     font-size: var(--text-body);
     border-radius: calc(var(--radius-tile-md) * var(--corner-scale));
+    mask: var(--squircle);
   }
   .mono--md {
     font-size: var(--text-caption);

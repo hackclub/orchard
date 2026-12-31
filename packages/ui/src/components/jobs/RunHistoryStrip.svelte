@@ -8,7 +8,6 @@
 
   const ordered = $derived(runs.slice(0, slots).reverse());
   const latest = $derived(ordered.at(-1)?.id);
-  const empty = $derived(Math.max(0, slots - ordered.length));
 
   function toneOf({ status }: JobRunMark) {
     if (status === 'succeeded') return 'ok';
@@ -30,9 +29,6 @@
   {@attach reflow()}
   {@attach newest}
 >
-  {#each { length: empty } as _, i (i)}
-    <li class="bar bar--empty" aria-hidden="true" out:depart></li>
-  {/each}
   {#each ordered as run (run.id)}
     <li in:arrive out:depart>
       {#if href}
@@ -58,6 +54,8 @@
   .strip {
     display: flex;
     align-items: center;
+    justify-content: flex-end;
+    min-width: 0;
     gap: var(--space-1);
     margin: 0;
     padding: 0;
@@ -81,6 +79,16 @@
   li {
     display: block;
     flex-shrink: 0;
+  }
+  @container (width < 60rem) {
+    li:nth-last-child(n + 6) {
+      display: none;
+    }
+  }
+  @container (width < 44rem) {
+    li:nth-last-child(n + 4) {
+      display: none;
+    }
   }
   .bar {
     position: relative;
@@ -108,11 +116,8 @@
     outline-offset: var(--focus-ring-offset);
     transform: scaleY(calc(1 + 0.2 * var(--motion-move)));
   }
-  .bar--empty {
-    background: var(--fill-soft);
-  }
   .bar--ok {
-    background: color-mix(in srgb, var(--job-done) 75%, var(--bg-surface));
+    background: var(--green-fill);
   }
   .bar--fail {
     background: var(--status-error-solid);

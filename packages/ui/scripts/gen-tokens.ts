@@ -48,7 +48,15 @@ const fades = (values: Record<string, number>) =>
   Object.entries(values).map(([name, ms]) => `--fade-${name}: ${timed(ms)};`);
 
 const reducedSprings = (ms: number) =>
-  Object.keys(SPRINGS).flatMap((name) => spring(name, 'ease', `${ms}ms`, 'ease', `${ms}ms`));
+  Object.entries(SPRINGS).flatMap(([name, spec]) =>
+    spring(
+      name,
+      'ease',
+      `${Math.min(ms, Math.floor(springCurve(spec, 40, 1).durationMs))}ms`,
+      'ease',
+      `${Math.min(ms, Math.floor(springCurve(exitSpec(spec), 40, 1).durationMs))}ms`
+    )
+  );
 
 function interaction(): string[] {
   const lines = ['--motion-move: 1;'];
@@ -78,6 +86,7 @@ function interaction(): string[] {
     `--grow-start: ${GROW.start};`,
     `--grow-start-popover: ${GROW.popover};`,
     `--grow-start-dialog: ${GROW.dialog};`,
+    `--grow-drop: ${GROW.drop}px;`,
     `--arrive-start: ${ARRIVE.start};`,
     `--arrive-lag: ${timed(ARRIVE.lag)};`
   );

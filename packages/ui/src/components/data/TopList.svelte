@@ -40,32 +40,30 @@
       in:arriveRow
       out:departRow
     >
+      {#if item.value !== null}
+        <span
+          class="fill"
+          aria-hidden="true"
+          style:--share="{Math.max(0, item.value / peak) * 100}%"
+          style:--bar={item.color ?? 'var(--neutral-8)'}
+        ></span>
+      {/if}
+      <span class="name" data-allow-clip {@attach tip(() => item.label)}
+        >{item.label}{#if calm.gone(item.id)}<span class="gone">, removed</span>{/if}</span
+      >
       <span class="value" class:value--none={item.value === null}
         >{item.value === null ? '–' : format(item.value)}</span
       >
-      <span class="rule" aria-hidden="true"></span>
-      <span class="track">
-        {#if item.value !== null}
-          <span
-            class="fill"
-            style:--share="{Math.max(0, item.value / peak) * 100}%"
-            style:--bar={item.color ?? 'var(--neutral-8)'}
-          ></span>
-        {/if}
-        <span class="name" data-allow-clip {@attach tip(() => item.label)}
-          >{item.label}{#if calm.gone(item.id)}<span class="gone">, removed</span>{/if}</span
-        >
-      </span>
     </li>
   {/each}
 </ol>
 
 <style>
   .top {
-    display: grid;
-    grid-template-columns: max-content 1px minmax(0, 1fr);
     position: relative;
-    column-gap: var(--gap-row);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
     width: 100%;
     min-width: 0;
     margin: 0;
@@ -86,11 +84,14 @@
     }
   }
   .item {
-    display: grid;
-    grid-column: 1 / -1;
-    grid-template-columns: subgrid;
-    column-gap: var(--gap-row);
+    position: relative;
+    isolation: isolate;
+    display: flex;
     align-items: center;
+    gap: var(--gap-row);
+    min-width: 0;
+    height: 2rem;
+    padding-inline: var(--space-2);
   }
   .value,
   .name {
@@ -102,12 +103,8 @@
   .item--dim .fill {
     opacity: var(--dim);
   }
-  .rule {
-    align-self: stretch;
-    background: var(--rule);
-  }
   .value {
-    min-width: 2ch;
+    flex-shrink: 0;
     color: var(--text-default);
     text-align: right;
     white-space: nowrap;
@@ -115,18 +112,11 @@
   .value--none {
     color: var(--text-muted);
   }
-  .track {
-    position: relative;
-    display: flex;
-    align-items: center;
-    height: 1.75rem;
-    min-width: 0;
-    margin-block: 2px;
-  }
   .fill {
     position: absolute;
     inset: 0;
-    clip-path: inset(0 calc(100% - max(4px, var(--share))) 0 0 round var(--radius-control-sm));
+    z-index: -1;
+    clip-path: inset(0 calc(100% - max(4px, var(--share))) 0 0 round var(--radius-row));
     background: color-mix(in oklab, var(--bar) 28%, transparent);
     transition:
       background-color var(--fade-color) var(--curve-out),
@@ -140,10 +130,9 @@
     color: var(--text-muted);
   }
   .name {
-    position: relative;
+    flex: 1;
     min-width: 0;
     overflow-x: clip;
-    padding-inline: var(--space-2);
     color: var(--text-default);
     text-overflow: ellipsis;
     white-space: nowrap;

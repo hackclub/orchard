@@ -195,7 +195,6 @@
 		{#each debugChips as chip (chip.label)}
 			<StatusBadge meta={chip} />
 		{/each}
-		{#if !headerCollapsed}{@render domain()}{/if}
 	</div>
 {/snippet}
 
@@ -321,6 +320,7 @@
 
 {#snippet facts()}
 	<div class="dh-facts">
+		{@render domain()}
 		{#if repoLabel || _commitLead}
 			<Tooltip text={sourceTitle} delay={200}>
 				<a
@@ -350,34 +350,40 @@
 	</div>
 {/snippet}
 
-<section class="dh-card" {@attach !sample && motionStagger({ index: 0, from: { y: 14 } })}>
-	<div class="dh-lead">
-		{#if crumbs}{@render crumbs()}{/if}
-		<div class="dh-body" {@attach springCollapse(() => headerCollapsed)}>
-			{@render facts()}
+<div class="dh-lead">
+	{#if crumbs}{@render crumbs()}{/if}
+	<section
+		class="dh-card"
+		data-surface="card"
+		{@attach !sample && motionStagger({ index: 0, from: { y: 14 } })}
+	>
+		<div class="dh-top">
+			{@render identity()}
+			{@render actions()}
 		</div>
-	</div>
-	<div class="dh-top">
-		{@render identity()}
-		{@render actions()}
-	</div>
-</section>
+		<div class="dh-body" {@attach springCollapse(() => headerCollapsed)}>
+			<div class="dh-body-inner">{@render facts()}</div>
+		</div>
+	</section>
+</div>
 
 <style>
-	.dh-card {
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-3);
-		min-width: 0;
-	}
 	.dh-lead {
 		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: var(--gap-hint) var(--gap-group);
+		flex-direction: column;
+		gap: var(--gap-row);
 		min-width: 0;
-		min-height: var(--control-sm);
+	}
+	.dh-card {
+		min-width: 0;
+		padding: var(--space-4) var(--inset-card);
+		border-radius: calc(var(--section-r, var(--radius-card)) * var(--corner-scale));
+		corner-shape: var(--corner);
+		background: var(--bg-surface);
+		box-shadow: var(--shadow-raised);
+	}
+	.dh-body-inner {
+		padding-top: var(--space-2);
 	}
 	.dh-address {
 		display: inline-flex;
@@ -496,7 +502,7 @@
 		gap: var(--gap-row);
 		flex-wrap: wrap;
 		min-width: 0;
-		flex: 1 1 16rem;
+		flex: 1 1 auto;
 	}
 	.dh-name {
 		font-size: var(--text-title-1);
@@ -525,12 +531,6 @@
 		overflow: hidden;
 	}
 	@media (max-width: 640px) {
-		.dh-lead {
-			display: contents;
-		}
-		.dh-body {
-			order: 1;
-		}
 		.dh-actions {
 			width: 100%;
 			flex-wrap: wrap;

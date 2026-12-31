@@ -360,7 +360,7 @@
     outline: none;
   }
   .amount:focus-visible {
-    border-radius: var(--radius-control);
+    border-radius: var(--radius-field);
     corner-shape: var(--corner-capsule);
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
@@ -403,7 +403,7 @@
     height: 2rem;
     padding: 0 var(--control-pad);
     border: none;
-    border-radius: var(--radius-control);
+    border-radius: var(--radius-field);
     corner-shape: var(--corner-capsule);
     background: var(--fill-quiet);
     color: var(--text-default);
@@ -445,7 +445,6 @@
     height: 0.375rem;
     border-radius: var(--radius-pill);
     background: var(--fill-quiet);
-    box-shadow: inset 0 0 0 0.5px var(--rule);
     overflow: hidden;
     transform: translateY(-50%);
   }
@@ -490,22 +489,16 @@
     height: 1.125rem;
     border-radius: 50%;
     background: var(--bg-raised);
-    box-shadow:
-      0 0 0 0.5px color-mix(in oklab, var(--neutral-10) 18%, transparent),
-      0 1px 3px color-mix(in oklab, var(--neutral-10) 22%, transparent);
+    box-shadow: 0 1px 3px color-mix(in oklab, var(--neutral-10) 22%, transparent);
     transform: translate(-50%, -50%);
     transition: scale calc(var(--spring-lift-duration) * var(--motion-move)) var(--spring-lift);
     pointer-events: none;
   }
   .thumb--default {
-    box-shadow:
-      inset 0 0 0 1.5px color-mix(in oklab, var(--neutral-10) 30%, transparent),
-      0 1px 2px color-mix(in oklab, var(--neutral-10) 14%, transparent);
+    box-shadow: 0 1px 2px color-mix(in oklab, var(--neutral-10) 14%, transparent);
   }
   .thumb--over {
-    box-shadow:
-      inset 0 0 0 2px var(--status-error),
-      0 1px 3px color-mix(in oklab, var(--neutral-10) 22%, transparent);
+    box-shadow: 0 1px 3px color-mix(in oklab, var(--neutral-10) 22%, transparent);
   }
   .track--dragging .thumb {
     scale: calc(1 + 0.12 * var(--motion-move));

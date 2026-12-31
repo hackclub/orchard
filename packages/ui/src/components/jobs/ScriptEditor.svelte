@@ -89,19 +89,20 @@
     padding: var(--space-3) var(--space-4);
     resize: vertical;
     border: none;
-    border-radius: var(--radius-control-lg);
+    border-radius: var(--radius-field);
     corner-shape: var(--corner-capsule);
     background: var(--console-bg);
-    box-shadow: inset 0 0 0 1px var(--console-edge);
+    box-shadow: inset 0 0 0 1px var(--border-default);
     color: var(--console-text);
     font-family: var(--font-mono);
     font-size: var(--text-footnote);
     line-height: var(--lh-body);
     tab-size: 2;
   }
-  textarea:focus {
+  textarea:focus-visible {
+    box-shadow: none;
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
+    outline-offset: 0;
   }
   textarea::placeholder {
     color: var(--console-faint);

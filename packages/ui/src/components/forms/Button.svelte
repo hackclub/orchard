@@ -178,8 +178,15 @@
     cursor: default;
   }
   .button--icon {
+    flex: none;
+    align-self: center;
+    justify-self: center;
     width: var(--ctl-h);
+    min-width: var(--ctl-h);
+    max-width: none;
+    aspect-ratio: 1;
     padding: 0;
+    border-radius: 50%;
   }
   .button--icon.button--ghost {
     --hang: calc((var(--ctl-icon) - var(--ctl-h)) / 2);
@@ -256,13 +263,10 @@
   .button--media {
     background-color: var(--on-media-solid);
     color: var(--on-media);
-    box-shadow: inset 0 0 0 var(--hairline) var(--on-media-edge);
   }
   .button--media:focus-visible {
     outline-color: var(--on-media);
-    box-shadow:
-      inset 0 0 0 var(--hairline) var(--on-media-edge),
-      0 0 0 var(--focus-ring-offset) oklch(from var(--on-media-pill) l c h / 0.8);
+    box-shadow: 0 0 0 var(--focus-ring-offset) oklch(from var(--on-media-pill) l c h / 0.8);
   }
   .button:disabled:not(.button--loading) {
     background: var(--neutral-2);

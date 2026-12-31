@@ -285,7 +285,7 @@
     height: 1.5rem;
     padding: 0;
     border: 0;
-    border-radius: var(--radius-mark);
+    border-radius: var(--radius-row);
     corner-shape: var(--corner-capsule);
     background: none;
     color: inherit;
@@ -316,7 +316,7 @@
     height: 1.5rem;
     padding: 0;
     border: 0;
-    border-radius: var(--radius-mark);
+    border-radius: var(--radius-row);
     corner-shape: var(--corner-capsule);
     background: none;
     color: var(--text-faint);
@@ -350,7 +350,7 @@
     margin-left: -0.375rem;
     padding: 0 0.375rem;
     border: 0;
-    border-radius: var(--radius-mark);
+    border-radius: var(--radius-row);
     corner-shape: var(--corner-capsule);
     background: none;
     color: var(--text-default);

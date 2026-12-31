@@ -17,7 +17,7 @@
     display: grid;
     gap: var(--space-1);
     padding-block: var(--space-3);
-    border-top: 1px solid var(--rule);
+    border-top: 1px solid var(--border-default);
   }
   li:first-child {
     padding-top: 0;

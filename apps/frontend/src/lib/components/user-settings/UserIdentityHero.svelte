@@ -10,7 +10,7 @@
 		Field,
 		Input,
 		AvatarEdit,
-		PageHeader,
+		ResourceHeader,
 		Skeleton,
 		tip
 	} from '@orchardlabs/ui';
@@ -129,8 +129,8 @@
 	const busy = $derived(saving || uploadingAvatar || deletingAvatar);
 </script>
 
-<PageHeader title={displayName} collapse={false}>
-	{#snippet icon()}
+<ResourceHeader title={displayName}>
+	{#snippet leading()}
 		<AvatarEdit
 			label="Change profile photo"
 			size={32}
@@ -146,7 +146,7 @@
 	{#snippet actions()}
 		<Button variant="secondary" icon={Pencil} onclick={onStartEditing}>Edit</Button>
 	{/snippet}
-	{#snippet meta()}
+	{#snippet facts()}
 		<div class="facts">
 			{#if user?.username}<span class="mono" {@attach tip(() => user.username)}
 					>{user.username}</span
@@ -173,7 +173,7 @@
 			{#if loading.github}<Skeleton width="7rem" height="1lh" />{/if}
 		</div>
 	{/snippet}
-</PageHeader>
+</ResourceHeader>
 
 <Dialog bind:open={isEditing} size="sm" title="Edit profile" onclose={onCancelEditing}>
 	<div class="uh-form">

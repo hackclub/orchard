@@ -155,7 +155,6 @@
     border-radius: var(--step-r);
     corner-shape: var(--corner-capsule);
     background: var(--fill-quiet);
-    box-shadow: inset 0 0 0 1px var(--rule);
     transition: background-color var(--fade-color) var(--curve-out);
   }
   .card--open {

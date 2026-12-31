@@ -20,11 +20,13 @@ export type SpringSpec = { response: number; damping: number };
 
 export const TEMPO = 1;
 
+export const REST = { offset: 0.004, speed: 0.12 } as const;
+
 export const PHYSICAL: Record<PhysicalName, { response: number; bounce: number }> = {
-  smooth: { response: 0.3, bounce: 0 },
-  snappy: { response: 0.24, bounce: 0.15 },
-  bouncy: { response: 0.34, bounce: 0.3 },
-  expand: { response: 0.42, bounce: 0.25 }
+  smooth: { response: 0.24, bounce: 0 },
+  snappy: { response: 0.2, bounce: 0.12 },
+  bouncy: { response: 0.24, bounce: 0.2 },
+  expand: { response: 0.32, bounce: 0.12 }
 };
 
 export function fromBounce(response: number, bounce: number): SpringSpec {
@@ -38,17 +40,17 @@ const physical = (name: PhysicalName) => fromBounce(PHYSICAL[name].response, PHY
 
 export const CURVES: Record<CurveName, SpringSpec> = {
   snap: physical('snappy'),
-  pop: { response: 0.26, damping: 0.75 },
-  settle: { response: 0.2, damping: 1 },
-  glide: { response: 0.3, damping: 0.82 },
-  press: { response: 0.12, damping: 1 },
-  track: { response: 0.18, damping: 1 },
-  lift: { response: 0.3, damping: 0.78 },
-  sheet: { response: 0.38, damping: 0.9 },
+  pop: { response: 0.22, damping: 0.82 },
+  settle: { response: 0.18, damping: 1 },
+  glide: { response: 0.24, damping: 0.84 },
+  press: { response: 0.08, damping: 1 },
+  track: { response: 0.16, damping: 1 },
+  lift: { response: 0.22, damping: 0.86 },
+  sheet: { response: 0.32, damping: 0.92 },
   bouncy: physical('bouncy'),
   morph: physical('smooth'),
-  bounce: { response: 0.34, damping: 0.75 },
-  cinematic: { response: 0.7, damping: 0.84 }
+  bounce: { response: 0.2, damping: 0.86 },
+  cinematic: { response: 0.34, damping: 0.88 }
 };
 
 export const SPRINGS: Record<SpringName, SpringSpec> = {
@@ -65,11 +67,11 @@ export const EASE = {
   inOut: 'cubic-bezier(0.65, 0, 0.35, 1)'
 } as const;
 
-export const FADE = { in: 110, out: 90, long: 260, color: 140 } as const;
+export const FADE = { in: 100, out: 80, long: 220, color: 100 } as const;
 
 export const MORPH_BLUR = 3;
 
-export const REDUCED = { spring: 150, fade: 90 } as const;
+export const REDUCED = { spring: 120, fade: 80 } as const;
 
 export const EXIT_SCALE = 0.6;
 
@@ -93,21 +95,21 @@ export const LIFT_GROWTH = 4;
 
 export const WASH = { hover: 0.07, press: 0.11 } as const;
 
-export const HOVER = { in: 140, out: 120 } as const;
+export const HOVER = { in: 100, out: 90 } as const;
 
 export const NEIGHBOR = {
   dim: 0.92,
   dimMedia: 0.85,
   scale: 0.99,
   shift: 4,
-  grace: 80,
+  grace: 40,
   min: 2,
   max: 12
 } as const;
 
 export const STAGGER = { step: 30, cap: 5, rise: 4 } as const;
 
-export const GROW = { start: 0.9, popover: 0.72, dialog: 0.84 } as const;
+export const GROW = { start: 0.92, popover: 0.92, dialog: 0.94, drop: 6 } as const;
 
 export const ARRIVE = { start: 0.94, from: 12, lag: 50 } as const;
 
@@ -177,7 +179,7 @@ export function samplePhysics(
       x += v * (dt / 8);
     }
     t += dt;
-    if (Math.abs(x - 1) < 0.0005 && Math.abs(v) < 0.005) break;
+    if (Math.abs(x - 1) < REST.offset && Math.abs(v) < REST.speed) break;
   }
   points.push(1);
   return { points, durationMs: Math.round((points.length - 1) * stepMs) };

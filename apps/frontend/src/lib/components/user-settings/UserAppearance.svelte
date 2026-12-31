@@ -57,7 +57,7 @@
 	});
 
 	const overrideCount = $derived(Object.keys(state.overrides).length);
-	const activeLegacyId = $derived(themeStore.matchLegacyId(state.overrides));
+	const activeLegacyId = $derived(themeStore.activeLegacyId(state));
 	const activeLegacyName = $derived(LEGACY_THEMES.find((t) => t.id === activeLegacyId)?.name);
 
 	const CLASSIC_OPTIONS = LEGACY_THEMES.map((theme) => ({
@@ -309,7 +309,6 @@
 		width: 1.75rem;
 		height: 1.75rem;
 		border-radius: 50%;
-		box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--neutral-10) 12%, transparent);
 	}
 	.picker {
 		width: 15rem;

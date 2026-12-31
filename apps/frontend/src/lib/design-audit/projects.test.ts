@@ -23,7 +23,7 @@ type Kept = Partial<Record<(typeof COUNT_KEYS)[number], { count: number; why: st
 const KEPT: Record<string, Kept> = {
 	[`${ROUTES}/projects/[projectSlug]/compose-stacks/new/+page.svelte`]: {
 		legacyTokens: {
-			count: 14,
+			count: 10,
 			why: 'old names, most of which app.css now points at library tokens'
 		},
 		rawControls: {
@@ -33,7 +33,7 @@ const KEPT: Record<string, Kept> = {
 	},
 	[`${ROUTES}/projects/[projectSlug]/templates/+page.svelte`]: {
 		legacyTokens: {
-			count: 23,
+			count: 22,
 			why: 'old names, most of which app.css now points at library tokens'
 		},
 		rawControls: {
@@ -43,7 +43,7 @@ const KEPT: Record<string, Kept> = {
 	},
 	[`${ROUTES}/projects/[projectSlug]/templates/new/+page.svelte`]: {
 		legacyTokens: {
-			count: 35,
+			count: 28,
 			why: 'old names, most of which app.css now points at library tokens'
 		},
 		rawControls: {
@@ -57,7 +57,7 @@ const KEPT: Record<string, Kept> = {
 			why: 'GitHub purple, Docker blue and database amber icons are fixed in both schemes'
 		},
 		legacyTokens: {
-			count: 13,
+			count: 12,
 			why: 'old names, most of which app.css now points at library tokens'
 		},
 		rawControls: {
@@ -77,7 +77,7 @@ const KEPT: Record<string, Kept> = {
 	},
 	[`${ROUTES}/workspaces/[wsSlug]/+page.svelte`]: {
 		legacyTokens: {
-			count: 31,
+			count: 28,
 			why: 'old names, most of which app.css now points at library tokens'
 		},
 		rawControls: {
@@ -91,7 +91,7 @@ const KEPT: Record<string, Kept> = {
 			why: 'six --pj-color status greens, ambers and reds for light and dark match no --status token'
 		},
 		legacyTokens: {
-			count: 34,
+			count: 31,
 			why: 'old names, most of which app.css now points at library tokens'
 		},
 		rawControls: {
@@ -105,7 +105,7 @@ const KEPT: Record<string, Kept> = {
 			why: 'the violet, blue, green and amber category colours are fixed in both schemes, and the white .tpl-cat-active label is antialiased differently as --on-solid'
 		},
 		legacyTokens: {
-			count: 27,
+			count: 25,
 			why: 'old names, most of which app.css now points at library tokens'
 		},
 		rawControls: {
@@ -129,7 +129,7 @@ const KEPT: Record<string, Kept> = {
 	},
 	[`${ROUTES}/workspaces/new/+page.svelte`]: {
 		legacyTokens: {
-			count: 20,
+			count: 17,
 			why: 'old names, most of which app.css now points at library tokens'
 		},
 		rawControls: {

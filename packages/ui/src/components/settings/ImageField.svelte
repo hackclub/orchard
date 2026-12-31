@@ -115,10 +115,9 @@
     place-items: center;
     height: 2.5rem;
     overflow: hidden;
-    border-radius: var(--radius-control);
+    border-radius: var(--radius-field);
     corner-shape: var(--corner-capsule);
     background: var(--bg-sunken);
-    box-shadow: inset 0 0 0 0.5px var(--border-default);
     color: var(--text-faint);
   }
   .well--square {

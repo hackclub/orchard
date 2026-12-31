@@ -159,7 +159,7 @@
     flex-shrink: 0;
     height: var(--space-12);
     padding: 0 var(--space-4);
-    border-bottom: 1px solid color-mix(in oklab, var(--neutral-10) 8%, transparent);
+    border-bottom: 1px solid var(--border-default);
   }
   .search-icon {
     display: flex;
@@ -275,7 +275,7 @@
     gap: var(--space-4);
     flex-shrink: 0;
     padding: var(--space-3) var(--space-4);
-    border-top: 1px solid color-mix(in oklab, var(--neutral-10) 8%, transparent);
+    border-top: 1px solid var(--border-default);
   }
   .hint {
     display: inline-flex;

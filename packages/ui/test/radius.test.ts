@@ -104,14 +104,15 @@ describe('corner radii', () => {
     expect([20, 28, 32, 40, 80, 400].map((size) => cornerRadius(size))).toEqual([
       10, 14, 16, 20, 28, 28
     ]);
-    expect(Object.values(TILE).map((size) => tileRadius(size))).toEqual([7, 10, 16]);
+    expect(Object.values(TILE).map((size) => tileRadius(size))).toEqual([5, 6, 10]);
     expect([28, 32, 40].map(switcherRadius)).toEqual([14, 16, 20]);
   });
 
   it('shrink by the inset when nested', () => {
-    expect(innerRadius(CORNER.card, 12, 200)).toBe(16);
-    expect(innerRadius(CORNER.panel, 4, 200)).toBe(20);
-    expect(innerRadius(10, 8, 20)).toBe(10);
-    expect(innerRadius(CORNER.panel, 24, 200)).toBe(24);
+    expect(innerRadius(CORNER.card, 4, 200)).toBe(8);
+    expect(innerRadius(CORNER.panel, 4, 200)).toBe(10);
+    expect(innerRadius(CORNER.sheet, 8, 200)).toBe(12);
+    expect(innerRadius(10, 8, 20)).toBe(6);
+    expect(innerRadius(CORNER.panel, 24, 200)).toBe(14);
   });
 });

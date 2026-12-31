@@ -21,7 +21,7 @@ import {
 } from '$lib/theme/generate';
 import { hexToOklch } from '$lib/theme/color';
 import { DEFAULT_FONT, FONT_TOKEN_NAMES, bringFont, fontById, type FontId } from '$lib/theme/fonts';
-import { legacyById, LEGACY_THEMES } from '$lib/theme/legacy';
+import { isClassicSpec, legacyById, LEGACY_THEMES } from '$lib/theme/legacy';
 
 export type { SimpleThemeColors, ThemeColors };
 export { generateThemeColors };
@@ -368,6 +368,12 @@ function createThemeStore() {
 		if (options?.persist !== false) persist(next);
 	}
 
+	function activeLegacy(current: ThemeState): string | null {
+		if (Object.keys(current.overrides).length === 0 && isClassicSpec(current.spec))
+			return resolveScheme(current.mode, prefersDark());
+		return matchLegacy(current.overrides);
+	}
+
 	function matchLegacy(overrides: Partial<SimpleThemeColors>): string | null {
 		if (Object.keys(overrides).length !== OVERRIDE_KEYS.length) return null;
 		return (
@@ -451,7 +457,7 @@ function createThemeStore() {
 			});
 		},
 
-		matchLegacyId: matchLegacy,
+		activeLegacyId: activeLegacy,
 
 		applyPreset(presetId: string) {
 			const preset = presetById(presetId);

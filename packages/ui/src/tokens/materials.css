@@ -11,7 +11,7 @@
     var(--neutral-raised) var(--material-thin-strength, 60%),
     transparent
   );
-  --material-thin-border: color-mix(in oklab, var(--ink) 10%, transparent);
+  --material-thin-border: transparent;
   --material-thin-text: var(--text-default);
   --material-thin-text-muted: var(--text-default);
 
@@ -24,7 +24,7 @@
     var(--neutral-raised) var(--material-regular-strength, 78%),
     transparent
   );
-  --material-regular-border: color-mix(in oklab, var(--ink) 10%, transparent);
+  --material-regular-border: transparent;
   --material-regular-text: var(--text-default);
   --material-regular-text-muted: color-mix(in oklab, var(--text-muted) 50%, var(--text-default));
 
@@ -37,7 +37,7 @@
     var(--material-thick-ground) var(--material-thick-strength, 92%),
     transparent
   );
-  --material-thick-border: color-mix(in oklab, var(--ink) 10%, transparent);
+  --material-thick-border: transparent;
   --material-thick-text: var(--text-default);
   --material-thick-text-muted: var(--text-muted);
 
@@ -50,7 +50,7 @@
     var(--material-chrome-ground) var(--material-chrome-strength, 78%),
     transparent
   );
-  --material-chrome-border: color-mix(in oklab, var(--ink) 9%, transparent);
+  --material-chrome-border: var(--border-default);
   --material-chrome-text: var(--text-default);
   --material-chrome-text-muted: color-mix(in oklab, var(--text-muted) 50%, var(--text-default));
 

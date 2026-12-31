@@ -183,11 +183,9 @@ describe('radius', () => {
         '--radius-mark',
         '--radius-control-sm',
         '--radius-control',
-        '--radius-control-lg',
-        '--radius-panel',
-        '--radius-card',
-        '--radius-sheet'
-      ]
+        '--radius-control-lg'
+      ],
+      ['--radius-row', '--radius-data', '--radius-card', '--radius-panel', '--radius-sheet']
     ]) {
       const values = ladder.map((name) => radius(name));
       expect(values).toEqual([...values].sort((a, b) => a - b));
@@ -429,7 +427,7 @@ describe('corners', () => {
       const [, body] = theme.split(`@utility rounded-${name} {`);
       expect(body, name).toBeDefined();
       const rule = body.slice(0, body.indexOf('\n}'));
-      const capsule = /^(?:mark|control|switch|strip)/.test(name);
+      const capsule = /^(?:mark|control|switch)/.test(name);
       expect(rule, name).toContain(
         capsule
           ? `border-radius: var(--radius-${name});`
@@ -444,8 +442,8 @@ describe('corners', () => {
     const rules = parseRules(supported.slice(0, supported.indexOf('\n}')));
     for (const selector of [':root', '[data-scheme]']) {
       expect(scopeVars(rules, selector)).toEqual({
-        '--corner': 'superellipse(1.25)',
-        '--corner-scale': '1.16'
+        '--corner': 'superellipse(1.8)',
+        '--corner-scale': '1.58'
       });
     }
   });
@@ -458,9 +456,9 @@ describe('corners', () => {
         '--concentric-radius': outer,
         '--concentric-gap': gap
       });
-    expect(inner('var(--radius-panel)', 'var(--float-pad)')).toBe(18);
+    expect(inner('var(--radius-panel)', 'var(--float-pad)')).toBe(8);
     expect(inner('var(--radius-control)', '2px')).toBe(18);
-    expect(inner('var(--radius-sheet)', 'var(--space-2)')).toBe(28);
+    expect(inner('var(--radius-sheet)', 'var(--space-2)')).toBe(12);
     expect(inner('var(--radius-control)', 'var(--space-2)')).toBe(12);
     expect(inner('2px', '0px')).toBe(2);
     expect(inner('var(--radius-control)', 'var(--space-4)')).toBe(6);
@@ -521,9 +519,11 @@ describe('type styles', () => {
 
 describe('elevation', () => {
   const alphas = (level: number, scheme: Scheme) =>
-    [...resolve(`var(--elev-${level})`, allVars(scheme)).matchAll(/rgb\(0 0 0 \/ ([\d.]+)\)/g)].map(
-      ([, alpha]) => Number(alpha)
-    );
+    [
+      ...resolve(`var(--elev-${level})`, allVars(scheme))
+        .replace(/0 0 1px rgb\([^)]*\)/g, '')
+        .matchAll(/rgb\(0 0 0 \/ ([\d.]+)\)/g)
+    ].map(([, alpha]) => Number(alpha));
 
   const drops = (level: number, scheme: Scheme) =>
     [
@@ -535,7 +535,7 @@ describe('elevation', () => {
   it('has the shadows of R-ELEV-1 to R-ELEV-5, one soft one in dark', () => {
     expect([0, 1, 2, 3, 4].map((level) => alphas(level, 'light'))).toEqual([
       [],
-      [0.03],
+      [0.05],
       [0.04, 0.09],
       [0.04, 0.06, 0.08],
       [0.04, 0.08, 0.14]
@@ -556,12 +556,13 @@ describe('elevation', () => {
     expect(reach('dark')).toEqual([0, 0, 8, 24]);
   });
 
-  it('draws one hairline and nothing lit', () => {
+  it('draws no line and nothing lit', () => {
     for (const scheme of SCHEMES) {
       for (const level of [1, 2, 3, 4]) {
         const drawn = resolve(`var(--elev-${level})`, allVars(scheme));
-        const rings = drawn.match(/0 0 0 1px/g) ?? [];
-        expect(rings.length, `${scheme} ${level}`).toBe(1);
+        expect(drawn.match(/0 0 0 1px/g) ?? [], `${scheme} ${level}`).toEqual([]);
+        const contact = drawn.match(/0 0 1px rgb/g) ?? [];
+        expect(contact.length, `${scheme} ${level}`).toBe(level > 1 ? 1 : 0);
         const inner = drawn.match(/inset [^,]+/g) ?? [];
         expect(inner, `${scheme} ${level}`).toEqual([]);
       }

@@ -116,7 +116,6 @@
       max(var(--radius-floor), var(--radius-panel) - var(--float-pad) * 2) * var(--corner-scale)
     );
     corner-shape: var(--corner);
-    box-shadow: inset 0 0 0 0.5px var(--rule);
   }
   .leading--plain {
     align-items: center;

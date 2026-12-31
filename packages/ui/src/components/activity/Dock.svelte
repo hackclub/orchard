@@ -156,6 +156,7 @@
     width: 3.5rem;
     height: 3.5rem;
     border-radius: calc(var(--radius-tile) * var(--corner-scale));
+    mask: var(--squircle);
     corner-shape: var(--corner);
     box-shadow: var(--elev-2);
   }

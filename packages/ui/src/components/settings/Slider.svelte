@@ -300,7 +300,6 @@
     height: 0.75rem;
     margin-top: -0.375rem;
     background: var(--track);
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--neutral-10) 14%, transparent);
   }
   .hit--track .fill {
     display: none;

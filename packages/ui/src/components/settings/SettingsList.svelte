@@ -21,7 +21,7 @@
 <style>
   .settings {
     --row-inset: calc(var(--settings-pad, var(--card-pad)) - var(--space-1));
-    --row-r: max(var(--radius-floor), var(--section-r, var(--radius-card)) - var(--space-1));
+    --row-r: var(--radius-row);
     container-type: inline-size;
     display: flex;
     flex-direction: column;
@@ -51,14 +51,13 @@
   .settings > :global([data-settings-group] > *)::after {
     content: '';
     position: absolute;
-    inset: 0 calc(var(--space-1) * -1) auto;
+    inset: 0 var(--row-inset) auto;
     z-index: auto;
     height: 1px;
     border-radius: 0;
     background: var(--border-default);
     box-shadow: none;
     opacity: 0;
-    transition: opacity var(--fade-out) var(--curve-in);
     pointer-events: none;
   }
   .settings > :global([data-settings-group]) {
@@ -71,12 +70,7 @@
   .settings > :global(:not([data-group-plate]) + [data-settings-group] > :first-child)::after {
     opacity: 1;
   }
-  @media (hover: hover) and (pointer: fine) {
-    .settings > :global(:hover:not([data-settings-group]))::after,
-    .settings > :global(:hover:not([data-settings-group]) + *)::after,
-    .settings > :global([data-settings-group] > :hover)::after,
-    .settings > :global([data-settings-group] > :hover + *)::after {
-      opacity: 0;
-    }
+  .settings > :global([data-group-plate]) {
+    clip-path: inset(0.125rem 0 round var(--row-r));
   }
 </style>

@@ -518,6 +518,7 @@
 		width: 2.25rem;
 		height: 2.25rem;
 		border-radius: calc(var(--radius-tile) * var(--corner-scale));
+		mask: var(--squircle);
 		corner-shape: var(--corner);
 		background-color: color-mix(in srgb, var(--color-primary-600) 14%, transparent);
 		color: var(--color-primary-600);
@@ -591,7 +592,7 @@
 		grid-template-columns: auto 1fr;
 		gap: var(--gap-card);
 		padding: var(--space-3) var(--space-4);
-		border-bottom: 1px solid color-mix(in srgb, var(--border-default) 50%, transparent);
+		border-bottom: 1px solid var(--border-default);
 	}
 	.prov-step:last-child {
 		border-bottom: none;
@@ -668,9 +669,7 @@
 		box-shadow: var(--shadow-raised);
 	}
 	.prov-panel-warning {
-		box-shadow:
-			0 0 0 1px color-mix(in srgb, var(--away-indicator) 40%, var(--border-default)),
-			0 1px 2px rgb(0 0 0 / 0.04);
+		box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
 	}
 
 	.prov-panel-header {
@@ -762,7 +761,7 @@
 		grid-template-columns: auto 1fr;
 		gap: var(--gap-row);
 		padding: var(--space-3) var(--space-4);
-		border-bottom: 1px solid color-mix(in srgb, var(--border-default) 50%, transparent);
+		border-bottom: 1px solid var(--border-default);
 	}
 	.prov-warn:last-child {
 		border-bottom: none;
@@ -775,6 +774,7 @@
 		width: 1.75rem;
 		height: 1.75rem;
 		border-radius: calc(var(--radius-tile) * var(--corner-scale));
+		mask: var(--squircle);
 		corner-shape: var(--corner);
 		background-color: color-mix(in srgb, var(--away-indicator) 15%, transparent);
 		color: var(--away-indicator);
@@ -857,7 +857,7 @@
 		padding: 2px var(--space-2);
 		border-radius: var(--radius-mark);
 		corner-shape: var(--corner-capsule);
-		border: 1px solid color-mix(in srgb, var(--border-default) 80%, transparent);
+		border: 0;
 		background: transparent;
 		color: var(--text-muted);
 		cursor: pointer;

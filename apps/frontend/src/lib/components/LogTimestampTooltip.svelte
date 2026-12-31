@@ -205,7 +205,7 @@
 	.log-tip-raw {
 		margin: var(--space-2) 0 0;
 		padding-top: var(--space-2);
-		border-top: 1px solid var(--rule);
+		border-top: 1px solid var(--border-default);
 		color: var(--text-faint);
 		font-feature-settings: var(--font-features-ident);
 		--rond: var(--rond-ident);

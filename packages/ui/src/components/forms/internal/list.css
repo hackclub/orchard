@@ -17,8 +17,8 @@
 .ui-list {
   --list-pad: var(--space-1);
   --float-pad: var(--list-pad);
-  --float-r: calc((var(--ctl-radius) + var(--list-pad)) * var(--corner-scale));
-  --float-item-r: var(--ctl-radius);
+  --float-r: calc(var(--radius-panel) * var(--corner-scale));
+  --float-item-r: max(var(--radius-floor), var(--radius-panel) - var(--list-pad));
   --float-item-h: var(--ctl-h);
   --float-item-px: calc(var(--ctl-pad) - var(--list-pad));
   --float-item-gap: var(--ctl-gap);

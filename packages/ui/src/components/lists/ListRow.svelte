@@ -133,9 +133,8 @@
   .row--flush {
     --row-pad: 0rem;
     --row-inset: calc(var(--space-2) * -1);
-    --row-outer: calc(var(--radius-control) + var(--space-1));
+    --row-outer: calc(var(--radius-row) + var(--space-1));
     padding-inline: 0;
-    --row-line: var(--space-2);
     margin-inline: var(--row-inset);
   }
   .face {
@@ -191,34 +190,19 @@
     gap: var(--gap-row);
     min-width: 0;
   }
-  .row::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    inset-inline: var(--row-line, 0px);
-    height: 1px;
-    background: var(--border-default);
-    opacity: 0;
-    pointer-events: none;
-  }
   .row:not(
       :first-child,
       :global([data-group-plate]) + :global(*),
       :global([data-selection]) + :global(*)
-    )::before {
-    opacity: 1;
-  }
-  .row--interactive:has(.hit:focus-visible)::before,
-  .row--interactive:has(.hit:focus-visible) + :global(.row::before),
-  .row.row--selected::before,
-  .row--selected + :global(.row::before) {
-    opacity: 0;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .row--interactive:hover::before,
-    .row--interactive:hover + :global(.row::before) {
-      opacity: 0;
-    }
+    )
+    .content::before {
+    content: '';
+    position: absolute;
+    top: calc(var(--space-1) * -1);
+    inset-inline: 0;
+    height: 1px;
+    background: var(--border-default);
+    pointer-events: none;
   }
   .hit {
     position: absolute;
@@ -364,10 +348,12 @@
     row-gap: var(--space-1);
   }
   .row--pinned .text {
-    flex-basis: 9rem;
+    flex: 1 1 12rem;
   }
   .row--pinned .end {
     display: flex;
+    flex-shrink: 1;
+    min-width: 0;
     gap: var(--gap-related);
     max-width: 100%;
   }

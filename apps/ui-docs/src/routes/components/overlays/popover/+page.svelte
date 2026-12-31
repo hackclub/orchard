@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Button, Field, Input, Popover } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
+  import CornerCompare from '$lib/CornerCompare.svelte';
   import Panel from '$lib/Panel.svelte';
 
   const notes = Array.from({ length: 32 }, (_, i) => `Release ${40 - i} went out without errors`);
@@ -42,6 +43,9 @@
   {keys}
 >
   <StateGrid>
+    <State label="Compare corners">
+      <CornerCompare token="--radius-float" label="Popover corners" choices={[16, 20]} />
+    </State>
     <State label="With a form">
       <Popover label="Share">
         {#snippet trigger(attrs)}

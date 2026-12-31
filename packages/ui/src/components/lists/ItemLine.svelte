@@ -72,7 +72,7 @@
     min-height: var(--row-menu);
     padding: var(--space-1) calc(var(--inset-card) - var(--group-pad, var(--space-2)));
     border: none;
-    border-radius: calc(var(--line-r, var(--radius-control)));
+    border-radius: calc(var(--line-r, var(--radius-row)));
     corner-shape: var(--corner-capsule);
     background: none;
     color: var(--text-default);

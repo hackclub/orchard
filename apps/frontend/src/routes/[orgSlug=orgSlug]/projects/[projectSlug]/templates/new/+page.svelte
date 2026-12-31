@@ -1090,7 +1090,7 @@ resources:
 		display: flex;
 		gap: 0;
 		margin-bottom: var(--space-6);
-		border: 1px solid var(--surface-border);
+		border: 1px solid var(--border-default);
 		border-radius: var(--radius-control);
 		corner-shape: var(--corner-capsule);
 		overflow: hidden;
@@ -1116,7 +1116,7 @@ resources:
 			opacity var(--fade-color) var(--curve-out);
 	}
 	.nt-mode-btn:not(:last-child) {
-		border-right: 1px solid var(--surface-border);
+		border-right: 1px solid var(--border-default);
 	}
 	.nt-mode-active {
 		background-color: var(--sidebar-text-active-border);
@@ -1131,7 +1131,7 @@ resources:
 		line-height: var(--lh-callout);
 		background-color: color-mix(in srgb, var(--error-text-color) 10%, transparent);
 		color: var(--error-text-color);
-		border: 1px solid color-mix(in srgb, var(--error-text-color) 25%, transparent);
+		border: 1px solid var(--border-default);
 		margin-bottom: var(--space-6);
 	}
 
@@ -1161,7 +1161,7 @@ resources:
 		padding: var(--card-pad);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
-		border: 1px solid var(--surface-border);
+		border: 1px solid var(--border-default);
 		background-color: var(--bg-app);
 		color: var(--center-channel-color);
 		font-family: var(--font-mono);
@@ -1252,7 +1252,7 @@ resources:
 		padding: 0 var(--space-3);
 		border-radius: var(--radius-control);
 		corner-shape: var(--corner-capsule);
-		border: 1px solid var(--surface-border);
+		border: 1px solid var(--border-default);
 		background-color: var(--bg-app);
 		color: var(--center-channel-color);
 		font-size: var(--text-footnote);
@@ -1361,7 +1361,7 @@ resources:
 		display: flex;
 		flex-direction: column;
 		gap: var(--gap-row);
-		border-top: 1px solid var(--surface-border);
+		border-top: 1px solid var(--border-default);
 	}
 	.nt-res-context {
 		display: flex;
@@ -1461,7 +1461,7 @@ resources:
 	.nt-actions {
 		margin-top: var(--space-6);
 		padding-top: var(--space-5);
-		border-top: 1px solid var(--surface-border);
+		border-top: 1px solid var(--border-default);
 	}
 
 	@media (max-width: 640px) {

@@ -373,7 +373,7 @@
 
 	.progress-url {
 		color: var(--accent);
-		border: 1px solid var(--border-default);
+		border: 0;
 		border-radius: var(--radius-pill);
 		padding: var(--space-1) var(--space-3);
 		background: var(--bg-raised);

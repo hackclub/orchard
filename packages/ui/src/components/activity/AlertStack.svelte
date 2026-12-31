@@ -275,9 +275,7 @@
     border-radius: calc(var(--radius-strip) * var(--corner-scale));
     corner-shape: var(--corner);
     background: linear-gradient(var(--tint), var(--tint)), var(--bg-surface);
-    box-shadow:
-      0 0 0 var(--hairline) color-mix(in oklab, var(--tone) 28%, var(--border-default)),
-      0 1px 2px rgb(0 0 0 / 0.05);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
     transform-origin: 50% 0;
     touch-action: pan-y;
     transition:
@@ -303,18 +301,14 @@
     --tint: var(--status-info-bg);
   }
   .alerts--open .note {
-    box-shadow:
-      0 0 0 var(--hairline) color-mix(in oklab, var(--tone) 28%, var(--border-default)),
-      var(--shadow-floating);
+    box-shadow: var(--shadow-floating);
   }
   .note--back > * {
     opacity: 0;
   }
   .note--back {
     background: linear-gradient(var(--tint), var(--tint)), var(--bg-sunken);
-    box-shadow:
-      0 0 0 var(--hairline) color-mix(in oklab, var(--tone) 22%, var(--border-default)),
-      0 1px 2px rgb(0 0 0 / 0.05);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
   }
   .note--gone {
     opacity: 0;

@@ -87,7 +87,7 @@
     top: 0;
     left: 0;
     z-index: -1;
-    border-radius: var(--radius-control);
+    border-radius: var(--radius-row);
     corner-shape: var(--corner-capsule);
     background: var(--nav-active-bg);
     box-shadow: var(--nav-active-shadow);
@@ -111,7 +111,7 @@
     align-items: center;
     min-height: var(--row-menu);
     padding: var(--space-1) var(--space-2);
-    border-radius: var(--radius-control);
+    border-radius: var(--radius-row);
     corner-shape: var(--corner-capsule);
     font-size: var(--text-body);
     line-height: var(--lh-body);
@@ -138,7 +138,7 @@
       min-height: 2.75rem;
     }
   }
-  @media (max-width: 900px) {
+  @container settings (width < 44rem) {
     .rail {
       position: relative;
       top: 0;
@@ -174,8 +174,12 @@
       display: none;
     }
     .link {
-      padding: var(--space-1) var(--space-3);
+      padding: var(--space-1) var(--control-pad);
+      border-radius: var(--radius-pill);
       white-space: nowrap;
+    }
+    .here {
+      border-radius: var(--radius-pill);
     }
   }
 </style>

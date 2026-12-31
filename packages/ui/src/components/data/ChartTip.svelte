@@ -130,7 +130,7 @@
     padding: var(--space-2) var(--space-3);
     border-radius: var(--radius-control-sm);
     corner-shape: var(--corner-capsule);
-    border: 1px solid var(--border-default);
+    border: 0;
     background: var(--bg-raised);
     box-shadow: var(--shadow-floating);
     color: var(--text-muted);
@@ -227,6 +227,5 @@
   .swatch--finding {
     border-radius: 50%;
     background: none;
-    box-shadow: inset 0 0 0 1.5px var(--series);
   }
 </style>

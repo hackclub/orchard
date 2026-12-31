@@ -28,7 +28,7 @@
     MenuItem,
     MenuSeparator,
     MetricPanel,
-    PageHeader,
+    ResourceHeader,
     PageLayout,
     Progress,
     Radio,
@@ -41,6 +41,7 @@
     SelectTrigger,
     SettingRow,
     SettingsList,
+    SettingsColumns,
     SettingsRail,
     Skeleton,
     StatGroup,
@@ -908,7 +909,7 @@
   ]);
 
   let section = $state('general');
-  const rail = [
+  const settingsGroups = [
     {
       label: 'Database',
       items: [
@@ -1995,488 +1996,477 @@
 {/snippet}
 
 {#snippet settingsTab()}
-  <Grid align="start">
-    <GridCell span={3} md={12} sm={6}>
-      <SettingsRail
-        groups={rail}
+  <SettingsColumns
+    >{#snippet rail()}<SettingsRail
+        groups={settingsGroups}
         activeId={section}
         label="Database settings"
         onselect={(id) => {
           section = id;
         }}
-      />
-    </GridCell>
-    <GridCell span={7} md={12} sm={6}>
-      {#if section === 'general'}
-        <Card title="General">
-          <SettingsList>
-            <ActionRow label="Name" hint={name}>
-              <Button size="sm" icon={Pencil} onclick={openRename}>Rename</Button>
-            </ActionRow>
-            <ActionRow label="Engine" hint="Postgres {major}"><span></span></ActionRow>
-            <ActionRow label="Database and user" hint="app · app"><span></span></ActionRow>
-          </SettingsList>
-        </Card>
-      {:else if section === 'resources'}
-        <Card title="CPU and memory">
-          {#snippet actions()}
-            <span class="text-callout text-muted tabular-nums">{cores(cpu)} · {mb(memory)}</span>
-          {/snippet}
-          <div class="flex flex-col gap-6">
-            <AmountSlider
-              label="Memory"
-              bind:value={memoryDraft}
-              fitMarks
-              stops={[128, 256, 384, 512, 768, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 105216]}
-              marks={[128, 768, 4096, 16384, 105216]}
-              format={mb}
-              parse={readMemory}
-              fallback={512}
-              limit={105216}
-              limitLabel="{mb(105216)} available"
-            />
-            <AmountSlider
-              label="CPU"
-              bind:value={cpuDraft}
-              fitMarks
-              stops={[100, 250, 500, 1000, 2000, 4000, 8000, 12000, 24000, 50750]}
-              marks={[100, 500, 2000, 12000, 50750]}
-              format={vcpu}
-              parse={readCpu}
-              fallback={250}
-              limit={50750}
-              limitLabel="{vcpu(50750)} available"
-            />
-            {#if resized}
-              <FormActions hint="Saving restarts the database">
-                <Button
-                  variant="ghost"
-                  onclick={() => {
-                    cpuDraft = cpu;
-                    memoryDraft = memory;
-                  }}>Discard</Button
-                >
-                <Button variant="primary" disabled={!running} onclick={saveResources}>Save</Button>
-              </FormActions>
+      />{/snippet}
+    {#if section === 'general'}
+      <Card title="General">
+        <SettingsList>
+          <ActionRow label="Name" hint={name}>
+            <Button size="sm" icon={Pencil} onclick={openRename}>Rename</Button>
+          </ActionRow>
+          <ActionRow label="Engine" hint="Postgres {major}"><span></span></ActionRow>
+          <ActionRow label="Database and user" hint="app · app"><span></span></ActionRow>
+        </SettingsList>
+      </Card>
+    {:else if section === 'resources'}
+      <Card title="CPU and memory">
+        {#snippet actions()}
+          <span class="text-callout text-muted tabular-nums">{cores(cpu)} · {mb(memory)}</span>
+        {/snippet}
+        <div class="flex flex-col gap-6">
+          <AmountSlider
+            label="Memory"
+            bind:value={memoryDraft}
+            fitMarks
+            stops={[128, 256, 384, 512, 768, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 105216]}
+            marks={[128, 768, 4096, 16384, 105216]}
+            format={mb}
+            parse={readMemory}
+            fallback={512}
+            limit={105216}
+            limitLabel="{mb(105216)} available"
+          />
+          <AmountSlider
+            label="CPU"
+            bind:value={cpuDraft}
+            fitMarks
+            stops={[100, 250, 500, 1000, 2000, 4000, 8000, 12000, 24000, 50750]}
+            marks={[100, 500, 2000, 12000, 50750]}
+            format={vcpu}
+            parse={readCpu}
+            fallback={250}
+            limit={50750}
+            limitLabel="{vcpu(50750)} available"
+          />
+          {#if resized}
+            <FormActions hint="Saving restarts the database">
+              <Button
+                variant="ghost"
+                onclick={() => {
+                  cpuDraft = cpu;
+                  memoryDraft = memory;
+                }}>Discard</Button
+              >
+              <Button variant="primary" disabled={!running} onclick={saveResources}>Save</Button>
+            </FormActions>
+          {/if}
+        </div>
+      </Card>
+      <Card title="Storage">
+        <SettingsList label="Storage">
+          <CapacityList
+            label="Volume use"
+            items={[{ id: 'volume', label: 'Used', value: usedGi, max: storage }]}
+            format={(n) => `${n} GiB`}
+            warning={0.8}
+            error={0.92}
+          />
+          <SettingRow
+            label="Size"
+            for="storage-size"
+            hint={`Can't shrink later${instances > 1 ? ` · ${storageDraft * instances} GiB across ${instances} instances` : ''}`}
+          >
+            {#if storageDraft > storage}
+              <Button size="sm" variant="primary" onclick={() => (confirmGrow = true)}>
+                Grow to {storageDraft} GiB
+              </Button>
             {/if}
-          </div>
-        </Card>
-        <Card title="Storage">
-          <SettingsList label="Storage">
-            <CapacityList
-              label="Volume use"
-              items={[{ id: 'volume', label: 'Used', value: usedGi, max: storage }]}
-              format={(n) => `${n} GiB`}
-              warning={0.8}
-              error={0.92}
+            <Stepper
+              id="storage-size"
+              label="Size per instance"
+              size="sm"
+              suffix="GiB"
+              min={storage}
+              max={200}
+              bind:value={storageDraft}
             />
-            <SettingRow
-              label="Size"
-              for="storage-size"
-              hint={`Can't shrink later${instances > 1 ? ` · ${storageDraft * instances} GiB across ${instances} instances` : ''}`}
-            >
-              {#if storageDraft > storage}
-                <Button size="sm" variant="primary" onclick={() => (confirmGrow = true)}>
-                  Grow to {storageDraft} GiB
-                </Button>
-              {/if}
-              <Stepper
-                id="storage-size"
-                label="Size per instance"
+          </SettingRow>
+        </SettingsList>
+      </Card>
+      <Card title="Instances">
+        <SettingsList label="Instances">
+          <SettingRow
+            label={instancesDraft > 1 ? `1 primary, ${standbys(instancesDraft - 1)}` : '1 primary'}
+            for="instances"
+            hint={instancesDraft > instances
+              ? 'New standbys copy the primary before serving.'
+              : instancesDraft === 1
+                ? 'Nothing takes over if it fails.'
+                : 'Standbys serve reads and take over if the primary fails.'}
+          >
+            {#if instancesDraft !== instances}
+              <Button
                 size="sm"
-                suffix="GiB"
-                min={storage}
-                max={200}
-                bind:value={storageDraft}
-              />
-            </SettingRow>
-          </SettingsList>
-        </Card>
-        <Card title="Instances">
-          <SettingsList label="Instances">
-            <SettingRow
-              label={instancesDraft > 1
-                ? `1 primary, ${standbys(instancesDraft - 1)}`
-                : '1 primary'}
-              for="instances"
-              hint={instancesDraft > instances
-                ? 'New standbys copy the primary before serving.'
-                : instancesDraft === 1
-                  ? 'Nothing takes over if it fails.'
-                  : 'Standbys serve reads and take over if the primary fails.'}
-            >
-              {#if instancesDraft !== instances}
-                <Button
-                  size="sm"
-                  variant={instancesDraft < instances ? 'danger' : 'primary'}
-                  onclick={() => (instancesDraft < instances ? (confirmScale = true) : scale())}
-                  >Scale to {instancesDraft}</Button
-                >
-              {/if}
-              <Stepper
-                id="instances"
-                label="Instances"
-                size="sm"
-                min={1}
-                max={5}
-                bind:value={instancesDraft}
-              />
-            </SettingRow>
-            <List label="Running instances" inset={false}>
-              {#each pods as p (p.name)}
-                <ListRow title={p.role} subtitle={p.name} flush>
-                  {#snippet titleSuffix()}<StatusBadge meta={badge} />{/snippet}
-                </ListRow>
-              {/each}
-            </List>
-          </SettingsList>
-        </Card>
-      {:else if section === 'protection'}
-        <Card title="Protection">
-          <SettingsList>
-            {#each guards as guard (guard.key)}
-              <ActionRow label={guard.label} hint={protections[guard.key] ? guard.on : guard.off}>
-                <Switch label={guard.label} bind:checked={protections[guard.key]} />
-              </ActionRow>
-            {/each}
-          </SettingsList>
-        </Card>
-      {:else if section === 'network'}
-        <Card title="Public access">
-          <div class="flex flex-col gap-3">
-            <SettingsList>
-              <ActionRow
-                label="Reachable from the internet"
-                hint={isPublic
-                  ? 'On port 31432. Anyone with the password can connect.'
-                  : 'Off. Only apps in this project can connect.'}
+                variant={instancesDraft < instances ? 'danger' : 'primary'}
+                onclick={() => (instancesDraft < instances ? (confirmScale = true) : scale())}
+                >Scale to {instancesDraft}</Button
               >
-                <Switch
-                  label="Public access"
-                  bind:checked={
-                    () => isPublic, (on) => (on ? makePublic() : (confirmPrivate = true))
-                  }
-                />
-              </ActionRow>
-            </SettingsList>
-            {#if isPublic}
-              <SecretString
-                masked="postgresql://app:••••••••@{name}.db.orchard.example:31432/app"
-                resolve={async () =>
-                  `postgresql://app:${password}@${name}.db.orchard.example:31432/app`}
-                label="Public connection string"
-              />
             {/if}
-          </div>
-        </Card>
-      {:else if section === 'availability'}
-        <Card title="High availability">
-          <div class="flex flex-col gap-3">
-            <Radio
-              label="When a write counts as saved"
-              options={replicationOptions}
-              value={replication}
-              onchange={(next) => {
-                const before = replication;
-                replication = next;
-                done('High availability saved', () => (replication = before));
-              }}
+            <Stepper
+              id="instances"
+              label="Instances"
+              size="sm"
+              min={1}
+              max={5}
+              bind:value={instancesDraft}
             />
-            {#if instances < 2}
-              <div>
-                <Button size="sm" onclick={() => (section = 'resources')}>Add a standby</Button>
-              </div>
-            {/if}
-          </div>
-        </Card>
-      {:else if section === 'pooler'}
-        <Card title="Connection pooler">
-          <div class="flex flex-col gap-4">
-            <SettingsList>
-              <ActionRow
-                label="Pool connections"
-                hint={pooling
-                  ? 'Apps that connect through the pooler share a small set of server connections.'
-                  : 'Apps connect to Postgres directly, one server connection each.'}
-              >
-                <Switch
-                  label="Connection pooler"
-                  bind:checked={pooling}
-                  onchange={(on) =>
-                    done(on ? 'Pooler turned on' : 'Pooler turned off', () => (pooling = !on))}
-                />
-              </ActionRow>
-              {#if pooling}
-                <SettingRow
-                  label="Mode"
-                  for="pooler-mode"
-                  hint={poolerDraft.mode === 'transaction'
-                    ? 'A server connection per transaction. Fits most apps.'
-                    : 'A server connection per client. Needed for LISTEN and session settings.'}
-                >
-                  <div class="w-40 @2xl:w-60">
-                    <Dropdown
-                      id="pooler-mode"
-                      ariaLabel="Pooler mode"
-                      placement="bottom-end"
-                      options={[
-                        { value: 'transaction', label: 'Transaction' },
-                        { value: 'session', label: 'Session' }
-                      ]}
-                      bind:value={poolerDraft.mode}
-                    />
-                  </div>
-                </SettingRow>
-                <SettingRow
-                  label="Pool size"
-                  for="pooler-size"
-                  hint="Server connections per database and user"
-                >
-                  <Stepper
-                    id="pooler-size"
-                    label="Pool size"
-                    size="sm"
-                    min={1}
-                    max={100}
-                    bind:value={poolerDraft.size}
-                  />
-                </SettingRow>
-                <SettingRow
-                  label="Max client connections"
-                  for="pooler-clients"
-                  hint="Clients the pooler accepts before it refuses new ones"
-                >
-                  <Stepper
-                    id="pooler-clients"
-                    label="Max client connections"
-                    size="sm"
-                    min={50}
-                    max={5000}
-                    step={50}
-                    bind:value={poolerDraft.clients}
-                  />
-                </SettingRow>
-              {/if}
-            </SettingsList>
-            {#if pooling && poolerChanged}
-              <FormActions hint="Clients reconnect once when the pooler restarts">
-                <Button variant="ghost" onclick={() => (poolerDraft = { ...pooler })}
-                  >Discard</Button
-                >
-                <Button
-                  variant="primary"
-                  onclick={() => {
-                    pooler = { ...poolerDraft };
-                    done('Pooler saved');
-                  }}>Save</Button
-                >
-              </FormActions>
-            {/if}
-          </div>
-        </Card>
-      {:else if section === 'users'}
-        <Card title="Users">
-          {#snippet actions()}
-            <Button size="sm" icon={UserPlus} onclick={openUser}>Add user</Button>
-          {/snippet}
-          <List inset={false} label="Database users">
-            <ListRow flush pinned title="app" subtitle="Owner · used by apps in this project">
-              {#snippet leading()}<ToneTile size={32}><UserRound size={16} /></ToneTile>{/snippet}
-            </ListRow>
-            {#each users as user (user.name)}
-              <ListRow
-                flush
-                pinned
-                presence
-                title={user.name}
-                subtitle={user.access === 'read' ? 'Read only' : 'Read and write'}
-              >
-                {#snippet leading()}<ToneTile size={32}><UserRound size={16} /></ToneTile>{/snippet}
-                {#snippet actions()}
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    icon={Trash2}
-                    label="Remove {user.name}"
-                    onclick={() => {
-                      removing = user;
-                      confirmRemove = true;
-                    }}
-                  />
-                {/snippet}
+          </SettingRow>
+          <List label="Running instances" inset={false}>
+            {#each pods as p (p.name)}
+              <ListRow title={p.role} subtitle={p.name} flush>
+                {#snippet titleSuffix()}<StatusBadge meta={badge} />{/snippet}
               </ListRow>
             {/each}
           </List>
-        </Card>
-      {:else if section === 'parameters'}
-        <Card title="Postgres parameters">
-          <div class="flex flex-col gap-6">
-            {#each paramGroups as group (group.title)}
-              <div class="flex flex-col gap-3">
-                <SectionTitle title={group.title} level={3} />
-                <SettingsList label={group.title}>
-                  {#each group.rows as row (row.key)}
-                    <SettingRow label={row.label} for="param-{row.key}">
-                      {#snippet hint()}
-                        <span class="flex flex-wrap items-center gap-x-1.5">
-                          {@render dotted([
-                            row.key,
-                            row.fallback
-                              ? `Default ${row.fallback}${row.kind === 'ms' ? ' (off)' : ''}`
-                              : 'Automatic by default',
-                            row.restart && 'Needs a restart'
-                          ])}
-                        </span>
-                        {#if badParam(row)}
-                          <span class="block text-error">
-                            {row.key === 'max_connections'
-                              ? 'Enter a number from 10 to 500'
-                              : row.kind === 'ms'
-                                ? 'Enter a whole number of milliseconds'
-                                : 'Enter an amount like 64MB'}
-                          </span>
-                        {/if}
-                      {/snippet}
-                      <div class="w-28 @2xl:w-44">
-                        {#if row.kind === 'choice'}
-                          <Dropdown
-                            id="param-{row.key}"
-                            ariaLabel={row.label}
-                            placement="bottom-end"
-                            options={['on', 'off', 'local', 'remote_write', 'remote_apply'].map(
-                              (value) => ({ value, label: value })
-                            )}
-                            bind:value={paramDraft[row.key]}
-                          />
-                        {:else}
-                          <Input
-                            id="param-{row.key}"
-                            label={row.label}
-                            mono
-                            suffix={row.kind === 'ms' ? 'ms' : undefined}
-                            error={badParam(row)}
-                            bind:value={paramDraft[row.key]}
-                          />
-                        {/if}
-                      </div>
-                    </SettingRow>
-                  {/each}
-                </SettingsList>
-              </div>
-            {/each}
-            {#if changed.length}
-              <FormActions
-                hint={changed.some((p) => p.restart) ? 'Saving restarts the database' : undefined}
-              >
-                <Button variant="ghost" onclick={() => (paramDraft = { ...params })}>Discard</Button
-                >
-                <Button
-                  variant="primary"
-                  disabled={!running || paramRows.some(badParam)}
-                  onclick={saveParams}>Save</Button
-                >
-              </FormActions>
-            {/if}
-          </div>
-        </Card>
-      {:else if section === 'extensions'}
-        <Card title="Extensions">
-          {#snippet actions()}
-            <SearchField
-              size="sm"
-              id="extension-search"
-              placeholder="Search extensions"
-              bind:value={extensionSearch}
-            />
-          {/snippet}
-          {#if shownExtensions.length}
-            <SettingsList label="Extensions">
-              {#each shownExtensions as extension (extension.name)}
-                <SettingRow label={extension.name} for="extension-{extension.name}">
-                  {#snippet hint()}
-                    <span class="flex flex-wrap items-center gap-x-1.5">
-                      {@render dotted([extension.about, '1.10'])}
-                    </span>
-                    {#if extension.name === 'pg_stat_statements'}
-                      <span class="block">Loads at startup, restarts the database</span>
-                    {/if}
-                  {/snippet}
-                  <Switch
-                    id="extension-{extension.name}"
-                    label={extension.name}
-                    disabled={!running}
-                    bind:checked={
-                      () => extension.on,
-                      (on) => {
-                        if (on && extension.name !== 'pg_stat_statements')
-                          return toggleExtension(extension.name);
-                        extensionPick = extension.name;
-                        confirmExtension = true;
-                      }
-                    }
-                  />
-                </SettingRow>
-              {/each}
-            </SettingsList>
-          {:else}
-            <EmptyState
-              size="sm"
-              kind="filtered"
-              title="No extensions match “{extensionSearch.trim()}”"
-              clearLabel="Clear search"
-              onclear={() => {
-                extensionSearch = '';
-                document.getElementById('extension-search')?.focus();
-              }}
+        </SettingsList>
+      </Card>
+    {:else if section === 'protection'}
+      <Card title="Protection">
+        <SettingsList>
+          {#each guards as guard (guard.key)}
+            <ActionRow label={guard.label} hint={protections[guard.key] ? guard.on : guard.off}>
+              <Switch label={guard.label} bind:checked={protections[guard.key]} />
+            </ActionRow>
+          {/each}
+        </SettingsList>
+      </Card>
+    {:else if section === 'network'}
+      <Card title="Public access">
+        <div class="flex flex-col gap-3">
+          <SettingsList>
+            <ActionRow
+              label="Reachable from the internet"
+              hint={isPublic
+                ? 'On port 31432. Anyone with the password can connect.'
+                : 'Off. Only apps in this project can connect.'}
+            >
+              <Switch
+                label="Public access"
+                bind:checked={() => isPublic, (on) => (on ? makePublic() : (confirmPrivate = true))}
+              />
+            </ActionRow>
+          </SettingsList>
+          {#if isPublic}
+            <SecretString
+              masked="postgresql://app:••••••••@{name}.db.orchard.example:31432/app"
+              resolve={async () =>
+                `postgresql://app:${password}@${name}.db.orchard.example:31432/app`}
+              label="Public connection string"
             />
           {/if}
-        </Card>
-      {:else}
-        <Card title="Danger zone" tone="danger">
+        </div>
+      </Card>
+    {:else if section === 'availability'}
+      <Card title="High availability">
+        <div class="flex flex-col gap-3">
+          <Radio
+            label="When a write counts as saved"
+            options={replicationOptions}
+            value={replication}
+            onchange={(next) => {
+              const before = replication;
+              replication = next;
+              done('High availability saved', () => (replication = before));
+            }}
+          />
+          {#if instances < 2}
+            <div>
+              <Button size="sm" onclick={() => (section = 'resources')}>Add a standby</Button>
+            </div>
+          {/if}
+        </div>
+      </Card>
+    {:else if section === 'pooler'}
+      <Card title="Connection pooler">
+        <div class="flex flex-col gap-4">
           <SettingsList>
-            {#if status === 'stopped'}
-              <ActionRow label="Start this database" hint="Apps reconnect once it is ready.">
-                <Button size="sm" icon={Play} onclick={() => setRunning(true)}>Start</Button>
-              </ActionRow>
-            {:else}
-              <ActionRow
-                label="Stop this database"
-                hint="Apps lose their connection until you start it again. Data stays on disk."
+            <ActionRow
+              label="Pool connections"
+              hint={pooling
+                ? 'Apps that connect through the pooler share a small set of server connections.'
+                : 'Apps connect to Postgres directly, one server connection each.'}
+            >
+              <Switch
+                label="Connection pooler"
+                bind:checked={pooling}
+                onchange={(on) =>
+                  done(on ? 'Pooler turned on' : 'Pooler turned off', () => (pooling = !on))}
+              />
+            </ActionRow>
+            {#if pooling}
+              <SettingRow
+                label="Mode"
+                for="pooler-mode"
+                hint={poolerDraft.mode === 'transaction'
+                  ? 'A server connection per transaction. Fits most apps.'
+                  : 'A server connection per client. Needed for LISTEN and session settings.'}
               >
+                <div class="w-40 @2xl:w-60">
+                  <Dropdown
+                    id="pooler-mode"
+                    ariaLabel="Pooler mode"
+                    placement="bottom-end"
+                    options={[
+                      { value: 'transaction', label: 'Transaction' },
+                      { value: 'session', label: 'Session' }
+                    ]}
+                    bind:value={poolerDraft.mode}
+                  />
+                </div>
+              </SettingRow>
+              <SettingRow
+                label="Pool size"
+                for="pooler-size"
+                hint="Server connections per database and user"
+              >
+                <Stepper
+                  id="pooler-size"
+                  label="Pool size"
+                  size="sm"
+                  min={1}
+                  max={100}
+                  bind:value={poolerDraft.size}
+                />
+              </SettingRow>
+              <SettingRow
+                label="Max client connections"
+                for="pooler-clients"
+                hint="Clients the pooler accepts before it refuses new ones"
+              >
+                <Stepper
+                  id="pooler-clients"
+                  label="Max client connections"
+                  size="sm"
+                  min={50}
+                  max={5000}
+                  step={50}
+                  bind:value={poolerDraft.clients}
+                />
+              </SettingRow>
+            {/if}
+          </SettingsList>
+          {#if pooling && poolerChanged}
+            <FormActions hint="Clients reconnect once when the pooler restarts">
+              <Button variant="ghost" onclick={() => (poolerDraft = { ...pooler })}>Discard</Button>
+              <Button
+                variant="primary"
+                onclick={() => {
+                  pooler = { ...poolerDraft };
+                  done('Pooler saved');
+                }}>Save</Button
+              >
+            </FormActions>
+          {/if}
+        </div>
+      </Card>
+    {:else if section === 'users'}
+      <Card title="Users">
+        {#snippet actions()}
+          <Button size="sm" icon={UserPlus} onclick={openUser}>Add user</Button>
+        {/snippet}
+        <List inset={false} label="Database users">
+          <ListRow flush pinned title="app" subtitle="Owner · used by apps in this project">
+            {#snippet leading()}<ToneTile size={32}><UserRound size={16} /></ToneTile>{/snippet}
+          </ListRow>
+          {#each users as user (user.name)}
+            <ListRow
+              flush
+              pinned
+              presence
+              title={user.name}
+              subtitle={user.access === 'read' ? 'Read only' : 'Read and write'}
+            >
+              {#snippet leading()}<ToneTile size={32}><UserRound size={16} /></ToneTile>{/snippet}
+              {#snippet actions()}
                 <Button
                   size="sm"
-                  icon={Pause}
-                  disabled={!running}
-                  onclick={() => (confirmStop = true)}
-                >
-                  Stop
-                </Button>
-              </ActionRow>
-            {/if}
-            <ActionRow
-              label="Move this database"
-              hint="Move to another project or environment in this organization."
+                  variant="ghost"
+                  icon={Trash2}
+                  label="Remove {user.name}"
+                  onclick={() => {
+                    removing = user;
+                    confirmRemove = true;
+                  }}
+                />
+              {/snippet}
+            </ListRow>
+          {/each}
+        </List>
+      </Card>
+    {:else if section === 'parameters'}
+      <Card title="Postgres parameters">
+        <div class="flex flex-col gap-6">
+          {#each paramGroups as group (group.title)}
+            <div class="flex flex-col gap-3">
+              <SectionTitle title={group.title} level={3} />
+              <SettingsList label={group.title}>
+                {#each group.rows as row (row.key)}
+                  <SettingRow label={row.label} for="param-{row.key}">
+                    {#snippet hint()}
+                      <span class="flex flex-wrap items-center gap-x-1.5">
+                        {@render dotted([
+                          row.key,
+                          row.fallback
+                            ? `Default ${row.fallback}${row.kind === 'ms' ? ' (off)' : ''}`
+                            : 'Automatic by default',
+                          row.restart && 'Needs a restart'
+                        ])}
+                      </span>
+                      {#if badParam(row)}
+                        <span class="block text-error">
+                          {row.key === 'max_connections'
+                            ? 'Enter a number from 10 to 500'
+                            : row.kind === 'ms'
+                              ? 'Enter a whole number of milliseconds'
+                              : 'Enter an amount like 64MB'}
+                        </span>
+                      {/if}
+                    {/snippet}
+                    <div class="w-28 @2xl:w-44">
+                      {#if row.kind === 'choice'}
+                        <Dropdown
+                          id="param-{row.key}"
+                          ariaLabel={row.label}
+                          placement="bottom-end"
+                          options={['on', 'off', 'local', 'remote_write', 'remote_apply'].map(
+                            (value) => ({ value, label: value })
+                          )}
+                          bind:value={paramDraft[row.key]}
+                        />
+                      {:else}
+                        <Input
+                          id="param-{row.key}"
+                          label={row.label}
+                          mono
+                          suffix={row.kind === 'ms' ? 'ms' : undefined}
+                          error={badParam(row)}
+                          bind:value={paramDraft[row.key]}
+                        />
+                      {/if}
+                    </div>
+                  </SettingRow>
+                {/each}
+              </SettingsList>
+            </div>
+          {/each}
+          {#if changed.length}
+            <FormActions
+              hint={changed.some((p) => p.restart) ? 'Saving restarts the database' : undefined}
             >
-              <Button size="sm" onclick={openMove}>Move database</Button>
+              <Button variant="ghost" onclick={() => (paramDraft = { ...params })}>Discard</Button>
+              <Button
+                variant="primary"
+                disabled={!running || paramRows.some(badParam)}
+                onclick={saveParams}>Save</Button
+              >
+            </FormActions>
+          {/if}
+        </div>
+      </Card>
+    {:else if section === 'extensions'}
+      <Card title="Extensions">
+        {#snippet actions()}
+          <SearchField
+            size="sm"
+            id="extension-search"
+            placeholder="Search extensions"
+            bind:value={extensionSearch}
+          />
+        {/snippet}
+        {#if shownExtensions.length}
+          <SettingsList label="Extensions">
+            {#each shownExtensions as extension (extension.name)}
+              <SettingRow label={extension.name} for="extension-{extension.name}">
+                {#snippet hint()}
+                  <span class="flex flex-wrap items-center gap-x-1.5">
+                    {@render dotted([extension.about, '1.10'])}
+                  </span>
+                  {#if extension.name === 'pg_stat_statements'}
+                    <span class="block">Loads at startup, restarts the database</span>
+                  {/if}
+                {/snippet}
+                <Switch
+                  id="extension-{extension.name}"
+                  label={extension.name}
+                  disabled={!running}
+                  bind:checked={
+                    () => extension.on,
+                    (on) => {
+                      if (on && extension.name !== 'pg_stat_statements')
+                        return toggleExtension(extension.name);
+                      extensionPick = extension.name;
+                      confirmExtension = true;
+                    }
+                  }
+                />
+              </SettingRow>
+            {/each}
+          </SettingsList>
+        {:else}
+          <EmptyState
+            size="sm"
+            kind="filtered"
+            title="No extensions match “{extensionSearch.trim()}”"
+            clearLabel="Clear search"
+            onclear={() => {
+              extensionSearch = '';
+              document.getElementById('extension-search')?.focus();
+            }}
+          />
+        {/if}
+      </Card>
+    {:else}
+      <Card title="Danger zone" tone="danger">
+        <SettingsList>
+          {#if status === 'stopped'}
+            <ActionRow label="Start this database" hint="Apps reconnect once it is ready.">
+              <Button size="sm" icon={Play} onclick={() => setRunning(true)}>Start</Button>
             </ActionRow>
+          {:else}
             <ActionRow
-              label="Delete this database"
-              hint={protections.deletion
-                ? 'Deletion protection is on. Turn it off in Protection to delete.'
-                : 'Kept for 30 days in Recently deleted on the project, then removed with its backups.'}
+              label="Stop this database"
+              hint="Apps lose their connection until you start it again. Data stays on disk."
             >
               <Button
                 size="sm"
-                variant="danger"
-                disabled={protections.deletion}
-                onclick={() => (confirmDelete = true)}>Delete database</Button
+                icon={Pause}
+                disabled={!running}
+                onclick={() => (confirmStop = true)}
               >
+                Stop
+              </Button>
             </ActionRow>
-          </SettingsList>
-        </Card>
-      {/if}
-    </GridCell>
-  </Grid>
+          {/if}
+          <ActionRow
+            label="Move this database"
+            hint="Move to another project or environment in this organization."
+          >
+            <Button size="sm" onclick={openMove}>Move database</Button>
+          </ActionRow>
+          <ActionRow
+            label="Delete this database"
+            hint={protections.deletion
+              ? 'Deletion protection is on. Turn it off in Protection to delete.'
+              : 'Kept for 30 days in Recently deleted on the project, then removed with its backups.'}
+          >
+            <Button
+              size="sm"
+              variant="danger"
+              disabled={protections.deletion}
+              onclick={() => (confirmDelete = true)}>Delete database</Button
+            >
+          </ActionRow>
+        </SettingsList>
+      </Card>
+    {/if}
+  </SettingsColumns>
 {/snippet}
 
 {#snippet tabContent()}
@@ -2509,15 +2499,17 @@
 {#snippet identity()}
   {#if view === 'loading'}
     <Skeleton><StatusBadge meta={badge} /></Skeleton>
-    <Skeleton class="hidden @md:block">
-      <span class="text-callout">Postgres {major} · {instances} instances</span>
-    </Skeleton>
   {:else if view !== 'error'}
     <StatusBadge meta={badge} />
-    <span class="hidden min-w-0 truncate text-callout text-muted @md:block">
-      Postgres {major} · {instances}
-      {instances === 1 ? 'instance' : 'instances'}
-    </span>
+  {/if}
+{/snippet}
+
+{#snippet engineFacts()}
+  {#if view === 'loading'}
+    <Skeleton><span>Postgres {major} · {instances} instances</span></Skeleton>
+  {:else}
+    <span>Postgres {major}</span>
+    <span>{instances} {instances === 1 ? 'instance' : 'instances'}</span>
   {/if}
 {/snippet}
 
@@ -2579,16 +2571,12 @@
           { label: name }
         ]}
       />
-      <PageHeader title={name} badge={identity} actions={headerActions} collapse="wrap">
-        {#snippet meta()}
-          {#if view !== 'error' && view !== 'loading'}
-            <span class="text-callout @md:hidden">
-              Postgres {major} · {instances}
-              {instances === 1 ? 'instance' : 'instances'}
-            </span>
-          {/if}
-        {/snippet}
-      </PageHeader>
+      <ResourceHeader
+        title={name}
+        badges={identity}
+        actions={headerActions}
+        facts={view === 'error' ? undefined : engineFacts}
+      />
       {#if view !== 'error' && status !== 'deleted'}
         <div class="flex min-w-0"><Tabs label="Database sections" {tabs} bind:value={tab} /></div>
       {/if}

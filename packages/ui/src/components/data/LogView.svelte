@@ -615,7 +615,7 @@
     gap: var(--gap-related);
     margin: 0;
     padding: var(--space-3) var(--inset-card);
-    border-top: 1px solid var(--console-edge);
+    border-top: 1px solid var(--border-default);
     color: var(--status-error);
     overflow-wrap: anywhere;
   }

@@ -149,7 +149,7 @@
 		height: 1.5rem;
 		border-radius: var(--radius-mark);
 		corner-shape: var(--corner-capsule);
-		border: 1px solid var(--border-edge);
+		border: 0;
 		background: var(--bg-raised);
 		color: var(--text-muted);
 		cursor: pointer;
@@ -181,7 +181,7 @@
 		flex-wrap: wrap;
 		gap: var(--space-1) var(--gap-row);
 		padding-top: var(--space-2);
-		border-top: 1px solid var(--border-edge);
+		border-top: 1px solid var(--border-default);
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
 		color: var(--text-faint);

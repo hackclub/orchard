@@ -35,12 +35,12 @@
     MenuSeparator,
     Metric,
     MetricPanel,
-    PageHeader,
     PageLayout,
     Popover,
     Progress,
     Radio,
     RelativeTime,
+    ResourceHeader,
     Ring,
     SearchField,
     SectionTitle,
@@ -48,6 +48,7 @@
     SelectTrigger,
     SettingRow,
     SettingsList,
+    SettingsColumns,
     SettingsRail,
     SeverityMeter,
     StatGroup,
@@ -221,7 +222,6 @@
   let observe = $state('metrics');
   let width = $state(0);
   const narrow = $derived(width > 0 && width < 640);
-  const roomy = $derived(width >= 880);
 
   let name = $state('web');
   let project = $state('hackclub-site');
@@ -293,7 +293,7 @@
     const inner = wanted.get('view');
     if (sections.some(({ id }) => id === section)) tab = section ?? tab;
     const page = wanted.get('page');
-    if (rail.some(({ items }) => items.some(({ id }) => id === page))) {
+    if (settingsGroups.some(({ items }) => items.some(({ id }) => id === page))) {
       settingsPage = page ?? settingsPage;
     }
     if (inner !== 'logs' && views.some(({ id }) => id === inner)) observe = inner ?? observe;
@@ -1489,7 +1489,7 @@
     { address: '94.102.61.0/24', kinds: 'Scanners', count: 88 }
   ];
 
-  const rail = [
+  const settingsGroups = [
     {
       label: 'App',
       items: [
@@ -1550,7 +1550,8 @@
     record(
       'changes',
       'Settings changed',
-      rail.flatMap(({ items }) => items).find(({ id }) => id === settingsPage)?.label ?? 'App'
+      settingsGroups.flatMap(({ items }) => items).find(({ id }) => id === settingsPage)?.label ??
+        'App'
     );
     done('Settings saved', () => {
       savedSettings = before;
@@ -1760,7 +1761,7 @@
 
 {#snippet facts()}
   <span class="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 text-callout text-muted">
-    {#if !roomy}{@render address()}{/if}
+    {@render address()}
     <a
       {@attach lift('text')}
       class="flex min-h-6 items-center gap-1.5 rounded-control hover:text-fg"
@@ -1776,17 +1777,6 @@
 
 {#snippet waitingFacts()}
   <Skeleton class="min-w-0">{@render facts()}</Skeleton>
-{/snippet}
-
-{#snippet identity()}
-  {@render badges()}
-  {#if roomy && tab === 'overview' && live}
-    {#if view === 'loading'}
-      <Skeleton class="min-w-0">{@render address()}</Skeleton>
-    {:else}
-      {@render address()}
-    {/if}
-  {/if}
 {/snippet}
 
 {#snippet pausedNotice()}
@@ -1827,12 +1817,12 @@
     {#if pods.length}
       <ul class="flex flex-col" aria-label="Pods">
         {#each pods as pod (pod.id)}
-          <li class="-mx-(--widget-pad) border-edge px-(--widget-pad) not-first:border-t">
+          <li class="border-edge not-first:border-t">
             <button
               bind:this={pills[pod.id]}
               {@attach lift('row')}
               type="button"
-              class="flex min-h-14 w-full flex-col justify-center gap-1 rounded-control text-left"
+              class="-mx-3 my-1 flex min-h-14 w-[calc(100%+1.5rem)] flex-col justify-center gap-1 rounded-data px-3 text-left"
               aria-label="{pod.id}, {pod.state}"
               aria-expanded={openPod === pod.id}
               onclick={() => (openPod = pod.id)}
@@ -3105,234 +3095,232 @@
 {/snippet}
 
 {#snippet settingsTab()}
-  <div class="grid items-start gap-4 @4xl:grid-cols-[12rem_minmax(0,1fr)] @4xl:gap-6">
-    <SettingsRail
-      groups={rail}
-      activeId={settingsPage}
-      onselect={(id) => {
-        settingsPage = id;
-      }}
-    />
-    <div class="flex min-w-0 flex-col gap-4">
-      {#if settingsPage === 'source'}
-        <Card title="Source">
-          <div class="flex items-center gap-2">
-            <Github size={16} class="shrink-0" aria-hidden="true" />
-            <span class="truncate text-body font-medium">hackclub/hackclub-site</span>
-            <Badge size="sm">{branch}</Badge>
-            <Button size="sm" class="ml-auto" onclick={() => show('source', branch)}>Change</Button>
-          </div>
-        </Card>
-        <Card title="Build">
-          <SettingsList label="Build">
-            <SettingRow label="Method">
-              <SegmentedControl
-                label="Build method"
-                bind:value={settings.method}
-                options={[
-                  { value: 'auto', label: 'Automatic' },
-                  { value: 'docker', label: 'Dockerfile' }
-                ]}
-              />
+  <SettingsColumns>
+    {#snippet rail()}<SettingsRail
+        groups={settingsGroups}
+        activeId={settingsPage}
+        onselect={(id) => {
+          settingsPage = id;
+        }}
+      />{/snippet}
+    {#if settingsPage === 'source'}
+      <Card title="Source">
+        <div class="flex items-center gap-2">
+          <Github size={16} class="shrink-0" aria-hidden="true" />
+          <span class="truncate text-body font-medium">hackclub/hackclub-site</span>
+          <Badge size="sm">{branch}</Badge>
+          <Button size="sm" class="ml-auto" onclick={() => show('source', branch)}>Change</Button>
+        </div>
+      </Card>
+      <Card title="Build">
+        <SettingsList label="Build">
+          <SettingRow label="Method">
+            <SegmentedControl
+              label="Build method"
+              bind:value={settings.method}
+              options={[
+                { value: 'auto', label: 'Automatic' },
+                { value: 'docker', label: 'Dockerfile' }
+              ]}
+            />
+          </SettingRow>
+          {#if settings.method === 'docker'}
+            <SettingRow label="Dockerfile" for="app-dockerfile" wide>
+              <Input id="app-dockerfile" mono bind:value={settings.dockerfile} />
             </SettingRow>
-            {#if settings.method === 'docker'}
-              <SettingRow label="Dockerfile" for="app-dockerfile" wide>
-                <Input id="app-dockerfile" mono bind:value={settings.dockerfile} />
-              </SettingRow>
-              {@render detected('root', 'Root directory', 'Repository root')}
-            {:else}
-              <SettingRow label="Detected">
-                <span class="flex flex-wrap items-center justify-end gap-2">
-                  <Badge tone="info"
-                    ><span class="flex items-center gap-1"
-                      ><FrameworkIcon framework="nextjs" size={12} />Next.js</span
-                    ></Badge
-                  >
-                  <Badge>pnpm</Badge>
-                  <span class="text-callout text-muted">Railpack 0.9.1</span>
-                </span>
-              </SettingRow>
-              {@render detected('root', 'Root directory', 'Repository root')}
-              {@render detected('install', 'Install command')}
-              {@render detected('build', 'Build command')}
-              {@render detected(
-                'output',
-                'Output directory',
-                undefined,
-                'Serves these files as a static site'
-              )}
-              {@render detected('start', 'Start command')}
-            {/if}
-          </SettingsList>
-          {@render saveBar(
-            settings.method === 'docker'
-              ? 'Applies on the next build.'
-              : 'Applies on the next build, over any railpack.json.'
-          )}
-        </Card>
-        <Card title="Builder">
-          <SettingRow label="Build from repository root">
+            {@render detected('root', 'Root directory', 'Repository root')}
+          {:else}
+            <SettingRow label="Detected">
+              <span class="flex flex-wrap items-center justify-end gap-2">
+                <Badge tone="info"
+                  ><span class="flex items-center gap-1"
+                    ><FrameworkIcon framework="nextjs" size={12} />Next.js</span
+                  ></Badge
+                >
+                <Badge>pnpm</Badge>
+                <span class="text-callout text-muted">Railpack 0.9.1</span>
+              </span>
+            </SettingRow>
+            {@render detected('root', 'Root directory', 'Repository root')}
+            {@render detected('install', 'Install command')}
+            {@render detected('build', 'Build command')}
+            {@render detected(
+              'output',
+              'Output directory',
+              undefined,
+              'Serves these files as a static site'
+            )}
+            {@render detected('start', 'Start command')}
+          {/if}
+        </SettingsList>
+        {@render saveBar(
+          settings.method === 'docker'
+            ? 'Applies on the next build.'
+            : 'Applies on the next build, over any railpack.json.'
+        )}
+      </Card>
+      <Card title="Builder">
+        <SettingRow label="Build from repository root">
+          <Switch
+            aria-label="Build from repository root"
+            checked={settings.fromRoot}
+            onchange={(on) => {
+              settings.fromRoot = on;
+            }}
+          />
+        </SettingRow>
+        {@render saveBar('Turn this on when the app needs files outside its folder.')}
+      </Card>
+    {:else if settingsPage === 'resources'}
+      <Card title="Resources">
+        <SettingsList label="Resources">
+          <SettingRow label="CPU limit" hint="Per pod">
+            <Dropdown
+              ariaLabel="CPU limit"
+              placement="bottom-end"
+              bind:value={settings.cpu}
+              options={[
+                { value: '500', label: '0.5 cores' },
+                { value: '1000', label: '1.0 cores' },
+                { value: '2000', label: '2.0 cores' },
+                { value: '4000', label: '4.0 cores' }
+              ]}
+            />
+          </SettingRow>
+          <SettingRow label="Memory limit" hint="Per pod">
+            <Dropdown
+              ariaLabel="Memory limit"
+              placement="bottom-end"
+              bind:value={settings.memory}
+              options={['1', '2', '4', '8'].map((value) => ({
+                value,
+                label: `${value}.0 GB`
+              }))}
+            />
+          </SettingRow>
+          <SettingRow label="Scale with load" hint="Between 2 and 6 replicas">
             <Switch
-              aria-label="Build from repository root"
-              checked={settings.fromRoot}
+              aria-label="Scale with load"
+              checked={settings.autoscale}
               onchange={(on) => {
-                settings.fromRoot = on;
+                settings.autoscale = on;
               }}
             />
           </SettingRow>
-          {@render saveBar('Turn this on when the app needs files outside its folder.')}
-        </Card>
-      {:else if settingsPage === 'resources'}
-        <Card title="Resources">
-          <SettingsList label="Resources">
-            <SettingRow label="CPU limit" hint="Per pod">
-              <Dropdown
-                ariaLabel="CPU limit"
-                placement="bottom-end"
-                bind:value={settings.cpu}
-                options={[
-                  { value: '500', label: '0.5 cores' },
-                  { value: '1000', label: '1.0 cores' },
-                  { value: '2000', label: '2.0 cores' },
-                  { value: '4000', label: '4.0 cores' }
-                ]}
-              />
-            </SettingRow>
-            <SettingRow label="Memory limit" hint="Per pod">
-              <Dropdown
-                ariaLabel="Memory limit"
-                placement="bottom-end"
-                bind:value={settings.memory}
-                options={['1', '2', '4', '8'].map((value) => ({
-                  value,
-                  label: `${value}.0 GB`
-                }))}
-              />
-            </SettingRow>
-            <SettingRow label="Scale with load" hint="Between 2 and 6 replicas">
-              <Switch
-                aria-label="Scale with load"
-                checked={settings.autoscale}
-                onchange={(on) => {
-                  settings.autoscale = on;
-                }}
-              />
-            </SettingRow>
-          </SettingsList>
-          {@render saveBar('Applies on the next restart.')}
-        </Card>
-      {:else if settingsPage === 'storage'}
-        <Card title="Storage">
-          <List inset={false} label="Volumes">
-            <ListRow
-              title="/data"
-              subtitle="Persistent volume · kept between deploys"
-              trailing="2.4 of 10 GB"
-            >
-              {#snippet leading()}<ToneTile size={32}><HardDrive size={16} /></ToneTile>{/snippet}
-            </ListRow>
-          </List>
-          <div class="mt-3 flex items-center gap-3">
-            <div class="flex-1">
-              <Progress value={24} tone="neutral" label="/data used" labelHidden />
-            </div>
-            <Button
-              size="sm"
-              onclick={() => {
-                tab = 'files';
-                goTo('/data');
-              }}>Open files</Button
-            >
+        </SettingsList>
+        {@render saveBar('Applies on the next restart.')}
+      </Card>
+    {:else if settingsPage === 'storage'}
+      <Card title="Storage">
+        <List inset={false} label="Volumes">
+          <ListRow
+            title="/data"
+            subtitle="Persistent volume · kept between deploys"
+            trailing="2.4 of 10 GB"
+          >
+            {#snippet leading()}<ToneTile size={32}><HardDrive size={16} /></ToneTile>{/snippet}
+          </ListRow>
+        </List>
+        <div class="mt-3 flex items-center gap-3">
+          <div class="flex-1">
+            <Progress value={24} tone="neutral" label="/data used" labelHidden />
           </div>
-        </Card>
-      {:else if settingsPage === 'health'}
-        <Card title="Health checks">
-          <SettingsList label="Health checks">
-            <SettingRow label="Check before sending traffic">
-              <Switch
-                aria-label="Check before sending traffic"
-                checked={settings.health}
-                onchange={(on) => {
-                  settings.health = on;
-                }}
+          <Button
+            size="sm"
+            onclick={() => {
+              tab = 'files';
+              goTo('/data');
+            }}>Open files</Button
+          >
+        </div>
+      </Card>
+    {:else if settingsPage === 'health'}
+      <Card title="Health checks">
+        <SettingsList label="Health checks">
+          <SettingRow label="Check before sending traffic">
+            <Switch
+              aria-label="Check before sending traffic"
+              checked={settings.health}
+              onchange={(on) => {
+                settings.health = on;
+              }}
+            />
+          </SettingRow>
+          {#if settings.health}
+            <SettingRow label="Path" for="app-health" wide>
+              <Field error={problem}>
+                <Input id="app-health" mono bind:value={settings.healthPath} />
+              </Field>
+            </SettingRow>
+            <SettingRow label="Check every">
+              <Stepper
+                label="Seconds between checks"
+                suffix="seconds"
+                min={5}
+                max={60}
+                step={5}
+                bind:value={settings.healthEvery}
               />
             </SettingRow>
-            {#if settings.health}
-              <SettingRow label="Path" for="app-health" wide>
-                <Field error={problem}>
-                  <Input id="app-health" mono bind:value={settings.healthPath} />
-                </Field>
-              </SettingRow>
-              <SettingRow label="Check every">
-                <Stepper
-                  label="Seconds between checks"
-                  suffix="seconds"
-                  min={5}
-                  max={60}
-                  step={5}
-                  bind:value={settings.healthEvery}
-                />
-              </SettingRow>
+          {/if}
+        </SettingsList>
+        {@render saveBar('A deploy that fails its check never goes live.')}
+      </Card>
+    {:else if settingsPage === 'behavior'}
+      <Card title="Deploy behavior">
+        <SettingsList label="Deploy behavior">
+          <SettingRow label="Deploy on push" hint="Pushes to {branch}">
+            <Switch
+              aria-label="Deploy on push"
+              checked={settings.push}
+              onchange={(on) => {
+                settings.push = on;
+              }}
+            />
+          </SettingRow>
+          <SettingRow label="Roll back when a deploy fails">
+            <Switch
+              aria-label="Roll back when a deploy fails"
+              checked={settings.rollBack}
+              onchange={(on) => {
+                settings.rollBack = on;
+              }}
+            />
+          </SettingRow>
+          <SettingRow label="Rollout">
+            <SegmentedControl
+              label="Rollout"
+              bind:value={settings.strategy}
+              options={[
+                { value: 'rolling', label: 'Rolling' },
+                { value: 'replace', label: 'Replace' }
+              ]}
+            />
+          </SettingRow>
+        </SettingsList>
+        {@render saveBar(
+          settings.strategy === 'rolling'
+            ? 'New pods start before old ones stop.'
+            : 'Old pods stop first, so the app is down for a moment.'
+        )}
+      </Card>
+    {:else}
+      <Card title="Danger zone" tone="danger">
+        <SettingsList label="Danger zone">
+          <SettingRow label="Stop this app" hint="Domains answer with an error until it starts">
+            {#if status === 'stopped'}
+              <Button icon={Play} onclick={start}>Start app</Button>
+            {:else}
+              <Button icon={Square} disabled={!!busy} onclick={stop}>Stop app</Button>
             {/if}
-          </SettingsList>
-          {@render saveBar('A deploy that fails its check never goes live.')}
-        </Card>
-      {:else if settingsPage === 'behavior'}
-        <Card title="Deploy behavior">
-          <SettingsList label="Deploy behavior">
-            <SettingRow label="Deploy on push" hint="Pushes to {branch}">
-              <Switch
-                aria-label="Deploy on push"
-                checked={settings.push}
-                onchange={(on) => {
-                  settings.push = on;
-                }}
-              />
-            </SettingRow>
-            <SettingRow label="Roll back when a deploy fails">
-              <Switch
-                aria-label="Roll back when a deploy fails"
-                checked={settings.rollBack}
-                onchange={(on) => {
-                  settings.rollBack = on;
-                }}
-              />
-            </SettingRow>
-            <SettingRow label="Rollout">
-              <SegmentedControl
-                label="Rollout"
-                bind:value={settings.strategy}
-                options={[
-                  { value: 'rolling', label: 'Rolling' },
-                  { value: 'replace', label: 'Replace' }
-                ]}
-              />
-            </SettingRow>
-          </SettingsList>
-          {@render saveBar(
-            settings.strategy === 'rolling'
-              ? 'New pods start before old ones stop.'
-              : 'Old pods stop first, so the app is down for a moment.'
-          )}
-        </Card>
-      {:else}
-        <Card title="Danger zone" tone="danger">
-          <SettingsList label="Danger zone">
-            <SettingRow label="Stop this app" hint="Domains answer with an error until it starts">
-              {#if status === 'stopped'}
-                <Button icon={Play} onclick={start}>Start app</Button>
-              {:else}
-                <Button icon={Square} disabled={!!busy} onclick={stop}>Stop app</Button>
-              {/if}
-            </SettingRow>
-            <SettingRow label="Delete this app" hint="Removes its domains, variables and volume">
-              <Button variant="danger" onclick={() => show('delete')}>Delete app</Button>
-            </SettingRow>
-          </SettingsList>
-        </Card>
-      {/if}
-    </div>
-  </div>
+          </SettingRow>
+          <SettingRow label="Delete this app" hint="Removes its domains, variables and volume">
+            <Button variant="danger" onclick={() => show('delete')}>Delete app</Button>
+          </SettingRow>
+        </SettingsList>
+      </Card>
+    {/if}
+  </SettingsColumns>
 {/snippet}
 
 {#snippet section()}
@@ -3355,31 +3343,20 @@
   <div class="@container h-full" bind:clientWidth={width}>
     <PageLayout>
       {#snippet header()}
-        <div
-          class="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-3 @max-[40rem]:grid-cols-1"
-        >
-          <Breadcrumbs
-            crumbs={[
-              { label: 'Home', href: '/screens/your-apps' },
-              { label: project, href: '/screens/project' },
-              { label: name }
-            ]}
-          />
-          <div
-            class={[
-              'min-w-0 justify-self-end @max-[40rem]:order-1 @max-[40rem]:justify-self-start',
-              !(tab === 'overview' && live) && '@max-[40rem]:hidden'
-            ]}
-          >
-            {#if tab === 'overview' && live}
-              {#if view === 'loading'}{@render waitingFacts()}{:else}{@render facts()}{/if}
-            {/if}
-          </div>
-          <PageHeader title={name} icon={picture ? leading : undefined} badge={identity} />
-          <div class="flex min-w-0 flex-wrap items-center gap-2 @max-[40rem]:order-2">
-            {@render actions()}
-          </div>
-        </div>
+        <Breadcrumbs
+          crumbs={[
+            { label: 'Home', href: '/screens/your-apps' },
+            { label: project, href: '/screens/project' },
+            { label: name }
+          ]}
+        />
+        <ResourceHeader
+          title={name}
+          leading={picture ? leading : undefined}
+          {badges}
+          {actions}
+          facts={live ? (view === 'loading' ? waitingFacts : facts) : undefined}
+        />
         {#if live}
           <Tabs
             class="max-w-full self-start"

@@ -71,7 +71,7 @@ const KEPT_HEX: Kept = {
 };
 
 const KEPT_TOKENS: Kept = {
-	'DatabaseProvisioning.svelte': { count: 19, reason: NO_FIELD_TOKENS },
+	'DatabaseProvisioning.svelte': { count: 18, reason: NO_FIELD_TOKENS },
 	'ErrorPage.svelte': { count: 1, reason: NO_FIELD_TOKENS },
 	'InvitationWelcome.svelte': { count: 4, reason: NO_FIELD_TOKENS },
 	'OnboardingModal.svelte': { count: 4, reason: NO_FIELD_TOKENS }

@@ -84,6 +84,7 @@
 
 <style>
   .search {
+    --ctl-radius: var(--radius-pill);
     position: relative;
     display: flex;
     align-items: center;

@@ -865,7 +865,7 @@
 		line-height: var(--lh-callout);
 		background-color: color-mix(in srgb, var(--error-text-color) 10%, transparent);
 		color: var(--error-text-color);
-		border: 1px solid color-mix(in srgb, var(--error-text-color) 25%, transparent);
+		border: 0;
 		margin-bottom: var(--space-6);
 	}
 
@@ -964,7 +964,7 @@
 		padding: var(--space-2) var(--space-3);
 		border-radius: var(--radius-control);
 		corner-shape: var(--corner-capsule);
-		border: 1px solid var(--surface-border);
+		border: 1px solid var(--border-default);
 		background-color: var(--bg-app);
 		color: var(--center-channel-color);
 		font-size: var(--text-footnote);
@@ -1019,6 +1019,7 @@
 		width: 3rem;
 		height: 3rem;
 		border-radius: calc(var(--radius-tile) * var(--corner-scale));
+		mask: var(--squircle);
 		corner-shape: var(--corner);
 		background-color: color-mix(in srgb, var(--sidebar-text-active-border) 12%, transparent);
 		color: var(--sidebar-text-active-border);
@@ -1185,7 +1186,7 @@
 		align-items: center;
 		justify-content: space-between;
 		padding: var(--card-pad);
-		border-bottom: 1px solid var(--surface-border);
+		border-bottom: 1px solid var(--border-default);
 		font-weight: var(--weight-semibold);
 	}
 

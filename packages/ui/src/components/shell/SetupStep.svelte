@@ -140,8 +140,8 @@
   .address {
     padding: var(--space-3) var(--control-pad-lg);
     overflow: hidden;
-    border: 1px solid var(--setup-line);
-    border-radius: var(--radius-control-lg);
+    border: 0;
+    border-radius: var(--radius-field);
     corner-shape: var(--corner-capsule);
     background: rgba(255, 255, 255, 0.55);
     color: var(--setup-ink);

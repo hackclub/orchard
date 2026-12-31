@@ -20,7 +20,7 @@ const FONTS: Record<FontId, true> = {
 	dyslexic: true
 };
 
-const orchard = PALETTE_PRESETS[0].spec;
+const orchard = PALETTE_PRESETS.find(({ id }) => id === 'orchard')!.spec;
 const pins = {
 	accent: '#7c3aed',
 	accentForeground: '#ffffff',

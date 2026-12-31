@@ -561,7 +561,6 @@
   }
   .byline :global(.icon),
   .app :global(.icon) {
-    box-shadow: 0 0 0 0.5px var(--on-media-edge);
   }
   .owner {
     min-width: 0;

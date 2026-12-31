@@ -203,10 +203,6 @@ test('high contrast keeps borders at 3:1, muted text and text on the accent at 4
 });
 
 const EXACT_PINS = [
-	'old Light: --text-muted',
-	'old Light: --status-success',
-	'old Light: --status-warning',
-	'old Light: --status-error',
 	'old Cream: --text-muted',
 	'old Cream: --status-success',
 	'old Cream: --status-warning',

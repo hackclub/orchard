@@ -164,6 +164,7 @@
     width: 1.75rem;
     height: 1.75rem;
     border-radius: calc(var(--radius-tile) * var(--corner-scale));
+    mask: var(--squircle);
     corner-shape: var(--corner);
   }
   .icon--lg {

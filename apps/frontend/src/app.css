@@ -426,7 +426,6 @@ html {
 
 .ui-select:focus-visible {
 	border-color: var(--button-bg);
-	box-shadow: 0 0 0 3px color-mix(in srgb, var(--button-bg) 18%, transparent);
 }
 
 .ui-select-wrap .ui-select-chevron {
@@ -469,9 +468,7 @@ html {
 
 .ui-dropdown-trigger:focus-visible {
 	outline: none;
-	box-shadow:
-		inset 0 0 0 1px var(--accent),
-		0 0 0 3px var(--focus-ring);
+	box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .ui-dropdown-trigger:disabled {
@@ -589,7 +586,6 @@ html {
 
 .input:focus {
 	border-color: var(--sidebar-text-active-border);
-	box-shadow: 0 0 0 3px color-mix(in srgb, var(--sidebar-text-active-border) 12%, transparent);
 }
 
 .input::placeholder {
@@ -671,7 +667,7 @@ select.input:focus {
 	padding: var(--space-3) var(--space-4);
 	border-radius: calc(var(--radius-card) * var(--corner-scale));
 	corner-shape: var(--corner);
-	border: 1px solid color-mix(in srgb, var(--alert-tone) 25%, var(--surface-border));
+	border: 0;
 	background-color: color-mix(in srgb, var(--alert-tone) 7%, var(--surface-bg));
 	color: var(--center-channel-color);
 	font-size: var(--text-footnote);
@@ -917,9 +913,7 @@ select.input:focus {
 	corner-shape: inherit;
 	pointer-events: none;
 	opacity: clamp(0, var(--echo, 0), 1);
-	box-shadow:
-		0 0 0 1.5px var(--echo-color, var(--accent)),
-		0 0 12px -2px var(--echo-color, var(--accent));
+	box-shadow: 0 0 12px -2px var(--echo-color, var(--accent));
 }
 
 .echo--success {

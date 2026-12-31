@@ -141,7 +141,6 @@
   }
   .step:is([data-phase='pending'], [data-phase='skipped']) .card {
     background: var(--bg-sunken);
-    box-shadow: inset 0 0 0 1px var(--border-default);
   }
   .step[data-phase='running'] .card {
     background: color-mix(in srgb, var(--job-live) 4%, var(--bg-surface));

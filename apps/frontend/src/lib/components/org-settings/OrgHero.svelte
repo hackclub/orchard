@@ -8,7 +8,7 @@
 		Input,
 		Textarea,
 		AvatarEdit,
-		PageHeader,
+		ResourceHeader,
 		Badge,
 		Skeleton,
 		tip
@@ -88,8 +88,8 @@
 	}
 </script>
 
-<PageHeader title={organization.name} collapse={false}>
-	{#snippet icon()}
+<ResourceHeader title={organization.name}>
+	{#snippet leading()}
 		<AvatarEdit
 			label="Change organization logo"
 			size={32}
@@ -103,7 +103,7 @@
 			<span {...orgAvatar.fallback} class="letter">{organization.name[0]}</span>
 		</AvatarEdit>
 	{/snippet}
-	{#snippet badge()}
+	{#snippet badges()}
 		{#if organization.plan}<Badge>{formatRole(organization.plan)} plan</Badge>{/if}
 	{/snippet}
 	{#snippet actions()}
@@ -113,7 +113,7 @@
 			>
 		{/if}
 	{/snippet}
-	{#snippet meta()}
+	{#snippet facts()}
 		<div class="facts">
 			<span class="mono">{organization.slug}</span>
 			{#if organization.description}
@@ -152,7 +152,7 @@
 			{/if}
 		</div>
 	{/snippet}
-</PageHeader>
+</ResourceHeader>
 
 <Dialog bind:open={isEditing} size="sm" title="Edit organization" onclose={onCancelEditing}>
 	<div class="form">

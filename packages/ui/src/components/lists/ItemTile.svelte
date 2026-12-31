@@ -38,6 +38,7 @@
     --tile-r: min(var(--radius-tile-md), var(--tile-r-max, var(--radius-tile-md)));
     --tile-gap: var(--space-1);
     position: relative;
+    isolation: isolate;
     display: grid;
     flex-shrink: 0;
     place-items: center;
@@ -45,9 +46,15 @@
     height: var(--tile-md);
     border-radius: calc(var(--tile-r) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--bg-raised);
-    box-shadow: var(--elev-1);
     color: var(--text-muted);
+  }
+  .tile::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--fill-soft);
+    mask: var(--squircle);
   }
   .tile--lg {
     --tile-r: min(var(--radius-tile-lg), var(--tile-r-max, var(--radius-tile-lg)));
@@ -65,6 +72,7 @@
       max(var(--radius-floor), var(--tile-r) - var(--tile-gap)) * var(--corner-scale)
     );
     corner-shape: var(--corner);
+    mask: var(--squircle);
     object-fit: cover;
   }
   .dot {

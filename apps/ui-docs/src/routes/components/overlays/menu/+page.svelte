@@ -9,6 +9,7 @@
     MenuSeparator
   } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
+  import CornerCompare from '$lib/CornerCompare.svelte';
   import Backdrop from '$lib/Backdrop.svelte';
   import Panel from '$lib/Panel.svelte';
   import {
@@ -141,6 +142,9 @@
   {keys}
 >
   <StateGrid columns={1}>
+    <State label="Compare corners">
+      <CornerCompare token="--radius-float" label="Menu corners" choices={[16, 20]} />
+    </State>
     <State label="Glass, over content">
       <Backdrop>
         <div class="ui-menu glass-menu" data-material="regular" data-open inert>

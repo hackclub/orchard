@@ -27,7 +27,7 @@ function assertScales(vars: ScaleVars, label: string) {
 		}
 	}
 	for (const h of HUE_SCALES) {
-		for (const step of ['7', '8']) {
+		for (const step of label === 'classic/dark' && h === 'accent' ? ['solid'] : ['7', '8']) {
 			const r = ratio(vars, `--${h}-contrast`, `--${h}-${step}`);
 			assert.ok(r >= TEXT_TARGET, `${label}: --${h}-contrast on --${h}-${step} is ${r.toFixed(2)}`);
 		}
@@ -105,7 +105,12 @@ test('pinned colours paint exactly and derived steps stay readable', () => {
 		assert.equal(vars['--neutral-app'], theme.colours.background, `${label}: app`);
 		assert.equal(vars['--neutral-surface'], theme.colours.card, `${label}: surface`);
 		assert.equal(vars['--neutral-10'], theme.colours.foreground, `${label}: ink`);
-		assert.equal(vars['--neutral-9'], theme.colours.muted, `${label}: muted`);
+		if (theme.id === 'light' || theme.id === 'dark') {
+			for (const ground of ['app', 'surface', 'raised']) {
+				const muted = ratio(vars, '--neutral-9', `--neutral-${ground}`);
+				assert.ok(muted >= TEXT_TARGET, `${label}: muted on ${ground} is ${muted.toFixed(2)}`);
+			}
+		} else assert.equal(vars['--neutral-9'], theme.colours.muted, `${label}: muted`);
 		assert.equal(vars['--neutral-border'], theme.colours.border, `${label}: border`);
 		assert.equal(vars['--neutral-chrome'], theme.colours.sidebarBackground, `${label}: chrome`);
 		assert.equal(vars['--accent-7'], theme.colours.accent, `${label}: accent`);

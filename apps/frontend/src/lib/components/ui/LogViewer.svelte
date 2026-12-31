@@ -884,7 +884,6 @@
 		background-color: var(--console-bg);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
-		box-shadow: inset 0 0 0 1px var(--console-edge);
 		padding: var(--space-2) 0;
 	}
 	.lv-scroll {
@@ -1150,7 +1149,6 @@
 	.lv-filter:has(.lv-query:focus-visible) {
 		outline: var(--focus-ring-width) solid var(--focus-ring-color);
 		outline-offset: calc(var(--focus-ring-width) * -1);
-		box-shadow: inset 0 0 0 1px var(--border-strong);
 	}
 	.lv-query {
 		flex: 1 1 6rem;
@@ -1329,7 +1327,7 @@
 		display: flex;
 		justify-content: flex-end;
 		padding-top: var(--space-2);
-		border-top: 1px solid var(--rule);
+		border-top: 1px solid var(--border-default);
 	}
 	.lv-frame {
 		position: relative;
@@ -1408,7 +1406,6 @@
 	}
 	.lv-line--current {
 		background: color-mix(in oklab, var(--red-7) 16%, transparent);
-		box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--red-8) 60%, transparent);
 	}
 	:global(::highlight(log-match)) {
 		background-color: color-mix(in oklab, var(--amber-7) 45%, transparent);

@@ -222,7 +222,7 @@
 		line-height: var(--lh-callout);
 		background-color: color-mix(in srgb, var(--error-text-color) 10%, transparent);
 		color: var(--error-text-color);
-		border: 1px solid color-mix(in srgb, var(--error-text-color) 25%, transparent);
+		border: 0;
 		margin-bottom: var(--space-4);
 	}
 
@@ -269,7 +269,7 @@
 		padding: var(--space-2) var(--space-3);
 		border-radius: var(--radius-control);
 		corner-shape: var(--corner-capsule);
-		border: 1px solid var(--surface-border);
+		border: 1px solid var(--border-default);
 		background-color: var(--bg-app);
 		color: var(--center-channel-color);
 		font-size: var(--text-footnote);
@@ -338,6 +338,6 @@
 		gap: var(--gap-row);
 		margin-top: var(--space-6);
 		padding-top: var(--space-6);
-		border-top: 1px solid color-mix(in srgb, var(--surface-border) 60%, transparent);
+		border-top: 1px solid var(--border-default);
 	}
 </style>

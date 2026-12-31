@@ -86,11 +86,10 @@
     flex-shrink: 0;
     border-radius: 50%;
     object-fit: cover;
-    outline: 1px solid color-mix(in oklab, var(--neutral-10) 12%, transparent);
-    outline-offset: -1px;
   }
   :global(:where(.ui-avatar--logo)) {
     border-radius: calc(var(--radius-tile) * var(--corner-scale));
+    mask: var(--squircle);
     corner-shape: var(--corner);
   }
   :global(:where(.ui-avatar--initials)) {

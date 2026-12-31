@@ -548,7 +548,7 @@
 		padding: var(--space-2) var(--space-3) var(--space-2) var(--space-10);
 		border-radius: var(--radius-control);
 		corner-shape: var(--corner-capsule);
-		border: 1px solid var(--surface-border);
+		border: 1px solid var(--border-default);
 		background-color: var(--bg-app);
 		color: var(--center-channel-color);
 		font-size: var(--text-footnote);
@@ -577,7 +577,7 @@
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
 		font-weight: var(--weight-semibold);
-		border: 1px solid var(--surface-border);
+		border: 0;
 		background: transparent;
 		color: var(--surface-muted);
 		cursor: pointer;
@@ -643,6 +643,7 @@
 		width: 2.75rem;
 		height: 2.75rem;
 		border-radius: calc(var(--radius-tile) * var(--corner-scale));
+		mask: var(--squircle);
 		corner-shape: var(--corner);
 		flex-shrink: 0;
 	}

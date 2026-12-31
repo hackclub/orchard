@@ -31,6 +31,7 @@
     width: var(--tile-sm);
     height: var(--tile-sm);
     border-radius: calc(var(--radius-tile-sm) * var(--corner-scale));
+    mask: var(--squircle);
     corner-shape: var(--corner);
     background: var(--neutral-9);
     color: var(--neutral-app);
@@ -42,6 +43,7 @@
     width: var(--tile-md);
     height: var(--tile-md);
     border-radius: calc(var(--radius-tile-md) * var(--corner-scale));
+    mask: var(--squircle);
     font-size: var(--text-headline);
   }
   img {

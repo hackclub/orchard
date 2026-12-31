@@ -1955,6 +1955,7 @@
 		width: 2rem;
 		height: 2rem;
 		border-radius: calc(var(--radius-tile) * var(--corner-scale));
+		mask: var(--squircle);
 		corner-shape: var(--corner);
 		object-fit: cover;
 	}

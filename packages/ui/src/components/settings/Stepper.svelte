@@ -255,13 +255,13 @@
   }
   .stepper:has(.num:focus-visible) {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
+    outline-offset: 0;
   }
   .stepper:has(:global([aria-invalid='true'])) {
     box-shadow: inset 0 0 0 1px var(--status-error);
   }
   .stepper:has(:global([aria-invalid='true']:focus-visible)) {
-    box-shadow: inset 0 0 0 1px var(--status-error);
+    box-shadow: none;
   }
   .suffix {
     font-size: var(--text-callout);

@@ -230,7 +230,6 @@
   }
   .opt--on .dot {
     background: var(--accent-solid);
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent-solid), var(--accent-10) 35%);
   }
   .opt--on .dot::after {
     opacity: 1;
@@ -349,7 +348,7 @@
     transition: translate calc(var(--hover-out) * var(--motion-move)) var(--curve-out);
   }
   .picked {
-    box-shadow: inset 0 0 0 2px var(--accent);
+    background: color-mix(in oklab, var(--accent-solid) 10%, transparent);
   }
   .choices:has(.native:focus-visible) .focus-frame {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);

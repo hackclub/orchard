@@ -1,14 +1,6 @@
 import { untrack } from 'svelte';
 import type { SpringName } from '../tokens/springs';
-import {
-  centre,
-  onScreen,
-  unscale,
-  viewport,
-  type Box,
-  type Point,
-  type Viewport
-} from './geometry';
+import { centre, onScreen, viewport, type Box, type Point, type Viewport } from './geometry';
 import { carryOn, peek } from './momentum';
 
 export type GrowKind = 'menu' | 'popover' | 'palette' | 'tooltip' | 'dialog' | 'sheet';
@@ -71,8 +63,17 @@ function px(value: string): Point {
 
 export function grownBox(el: HTMLElement): Box {
   const style = getComputedStyle(el);
-  const scale = style.scale === 'none' ? 1 : parseFloat(style.scale) || 1;
-  return unscale(el.getBoundingClientRect(), scale, px(style.transformOrigin));
+  const [wide = 1, tall = wide] =
+    style.scale === 'none' ? [] : style.scale.split(' ').map((part) => parseFloat(part) || 1);
+  const moved = style.translate === 'none' ? { x: 0, y: 0 } : px(style.translate);
+  const origin = px(style.transformOrigin);
+  const box = el.getBoundingClientRect();
+  return {
+    left: box.left - moved.x - origin.x * (1 - wide),
+    top: box.top - moved.y - origin.y * (1 - tall),
+    width: box.width / wide,
+    height: box.height / tall
+  };
 }
 
 export function grow(options: GrowOptions) {
@@ -95,6 +96,9 @@ export function grow(options: GrowOptions) {
         kind,
         viewport()
       );
+      const above = origin.y > panel.height / 2 ? '1' : '-1';
+      if (el.style.getPropertyValue('--grow-side') !== above)
+        el.style.setProperty('--grow-side', above);
       const next = `${origin.x.toFixed(1)}px ${origin.y.toFixed(1)}px`;
       if (el.style.transformOrigin !== next) el.style.transformOrigin = next;
     };
