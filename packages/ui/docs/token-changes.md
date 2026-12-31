@@ -92,7 +92,7 @@ The dark alphas are in DESIGN.md. `--elev-ring` is the hairline of every level: 
 | `forced-colors: active`                | No effect                    | System colors                                         | R-COLOR-5 in rules.md |
 | High contrast in a `data-scheme` frame | No effect                    | The same as on the page                               | R-TONE-12             |
 
-Light and dark text, grounds and status colors are the same as before and meet R-TONE-1 to R-TONE-3. The focus ring tokens stay 2px wide at a 2px offset, R-TV-1.
+Light text, grounds and status colors are the same as before. The dark ones come from `darkLevels` (R-THEME-1 to R-THEME-6). Both meet R-TONE-1 to R-TONE-3. The focus ring tokens stay 2px wide at a 2px offset, R-TV-1.
 
 Left for the component tasks:
 

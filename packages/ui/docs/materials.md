@@ -16,7 +16,7 @@ The rules and numbers are in [DESIGN.md](../DESIGN.md#materials). Put `data-mate
 - `chrome` draws its edge on the inline end, for a sidebar. Add `data-material-edge="bottom"` for a top bar.
 - The border is the edge. `--elev-3` and `--elev-4` draw one too, so leave out their first layer.
 - What opens from a dialog or sheet is solid `--bg-raised`, with no material.
-- With reduced transparency, high contrast or forced colors, or without `backdrop-filter`, every material is solid `--bg-raised` with no blur.
+- With reduced transparency, high contrast or forced colors, or without `backdrop-filter`, every material is solid with no blur: `--bg-raised`, or `--bg-surface` for `thick` and `chrome` in dark.
 
 ## Text on a material
 

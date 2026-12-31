@@ -565,7 +565,7 @@ square, and every token is generated from it.
 ```
 ThemeSpec { angle, radius, count, blend, grain }  +  scheme (light|dark)
   -> specNodes()            1 to 3 nodes, derived
-  -> deriveSimpleColors()   12 editable colours, background includes pageWash()
+  -> deriveSimpleColors()   12 editable colours, light includes pageWash(), dark is darkLevels()
   -> [user overrides]       "Advanced colours" pins individual values
   -> generateThemeColors()  the ~47 engine tokens app.css expects
   -> generateScales()       --neutral-*, --accent-* and status scales
@@ -599,16 +599,22 @@ grey surfaces however high blend is. Without that coupling the surface tint was 
 value in the engine that ignored the nodes entirely, and a constellation of visibly grey
 dots still painted a saturated background.
 
-**Blend moves lightness, not just chroma.** sRGB has almost no chroma available at the
+**In light, blend moves lightness, not just chroma.** sRGB has almost no chroma available at the
 top of the lightness range: at L 0.971 a red hue caps out around 0.014, so a blend that
 only raised chroma was already clipped at half travel and the top half of the slider did
 nothing. `surfaceShift` therefore walks every surface lightness toward the middle as
-blend rises (light -0.062, dark +0.075), which is what actually buys the saturation.
+blend rises (-0.062), which is what actually buys the saturation.
 `generateThemeColors` recovers that shift from the background's own lightness rather
 than the ladder constant, so the rest of the surfaces follow even when the background
 has been overridden by hand. `muted` tracks the shift at 0.6 weight so its contrast
 against the background stays flat (4.41 to 4.42 across the whole light range) instead of
 eroding as the page darkens.
+
+**Dark is its own design.** `darkLevels()` in `packages/ui/src/tokens/dark.ts` builds every dark
+ground, text step and separator from one page colour, so the page, a card and a popover step
+up by the same lightness in every palette. Blend only adds a little chroma there. A pinned
+Background or Card goes in first, so unpinned surfaces rise from the page in use. The
+numbers and the list of themes are under Themes in `packages/ui/DESIGN.md`.
 
 **Why OKLCH.** `LADDERS` in `generate.ts` fixes perceptual lightness per scheme and lets
 only hue and chroma come from the spec, so text-on-background contrast is a constant no
@@ -616,7 +622,7 @@ matter where the palette is dragged. The same ladder in HSL would wash yellows o
 muddy blues at identical values. `gamutMap()` walks chroma down rather than clipping
 RGB, because clipping shifts hue and breaks the harmony the constellation is protecting.
 
-**Chrome.** The blend wash is baked into the page colour, not painted over it.
+**Chrome.** In light the blend wash is baked into the page colour, not painted over it.
 `pageWash()` averages the nodes' chrome tints and `deriveSimpleColors` composites it
 over the derived background at the strength the old overlay had (blend x `chromeAlpha` x
 `chromeOpacity`, with a mesh counted at 0.6 coverage), so `--bg-app` is exactly the
@@ -632,7 +638,7 @@ that means nothing, since every position outside the inscribed circle clamps bac
 radius 1 and is unreachable. The count stepper sits under the disc rather than floating
 inside it for the same reason.
 
-**Classic themes** (`legacy.ts`) are the five hand-authored palettes the engine
+**Classic themes** (`tokens/legacy.ts` in the library) are the five hand-authored palettes the engine
 replaced, kept as their original twelve hex values applied through the same override
 channel the advanced editor uses. Their specs carry `blend: 0`, because those themes
 predate the chrome layer and a gradient wash over them is exactly what stops them
