@@ -244,6 +244,12 @@
 
 	const demo = $derived($page.url.searchParams.has('demo'));
 
+	function retry() {
+		if (!entityId) return;
+		initialLoading = true;
+		void loadSeries(windowStart, windowEnd, step, entityId);
+	}
+
 	async function loadSeries(start: number, end: number, stepMs: number, id: string) {
 		if (!id) return;
 		if (demo) {
@@ -1229,7 +1235,7 @@
 			kind="error"
 			title="Couldn't load metrics"
 			description={fetchError}
-			onretry={() => entityId && loadSeries(windowStart, windowEnd, step, entityId)}
+			onretry={retry}
 		/>
 	{:else}
 		<div class="mtx-board">

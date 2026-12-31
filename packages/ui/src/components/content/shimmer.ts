@@ -1,7 +1,7 @@
 const NAME = 'shimmer';
 
 const bones = new Set<HTMLElement>();
-const around = new Set<Element>();
+const around = new Map<Element, number>();
 let sizes: ResizeObserver | undefined;
 let frame = 0;
 
@@ -48,9 +48,24 @@ function carries(event: Event) {
 }
 
 function watch(bone: HTMLElement) {
-  for (let el = bone.parentElement; el && !around.has(el); el = el.parentElement) {
-    around.add(el);
-    sizes?.observe(el);
+  const above: Element[] = [];
+  for (let el = bone.parentElement; el; el = el.parentElement) above.push(el);
+  for (const el of above) {
+    const held = around.get(el) ?? 0;
+    around.set(el, held + 1);
+    if (!held) sizes?.observe(el);
+  }
+  return above;
+}
+
+function release(above: Element[]) {
+  for (const el of above) {
+    const held = (around.get(el) ?? 0) - 1;
+    if (held > 0) around.set(el, held);
+    else {
+      around.delete(el);
+      sizes?.unobserve(el);
+    }
   }
 }
 
@@ -85,10 +100,11 @@ export function keepPhase(layer: HTMLElement) {
 export function shimmer(bone: HTMLElement) {
   if (!bones.size) start();
   bones.add(bone);
-  watch(bone);
+  const above = watch(bone);
   soon();
   return () => {
     bones.delete(bone);
+    release(above);
     if (!bones.size) stop();
   };
 }

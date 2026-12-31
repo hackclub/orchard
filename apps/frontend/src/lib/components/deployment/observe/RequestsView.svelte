@@ -19,6 +19,7 @@
 	} from '@orchardlabs/ui';
 	import { LogViewer } from '$lib/components/ui';
 	import MetaList from '$lib/components/ui/MetaList.svelte';
+	import { errorMessage } from '$lib/components/database/recovery';
 	import { formatMemoryBytes } from '$lib/quantity';
 	import { entryLine, type LogEntry } from './logs.svelte';
 
@@ -146,6 +147,8 @@
 	let contextOpen = $state(false);
 	let context = $state<LogEntry[]>([]);
 	let contextLoading = $state(false);
+	let contextError = $state<string | null>(null);
+	let contextTurn = 0;
 
 	const time = (t: string) =>
 		new Date(t).toLocaleTimeString(undefined, {
@@ -206,19 +209,25 @@
 	});
 
 	async function open(row: RequestRow) {
+		const turn = ++contextTurn;
 		picked = row;
 		contextOpen = true;
 		contextLoading = true;
+		contextError = null;
 		context = [];
 		const at = Date.parse(row.t);
 		try {
 			const res = await apiFetch(
 				`/apiv1/observe/deployments/${encodeURIComponent(deploymentId)}/logs/context?at=${at}&before=30000&after=30000`
 			);
-			const body = await res.json().catch(() => null);
-			context = res.ok ? (body?.entries ?? []) : [];
+			if (!res.ok) throw new Error(await errorMessage(res, 'Try again in a moment.'));
+			const body = await res.json();
+			if (turn === contextTurn) context = body?.entries ?? [];
+		} catch (e) {
+			if (turn === contextTurn)
+				contextError = e instanceof Error ? e.message : 'Try again in a moment.';
 		} finally {
-			contextLoading = false;
+			if (turn === contextTurn) contextLoading = false;
 		}
 	}
 
@@ -370,6 +379,8 @@
 		<LogViewer
 			lines={contextLines}
 			loading={contextLoading}
+			error={contextError}
+			onretry={() => picked && open(picked)}
 			toolbar
 			filename="request-context"
 			sourceLabel="Pod"

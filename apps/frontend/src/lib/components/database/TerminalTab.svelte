@@ -25,6 +25,7 @@
 		visible = true,
 		logs,
 		logsLoading,
+		logsError = null,
 		logsRef = $bindable(),
 		activeConsoleTab = $bindable(),
 		terminalTabs = $bindable(),
@@ -40,6 +41,7 @@
 		killedLogsFailed = [],
 		expandedKilled = null,
 		onFetchLogs,
+		onRetryLogs = undefined,
 		onFetchKilled,
 		onToggleKilled,
 		onRetryKilledLogs,
@@ -55,6 +57,7 @@
 		visible?: boolean;
 		logs: string;
 		logsLoading: boolean;
+		logsError?: string | null;
 		logsRef: HTMLPreElement | null;
 		activeConsoleTab: string;
 		terminalTabs: TerminalTabType[];
@@ -77,6 +80,7 @@
 		killedLogsFailed?: string[];
 		expandedKilled?: string | null;
 		onFetchLogs: () => void | Promise<void>;
+		onRetryLogs?: () => void;
 		onFetchKilled?: () => void;
 		onToggleKilled?: (entryId: string) => void;
 		onRetryKilledLogs?: (entryId: string) => void;
@@ -311,6 +315,8 @@
 				filename={selectedName ? `${podShortName(selectedName)}-postgres` : 'postgres'}
 				{lines}
 				loading={logsLoading && !logs}
+				error={logsError}
+				onretry={onRetryLogs}
 				{loadingMore}
 				{atStart}
 				bind:scrolledUp

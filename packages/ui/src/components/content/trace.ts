@@ -163,7 +163,10 @@ export function tracing(
     const watch = new ResizeObserver(read);
     void tick().then(() => {
       read();
-      if (!gone) watch.observe(root);
+      if (gone) return;
+      watch.observe(root);
+      const box = over?.(root);
+      if (box) watch.observe(box);
     });
     if (arriving.length)
       void Promise.allSettled(arriving.map(({ finished }) => finished)).then(read);

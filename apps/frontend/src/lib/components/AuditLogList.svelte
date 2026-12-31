@@ -53,6 +53,8 @@
 	let nextCursor = $state<string | null>(null);
 	let loadError = $state<string | null>(null);
 	let actionFilter = $state('');
+	let asked = $state('');
+	let latest = 0;
 	let filterBox = $state<HTMLElement>();
 
 	const SAMPLE: Entry[] = [
@@ -88,8 +90,12 @@
 	}
 
 	async function load(reset = false) {
+		if (!scope) return;
+		const turn = ++latest;
+		const filter = actionFilter.trim();
 		if (reset) {
 			if (!entries.length) loading = true;
+			loadingMore = false;
 			nextCursor = null;
 		} else {
 			loadingMore = true;
@@ -97,17 +103,20 @@
 		try {
 			const params = new URLSearchParams({ limit: '50' });
 			if (!reset && nextCursor) params.set('cursor', nextCursor);
-			if (actionFilter.trim()) params.set('action', actionFilter.trim());
+			if (filter) params.set('action', filter);
 			const res = await apiFetch(`${endpoint()}?${params}`);
 			if (!res.ok) {
 				const body = await res.json().catch(() => ({}));
 				throw new Error(body.message || "Couldn't load audit logs");
 			}
 			const data = await res.json();
+			if (turn !== latest) return;
 			entries = reset ? data.entries : [...entries, ...data.entries];
 			nextCursor = data.nextCursor;
+			asked = filter;
 			loadError = null;
 		} catch (e) {
+			if (turn !== latest) return;
 			const message = e instanceof Error ? e.message : "Couldn't load audit logs";
 			if (entries.length)
 				toasts.add({
@@ -117,9 +126,22 @@
 				});
 			else loadError = message;
 		} finally {
-			loading = false;
-			loadingMore = false;
+			if (turn === latest) {
+				loading = false;
+				loadingMore = false;
+			}
 		}
+	}
+
+	function startOver() {
+		latest++;
+		entries = [];
+		nextCursor = null;
+		loadError = null;
+		asked = '';
+		loading = true;
+		loadingMore = false;
+		void load(true);
 	}
 
 	function actorName(entry: Entry): string {
@@ -175,7 +197,8 @@
 	}
 
 	$effect(() => {
-		if (source) untrack(() => load(true));
+		void source;
+		untrack(startOver);
 	});
 
 	function matchesScope(payload: { deploymentId?: string | null } | undefined): boolean {
@@ -251,11 +274,11 @@
 			description={loadError}
 			onretry={() => load(true)}
 		/>
-	{:else if entries.length === 0 && actionFilter.trim()}
+	{:else if entries.length === 0 && asked}
 		<EmptyState
 			size="sm"
 			kind="filtered"
-			title="No entries match that action"
+			title="No entries match “{asked}”"
 			clearLabel="Clear search"
 			onclear={clearFilter}
 		/>

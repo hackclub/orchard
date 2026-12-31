@@ -8,7 +8,6 @@
 		Search,
 		SlidersHorizontal,
 		Terminal,
-		TriangleAlert,
 		WrapText,
 		X
 	} from '@lucide/svelte';
@@ -22,6 +21,7 @@
 	} from '$lib/utils/log-lines';
 	import {
 		Button,
+		EmptyState,
 		Input,
 		Menu,
 		MenuItem,
@@ -56,6 +56,7 @@
 		onLoadEarlier = undefined,
 		onFilters = undefined,
 		onExport = undefined,
+		onretry = undefined,
 		caption = null,
 		initial = null,
 		empty = undefined
@@ -75,6 +76,7 @@
 		onLoadEarlier?: () => Promise<void> | void;
 		onFilters?: (filters: LogFilters) => void;
 		onExport?: (format: 'text' | 'ndjson') => void;
+		onretry?: () => void;
 		caption?: string | null;
 		initial?: Partial<LogFilters> | null;
 		empty?: Snippet;
@@ -451,6 +453,11 @@
 		save(plain(), filename);
 	}
 
+	function showAll() {
+		clearFilters();
+		root?.querySelector<HTMLInputElement>('.lv-filter input')?.focus();
+	}
+
 	function clearFilters() {
 		query = '';
 		level = 'all';
@@ -723,12 +730,7 @@
 				</div>
 			{/each}
 		</div>
-	{:else if lines.length && !visible.length}
-		<div class="lv-empty">
-			<span>No lines match</span>
-			<Button variant="secondary" size="sm" onclick={clearFilters}>Clear filters</Button>
-		</div>
-	{:else if lines.length}
+	{:else if visible.length}
 		<div class="lv-frame">
 			<div
 				class="lv-scroll"
@@ -823,17 +825,26 @@
 				<Icon icon={ArrowDown} text="micro" /><span class="lv-newlogs-label">New logs</span>
 			</button>
 		{/if}
-	{:else if error}
-		<div class="lv-empty lv-empty--error">
-			<Icon icon={TriangleAlert} text="body" />
-			<span>{error}</span>
+	{:else if error && !lines.length}
+		<div class="lv-state">
+			<EmptyState size="sm" kind="error" title="Couldn't load logs" description={error} {onretry} />
+		</div>
+	{:else if lines.length || (filtering && onFilters)}
+		<div class="lv-state">
+			<EmptyState
+				size="sm"
+				kind="filtered"
+				title={query.trim() ? `No lines match “${query.trim()}”` : 'No lines match these filters'}
+				onclear={showAll}
+			/>
 		</div>
 	{:else if empty}
 		{@render empty()}
 	{:else}
-		<div class="lv-empty">
-			<Icon icon={Terminal} text="body" />
-			<span>No output yet</span>
+		<div class="lv-state">
+			<EmptyState size="sm" title="No output yet">
+				{#snippet icon()}<Icon icon={Terminal} />{/snippet}
+			</EmptyState>
 		</div>
 	{/if}
 </div>
@@ -1079,20 +1090,13 @@
 		gap: var(--space-3);
 		height: 1.125rem;
 	}
-	.lv-empty {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-		gap: var(--gap-related);
-		padding: var(--space-12) var(--space-4);
-		color: var(--console-faint);
+	.lv-state {
+		display: grid;
+		flex: 1;
+		align-content: center;
+		min-height: 0;
+		overflow: auto;
 		font-family: var(--font-sans);
-		font-size: var(--text-caption);
-		line-height: var(--lh-caption);
-	}
-	.lv-empty--error {
-		color: var(--status-error);
 	}
 	.lv-bar {
 		display: flex;

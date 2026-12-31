@@ -311,7 +311,7 @@
 						<EmptyState
 							size="sm"
 							kind="filtered"
-							title="No matching templates"
+							title="No templates match “{search.trim()}”"
 							clearLabel="Clear search"
 							onclear={() => {
 								search = '';

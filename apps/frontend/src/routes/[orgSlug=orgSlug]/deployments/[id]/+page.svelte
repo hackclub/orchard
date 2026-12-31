@@ -2047,11 +2047,11 @@
 			const data = await response.json();
 			const logs = data.logs || '';
 			buildLogCache[historyId] = logs;
-			logModalContent = logs;
+			if (logModalId === historyId) logModalContent = logs;
 		} catch {
-			logModalError = "Couldn't load the build logs.";
+			if (logModalId === historyId) logModalError = 'Try again in a moment.';
 		} finally {
-			logModalLoading = false;
+			if (logModalId === historyId) logModalLoading = false;
 		}
 	}
 
@@ -3613,6 +3613,7 @@
 			lines={logModalLines}
 			loading={logModalLoading}
 			error={logModalError}
+			onretry={() => logModalId && openLogModal(logModalId)}
 			filename="{deployment?.name ?? 'app'}-build"
 		/>
 	</div>

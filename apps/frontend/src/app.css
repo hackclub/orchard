@@ -571,10 +571,6 @@ html {
 	margin-top: var(--space-3);
 }
 
-.ui-skeleton {
-	background: var(--shimmer-base);
-}
-
 .input {
 	@apply w-full rounded-control border px-3 py-1 text-body focus:outline-none;
 	min-height: var(--control-md);

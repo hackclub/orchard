@@ -125,6 +125,7 @@
 		loading={logs.loading}
 		loadingMore={logs.loadingMore}
 		error={logs.error}
+		onretry={() => logs.fetch(deploymentId)}
 		atStart={logs.atStart}
 		bind:scrolledUp
 		toolbar

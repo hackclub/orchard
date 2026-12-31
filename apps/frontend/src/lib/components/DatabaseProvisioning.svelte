@@ -4,6 +4,8 @@
 	import { Check, X, Loader2, Database, ChevronDown, TriangleAlert } from '@lucide/svelte';
 	import { apiFetch, selectedOrganization, subscribeOrgEvents } from '$lib/stores';
 	import {
+		Alert,
+		Button,
 		EmptyState,
 		Progress,
 		Skeleton,
@@ -12,6 +14,8 @@
 		tip,
 		Icon
 	} from '@orchardlabs/ui';
+
+	import { errorMessage } from './database/recovery';
 
 	type StepStatus = 'pending' | 'running' | 'done' | 'error';
 	interface Step {
@@ -77,7 +81,7 @@
 		try {
 			const r = await apiFetch(`/apiv1/databases/${dbId}/provisioning`);
 			if (!r.ok) {
-				error = `Couldn't load provisioning status (${r.status})`;
+				error = await errorMessage(r, 'Try again in a moment.');
 				return;
 			}
 			const j = (await r.json()) as Provisioning;
@@ -88,7 +92,7 @@
 				onDone?.();
 			}
 		} catch (e) {
-			error = e instanceof Error ? e.message : "Couldn't load provisioning status";
+			error = e instanceof Error ? e.message : 'Try again in a moment.';
 		} finally {
 			loading = false;
 		}
@@ -359,6 +363,10 @@
 		</div>
 	</div>
 
+	{#snippet retryStatus()}
+		<Button variant="secondary" size="sm" {loading} onclick={retry}>Try again</Button>
+	{/snippet}
+
 	{#if loading && !data}
 		<Skeleton>{@render stepList(SAMPLE_STEPS)}</Skeleton>
 	{:else if error && !data}
@@ -369,6 +377,11 @@
 			onretry={retry}
 		/>
 	{:else if data}
+		{#if error}
+			<Alert tone="error" title="Couldn't refresh the status" actions={retryStatus}>
+				{error}
+			</Alert>
+		{/if}
 		{@render stepList(data.steps)}
 
 		{#if data.hasImport && (data.importLogs || data.importPod)}

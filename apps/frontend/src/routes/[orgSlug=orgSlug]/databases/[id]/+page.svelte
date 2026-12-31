@@ -286,6 +286,10 @@
 
 	let logs = $state('');
 	let logsLoading = $state(false);
+	let logsError = $state<string | null>(null);
+	let logsFrom = '';
+	let logsAsked = 0;
+	let logsShown = 0;
 	let tailLines = $state(200);
 	let logsRef = $state<HTMLPreElement | null>(null);
 	let activeConsoleTab = $state<string>('logs');
@@ -648,7 +652,7 @@
 
 	$effect(() => {
 		if (activeTab === 'overview' && activeConsoleTab === 'logs' && database?.pods?.[0]?.name) {
-			untrack(fetchLogs);
+			untrack(() => fetchLogs());
 		}
 		if (activeTab === 'overview' && activeConsoleTab === 'killed' && !killedFetched) {
 			untrack(fetchKilled);
@@ -1277,36 +1281,52 @@
 		}
 	}
 
-	async function fetchLogs() {
+	async function fetchLogs(again = false) {
 		if (!database?.namespace) return;
 		const podName = logsPodName || database.liveStatus?.currentPrimary || database.pods?.[0]?.name;
 		if (!podName) return;
-		if (!logs) logsLoading = true;
+		const previous = logsPrevious;
+		const from = `${database.namespace}/${podName}/${previous}`;
+		const turn = ++logsAsked;
+		if (from !== logsFrom) {
+			logsFrom = from;
+			logs = '';
+			logsError = null;
+			logsLoading = true;
+		} else if (again) logsLoading = true;
+		const stale = () => from !== logsFrom || turn < logsShown;
 		try {
 			const params = new URLSearchParams({
 				namespace: database.namespace,
 				container: 'postgres',
 				tailLines: String(tailLines)
 			});
-			if (logsPrevious) params.set('previous', 'true');
+			if (previous) params.set('previous', 'true');
 			const r = await apiFetch(`/apiv1/pods/${podName}/logs?${params}`);
 			if (r.ok) {
 				const data = await r.json();
-				logs = data.logs || '';
+				if (stale()) return;
+				logs =
+					data.logs ||
+					(data.noPreviousLogs
+						? "No previous container to read. This pod hasn't restarted since it was created."
+						: '');
+				logsError = null;
 				requestAnimationFrame(() => {
 					if (logsRef) logsRef.scrollTop = logsRef.scrollHeight;
 				});
 			} else {
-				const data = await r.json().catch(() => null);
-				logs = logsPrevious
-					? data?.message ||
-						"No previous container to read. This pod hasn't restarted since it was created."
-					: '';
+				const message = await errorMessage(r, 'Try again in a moment.');
+				if (stale()) return;
+				logsError = message;
 			}
 		} catch {
-			/* ignore */
+			if (!stale()) logsError = 'Try again in a moment.';
 		} finally {
-			logsLoading = false;
+			if (!stale()) {
+				logsShown = turn;
+				logsLoading = false;
+			}
 		}
 	}
 
@@ -2014,6 +2034,7 @@
 							visible={activeTab === 'overview'}
 							{logs}
 							{logsLoading}
+							{logsError}
 							bind:logsRef
 							bind:activeConsoleTab
 							bind:terminalTabs
@@ -2029,7 +2050,8 @@
 							{killedError}
 							onRetryKilledLogs={fetchKilledLogs}
 							{expandedKilled}
-							onFetchLogs={fetchLogs}
+							onFetchLogs={() => fetchLogs()}
+							onRetryLogs={() => fetchLogs(true)}
 							onFetchKilled={fetchKilled}
 							onToggleKilled={toggleKilled}
 							onOpenSqlShell={openSqlShell}

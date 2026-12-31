@@ -1,9 +1,11 @@
 <script lang="ts">
-	import { Plus, X } from '@lucide/svelte';
+	import { Plus, ShieldCheck, X } from '@lucide/svelte';
 	import {
 		Badge,
 		Button,
 		Divider,
+		EmptyState,
+		Icon,
 		Radio,
 		StatusBadge,
 		Tooltip,
@@ -94,9 +96,16 @@
 		</Stack>
 		<Divider />
 		<Stack gap="sm">
-			<SectionTitle title="Access" actions={addRule} />
+			<SectionTitle title="Access" actions={rules.length ? addRule : undefined} />
 			{#if rules.length === 0}
-				<p class="empty">No access rules</p>
+				<EmptyState
+					size="sm"
+					title="No access rules"
+					description="Allow or block visitors by country or IP address."
+				>
+					{#snippet icon()}<Icon icon={ShieldCheck} />{/snippet}
+					<Button size="sm" icon={Plus} onclick={() => (adding = true)}>Add rule</Button>
+				</EmptyState>
 			{:else}
 				<List inset={false} label="Access rules">
 					{#each rules as rule (`${rule.kind}:${rule.value}`)}
@@ -142,12 +151,5 @@
 		align-items: center;
 		gap: var(--gap-related);
 		margin-right: calc(var(--space-2) * -1);
-	}
-	.empty {
-		display: flex;
-		align-items: center;
-		min-height: var(--row-list);
-		color: var(--text-muted);
-		font-size: var(--text-callout);
 	}
 </style>

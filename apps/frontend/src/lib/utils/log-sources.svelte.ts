@@ -14,6 +14,7 @@ export function ansiBuildLines(raw: string | null | undefined): LogLine[] {
 	return buildLogLines(raw, ansiLine);
 }
 
+const TRY_AGAIN = 'Try again in a moment.';
 const LOG_PAGE_SIZE = 500;
 const LOG_INITIAL_LINES = 100;
 export const LOG_MAX_LINES = 50_000;
@@ -65,20 +66,27 @@ export class PodLogSource {
 		this.resetPagination();
 	}
 
+	#previous() {
+		return this.#opts.previous?.() ? '&previous=true' : '';
+	}
+
 	async refresh(quiet = false) {
 		const pod = this.#opts.podName();
 		const container = this.#opts.container();
 		if (!pod || !container) return;
+		const prev = this.#previous();
+		const target = `${pod}/${container}/${prev}`;
+		const current = () =>
+			target === `${this.#opts.podName()}/${this.#opts.container()}/${this.#previous()}`;
 		if (!quiet) this.loading = true;
 		try {
-			const prev = this.#opts.previous?.() ? '&previous=true' : '';
 			const res = await apiFetch(
 				`/apiv1/pods/${pod}/logs?namespace=${this.#opts.namespace()}&container=${container}&tailLines=${this.tailLines}${prev}`
 			);
 			if (res.ok) {
 				const data = await res.json();
+				if (!current()) return;
 				const next: string = data.logs || '';
-				const target = `${pod}/${container}/${prev}`;
 				const restarts = this.#opts.restarts?.() ?? null;
 				if (target !== this.#target) {
 					this.#carried = '';
@@ -97,13 +105,13 @@ export class PodLogSource {
 				this.error = null;
 			} else {
 				const body = await res.json().catch(() => null);
-				const detail = typeof body?.message === 'string' ? body.message : null;
-				this.error = detail ? `Couldn't load logs: ${detail}` : "Couldn't load logs";
+				if (!current()) return;
+				this.error = typeof body?.message === 'string' ? body.message : TRY_AGAIN;
 			}
 		} catch {
-			this.error = "Couldn't load logs";
+			if (current()) this.error = TRY_AGAIN;
 		} finally {
-			if (!quiet) this.loading = false;
+			if (!quiet && current()) this.loading = false;
 		}
 	}
 

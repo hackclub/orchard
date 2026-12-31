@@ -323,13 +323,15 @@ test.describe('frame', () => {
   test('the sidebar keeps its place between pages', async ({ warmPage: page }) => {
     await gotoDocs(page, '/');
     const list = page.locator('aside nav .list');
-    await list.evaluate((el) => el.scrollTo(0, 700));
-    await page
+    const link = page
       .getByRole('navigation', { name: 'Documentation' })
-      .getByRole('link', { name: 'Tooltip', exact: true })
-      .click();
+      .getByRole('link', { name: 'Tooltip', exact: true });
+    await link.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    const kept = await list.evaluate((el) => el.scrollTop);
+    expect(kept).toBeGreaterThan(300);
+    await link.click();
     await expect(page.getByRole('heading', { level: 1, name: 'Tooltip' })).toBeVisible();
-    expect(await list.evaluate((el) => el.scrollTop)).toBe(700);
+    expect(await list.evaluate((el) => el.scrollTop)).toBe(kept);
   });
 
   test('On this page follows the scroll', async ({ warmPage: page }) => {

@@ -1,6 +1,7 @@
 import { apiFetch } from '$lib/stores';
 import { ansiToHtml } from '$lib/utils/format';
 import { htmlToText, podBadge, type LogFilters, type LogLine } from '$lib/utils/log-lines';
+import { errorMessage } from '$lib/components/database/recovery';
 import { levelOf } from './log-levels';
 import { stripLeadingTime } from './log-text';
 
@@ -14,6 +15,7 @@ export type LogEntry = {
 	_key?: string;
 };
 
+const TRY_AGAIN = 'Try again in a moment.';
 const INITIAL = 1000;
 const PAGE = 2000;
 const MAX = 20000;
@@ -149,7 +151,7 @@ export class LogsState {
 				this.query = null;
 				return this.fetchTail(id, quiet);
 			}
-			if (!res.ok) throw new Error(`HTTP ${res.status}`);
+			if (!res.ok) throw new Error(await errorMessage(res, TRY_AGAIN));
 			const body = await res.json();
 			if (seq !== this.#seq) return 0;
 			const next: LogEntry[] = [...(body?.entries ?? [])].reverse();
@@ -166,7 +168,7 @@ export class LogsState {
 			this.error = null;
 			return next.length;
 		} catch (err) {
-			if (seq === this.#seq) this.error = `Couldn't load logs: ${(err as Error).message}`;
+			if (seq === this.#seq) this.error = (err as Error).message;
 			return 0;
 		} finally {
 			if (seq === this.#seq) this.loading = false;
@@ -182,7 +184,7 @@ export class LogsState {
 				`/apiv1/observe/deployments/${encodeURIComponent(id)}/logs/structured?${params}`
 			);
 			if (seq !== this.#seq) return 0;
-			if (!res.ok) throw new Error(`HTTP ${res.status}`);
+			if (!res.ok) throw new Error(await errorMessage(res, TRY_AGAIN));
 			const body = await res.json();
 			if (seq !== this.#seq) return 0;
 			const next: LogEntry[] = body?.entries ?? body?.logs ?? body ?? [];
@@ -190,7 +192,7 @@ export class LogsState {
 			this.error = null;
 			return next.length;
 		} catch (err) {
-			if (seq === this.#seq) this.error = `Couldn't load logs: ${(err as Error).message}`;
+			if (seq === this.#seq) this.error = (err as Error).message;
 			return 0;
 		} finally {
 			if (seq === this.#seq) this.loading = false;

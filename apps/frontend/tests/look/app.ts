@@ -44,6 +44,12 @@ async function pathOf(kind: 'deployments' | 'databases', name: string) {
 export const deploymentPath = (name: string) => pathOf('deployments', name);
 export const databasePath = (name: string) => pathOf('databases', name);
 
+export async function podPath(name: string) {
+	const id = (await deploymentPath(name)).split('/').at(-1);
+	const { pods } = await (await api(`/deployments/${id}/pods-live`)).json();
+	return `/ysws/pods/${pods[0].name}?namespace=flavortown`;
+}
+
 export async function whileTimePasses(page: Page, act: () => Promise<void>) {
 	await page.clock.setSystemTime(NOW);
 	await act();
