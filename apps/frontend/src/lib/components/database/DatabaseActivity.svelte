@@ -7,6 +7,7 @@
 		Skeleton,
 		Sparkline,
 		StatGroup,
+		TimeChart,
 		Widget,
 		Icon
 	} from '@orchardlabs/ui';
@@ -132,7 +133,7 @@
 							series={[{ id: 'tps', label: 'Per second', points: drawn, tone: 'neutral' }]}
 							from={drawn[0].x}
 							to={drawn[drawn.length - 1].x}
-							format={(v) => `${Math.round(v).toLocaleString()}/s`}
+							format={(v: number) => `${Math.round(v).toLocaleString()}/s`}
 							height={CHART}
 							label="Transactions over the last hour"
 							display="areas"
