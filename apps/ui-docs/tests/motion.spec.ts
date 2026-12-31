@@ -829,6 +829,33 @@ test(
   }
 );
 
+const keepsRealTime = async (page: Page) => {
+  await watch(page, 'clock', '#lists .vars', 'top');
+  const { sampled, real } = await page.evaluate(async () => {
+    const frame = () => new Promise(requestAnimationFrame);
+    const { samples } = window.e2eWatch!.clock;
+    while (!samples.length) await frame();
+    const first = samples.at(-1)!.at;
+    const started = performance.now();
+    for (let i = 0; i < 60; i++) await frame();
+    return { sampled: samples.at(-1)!.at - first, real: performance.now() - started };
+  });
+  await watched(page, 'clock');
+  expect(sampled / real).toBeGreaterThan(0.7);
+  expect(sampled / real).toBeLessThan(1.4);
+};
+
+test('samples keep real time at the slowMotion rate', async ({ warmPage: page }) => {
+  await gotoDocs(page, '/motion');
+  await slowMotion(page);
+  await keepsRealTime(page);
+});
+
+test('samples keep real time at the slowPage rate', async ({ slowPage: page }) => {
+  await gotoDocs(page, '/motion');
+  await keepsRealTime(page);
+});
+
 test('turning back halfway through opening an app does not jump', async ({ slowPage: page }) => {
   await gotoDocs(page, '/motion');
   const row = page.locator('#shared .app').nth(2);
