@@ -133,14 +133,23 @@ test.describe('content components', () => {
           button.click();
           await Promise.resolve();
           const kept = ring.isConnected;
-          const until = performance.now() + 3000;
-          while (ring.isConnected && performance.now() < until) {
+          const [fade] = ring.getAnimations();
+          fade.pause();
+          const length = Number(fade.effect!.getComputedTiming().endTime);
+          for (let step = 0; step <= 20; step++) {
+            fade.currentTime = Math.min((length * step) / 20, length - 0.01);
             frames.push(look());
             await frame();
           }
-          return { kept, frames, left: figure.querySelectorAll('.gauge').length };
+          await new Promise((done) => setTimeout(done, length * 3));
+          const held = ring.isConnected;
+          fade.play();
+          await fade.finished;
+          await frame();
+          return { kept, held, frames, left: figure.querySelectorAll('.gauge').length };
         });
         expect(seen.kept).toBe(true);
+        expect(seen.held).toBe(true);
         expect(seen.left).toBe(0);
         const opacities = seen.frames.map((frame) => frame.opacity);
         expect(opacities[0]).toBeGreaterThan(0.9);
