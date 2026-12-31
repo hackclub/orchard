@@ -103,11 +103,11 @@ async function watch(page: Page, slot: string, selector: string, read: Watched, 
         if (read === 'opacity') return Number(style.opacity);
         return style.scale === 'none' ? 1 : parseFloat(style.scale);
       };
-      const tick = () => {
+      const tick = (at: number) => {
         const el = sticky
           ? (kept ??= document.querySelector(selector))
           : document.querySelector(selector);
-        if (el?.isConnected) samples.push({ at: performance.now(), value: value(el) });
+        if (el?.isConnected) samples.push({ at, value: value(el) });
         frame = requestAnimationFrame(tick);
       };
       frame = requestAnimationFrame(tick);
