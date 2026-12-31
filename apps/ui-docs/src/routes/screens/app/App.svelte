@@ -1618,7 +1618,7 @@
 
 {#snippet actions()}
   {#if setup.length && live}
-    <div class="max-sm:order-1 max-sm:-ml-2 max-sm:basis-full">
+    <div class="@max-[40rem]:order-1 @max-[40rem]:-ml-2 @max-[40rem]:basis-full">
       <Popover placement="bottom-end" label="Finish setting up" class="w-88">
         {#snippet trigger(attrs)}
           <Button
@@ -3355,7 +3355,9 @@
   <div class="@container h-full" bind:clientWidth={width}>
     <PageLayout>
       {#snippet header()}
-        <div class="flex min-w-0 flex-wrap items-center justify-between gap-x-6 gap-y-1">
+        <div
+          class="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-3 @max-[40rem]:grid-cols-1"
+        >
           <Breadcrumbs
             crumbs={[
               { label: 'Home', href: '/screens/your-apps' },
@@ -3363,26 +3365,21 @@
               { label: name }
             ]}
           />
-          {#if !narrow && tab === 'overview' && live}
-            {#if view === 'loading'}{@render waitingFacts()}{:else}{@render facts()}{/if}
-          {/if}
+          <div
+            class={[
+              'min-w-0 justify-self-end @max-[40rem]:order-1 @max-[40rem]:justify-self-start',
+              !(tab === 'overview' && live) && '@max-[40rem]:hidden'
+            ]}
+          >
+            {#if tab === 'overview' && live}
+              {#if view === 'loading'}{@render waitingFacts()}{:else}{@render facts()}{/if}
+            {/if}
+          </div>
+          <PageHeader title={name} icon={picture ? leading : undefined} badge={identity} />
+          <div class="flex min-w-0 flex-wrap items-center gap-2 @max-[40rem]:order-2">
+            {@render actions()}
+          </div>
         </div>
-        <PageHeader
-          title={name}
-          icon={picture ? leading : undefined}
-          badge={identity}
-          actions={narrow ? undefined : actions}
-          collapse={false}
-          meta={narrow && tab === 'overview' && live
-            ? view === 'loading'
-              ? waitingFacts
-              : facts
-            : undefined}
-        >
-          {#if narrow}
-            <div class="flex flex-wrap items-center gap-2 pt-2">{@render actions()}</div>
-          {/if}
-        </PageHeader>
         {#if live}
           <Tabs
             class="max-w-full self-start"

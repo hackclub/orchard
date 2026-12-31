@@ -251,16 +251,16 @@
           {/if}
         {/snippet}
         {#snippet trailing()}
-          <span class="pointer-events-auto flex max-w-full min-w-0 items-center gap-4">
+          <span class="flex max-w-full min-w-0 items-center gap-4">
             {#if job.recentRuns.length}
-              <span class="flex max-w-30 min-w-0 shrink @xl:max-w-none">
+              <span class="flex max-w-30 min-w-0 shrink @xl:max-w-none [&_a]:pointer-events-auto">
                 <RunHistoryStrip
                   runs={job.recentRuns}
                   href={(run) => `/screens/job?tab=runs&run=${run.number}`}
                 />
               </span>
             {/if}
-            <span class="shrink-0 text-right @xl:min-w-20">
+            <span class="w-20 shrink-0 tabular-nums">
               {#if job.lastRun && isActive(job)}
                 <LiveDuration startedAt={job.lastRun.startedAt} />
               {:else if job.lastRun}

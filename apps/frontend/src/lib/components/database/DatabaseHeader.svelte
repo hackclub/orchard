@@ -82,7 +82,42 @@
 	<span class="facts facts--row">{factList.join(' · ')}</span>
 {/snippet}
 
-<div {@attach placeholder ? undefined : carries($page.url.pathname, { name: 'h1' })}>
+{#snippet tools()}
+	{#if stopped}
+		<Button variant="primary" icon={Play} loading={starting} onclick={onStart}>Start</Button>
+	{:else}
+		<Button
+			variant="secondary"
+			icon={RefreshCw}
+			loading={restarting}
+			disabled={stopping}
+			onclick={onRestart}>Restart</Button
+		>
+		{#if onConnect}
+			<Button variant="primary" icon={Plug} onclick={onConnect}>Connect</Button>
+		{/if}
+	{/if}
+	<Menu placement="bottom-end">
+		{#snippet trigger(props)}
+			<Button {...props} variant="ghost" icon={Ellipsis} label="More actions" />
+		{/snippet}
+		{#if !stopped && onStop}
+			<MenuItem icon={Square} disabled={stopping || restarting} onclick={onStop}>Stop</MenuItem>
+		{/if}
+		{#if onRename}
+			<MenuItem icon={Pencil} onclick={onRename}>Rename</MenuItem>
+		{/if}
+		{#if onMove}
+			<MenuItem icon={FolderInput} onclick={onMove}>Move to project</MenuItem>
+		{/if}
+		<MenuSeparator />
+		<MenuItem icon={Trash2} danger disabled={deleting} onclick={onOpenDeleteModal}>
+			Delete database
+		</MenuItem>
+	</Menu>
+{/snippet}
+
+<div class="head" {@attach placeholder ? undefined : carries($page.url.pathname, { name: 'h1' })}>
 	<PageHeader title={database.name} badge={identity}>
 		{#snippet icon()}
 			<ResourceTile kind="database" href={placeholder ? undefined : $page.url.pathname} />
@@ -90,44 +125,30 @@
 		{#snippet meta()}
 			<span class="facts facts--below">{factList.join(' · ')}</span>
 		{/snippet}
-		{#snippet actions()}
-			{#if stopped}
-				<Button variant="primary" icon={Play} loading={starting} onclick={onStart}>Start</Button>
-			{:else}
-				<Button
-					variant="secondary"
-					icon={RefreshCw}
-					loading={restarting}
-					disabled={stopping}
-					onclick={onRestart}>Restart</Button
-				>
-				{#if onConnect}
-					<Button variant="primary" icon={Plug} onclick={onConnect}>Connect</Button>
-				{/if}
-			{/if}
-			<Menu placement="bottom-end">
-				{#snippet trigger(props)}
-					<Button {...props} variant="ghost" icon={Ellipsis} label="More actions" />
-				{/snippet}
-				{#if !stopped && onStop}
-					<MenuItem icon={Square} disabled={stopping || restarting} onclick={onStop}>Stop</MenuItem>
-				{/if}
-				{#if onRename}
-					<MenuItem icon={Pencil} onclick={onRename}>Rename</MenuItem>
-				{/if}
-				{#if onMove}
-					<MenuItem icon={FolderInput} onclick={onMove}>Move to project</MenuItem>
-				{/if}
-				<MenuSeparator />
-				<MenuItem icon={Trash2} danger disabled={deleting} onclick={onOpenDeleteModal}>
-					Delete database
-				</MenuItem>
-			</Menu>
-		{/snippet}
 	</PageHeader>
+	<div class="tools">{@render tools()}</div>
 </div>
 
 <style>
+	.head {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: center;
+		gap: var(--space-3) var(--gap-row);
+		min-width: 0;
+	}
+	.tools {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--gap-related);
+		min-width: 0;
+	}
+	@container (max-width: 40rem) {
+		.head {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
 	.facts {
 		min-width: 0;
 		overflow: hidden;

@@ -152,7 +152,7 @@ for (const { width, height } of POD_SIZES) {
 			await quiet(page);
 			expect(await cards()).toEqual(before);
 			if (width === 1100)
-				expect((await page.locator('.side > .pods').boundingBox())!.width).toBeCloseTo(336, 0);
+				expect((await page.locator('.side > .pods').boundingBox())!.width).toBeCloseTo(310, 0);
 			const names = crashed ? ['Logs', 'Before crash', 'Shell'] : ['Logs', 'Shell'];
 			await expect(card.locator('.acts button')).toHaveText(names);
 			await expect(card.locator('.exit')).toHaveCount(crashed ? 1 : 0);

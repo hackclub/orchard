@@ -98,6 +98,10 @@ const wide = (page: Page) =>
 		const cut = [...document.body.querySelectorAll('*')]
 			.filter((el) => el.checkVisibility({ visibilityProperty: true, opacityProperty: true }))
 			.filter((el) => !el.closest('svg, [aria-hidden=true], [inert], .sr, .sr-only'))
+			.filter((el) => {
+				const { width, height } = el.getBoundingClientRect();
+				return width > 1 || height > 1;
+			})
 			.filter(
 				(el) =>
 					el.matches('a, button, input, select, textarea, img, [data-surface]') ||

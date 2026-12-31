@@ -126,8 +126,6 @@
     }
   ];
 
-  let width = $state(1024);
-  const narrow = $derived(width < 640);
   let name = $state('web');
   let status = $state('running');
   let busy = $state<'restart' | 'redeploy' | 'start' | null>(null);
@@ -442,7 +440,7 @@
 
 {#snippet actions()}
   {#if setup.length}
-    <div class={narrow ? 'order-1 -ml-2 basis-full' : ''}>
+    <div class="@max-[40rem]:order-1 @max-[40rem]:-ml-2 @max-[40rem]:basis-full">
       <Popover placement="bottom-end" label="Finish setting up" class="w-88">
         {#snippet trigger(attrs)}
           <Button {...attrs} variant="ghost" aria-label="Set up, {setup.length} left">
@@ -596,26 +594,24 @@
 {/snippet}
 
 <Shell>
-  <div class="@container h-full" bind:clientWidth={width}>
+  <div class="@container h-full">
     <PageLayout fill>
       {#snippet header()}
-        <Breadcrumbs
-          crumbs={[
-            { label: 'Home', href: '/screens/your-apps' },
-            { label: 'hackclub-site', href: '/screens/project' },
-            { label: name }
-          ]}
-        />
-        <PageHeader
-          title={name}
-          badge={badges}
-          actions={narrow ? undefined : actions}
-          collapse={false}
+        <div
+          class="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-3 @max-[40rem]:grid-cols-1"
         >
-          {#if narrow}
-            <div class="flex flex-wrap items-center gap-2 pt-2">{@render actions()}</div>
-          {/if}
-        </PageHeader>
+          <div class="col-span-full min-w-0">
+            <Breadcrumbs
+              crumbs={[
+                { label: 'Home', href: '/screens/your-apps' },
+                { label: 'hackclub-site', href: '/screens/project' },
+                { label: name }
+              ]}
+            />
+          </div>
+          <PageHeader title={name} badge={badges} />
+          <div class="flex min-w-0 flex-wrap items-center gap-2">{@render actions()}</div>
+        </div>
         <Tabs class="max-w-full self-start" label="App sections" tabs={sections} value="observe" />
       {/snippet}
       <div class="flex min-h-0 min-w-0 flex-1 flex-col gap-2">

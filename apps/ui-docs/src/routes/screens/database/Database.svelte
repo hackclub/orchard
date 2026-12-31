@@ -2572,31 +2572,30 @@
 <Shell>
   <PageLayout class="[--section-r:var(--radius-card)]">
     {#snippet header()}
-      <Breadcrumbs
-        crumbs={[
-          { label: 'Home', href: '/screens/your-apps' },
-          { label: project, href: '/screens/project' },
-          { label: name }
-        ]}
-      />
-      <PageHeader
-        title={name}
-        badge={identity}
-        actions={width < 640 ? undefined : headerActions}
-        collapse={false}
+      <div
+        class="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-3 @max-[40rem]:grid-cols-1"
       >
-        {#snippet meta()}
-          {#if view !== 'error' && view !== 'loading'}
-            <span class="text-callout @xl:hidden">
-              Postgres {major} · {instances}
-              {instances === 1 ? 'instance' : 'instances'}
-            </span>
-          {/if}
-        {/snippet}
-        {#if width < 640}
-          <div class="flex flex-wrap items-center gap-2 pt-2">{@render headerActions()}</div>
-        {/if}
-      </PageHeader>
+        <div class="col-span-full min-w-0">
+          <Breadcrumbs
+            crumbs={[
+              { label: 'Home', href: '/screens/your-apps' },
+              { label: project, href: '/screens/project' },
+              { label: name }
+            ]}
+          />
+        </div>
+        <PageHeader title={name} badge={identity}>
+          {#snippet meta()}
+            {#if view !== 'error' && view !== 'loading'}
+              <span class="text-callout @xl:hidden">
+                Postgres {major} · {instances}
+                {instances === 1 ? 'instance' : 'instances'}
+              </span>
+            {/if}
+          {/snippet}
+        </PageHeader>
+        <div class="flex min-w-0 flex-wrap items-center gap-2">{@render headerActions()}</div>
+      </div>
       {#if view !== 'error' && status !== 'deleted'}
         <div class="flex min-w-0"><Tabs label="Database sections" {tabs} bind:value={tab} /></div>
       {/if}

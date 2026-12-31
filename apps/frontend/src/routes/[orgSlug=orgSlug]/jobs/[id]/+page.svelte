@@ -391,8 +391,6 @@
 		return step.command ?? step.image ?? '';
 	}
 
-	let viewport = $state(1440);
-	const narrow = $derived(viewport < 640);
 	const KINDS = { script: 'Script', app: 'App command', image: 'Custom image' };
 	const latestRun = $derived(runs.find((run) => run.id === job?.lastRun?.id));
 	const spanOf = (from: string | null, to: string | null) =>
@@ -415,8 +413,6 @@
 	);
 </script>
 
-<svelte:window bind:innerWidth={viewport} />
-
 <svelte:head>
 	<title>{job?.name ?? 'Job'} · Orchard</title>
 </svelte:head>
@@ -431,13 +427,14 @@
 {/snippet}
 
 {#snippet head(job: Job, real = false)}
-	{#snippet schedule()}{@render facts(job)}{/snippet}
+	{#snippet beside()}<span class="hidden @[40rem]:contents">{@render facts(job)}</span>{/snippet}
+	{#snippet below()}<span class="contents @[40rem]:hidden">{@render facts(job)}</span>{/snippet}
 	<PageHeader
 		title={job.name}
 		back={{ label: 'Jobs', href: `/${orgSlug}/jobs` }}
 		description="{job.projectName}{job.description ? ` · ${job.description}` : ''}"
-		badge={narrow ? undefined : schedule}
-		meta={narrow ? schedule : undefined}
+		badge={beside}
+		meta={below}
 	>
 		{#snippet actions()}
 			{#if job.scheduleCron}

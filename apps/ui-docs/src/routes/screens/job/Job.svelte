@@ -622,9 +622,13 @@
           description={view !== 'error' && !deleted
             ? `${job.project}${job.description ? ` · ${job.description}` : ''}`
             : undefined}
-          badge={width >= NARROW ? facts : undefined}
-          meta={width < NARROW ? facts : undefined}
         >
+          {#snippet badge()}
+            <span class="hidden @[40rem]:contents">{@render facts()}</span>
+          {/snippet}
+          {#snippet meta()}
+            <span class="contents @[40rem]:hidden">{@render facts()}</span>
+          {/snippet}
           {#snippet actions()}
             {#if view !== 'error' && !deleted}
               {#if job.scheduleCron}
