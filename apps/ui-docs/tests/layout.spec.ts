@@ -223,8 +223,8 @@ for (const [i, paths] of shards(COMPONENTS, 8).entries())
   });
 
 for (const width of [1440, 390])
-  for (const [i, paths] of shards(PAGES, 8).entries())
-    test(`nothing shifts while a page loads slowly at ${width}, ${i + 1} of 8 (R-LAYOUT-11)`, async ({
+  for (const [i, paths] of shards(PAGES, 24).entries())
+    test(`nothing shifts while a page loads slowly at ${width}, ${i + 1} of 24 (R-LAYOUT-11)`, async ({
       browser,
       baseURL
     }) => {
@@ -241,6 +241,7 @@ for (const width of [1440, 390])
         for (const pause of await page.getByRole('button', { name: 'Pause the demo' }).all())
           await pause.click();
         await page.waitForTimeout(150);
+        await settled(page);
         const fresh = await page.evaluate(
           (known) => {
             const kinds = new Set(known);
