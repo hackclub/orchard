@@ -8,12 +8,12 @@ Read and measured on 2026-12-30 and 31. This is research: no component changed. 
 
 Orchard's parts are fine. Its screens lack an order: headers take the first third, equal cards compete, and values sit there without a scale. The screens that people find calm and dense do the same few things, and so should we.
 
-1. **One grid.** 12 columns with 16 between them, and five allowed splits. Today the side column starts at three different places.
-2. **Data starts within 160 px of the top.** The title is a plain row, not a card. App, Observe starts at 318 today.
+1. **One grid.** 12 columns with 16 between them, at most 1344 wide, and five allowed splits. Today the side column starts at three different places.
+2. **Data starts within 160 px of the top**, or 200 under a second row of tabs. The title is a plain row, not a card. App, Observe starts at 318 today.
 3. **One thing leads.** One hero value at 32 px or one main list. Everything else is 20 px or less.
-4. **Rows for collections, cards for units.** 40 px rows, or 32 in a compact mode.
+4. **Rows for collections, cards for units.** Orchard's own list view of Your apps is the closest thing we have to the target, so the overview pattern is built on it.
 5. **A number gets a scale.** A limit makes it a meter, time makes it a line, three of a kind make it bars, and past states make it a strip.
-6. **Colour means something is wrong or changing.** Healthy things stay quiet, and a healthy screen has less than 2% of its pixels coloured.
+6. **Colour means something is wrong or changing.** Healthy things keep a small dot and a quiet grey word, and a healthy screen has less than 2% of its pixels coloured.
 
 The full rules are [C-1 to C-12](#rules), the sizes are [below them](#sizes), and [five patterns](#patterns) show them drawn. [Which screens break this](#which-screens-break-this) goes through ours.
 
@@ -100,37 +100,44 @@ Apple's [charting guidance](https://developer.apple.com/design/human-interface-g
 
 - 897 separate Hacker News comments from 115 searches and 5 whole threads, read and coded by hand by one reader. Long comments were read as an excerpt around the search words.
 - 9 open pages by designers and publications, and public GitHub issues.
-- **Agree** and **disagree** count comments that take that side. The rest of what was read was neutral or off topic, so the columns don't add up.
+- A second, separate search on 2026-12-31 for each place that isn't Hacker News: 20 posts on X, public Bluesky threads, the 50 top comments of one Lemmy thread, Mobbin's own study, critiques of Dribbble, design blogs, and pages that quote Reddit. They're in the **Elsewhere** column as agree / disagree and in [their own table](#outside-hacker-news).
+- **Agree** and **disagree** count Hacker News comments that take that side. The rest of what was read was neutral or off topic, so the columns don't add up.
 - **Leading** marks a theme whose searches already contained the complaint. Such a row shows that the complaint keeps coming back in separate threads, not how many people share it.
 - Hacker News leans toward developers on desktops. That is close to orchard's audience, but it isn't designers, and people post to complain more than to praise.
-- Every quote in the first two tables below was matched word for word against its source on 2026-12-31. "…" marks a cut.
+- Every quote was matched word for word against its source on 2026-12-31. "…" marks a cut.
 
 ### Themes by weight
 
-| Theme                                          | Agree | Disagree | Threads | Leading | What it means for orchard                                          |
-| ---------------------------------------------- | ----- | -------- | ------- | ------- | ------------------------------------------------------------------ |
-| Too much whitespace, too little on screen      | 38    | 2        | 37      | Yes     | Density is wanted. Spend height on rows, not on headers            |
-| Icons without labels, hidden controls          | 33    | 2        | 34      | Yes     | Words on every action except the seven in R-PICK-28                |
-| Low-contrast grey text                         | 19    | 0        | 19      | Yes     | Make text quieter by size and weight first; muted text keeps 4.5:1 |
-| Translucency hurts legibility (Liquid Glass)   | 19    | 6        | 19      | Partly  | Glass on chrome only, never under data                             |
-| Redesigns that move things                     | 19    | 9        | 13      | Partly  | Change composition once, in one release, and keep places           |
-| Slow screens (Jira most of all)                | 15    | 0        | 13      | Yes     | Speed counts as design. Density that costs load time loses         |
-| Linear is fast, polished, good with a keyboard | 14    | 3        | 17      | Partly  | Copy its restraint and speed, not its colours                      |
-| shadcn sites all look the same                 | 12    | 6        | 14      | Partly  | Defaults make sameness: four equal tiles over a chart is the tell  |
-| Material is good overall                       | 10    | 10       | 20      | Yes     | Split. The good part is coherence, the bad part is size on desktop |
-| Dashboards show data with no order             | 10    | 5        | 13      | Partly  | The complaint is missing priority, not the amount of data          |
-| System Settings and App Store Connect are bad  | 10    | 0        | 9       | Yes     | Keep a label within reach of its control                           |
-| Everything is a card                           | 9     | 4        | 13      | Partly  | Cards for units, rows for collections                              |
-| Material looks generic                         | 6     | 0        | 6       | Yes     | One recognisable trait beats a full default kit                    |
-| Coolify's interface is clunky or confusing     | 5     | 1        | 6       | Partly  | Name things as people do: "app", not "destination"                 |
-| Carbon is too corporate                        | 2     | 5        | 5       | No      | Not supported here. More people spoke well of it                   |
-| Dashboards use too much colour                 | 2     | 3        | 5       | Yes     | Not supported here. Some want more colour                          |
+Sorted by agreement on Hacker News and elsewhere together.
 
-Three beliefs we started with did not hold:
+| Theme                                          | Agree | Disagree | Elsewhere | Threads | Leading | What it means for orchard                                                                   |
+| ---------------------------------------------- | ----- | -------- | --------- | ------- | ------- | ------------------------------------------------------------------------------------------- |
+| Too much whitespace, too little on screen      | 38    | 2        | 9 / 4     | 37      | Yes     | Density is wanted. Spend height on rows, not on headers, and keep space between groups      |
+| Icons without labels, hidden controls          | 33    | 2        | none      | 34      | Yes     | Words on every action except the seven in R-PICK-28                                         |
+| Low-contrast grey text                         | 19    | 0        | 2 / 0     | 19      | Yes     | Make text quieter by size and weight first; muted text keeps 4.5:1                          |
+| Translucency hurts legibility (Liquid Glass)   | 19    | 6        | none      | 19      | Partly  | Glass on chrome only, never under data                                                      |
+| Redesigns that move things                     | 19    | 9        | none      | 13      | Partly  | Change composition once, in one release, and keep places                                    |
+| Slow screens (Jira most of all)                | 15    | 0        | 1 / 0     | 13      | Yes     | Speed counts as design. Density that costs load time loses                                  |
+| shadcn sites all look the same                 | 12    | 6        | 4 / 2     | 14      | Partly  | Defaults make sameness: four equal tiles over a chart is the tell. The strongest theme on X |
+| Linear is fast, polished, good with a keyboard | 14    | 3        | 1 / 0     | 17      | Partly  | Copy its restraint and speed, not its colours                                               |
+| Dashboards show data with no order             | 10    | 5        | 4 / 1     | 13      | Partly  | Missing priority first, then amount. Fewer values, each with a scale                        |
+| Material is good overall                       | 10    | 10       | split     | 20      | Yes     | Split. The good part is coherence, the bad part is size on desktop                          |
+| System Settings and App Store Connect are bad  | 10    | 0        | none      | 9       | Yes     | Keep a label within reach of its control                                                    |
+| Everything is a card                           | 9     | 4        | none      | 13      | Partly  | Cards for units, rows for collections                                                       |
+| Coolify's interface is clunky or confusing     | 5     | 1        | 3 / 0     | 6       | Partly  | Name things as people do: "app", not "destination"                                          |
+| Material looks generic                         | 6     | 0        | none      | 6       | Yes     | One recognisable trait beats a full default kit                                             |
+| Dashboards use too much colour                 | 2     | 3        | none      | 5       | Yes     | Not supported here. Some want more colour                                                   |
+| Carbon is too corporate                        | 2     | 5        | 0 / 1     | 5       | No      | Not supported here. More people spoke well of it                                            |
 
-- **"Linear's density is loved."** People praise its speed, polish and keyboard use. We found no comment that praised the density itself. That claim comes from Linear and from design essays.
-- **"Carbon is too corporate."** Mentioned, but outweighed.
-- **"Too many numbers is the problem."** Dense tools were praised in the same threads. What people object to is numbers with no order and no context.
+"None" means that the second search found no post we could open and quote. It doesn't mean that nobody says it.
+
+Adding the other places moved three things. Sameness of shadcn sites went up one place, past praise for Linear. The case against whitespace stays first but is less one-sided: outside Hacker News 9 agree and 4 defend the space. And "too many numbers" has real support on X, which it didn't have on Hacker News.
+
+Three beliefs we started with, and how they held:
+
+- **"Linear's density is loved."** Not on Hacker News, where people praise its speed, polish and keyboard use, and not on X or Bluesky. Design blogs do praise it: "Linear shows a lot of information without feeling cluttered." So it's a view held by designers who write, not one we found among users.
+- **"Carbon is too corporate."** Outweighed on Hacker News, 2 against 5. Elsewhere we found no post for it and one kind word against it. [One catalogue](https://designsystems.one/design-systems/carbon-design) calls its identity "intentionally enterprise", as a description. This stays open, since the design blogs that may say it refused our requests.
+- **"Too many numbers is the problem."** Not on Hacker News, where dense tools were praised in the same threads and people object to numbers with no order. Elsewhere it's split: two people on X and Mobbin's study ask for fewer, one design blog says "density is the feature". Our rules serve both: at most three values in a card, each with a scale.
 
 ### Praise
 
@@ -186,6 +193,33 @@ Three beliefs we started with did not hold:
 | Corporate   | Carbon            | "as far as boring enterprisey design systems go I find it criminally underused right now."                                                                   | [HN, 2023](https://news.ycombinator.com/item?id=36079429)                                                        |
 | Corners     | Fluent            | "1px borders with huge corner radii that ended up looking “cut off” on standard corporate monitors"                                                          | [HN, 2026](https://news.ycombinator.com/item?id=49224383)                                                        |
 
+### Outside Hacker News
+
+| Where                | Theme                | Quote                                                                                                           | Source                                                                                                             |
+| -------------------- | -------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| X                    | Sameness             | "all websites started to look the same", about shadcn                                                           | [Dhravya Shah, 2023](https://x.com/DhravyaShah/status/1740101355673698659)                                         |
+| X                    | Sameness             | "Many of them look the same. Or worse - they look broken."                                                      | [Matt Wierzbicki, 2026](https://x.com/matsugfx/status/2024494780353531907)                                         |
+| X                    | Sameness, against    | "Do all shadcn/ui apps look the same? No. They don't have to."                                                  | [shadcn, 2024](https://x.com/shadcn/status/1849934533111709875)                                                    |
+| X                    | Too many numbers     | "Too many panels and engineers stop reading the dashboard entirely."                                            | [Willie, 2026](https://x.com/willie_sre/status/2052085670764556577)                                                |
+| X                    | Too many numbers     | "The fewer the number of numbers you look at the better."                                                       | [Maximilian Fleitmann, 2022](https://x.com/maxfleit/status/1555206944788336640)                                    |
+| X                    | Slow                 | "The new Vercel dashboard UI looks good, but I miss the speed of the old UI."                                   | [Ranjith, 2026](https://x.com/MakeDesignPop/status/2014588064958677420)                                            |
+| X                    | Linear               | "In many ways it's great – fast, pretty design, slick animations, etc.", before a complaint about accessibility | [Devon Govett, 2024](https://x.com/devongovett/status/1850278001747112395)                                         |
+| X                    | Grafana, praise      | "Using beautiful Grafana dashboards for everything internally, so much nicer than Tensorboard."                 | [Alexander Long, 2025](https://x.com/_AlexanderLong/status/1939552062301442469)                                    |
+| X                    | Coolify              | "People have been asking for a UI update for over two years."                                                   | [Coolify itself, 2026](https://x.com/coolifyio/status/2087512759239877002)                                         |
+| Bluesky              | Whitespace           | "modern apps have all cargo culted better-looking but functionally worse low information density UIs"           | [jacob.gold, 2024](https://bsky.app/profile/jacob.gold/post/3lcvjkigwv22q)                                         |
+| Bluesky              | Density              | "Not high density, high comprehension."                                                                         | [oyin.bo, 2024, in reply](https://bsky.app/profile/oyin.bo/post/3lcvkinszr226)                                     |
+| Lemmy                | Whitespace           | "My main complaint is the amount of padding everything has", about Material You                                 | [Lemmy, 2023](https://lemmy.ml/comment/1014884)                                                                    |
+| Lemmy                | Whitespace, contrast | "so much padding everywhere, and so little contrast"                                                            | [Lemmy, 2023](https://lemmy.world/comment/585257)                                                                  |
+| Reddit, second-hand  | Whitespace           | "The most common complaint? Wasted screen space.", a reporter on Reddit's own new layout                        | [PiunikaWeb, 2025](https://piunikaweb.com/2025/10/08/redditors-slam-new-desktop-ui-experiment-wasted-space/)       |
+| Reddit, second-hand  | No order             | "Numbers with nothing to compare them to", from an agency's list drawn from Reddit, clients and audits          | [Eleken](https://www.eleken.co/blog-posts/admin-dashboard-ui)                                                      |
+| Mobbin               | Amount               | "Most dashboards show you the data. The best ones almost protect you from it.", after 2,108 dashboards          | [Mobbin, 2026](https://mobbin.com/blog/what-good-dashboard-design-looks-like)                                      |
+| Dribbble, a critique | Empty states         | "Almost none of them show what that dashboard looks like when the user is new and has no data yet."             | [Vandelay Design](https://www.vandelaydesign.com/dribbble-real-design-work/)                                       |
+| Design blog          | Linear               | "Linear shows a lot of information without feeling cluttered."                                                  | [Blake Crosley](https://blakecrosley.com/guides/design/linear)                                                     |
+| Design blog          | Density              | "On a dashboard, density is the feature."                                                                       | [Joe Chiang](https://joechiang.com/blog/why-most-dashboards-fail)                                                  |
+| Developer blog       | Coolify              | "Managing complex setups can feel clunky."                                                                      | [dev.to](https://dev.to/ameistad/self-hosted-deployment-tools-compared-coolify-dokploy-kamal-dokku-and-haloy-2npd) |
+
+The numbers here are small, so they can support or weaken a theme but not rank one.
+
 ### What the maintainers' issues say
 
 - **Carbon has no layout guidance and says so.** Its v12 plan states that teams "lack layout-level guidance, leading to inconsistent density decisions, ad hoc page structures" ([carbon #22750](https://github.com/carbon-design-system/carbon/issues/22750), July 2026). A component library alone doesn't produce composed screens. Orchard is at the same point.
@@ -196,9 +230,16 @@ Three beliefs we started with did not hold:
 
 ### Not read
 
-- **Reddit**, including r/web_design, r/UXDesign, r/webdev, r/sysadmin and r/selfhosted. It refused our requests, and reading it through an outside archive was blocked too. This is the largest gap, r/selfhosted most of all.
-- **X, Bluesky, Mobbin and Dribbble.** One search turned up no post we could open and quote, and X, Mobbin and Dribbble show little without an account. Designers are under-represented as a result.
-- **Polaris, Atlassian's own design system and Height**: too little opinion found for a verdict. Geist, Raycast, Arc, Things 3, Render and Fly.io rest on one or two comments each.
+| Place                             | What was tried                                                                                                                | What came of it                                                                                                                                  |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Reddit                            | Direct requests, which it refused. Then ordinary searches for pages that quote its threads, also for r/selfhosted on Coolify  | Two pages that quote or sum it up, and neither links its threads. No thread was read, and we didn't go around the block. This is the largest gap |
+| X                                 | Searches for Linear, Carbon, shadcn, Vercel, Grafana, Coolify and dashboards, then each post through X's public embed service | 20 posts. Nobody praised Linear's density or called Carbon corporate. Replies can't be read this way                                             |
+| Bluesky                           | Public post pages found by search. Its own search refused us                                                                  | One density thread and one post on shadcn. Nothing usable on Linear's density, Carbon or Liquid Glass                                            |
+| Mobbin                            | Its blog and open pages                                                                                                       | One study. It publishes no comments by users                                                                                                     |
+| Dribbble                          | Three dashboard shots, its stories and critiques of it elsewhere                                                              | The shot pages came back empty, so no comments under shots were read                                                                             |
+| Medium and two design collections | Carbon reviews                                                                                                                | Refused. Search excerpts exist, and they aren't quoted here                                                                                      |
+
+Too little opinion was found for a verdict on Polaris, Atlassian's own design system and Height. Geist, Raycast, Arc, Things 3, Render and Fly.io rest on one or two comments each.
 
 ## Composition
 
@@ -215,7 +256,7 @@ What separates the screens that work from the ones that don't.
 | Question                          | Shape                                | Size                              | Seen in                       |
 | --------------------------------- | ------------------------------------ | --------------------------------- | ----------------------------- |
 | How close to the limit is it?     | Meter under the value                | 4 high, full width                | Coolify, orchard's Nodes      |
-| Is it going up?                   | Sparkline beside the value           | 24 high in a row, 32 in a strip   | Coolify, App Store Connect    |
+| Is it going up?                   | Sparkline beside the value           | 24 high, 16 in a 32 px row        | Coolify, App Store Connect    |
 | Which one is the largest?         | Grey bar behind the row or in a cell | row height, or 64 by 4            | Vercel, Railway, Coolify      |
 | What is it made of?               | One proportion bar                   | 8 to 12 high                      | Railway usage, GitHub Pulse   |
 | Has it been fine?                 | Strip of equal ticks                 | 24 high, 5 wide, 3 apart          | Vercel status, orchard's Jobs |
@@ -234,20 +275,20 @@ What separates the screens that work from the ones that don't.
 
 The evidence column says where a rule comes from. "Ours" is a judgement that the research supports but didn't measure.
 
-| Rule                               | Value                                                                                                                                                                                         | Evidence                                              |
-| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| **C-1** One grid                   | 12 columns, 16 between, inside the page gutter. Splits: 12, 8+4, 6+6, 4+4+4 and 5+7. Settings use 3+7 with 2 left empty. One left edge on every page                                          | Atlassian (12 and 16); the splits are ours            |
-| **C-2** Data first                 | The first row, chart or value starts at most 160 px from the top of the app. Title and actions share one row of 32, then tabs. No card around a title                                         | Whitespace is the top complaint; 160 is ours          |
-| **C-3** One hero                   | Exactly one per screen: a 32 px value with its chart, or the main list. It takes 7 or more columns, or it's the only value at 32. When something is failing, the failure is the hero          | Railway usage, Stocks, App Store Connect              |
-| **C-4** A value outranks its label | A value is larger or heavier than its label. The unit is 13 or smaller and muted                                                                                                              | Apple's charting guidance, Coolify (20 over 11)       |
-| **C-5** Rows for collections       | Anything that can grow is a list or a table in one container. A card holds one unit with at least two facts or a chart. Four equal tiles never open a page                                    | GitHub, Linear, Coolify's own rules; "cards in cards" |
-| **C-6** Numbers become shapes      | See [the thresholds](#when-a-number-becomes-a-shape)                                                                                                                                          | Vercel, Coolify, Railway                              |
-| **C-7** Rows show activity         | A row for something that runs carries a shape of what it's doing: a sparkline, a bar or a strip                                                                                               | Railway traces; missing in Render and Fly             |
-| **C-8** A fact appears once        | One place, one unit. A count that only repeats the length of a list below it goes. So does a column that says the same in every row                                                           | Fly, Coolify's environment table                      |
-| **C-9** Colour marks exceptions    | Under 2% of pixels coloured on a healthy screen. Status hues for status only. Meters are neutral until 70% (disk 80%), then amber, and red from 90%. No normal series in red. News is neutral | Measured share; Coolify's thresholds                  |
-| **C-10** Peers share baselines     | Cards in one row have the same header height, so charts start at the same y. A header never wraps: shorten the text                                                                           | Ours, from Database, Observe                          |
-| **C-11** One title size            | 24/32 on every page                                                                                                                                                                           | Linear and Coolify 24                                 |
-| **C-12** Nothing is cut            | A table drops its least useful column before it cuts one                                                                                                                                      | R-MEASURE-17                                          |
+| Rule                               | Value                                                                                                                                                                                                                                                                                                                                                                                                              | Evidence                                                                  |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| **C-1** One grid                   | 12 columns, 16 between, inside the page gutter, at most 1344 wide and centred beyond that. Splits: 12, 8+4, 6+6, 4+4+4 and 5+7. Settings use 3+7 with 2 left empty. One left edge on every page                                                                                                                                                                                                                    | Atlassian (12 and 16), 1344 is our widest page today; the splits are ours |
+| **C-2** Data first                 | The first row, chart or value starts at most 160 px from the top of the app, or 200 when the page has a second row of tabs. Title and actions share one row of 32, then tabs. No card around a title                                                                                                                                                                                                               | Whitespace is the top complaint; 160 and 200 are ours                     |
+| **C-3** One hero                   | Exactly one per screen: a 32 px value with its chart, the main list, or the chosen item beside its list. It takes 7 or more columns, and no other value is 32. When something is failing, the failure comes first. Settings and forms have no hero                                                                                                                                                                 | Railway usage, Stocks, App Store Connect                                  |
+| **C-4** A value outranks its label | A value is larger or heavier than its label. The unit is 13 or smaller and muted                                                                                                                                                                                                                                                                                                                                   | Apple's charting guidance, Coolify (20 over 11)                           |
+| **C-5** Rows for collections       | Anything that can grow is a list or a table in one container. A card holds one unit with at least two facts or a chart. Four equal tiles never open a page                                                                                                                                                                                                                                                         | GitHub, Linear, Coolify's own rules; "cards in cards"                     |
+| **C-6** Numbers become shapes      | See [the thresholds](#when-a-number-becomes-a-shape)                                                                                                                                                                                                                                                                                                                                                               | Vercel, Coolify, Railway                                                  |
+| **C-7** Rows show activity         | A row for something that runs carries a shape of what it's doing: a sparkline, a bar or a strip                                                                                                                                                                                                                                                                                                                    | Railway traces; missing in Render and Fly                                 |
+| **C-8** A fact appears once        | One place, one unit. A count that only repeats the length of a list below it goes. So does a column that says the same in every row. Three repeats are allowed: an alert that adds the cause and an action, a group header that sums up rows it can hide, and a chosen row in its own detail                                                                                                                       | Fly, Coolify's environment table; the exceptions are ours                 |
+| **C-9** Colour marks exceptions    | Under 2% of pixels coloured on a healthy screen. Every state has a word: muted when healthy, in the status hue when not. Meters are neutral until 70% (disk 80%), then amber, and red from 90%. A chart with one series is neutral. Series that are a status take the status hue, or grey when normal. Unlike series side by side keep today's fixed colours. News is neutral, and a switch that is on stays green | Measured share; Coolify's thresholds; R-COLOR-6                           |
+| **C-10** Peers share baselines     | Cards in one row have the same header height, so charts start at the same y. A header never wraps: shorten the text                                                                                                                                                                                                                                                                                                | Ours, from Database, Observe                                              |
+| **C-11** One title size            | 24/32 on every page                                                                                                                                                                                                                                                                                                                                                                                                | Linear and Coolify 24                                                     |
+| **C-12** Nothing is cut            | A table drops its least useful column before it cuts one                                                                                                                                                                                                                                                                                                                                                           | R-MEASURE-17                                                              |
 
 ### Sizes
 
@@ -260,38 +301,40 @@ The evidence column says where a rule comes from. "Ours" is a judgement that the
 | 768 to 1023  | 6       | 16      | 24     | 6, 3+3. The side column moves under the main one |
 | Under 768    | 1       | 16      | 16     | Hero, then what supports it, then lists          |
 
-At 1440 with the sidebar open, the content is 1104 wide and one column is 77. An 8+4 split is 731 and 357.
+At 1440 with the sidebar open, the content is 1104 wide and one column is 77. An 8+4 split is 731 and 357. The grid stops growing at 1344, where a column is 97; on a wider window it sits centred with equal space at both sides, as our widest pages do today. Running text and forms inside it stay at 768 or less.
 
 **Density**
 
-| Part                 | Comfortable, default | Compact  | Touch      |
-| -------------------- | -------------------- | -------- | ---------- |
-| Table row            | 40                   | 32       | 44 or more |
-| Table header         | 40                   | 32       | 44         |
-| List row             | 48                   | 36       | 48         |
-| Two-line row         | 56                   | 48       | 56         |
-| Menu and sidebar row | 36                   | 32       | 44         |
-| Log line             | 18                   | 18       | 18         |
-| Card padding         | 16                   | 12       | 16         |
-| Rows in 900 px       | about 18             | about 23 | n/a        |
+| Part                                | Comfortable, default | Compact  | Touch      |
+| ----------------------------------- | -------------------- | -------- | ---------- |
+| Table row                           | 40                   | 32       | 44 or more |
+| Table header                        | 40                   | 32       | 44         |
+| One-line row for an app or database | 32                   | 32       | 44         |
+| List row                            | 48                   | 36       | 48         |
+| Two-line row                        | 56                   | 48       | 56         |
+| Menu and sidebar row                | 36                   | 32       | 44         |
+| Log line                            | 18                   | 18       | 18         |
+| Card padding                        | 16                   | 12       | 16         |
+| Rows in 900 px                      | about 18             | about 23 | n/a        |
 
 - Compact changes heights and padding only. Text keeps its size, as in Carbon.
 - It's one choice per person for the whole app, set in the account menu and remembered. Touch ignores it.
+- It doesn't replace the Cards and List switch on Your apps. That one picks a view, is remembered as it is today, and stays beside the search.
 - A two-line row in compact may move its second line up beside the first, as GitHub does.
 - Row counts assume 170 px of header and margin.
 
 **Type in dense views**
 
-| Role                    | Size              | Weight   | Tone  | How often         |
-| ----------------------- | ----------------- | -------- | ----- | ----------------- |
-| Hero value              | 32/40             | Semibold | Full  | Once per screen   |
-| Page title              | 24/32             | Semibold | Full  | Once              |
-| Supporting value        | 20/28 or 17/24    | Semibold | Full  | One size per card |
-| Card title              | 13/20             | Semibold | Full  | Once per card     |
-| Row name                | 14/20             | Medium   | Full  | Once per row      |
-| Other cells, metadata   | 13/20             | Regular  | Muted |                   |
-| Second line, label, log | 12/16, logs 12/18 | Regular  | Muted |                   |
-| Axis, table header      | 11/16             | Regular  | Muted |                   |
+| Role                                  | Size                           | Weight   | Tone  | How often         |
+| ------------------------------------- | ------------------------------ | -------- | ----- | ----------------- |
+| Hero value                            | 32/40                          | Semibold | Full  | Once per screen   |
+| Page title                            | 24/32                          | Semibold | Full  | Once              |
+| Supporting value                      | 20/28 or 17/24                 | Semibold | Full  | One size per card |
+| Card title                            | 15/20                          | Semibold | Full  | Once per card     |
+| Row name                              | 14/20                          | Medium   | Full  | Once per row      |
+| Other cells, metadata                 | 13/20, or 12/16 in a 32 px row | Regular  | Muted |                   |
+| Second line, label, table header, log | 12/16, logs 12/18              | Regular  | Muted |                   |
+| Axis ticks                            | 11/16                          | Medium   | Muted |                   |
 
 Figures are tabular wherever they stack or change. Muted text keeps a contrast of 4.5:1 on every ground. Low-contrast grey was the third most common complaint, and nobody defended it.
 
@@ -311,108 +354,183 @@ Figures are tabular wherever they stack or change. Muted text keeps a contrast o
 | A count under 10 that nothing depends on | Words in a sentence: "5 users, 2 organizations"                  |
 
 - As a check on a whole screen: at least one shape for every three numbers. Orchard's Nodes page has 34 and 14 and reads calmly. App, Observe has 46 and 3 and doesn't. The ratio is ours, taken from those two.
-- The strip of four values at the top of a monitoring screen is one card with hairlines, and each value has its own line or strip. It isn't four cards.
+- No row of values above the charts that plot them. The value lives in its chart's header (C-8).
+- A setting with a limit gets the same meter as everywhere else: "2.1 GB used at peak" and a meter under the memory limit. A setting without one gets no decoration.
 - Every chart shows its current value in words beside the title, so nobody has to hover (R-CHART-13).
 - Age is relative in a row ("7 h ago"). The exact time is in the tooltip.
 
 ### Patterns
 
-All five are drawn at 1440 on the C-1 grid, with invented data. Corners, shadows and buttons are placeholders: two other tasks decide those.
+All five are drawn at 1440 on the C-1 grid, with invented data. Corners, shadows and buttons are placeholders: two other tasks decide those. No feature goes away in any of them. Each pattern lists where today's controls and facts go.
+
+Each drawing was checked against C-1 to C-12:
+
+| Pattern         | First data                    | Hero                         | Numbers / shapes | Coloured |
+| --------------- | ----------------------------- | ---------------------------- | ---------------- | -------- |
+| Overview        | 80 px                         | The list, 8 columns          | 23 / 12          | 0.4%     |
+| Resource detail | 120 px                        | Requests at 32, 8 columns    | 16 / 12          | 1.1%     |
+| List and detail | 120 px                        | The chosen deploy, 7 columns | 12 / 10          | 0.8%     |
+| Monitoring      | 188 px, with two rows of tabs | Requests at 32, 8 columns    | 16 / 7           | 1.3%     |
+| Settings        | 120 px                        | None, by C-3                 | 0 / 0            | 0.3%     |
 
 #### Overview
 
-![Overview: an alert row, then a list of apps grouped by project in 8 columns, with CPU and recent deploys in 4](assets/pattern-overview.svg)
+![Overview: an alert row, then projects that fold open to rows of apps in 8 columns, with CPU and recent builds in 4](assets/pattern-overview.svg)
 
-- The list is the hero: 8 columns, 40 px rows, grouped by project with a header row each. Nine resources fit where four fit today in the docs preview.
-- Healthy rows show a dot and a line and no word. "Crashing" and "Building" are the only status words, so they stand out.
-- What needs attention is one 56 px row above everything, with its action. It's absent when nothing is wrong.
-- On a phone the row keeps the dot, name, line and age. The side column goes underneath.
+This is today's list view with its faults fixed, in one container instead of five.
+
+- Rows go from 28 to 32 px and names from 12 to 14. All 22 resources of our five sample projects then take about 924 px, against 908 today: the gaps between projects make room for the taller rows.
+- Every row keeps a word beside its dot. "Running" and "Ready" are muted; "Crashing" and "Building" take their hue and more weight.
+- The line, the CPU value and the age each get a column, so lines can be compared down the list. Databases get a line too, which they don't have today.
+- CPU over all apps is a new, optional card. Its value is 20 px, since the list is the hero.
+- On a phone a row is 44 px and keeps the dot, icon, name, word and age. Under the name, only a failing row shows its address. A project header takes two lines, the name and then owner and counts, so neither is cut. The side column goes underneath.
+
+| Today                                  | In the pattern                                                                                                                                |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cards and List switch                  | Same place, now with words. Cards stays a view of its own, and which one opens first is still the person's last choice                        |
+| Fold a project                         | The arrow on its 44 px header. What someone folded is remembered, as today                                                                    |
+| Project icon, name, owner, counts, age | On the header, in that order                                                                                                                  |
+| "1 failing", "All running"             | On the header, as the sum of rows that may be folded away                                                                                     |
+| Add to a project, open a project       | "New" and "Open" on the header, always visible. Today they're icons that show on hover                                                        |
+| App or database icon, address          | On the row. A database says its engine there instead of "app" or "0"                                                                          |
+| Needs attention                        | The alert row on top, with the cause and "Open logs". It's absent when nothing is wrong, and it lists each failing app when there are several |
+| Recent builds                          | Side column, with the newest build and its phases first and a state word on every row                                                         |
+| Visit, Restart and the menu on a card  | Stay on cards. The list gains them too, in a "more" menu at the end of each row that is always visible                                        |
+| Search, New                            | Same place                                                                                                                                    |
 
 #### Resource detail
 
-![Resource detail: title row, tabs, a request chart in 8 columns beside CPU, memory and errors, then logs and pods](assets/pattern-detail.svg)
+![Resource detail: name, state and address in one row, eight tabs, a request chart in 8 columns beside usage, then logs and pods](assets/pattern-detail.svg)
 
-- Title, status and address share one row without a card. The first value is at 160.
+- Name, state and address share one row without a card. The first card starts at 120.
 - Requests lead with a 32 px value. CPU, memory and errors support it at 17, each with a line, and with a meter when there's a limit.
 - The log comes second. When the app is failing, the log and the chart change places.
-- Pods are rows with two meters each. Checks and deploys are strips.
+- Pods are rows with two meters each. Checks and deploys are strips, and the words above them say how many failed and when, so red is never alone.
+
+| Today                                                                             | In the pattern                                                                                             |
+| --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Breadcrumb, state, Production, address with "+4", branch, commit, age             | The title row. Under 1280 the branch, commit and age go to a second line                                   |
+| "Set up 2", Restart, Redeploy, the menu                                           | Right end of the title row                                                                                 |
+| All eight tabs                                                                    | Unchanged, in the same order                                                                               |
+| CPU, memory, errors, Details, All errors                                          | The Usage card                                                                                             |
+| Log: pod picker, Pause, Shell, Options, Full screen, filter, Wrap, Copy, Download | All in the log card's two header rows                                                                      |
+| Pods, replica stepper, checks, deploys                                            | The Pods card                                                                                              |
+| Announcements                                                                     | One neutral row at the bottom with their number and "Show all". One that affects this app moves to the top |
 
 #### List and detail
 
-![List and detail: ten two-line deploys in 5 columns, and the chosen one in 7 with its phases as one bar and its log](assets/pattern-list-detail.svg)
+![List and detail: nine two-line deploys in 5 columns, and the chosen one in 7 with its phases as one bar and its log](assets/pattern-list-detail.svg)
 
 - Use it when people compare neighbours or step through them: deploys, job runs, errors, audit entries.
+- Every row has a state word, "Live", "Done" or "Failed", and only "Live" and "Failed" are coloured.
 - The bar at the right of each row is the duration, on one scale. The slow deploy is visible without reading a digit.
-- Clone, install and build are one proportion bar, and the failed part is red.
+- Clone, install and build are one proportion bar. The failed part is red and says "Build failed".
 - Under 1024 the list fills the page, and a row opens the detail as its own page.
+
+| Today                                                | In the pattern         |
+| ---------------------------------------------------- | ---------------------- |
+| Filter by Deploys, Everything, Changes, Pods, Errors | Above the list         |
+| Author, commit, branch, age                          | On the row             |
+| Roll back, Build logs                                | In the detail's header |
 
 #### Monitoring dashboard
 
-![Monitoring: a strip of four values, one wide chart, three smaller charts and a heat strip per route](assets/pattern-monitoring.svg)
+![Monitoring: one row of controls, then requests in 8 columns beside the error rate, three smaller charts and a heat strip per route](assets/pattern-monitoring.svg)
 
-- Three levels: a 72 px strip that answers "is it fine", one wide chart that leads, three equal charts for the causes.
-- Here the wide chart is the hero, so no value goes above 20.
+- Two levels: requests beside the error rate answer "is it fine", and three equal charts show the causes.
+- Requests are the hero at 32 px. Every other value is 20, in its own chart's header. There's no strip of values on top, because it would say each of them twice.
+- Normal traffic is grey. Only 4xx and 5xx have a hue, and the legend names each with its value.
+- The heat strip counts errors at the right of each row and says what darker means.
 - One time range for the page and one shared cross-hair ([metrics.md](metrics.md)). Deploys are dotted lines across every chart.
-- Normal traffic is grey. Only 4xx and 5xx have a hue.
+
+**The chart-type control** is one quiet button in each chart's header, always visible, 28 px high. It says the current type and opens a menu with an icon and a word for each. One labelled button is quieter than the three icons there now, and nobody has to find it by hovering. On touch it's the same button with a 44 px target, and the menu opens as a sheet. Each chart keeps its own choice, as today.
+
+| Today                                                                  | In the pattern                                                               |
+| ---------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Metrics, Logs, Requests, Errors, Events                                | Second row of tabs                                                           |
+| Total or By pod, time range with its steps, Zoom out, Pause, Copy link | Same row, at the right                                                       |
+| Folding groups                                                         | "Traffic and errors" and "Response and resources"                            |
+| Line, Area, Bars per chart                                             | The labelled button                                                          |
+| Add note, CSV, image, link                                             | The "more" menu beside it                                                    |
+| "Measured at Traefik" behind an info icon                              | Written at the right of the group title                                      |
+| Average, minimum, maximum, now per series                              | "Now" in the legend. The full table is in the full-size view, one click away |
 
 #### Settings
 
 ![Settings: a 3 column list of sections and a 7 column stack of grouped cards](assets/pattern-settings.svg)
 
 - Sections at the left in 3 columns, groups in 7. The remaining 2 stay empty so that a label is never far from its control, the main complaint about Apple's System Settings.
-- Rows of 56, label at the left, a control of 280 at the right. A setting shows what it affects when we know it: "2.1 GB used at peak" beside the memory limit.
-- No meters or charts for decoration, and no identity card on top.
+- Rows of 56, label at the left, a control of 280 at the right. A setting shows what it affects when we know it.
+- The app's title row and tabs stay on top, as on its other tabs. No identity card.
 - On a phone the section list is its own page and controls go under their labels.
+
+| Today                                            | In the pattern                         |
+| ------------------------------------------------ | -------------------------------------- |
+| Sections in groups: App, Reliability, Admin      | The list at the left                   |
+| Source with Change                               | The first card                         |
+| Build method, what was detected, the five fields | The second card                        |
+| Discard and Save                                 | The last row of the card they apply to |
 
 ### What to avoid
 
-| Avoid                                                      | Because                                                                               | Rule      |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------------- | --------- |
-| A header card, tabs, sub-tabs and a filter before any data | Whitespace is the most frequent complaint: 38 comments against 2                      | C-2       |
-| Actions shown as an unlabelled icon, or only on hover      | 33 against 2. The seven in R-PICK-28 stay, and a hidden control needs a second way in | R-PICK-28 |
-| Ranking by ever paler grey                                 | 19 against 0. Use size and weight first                                               | C-4       |
-| Glass under data                                           | 19 against 6                                                                          | none new  |
-| Changing the layout a little every month                   | 19 against 9. Move a screen once, whole                                               | none new  |
-| Four equal tiles over a chart                              | The recognisable template, and it has no focal point                                  | C-3, C-5  |
-| Equal weight for everything                                | "uncurated density … everything screams at the same volume"                           | C-3       |
-| Cards in cards                                             | 9 against 4                                                                           | C-5       |
-| Large areas of green                                       | Healthy things shout, and the one red thing is lost                                   | C-9       |
-| Smaller type to fit more                                   | No measured product does it. Lower the row instead                                    | Density   |
+| Avoid                                                      | Because                                                                                                       | Rule      |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | --------- |
+| A header card, tabs, sub-tabs and a filter before any data | Whitespace is the most frequent complaint: 38 against 2 on Hacker News, 9 against 4 elsewhere                 | C-2       |
+| Actions shown as an unlabelled icon, or only on hover      | 33 against 2. The seven in R-PICK-28 stay. A control that shows on hover must also show on focus and on touch | R-PICK-28 |
+| Ranking by ever paler grey                                 | 19 against 0. Use size and weight first                                                                       | C-4       |
+| Glass under data                                           | 19 against 6                                                                                                  | none new  |
+| Changing the layout a little every month                   | 19 against 9. Move a screen once, whole                                                                       | none new  |
+| Four equal tiles over a chart                              | The recognisable template, and it has no focal point                                                          | C-3, C-5  |
+| Equal weight for everything                                | "uncurated density … everything screams at the same volume"                                                   | C-3       |
+| Cards in cards                                             | 9 against 4                                                                                                   | C-5       |
+| Large areas of green                                       | Healthy things shout, and the one red thing is lost                                                           | C-9       |
+| A dot without a word                                       | Colour alone can't be read by everyone, and a word costs 50 px                                                | R-COLOR-6 |
+| Smaller type to fit more                                   | No measured product does it. Lower the row instead                                                            | Density   |
 
 ### Current rules that would change
 
-Nothing below has been changed. Each needs a yes before someone builds it.
+Nothing below has been changed. Each needs a yes before someone builds it. Every value above was compared with [DESIGN.md](../DESIGN.md) and [rules.md](../docs/rules.md); these are the ones that differ.
 
-| Where                               | Today                                        | Proposed                                                                                  |
-| ----------------------------------- | -------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| R-TEXT-1, R-TEXT-2                  | 32 on top-level pages, 24 on details         | 24 on every page. 32 is kept for the hero value                                           |
-| R-MEASURE-3, R-LAYOUT-3             | Card padding 12                              | 16 comfortable, 12 compact. Keeping 12 for both also works with every rule here           |
-| R-MEASURE-4, R-SPACE-3              | One set of row heights                       | A compact set beside it                                                                   |
-| R-MEASURE-10                        | Card grid that fills with 240 px columns     | Only for up to 8 units with a picture or a chart. Pages use the C-1 splits                |
-| The dashboard sample in `AGENTS.md` | Four equal metrics in one card, then a chart | The monitoring strip, with a shape per value. Agents copy this sample, so it matters most |
+| Where                               | Today                                                                                  | Proposed                                                                                                                                                      |
+| ----------------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| R-TEXT-1, R-TEXT-2                  | 32 on top-level pages, 24 on details                                                   | 24 on every page. 32 is kept for the hero value                                                                                                               |
+| R-TEXT-7                            | Code at 13/20                                                                          | Log lines at 12/18, as the log already draws them                                                                                                             |
+| R-TEXT-12                           | At most 3 styles in one card                                                           | The same, with axis ticks and the hero value not counted                                                                                                      |
+| R-MEASURE-3, R-LAYOUT-3             | Card padding 12                                                                        | 16 comfortable, 12 compact. Keeping 12 for both also works with every rule here                                                                               |
+| R-CHART-14                          | Axis labels start at the card padding, 12                                              | They follow the padding, so 16 if the row above is accepted                                                                                                   |
+| R-MEASURE-4, R-SPACE-3              | One set of row heights: 36, 40, 48, 56                                                 | A compact set beside it, and a new 32 px one-line row for apps and databases. Today's list view uses 28, which no rule allows                                 |
+| R-MEASURE-8                         | Content 768 for settings, 1024 by default, 1344 for tables and logs                    | One grid up to 1344 for every page in the app. Settings use 10 of 12 columns, 917 at 1440. 768 stays for docs, running text and forms on their own. 1024 goes |
+| R-MEASURE-10                        | Card grid that fills with 240 px columns                                               | Only for up to 8 units with a picture or a chart, and the Cards view of Your apps. Pages use the C-1 splits                                                   |
+| R-GAP-12                            | 32 from page title to first content                                                    | 16                                                                                                                                                            |
+| R-CHART-1, R-CHART-2, R-CHART-3     | Series take fixed colours in order, so a single series is blue, and CPU is always blue | A single series is neutral. A status series takes its status hue, or grey when normal. The order stays for two or more unlike series                          |
+| R-CHART-15                          | Sparkline 24                                                                           | 24, and 16 inside a 32 px row. 160 and 280 stay                                                                                                               |
+| The dashboard sample in `AGENTS.md` | Four equal metrics in one card, then a chart                                           | One chart that leads with its value at 32, beside a card of three values that each have a meter or a line. Agents copy this sample, so it matters most        |
 
-Suggested order: the shared page header (C-2, C-11) first, since it fixes the most screens at once. Then the grid (C-1), then Your apps, App overview and Observe, and compact mode last.
+These were compared and stay as they are: card titles at 15/20 (R-TEXT-5), a word with every state (R-COLOR-6), gaps of 16 and 24 (R-GAP-10, R-GAP-11), full-width dividers (R-MEASURE-15) and icon-only buttons (R-PICK-28).
+
+Suggested order: the shared page header (C-2, C-11) first, since it fixes the most screens at once. Then the list view of Your apps, which is close already, then the grid (C-1), App overview and Observe, and compact mode last.
 
 ## Which screens break this
 
 All shots are 1440 by 900 in the light theme, from orchard's mock data and the docs app on 2026-12-31. First data is how far the first row, chart or value sits from the top of the app. Numbers are values on the first screen, axis ticks and table cells included, ages and log lines left out; shapes are charts, meters, bars and strips. Blue marks match the numbers below each picture. Clipping, depth and button alignment belong to two other tasks; they're listed here only where they break composition.
 
-| Screen                                                                | First data | Numbers / shapes     | What breaks                                                            | Rules         |
-| --------------------------------------------------------------------- | ---------- | -------------------- | ---------------------------------------------------------------------- | ------------- |
-| App, Observe                                                          | 318 px     | 46 / 3               | Value smaller than its title, 20 table figures under 2 charts          | C-2, C-4, C-6 |
-| Usage, and `/screens/usage`                                           | 248 px     | 12 / 9               | Four equal tiles, no focal point, a card around the title              | C-2, C-3, C-5 |
-| Your apps, and `/screens/your-apps`                                   | 104 px     | 10 / 0               | All 11 projects and apps in cards, no activity shown, repeated status  | C-5, C-7, C-8 |
-| App, Overview, and `/screens/app`                                     | 242 px     | 10 / 4, plus the log | A healthy log is the focal point, the error rate is the smallest thing | C-3, C-9      |
-| Database, Overview                                                    | 232 px     | 10 / 7, plus the log | Same focal point problem, disk use stated three ways                   | C-3, C-8      |
-| Database, Observe                                                     | 344 px     | 39 / 6               | A wrapped header pushes one chart 32 px below its neighbours           | C-2, C-10     |
-| Admin, Overview                                                       | 360 px     | 4 / 0                | Four cards for four small numbers, a card around the title             | C-2, C-5, C-6 |
-| Jobs, and `/screens/jobs`                                             | 88 px      | 0 / 3                | A third title size and a second left edge                              | C-1, C-11     |
-| Admin, Nodes                                                          | 308 px     | 34 / 14              | Closest to the target. Only the header breaks it                       | C-2           |
-| `/screens/members`                                                    | 328 px     | 0 / 0                | The last column is cut in the preview frame                            | C-12          |
-| `/screens/database`, `/screens/logs`                                  | 260 px     | 0 / 0, plus the log  | Header card, tabs and a filter row before the first line               | C-2, C-3      |
-| `/screens/job`                                                        | 184 px     | 0 / 0                | Two half-width cards that hold one short line each                     | C-5           |
-| `/screens/project`                                                    | 360 px     | 0 / 0                | A 248 px banner above the tabs, and tabs that scroll sideways          | C-2, C-9      |
-| `/screens/org-settings`, `/screens/user-settings`, `/screens/new-app` | n/a        | 0 / 0                | A 96 px identity card repeated on every section                        | C-2           |
+| Screen                                                                | First data | Numbers / shapes     | What breaks                                                                         | Rules          |
+| --------------------------------------------------------------------- | ---------- | -------------------- | ----------------------------------------------------------------------------------- | -------------- |
+| App, Observe                                                          | 318 px     | 46 / 3               | Value smaller than its title, 20 table figures under 2 charts                       | C-2, C-4, C-6  |
+| Usage, and `/screens/usage`                                           | 248 px     | 12 / 9               | Four equal tiles, no focal point, a card around the title                           | C-2, C-3, C-5  |
+| Your apps, Cards, and `/screens/your-apps`                            | 104 px     | 14 / 4               | Every project and app in a card, one failure stated three times                     | C-5, C-8       |
+| Your apps, List                                                       | 104 px     | 19 / 9               | Close to the target. Small names, no word on healthy rows, lines that don't line up | R-COLOR-6, C-7 |
+| App, Overview, and `/screens/app`                                     | 242 px     | 10 / 4, plus the log | A healthy log is the focal point, the error rate is the smallest thing              | C-3, C-9       |
+| Database, Overview                                                    | 232 px     | 10 / 7, plus the log | Same focal point problem, disk use stated three ways                                | C-3, C-8       |
+| Database, Observe                                                     | 344 px     | 39 / 6               | A wrapped header pushes one chart 32 px below its neighbours                        | C-2, C-10      |
+| Admin, Overview                                                       | 360 px     | 4 / 0                | Four cards for four small numbers, a card around the title                          | C-2, C-5, C-6  |
+| Jobs, and `/screens/jobs`                                             | 88 px      | 0 / 3                | A third title size and a second left edge                                           | C-1, C-11      |
+| Admin, Nodes                                                          | 308 px     | 34 / 14              | Closest to the target. Only the header breaks it                                    | C-2            |
+| `/screens/members`                                                    | 328 px     | 0 / 0                | The last column is cut in the preview frame                                         | C-12           |
+| `/screens/database`, `/screens/logs`                                  | 260 px     | 0 / 0, plus the log  | Header card, tabs and a filter row before the first line                            | C-2, C-3       |
+| `/screens/job`                                                        | 184 px     | 0 / 0                | Two half-width cards that hold one short line each                                  | C-5            |
+| `/screens/project`                                                    | 360 px     | 0 / 0                | A 248 px banner above the tabs, and tabs that scroll sideways                       | C-2, C-9       |
+| `/screens/org-settings`, `/screens/user-settings`, `/screens/new-app` | n/a        | 0 / 0                | A 96 px identity card repeated on every section                                     | C-2            |
 
 `/screens/sign-in` and `/screens/setup` hold one task each and have nothing to compose; the density rules don't apply to them.
 
@@ -425,7 +543,7 @@ The same three splits recur across screens. The side column starts at x = 1110 o
 1. Three stacked rows of controls: identity card, tabs, sub-tabs with the time range. The first chart starts at 318 px, 35% down the screen.
 2. "12/s" is 13 px and its label "Requests" is 15 px. The answer is quieter than the question.
 3. Average, minimum, maximum and now for four series are 16 figures, all visible by default. Show "now" and put the rest behind the full-size view.
-4. The chart-type switch repeats in every card header, louder than the value beside it. Show it on hover and keyboard focus, and in the full-size view.
+4. Three icons for the chart type repeat in every card header, louder than the value beside them. One quiet button that says "Area" does the same job and stays visible, on touch as well.
 
 ### Usage
 
@@ -441,9 +559,21 @@ The "By project" bars are right: sorted, one hue, the name inside the bar.
 
 ![Your apps with three marked problems](assets/orchard-dashboard.webp)
 
-1. Four closed projects take 392 px, and three of them say only "All running". As 40 px rows they take 160.
-2. Six bordered cards inside a bordered tray, 104 px each, with a name, an address, a word and an age. None shows whether the app is busy.
-3. "worker, Crashing" is on screen three times: here, in its card and on the project header.
+Cards is the view that opens first.
+
+1. Four closed projects take 392 px, and three of them say only "All running". As the 44 px headers of the list view they take 176.
+2. Six bordered cards inside a bordered tray, 108 px each. The state word and the CPU line in their footers are right, and the list should have the word too.
+3. "worker, Crashing" is on screen three times: here, in its card and on the project header. The card at the right adds neither the cause nor an action.
+
+![The list view of Your apps with three marked problems](assets/orchard-dashboard-list.webp)
+
+The list view does most of what this research asks for: projects fold, a project header takes 44 px, and a row has a state, a kind, a name, an address, a CPU line with its value and an age. All 22 resources of five open projects take 908 px, where Cards spends about 740 on six. Coloured pixels fall from 3.3% to 1.9%.
+
+1. Names are 12 px, the same as everything beside them, and only a little darker. A database says "app" or "0" where an app has its address, which tells nobody anything.
+2. A healthy row has a green dot and no word, against our own R-COLOR-6. Cards has the word.
+3. The lines start at a different x in every row, because the columns for CPU and age aren't fixed. Databases have no line at all.
+
+Not marked: rows stay 28 px on touch, below our 44. On a phone the owner and the counts are cut to a few letters. Visit, Restart and the menu exist only on cards.
 
 ![The docs copy of the same screen](assets/docs-your-apps.webp)
 
@@ -503,4 +633,5 @@ In the docs preview the tray falls to one column (1), so four resources fill the
 - **Not found at all**: grid columns for Linear, Vercel, Stripe and Datadog, a dense official screen from Carbon or Radix, and pictures of Fly.io's logs, deploys and settings.
 - **Unknown scale**: Stocks, Xcode Cloud, Height and Fly.io's Postgres charts give ratios only.
 - **Phone layouts of the products** weren't measured. What we say about phones is our own.
-- **The five patterns are drawings.** Nobody has used them yet. Test the overview and the detail page with real data before building the rest.
+- **The five patterns are drawings.** Nobody has used them yet. Test the overview and the detail page with real data before building the rest. Whether databases can report CPU for a line in every row wasn't checked.
+- **Opinion outside Hacker News is thin.** [What was tried](#not-read) lists each place.
