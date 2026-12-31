@@ -144,3 +144,11 @@ export function bringFont(id: FontId) {
 		);
 	}
 }
+
+export function bringArrivedFont(id: FontId) {
+	const family = fontById(id).faces?.family;
+	const arrived = [...document.fonts].some(
+		(face) => face.family.replace(/["']/g, '') === family && face.status === 'loaded'
+	);
+	if (arrived) bringFont(id);
+}

@@ -119,6 +119,23 @@ test.describe('slow connections', () => {
 			);
 		});
 
+	test('a slow Allo is used from the next page on', async ({ page }) => {
+		await signIn();
+		await prepare(page, 'light', 1440);
+		await asShipped(page);
+		const release = await hold(page, /Allo-.*\.woff2$/);
+		await page.goto('/ysws', { waitUntil: 'domcontentloaded' });
+		await expect(page.getByText('flavortown').filter({ visible: true }).first()).toBeVisible();
+		await page.waitForTimeout(500);
+		release();
+		await page.waitForLoadState('load');
+		await page.waitForTimeout(500);
+		expect(await drawnIn(page, 'Allo')).toBe(false);
+		await page.getByRole('link', { name: 'Jobs' }).click();
+		await expect(page).toHaveURL(/\/jobs/);
+		await expect.poll(() => drawnIn(page, 'Allo')).toBe(true);
+	});
+
 	test('a slow accessibility font still arrives', async ({ page }) => {
 		await signIn();
 		await prepare(page, 'light', 1440);

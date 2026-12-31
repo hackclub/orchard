@@ -653,9 +653,9 @@ overrides and a heavy size reduction because its advance widths are half again a
 as the default.
 
 **No jump.** Allo and JetBrains Mono are `font-display: optional`: text is there from the first paint,
-and a font that comes too late waits for the next load instead of moving the page. The other typefaces
+and a font that comes too late waits for the next page instead of moving this one. The other typefaces
 are `swap`, so a font someone picked to read better always arrives. `bringFont()` loads Allo or Mono
-again when someone picks it, because a late one stays off until then. Tracking is tuned to Allo's
+again when someone picks it or opens another page, because the browser keeps a late one off until a reload. Tracking is tuned to Allo's
 optical size, so every other typeface sets its own `--track-at-*` in `fonts.ts`, one per size, and
 compact views keep it.
 
