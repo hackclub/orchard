@@ -247,7 +247,7 @@ Three-level hierarchy: **Org cap** → **Member allowance** → **Deployment req
   then extended by SSE) at 4, then the console at 8 beside `PodsList` (one `IslandPill` per pod; opening one
   morphs an `IslandSheet` over the whole card; replicas in the kit `Dropdown`) at 4. Cells in a row share one
   top and one bottom. When the first pod data of a visit shows a crash loop the console row comes first;
-  `crashOrder` in `deployment-helpers.ts` latches that order, from this visit's fresh data only, until the person leaves or opens another app, and
+  `crashOrder` in `deployment-helpers.ts` latches that order, from data no older than the query's stale time, until the person leaves or opens another app, and
   the cells render in that order so Tab follows the screen. Never reorder on a later status change. Nodes and
   other infrastructure stay hidden.
 - Problems show as one `AlertStack` line above the panels; it expands to the full list. They come from
