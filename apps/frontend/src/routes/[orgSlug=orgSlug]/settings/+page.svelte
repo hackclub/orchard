@@ -1209,7 +1209,8 @@
 					<List inset={false}>
 						{#each ['ghcr.io', 'registry.example.com'] as registry (registry)}
 							<ListRow flush title={registry} subtitle="deploy-bot">
-								{#snippet leading()}<ToneTile size={32}><Icon icon={Container} /></ToneTile>{/snippet}
+								{#snippet leading()}<ToneTile size={32}><Icon icon={Container} /></ToneTile
+									>{/snippet}
 							</ListRow>
 						{/each}
 					</List>

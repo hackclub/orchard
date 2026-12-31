@@ -790,6 +790,8 @@
     top: auto;
     z-index: auto;
     width: 100%;
+    overflow-x: clip;
+    overflow-clip-margin: var(--space-4);
   }
   .island[data-gone] {
     visibility: hidden;
