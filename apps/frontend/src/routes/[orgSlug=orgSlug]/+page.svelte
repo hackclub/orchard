@@ -80,6 +80,7 @@
 	let loading = $state(true);
 	let buildsLoading = $state(true);
 	let orgId = $state<string | null>(null);
+	let retrying = $state(false);
 	let loadError = $state<{ status: number; message: string } | null>(null);
 	let deployments = $state<DeploymentSummary[]>([]);
 	let databases = $state<DatabaseSummary[]>([]);
@@ -239,8 +240,7 @@
 		const qPending = overviewQuery.isPending;
 		untrack(() => {
 			if (qPending) {
-				// Only show loading skeleton on initial load, not background refetch
-				if (!lastDataRef) {
+				if (!lastDataRef && !loadError) {
 					loading = true;
 				}
 				return;
@@ -251,9 +251,10 @@
 				loading = false;
 				return;
 			}
-			if (!qData || qData === lastDataRef) return;
-			lastDataRef = qData;
+			if (!qData) return;
 			loadError = null;
+			if (qData === lastDataRef) return;
+			lastDataRef = qData;
 
 			syncList(deployments, qData.deployments ?? [], appliedDeployments);
 			syncList(databases, qData.databases ?? [], appliedDatabases);
@@ -634,6 +635,12 @@
 		});
 	}
 
+	async function retryOverview() {
+		retrying = true;
+		await queryClient.invalidateQueries({ queryKey: ['overview', orgSlug] });
+		retrying = false;
+	}
+
 	async function joinOrganization() {
 		if (!orgId || joiningOrg) return;
 		joiningOrg = true;
@@ -798,12 +805,7 @@
 				? "You aren't a member of this organization."
 				: loadError.message}
 		>
-			<Button
-				variant="secondary"
-				onclick={() => queryClient.invalidateQueries({ queryKey: ['overview', orgSlug] })}
-			>
-				Try again
-			</Button>
+			<Button variant="secondary" loading={retrying} onclick={retryOverview}>Try again</Button>
 		</EmptyState>
 	{:else if projectGroups.length === 0}
 		<EmptyState
