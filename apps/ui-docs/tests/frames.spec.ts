@@ -15,17 +15,38 @@ test.use({ trace: 'off', screenshot: 'off', video: 'off' });
 
 const RATE = 4;
 const TRIES = 3;
+const GAUGE = 2.7;
+const GAUGES = 8;
 const START = 110;
 const FRAME = 16;
 const LIVE = '.notifier:not(.notifier--inline)';
 
+async function gauge(page: Page) {
+  await page.evaluate(async (runs) => {
+    const frame = document.body.appendChild(document.createElement('iframe'));
+    frame.style.cssText = 'position: fixed; width: 400px; height: 400px; visibility: hidden';
+    const { body } = frame.contentDocument!;
+    body.innerHTML = '<p>Storefront deployed to production</p>'.repeat(60);
+    for (let run = 0; run < runs; run++)
+      await new Promise<void>((done) =>
+        setTimeout(() => {
+          console.timeStamp('gauge');
+          for (let i = 0; i < 12; i++) {
+            body.style.width = `${200 + i * 10}px`;
+            body.getBoundingClientRect();
+          }
+          setTimeout(done, 20);
+        })
+      );
+    frame.remove();
+  }, GAUGES);
+}
+
 async function mainWork(page: Page, press: string, wait = 900) {
-  const client = await page.context().newCDPSession(page);
   const browser = page.context().browser()!;
   await page.waitForTimeout(300);
-  await client.send('Emulation.setCPUThrottlingRate', { rate: RATE });
-  await page.waitForTimeout(300);
   await browser.startTracing(page, { categories: ['toplevel', 'devtools.timeline'] });
+  await gauge(page);
   await page.evaluate((press) => {
     setTimeout(() => {
       console.timeStamp('press');
@@ -33,28 +54,32 @@ async function mainWork(page: Page, press: string, wait = 900) {
     }, 200);
   }, press);
   await page.waitForTimeout(200 + wait);
+  await gauge(page);
   const { traceEvents } = JSON.parse(String(await browser.stopTracing())) as {
     traceEvents: TraceEvent[];
   };
-  await client.send('Emulation.setCPUThrottlingRate', { rate: 1 });
-  await client.detach();
-  const pressed = traceEvents.find(
-    ({ name, args }) => name === 'TimeStamp' && args?.data?.message === 'press'
-  )!;
-  const tasks = traceEvents
-    .filter(
-      ({ name, pid, tid, ts, dur = 0 }) =>
-        name === 'ThreadControllerImpl::RunTask' &&
-        pid === pressed.pid &&
-        tid === pressed.tid &&
-        ts + dur > pressed.ts
-    )
-    .map(({ ts, dur = 0, tdur = 0 }) => ({ at: (ts - pressed.ts) / 1000, dur, ms: tdur / 1000 }))
-    .sort((a, b) => a.at - b.at);
-  const work = tasks.filter(({ ms }) => ms > 2);
+  const marks = (message: string) =>
+    traceEvents.filter(({ name, args }) => name === 'TimeStamp' && args?.data?.message === message);
+  const [pressed] = marks('press');
+  const tasks = traceEvents.filter(
+    ({ name, pid, tid }) =>
+      name === 'ThreadControllerImpl::RunTask' && pid === pressed.pid && tid === pressed.tid
+  );
+  const around = (mark: TraceEvent) =>
+    tasks.find(({ ts, dur = 0 }) => ts <= mark.ts && ts + dur >= mark.ts)!;
+  const gauges = marks('gauge').map((mark) => around(mark).tdur! / 1000);
+  const pace = GAUGE / middle(gauges);
+  const slow = ({ tdur = 0 }: TraceEvent) => (tdur / 1000) * RATE;
+  const start = around(pressed);
+  const end = pressed.ts + wait * 1000;
   return {
-    start: tasks.find(({ at }) => at <= 0)!.ms,
-    moving: work.filter(({ at }) => at > 0).map(({ ms }) => ms)
+    start: slow(start) * pace,
+    moving: tasks
+      .filter(({ ts }) => ts > start.ts && ts < end)
+      .sort((a, b) => a.ts - b.ts)
+      .map(slow)
+      .filter((ms) => ms > 2)
+      .map((ms) => ms * pace)
   };
 }
 
