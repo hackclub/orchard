@@ -46,7 +46,10 @@ export interface StatItem {
   tone?: StatTone;
   meter?: number | null;
   trend?: readonly (number | null)[];
+  missing?: string;
 }
+
+export type StatStatus = 'ready' | 'loading' | 'error' | 'stale';
 
 export interface StatGroupProps {
   label: string;
@@ -58,8 +61,12 @@ export interface StatGroupProps {
   layout?: 'rows' | 'columns';
   items?: readonly StatItem[];
   chart?: Snippet;
-  loading?: boolean;
+  chartHeight?: number;
+  status?: StatStatus;
+  onretry?: () => void;
+  asOf?: string;
   missing?: string;
+  failed?: string;
   warnAt?: number;
   errorAt?: number;
   class?: string;

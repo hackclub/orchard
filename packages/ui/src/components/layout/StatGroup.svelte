@@ -2,8 +2,9 @@
   import ProgressTrack from '../content/ProgressTrack.svelte';
   import Skeleton from '../content/Skeleton.svelte';
   import { swap } from '../content/swap.svelte';
+  import { capacityTone } from '../data/capacity';
   import Sparkline from '../data/Sparkline.svelte';
-  import { meterTone } from './stat';
+  import Button from '../forms/Button.svelte';
   import type { StatGroupProps, StatItem, StatTone } from './types';
 
   let {
@@ -16,24 +17,34 @@
     layout = 'rows',
     items = [],
     chart = undefined,
-    loading = false,
+    chartHeight = 48,
+    status = 'ready',
+    onretry = undefined,
+    asOf = undefined,
     missing = 'No data yet',
-    warnAt = 0.7,
+    failed = undefined,
+    warnAt = 0.8,
     errorAt = 0.9,
     class: className = ''
   }: StatGroupProps = $props();
 
+  const loading = $derived(status === 'loading');
+  const broken = $derived(status === 'error');
+  const stale = $derived(status === 'stale');
   const shaped = $derived(items.some((item) => item.meter != null || item.trend));
+  const sentence = $derived(failed ?? `Couldn't load ${label.toLowerCase()}`);
+  const note = $derived(stale && asOf ? `as of ${asOf}` : detail);
 
   function toneOf(item: StatItem): StatTone {
     if (item.tone) return item.tone;
-    return item.meter == null ? 'neutral' : meterTone(item.meter, warnAt, errorAt);
+    return item.meter == null ? 'neutral' : capacityTone(item.meter, warnAt, errorAt);
   }
 </script>
 
 <div
   class="stats stats--{size} stats--{layout} {className}"
   class:stats--shaped={shaped}
+  class:stats--stale={stale}
   role="group"
   aria-label={label}
   aria-busy={loading}
@@ -42,6 +53,8 @@
     <span class="label">{label}</span>
     {#if loading}
       <Skeleton class="bone"><span class="line"><span class="value">00.0</span></span></Skeleton>
+    {:else if broken}
+      <span class="line" role="alert"><span class="none">{sentence}</span></span>
     {:else if value === null}
       <span class="line"><span class="none">{missing}</span></span>
     {:else}
@@ -50,20 +63,47 @@
         {#if unit}<span class="unit">{unit}</span>{/if}
       </span>
     {/if}
-    {#if detail && !loading && value !== null}
-      <span class="detail detail--{tone}" {@attach swap(() => detail)}>{detail}</span>
+    {#if note && !loading && !broken && value !== null}
+      <span class="detail detail--{stale ? 'neutral' : tone}" {@attach swap(() => note)}
+        >{note}</span
+      >
     {/if}
   </div>
-  {#if chart}<div class="chart">{@render chart()}</div>{/if}
+  {#if chart}
+    <div class="chart" style:min-height="{chartHeight}px">
+      {#if loading}
+        <Skeleton height="{chartHeight}px" />
+      {:else if broken}
+        {#if onretry}<Button size="sm" onclick={onretry}>Try again</Button>{/if}
+      {:else if value !== null}
+        {@render chart()}
+      {/if}
+    </div>
+  {:else if broken && onretry}
+    <div class="retry"><Button size="sm" onclick={onretry}>Try again</Button></div>
+  {/if}
   {#if items.length}
     <dl class="items">
       {#each items as item (item.label)}
-        {@const state = toneOf(item)}
+        {@const state = stale ? 'neutral' : toneOf(item)}
+        {@const absent = broken || item.value === null}
         <div class="item">
           <dt class="name">{item.label}</dt>
+          <dd class="amount amount--{state}">
+            {#if loading}
+              <Skeleton><span class="figure">00.0</span></Skeleton>
+            {:else if broken}
+              <span class="none">Not available</span>
+            {:else if item.value === null}
+              <span class="none">{item.missing ?? missing}</span>
+            {:else}
+              <span class="figure" {@attach swap(() => item.value)}>{item.value}</span>
+              {#if item.unit}<span class="unit">{item.unit}</span>{/if}
+            {/if}
+          </dd>
           {#if shaped}
             <span class="shape" aria-hidden="true">
-              {#if loading || item.value === null}
+              {#if loading || absent}
                 <span></span>
               {:else if item.meter != null}
                 <ProgressTrack value={item.meter} tone={state} />
@@ -72,16 +112,6 @@
               {/if}
             </span>
           {/if}
-          <dd class="amount amount--{state}">
-            {#if loading}
-              <Skeleton><span class="figure">00.0</span></Skeleton>
-            {:else if item.value === null}
-              <span class="none">Not available</span>
-            {:else}
-              <span class="figure" {@attach swap(() => item.value)}>{item.value}</span>
-              {#if item.unit}<span class="unit">{item.unit}</span>{/if}
-            {/if}
-          </dd>
         </div>
       {/each}
     </dl>
@@ -111,10 +141,11 @@
   }
   .line {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
-    gap: var(--gap-hint);
+    gap: 0 var(--gap-hint);
     min-width: 0;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
   }
   .value {
     color: var(--text-default);
@@ -124,10 +155,17 @@
     letter-spacing: var(--track-title);
     font-variant-numeric: tabular-nums;
     --rond: var(--rond-data);
+    min-width: 0;
+    transition: color var(--fade-color) var(--curve-out);
   }
   .stats--hero .value {
-    font-size: 2rem;
-    line-height: 2.5rem;
+    font-size: var(--text-display);
+    line-height: var(--lh-display);
+    letter-spacing: var(--track-display);
+  }
+  .stats--stale .value,
+  .stats--stale .figure {
+    color: var(--text-muted);
   }
   .unit {
     color: var(--text-muted);
@@ -141,7 +179,7 @@
     line-height: var(--lh-title-2);
   }
   .stats--hero .lead .none {
-    line-height: 2.5rem;
+    line-height: var(--lh-display);
   }
   .detail {
     overflow: hidden;
@@ -163,7 +201,15 @@
     color: var(--status-error);
   }
   .chart {
+    display: grid;
+    align-items: center;
+    justify-items: stretch;
     min-width: 0;
+  }
+  .chart > :global(.button),
+  .retry > :global(*) {
+    justify-self: start;
+    width: fit-content;
   }
   .items {
     display: grid;
@@ -178,6 +224,7 @@
     display: grid;
     grid-column: 1 / -1;
     grid-template-columns: subgrid;
+    grid-auto-flow: dense;
     align-items: center;
     column-gap: var(--gap-row);
     min-height: 2rem;
@@ -193,8 +240,13 @@
   }
   .shape {
     display: block;
+    grid-column: 2;
+    grid-row: 1;
     min-width: 0;
     --track-height: 0.25rem;
+  }
+  .stats--shaped .amount {
+    grid-column: 3;
   }
   .amount {
     display: flex;
@@ -245,6 +297,26 @@
   }
   .stats--columns .shape {
     order: 2;
+  }
+  @container stats (width < 17rem) {
+    .stats--rows.stats--shaped .items {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .stats--rows.stats--shaped .item {
+      padding-block: var(--space-2);
+      row-gap: var(--space-2);
+    }
+    .stats--rows.stats--shaped .amount {
+      grid-column: 2;
+    }
+    .stats--rows .shape {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+    .stats--rows .shape:empty,
+    .stats--rows .shape:has(> span:only-child:empty) {
+      display: none;
+    }
   }
   .stats :global(.bone) {
     width: fit-content;

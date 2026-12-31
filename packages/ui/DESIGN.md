@@ -286,18 +286,18 @@ Worked examples for R-CURVE-10 and R-CURVE-11:
 | R-GAP-4 | A gap grows with every step outward         | 8 inside a group, 16 between fields, 24 between groups, 48 between sections                         |
 | R-GAP-5 | The parent sets the gap                     | `gap` on the container, no margin on children. Negative margin only for R-OPTICAL-2 and R-OPTICAL-3 |
 
-| Id       | Relationship                                                   | Gap                        |
-| -------- | -------------------------------------------------------------- | -------------------------- |
-| R-GAP-6  | Icon to label inside a control                                 | 8, or 6 in a 28 px control |
-| R-GAP-7  | Title to its own subtitle, field to its hint or error          | 4                          |
-| R-GAP-8  | Related items: buttons in a row, badges, label to field        | 8                          |
-| R-GAP-9  | Leading icon or avatar to text in a row, card title to content | 12                         |
-| R-GAP-10 | Field to field, card to card in a grid                         | 16                         |
-| R-GAP-11 | Group to group, form to its buttons                            | 24                         |
-| R-GAP-12 | Page title to first content                                    | 32                         |
-| R-GAP-13 | Section to section                                             | 48                         |
-| R-GAP-14 | Last content to the end of the page                            | 64                         |
-| R-GAP-15 | Between separate targets on touch                              | At least 12                |
+| Id       | Relationship                                                   | Gap                                                                                                                   |
+| -------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| R-GAP-6  | Icon to label inside a control                                 | 8, or 6 in a 28 px control                                                                                            |
+| R-GAP-7  | Title to its own subtitle, field to its hint or error          | 4                                                                                                                     |
+| R-GAP-8  | Related items: buttons in a row, badges, label to field        | 8                                                                                                                     |
+| R-GAP-9  | Leading icon or avatar to text in a row, card title to content | 12                                                                                                                    |
+| R-GAP-10 | Field to field, card to card in a grid                         | 16                                                                                                                    |
+| R-GAP-11 | Group to group, form to its buttons                            | 24                                                                                                                    |
+| R-GAP-12 | Page title to first content                                    | 16 on an app screen, from `PageLayout` (R-COMPOSE-13). 32 (`--gap-page-title`) on a docs or reading page, from `Page` |
+| R-GAP-13 | Section to section                                             | 48                                                                                                                    |
+| R-GAP-14 | Last content to the end of the page                            | 64                                                                                                                    |
+| R-GAP-15 | Between separate targets on touch                              | At least 12                                                                                                           |
 
 ### Sizes
 
@@ -305,14 +305,14 @@ Worked examples for R-CURVE-10 and R-CURVE-11:
 | ------------ | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | R-MEASURE-1  | Control height               | 28, 32 or 40. Default 32. On touch the target is 44 whatever the look                                                                                                                                                                                                                                                                                   |
 | R-MEASURE-2  | Control side padding         | 8 at 28, 12 at 32, 16 at 40                                                                                                                                                                                                                                                                                                                             |
-| R-MEASURE-3  | Card padding                 | 20 on all four sides, for every card (`--card-pad`), from its radius (R-INSET-3). 24 for dialogs and sheets                                                                                                                                                                                                                                             |
-| R-MEASURE-4  | Row height                   | 36 in menus and sidebars, 40 in tables, 48 in lists, 56 with two lines or a control. 44 or more on touch                                                                                                                                                                                                                                                |
+| R-MEASURE-3  | Card padding                 | 20 on all four sides, for every card (`--card-pad`), from its radius (R-INSET-3). 24 for dialogs and sheets. In a compact `PageLayout` it is 16 (R-COMPOSE-27)                                                                                                                                                                                          |
+| R-MEASURE-4  | Row height                   | 36 in menus and sidebars, 40 in tables, 48 in lists, 56 with two lines or a control. 44 or more on touch. A compact `PageLayout` uses 32, 32, 36 and 48 (R-COMPOSE-27)                                                                                                                                                                                  |
 | R-MEASURE-5  | Sidebar                      | 256 wide, 8 padding, so rows are 240. Collapsed 52, which is a 36 row plus 8 on each side                                                                                                                                                                                                                                                               |
 | R-MEASURE-6  | Top bar                      | 48 high, 32 px controls, 8 between them                                                                                                                                                                                                                                                                                                                 |
 | R-MEASURE-7  | Page gutter                  | 16 from 390, 24 from 768, 32 from 1280                                                                                                                                                                                                                                                                                                                  |
-| R-MEASURE-8  | Content width                | 768 for settings, forms and docs (`--page-narrow`), 1024 default, 1344 for tables and logs                                                                                                                                                                                                                                                              |
+| R-MEASURE-8  | Content width                | App screens use one grid up to 1344 (R-COMPOSE-1), and 768 for a form on its own (R-COMPOSE-4). Docs and reading pages keep 768 (`--page-narrow`), 1024 (`--page-default`) and 1344 (`--page-wide`) from `Page`                                                                                                                                         |
 | R-MEASURE-9  | Line length                  | At most 65ch for running text                                                                                                                                                                                                                                                                                                                           |
-| R-MEASURE-10 | Card grid                    | Columns of at least 240 with 16 between, filling the row                                                                                                                                                                                                                                                                                                |
+| R-MEASURE-10 | Card grid                    | Columns of at least 240 with 16 between, filling the row, only for up to 8 units with a picture or a chart, such as the Cards view of Your apps. Every other row of cards uses a split from R-COMPOSE-2                                                                                                                                                 |
 | R-MEASURE-11 | Icon                         | 1.15 times the text beside it, to the nearest even pixel: 12 with micro, 14 with footnote and callout, 16 with body, 18 with headline, 20, 24 and 28 with the titles. Alone in a box, 12 in 20, 16 in 28 and in controls, 20 in 40 and 44, 24 in 48, at stroke 2. Stroke 2 beside 450, 2.25 beside 550, 2.5 beside 650, on the 24 grid. Drawn by `Icon` |
 | R-MEASURE-12 | Smallest target with a mouse | 24 by 24, padded out invisibly, and targets never overlap                                                                                                                                                                                                                                                                                               |
 | R-MEASURE-13 | Row header with an icon      | 44 px tile, 32 px controls, 12 above and below, 20 at the sides: 68 high. Small: 28 px tile, 32 px controls, 8 of padding, 48 high                                                                                                                                                                                                                      |
@@ -379,14 +379,14 @@ At 1440 with the sidebar open the content is 1120 wide and a column is 79. An 8+
 
 ### Focal point
 
-| Id           | Rule                       | Number or example                                                                                                                                                                                                            |
-| ------------ | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| R-COMPOSE-7  | One hero                   | Exactly one per screen: a 32/40 value with its chart (`StatGroup size="hero"`), the main list, or the chosen item beside its list. It takes 7 or more columns and comes first in reading order. Settings and forms have none |
-| R-COMPOSE-8  | A failure comes first      | When something is failing, its alert or its log takes the first row, above the hero                                                                                                                                          |
-| R-COMPOSE-9  | A value outranks its label | The value is larger or heavier than its label. The unit is 13 or smaller and muted: "214" at 20 semibold, "/s" at 13 muted                                                                                                   |
-| R-COMPOSE-10 | One lead per group         | In a card with several values one leads at 20/28 and the others support it at 13/20, muted, each with its meter or line. A fourth value becomes a table or one chart with a legend                                           |
-| R-COMPOSE-11 | Secondary data is muted    | Ages, ids, units, counts and healthy states use `--text-muted` at regular weight. Names are medium. Only what is wrong takes a status hue                                                                                    |
-| R-COMPOSE-12 | A fact appears once        | One place, one unit. "52% of 4 GB", never "2.1 GB, 52%, 4 GB". A count that repeats the length of the list under it goes                                                                                                     |
+| Id           | Rule                       | Number or example                                                                                                                                                                                                                                                |
+| ------------ | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| R-COMPOSE-7  | One hero                   | Exactly one per screen: a 32/40 value with its chart (`StatGroup size="hero"`), the main list, or the chosen item beside its list. It takes 7 or more columns and comes first in reading order. Settings and forms have none                                     |
+| R-COMPOSE-8  | A failure comes first      | When something is failing, its alert or its log takes the first row, above the hero                                                                                                                                                                              |
+| R-COMPOSE-9  | A value outranks its label | The value is larger or heavier than its label. The unit is 13 or smaller and muted: "214" at 20 semibold, "/s" at 13 muted                                                                                                                                       |
+| R-COMPOSE-10 | One lead per group         | In a card with several values one leads at 20/28 and at most two support it at 13/20, muted, each with its meter or line: three values in all. A fourth value becomes a table or one chart with a legend. The lead is never repeated among the supporting values |
+| R-COMPOSE-11 | Secondary data is muted    | Ages, ids, units, counts and healthy states use `--text-muted` at regular weight. Names are medium. Only what is wrong takes a status hue                                                                                                                        |
+| R-COMPOSE-12 | A fact appears once        | One place, one unit. "52% of 4 GB", never "2.1 GB, 52%, 4 GB". A count that repeats the length of the list under it goes                                                                                                                                         |
 
 ### Groups and rhythm
 
@@ -394,9 +394,11 @@ At 1440 with the sidebar open the content is 1120 wide and a column is 79. An 8+
 | ------------ | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | R-COMPOSE-13 | Distance groups        | 8 inside a group, 12 from a section title to its content, 16 between cards and from the title row to the content, 24 between groups (R-GAP-8 to R-GAP-11) |
 | R-COMPOSE-14 | Peers share a baseline | Cards in one row have one header height, 28, so their charts start at the same y. A header never wraps                                                    |
-| R-COMPOSE-15 | Rows of one height     | A list uses one row height from top to bottom: 32 for a one-line resource row, 40 in a table, 48 in a list, 56 with two lines                             |
+| R-COMPOSE-15 | Rows of one height     | A list uses one row height from top to bottom: 36 for a one-line resource row (`ItemLine`, `--row-menu`), 40 in a table, 48 in a list, 56 with two lines  |
 
 ### Card or open section
+
+`Section` is a title with the content it names, as one landmark. `SectionTitle` is only the heading, for a group inside a form or a panel whose content is laid out by something else. `PageLayout` is the column of an app screen. `Page` stays for docs and reading pages, which have a 32 title and their own widths.
 
 | Id           | Use                | When                                                                                                                     |
 | ------------ | ------------------ | ------------------------------------------------------------------------------------------------------------------------ |
@@ -407,15 +409,17 @@ At 1440 with the sidebar open the content is 1120 wide and a column is 79. An 8+
 
 ### Numbers as shapes
 
-| Id           | Question                      | Shape                                                                                                                   |
-| ------------ | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| R-COMPOSE-20 | How close to the limit is it? | A meter under or beside the value, 4 high. Neutral to 70%, amber to 90%, red above (`meterTone`)                        |
-| R-COMPOSE-21 | Is it going up?               | `Sparkline` beside the value, 24 high, 16 in a 32 row                                                                   |
-| R-COMPOSE-22 | Which is the largest?         | `TopList` or `CapacityList`: bars on one scale, sorted                                                                  |
-| R-COMPOSE-23 | Has it been fine?             | A strip of equal ticks, newest at the right, grey unless one failed (`RunHistoryStrip`)                                 |
-| R-COMPOSE-24 | When does it go wrong?        | A heat strip, 18 high, one line per item, at most 5 steps of one hue (`HeatmapChart`)                                   |
-| R-COMPOSE-25 | Is it up?                     | An 8 dot and a word (`StatusBadge`). Never a dot alone                                                                  |
-| R-COMPOSE-26 | How many shapes?              | At least one shape for every three numbers on a screen. A count under 10 that nothing depends on is words in a sentence |
+A value that isn't there never looks like a calm zero. `StatGroup` has the states: loading keeps the box and shows placeholders, nothing yet says so in words ("No data yet"), a real zero is "0", a failed load says "Couldn't load" with "Try again", and a stale value turns muted with "as of 23:41". The chart's box keeps its height in all of them.
+
+| Id           | Question                      | Shape                                                                                                                                                                                               |
+| ------------ | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| R-COMPOSE-20 | How close to the limit is it? | A meter under or beside the value, 4 high. Neutral to 80%, amber to 90%, red above: `capacityTone`, the same in `StatGroup`, `Ring` and `CapacityList`. A screen whose limits differ passes its own |
+| R-COMPOSE-21 | Is it going up?               | `Sparkline` beside the value, 24 high, 16 in a 32 row                                                                                                                                               |
+| R-COMPOSE-22 | Which is the largest?         | `TopList` or `CapacityList`: bars on one scale, sorted                                                                                                                                              |
+| R-COMPOSE-23 | Has it been fine?             | A strip of equal ticks, newest at the right, grey unless one failed (`RunHistoryStrip`)                                                                                                             |
+| R-COMPOSE-24 | When does it go wrong?        | A heat strip, 18 high, one line per item, at most 5 steps of one hue (`HeatmapChart`)                                                                                                               |
+| R-COMPOSE-25 | Is it up?                     | An 8 dot and a word (`StatusBadge`). Never a dot alone                                                                                                                                              |
+| R-COMPOSE-26 | How many shapes?              | At least one shape for every three numbers on a screen. A count under 10 that nothing depends on is words in a sentence                                                                             |
 
 ### Density
 
@@ -428,28 +432,28 @@ At 1440 with the sidebar open the content is 1120 wide and a column is 79. An 8+
 | Card padding         | 20                   | 16      |
 | Log line             | 18                   | 18      |
 
-| Id           | Rule                       | Number or example                                                                                                  |
-| ------------ | -------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| R-COMPOSE-27 | One setting                | `PageLayout density="compact"`. Comfortable is the default. About 18 table rows fit in 900 px, and 23 when compact |
-| R-COMPOSE-28 | Compact keeps the type     | Heights and padding change, text keeps its size. Use R-TEXT-18 only for a view that also needs smaller type        |
-| R-COMPOSE-29 | Touch ignores it           | With a coarse pointer every row stays 44 or more                                                                   |
-| R-COMPOSE-30 | Denser never means smaller | To show more, lower the row or turn numbers into shapes. Never go under 12 for text people read                    |
+| Id           | Rule                       | Number or example                                                                                                                                                                                                                                            |
+| ------------ | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| R-COMPOSE-27 | One setting                | One choice for the whole app: `data-layout-density="compact"` on `<html>`, set from the person's remembered preference. Comfortable is the default. `PageLayout density` overrides it for one screen. About 18 table rows fit in 900 px, and 23 when compact |
+| R-COMPOSE-28 | Compact keeps the type     | Heights and padding change, text keeps its size. Use R-TEXT-18 only for a view that also needs smaller type                                                                                                                                                  |
+| R-COMPOSE-29 | Touch ignores it           | With a coarse pointer every row stays 44 or more                                                                                                                                                                                                             |
+| R-COMPOSE-30 | Denser never means smaller | To show more, lower the row or turn numbers into shapes. Never go under 12 for text people read                                                                                                                                                              |
 
 ## Type
 
 One face, Allo. Weights are 450, 550 and 650 in light, 20 less in dark. A style sets size, line height, tracking and weight together. Allo tightens big text on its own optical size axis, so tracking adds only a little. The family, the measurements and the reason for each choice are in [Typography](research/typography.md).
 
-| Id       | Style       | Size/line | Tracking | Weight   | Token             | Use for                            |
-| -------- | ----------- | --------- | -------- | -------- | ----------------- | ---------------------------------- |
-| R-TEXT-1 | Large title | 32/40     | -0.014em | Semibold | `--text-display`  | A top-level page, once             |
-| R-TEXT-2 | Title 1     | 24/32     | -0.011em | Semibold | `--text-title-1`  | A detail page                      |
-| R-TEXT-3 | Title 2     | 20/28     | -0.008em | Semibold | `--text-title-2`  | A dialog, sheet or docs section    |
-| R-TEXT-4 | Title 3     | 17/24     | -0.005em | Semibold | `--text-title-3`  | A page section                     |
-| R-TEXT-5 | Headline    | 15/20     | -0.003em | Semibold | `--text-headline` | A card title                       |
-| R-TEXT-6 | Body        | 14/20     | 0        | Regular  | `--text-body`     | Text, controls, rows               |
-| R-TEXT-7 | Callout     | 13/20     | 0        | Regular  | `--text-callout`  | Tables, second lines, code         |
-| R-TEXT-8 | Footnote    | 12/16     | 0        | Regular  | `--text-footnote` | Hints, group headers, chart labels |
-| R-TEXT-9 | Caption     | 11/16     | +0.01em  | Medium   | `--text-micro`    | Badges, key caps, axis ticks       |
+| Id       | Style       | Size/line | Tracking | Weight   | Token             | Use for                                                                                      |
+| -------- | ----------- | --------- | -------- | -------- | ----------------- | -------------------------------------------------------------------------------------------- |
+| R-TEXT-1 | Large title | 32/40     | -0.014em | Semibold | `--text-display`  | The hero value of an app screen (R-COMPOSE-7), and the title of a docs or reading page, once |
+| R-TEXT-2 | Title 1     | 24/32     | -0.011em | Semibold | `--text-title-1`  | The title of every app screen (R-COMPOSE-6)                                                  |
+| R-TEXT-3 | Title 2     | 20/28     | -0.008em | Semibold | `--text-title-2`  | A dialog, sheet or docs section                                                              |
+| R-TEXT-4 | Title 3     | 17/24     | -0.005em | Semibold | `--text-title-3`  | A page section                                                                               |
+| R-TEXT-5 | Headline    | 15/20     | -0.003em | Semibold | `--text-headline` | A card title                                                                                 |
+| R-TEXT-6 | Body        | 14/20     | 0        | Regular  | `--text-body`     | Text, controls, rows                                                                         |
+| R-TEXT-7 | Callout     | 13/20     | 0        | Regular  | `--text-callout`  | Tables, second lines, code                                                                   |
+| R-TEXT-8 | Footnote    | 12/16     | 0        | Regular  | `--text-footnote` | Hints, group headers, chart labels                                                           |
+| R-TEXT-9 | Caption     | 11/16     | +0.01em  | Medium   | `--text-micro`    | Badges, key caps, axis ticks                                                                 |
 
 | Id        | Rule                                                  | Number or example                                                                                                                                                               |
 | --------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

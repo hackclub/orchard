@@ -3,14 +3,8 @@ import { join } from 'node:path';
 import { createRawSnippet, type Component } from 'svelte';
 import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
-import {
-  Grid,
-  GridCell,
-  PageLayout,
-  Section,
-  StatGroup,
-  meterTone
-} from '../src/components/layout';
+import { Grid, GridCell, PageLayout, Section, StatGroup } from '../src/components/layout';
+import { capacityTone } from '../src/components/data/capacity';
 
 const FOLDER = join(import.meta.dirname, '..', 'src', 'components', 'layout');
 const text = (value: string) => createRawSnippet(() => ({ render: () => `<span>${value}</span>` }));
@@ -41,12 +35,32 @@ describe('layout', () => {
     const out = html(PageLayout, { density: 'compact', children: text('rows') });
     expect(out).toContain('page--compact');
     expect(out).not.toContain('data-density');
-    const compact = style('PageLayout').split('.page--compact {')[1].split('}')[0];
+    const compact = style('PageLayout').split('.page:not(.page--comfortable) {')[1].split('}')[0];
     expect(compact).toContain('--row-table: 2rem');
     expect(compact).toContain('--row-list: 2.25rem');
     expect(compact).toContain('--row-list-lg: 3rem');
+    expect(compact).toContain('--inset-card:');
+    expect(compact).toContain('--card-pad: var(--inset-card)');
     expect(compact).not.toMatch(/--text-|--lh-/);
     expect(html(PageLayout, { children: text('rows') })).not.toContain('page--compact');
+  });
+
+  it('follows the app-wide density unless the screen says otherwise', () => {
+    expect(style('PageLayout')).toContain(
+      ":global([data-layout-density='compact']) .page:not(.page--comfortable)"
+    );
+    expect(html(PageLayout, { density: 'comfortable', children: text('rows') })).toContain(
+      'page--comfortable'
+    );
+    expect(html(PageLayout, { children: text('rows') })).not.toContain('page--comfortable');
+  });
+
+  it('reaches every part that reads the card inset when compact', () => {
+    const tokens = readFileSync(join(FOLDER, '..', '..', 'tokens', 'semantic.css'), 'utf8');
+    const derived = [...tokens.matchAll(/^  (--[\w-]+): var\(--inset-card\);/gm)].map((m) => m[1]);
+    expect(derived).toEqual(['--card-pad-sm', '--card-pad']);
+    const compact = style('PageLayout').split('.page:not(.page--comfortable) {')[1].split('}')[0];
+    for (const name of derived) expect(compact).toContain(`${name}: var(--inset-card)`);
   });
 
   it('keeps touch rows at 44 or more when compact', () => {
@@ -94,11 +108,40 @@ describe('layout', () => {
     expect(html(GridCell, { span: 4, md: 6, children: text('cell') })).toMatch(/--span-md: ?6/);
   });
 
-  it('turns a meter amber from 70% and red from 90%', () => {
-    expect(meterTone(0.69)).toBe('neutral');
-    expect(meterTone(0.7)).toBe('warning');
-    expect(meterTone(0.9)).toBe('error');
-    expect(meterTone(0.8, 0.8, 0.95)).toBe('warning');
+  it('lets a long title give way before its count and its actions', () => {
+    const css = style('Section');
+    expect(css).toMatch(/\.title \{[^}]*flex: 0 1 auto;[^}]*min-width: 0/);
+    expect(css).toMatch(/\.name \{[^}]*text-overflow: ellipsis/);
+    expect(css).toMatch(/\.count \{[^}]*flex-shrink: 0/);
+    expect(css).toMatch(/\.actions \{[^}]*flex-shrink: 0/);
+    const out = html(Section, { title: 'Domains', count: 2, children: text('rows') });
+    expect(out).toMatch(/<span class="name[^"]*"[^>]*>Domains<\/span><span\s+class="count/);
+  });
+
+  it('turns a meter amber and red where rings and capacity lists do', () => {
+    const tones = (ratio: number) => {
+      const out = html(StatGroup, {
+        label: 'Memory',
+        value: '1',
+        items: [{ label: 'Disk', value: '1', meter: ratio }]
+      });
+      return out.match(/amount--(\w+)/)?.[1];
+    };
+    for (const ratio of [0.5, 0.75, 0.8, 0.89, 0.9, 1.2])
+      expect(tones(ratio)).toBe(capacityTone(ratio));
+    expect(tones(0.75)).toBe('neutral');
+    expect(tones(0.8)).toBe('warning');
+    expect(tones(0.9)).toBe('error');
+  });
+
+  it('takes a screen its own limits', () => {
+    const out = html(StatGroup, {
+      label: 'Memory',
+      value: '1',
+      warnAt: 0.75,
+      items: [{ label: 'Disk', value: '1', meter: 0.76 }]
+    });
+    expect(out).toContain('amount--warning');
   });
 
   it('leads with one value and mutes the supporting ones', () => {
@@ -118,24 +161,86 @@ describe('layout', () => {
     expect(out).toContain('amount--error');
     const css = style('StatGroup');
     expect(css).toMatch(/\.amount \{[^}]*color: var\(--text-muted\)/);
-    expect(css).toMatch(/\.stats--hero \.value \{\s*font-size: 2rem;\s*line-height: 2\.5rem/);
+    expect(css).toMatch(/\.stats--hero \.value \{\s*font-size: var\(--text-display\)/);
   });
 
-  it('never shows a zero for a value it does not have', () => {
+  it('says nothing yet in words and never shows a zero for it', () => {
     const out = html(StatGroup, {
       label: 'Requests',
       value: null,
       missing: 'No requests yet',
-      items: [{ label: 'CPU', value: null, meter: null }]
+      chart: text('plot'),
+      items: [
+        { label: 'CPU', value: null, meter: null },
+        { label: 'Errors', value: null, missing: 'No errors yet' }
+      ]
     });
     expect(out).toContain('No requests yet');
-    expect(out).toContain('Not available');
+    expect(out).toContain('No errors yet');
+    expect(out).not.toContain('Not available');
     expect(out).not.toContain('class="value');
+    expect(out).not.toContain('plot');
+    expect(out).toContain('min-height: 48px');
   });
 
-  it('says it is busy while loading', () => {
-    const out = html(StatGroup, { label: 'Memory', value: '78%', loading: true });
+  it('shows a real zero as a zero', () => {
+    const out = html(StatGroup, { label: 'Errors', value: 0 });
+    expect(out).toMatch(/class="value[^"]*"[^>]*>0</);
+  });
+
+  it('says a failed load failed and offers to try again', () => {
+    const out = html(StatGroup, {
+      label: 'Requests',
+      value: '214',
+      status: 'error',
+      onretry: () => {},
+      chart: text('plot'),
+      chartHeight: 120,
+      items: [{ label: 'CPU', value: '0.4', meter: 0.2 }]
+    });
+    expect(out).toContain('role="alert"');
+    expect(out).toContain("Couldn't load requests");
+    expect(out).toContain('Try again');
+    expect(out).toContain('Not available');
+    expect(out).not.toContain('>214<');
+    expect(out).not.toContain('plot');
+    expect(out).toContain('min-height: 120px');
+  });
+
+  it('mutes a stale value and says when it was read', () => {
+    const out = html(StatGroup, {
+      label: 'Requests',
+      value: '214',
+      status: 'stale',
+      asOf: '23:41',
+      detail: '12% more',
+      chart: text('plot'),
+      items: [{ label: 'Disk', value: '19', meter: 0.95 }]
+    });
+    expect(out).toContain('stats--stale');
+    expect(out).toContain('as of 23:41');
+    expect(out).not.toContain('12% more');
+    expect(out).toContain('plot');
+    expect(out).toContain('amount--neutral');
+    expect(style('StatGroup')).toMatch(/\.stats--stale \.value,[^}]*color: var\(--text-muted\)/s);
+  });
+
+  it('keeps the box of the chart while loading', () => {
+    const out = html(StatGroup, {
+      label: 'Memory',
+      value: '78%',
+      status: 'loading',
+      chart: text('plot')
+    });
     expect(out).toContain('aria-busy="true"');
     expect(out).not.toContain('>78%<');
+    expect(out).not.toContain('plot');
+    expect(out).toContain('min-height: 48px');
+  });
+
+  it('puts the meter under its label when the group is narrow', () => {
+    const narrow = style('StatGroup').split('@container stats (width < 17rem)')[1];
+    expect(narrow).toMatch(/\.stats--rows \.shape \{\s*grid-column: 1 \/ -1;\s*grid-row: 2/);
+    expect(style('StatGroup')).toMatch(/\.line \{[^}]*flex-wrap: wrap/);
   });
 });

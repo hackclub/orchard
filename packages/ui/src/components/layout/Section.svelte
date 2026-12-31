@@ -1,5 +1,6 @@
 <script lang="ts">
   import { swap } from '../content/swap.svelte';
+  import { fullText } from '../forms/internal/clipped';
   import type { SectionProps } from './types';
 
   let {
@@ -18,8 +19,9 @@
 <section class="section {className}" aria-labelledby="{id}-title">
   <div class="head">
     <svelte:element this={`h${level}`} id="{id}-title" class="title">
-      {title}{#if count !== undefined}<span class="count" {@attach swap(() => count)}
-          >{count.toLocaleString('en-US')}</span
+      <span class="name" {@attach fullText}>{title}</span>{#if count !== undefined}<span
+          class="count"
+          {@attach swap(() => count)}>{count.toLocaleString('en-US')}</span
         >{/if}
     </svelte:element>
     {#if detail}<span class="detail" {@attach swap(() => detail)}>{detail}</span>{/if}
@@ -43,18 +45,24 @@
     min-height: var(--control-sm);
   }
   .title {
-    flex-shrink: 0;
-    max-width: 100%;
+    display: flex;
+    flex: 0 1 auto;
+    align-items: baseline;
+    min-width: 0;
     margin: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
     white-space: nowrap;
     color: var(--text-default);
     font-size: var(--text-headline);
     line-height: var(--lh-headline);
     font-weight: var(--weight-semibold);
   }
+  .name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   .count {
+    flex-shrink: 0;
     margin-left: var(--gap-label);
     color: var(--text-muted);
     font-weight: var(--weight-regular);
@@ -62,6 +70,7 @@
     --rond: var(--rond-data);
   }
   .detail {
+    flex: 0 100 auto;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;

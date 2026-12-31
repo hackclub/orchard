@@ -224,7 +224,7 @@ Use the utilities. Reach for `var(--…)` only where Tailwind has no name for it
 | Radius                  | `rounded-control` 20 for a capsule. `rounded-panel` 24, `rounded-card` 28 and `rounded-sheet` 36 for surfaces. Up to 8px from a parent's edge, put `concentric` on the parent with `--concentric-radius` and `--concentric-gap`, and `rounded-inner` on the child (R-RADIUS-2). |
 | Space                   | Name the relationship: `gap-(--gap-related)` 8 between controls, `gap-(--gap-field)` 16 between fields, `gap-(--gap-group)` 24 between groups, `gap-(--gap-section)` 48 between sections, `p-(--card-pad)` 12 in a card (R-SPACE-1, R-SPACE-5).                                 |
 | Shadow                  | `shadow-(--elev-1)` at rest, `shadow-(--elev-2)` lifted, `shadow-(--elev-3)` floating, `shadow-(--elev-4)` for a dialog (R-ELEVATION-1). No `--depth-*` in your own markup: surfaces, fields and buttons are flat (R-ELEVATION-3)                                               |
-| Page width              | `max-w-(--page-narrow)` 768px for forms and reading, `max-w-(--page-default)` 1024px, `max-w-(--page-wide)` 1344px. `page-measure` centers a page on the 4px grid, as wide as `--page-w` says                                                                                   |
+| Page width              | `max-w-(--page-narrow)` 768px for forms and reading, `max-w-(--page-default)` 1024px, `max-w-(--page-wide)` 1344px. `page-measure` centers a page on the 4px grid, as wide as `--page-w` says. An app screen sets none of these: `PageLayout` does                              |
 | Control height          | `h-(--control-sm)` 28, `h-(--control-md)` 32, `h-(--control-lg)` 40                                                                                                                                                                                                             |
 | Motion                  | `duration-(--dur-fast)` 140ms, `duration-(--dur-base)` 220ms. Both shorten by themselves under reduced motion (R-REDUCED-1).                                                                                                                                                    |
 
@@ -246,13 +246,16 @@ Every token has a light and a dark value, so you never write `dark:` for color. 
 | The same content, shown or filtered another way                            | **SegmentedControl**, for 2 to 5 short options. Good for light, dark and system too.                                                          |
 | Actions on one item                                                        | **Menu**, opened by a button                                                                                                                  |
 | Everything in the app, by keyboard                                         | **CommandPalette**, opened by `mod+k`                                                                                                         |
-| The frame around every page                                                | **AppFrame** with a **Sidebar**, and a **Page** inside                                                                                        |
+| The frame around every page                                                | **AppFrame** with a **Sidebar**, and a **PageLayout** inside for an app screen. **Page** is for a docs or reading page                        |
 | Numbers over time                                                          | **MetricPanel**, with a title and controls; **TimeChart** in a **Card** when the page has its own; **Sparkline** inside a row or a **Metric** |
 | Several charts of one app                                                  | **MetricGroup** around them, so time, zoom and comparison move together                                                                       |
 | One number and how it moved                                                | **Stat**; **DeltaChip** when only the change matters                                                                                          |
 | How a measure is spread, such as fast and slow requests                    | **HeatmapChart**                                                                                                                              |
 | Shares of a whole, biggest first                                           | **TopList**; **CapacityList** when each has a limit, like a budget                                                                            |
-| The top of a page inside a narrower column, with `back` and `status`       | **PageHeader**                                                                                                                                |
+| The title row of an app screen, with `back`, `status` and `actions`        | **PageHeader**, in the `header` of a **PageLayout**                                                                                           |
+| A list or a table under a title                                            | **Section**. **SectionTitle** is only the heading, for a group inside a form or panel                                                         |
+| Several numbers about one thing                                            | **StatGroup**: one leads, at most two support it, each with a meter or a line                                                                 |
+| Cards side by side                                                         | **Grid** with **GridCell**, in one of the splits 12, 8+4, 6+6, 4+4+4 or 5+7                                                                   |
 | The top of an app, database or job                                         | **ResourceHeader**                                                                                                                            |
 | A sign in or welcome page                                                  | **AuthShell**                                                                                                                                 |
 | A picture for an app or a project                                          | **AppIcon**; **Monogram** for a letter, **Avatar** for a person                                                                               |
@@ -363,20 +366,20 @@ Lucide is the only icon set, and `pnpm lint` fails on any other. An `icon` prop 
 
 **Lists**
 
-| Component                         | Main props                                                                                                                                                                                       |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `ItemLabel`                       | **`title`**, `detail`, `leading`, `wrap`, `done`. A name in a table cell, with a line under it or room to wrap.                                                                                  |
-| `List`, `ListRow`                 | `inset`, `label`; **`title`**, `subtitle`, `href` or `onclick`, `trailing`, `flush`, `selected`, snippets `leading` and `actions`                                                                |
-| `ItemRow`, `ItemCard`, `ItemLine` | **`name`**, **`icon`**, **`status`**, `href`, `detail`, `meta`, `actions`, `menu`. A running thing as a row, a card or one line.                                                                 |
-| `ItemGroup`, `ItemTile`           | **`name`**, **`icon`**, `details`, `expanded`, `layout`, with the items as children; **`icon`**, `image`, `status`                                                                               |
-| `SectionTitle`                    | **`title`**, `count`, `actions`. A heading over things that have no Card around them.                                                                                                            |
-| `Widget`                          | `title`, `meta`. A Card for a wall of small charts.                                                                                                                                              |
-| `PageLayout`                      | `header`, `width` grid or form, `density` comfortable or compact, `flush`. The column every app screen starts with: 1344 at most, the page gutter, 16 under the title row and 24 between groups. |
-| `Section`                         | **`title`**, `count`, `detail`, `actions`, `level`. An open group for a list or a table: a title row of 28, then its content. No box.                                                            |
-| `Grid`, `GridCell`                | `align`; on the cell `span` 3 to 12, `md`, `sm`, `rows`, `fill`. 12 columns with 16 between, by the width of its own box: 6 columns under 720, one under 480.                                    |
-| `StatGroup`                       | **`label`**, **`value`**, `unit`, `detail`, `tone`, `size` hero or lead, `items` with a `meter` or a `trend`, `chart`, `loading`, `missing`. One leading value and muted supporting ones.        |
-| `Disclosure`                      | **`title`**, `note`, `open`                                                                                                                                                                      |
-| `HoverActions`                    | `actions` of `{ label, icon, onclick }`, `menu`. Shows on hover and focus.                                                                                                                       |
+| Component                         | Main props                                                                                                                                                                                                                                                                                                               |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ItemLabel`                       | **`title`**, `detail`, `leading`, `wrap`, `done`. A name in a table cell, with a line under it or room to wrap.                                                                                                                                                                                                          |
+| `List`, `ListRow`                 | `inset`, `label`; **`title`**, `subtitle`, `href` or `onclick`, `trailing`, `flush`, `selected`, snippets `leading` and `actions`                                                                                                                                                                                        |
+| `ItemRow`, `ItemCard`, `ItemLine` | **`name`**, **`icon`**, **`status`**, `href`, `detail`, `meta`, `actions`, `menu`. A running thing as a row, a card or one line.                                                                                                                                                                                         |
+| `ItemGroup`, `ItemTile`           | **`name`**, **`icon`**, `details`, `expanded`, `layout`, with the items as children; **`icon`**, `image`, `status`                                                                                                                                                                                                       |
+| `SectionTitle`                    | **`title`**, `count`, `actions`. A heading over things that have no Card around them.                                                                                                                                                                                                                                    |
+| `Widget`                          | `title`, `meta`. A Card for a wall of small charts.                                                                                                                                                                                                                                                                      |
+| `PageLayout`                      | `header`, `width` grid or form, `density` to override the app's choice (`data-layout-density="compact"` on `<html>`), `flush`. The column every app screen starts with: 1344 at most, the page gutter, 16 under the title row and 24 between groups.                                                                     |
+| `Section`                         | **`title`**, `count`, `detail`, `actions`, `level`. An open group for a list or a table: a title row of 28, then its content. No box.                                                                                                                                                                                    |
+| `Grid`, `GridCell`                | `align`; on the cell `span` 3 to 12, `md`, `sm`, `rows`, `fill`. 12 columns with 16 between, by the width of its own box: 6 columns under 720, one under 480.                                                                                                                                                            |
+| `StatGroup`                       | **`label`**, **`value`**, `unit`, `detail`, `tone`, `size` hero or lead, `items` (at most two, each with a `meter` or a `trend`, never the lead again), `chart`, `chartHeight`, `status` ready, loading, error or stale, `onretry`, `asOf`, `missing`, `warnAt`, `errorAt`. One leading value and muted supporting ones. |
+| `Disclosure`                      | **`title`**, `note`, `open`                                                                                                                                                                                                                                                                                              |
+| `HoverActions`                    | `actions` of `{ label, icon, onclick }`, `menu`. Shows on hover and focus.                                                                                                                                                                                                                                               |
 
 **Navigation**
 
@@ -948,7 +951,7 @@ Works with the `<head>` script from [Setup](#setup), which follows the system on
 
 ### Dashboard
 
-One value leads with its chart in 8 columns, three values with meters support it in 4, then the list people came for. The rules are Composition in [DESIGN.md](DESIGN.md): one grid, one hero, a meter or a line for a number, a `Card` for one unit and an open `Section` for a list. A control that changes the whole page, such as its period, sits in the title row.
+One value leads with its chart in 8 columns, a second group of one value and two meters supports it in 4, then the list people came for. The rules are Composition in [DESIGN.md](DESIGN.md): one grid, one hero, a meter or a line for a number, a `Card` for one unit and an open `Section` for a list. A control that changes the whole page, such as its period, sits in the title row.
 
 ```svelte
 <script lang="ts">
@@ -976,7 +979,6 @@ One value leads with its chart in 8 columns, three values with meters support it
     y
   }));
   const usage = [
-    { label: 'CPU', value: '0.4', unit: 'of 2 cores', meter: 0.2 },
     { label: 'Memory', value: '3.1', unit: 'of 4 GB', meter: 0.78 },
     { label: 'Storage', value: '318', unit: 'of 500 GB', meter: 0.64 }
   ];
@@ -1021,7 +1023,7 @@ One value leads with its chart in 8 columns, three values with meters support it
       </Card>
     </GridCell>
     <GridCell span={4} sm={6} fill>
-      <Card><StatGroup label="Running" value="5" unit="of 6 apps" items={usage} /></Card>
+      <Card><StatGroup label="CPU" value="0.4" unit="of 2 cores" items={usage} /></Card>
     </GridCell>
   </Grid>
 

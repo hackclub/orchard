@@ -2,12 +2,10 @@
   import { Card, Grid, GridCell } from '@orchardlabs/ui';
 </script>
 
-<div class="w-full">
+<div class="w-full max-w-xs">
   <Grid>
-    <GridCell span={8} sm={6}><Card title="Requests">8 columns</Card></GridCell>
-    <GridCell span={4} sm={6}><Card title="Usage">4 columns</Card></GridCell>
-    <GridCell span={4}><Card title="CPU">4</Card></GridCell>
-    <GridCell span={4}><Card title="Memory">4</Card></GridCell>
-    <GridCell span={4} sm={6}><Card title="Network">4</Card></GridCell>
+    <GridCell span={12}><Card padding="sm">Requests</Card></GridCell>
+    <GridCell span={6}><Card padding="sm">CPU</Card></GridCell>
+    <GridCell span={6}><Card padding="sm">Memory</Card></GridCell>
   </Grid>
 </div>
