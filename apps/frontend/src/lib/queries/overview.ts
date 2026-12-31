@@ -6,12 +6,8 @@ export function overviewQueryOptions(orgSlug: string) {
 		queryFn: async ({ signal }: { signal?: AbortSignal }) => {
 			const res = await apiFetch(`/apiv1/overview/orgs/${orgSlug}`, { signal });
 			if (!res.ok) {
-				const body = await res.text().catch(() => '');
-				let message = body;
-				try {
-					message = JSON.parse(body)?.message ?? body;
-				} catch {}
-				throw Object.assign(new Error(message || `overview ${res.status}`), {
+				const body = await res.json().catch(() => null);
+				throw Object.assign(new Error(body?.message || `The server answered ${res.status}.`), {
 					status: res.status
 				});
 			}
@@ -26,7 +22,9 @@ export function userOverviewQueryOptions() {
 		queryFn: async () => {
 			const res = await apiFetch('/apiv1/overview');
 			if (!res.ok) {
-				throw Object.assign(new Error(`overview ${res.status}`), { status: res.status });
+				throw Object.assign(new Error(`The server answered ${res.status}.`), {
+					status: res.status
+				});
 			}
 			return res.json();
 		}
