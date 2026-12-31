@@ -6,7 +6,7 @@
   import type { MenuProps } from '../../contracts';
   import { tabbables } from './focus';
   import { floatMotion } from './motion.svelte';
-  import { PlacementLock } from './placement.svelte';
+  import { focusInPlace, PlacementLock } from './placement.svelte';
 
   let {
     placement = 'bottom-end',
@@ -44,10 +44,15 @@
     closeOnOutsideClick: (target: Element | Window | Document) => !inside?.(target),
     floatingConfig: () => lock.config(),
     focus: {
-      onOpen: () => moved ?? (open && byKeyboard && panel ? (items(panel)[0] ?? panel) : panel)
+      onOpen: () => null
     }
   });
   popover.ids = ownIds(popover.ids, uid);
+
+  const landing = focusInPlace(
+    () => open,
+    (root) => moved ?? (byKeyboard ? (items(root)[0] ?? root) : root)
+  );
 
   const triggerProps = $derived({
     ...popover.trigger,
@@ -157,6 +162,7 @@
   bind:this={panel}
   {...popover.content}
   {@attach lock.attach}
+  {@attach landing}
   {style}
   class="ui-menu ui-grow ui-menu--{size}{sameWidth && !width ? ' ui-popover--match' : ''}{className
     ? ` ${className}`

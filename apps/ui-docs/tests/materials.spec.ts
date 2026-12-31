@@ -52,12 +52,13 @@ const solid = (dark: boolean) =>
     return { name, filter: 'none', alpha: 1, raised: !card, card, strong: true };
   });
 
-test('each material blurs what is under it', bothThemes, async ({ page }) => {
+test('each material blurs what is under it', bothThemes, async ({ page, colorScheme }) => {
+  const saturation = colorScheme === 'dark' ? 1.5 : 1.8;
   await gotoDocs(page, '/materials');
   const found = await surfaces(page);
   expect(found.map(({ name }) => name)).toEqual(names);
   for (const { name, filter, alpha } of found) {
-    expect(filter, name).toBe(`blur(${BLUR[name as keyof typeof BLUR]}px) saturate(1.8)`);
+    expect(filter, name).toBe(`blur(${BLUR[name as keyof typeof BLUR]}px) saturate(${saturation})`);
     expect(alpha, name).toBeGreaterThan(0.5);
     expect(alpha, name).toBeLessThan(1);
   }
