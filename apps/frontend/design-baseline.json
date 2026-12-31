@@ -291,9 +291,6 @@
 	"packages/graft-ui/kept/components/ui/DnsRecord.svelte": {
 		"unknownTokens": 1
 	},
-	"packages/graft-ui/kept/components/ui/EdgeProviderMark.svelte": {
-		"unknownTokens": 2
-	},
 	"packages/graft-ui/kept/components/ui/RadioGroup.svelte": {
 		"unknownTokens": 2
 	},

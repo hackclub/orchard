@@ -8,7 +8,12 @@
 	let { provider, size = 16 }: { provider: EdgeProviderId; size?: number } = $props();
 </script>
 
-<span class="mark mark--{provider}" style:--size="{size}px" aria-hidden="true">
+<span
+	class="mark mark--{provider}"
+	style:width="{size}px"
+	style:height="{size}px"
+	aria-hidden="true"
+>
 	{#if provider === 'cloudflare'}
 		<svg viewBox="0 0 24 24">
 			<path
@@ -34,8 +39,6 @@
 		display: inline-grid;
 		flex-shrink: 0;
 		place-items: center;
-		width: var(--size);
-		height: var(--size);
 		color: var(--text-muted);
 	}
 	.mark svg {

@@ -50,10 +50,12 @@
       stroke-width: calc(2px + (var(--icon-weight) - 450) * 0.0025px);
     }
 
-    :global(.ui-icon--fit) {
-      --icon-size: round(nearest, calc(var(--icon-text) * 1.15), 2px);
-      width: var(--icon-size);
-      height: var(--icon-size);
+    @supports (width: round(nearest, 3px, 2px)) {
+      :global(.ui-icon--fit) {
+        --icon-size: round(nearest, calc(var(--icon-text) * 1.15), 2px);
+        width: var(--icon-size);
+        height: var(--icon-size);
+      }
     }
 
     :global(.ui-icon--inline) {

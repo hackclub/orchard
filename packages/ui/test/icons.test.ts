@@ -59,6 +59,14 @@ describe('Icon', () => {
     expect(svg({})).not.toContain('ui-icon--body');
   });
 
+  it('leaves the size to the drawing in a browser without round()', () => {
+    const css = source.replace(/\s+/g, ' ');
+    expect(css).toContain(
+      '@supports (width: round(nearest, 3px, 2px)) { :global(.ui-icon--fit) { --icon-size: round('
+    );
+    expect(css.match(/ width: var\(--icon-size\)/g)).toHaveLength(1);
+  });
+
   it('keeps an exact size when a drawing needs one', () => {
     expect(svg({ size: 11 })).toContain('width="11"');
     expect(svg({ size: 11 })).not.toContain('ui-icon--fit');
