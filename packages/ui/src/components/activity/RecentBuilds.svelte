@@ -336,7 +336,7 @@
   }
   .row {
     display: grid;
-    grid-template-columns: var(--tile-md) fit-content(45%) minmax(0, 1fr) auto;
+    grid-template-columns: var(--tile-md) minmax(0, 2fr) minmax(0, 3fr) minmax(4rem, max-content);
     align-items: center;
     gap: var(--gap-related);
     column-gap: var(--gap-row);
@@ -366,6 +366,7 @@
     color: var(--status-error);
   }
   .row-when {
+    text-align: end;
     color: var(--text-muted);
     font-size: var(--text-caption);
     font-variant-numeric: tabular-nums;

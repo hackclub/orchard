@@ -166,6 +166,7 @@
 
 <style>
   .card {
+    padding-block: var(--space-1);
     container-type: inline-size;
     overflow: clip;
     border-radius: calc(var(--radius-card) * var(--corner-scale));
@@ -204,10 +205,10 @@
     font-weight: var(--weight-medium);
   }
   tr > :first-child {
-    padding-left: var(--space-4);
+    padding-left: var(--inset-card);
   }
   tr > :last-child {
-    padding-right: var(--space-4);
+    padding-right: var(--inset-card);
   }
   th.name {
     width: 22%;
@@ -252,7 +253,7 @@
       display: flex;
       flex-direction: column;
       gap: var(--space-1);
-      padding: var(--space-3) var(--space-4);
+      padding: var(--space-3) var(--inset-card);
     }
     .props tbody tr:first-child {
       border-top: 0;

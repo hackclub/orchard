@@ -259,7 +259,7 @@
 			disabled={!name.trim() || submitting}
 			loading={submitting}
 			{@attach motionStagger({ index: 5, from: { y: 10 } })}
-			{@attach springHover({ lift: -1 })}
+			{@attach springHover()}
 		>
 			{#if !submitting}
 				{selected ? 'Continue' : 'Create project'} <ArrowRight size={16} />

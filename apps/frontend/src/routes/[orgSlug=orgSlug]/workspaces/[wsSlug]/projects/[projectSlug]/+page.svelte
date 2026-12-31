@@ -3,7 +3,7 @@
 	import Reveal from '$lib/components/Reveal.svelte';
 	import { group, lift } from '@orchardlabs/ui/motion';
 	import { rowMotion } from '$lib/utils/rows.svelte';
-	import { Breadcrumbs } from '@orchardlabs/ui';
+	import { Button, Breadcrumbs } from '@orchardlabs/ui';
 	import { safeHttpUrl } from '$lib/utils/html';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
@@ -12,7 +12,6 @@
 	import { mergeAttrs } from 'melt';
 	import { SpatialMenu } from 'melt/builders';
 	import {
-		Loader2,
 		Plus,
 		ExternalLink,
 		Trash2,
@@ -21,8 +20,7 @@
 		Boxes,
 		GitBranch,
 		LayoutTemplate,
-		Users,
-		UserPlus
+		Users
 	} from 'lucide-svelte';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import NewResourceModal from '$lib/components/NewResourceModal.svelte';
@@ -415,22 +413,15 @@
 					{/if}
 				</div>
 				<div class="pj-header-actions">
-					<button onclick={syncNamespace} disabled={syncing} class="pj-btn pj-btn-secondary">
-						<RefreshCw class="h-4 w-4 {syncing ? 'animate-spin' : ''}" />
-						Sync
-					</button>
-					<button
-						onclick={() => (showDeleteModal = true)}
-						disabled={deleting}
-						class="pj-btn pj-btn-danger"
+					<Button variant="secondary" loading={syncing} icon={RefreshCw} onclick={syncNamespace}
+						>Sync</Button
 					>
-						{#if deleting}
-							<Loader2 class="h-4 w-4 animate-spin" />
-						{:else}
-							<Trash2 class="h-4 w-4" />
-						{/if}
-						Delete
-					</button>
+					<Button
+						variant="danger"
+						loading={deleting}
+						icon={Trash2}
+						onclick={() => (showDeleteModal = true)}>Delete</Button
+					>
 				</div>
 			</div>
 		</div>
@@ -474,10 +465,9 @@
 						/>
 					</div>
 				{/if}
-				<button class="pj-btn pj-btn-primary" onclick={() => (showNewResourceModal = true)}>
-					<Plus class="h-4 w-4" />
-					New
-				</button>
+				<Button variant="primary" icon={Plus} onclick={() => (showNewResourceModal = true)}
+					>New</Button
+				>
 			</div>
 		</div>
 
@@ -486,13 +476,11 @@
 				<div class="pj-empty-card">
 					<span style:color="var(--surface-muted)"><Server class="h-10 w-10" /></span>
 					<p>No apps yet</p>
-					<button
-						class="pj-btn pj-btn-primary pj-btn-mt"
-						onclick={() => (showNewResourceModal = true)}
-					>
-						<Plus class="h-4 w-4" />
-						Create resource
-					</button>
+					<div class="mt-2">
+						<Button variant="primary" icon={Plus} onclick={() => (showNewResourceModal = true)}
+							>Create resource</Button
+						>
+					</div>
 				</div>
 			</Reveal>
 		{:else if filteredDeployments.length}
@@ -1045,83 +1033,6 @@
 		border: 1px dashed var(--border-strong);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
-	}
-
-	.pj-btn {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--gap-related);
-		padding: var(--space-2) var(--space-4);
-		border-radius: var(--radius-control);
-		corner-shape: var(--corner-capsule);
-		font-size: var(--text-footnote);
-		line-height: var(--lh-footnote);
-		font-weight: 600;
-		border: none;
-		cursor: pointer;
-		text-decoration: none;
-		transition:
-			transform var(--spring-lift-duration) var(--spring-lift),
-			background-color var(--fade-color) var(--curve-out),
-			border-color var(--fade-color) var(--curve-out),
-			color var(--fade-color) var(--curve-out),
-			box-shadow var(--fade-color) var(--curve-out),
-			opacity var(--fade-in) var(--curve-out);
-		white-space: nowrap;
-	}
-
-	.pj-btn:disabled {
-		opacity: 0.5;
-		cursor: not-allowed;
-	}
-
-	.pj-btn-primary {
-		background-color: var(--sidebar-text-active-border);
-		color: #fff;
-		box-shadow: var(--elev-1);
-	}
-
-	@media (hover: hover) and (pointer: fine) {
-		.pj-btn-primary:hover:not(:disabled) {
-			opacity: 0.95;
-			box-shadow: var(--elev-2);
-		}
-	}
-
-	.pj-btn-primary:active:not(:disabled) {
-		transform: scale(calc(1 + (var(--press-scale-control) - 1) * var(--motion-move)));
-		transition-duration: var(--spring-press-duration);
-		transition-timing-function: var(--spring-press);
-		box-shadow: var(--elev-1);
-	}
-
-	.pj-btn-mt {
-		margin-top: var(--space-2);
-	}
-
-	.pj-btn-secondary {
-		background-color: transparent;
-		color: var(--surface-muted);
-		border: 1px solid var(--surface-border);
-	}
-
-	@media (hover: hover) and (pointer: fine) {
-		.pj-btn-secondary:hover:not(:disabled) {
-			background-color: var(--control-hover-bg);
-			color: var(--center-channel-color);
-			border-color: color-mix(in srgb, var(--surface-border) 60%, var(--center-channel-color));
-		}
-	}
-
-	.pj-btn-danger {
-		background-color: color-mix(in srgb, var(--error-text-color) 12%, transparent);
-		color: var(--error-text-color);
-	}
-
-	@media (hover: hover) and (pointer: fine) {
-		.pj-btn-danger:hover:not(:disabled) {
-			background-color: color-mix(in srgb, var(--error-text-color) 20%, transparent);
-		}
 	}
 
 	.pj-members-section {

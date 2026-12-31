@@ -168,47 +168,6 @@
 .hp-search::placeholder {
 	color: color-mix(in srgb, var(--text-muted) 65%, transparent);
 }
-.hp-new-btn {
-	display: inline-flex;
-	align-items: center;
-	gap: var(--gap-related);
-	padding: var(--space-2) var(--space-4);
-	border-radius: var(--radius-control);
-	corner-shape: var(--corner-capsule);
-	font-size: var(--text-footnote);
-	line-height: var(--lh-footnote);
-	font-weight: 600;
-	background: var(--color-primary-600);
-	color: var(--button-color);
-	border: none;
-	cursor: pointer;
-	text-decoration: none;
-	white-space: nowrap;
-	transition:
-		transform var(--hover-out) var(--curve-out),
-		background-color var(--fade-color) var(--curve-out),
-		border-color var(--fade-color) var(--curve-out),
-		color var(--fade-color) var(--curve-out),
-		box-shadow var(--fade-color) var(--curve-out),
-		opacity var(--fade-in) var(--curve-out);
-	position: relative;
-	z-index: 1;
-	box-shadow: var(--elev-1);
-}
-@media (hover: hover) and (pointer: fine) {
-	.hp-new-btn:hover {
-		opacity: 0.95;
-		color: var(--button-color);
-		box-shadow: var(--elev-2);
-	}
-}
-
-.hp-new-btn:active {
-	transform: scale(calc(1 + (var(--press-scale-control) - 1) * var(--motion-move)));
-	transition-duration: var(--spring-press-duration);
-	transition-timing-function: var(--spring-press);
-	box-shadow: var(--elev-1);
-}
 
 /* Empty state: generous spacing, clear hierarchy */
 .hp-empty {

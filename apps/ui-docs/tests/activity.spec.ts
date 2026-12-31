@@ -566,7 +566,7 @@ test('corners inside an alert follow its own', async ({ page }) => {
     expect(inner).toBeCloseTo(6, 1);
 });
 
-test('a focused problem gets a ring and rises', async ({ page }) => {
+test('a focused problem gets a ring and stays put', async ({ page }) => {
   await gotoDocs(page, at('needs-attention'));
   const row = example(page, 'Several').locator('a').first();
   await row.focus();
@@ -574,7 +574,7 @@ test('a focused problem gets a ring and rises', async ({ page }) => {
   await page.keyboard.press('Tab');
   await expect(row).toBeFocused();
   await expect(row).toHaveCSS('outline-style', 'solid');
-  await expect(row).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, -1)');
+  await expect(row).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
 });
 
 test('with reduced motion the sheet and alerts stay in place', async ({ page }) => {

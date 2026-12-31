@@ -47,8 +47,5 @@
       --stage-h: var(--tall-h);
       --page-gutter: var(--space-8);
     }
-    .stage {
-      border-radius: calc(var(--radius-panel) * var(--corner-scale));
-    }
   }
 </style>

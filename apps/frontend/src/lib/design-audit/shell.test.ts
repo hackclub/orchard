@@ -119,7 +119,7 @@ const KEPT_WRAPPERS: Kept = {
 
 const KEPT_HOME_CSS = {
 	hexColors: 6,
-	legacyTokens: 6,
+	legacyTokens: 4,
 	reason: `stat tile hues lighten in dark in the library, and ${NO_FIELD_TOKENS}`
 };
 

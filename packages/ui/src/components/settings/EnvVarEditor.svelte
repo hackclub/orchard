@@ -399,6 +399,7 @@
 
 <style>
   .frame {
+    --env-pad: var(--inset-panel);
     min-width: 0;
   }
   .frame--grid {
@@ -406,6 +407,7 @@
     border-radius: calc(var(--radius-inner, var(--radius-panel)) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-raised);
+    padding-block: var(--space-1);
   }
   .sheet--stack {
     container-type: inline-size;
@@ -417,13 +419,13 @@
     align-items: center;
     width: 100%;
     min-height: var(--row-table);
-    padding-right: var(--space-1);
-    background: var(--line) var(--control-pad) 100% / 100% 1px;
+    padding-right: 0.625rem;
+    background: var(--line) var(--env-pad) 100% / 100% 1px;
   }
   .cell {
     min-width: 0;
     height: var(--row-table);
-    padding: 0 var(--control-pad);
+    padding: 0 var(--env-pad);
     border: none;
     background: transparent;
     color: var(--text-default);
@@ -496,7 +498,7 @@
     align-items: center;
     gap: var(--gap-control-sm);
     flex: 1;
-    padding-left: var(--control-pad);
+    padding-left: var(--env-pad);
     color: var(--text-muted);
     font-size: var(--text-callout);
     line-height: var(--lh-callout);
@@ -551,9 +553,9 @@
     }
     .sheet--stack .cell--value {
       order: 1;
-      flex: 0 0 calc(100% + var(--space-1));
+      flex: 0 0 calc(100% + 0.625rem);
       min-height: var(--row-table);
-      margin-right: calc(var(--space-1) * -1);
+      margin-right: -0.625rem;
       background: none;
     }
   }
@@ -579,7 +581,7 @@
     display: flex;
     align-items: center;
     gap: var(--gap-hint);
-    padding: var(--space-1);
+    padding: var(--space-2);
   }
   .confirm {
     display: flex;

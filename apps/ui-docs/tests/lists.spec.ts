@@ -152,7 +152,7 @@ test.describe('list components', () => {
     await expect(plate).toHaveCSS('opacity', '0', { timeout: 1000 });
   });
 
-  test('tabbing to a row shows a ring and lifts it', async ({ warmPage: page }) => {
+  test('tabbing to a row shows a ring and leaves it in place', async ({ warmPage: page }) => {
     await gotoDocs(page, route('list'));
     const row = page
       .getByRole('list', { name: 'App', exact: true })
@@ -166,7 +166,7 @@ test.describe('list components', () => {
     await expect(hit).toBeFocused();
     await expect(row).toHaveCSS('outline-style', 'solid');
     await expect(row).toHaveCSS('outline-width', '2px');
-    await expect(row).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, -1)');
+    await expect(row).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
   });
 
   test('removing a row moves the rows below over several frames', async ({ slowPage: page }) => {

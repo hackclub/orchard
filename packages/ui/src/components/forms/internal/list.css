@@ -35,6 +35,10 @@
   overflow: hidden;
 }
 
+.ui-list:has(.ui-dropdown-option--rich) {
+  --float-item-px: var(--space-3);
+}
+
 .ui-list.ui-control--sm {
   --list-min: 10rem;
 }

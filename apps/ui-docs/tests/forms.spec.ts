@@ -275,7 +275,7 @@ test('Hints and errors start under the text of their control', async ({ warmPage
   }
 });
 
-test('Tabbing to a control rings it and lifts it', async ({ warmPage: page }) => {
+test('Tabbing to a control rings it and leaves it in place', async ({ warmPage: page }) => {
   for (const [slug, label, target, lifted] of [
     ['button', 'Secondary', '.button', '.button'],
     ['switch', 'Off', '.switch', '.switch'],
@@ -295,7 +295,7 @@ test('Tabbing to a control rings it and lifts it', async ({ warmPage: page }) =>
     if (lifted)
       await expect(state(page, label).locator(lifted).first()).toHaveCSS(
         'transform',
-        'matrix(1, 0, 0, 1, 0, -1)'
+        'matrix(1, 0, 0, 1, 0, 0)'
       );
     else {
       await expect(control).toHaveCSS('transform', 'none');

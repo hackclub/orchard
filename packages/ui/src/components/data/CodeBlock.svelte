@@ -127,6 +127,7 @@
 <style>
   .code {
     --code-gap: var(--space-1);
+    --code-end: calc(var(--inset-card) - 0.375rem);
     --code-outer: var(--radius-inner, var(--radius-card));
     --code-r: calc(var(--code-outer) * var(--corner-scale));
     --radius-control-sm: max(var(--radius-floor), var(--code-outer) - var(--code-gap));
@@ -141,6 +142,7 @@
   }
   .code--line {
     --code-r: calc(var(--radius-panel) * var(--corner-scale));
+    --code-end: calc(var(--inset-panel) - 0.375rem);
   }
   .code::after {
     position: absolute;
@@ -174,7 +176,7 @@
     gap: var(--space-2);
     box-sizing: border-box;
     height: calc(var(--control-sm) + var(--code-gap) * 2);
-    padding: 0 var(--code-gap) 0 var(--card-pad);
+    padding: 0 var(--code-end) 0 var(--card-pad);
     background: var(--console-quiet);
     font-size: var(--text-callout);
     line-height: var(--lh-callout);
@@ -208,7 +210,7 @@
     --radius-control-sm: max(var(--radius-floor), var(--code-outer) - var(--space-2));
     position: absolute;
     top: var(--space-2);
-    right: var(--space-2);
+    right: var(--code-end);
     z-index: 2;
   }
   .actions--float::before {
@@ -256,7 +258,9 @@
     border-radius: var(--code-r);
   }
   .actions--float + .view .source {
-    padding-right: calc(var(--space-4) + var(--code-tools) * (var(--control-sm) + var(--space-1)));
+    padding-right: calc(
+      var(--code-end) + var(--space-2) + var(--code-tools) * (var(--control-sm) + var(--space-1))
+    );
   }
   .pre {
     width: max-content;

@@ -237,6 +237,9 @@
     margin-left: auto;
     margin-block: calc((var(--lh-headline) - var(--control-sm)) / 2);
   }
+  .actions > :global(.button--ghost:not(.button--icon):last-child) {
+    margin-inline-end: calc(-1 * var(--ctl-pad));
+  }
   .actions:has(> :global(:is(.ui-badge, .sb):only-child)) {
     flex-shrink: 1;
     min-width: 0;

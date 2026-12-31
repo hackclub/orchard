@@ -567,7 +567,7 @@ test('leaving a tile in the middle of its lift does not jump', async ({ warmPage
   );
   expect(turn.moving).toBeGreaterThan(0);
   expect(turn.left).toBeGreaterThan(1.004);
-  expect(turn.left).toBeLessThan(1.0205);
+  expect(turn.left).toBeLessThan(1.0155);
   expect(Math.abs(turn.start - turn.left)).toBeLessThan(0.003);
   expect(turn.middle).toBeGreaterThan(1);
   expect(turn.middle).toBeLessThan(turn.start);

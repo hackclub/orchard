@@ -56,7 +56,7 @@
 
   const stepped: TableColumn<Service>[] = [
     { id: 'name', label: 'Name', width: 'minmax(0, 1fr)' },
-    { id: 'memory', label: 'Memory (MB)', width: '7rem', numeric: true },
+    { id: 'memory', label: 'Memory (MB)', width: '7.5rem', numeric: true },
     { id: 'region', label: 'Region', width: '7rem', from: 'sm' },
     { id: 'updated', label: 'Updated', width: '8rem', from: 'md' }
   ];

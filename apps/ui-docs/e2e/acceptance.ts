@@ -160,9 +160,11 @@ export const install = (page: Page) =>
       'nav, aside[data-material], header[data-material], [data-switcher], [role=tablist], [role=radiogroup], [role=toolbar], [role=menu], [role=listbox], tr, [role=row]';
     const BOXED = ':has(> input:not([type=checkbox], [type=radio])), :has(> .field > input)';
     const CHOSEN = '[aria-selected=true], [aria-checked=true], [aria-current], :checked';
+    const LIFTED = '[data-lift=card], [data-lift=tile]';
     const need = (el: Element) => {
       if (el.matches(FIELDS) || el.matches('[aria-disabled=true]')) return 'ring';
-      if (!el.matches(ITEMS) && !el.closest(GROUPS) && !el.closest(BOXED)) return 'lift';
+      if (!el.matches(ITEMS) && !el.closest(GROUPS) && !el.closest(BOXED))
+        return el.matches(LIFTED) ? 'lift' : 'still';
       return el.matches(CHOSEN) ? 'ring' : 'highlight';
     };
 
@@ -199,6 +201,7 @@ export const install = (page: Page) =>
       if (!changed('ring') || !/[2-9]px/.test(on.ring)) met.bare.push(name(el));
       const owed = need(el);
       if (owed === 'lift' && !changed('rise', 'shadow')) met.flat.push(name(el));
+      if (owed === 'still' && changed('rise')) met.flat.push(`${name(el)} moves`);
       if (owed === 'highlight' && !changed('rise', 'shadow', 'wash', 'plate'))
         met.flat.push(`${name(el)} has no highlight`);
     };
@@ -576,7 +579,7 @@ export const install = (page: Page) =>
             .concat(tiles)
             .filter((el) => {
               if (el.closest('[inert], .show-hover, .show-focus') || !shown(el)) return false;
-              if (el.matches(':disabled, [aria-disabled=true]')) return false;
+              if (el.matches(':disabled, [aria-disabled=true], [data-lift=row]')) return false;
               return !kinds.has(el.className) && kinds.add(el.className);
             })
             .map((el, i) => {

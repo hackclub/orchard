@@ -1407,7 +1407,7 @@
           <ul class="flex h-full flex-col">
             {#each pulse as row (row.id)}
               <li
-                class="grid max-h-14 min-h-9 flex-1 grid-cols-[minmax(0,1fr)_auto_6rem] items-center gap-x-4 border-edge not-first:-mx-3 not-first:border-t not-first:px-3"
+                class="grid max-h-14 min-h-9 flex-1 grid-cols-[minmax(0,1fr)_auto_6rem] items-center gap-x-4 border-edge not-first:-mx-(--widget-pad) not-first:border-t not-first:px-(--widget-pad)"
               >
                 <span class="text-callout text-muted">{row.label}</span>
                 <span class="text-callout font-semibold tabular-nums">

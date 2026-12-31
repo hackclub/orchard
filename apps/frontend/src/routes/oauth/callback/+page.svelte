@@ -5,6 +5,7 @@
 	import { browser } from '$app/environment';
 	import { user } from '$lib/stores';
 	import { Loader2, AlertCircle, Lock } from 'lucide-svelte';
+	import { Button } from '@orchardlabs/ui';
 	import { describeSignInError } from '$lib/components/org-settings/group-rules';
 
 	let error = $state<string | null>(null);
@@ -61,7 +62,7 @@
 					? "This Orchard instance doesn't allow new accounts. Ask your administrator for access."
 					: 'You need an invitation from an organization on this instance.'}
 			</p>
-			<a href="/" class="btn btn-primary"> Back to sign in </a>
+			<Button href="/" variant="primary">Back to sign in</Button>
 		{:else if error}
 			<div
 				class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-100 dark:bg-red-900/30"
@@ -70,7 +71,7 @@
 			</div>
 			<h1 class="mb-2 text-xl font-semibold" style="color: var(--text-default);">Sign-in failed</h1>
 			<p class="mb-4" style="color: var(--surface-muted);">{error}</p>
-			<a href="/" class="btn btn-primary"> Back to sign in </a>
+			<Button href="/" variant="primary">Back to sign in</Button>
 		{:else}
 			<Loader2 class="mx-auto h-8 w-8 animate-spin text-primary-600" />
 			<p class="mt-4" style="color: var(--surface-muted);">Signing you in…</p>

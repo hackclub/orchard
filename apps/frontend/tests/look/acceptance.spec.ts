@@ -338,7 +338,7 @@ type Look = {
 	wash: string;
 	plate: string;
 };
-type Need = 'lift' | 'highlight' | 'ring';
+type Need = 'lift' | 'still' | 'highlight' | 'ring';
 type Stop = { id: string; name: string; need: Need };
 
 async function watchFocus(page: Page) {
@@ -415,7 +415,7 @@ async function watchFocus(page: Page) {
 		const need = (el: Element) => {
 			if (el.matches(FIELDS)) return 'ring';
 			if (el.matches(ITEMS) || el.closest(GROUPS)) return el.matches(CHOSEN) ? 'ring' : 'highlight';
-			return 'lift';
+			return el.matches('[data-lift=card], [data-lift=tile]') ? 'lift' : 'still';
 		};
 		let count = 0;
 		Object.assign(window, {
@@ -484,6 +484,7 @@ test.describe('focus', () => {
 						const changed = (keys: (keyof Look)[]) => keys.some((key) => on[key] !== off[key]);
 						if (!/[2-9]px/.test(on.ring) || !changed(['ring'])) return [`${what} has no ring`];
 						if (need === 'lift' && !changed(['rise', 'shadow'])) return [`${what} doesn't lift`];
+						if (need === 'still' && changed(['rise'])) return [`${what} moves`];
 						if (need === 'highlight' && !changed(['rise', 'shadow', 'wash', 'plate']))
 							return [`${what} isn't highlighted`];
 						return [];
@@ -546,7 +547,12 @@ test('a card lifts under the pointer', async ({ page }) => {
 		card.evaluate((el) => {
 			const { transform, boxShadow } = getComputedStyle(el);
 			const after = getComputedStyle(el, '::after');
-			return { transform, shadow: `${boxShadow} ${after.boxShadow} ${after.opacity}` };
+			const { left, right, top, bottom } = el.getBoundingClientRect();
+			return {
+				transform,
+				shadow: `${boxShadow} ${after.boxShadow} ${after.opacity}`,
+				middle: [(left + right) / 2, (top + bottom) / 2]
+			};
 		});
 	await page.mouse.move(0, 0);
 	const off = await read();
@@ -555,6 +561,7 @@ test('a card lifts under the pointer', async ({ page }) => {
 	const on = await read();
 	expect(on.transform).not.toBe(off.transform);
 	expect(on.shadow).not.toBe(off.shadow);
+	for (const at of [0, 1]) expect(Math.abs(on.middle[at] - off.middle[at])).toBeLessThan(1);
 });
 
 type Surface = {

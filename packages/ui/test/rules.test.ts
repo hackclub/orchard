@@ -154,7 +154,7 @@ function mixOklab(a: string, b: string, weight: number): string {
 
 function paint(name: string, all: Vars): { hex: string; alpha: number } {
   const value = resolve(`var(${name})`, all);
-  if (/^max\(/.test(value)) {
+  if (value.startsWith('max(')) {
     const sum = value
       .replace(/\bcalc\(/g, '(')
       .replace(/([\d.]+)rem\b/g, (_, n: string) => String(Number(n) * 16))
@@ -185,7 +185,7 @@ function low(names: string[], grounds: string[], target: number, all: Vars, labe
 
 function px(name: string, all: Vars = root): number {
   const value = resolve(`var(${name})`, all);
-  if (/^max\(/.test(value)) {
+  if (value.startsWith('max(')) {
     const sum = value
       .replace(/\bcalc\(/g, '(')
       .replace(/([\d.]+)rem\b/g, (_, n: string) => String(Number(n) * 16))

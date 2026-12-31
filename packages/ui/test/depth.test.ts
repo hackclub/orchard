@@ -25,6 +25,14 @@ describe('depth (R-DEPTH-1 to R-DEPTH-5)', () => {
     expect(files.filter((file) => /--depth-(?!scale)/.test(read(file))).sort()).toEqual(ALLOWED);
   });
 
+  it('is on the thumb of a docs frame and nowhere else in it', () => {
+    const css = read('apps/ui-docs/src/lib/Frame.svelte').split('<style>')[1];
+    const raised = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+      .filter(([, , body]) => /--depth-(?!scale)|gradient\(/.test(body))
+      .map(([, selector]) => selector.trim());
+    expect(raised).toEqual(['.thumb']);
+  });
+
   it('names each of them in DESIGN.md', () => {
     const design = read('packages/ui/DESIGN.md');
     const list = design.slice(design.indexOf('### Depth'), design.indexOf('### Buttons'));

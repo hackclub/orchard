@@ -4,8 +4,8 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
 	import { selectedOrganization, apiFetch, toasts } from '$lib/stores';
-	import { Card } from '@orchardlabs/ui';
-	import { Loader2, Building2, FolderKanban } from 'lucide-svelte';
+	import { Button, Card } from '@orchardlabs/ui';
+	import { Building2, FolderKanban } from 'lucide-svelte';
 
 	const orgSlug = $derived($page.params.orgSlug);
 
@@ -162,15 +162,8 @@
 		</div>
 
 		<div class="nw-actions">
-			<button class="nw-btn nw-btn-secondary" onclick={() => window.history.back()}>
-				Cancel
-			</button>
-			<button class="nw-btn nw-btn-primary" onclick={submit} disabled={submitting}>
-				{#if submitting}
-					<Loader2 class="h-4 w-4 animate-spin" />
-				{/if}
-				Create workspace
-			</button>
+			<Button variant="secondary" onclick={() => window.history.back()}>Cancel</Button>
+			<Button variant="primary" loading={submitting} onclick={submit}>Create workspace</Button>
 		</div>
 	</Card>
 </div>
@@ -346,67 +339,5 @@
 		margin-top: var(--space-6);
 		padding-top: var(--space-6);
 		border-top: 1px solid color-mix(in srgb, var(--surface-border) 60%, transparent);
-	}
-
-	/* Buttons: primary/secondary hierarchy */
-	.nw-btn {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--gap-related);
-		padding: var(--space-2) var(--space-4);
-		border-radius: var(--radius-control);
-		corner-shape: var(--corner-capsule);
-		font-size: var(--text-footnote);
-		line-height: var(--lh-footnote);
-		font-weight: 600;
-		border: none;
-		cursor: pointer;
-		transition:
-			transform var(--spring-lift-duration) var(--spring-lift),
-			background-color var(--fade-color) var(--curve-out),
-			border-color var(--fade-color) var(--curve-out),
-			color var(--fade-color) var(--curve-out),
-			box-shadow var(--fade-color) var(--curve-out),
-			opacity var(--fade-in) var(--curve-out);
-		white-space: nowrap;
-	}
-
-	.nw-btn:disabled {
-		opacity: 0.5;
-		cursor: not-allowed;
-	}
-
-	.nw-btn-primary {
-		background-color: var(--sidebar-text-active-border);
-		color: #fff;
-		box-shadow: var(--elev-1);
-	}
-
-	@media (hover: hover) and (pointer: fine) {
-		.nw-btn-primary:hover:not(:disabled) {
-			opacity: 0.95;
-			box-shadow: var(--elev-2);
-		}
-	}
-
-	.nw-btn-primary:active:not(:disabled) {
-		transform: scale(calc(1 + (var(--press-scale-control) - 1) * var(--motion-move)));
-		transition-duration: var(--spring-press-duration);
-		transition-timing-function: var(--spring-press);
-		box-shadow: var(--elev-1);
-	}
-
-	.nw-btn-secondary {
-		background-color: transparent;
-		color: var(--surface-muted);
-		border: 1px solid var(--surface-border);
-	}
-
-	@media (hover: hover) and (pointer: fine) {
-		.nw-btn-secondary:hover:not(:disabled) {
-			background-color: var(--control-hover-bg);
-			color: var(--center-channel-color);
-			border-color: color-mix(in srgb, var(--surface-border) 60%, var(--center-channel-color));
-		}
 	}
 </style>

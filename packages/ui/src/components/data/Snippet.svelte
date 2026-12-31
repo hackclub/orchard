@@ -42,7 +42,7 @@
     align-items: flex-start;
     width: 100%;
     min-width: 0;
-    padding: var(--snippet-gap) var(--snippet-gap) var(--snippet-gap) var(--space-3);
+    padding: var(--snippet-gap) 0.375rem var(--snippet-gap) var(--space-3);
     border-radius: var(--snippet-r);
     corner-shape: var(--corner-capsule);
     background: var(--console-bg);

@@ -93,7 +93,7 @@
     align-items: center;
     justify-content: flex-end;
     gap: var(--gap-row) var(--gap-related);
-    padding: var(--space-3);
+    padding: var(--space-3) var(--inset-strip);
     border-radius: var(--notice-r);
     corner-shape: var(--corner-capsule);
     box-shadow: inset 0 0 0 1px var(--tone-border);
@@ -105,6 +105,7 @@
   }
   .notice--tall {
     --notice-r: calc(var(--radius-card) * var(--corner-scale));
+    padding: var(--space-4) var(--inset-card);
     corner-shape: var(--corner);
   }
   .notice--info {

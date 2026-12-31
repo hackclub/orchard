@@ -150,8 +150,8 @@
 
   --border-default: var(--neutral-border);
   --border-strong: var(--neutral-5);
-  --control-edge: color-mix(in oklab, var(--ink) 7%, transparent);
-  --control-edge-strong: color-mix(in oklab, var(--ink) 14%, transparent);
+  --control-edge: color-mix(in oklab, var(--ink) 11%, transparent);
+  --control-edge-strong: color-mix(in oklab, var(--ink) 18%, transparent);
   --control-fill: color-mix(in oklab, var(--ink) 6%, transparent);
   --control-fill-hover: color-mix(in oklab, var(--ink) 9%, transparent);
   --control-well: color-mix(in oklab, var(--ink) 56%, var(--bg-surface));
@@ -290,7 +290,7 @@
   --float-r: calc(var(--radius-panel) * var(--corner-scale));
   --float-item-r: max(var(--radius-control), var(--float-item-h) / 2);
   --float-item-h: var(--row-menu);
-  --float-item-px: 0.5rem;
+  --float-item-px: 0.75rem;
   --float-item-gap: var(--gap-control);
   --float-hover: color-mix(in oklab, var(--neutral-10) 7%, transparent);
   --float-press: color-mix(in oklab, var(--neutral-10) 11%, transparent);

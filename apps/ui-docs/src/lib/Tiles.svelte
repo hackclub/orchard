@@ -64,7 +64,7 @@
     background: var(--bg-app);
   }
   a {
-    padding: var(--space-3);
+    padding: var(--space-3) calc(var(--inset-card) - var(--space-1));
     color: var(--text-default);
     font-size: var(--text-body);
     font-weight: var(--weight-medium);

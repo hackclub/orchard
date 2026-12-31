@@ -1952,7 +1952,7 @@
         <ul class="flex flex-col gap-3">
           {#each usage as row (row.label)}
             <li
-              class="grid grid-cols-[minmax(0,1fr)_7rem] items-center gap-x-4 gap-y-1 border-edge not-first:-mx-3 not-first:border-t not-first:px-3 not-first:pt-3"
+              class="grid grid-cols-[minmax(0,1fr)_7rem] items-center gap-x-4 gap-y-1 border-edge not-first:-mx-(--widget-pad) not-first:border-t not-first:px-(--widget-pad) not-first:pt-3"
             >
               <span class="col-span-2 text-caption text-muted">{row.label}</span>
               <span class="flex min-w-0 items-baseline gap-2">
@@ -2458,7 +2458,7 @@
           <Card padding="none">
             <button
               type="button"
-              class="flex w-full items-center gap-3 px-4 py-3 text-left"
+              class="flex w-full items-center gap-3 px-(--card-pad) py-3 text-left"
               aria-expanded={open}
               onclick={() => (openIssue = open ? null : issue.id)}
             >
@@ -2475,7 +2475,7 @@
               >
             </button>
             {#if open}
-              <div class="flex flex-col gap-3 px-4 pb-4">
+              <div class="flex flex-col gap-3 px-(--card-pad) pb-(--card-pad)">
                 <CodeBlock code={issue.trace} title="Stack trace" wrap />
                 <div class="flex gap-2">
                   {#if issue.state === 'open'}

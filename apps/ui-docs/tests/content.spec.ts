@@ -374,7 +374,7 @@ test.describe('content components', () => {
     const shadow = () => cards.nth(1).evaluate((card) => getComputedStyle(card, '::after').opacity);
     expect(await shadow()).toBe('0');
     await cards.nth(1).hover();
-    await expect(cards.nth(1)).toHaveCSS('transform', 'matrix(1.02, 0, 0, 1.02, 0, -2)');
+    await expect(cards.nth(1)).toHaveCSS('transform', 'matrix(1.015, 0, 0, 1.015, 0, 0)');
     await expect.poll(shadow).toBe('1');
     for (const at of [0, 2]) {
       await expect(cards.nth(at)).toHaveCSS('opacity', '0.92');

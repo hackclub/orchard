@@ -7,6 +7,10 @@
   padding-bottom: var(--space-1);
 }
 
+.ui-picker-head .ui-control {
+  --ctl-pad-icon: var(--space-3);
+}
+
 .ui-picker-head .ui-textbox {
   border-radius: var(--float-item-r);
   outline-offset: calc(var(--focus-ring-width) * -1);

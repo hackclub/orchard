@@ -96,6 +96,9 @@
     font-variant-numeric: tabular-nums;
     --rond: var(--rond-data);
   }
+  .meta > :global(.button--ghost:not(.button--icon):last-child) {
+    margin-inline-end: calc(-1 * var(--ctl-pad));
+  }
   .meta:has(:global(.button)) {
     margin-block: calc(var(--space-1) * -1);
   }

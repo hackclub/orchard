@@ -39,12 +39,7 @@ const KEPT: Record<CountKey, Kept> = {
 		'invite/[token]/+page.svelte': { count: 11, reasons: [MUTED, FILLS] },
 		'oauth/callback/+page.svelte': { count: 5, reasons: [MUTED, FILLS] }
 	},
-	legacyClasses: {
-		'oauth/callback/+page.svelte': {
-			count: 4,
-			reasons: ['.btn is 37.5px tall and lifts on hover, and no library Button size does either']
-		}
-	},
+	legacyClasses: {},
 	statusTextFills: {
 		'status/[slug]/+page.svelte': {
 			count: 3,
