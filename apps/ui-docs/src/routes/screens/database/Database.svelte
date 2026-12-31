@@ -2509,12 +2509,12 @@
 {#snippet identity()}
   {#if view === 'loading'}
     <Skeleton><StatusBadge meta={badge} /></Skeleton>
-    <Skeleton class="hidden @xl:block">
+    <Skeleton class="hidden @md:block">
       <span class="text-callout">Postgres {major} · {instances} instances</span>
     </Skeleton>
   {:else if view !== 'error'}
     <StatusBadge meta={badge} />
-    <span class="hidden min-w-0 truncate text-callout text-muted @xl:block">
+    <span class="hidden min-w-0 truncate text-callout text-muted @md:block">
       Postgres {major} · {instances}
       {instances === 1 ? 'instance' : 'instances'}
     </span>
@@ -2587,7 +2587,7 @@
         <PageHeader title={name} badge={identity}>
           {#snippet meta()}
             {#if view !== 'error' && view !== 'loading'}
-              <span class="text-callout @xl:hidden">
+              <span class="text-callout @md:hidden">
                 Postgres {major} · {instances}
                 {instances === 1 ? 'instance' : 'instances'}
               </span>
