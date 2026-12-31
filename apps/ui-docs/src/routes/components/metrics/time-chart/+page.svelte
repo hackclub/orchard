@@ -2,7 +2,17 @@
   import type { ChartDisplay } from '@orchardlabs/ui/components/data/types.ts';
   import { Button, TimeChart } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
-  import { bytes, HOUR_AGO, NOW, wave } from '../samples';
+  import {
+    alone,
+    bytes,
+    extremes,
+    HOUR_AGO,
+    huge,
+    NOW,
+    signed,
+    wave,
+    WIDE_LIMIT
+  } from '../samples';
 
   const props = [
     {
@@ -320,6 +330,49 @@
     </State>
     <State align="fill" label="One point">
       <TimeChart series={single} {...range} label="Memory" format={bytes} />
+    </State>
+    <State align="fill" label="Highest and lowest at the ends">
+      <TimeChart
+        series={extremes}
+        {...range}
+        label="Load"
+        format={count}
+        display="areas"
+        thresholds={[{ value: 100, label: 'Everything this machine has to give', tone: 'error' }]}
+      />
+    </State>
+    <State align="fill" label="Below zero">
+      <TimeChart series={signed} {...range} label="Net change" format={count} />
+    </State>
+    <State align="fill" label="A limit below the lowest value">
+      <TimeChart
+        series={signed}
+        {...range}
+        label="Net change"
+        format={count}
+        thresholds={[
+          { value: -200, label: 'Far below', tone: 'warning' },
+          { value: 50, label: 'High', tone: 'error' }
+        ]}
+      />
+    </State>
+    <State align="fill" label="A limit with a long, wide name">
+      <TimeChart
+        series={extremes}
+        {...range}
+        label="Load"
+        format={count}
+        thresholds={[{ value: 80, label: WIDE_LIMIT, tone: 'warning' }]}
+      />
+    </State>
+    <State align="fill" label="Bars below zero">
+      <TimeChart series={signed} {...range} label="Net change" format={count} display="stacked" />
+    </State>
+    <State align="fill" label="Long name and huge numbers">
+      <TimeChart series={huge} {...range} label="Bytes sent" format={count} legend />
+    </State>
+    <State align="fill" label="One point at the end">
+      <TimeChart series={alone} {...range} label="Load" format={count} />
     </State>
     <State align="fill" label="No points">
       <TimeChart series={[]} {...range} label="Memory" format={bytes} />

@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { everyMode, expectNoOverflow, gotoDocs, test } from '../e2e/helpers';
 
+const EDGE = 12;
 const at = '/components/metrics/metric-panel';
 const board = (page: Page) => page.locator('section.group[aria-label="Storefront"]').first();
 const plots = (group: Locator) => group.locator('.plot .hit');
@@ -501,19 +502,21 @@ test('zooming out of a live group draws up to the newest point', everyMode, asyn
   const zoomed = Number(await plot.getAttribute('aria-valuemax'));
   await page.waitForTimeout(3500);
   const lines = () =>
-    group.evaluate((el) =>
-      [...el.querySelectorAll('.plot')].flatMap((plot) => {
-        const box = plot.querySelector('[role=slider]')!.getBoundingClientRect();
-        const step = plot.querySelector('canvas') ? 1 / 45 : 1 / 120;
-        return [...plot.querySelectorAll<SVGPathElement>('path.line')].map((path) => {
-          const at = path.getScreenCTM()!;
-          const xs = [...path.getAttribute('d')!.matchAll(/(-?[\d.]+),-?[\d.]+/g)].map(
-            ([, x]) => (Number(x) * at.a + at.e - box.left) / box.width
-          );
-          const gap = Math.max(...xs.slice(1).map((x, i) => x - xs[i]));
-          return { from: xs[0] / step, to: (1 - xs[xs.length - 1]) / step, gap: gap / step };
-        });
-      })
+    group.evaluate(
+      (el, edge) =>
+        [...el.querySelectorAll('.plot')].flatMap((plot) => {
+          const box = plot.querySelector('[role=slider]')!.getBoundingClientRect();
+          const step = plot.querySelector('canvas') ? 1 / 45 : 1 / 120;
+          return [...plot.querySelectorAll<SVGPathElement>('path.line')].map((path) => {
+            const at = path.getScreenCTM()!;
+            const xs = [...path.getAttribute('d')!.matchAll(/(-?[\d.]+),-?[\d.]+/g)].map(
+              ([, x]) => (Number(x) * at.a + at.e - box.left - edge) / (box.width - edge * 2)
+            );
+            const gap = Math.max(...xs.slice(1).map((x, i) => x - xs[i]));
+            return { from: xs[0] / step, to: (1 - xs[xs.length - 1]) / step, gap: gap / step };
+          });
+        }),
+      EDGE
     );
   await undo(group).evaluate(async (button: HTMLElement) => {
     button.click();

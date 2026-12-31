@@ -10,7 +10,8 @@ import {
   timeTicks,
   valueScale,
   runsOf,
-  type Spot
+  type Spot,
+  fitted
 } from './chart';
 import { layersOf, prepared } from './chart-data';
 import { inkOf } from './chart-paint.svelte';
@@ -90,28 +91,29 @@ export async function chartImage(picture: Picture): Promise<Blob | null> {
             points: prepared(item.points, { from, to }, WIDTH, widest)
           }))
         : series,
-      stacked
+      stacked,
+      display === 'stacked'
     ).map((points) => points.filter((point) => inside(point.x)));
-    const peak = (
+    const values = (
       stacked
         ? layers.flat().map(({ x, high }) => ({ x, y: high }))
         : series.flatMap((item) => [...item.points])
-    ).reduce(
-      (most, point) => (point.y !== null && inside(point.x) ? Math.max(most, point.y) : most),
-      0
-    );
+    ).flatMap(({ x, y }) => (y !== null && inside(x) ? [y] : []));
+    const peak = values.reduce((most, value) => Math.max(most, value), 0);
+    const lowest = values.reduce((least, value) => Math.min(least, value), 0);
     const scale = valueScale(
       peak,
       thresholds.map((item) => item.value),
       picture.integer ?? false,
-      format
+      format,
+      lowest
     );
     const gutter = Math.max(...scale.ticks.map((tick) => pen.measureText(tick.text).width)) + 16;
     const plot = WIDTH - PAD * 2 - gutter;
     const barWidth = Math.min(24, Math.max(1, (step / (span + step)) * plot * 0.72));
     const inset = barred ? barWidth / 2 : 0;
     const sx = (t: number) => inset + ((t - from) / span) * (plot - inset * 2);
-    const sy = (value: number) => PLOT - (value / scale.max) * PLOT;
+    const sy = (value: number) => PLOT - ((value - scale.min) / (scale.max - scale.min)) * PLOT;
 
     pen.save();
     pen.translate(PAD, HEAD);
@@ -166,7 +168,7 @@ export async function chartImage(picture: Picture): Promise<Blob | null> {
       }
     });
     for (const limit of thresholds) {
-      if (limit.value > scale.max) continue;
+      if (limit.value < scale.min || limit.value > scale.max) continue;
       const tone = ink(`var(--status-${limit.tone}-solid)`);
       pen.strokeStyle = tone;
       pen.lineWidth = 1.5;
@@ -174,7 +176,11 @@ export async function chartImage(picture: Picture): Promise<Blob | null> {
       pen.stroke(new Path2D(`M0,${sy(limit.value)}H${plot}`));
       pen.setLineDash([]);
       pen.fillStyle = ink('var(--text-default)');
-      pen.fillText(limit.label, 4, sy(limit.value) - 10);
+      pen.fillText(
+        fitted(limit.label, plot - 8, (text) => pen.measureText(text).width),
+        4,
+        sy(limit.value) - 10
+      );
     }
     pen.restore();
 

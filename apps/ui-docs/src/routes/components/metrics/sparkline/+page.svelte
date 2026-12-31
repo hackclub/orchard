@@ -157,6 +157,16 @@
     <State align="fill" label="Tiny">
       <Sparkline {values} height={12} />
     </State>
+    <State align="fill" label="Tiny with a picked value">
+      <div class="grid w-24 gap-3">
+        {#each [12, 14, 24, 28] as height (height)}
+          <Sparkline {values} {height} interactive label="{height} pixels tall" />
+        {/each}
+      </div>
+    </State>
+    <State align="fill" label="Below zero">
+      <Sparkline values={[-40, 25, -10, 60, -80, 35, -80]} variant="bar" />
+    </State>
   </StateGrid>
 
   {#snippet good()}

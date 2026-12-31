@@ -597,6 +597,7 @@ The tint is `--neutral-raised`. Tint strengths are the lowest that keep 4.5:1 ov
 | R-CHART-13 | The main fact is in words                | "Memory 412 MB, limit 512 MB" above the plot, and a table of the values one click away                                                                                         |
 | R-CHART-14 | The plot shares the card's left edge     | Axis labels start at the card padding, 12                                                                                                                                      |
 | R-CHART-15 | Heights                                  | 24 for a sparkline, 160 in a card, 280 on its own page                                                                                                                         |
+| R-CHART-16 | Nothing touches or crosses a clip edge   | 12 px inside the plot: half the widest stroke plus the largest marker. First, last, 0 and peak are whole. End labels move in, a tooltip flips or stops 8 px from the window    |
 
 Both color sets pass the palette check for lightness, chroma, color blindness and 3:1 on `#fffafa` and `#241919`.
 

@@ -55,6 +55,7 @@
 	const TOP = 10;
 	const AXIS = 24;
 	const GAP = 10;
+	const EDGE = 12;
 	const MIN_ZOOM_PX = 12;
 	const NEAR_PX = 6;
 	const EVENT_TONE = {
@@ -72,6 +73,7 @@
 	let boxHeight = $state(0);
 	let wrap = $state<HTMLDivElement | null>(null);
 	let charWidth = $state(6.6);
+	let tipW = $state(0);
 	let pointer = $state<{ x: number; y: number } | null>(null);
 	let drag = $state<{ from: number; to: number } | null>(null);
 
@@ -135,14 +137,23 @@
 	);
 	const gutter = $derived(Math.max(ownGutter, axis?.gutter ?? 0));
 
-	$effect(() => {
-		axis?.report(uid, ownGutter);
-	});
 	$effect(() => () => axis?.drop(uid));
 	const plotW = $derived(Math.max(1, width - gutter));
-	const sx = (t: number) => ((t - from) / span) * plotW;
+	const barred = $derived(display === 'bars' || display === 'stacked');
+	const barW = $derived(
+		Math.min(24, Math.max(1, (step / (span + step)) * (plotW - EDGE * 2) * 0.72))
+	);
+	const ownInset = $derived(barred ? Math.max(EDGE, barW / 2 + 4) : EDGE);
+	const inset = $derived(Math.max(ownInset, axis?.inset ?? 0));
+	$effect(() => {
+		axis?.report(uid, ownGutter, ownInset);
+	});
+	const room = $derived(Math.max(1, plotW - inset * 2));
+	const sx = (t: number) => inset + ((t - from) / span) * room;
+	const kept = (x: number, wide: number) =>
+		Math.min(Math.max(x, wide / 2), Math.max(wide / 2, plotW - wide / 2));
 	const sy = (v: number) => bottom - (v / yScale.max) * (bottom - TOP);
-	const tAt = (px: number) => from + (px / plotW) * span;
+	const tAt = (px: number) => from + Math.min(1, Math.max(0, (px - inset) / room)) * span;
 
 	function runs(xs: number[]): [number, number][] {
 		if (!xs.length) return [];
@@ -185,8 +196,6 @@
 		}
 		return d;
 	}
-
-	const barW = $derived(Math.max(1, (step / span) * plotW * 0.72));
 
 	function areaPath(
 		ranges: [number, number][],
@@ -304,10 +313,11 @@
 
 	const gaps = $derived.by(() => {
 		if (sparse) return [];
-		if (!extent) return [{ x: 0, w: plotW }];
+		if (!extent) return [{ x: inset, w: room }];
 		const out: { x: number; w: number }[] = [];
-		if (extent.lo - from > span * 0.02) out.push({ x: 0, w: sx(extent.lo) });
-		if (to - extent.hi > span * 0.04) out.push({ x: sx(extent.hi), w: plotW - sx(extent.hi) });
+		if (extent.lo - from > span * 0.02) out.push({ x: inset, w: sx(extent.lo) - inset });
+		if (to - extent.hi > span * 0.04)
+			out.push({ x: sx(extent.hi), w: inset + room - sx(extent.hi) });
 		return out;
 	});
 
@@ -447,6 +457,7 @@
 	bind:this={wrap}
 	class="chart"
 	class:chart--zoomable={!!onZoom}
+	data-plot
 	style:height={height != null ? `${height}px` : undefined}
 	bind:clientWidth={width}
 	bind:clientHeight={boxHeight}
@@ -457,7 +468,7 @@
 		<svg {width} height={h} aria-hidden="true">
 			<defs>
 				<clipPath id="plot-{uid}">
-					<rect x="0" y="0" width={plotW} height={bottom + 1} />
+					<rect x="0" y="0" width={plotW} height={bottom + EDGE} />
 				</clipPath>
 				<pattern
 					id="gap-{uid}"
@@ -480,7 +491,7 @@
 				<line class="grid" x1="0" x2={plotW} y1={sy(tick.value)} y2={sy(tick.value)} />
 				<text
 					class="label"
-					x={width}
+					x={width - 1}
 					y={sy(tick.value)}
 					text-anchor="end"
 					dominant-baseline="middle">{tick.text}</text
@@ -582,7 +593,7 @@
 				<circle class="peak" cx={k.x} cy={k.y} r="3" fill={k.color} />
 				<text
 					class="peak-text"
-					x={Math.min(Math.max(k.x, 24), plotW - 24)}
+					x={kept(k.x, k.text.length * charWidth + 4)}
 					y={Math.max(k.y - 8, TOP + 8)}
 					text-anchor="middle">{k.text}</text
 				>
@@ -622,7 +633,7 @@
 				<text
 					class="label"
 					class:label--hidden={crosshair !== null && Math.abs(tick.x - crosshair) < pillW / 2 + 24}
-					x={tick.x}
+					x={kept(tick.x, tick.text.length * charWidth)}
 					y={h - 6}
 					text-anchor="middle">{tick.text}</text
 				>
@@ -636,11 +647,11 @@
 		</svg>
 
 		{#if pointer && crosshair !== null && !drag && (nearest || nearMarks.length || nearRings.length || nearBands.length)}
-			{@const left = crosshair > plotW * 0.62}
+			{@const wanted = crosshair > plotW * 0.62 ? crosshair - 10 - tipW : crosshair + 10}
 			<div
 				class="tip"
-				class:tip--left={left}
-				style:left="{left ? crosshair - 10 : crosshair + 10}px"
+				bind:offsetWidth={tipW}
+				style:left="{Math.max(0, Math.min(wanted, width - tipW))}px"
 				style:top="{TOP}px"
 			>
 				{#if nearest}
@@ -844,9 +855,6 @@
 		line-height: var(--lh-caption);
 		pointer-events: none;
 	}
-	.tip--left {
-		translate: -100% 0;
-	}
 	.tip-row {
 		display: flex;
 		align-items: center;
@@ -903,6 +911,7 @@
 	}
 	.hit {
 		position: absolute;
+		pointer-events: auto;
 		top: 0;
 		left: 0;
 		touch-action: pan-y;

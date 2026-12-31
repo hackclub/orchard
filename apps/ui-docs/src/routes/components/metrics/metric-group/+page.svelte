@@ -9,6 +9,7 @@
   } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
   import {
+    batches,
     bytes,
     count,
     cpu,
@@ -173,6 +174,13 @@
         />
         <HeatmapChart cells={latencyCells()} label="Latency" format={ms} height={100} />
         <Stat label="Average CPU" points={cpu({ span: 3 * HOUR })[0].points} format={percent} />
+      </MetricGroup>
+    </State>
+    <State align="fill" label="Wide bars with lines and a heatmap">
+      <MetricGroup label="Batches" from={NOW - HOUR} to={NOW} toolbar={false} columns={1}>
+        <TimeChart label="Jobs" series={batches} format={count} display="bars" height={100} />
+        <TimeChart label="Memory" series={memory()} format={bytes} height={100} legend={false} />
+        <HeatmapChart cells={latencyCells(HOUR)} label="Latency" format={ms} height={100} />
       </MetricGroup>
     </State>
     <State align="fill" label="Reconnecting">

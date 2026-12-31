@@ -182,3 +182,31 @@ export const latencyCells = (span = 3 * HOUR, end = NOW, columns = 45, most = 90
     columns,
     bounds: LATENCY_BOUNDS
   });
+
+const steps = (values: readonly (number | null)[]): ChartPoint[] =>
+  values.map((y, i) => ({ x: NOW - HOUR + (i * HOUR) / (values.length - 1), y }));
+
+export const LONG_NAME =
+  'storefront-production-eu-west-1-checkout-worker-with-a-very-long-name-7f9c4d5b6-x2x9q';
+
+export const WIDE_LIMIT =
+  'MAXIMUM MEMORY 🚨👩🏽‍💻 FOR EVERY WORKER 本番環境のメモリ上限 BEFORE ALL PODS RESTART IN EVERY REGION';
+
+export const extremes: ChartSeries[] = [
+  { id: 'edges', label: 'edges', points: steps([100, 0, 60, 0, 100, 40, 0, 100]) }
+];
+export const batches: ChartSeries[] = [
+  { id: 'jobs', label: 'jobs', points: steps([4, 7, 3, 8, 5]) }
+];
+export const signed: ChartSeries[] = [
+  { id: 'in', label: 'in', points: steps([-40, 25, -10, 60, -80, 35, 0, -80]) },
+  { id: 'out', label: 'out', points: steps([20, -30, 45, -5, 30, -60, 80, 80]) }
+];
+export const huge: ChartSeries[] = [
+  {
+    id: 'huge',
+    label: LONG_NAME,
+    points: steps([9_007_199_254_740_991, 1, 4_503_599_627_370_496, 0, 9_007_199_254_740_991])
+  }
+];
+export const alone: ChartSeries[] = [{ id: 'alone', label: 'alone', points: [{ x: NOW, y: 42 }] }];

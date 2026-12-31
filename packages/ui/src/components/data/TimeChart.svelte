@@ -10,9 +10,12 @@
     barPath,
     chartTime,
     curve,
+    EDGE,
     emptySpans,
+    fitted,
     heightAt,
     isDaily,
+    kept,
     nearestPoint,
     peaksOf,
     runsOf,
@@ -21,6 +24,7 @@
     straight,
     straightBetween,
     timeTicks,
+    trimmed,
     valueAt,
     valueScale,
     type Spot
@@ -111,6 +115,7 @@
   const BAR_ROUND = 4;
   const LEAST_ZOOM = 12;
   const NEAR = 6;
+  const NEAR_LIMIT = 18;
   const MOST_READINGS = 5;
   const CANVAS_AT = 3000;
   const PAGE = 10;
@@ -123,6 +128,7 @@
 
   let width = $state(0);
   let charWidth = $state(6.6);
+  let ruler = $state.raw<{ widthOf: (text: string) => number } | null>(null);
   let pointer = $state<{ x: number; y: number } | null>(null);
   let keyed = $state(false);
   let origin = $state<number | null>(null);
@@ -272,13 +278,15 @@
     );
   });
 
+  const splits = $derived(display === 'stacked');
   const layers = $derived.by(() => {
-    const measured = new Map<number, number>();
-    const ahead = new Map<number, number>();
+    const measured = [new Map<number, number>(), new Map<number, number>()];
+    const ahead = [new Map<number, number>(), new Map<number, number>()];
     return series.map((item, index) => {
-      const base = item.projected ? ahead : measured;
+      const bases = item.projected ? ahead : measured;
       const stacks = stacked && !away.has(item.id);
       return settled[index].map(({ x, y }) => {
+        const base = bases[splits && (y ?? 0) < 0 ? 1 : 0];
         const low = stacks ? (base.get(x) ?? 0) : 0;
         if (stacks) base.set(x, low + (y ?? 0));
         return { x, y, low, high: low + (y ?? 0) };
@@ -310,31 +318,45 @@
     }));
   });
 
-  const top = $derived.by(() => {
+  const reach = $derived.by(() => {
     let most = 0;
+    let least = 0;
     if (stacked)
       for (const [index, layer] of layers.entries())
         for (const p of away.has(series[index].id) ? [] : layer)
-          if (p.x >= from && p.x <= to) most = Math.max(most, p.high);
+          if (p.x >= from && p.x <= to) {
+            most = Math.max(most, p.high);
+            least = Math.min(least, p.high);
+          }
     if (!stacked)
       for (const item of seen)
-        for (const { y } of within(item.points, from, to)) if (y !== null && y > most) most = y;
+        for (const { y } of within(item.points, from, to)) {
+          if (y !== null && y > most) most = y;
+          if (y !== null && y < least) least = y;
+        }
     for (const ghost of ghosts)
-      for (const { x, y } of ghost.points)
-        if (y !== null && y > most && x >= from && x <= to) most = y;
+      for (const { x, y } of ghost.points) {
+        if (y === null || x < from || x > to) continue;
+        if (y > most) most = y;
+        if (y < least) least = y;
+      }
     for (const range of expected)
       if (!away.has(range.seriesId))
-        for (const { x, high } of range.points)
-          if (high > most && x >= from && x <= to) most = high;
-    return most;
+        for (const { x, low, high } of range.points) {
+          if (x < from || x > to) continue;
+          if (high > most) most = high;
+          if (low < least) least = low;
+        }
+    return { most, least };
   });
 
   const scale = $derived(
     valueScale(
-      top,
+      reach.most,
       thresholds.map((threshold) => threshold.value),
       integer,
-      format
+      format,
+      reach.least
     )
   );
 
@@ -345,12 +367,12 @@
   const gutter = $derived(Math.max(ownGutter, axis?.gutter ?? 0));
   const plot = $derived(Math.max(1, width - gutter));
 
-  $effect(() => axis?.report(uid, ownGutter));
   $effect(() => () => axis?.drop(uid));
 
   const motion = new ChartMotion((): Frame => ({
     from,
     to,
+    min: scale.min,
     max: scale.max,
     step,
     layers: [
@@ -365,14 +387,18 @@
   const shownSpan = $derived(Math.max(1, view.to - view.from));
 
   const barWidth = $derived(
-    Math.min(24, Math.max(1, (view.step / (shownSpan + view.step)) * plot * 0.72))
+    Math.min(24, Math.max(1, (view.step / (shownSpan + view.step)) * (plot - EDGE * 2) * 0.72))
   );
-  const inset = $derived(barred ? barWidth / 2 : 0);
+  const ownInset = $derived(barred ? Math.max(EDGE, barWidth / 2 + 4) : EDGE);
+  const inset = $derived(Math.max(ownInset, axis?.inset ?? 0));
+  $effect(() => axis?.report(uid, ownGutter, ownInset));
+  const room = $derived(Math.max(1, plot - inset * 2));
 
-  const sx = (t: number) => inset + ((t - view.from) / shownSpan) * (plot - inset * 2);
-  const sy = (value: number) => bottom - (value / view.max) * (bottom - TOP);
-  const timeAt = (x: number) =>
-    from + Math.min(1, Math.max(0, (x - inset) / (plot - inset * 2))) * span;
+  const sx = (t: number) => inset + ((t - view.from) / shownSpan) * room;
+  const sy = (value: number) =>
+    bottom - ((value - view.min) / (view.max - view.min)) * (bottom - TOP);
+  const inside = (points: readonly Spot[]) => trimmed(points, inset, inset + room);
+  const timeAt = (x: number) => from + Math.min(1, Math.max(0, (x - inset) / room)) * span;
   const inPlot = (x: number, room = 0) => x >= room && x <= plot - room;
 
   const canvased = $derived(
@@ -393,8 +419,8 @@
       const item = series[index];
       const runs = runsOf(shownOf(layer.points), sparse || dense ? Infinity : view.step * 2.5).map(
         (run) => ({
-          top: run.map((p): Spot => [sx(p.x), sy(p.high)]),
-          base: run.map((p): Spot => [sx(p.x), sy(p.low)])
+          top: inside(run.map((p): Spot => [sx(p.x), sy(p.high)])),
+          base: inside(run.map((p): Spot => [sx(p.x), sy(p.low)]))
         })
       );
       return {
@@ -420,7 +446,9 @@
         {
           id: ghost.id,
           color: ghost.color,
-          line: runs.map((run) => trace(run.map((p): Spot => [sx(p.x), sy(p.high)]))).join('')
+          line: runs
+            .map((run) => trace(inside(run.map((p): Spot => [sx(p.x), sy(p.high)]))))
+            .join('')
         }
       ];
     })
@@ -438,32 +466,29 @@
         const odd = runsOf(
           thin(unusual(within(series[index].points, from, to, 1), item), target, widest),
           widest
-        );
+        ).map((run) => inside(run.map((p): Spot => [sx(p.x), sy(p.y!)])));
         return {
           ...item,
           color: seriesColor(series[index], index),
           area: straightBetween(
-            points.map((p): Spot => [sx(p.x), sy(p.high)]),
-            points.map((p): Spot => [sx(p.x), sy(p.low)])
+            inside(points.map((p): Spot => [sx(p.x), sy(p.high)])),
+            inside(points.map((p): Spot => [sx(p.x), sy(p.low)]))
           ),
-          odd: stacked
-            ? ''
-            : odd.map((run) => trace(run.map((p): Spot => [sx(p.x), sy(p.y!)]))).join(''),
-          lone: stacked
-            ? []
-            : odd.filter((run) => run.length === 1).map(([p]): Spot => [sx(p.x), sy(p.y!)])
+          odd: stacked ? '' : odd.map((run) => trace(run)).join(''),
+          lone: stacked ? [] : odd.filter((run) => run.length === 1).map(([spot]) => spot)
         };
       })
   );
 
   const peaksByTime = $derived.by(() => {
-    const top = new Map<number, number>();
+    const above = new Map<number, number>();
+    const below = new Map<number, number>();
     if (display === 'stacked')
       layers.forEach((layer, index) => {
         if (away.has(series[index].id)) return;
-        for (const p of layer) if (p.y) top.set(p.x, index);
+        for (const p of layer) if (p.y) (p.y < 0 ? below : above).set(p.x, index);
       });
-    return top;
+    return { above, below };
   });
 
   function barsOf(index: number) {
@@ -475,14 +500,20 @@
     return shownOf(view.layers[index].points)
       .map((p) => {
         if (p.y === null) return '';
-        const x = sx(p.x) - barWidth / 2 + shift;
+        const start = sx(p.x) - barWidth / 2 + shift;
+        const x = Math.max(start, inset - barWidth / 2);
+        const thick = Math.min(start + wide, inset + room + barWidth / 2) - x;
+        if (thick <= 0) return '';
         const base = display === 'stacked' && place > 0;
         if (!p.y && base) return '';
         const foot = sy(p.low);
-        const gap = base && foot - sy(p.high) > 4 && p.low > 0 ? 2 : 0;
-        const tall = Math.max(p.y ? 0.5 : 1, foot - sy(p.high) - gap);
-        const topmost = display === 'bars' || peaksByTime.get(p.x) === index;
-        return barPath(x, foot - gap - tall, wide, tall, topmost ? BAR_ROUND : 0);
+        const length = Math.abs(foot - sy(p.high));
+        const way = p.y < 0 ? -1 : 1;
+        const gap = base && length > 4 && p.low ? 2 : 0;
+        const tall = Math.max(p.y ? 0.5 : 1, length - gap);
+        const last = way < 0 ? peaksByTime.below : peaksByTime.above;
+        const topmost = display === 'bars' || last.get(p.x) === index;
+        return barPath(x, foot - way * (gap + tall), thick, way * tall, topmost ? BAR_ROUND : 0);
       })
       .join('');
   }
@@ -498,14 +529,21 @@
         )
   );
 
+  const limitNames = $derived(
+    new Map(
+      thresholds.map(({ label }) => [label, ruler ? fitted(label, plot - 8, ruler.widthOf) : label])
+    )
+  );
   const limits = $derived.by(() => {
     const sorted = [...thresholds].sort((a, b) => a.value - b.value);
     return sorted
       .filter((limit) => limit.value < scale.max)
       .map((limit, i) => ({
         ...limit,
-        line: sy(limit.value),
-        top: sy(Math.min(sorted[i + 1]?.value ?? scale.max, scale.max))
+        crossed: limit.value >= scale.min,
+        line: sy(Math.max(limit.value, scale.min)),
+        name: limitNames.get(limit.label) ?? limit.label,
+        top: sy(Math.min(Math.max(sorted[i + 1]?.value ?? scale.max, scale.min), scale.max))
       }));
   });
 
@@ -573,17 +611,21 @@
   });
 
   const ticks = $derived(
-    timeTicks(from, to, plot, daily).map((tick) => ({ ...tick, x: sx(tick.t) }))
+    timeTicks(from, to, plot, daily).map((tick) => ({
+      ...tick,
+      x: sx(tick.t),
+      at: kept(sx(tick.t), tick.text.length * charWidth, plot)
+    }))
   );
   const cross = $derived(at !== null && at >= from && at <= to ? sx(at) : null);
 
   function heightsAt(t: number, tolerance: number): (number | null)[] {
-    let sum = 0;
+    const sums = [0, 0];
     return series.map((item) => {
       if (away.has(item.id)) return null;
       const value = valueAt(item.points, t, tolerance);
       if (value === null || !stacked) return value;
-      return (sum += value);
+      return (sums[splits && value < 0 ? 1 : 0] += value);
     });
   }
 
@@ -719,6 +761,18 @@
           kind: 'band' as const,
           name: band.label,
           color: `var(--status-${band.tone ?? 'error'}-solid)`
+        })),
+      ...limits
+        .filter(
+          (limit) =>
+            limit.crossed &&
+            (pointer ? Math.abs(pointer.y - limit.line) <= NEAR_LIMIT : limit.name !== limit.label)
+        )
+        .map((limit) => ({
+          kind: 'limit' as const,
+          name: limit.label,
+          value: format(limit.value),
+          color: `var(--status-${limit.tone}-solid)`
         })),
       ...rings
         .filter((ring) => near(ring.x, NEAR * 2))
@@ -999,7 +1053,7 @@
   function knobY(id: string, fallback: number) {
     if (cross === null || barred) return fallback;
     const layer = view.layers.find((item) => item.id === id);
-    const t = view.from + ((cross - inset) / Math.max(1, plot - inset * 2)) * shownSpan;
+    const t = view.from + ((cross - inset) / room) * shownSpan;
     const value = layer && heightAt(layer.points, t);
     return value == null ? fallback : sy(value);
   }
@@ -1007,6 +1061,22 @@
   function probe(el: HTMLElement) {
     const observer = new ResizeObserver(() => {
       charWidth = el.offsetWidth / 10 || charWidth;
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }
+
+  function measureNames(el: HTMLElement) {
+    const observer = new ResizeObserver(() => {
+      ruler = {
+        widthOf: (text) => {
+          const { textContent } = el;
+          el.textContent = text;
+          const wide = el.offsetWidth;
+          el.textContent = textContent;
+          return wide;
+        }
+      };
     });
     observer.observe(el);
     return () => observer.disconnect();
@@ -1021,7 +1091,7 @@
     </g>
   {/each}
 
-  <svg class="window" x={gutter} width={plot} height={bottom + 1.5}>
+  <svg class="window" x={gutter} width={plot} height={bottom + EDGE}>
     {#if status !== 'loading'}
       {#each gaps as [start, end] (start)}
         <rect
@@ -1062,7 +1132,7 @@
 {/snippet}
 
 {#snippet marking()}
-  <svg class="window" x={gutter} width={plot} height={bottom + 1.5}>
+  <svg class="window" x={gutter} width={plot} height={bottom + EDGE}>
     {#each pastLines as item (item.id)}
       <path
         class="before"
@@ -1108,7 +1178,7 @@
 
 {#snippet over()}
   <g transform="translate({gutter} 0)">
-    <svg class="window" width={plot} height={bottom + 1.5}>
+    <svg class="window" width={plot} height={bottom + EDGE}>
       {#each usual as item (item.seriesId)}
         <path class="odd" d={item.odd} />
         {#each item.lone as [x, y], i (i)}
@@ -1116,10 +1186,12 @@
         {/each}
       {/each}
     </svg>
-    {#each limits as limit, i (i)}
+    {#each limits.filter((limit) => limit.crossed) as limit, i (i)}
       <g in:appear out:vanish>
         <line class="limit tone--{limit.tone}" x1="0" x2={plot} y1={limit.line} y2={limit.line} />
-        <text class="limit-name" x="4" y={limit.line - 5}>{limit.label}</text>
+        <text class="limit-name" x="4" y={limit.line < TOP + 8 ? limit.line + 14 : limit.line - 5}
+          >{limit.name}</text
+        >
       </g>
     {/each}
 
@@ -1156,7 +1228,7 @@
         <circle class="knob" cx={peak.x} cy={peak.y} r="4" style:--series={peak.color} />
         <text
           class="top"
-          x={Math.min(Math.max(peak.x, 24), plot - 24)}
+          x={kept(peak.x, peak.text.length * charWidth + 4, plot)}
           y={Math.max(peak.y - 9, TOP + 8)}
           text-anchor="middle">{peak.text}</text
         >
@@ -1214,7 +1286,7 @@
           <text
             class="axis axis--time"
             class:axis--under={cross !== null && Math.abs(tick.x - cross) < nowWidth / 2 + 24}
-            x={tick.x}
+            x={tick.at}
             y={height - 6}
             text-anchor="middle">{tick.text}</text
           >
@@ -1240,12 +1312,16 @@
   {/if}
   <div
     class="plot"
+    data-plot
     data-renderer={canvased ? 'canvas' : 'svg'}
     style:--weight="{weight}px"
     style:height="{height}px"
     bind:clientWidth={() => width, (next) => (width = next || width)}
   >
     <span class="probe" aria-hidden="true" {@attach probe}>0000000000</span>
+    {#if thresholds.length}
+      <span class="probe probe--limit" aria-hidden="true" {@attach measureNames}>0</span>
+    {/if}
     {#if width > 0}
       <svg {width} {height} aria-hidden="true" in:appear>
         <defs>
@@ -1268,7 +1344,7 @@
       {#if canvased}
         <ChartCanvas
           left={gutter}
-          painting={{ width: plot, height: bottom + 1.5, layers: inks, weight }}
+          painting={{ width: plot, height: bottom + EDGE, layers: inks, weight }}
           {front}
         />
         <svg class="above" {width} {height} aria-hidden="true">{@render over()}</svg>
@@ -1281,7 +1357,7 @@
             style:width="{nowWidth}px"
             style:transform="translateX({Math.min(
               Math.max(cross - nowWidth / 2, 0),
-              Math.max(0, plot - nowWidth)
+              Math.max(-gutter, plot - nowWidth)
             )}px)"
             in:appear
             out:vanish>{now}</span
@@ -1364,7 +1440,9 @@
             >
               <span class="swatch" class:swatch--dashed={item.dashed} style:--series={item.color}
               ></span>
-              <span class="name" class:name--away={hidden.includes(item.id)}>{item.name}</span>
+              <span class="name" data-truncates class:name--away={hidden.includes(item.id)}
+                >{item.name}</span
+              >
             </button>
           </li>
         {/each}
@@ -1420,6 +1498,11 @@
     position: absolute;
     visibility: hidden;
     font-weight: var(--weight-medium);
+  }
+  .probe--limit {
+    font-size: var(--text-footnote);
+    font-weight: inherit;
+    white-space: pre;
   }
   .tone--warning {
     --tone: var(--status-warning-solid);

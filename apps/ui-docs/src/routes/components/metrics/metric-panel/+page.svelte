@@ -250,6 +250,16 @@
     <State align="fill" label="Top list">
       <MetricPanel title="CPU" series={memory} {...range} format={count} mode="top" />
     </State>
+    <State align="fill" label="As numbers">
+      <MetricPanel
+        title="Queue"
+        series={memory}
+        {...range}
+        format={count}
+        modes={['lines', 'data']}
+        mode="data"
+      />
+    </State>
     <State align="fill" label="Many series">
       <div class="grid gap-3">
         <MetricPanel title="Memory by pod" series={pods.slice(0, most)} {...range} format={bytes} />

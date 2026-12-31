@@ -655,7 +655,7 @@
             />
           </div>
         {:else if mode === 'data'}
-          <div class="numbers" in:swapIn out:swapOut>
+          <div class="numbers numbers--card" in:swapIn out:swapOut>
             <ChartData {series} {from} {to} {format} {height} label={title} />
           </div>
         {:else}
@@ -724,7 +724,9 @@
       />
     {:else if mode === 'data'}
       {@render writing()}
-      <ChartData {series} {from} {to} {format} height={room * 1.5} label={title} />
+      <div class="numbers">
+        <ChartData {series} {from} {to} {format} height={room * 1.5} label={title} />
+      </div>
     {:else}
       {@render drawing(room, false)}
       {@render writing()}
@@ -804,6 +806,14 @@
   .view {
     position: relative;
     min-width: 0;
+  }
+  .numbers {
+    --data-pad: var(--space-2);
+    --data-corner: var(--radius-control-sm);
+    margin-inline: calc(var(--space-2) * -1);
+  }
+  .numbers--card {
+    --data-fill: transparent;
   }
   .ranked {
     overflow-y: auto;
