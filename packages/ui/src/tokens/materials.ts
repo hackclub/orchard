@@ -6,7 +6,7 @@ export type Material = 'thin' | 'regular' | 'thick' | 'chrome';
 
 export const MATERIAL_STRENGTH: Record<Scheme, Record<Material, number>> = {
   light: { thin: 60, regular: 78, thick: 92, chrome: 78 },
-  dark: { thin: 74, regular: 88, thick: 96, chrome: 88 }
+  dark: { thin: 76, regular: 88, thick: 92, chrome: 84 }
 };
 
 const STEP = 2;
@@ -31,7 +31,12 @@ export function materialVars(
   scales: Record<string, string>,
   scheme: Scheme
 ): Record<string, string> {
-  const raised = scales['--neutral-raised'];
+  const ground = (material: Material) =>
+    scales[
+      scheme === 'dark' && (material === 'thick' || material === 'chrome')
+        ? '--neutral-surface'
+        : '--neutral-raised'
+    ];
   const ink = scales['--neutral-10'];
   const soft = [
     scales['--neutral-9'],
@@ -41,18 +46,19 @@ export function materialVars(
   ];
   const mixed = [ink, ...soft.map((tone) => halfWay(tone, ink))];
 
-  const holds = (tones: string[], strength: number, need: number, wash = 0) =>
+  const holds = (tint: string, tones: string[], strength: number, need: number, wash = 0) =>
     ['#000000', '#ffffff'].every((backdrop) => {
-      const ground = mixHex(ink, mixHex(raised, backdrop, strength / 100), wash);
-      return tones.every((tone) => contrastRatio(tone, ground) >= need);
+      const under = mixHex(ink, mixHex(tint, backdrop, strength / 100), wash);
+      return tones.every((tone) => contrastRatio(tone, under) >= need);
     });
   const passes = (material: Material, strength: number) => {
-    if (material === 'thin') return holds([ink], strength, TEXT, PRESS_WASH);
+    const tint = ground(material);
+    if (material === 'thin') return holds(tint, [ink], strength, TEXT, PRESS_WASH);
     const resting = material === 'thick' ? [ink, ...soft] : mixed;
     return (
-      holds(resting, strength, TEXT) &&
-      holds(mixed, strength, TEXT, PRESS_WASH) &&
-      holds(soft, strength, MARK)
+      holds(tint, resting, strength, TEXT) &&
+      holds(tint, mixed, strength, TEXT, PRESS_WASH) &&
+      holds(tint, soft, strength, MARK)
     );
   };
 
