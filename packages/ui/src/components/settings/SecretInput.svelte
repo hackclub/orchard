@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Eye, EyeOff } from 'lucide-svelte';
+  import { Eye, EyeOff } from '@lucide/svelte';
   import IconButton from '../forms/IconButton.svelte';
   import Input from '../forms/Input.svelte';
   import { swap } from './motion.svelte';

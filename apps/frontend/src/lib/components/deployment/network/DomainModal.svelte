@@ -4,7 +4,7 @@
 	import { swap } from '$lib/utils/transitions';
 	import { rowMotion } from '$lib/utils/rows.svelte';
 	import { tick, untrack } from 'svelte';
-	import { Globe, Link, Shuffle } from 'lucide-svelte';
+	import { Globe, Link, Shuffle } from '@lucide/svelte';
 	import {
 		Alert,
 		Badge,

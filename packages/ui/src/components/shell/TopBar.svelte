@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { PanelLeft, Search } from 'lucide-svelte';
+  import Icon from '../icons/Icon.svelte';
+  import { PanelLeft, Search } from '@lucide/svelte';
   import { group } from '../../motion/index';
   import { hint, isTruncated } from '../navigation/hint';
   import { initial } from '../navigation/initial';
@@ -32,7 +33,7 @@
     aria-label="Open navigation"
     onclick={onMenu}
   >
-    <PanelLeft size={16} strokeWidth={1.75} aria-hidden="true" />
+    <Icon icon={PanelLeft} text="body" />
   </button>
   <div class="topbar-place" class:topbar-place--own={!!children}>
     {#if children}
@@ -54,7 +55,7 @@
   {#if actions}<div class="topbar-actions">{@render actions()}</div>{/if}
   {#if onSearch}
     <button type="button" class="topbar-btn" aria-label="Search" onclick={onSearch}>
-      <Search size={16} strokeWidth={1.75} aria-hidden="true" />
+      <Icon icon={Search} text="body" />
     </button>
   {/if}
 </header>

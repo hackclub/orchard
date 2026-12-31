@@ -2,7 +2,7 @@
 	import Reveal from '$lib/components/Reveal.svelte';
 	import { resize } from '@orchardlabs/ui/motion';
 	import { rowMotion } from '$lib/utils/rows.svelte';
-	import { Plus, Trash2 } from 'lucide-svelte';
+	import { Plus, Trash2 } from '@lucide/svelte';
 	import { Alert, Button, Card, Input, Skeleton, FormActions } from '@orchardlabs/ui';
 	import { apiFetch, toasts } from '$lib/stores';
 

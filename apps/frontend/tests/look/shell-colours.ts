@@ -23,7 +23,7 @@ export const shellFiles = () => [
 	'routes/+error.svelte',
 	'routes/[orgSlug=orgSlug]/+layout.svelte',
 	'routes/[orgSlug=orgSlug]/+page.svelte',
-	...['', '/patterns', '/org-dashboard', '/anomalies', '/telemetry', '/icons'].flatMap((folder) =>
+	...['', '/patterns', '/org-dashboard', '/anomalies', '/telemetry'].flatMap((folder) =>
 		svelteIn(`lib/components${folder}`)
 	),
 	`${LIBRARY}/navigation/Sidebar.svelte`,

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Icon from '../icons/Icon.svelte';
   import './internal/controls.css';
   import type { InputProps } from '../../contracts';
   import DatePicker from './internal/DatePicker.svelte';
@@ -88,7 +89,7 @@
       class:wrap--short={width === 'short'}
     >
       {#if Leading}<span class="lead" aria-hidden="true"
-          ><Leading size={size === 'lg' ? 20 : 16} strokeWidth={1.75} /></span
+          ><Icon icon={Leading} text={size === 'lg' ? 'title-3' : 'body'} weight="regular" /></span
         >{/if}
       {@render input(tipId, '')}
       {#if suffix}

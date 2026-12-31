@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Plus } from 'lucide-svelte';
+	import { Plus } from '@lucide/svelte';
 	import { Button, SpotlightSearch, type PaletteItem } from '@orchardlabs/ui';
 	import EntityCard from '$lib/components/patterns/EntityCard.svelte';
 	import DevBar from '../../DevBar.svelte';

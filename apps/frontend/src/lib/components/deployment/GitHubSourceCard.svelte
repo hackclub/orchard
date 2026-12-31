@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { presence } from '$lib/utils/transitions';
-	import { Github } from 'lucide-svelte';
+
 	import { apiFetch, toasts } from '$lib/stores';
 	import {
 		Alert,
@@ -12,7 +12,9 @@
 		SettingsList,
 		SettingRow,
 		Swap,
-		tip
+		tip,
+		Icon,
+		GithubMark
 	} from '@orchardlabs/ui';
 
 	interface Repository {
@@ -289,7 +291,7 @@
 		{#if !editing}
 			<SettingsList>
 				<div class="src-row">
-					<Github size={16} class="src-glyph" />
+					<Icon icon={GithubMark} text="body" class="src-glyph" />
 					<a
 						class="src-repo"
 						{@attach tip(() => currentRepoName)}
@@ -353,8 +355,8 @@
 							createLabel={() => `Use ${parsedRepoInput?.owner}/${parsedRepoInput?.repo}`}
 							onclear={clearRepoSelection}
 						>
-							{#snippet leading()}<Github size={15} />{/snippet}
-							{#snippet optionLeading()}<Github size={15} />{/snippet}
+							{#snippet leading()}<Icon icon={GithubMark} text="body" />{/snippet}
+							{#snippet optionLeading()}<Icon icon={GithubMark} text="body" />{/snippet}
 							{#snippet trailing(option)}
 								{#if privateRepos.has(option.value)}<Badge tone="neutral">Private</Badge>{/if}
 							{/snippet}

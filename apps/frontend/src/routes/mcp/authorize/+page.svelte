@@ -5,8 +5,8 @@
 	import { page } from '$app/stores';
 	import { onMount } from 'svelte';
 	import { user, isSignedIn, apiFetch, authConfig } from '$lib/stores';
-	import { KeyRound } from 'lucide-svelte';
-	import { Button, Input, Checkbox } from '@orchardlabs/ui';
+	import { KeyRound } from '@lucide/svelte';
+	import { Button, Input, Checkbox, Icon } from '@orchardlabs/ui';
 	import ConsentSignIn from '$lib/components/login/ConsentSignIn.svelte';
 	import Turnstile from '$lib/components/Turnstile.svelte';
 	import { motionStagger } from '$lib/utils/motion.svelte';
@@ -451,7 +451,7 @@
 										onclick={signInWithPasskey}
 										loading={passkeyLoading}
 									>
-										<KeyRound class="h-4 w-4" />
+										<Icon icon={KeyRound} text="body" />
 										Sign in with passkey
 									</Button>
 									{#if passkeyError}

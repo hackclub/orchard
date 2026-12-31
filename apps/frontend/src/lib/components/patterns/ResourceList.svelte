@@ -4,8 +4,8 @@
 </script>
 
 <script lang="ts">
-	import { AppIcon, ToneTile } from '@orchardlabs/ui';
-	import { Globe, HardDrive } from 'lucide-svelte';
+	import { AppIcon, ToneTile, Icon } from '@orchardlabs/ui';
+	import { Globe, HardDrive } from '@lucide/svelte';
 
 	let { items }: { items: ResourceListItem[] } = $props();
 
@@ -22,9 +22,9 @@
 	{#each items as item (`${item.type}:${item.name}`)}
 		<li class="row">
 			{#if item.type === 'ingress'}
-				<ToneTile tone="info" size={24}><Globe size={13} /></ToneTile>
+				<ToneTile tone="info" size={24}><Icon icon={Globe} text="footnote" /></ToneTile>
 			{:else if item.type === 'volume'}
-				<ToneTile tone="neutral" size={24}><HardDrive size={13} /></ToneTile>
+				<ToneTile tone="neutral" size={24}><Icon icon={HardDrive} text="footnote" /></ToneTile>
 			{:else}
 				<AppIcon name={item.name} kind={item.type} size="sm" />
 			{/if}

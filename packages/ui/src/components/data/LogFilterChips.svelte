@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { X } from 'lucide-svelte';
+  import Icon from '../icons/Icon.svelte';
+  import { X } from '@lucide/svelte';
   import { arrive, depart, lift, press, reflow, reveal } from '../../motion/index';
   import { isFiltering, NO_FILTERS, rangeLabel } from './log';
   import type { LogPanel } from './log-host.svelte';
@@ -51,7 +52,7 @@
         }}
       >
         <span class="chip-label">{chip.label}</span>
-        <X size={12} aria-hidden="true" />
+        <Icon icon={X} text="micro" />
       </button>
     {/each}
   </div>

@@ -10,8 +10,8 @@
 		toasts,
 		type PendingInvitation
 	} from '$lib/stores';
-	import { Building2, UserPlus, LogOut } from 'lucide-svelte';
-	import { Dialog, Button, Badge, Swap } from '@orchardlabs/ui';
+	import { Building2, UserPlus, LogOut } from '@lucide/svelte';
+	import { Dialog, Button, Badge, Swap, Icon } from '@orchardlabs/ui';
 
 	let accepting = $state<string | null>(null);
 	let declining = $state<string | null>(null);
@@ -133,7 +133,12 @@
 					class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full"
 					style="background-color: var(--status-warning-bg);"
 				>
-					<LogOut class="h-6 w-6" style="color: var(--status-warning);" />
+					<Icon
+						icon={LogOut}
+						text="title-2"
+						weight="regular"
+						style="color: var(--status-warning);"
+					/>
 				</div>
 				<h2 class="text-xl font-semibold" style="color: var(--text-default);">
 					No organization access
@@ -143,7 +148,7 @@
 					sign you out.
 				</p>
 				<Button variant="primary" class="mt-6 w-full" onclick={handleLogout}>
-					<LogOut class="h-4 w-4" />
+					<Icon icon={LogOut} text="body" />
 					Sign out
 				</Button>
 			</div>
@@ -155,7 +160,7 @@
 				<div
 					class="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-100 dark:bg-primary-900/30"
 				>
-					<UserPlus class="h-5 w-5 text-primary-600" />
+					<Icon icon={UserPlus} text="title-3" weight="regular" class="text-primary-600" />
 				</div>
 				<div>
 					<h2 class="font-semibold" style="color: var(--text-default);">Pending invitations</h2>
@@ -183,7 +188,7 @@
 										class="h-12 w-12 rounded-xl object-cover"
 									/>
 								{:else}
-									<Building2 class="h-6 w-6 text-primary-600" />
+									<Icon icon={Building2} text="title-2" weight="regular" class="text-primary-600" />
 								{/if}
 							</div>
 							<div class="min-w-0 flex-1">

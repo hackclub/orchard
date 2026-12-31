@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { CalendarClock, EllipsisVertical, Pause, Pencil, Play, Trash2 } from 'lucide-svelte';
+  import Icon from '../icons/Icon.svelte';
+  import { CalendarClock, EllipsisVertical, Pause, Pencil, Play, Trash2 } from '@lucide/svelte';
   import { lift, shared } from '../../motion/index';
   import StatusBadge from '../content/StatusBadge.svelte';
   import { runStatus } from '../content/status';
@@ -59,7 +60,7 @@
           enabled={job.enabled}
         />
         {#if next && job.enabled}
-          <span class="next"><CalendarClock size={12} aria-hidden="true" />next {next}</span>
+          <span class="next"><Icon icon={CalendarClock} text="micro" />next {next}</span>
         {/if}
       </div>
     </div>

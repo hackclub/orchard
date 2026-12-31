@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Check, Copy, Ellipsis, X } from 'lucide-svelte';
+  import { Check, Copy, Ellipsis, X } from '@lucide/svelte';
   import IconButton from '../forms/IconButton.svelte';
   import Glyph from '../overlays/Glyph.svelte';
   import Menu from '../overlays/Menu.svelte';
@@ -37,7 +37,7 @@
   }
 </script>
 
-{#snippet on()}<span class="on"><Glyph name="check" weight={2.25} /></span>{/snippet}
+{#snippet on()}<span class="on"><Glyph name="check" weight="medium" /></span>{/snippet}
 {#snippet off()}<span class="on"></span>{/snippet}
 
 <Menu bind:open placement="bottom-end" label="More">

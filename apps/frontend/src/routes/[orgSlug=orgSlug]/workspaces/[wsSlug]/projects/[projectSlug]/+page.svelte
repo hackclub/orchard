@@ -3,7 +3,7 @@
 	import Reveal from '$lib/components/Reveal.svelte';
 	import { group, lift } from '@orchardlabs/ui/motion';
 	import { rowMotion } from '$lib/utils/rows.svelte';
-	import { Button, Breadcrumbs } from '@orchardlabs/ui';
+	import { Button, Breadcrumbs, Icon } from '@orchardlabs/ui';
 	import { safeHttpUrl } from '$lib/utils/html';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
@@ -21,7 +21,7 @@
 		GitBranch,
 		LayoutTemplate,
 		Users
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import NewResourceModal from '$lib/components/NewResourceModal.svelte';
 
@@ -428,13 +428,13 @@
 
 		<div class="pj-stats">
 			<div class="pj-stat">
-				<Boxes class="h-4 w-4" />
+				<Icon icon={Boxes} text="body" />
 				<span class="pj-stat-value">{project.deployments?.length ?? 0}</span>
 				<span class="pj-stat-label">Apps</span>
 			</div>
 			{#if project.namespace}
 				<div class="pj-stat">
-					<Server class="h-4 w-4" />
+					<Icon icon={Server} text="body" />
 					<code class="pj-stat-code">{project.namespace}</code>
 				</div>
 			{/if}
@@ -445,7 +445,7 @@
 					rel="noopener noreferrer"
 					class="pj-stat pj-stat-link"
 				>
-					<ExternalLink class="h-4 w-4" />
+					<Icon icon={ExternalLink} text="body" />
 					<span class="pj-stat-label">Repository</span>
 				</a>
 			{/if}
@@ -474,7 +474,9 @@
 		{#if !project.deployments?.length}
 			<Reveal still={moves.still}>
 				<div class="pj-empty-card">
-					<span style:color="var(--surface-muted)"><Server class="h-10 w-10" /></span>
+					<span style:color="var(--surface-muted)"
+						><Icon icon={Server} text="display" weight="regular" /></span
+					>
 					<p>No apps yet</p>
 					<div class="mt-2">
 						<Button variant="primary" icon={Plus} onclick={() => (showNewResourceModal = true)}
@@ -530,7 +532,7 @@
 									<span class="pj-deployment-detail">{deployment.githubRepo}</span>
 									{#if deployment.githubBranch}
 										<span class="pj-deployment-branch">
-											<GitBranch class="h-3.5 w-3.5" />
+											<Icon icon={GitBranch} text="footnote" />
 											{deployment.githubBranch}
 										</span>
 									{/if}
@@ -559,8 +561,9 @@
 			<Reveal>
 				<div class="pj-deployments-header" style="margin-top: var(--space-4);">
 					<h2 class="pj-section-title">
-						<LayoutTemplate
-							class="h-4 w-4"
+						<Icon
+							icon={LayoutTemplate}
+							text="body"
 							style="color: var(--sidebar-text-active-border); display: inline;"
 						/>
 						Template instances
@@ -580,8 +583,10 @@
 									class="pj-deployment-indicator"
 									style="background-color: color-mix(in srgb, var(--sidebar-text-active-border) 12%, transparent)"
 								>
-									<LayoutTemplate
-										class="h-5 w-5"
+									<Icon
+										icon={LayoutTemplate}
+										text="title-3"
+										weight="regular"
 										style="color: var(--sidebar-text-active-border)"
 									/>
 								</div>
@@ -618,7 +623,7 @@
 		{#if wsMembers.length > 0}
 			<div class="pj-members-section">
 				<div class="pj-deployments-header">
-					<h2 class="pj-section-title"><Users size={16} /> Members</h2>
+					<h2 class="pj-section-title"><Icon icon={Users} text="body" /> Members</h2>
 				</div>
 				<div class="pj-members-list" {@attach moves.reflow}>
 					{#each wsMembers as m (m.id)}

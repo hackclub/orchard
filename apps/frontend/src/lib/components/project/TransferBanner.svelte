@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { Alert, Button } from '@orchardlabs/ui';
-	import { Check, Crown, X } from 'lucide-svelte';
+	import { Alert, Button, Icon } from '@orchardlabs/ui';
+	import { Check, Crown, X } from '@lucide/svelte';
 	import { type PendingTransfer, transferPartyName } from './types';
 
 	let {
@@ -37,7 +37,7 @@
 		? `${transferPartyName(transfer.from)} wants to hand you this project`
 		: `Waiting on ${transferPartyName(transfer.to)} to take ownership`}
 >
-	{#snippet icon()}<Crown size={16} />{/snippet}
+	{#snippet icon()}<Icon icon={Crown} text="body" />{/snippet}
 	{#if isRecipient}
 		Accepting makes you a project admin and counts everything here against your allowance. Expires {expires}.
 	{:else}

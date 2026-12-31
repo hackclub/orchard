@@ -11,7 +11,7 @@
 		RotateCcw,
 		ScrollText,
 		Settings2
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import { createInfiniteQuery, createQuery } from '@tanstack/svelte-query';
 	import { SvelteSet } from 'svelte/reactivity';
 	import { queryClient } from '$lib/query';
@@ -31,7 +31,8 @@
 		RelativeTime,
 		ActivityGroup,
 		ActivityRow,
-		tip
+		tip,
+		Icon
 	} from '@orchardlabs/ui';
 	import { Avatar } from '$lib/components/ui';
 	import type { Deployment } from '$lib/types/deployment';
@@ -254,15 +255,15 @@
 			{:else}
 				<ToneTile tone={tileTone(entry)} size={28}>
 					{#if entry.kind === 'pod'}
-						<Box size={14} aria-hidden="true" />
+						<Icon icon={Box} text="footnote" />
 					{:else if entry.kind === 'error'}
-						<Bug size={14} aria-hidden="true" />
+						<Icon icon={Bug} text="footnote" />
 					{:else if entry.kind === 'build' && entry.meta.buildStatus === 'failed'}
-						<CircleX size={14} aria-hidden="true" />
+						<Icon icon={CircleX} text="footnote" />
 					{:else if entry.kind === 'audit'}
-						<Settings2 size={14} aria-hidden="true" />
+						<Icon icon={Settings2} text="footnote" />
 					{:else}
-						<GitCommitHorizontal size={14} aria-hidden="true" />
+						<Icon icon={GitCommitHorizontal} text="footnote" />
 					{/if}
 				</ToneTile>
 			{/if}
@@ -409,9 +410,9 @@
 										{#snippet tile()}
 											<ToneTile tone={tileTone(entry)} size={28}>
 												{#if entry.meta.buildStatus === 'failed'}
-													<CircleX size={14} aria-hidden="true" />
+													<Icon icon={CircleX} text="footnote" />
 												{:else}
-													<GitCommitHorizontal size={14} aria-hidden="true" />
+													<Icon icon={GitCommitHorizontal} text="footnote" />
 												{/if}
 											</ToneTile>
 										{/snippet}
@@ -424,7 +425,7 @@
 											>
 												{foldTitle(entry)}
 												<span class="tl-fold-chev" class:tl-fold-chev--open={open}
-													><ChevronDown size={14} aria-hidden="true" /></span
+													><Icon icon={ChevronDown} text="footnote" /></span
 												>
 											</button>
 										{/snippet}
@@ -468,7 +469,7 @@
 				{/if}
 			{:else}
 				<EmptyState title={emptyTitle(filter)} description={emptyHint(filter)}>
-					{#snippet icon()}<History size={18} />{/snippet}
+					{#snippet icon()}<Icon icon={History} text="headline" weight="regular" />{/snippet}
 					{#if filter !== 'all'}
 						<Button variant="secondary" size="sm" onclick={() => (filter = 'all')}
 							>Show everything</Button

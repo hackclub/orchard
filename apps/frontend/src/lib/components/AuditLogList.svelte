@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { apiFetch, toasts, selectedOrganization, subscribeOrgEvents } from '$lib/stores';
-	import { RefreshCw } from 'lucide-svelte';
+	import { RefreshCw } from '@lucide/svelte';
 	import { Avatar } from '$lib/components/ui';
 	import {
 		Button,

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Database, History, Pause, Play, RefreshCw, SquareTerminal } from 'lucide-svelte';
+	import { Database, History, Pause, Play, RefreshCw, SquareTerminal } from '@lucide/svelte';
 	import { untrack } from 'svelte';
 	import PodTerminal from '$lib/components/PodTerminal.svelte';
 	import TerminalSettings from '$lib/components/TerminalSettings.svelte';
@@ -12,7 +12,8 @@
 		SelectTrigger,
 		StatusDot,
 		statusMeta,
-		tip
+		tip,
+		Icon
 	} from '@orchardlabs/ui';
 	import { LogViewer } from '$lib/components/ui';
 	import { ansiLogLines } from '$lib/utils/log-sources.svelte';
@@ -309,7 +310,7 @@
 			>
 				{#snippet empty()}
 					<div class="quiet">
-						<SquareTerminal size={16} aria-hidden="true" />
+						<Icon icon={SquareTerminal} text="body" />
 						<span
 							>{selectedName
 								? 'No output yet'

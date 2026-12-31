@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { Search } from 'lucide-svelte';
+  import Icon from '../icons/Icon.svelte';
+  import { Search } from '@lucide/svelte';
   import Spinner from '../content/Spinner.svelte';
   import Kbd from '../forms/Kbd.svelte';
   import type { CommandMenuProps } from './types';
@@ -68,7 +69,9 @@
 
 <div class="command" data-material="regular">
   <div class="search">
-    <span class="search-icon" aria-hidden="true"><Search size={20} strokeWidth={1.75} /></span>
+    <span class="search-icon" aria-hidden="true"
+      ><Icon icon={Search} text="title-3" weight="regular" /></span
+    >
     <input
       class="field"
       type="text"
@@ -113,9 +116,7 @@
           >
             {#if item.icon}
               {@const Glyph = item.icon}
-              <span class="item-icon" aria-hidden="true"
-                ><Glyph size={16} strokeWidth={1.75} /></span
-              >
+              <span class="item-icon" aria-hidden="true"><Icon icon={Glyph} text="body" /></span>
             {/if}
             <span class="item-label">{item.label}</span>
             {#if item.hint}<span class="item-hint">{item.hint}</span>{/if}

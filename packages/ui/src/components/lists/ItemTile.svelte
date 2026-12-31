@@ -1,9 +1,10 @@
 <script lang="ts">
+  import Icon from '../icons/Icon.svelte';
   import { fade } from '../content/flow';
   import StatusDot from '../content/StatusDot.svelte';
   import type { ItemTileProps } from './types';
 
-  let { icon: Icon, image = undefined, status = undefined, size = 'md' }: ItemTileProps = $props();
+  let { icon: Mark, image = undefined, status = undefined, size = 'md' }: ItemTileProps = $props();
 
   let failed = $state<string | null>(null);
   const shown = $derived(image && failed !== image ? image : null);
@@ -25,7 +26,9 @@
       {@attach catchEarly}
     />
   {:else}
-    <span class="icon" in:fade><Icon size={size === 'lg' ? 20 : 16} aria-hidden="true" /></span>
+    <span class="icon" in:fade
+      ><Icon icon={Mark} text={size === 'lg' ? 'title-3' : 'body'} weight="regular" /></span
+    >
   {/if}
   {#if status}
     <span class="dot"><StatusDot meta={status} size={8} label={status.label} /></span>

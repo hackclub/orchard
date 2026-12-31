@@ -14,7 +14,7 @@
 		RotateCcw,
 		Undo2,
 		X
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import {
 		apiFetch,
 		backupsOnThisServer,
@@ -41,7 +41,8 @@
 		SettingRow,
 		SettingsList,
 		RelativeTime,
-		tip
+		tip,
+		Icon
 	} from '@orchardlabs/ui';
 	import { presence } from '$lib/utils/transitions';
 	import { backupKind, backupSize, describeCron, formatWhen } from './BackupFormat';
@@ -570,7 +571,7 @@
 				title="Backups need a dedicated database"
 				description="Only dedicated Postgres databases are backed up. Create one in this project and move your data over."
 			>
-				{#snippet icon()}<DatabaseZap size={18} />{/snippet}
+				{#snippet icon()}<Icon icon={DatabaseZap} text="headline" weight="regular" />{/snippet}
 				{#if database.project?.slug}
 					<Button href={`/${orgSlug}/projects/${database.project.slug}/databases/new`}>
 						New database
@@ -586,7 +587,7 @@
 					? 'Add a backup bucket for this organization to turn on backups and restores.'
 					: 'An organization admin needs to add a backup bucket before this database can be backed up.'}
 			>
-				{#snippet icon()}<HardDrive size={18} />{/snippet}
+				{#snippet icon()}<Icon icon={HardDrive} text="headline" weight="regular" />{/snippet}
 				{#if canManageOrg}
 					<Button href={`/${orgSlug}/settings?tab=backups`}>Set up backup storage</Button>
 				{/if}
@@ -841,7 +842,7 @@
 							? `The first one runs on schedule: ${(describeCron(activeCron) ?? activeCron).toLowerCase()}.`
 							: 'Save a backup now, or pick a schedule above.'}
 					>
-						{#snippet icon()}<Archive size={18} />{/snippet}
+						{#snippet icon()}<Icon icon={Archive} text="headline" weight="regular" />{/snippet}
 					</EmptyState>
 				</Widget>
 			{:else}
@@ -850,14 +851,14 @@
 						{#if p.kind === 'checkpoint'}
 							{@const c = p.checkpoint}
 							{@const meta = checkpointStatus(c)}
-							{@const Icon = KIND_ICON[c.kind]}
+							{@const Mark = KIND_ICON[c.kind]}
 							<ListRow presence title={checkpointTitle(c)}>
 								{#snippet leading()}
 									<span class="row-dot"><StatusDot {meta} label={meta.label} /></span>
 								{/snippet}
 								{#snippet subtitle()}
 									<span class="kind"
-										><Icon size={12} aria-hidden="true" />{CHECKPOINT_KIND[c.kind]}</span
+										><Icon icon={Mark} text="micro" />{CHECKPOINT_KIND[c.kind]}</span
 									>
 									{#if c.status !== 'durable'}
 										<span class="sep" aria-hidden="true">·</span>
@@ -919,7 +920,7 @@
 									<span class="row-dot"><StatusDot {meta} label={meta.label} /></span>
 								{/snippet}
 								{#snippet subtitle()}
-									<span class="kind"><Archive size={12} aria-hidden="true" />Backup</span>
+									<span class="kind"><Icon icon={Archive} text="micro" />Backup</span>
 									{#if backup.status === 'failed'}
 										<span class="sep" aria-hidden="true">·</span>
 										<span class="failed">Failed</span>
@@ -1005,7 +1006,11 @@
 							title="Never tested"
 							description="A test restores the latest backup into a throwaway copy, checks every table and deletes it."
 						>
-							{#snippet icon()}<FlaskConical size={18} />{/snippet}
+							{#snippet icon()}<Icon
+									icon={FlaskConical}
+									text="headline"
+									weight="regular"
+								/>{/snippet}
 						</EmptyState>
 					</Widget>
 				{:else}
@@ -1067,7 +1072,7 @@
 			<StatusDot meta={statusMeta('progress', 'Restore test running', true)} />
 			<span>Restore test running</span>
 		{:else if lastTest && lastTest.status === 'succeeded' && lastTest.result?.verdict?.passed !== false}
-			<FlaskConical size={13} aria-hidden="true" />
+			<Icon icon={FlaskConical} text="footnote" />
 			<span
 				>Restore tested <RelativeTime
 					date={lastTest.finishedAt ?? lastTest.createdAt}
@@ -1082,7 +1087,7 @@
 					: ''}</span
 			>
 		{:else}
-			<FlaskConical size={13} aria-hidden="true" />
+			<Icon icon={FlaskConical} text="footnote" />
 			<span>Never restore tested</span>
 		{/if}
 	</p>

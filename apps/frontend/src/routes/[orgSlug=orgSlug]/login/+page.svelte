@@ -3,8 +3,8 @@
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import { get } from 'svelte/store';
-	import { Lock } from 'lucide-svelte';
-	import { Badge, IconTile, Monogram, AuthShell, tip } from '@orchardlabs/ui';
+	import { Lock } from '@lucide/svelte';
+	import { Badge, IconTile, Monogram, AuthShell, tip, Icon } from '@orchardlabs/ui';
 	import { SignInFlow } from '$lib/components/login';
 	import {
 		user,
@@ -69,7 +69,7 @@
 </svelte:head>
 
 {#snippet enforcedNote()}
-	<Badge><Lock size={12} /> {context.name} requires single sign-on</Badge>
+	<Badge><Icon icon={Lock} text="micro" /> {context.name} requires single sign-on</Badge>
 {/snippet}
 
 <AuthShell

@@ -17,7 +17,7 @@
 		SlidersHorizontal,
 		Trash2,
 		CalendarClock
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import {
 		apiFetch,
 		toasts,
@@ -44,7 +44,8 @@
 		Tabs,
 		draftError,
 		tip,
-		type TableColumn
+		type TableColumn,
+		Icon
 	} from '@orchardlabs/ui';
 	import MoveResourceModal from '$lib/components/MoveResourceModal.svelte';
 	import { JobStatusBadge, draftToPayload, stepToDraft } from '$lib/components/jobs';
@@ -339,7 +340,7 @@
 		<div class="job-page-header">
 			<div class="job-page-header-main">
 				<a href="/{orgSlug}/jobs" class="jobs-back-link" data-lift="text">
-					<ArrowLeft size={14} />
+					<Icon icon={ArrowLeft} text="footnote" />
 					Jobs
 				</a>
 				<div class="job-page-title-row">
@@ -422,7 +423,7 @@
 					{#if job.scheduleCron && job.enabled && job.nextRunAt}
 						<Card title="Next run">
 							<p class="job-overview-next">
-								<CalendarClock size={14} />
+								<Icon icon={CalendarClock} text="footnote" />
 								{relTime(job.nextRunAt)}
 							</p>
 						</Card>

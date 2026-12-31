@@ -5,7 +5,7 @@
 	import { rowMotion } from '$lib/utils/rows.svelte';
 	import GoldenReticle from '$lib/components/ui/GoldenReticle.svelte';
 	import './home-page.css';
-	import { Button, AuthShell, tip } from '@orchardlabs/ui';
+	import { Button, AuthShell, tip, Icon } from '@orchardlabs/ui';
 	import { SignInFlow } from '$lib/components/login';
 	import type { LoginProvider, DiscoveredOrg } from '$lib/components/login';
 	import { page } from '$app/stores';
@@ -36,7 +36,7 @@
 		ArrowRight,
 		Search,
 		Sparkles
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 
 	interface Workspace {
 		id: string;
@@ -412,7 +412,7 @@
 			<div class="hp-stats">
 				<div class="hp-stat">
 					<div class="hp-stat-icon hp-stat-icon--workspaces">
-						<FolderKanban size={18} />
+						<Icon icon={FolderKanban} text="headline" weight="regular" />
 					</div>
 					<div class="hp-stat-info">
 						<span class="hp-stat-value">{organizationWorkspaces.length}</span>
@@ -421,7 +421,7 @@
 				</div>
 				<div class="hp-stat">
 					<div class="hp-stat-icon hp-stat-icon--deployments">
-						<Rocket size={18} />
+						<Icon icon={Rocket} text="headline" weight="regular" />
 					</div>
 					<div class="hp-stat-info">
 						<span class="hp-stat-value">{deploymentCount}</span>
@@ -430,7 +430,7 @@
 				</div>
 				<div class="hp-stat">
 					<div class="hp-stat-icon hp-stat-icon--databases">
-						<Database size={18} />
+						<Icon icon={Database} text="headline" weight="regular" />
 					</div>
 					<div class="hp-stat-info">
 						<span class="hp-stat-value">{databaseCount}</span>
@@ -439,7 +439,7 @@
 				</div>
 				<div class="hp-stat">
 					<div class="hp-stat-icon hp-stat-icon--ingresses">
-						<Globe size={18} />
+						<Icon icon={Globe} text="headline" weight="regular" />
 					</div>
 					<div class="hp-stat-info">
 						<span class="hp-stat-value">{ingressCount}</span>
@@ -453,7 +453,7 @@
 					<h2 class="hp-section-title">Projects</h2>
 					{#if organizationWorkspaces.length > 3}
 						<div class="hp-search-wrap">
-							<Search size={14} class="hp-search-icon" />
+							<Icon icon={Search} text="footnote" class="hp-search-icon" />
 							<input
 								type="search"
 								placeholder="Filter"
@@ -468,7 +468,7 @@
 					<Reveal still={moves.still}>
 						<div class="hp-empty hp-empty--dashed">
 							<div class="hp-empty-icon">
-								<Sparkles size={24} />
+								<Icon icon={Sparkles} text="title-2" weight="regular" />
 							</div>
 							{#if $selectedOrganization}
 								<h3 class="hp-empty-title">Deploy your first app</h3>
@@ -496,10 +496,10 @@
 								>
 									<div class="hp-card-top">
 										<div class="hp-card-icon" {@attach sharedPart('icon', projectPath(workspace))}>
-											<FolderKanban size={18} />
+											<Icon icon={FolderKanban} text="headline" weight="regular" />
 										</div>
 										<div class="hp-card-arrow">
-											<ArrowRight size={14} />
+											<Icon icon={ArrowRight} text="footnote" />
 										</div>
 									</div>
 									<div class="hp-card-body">
@@ -514,11 +514,11 @@
 									</div>
 									<div class="hp-card-footer">
 										<span class="hp-card-count">
-											<FolderKanban size={11} />
+											<Icon icon={FolderKanban} text="micro" />
 											{workspace._count?.projects ?? workspace.projects?.length ?? 0}
 										</span>
 										<span class="hp-card-count">
-											<Users size={11} />
+											<Icon icon={Users} text="micro" />
 											{workspace._count?.members ?? workspace.members?.length ?? 0}
 										</span>
 									</div>

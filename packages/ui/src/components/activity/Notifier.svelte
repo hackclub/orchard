@@ -1,6 +1,7 @@
 <script lang="ts">
+  import Icon from '../icons/Icon.svelte';
   import { onMount, untrack } from 'svelte';
-  import { ArrowUpRight, Check, CircleAlert, Info, TriangleAlert, X } from 'lucide-svelte';
+  import { ArrowUpRight, Check, CircleAlert, Info, TriangleAlert, X } from '@lucide/svelte';
   import { ARRIVE, RIPPLE, tempo, type SpringName } from '../../tokens/springs';
   import {
     arrive,
@@ -791,9 +792,9 @@
 {/snippet}
 
 {#snippet toneGlyph(tone: RecentNote['tone'], small = false)}
-  {@const Icon = ICONS[tone]}
+  {@const Mark = ICONS[tone]}
   <span class="glyph" class:glyph--small={small} data-tone={tone}>
-    <Icon size={small ? 14 : 16} strokeWidth={2.25} aria-hidden="true" />
+    <Icon icon={Mark} size={small ? 14 : 16} weight="medium" />
   </span>
 {/snippet}
 
@@ -936,7 +937,8 @@
                           {@attach lift('control')}
                           aria-label="{labels.open} {live.title}"
                           {@attach tip(() => labels.open)}
-                          onclick={() => onopen(live.id)}><ArrowUpRight size={14} /></button
+                          onclick={() => onopen(live.id)}
+                          ><Icon icon={ArrowUpRight} text="footnote" /></button
                         >
                       {/if}
                       {#if ondismiss}
@@ -946,7 +948,8 @@
                           {@attach lift('control')}
                           aria-label="{labels.dismiss} {live.title}"
                           {@attach tip(() => labels.dismiss)}
-                          onclick={() => ondismiss(live.id)}><X size={14} /></button
+                          onclick={() => ondismiss(live.id)}
+                          ><Icon icon={X} text="footnote" /></button
                         >
                       {/if}
                     </span>

@@ -10,18 +10,9 @@
 		apiFetch,
 		toasts
 	} from '$lib/stores';
-	import {
-		Loader2,
-		User,
-		Github,
-		ArrowRight,
-		ArrowLeft,
-		Check,
-		Link2,
-		PartyPopper
-	} from 'lucide-svelte';
+	import { Loader2, User, ArrowRight, ArrowLeft, Check, Link2, PartyPopper } from '@lucide/svelte';
 	import { Avatar } from '$lib/components/ui';
-	import { Button, Field, Input } from '@orchardlabs/ui';
+	import { Button, Field, Input, Icon, GithubMark } from '@orchardlabs/ui';
 
 	type Step = 'loading' | 'profile' | 'github' | 'done';
 
@@ -274,7 +265,7 @@
 							>
 								<div class="setup-step-dot">
 									{#if getStepIndex(currentStep) > i}
-										<Check class="h-3 w-3" />
+										<Icon icon={Check} text="micro" />
 									{:else}
 										{i + 1}
 									{/if}
@@ -296,7 +287,7 @@
 						<div in:swap>
 							<div class="setup-step-header">
 								<div class="setup-step-icon setup-step-icon--primary">
-									<User class="h-5 w-5" />
+									<Icon icon={User} text="title-3" weight="regular" />
 								</div>
 								<div>
 									<h2 class="setup-step-title">Confirm your profile</h2>
@@ -353,7 +344,7 @@
 									onclick={handleProfileSave}
 									loading={saving}
 								>
-									Continue <ArrowRight class="h-4 w-4" />
+									Continue <Icon icon={ArrowRight} text="body" />
 								</Button>
 							</div>
 						</div>
@@ -361,7 +352,7 @@
 						<div in:swap>
 							<div class="setup-step-header">
 								<div class="setup-step-icon setup-step-icon--github">
-									<Github class="h-5 w-5" />
+									<Icon icon={GithubMark} text="title-3" weight="regular" />
 								</div>
 								<div>
 									<h2 class="setup-step-title">Connect GitHub</h2>
@@ -375,12 +366,17 @@
 
 							{#if checkingGithub}
 								<div class="setup-loading-inline">
-									<Loader2 class="h-7 w-7 animate-spin text-primary-600" />
+									<Icon
+										icon={Loader2}
+										text="title-1"
+										weight="regular"
+										class="animate-spin text-primary-600"
+									/>
 								</div>
 							{:else if githubLinked}
 								<div class="setup-github-connected">
 									<div class="setup-github-check">
-										<Check class="h-4 w-4" style="color: var(--success-muted);" />
+										<Icon icon={Check} text="body" style="color: var(--success-muted);" />
 									</div>
 									<div>
 										<p class="setup-profile-name">GitHub connected</p>
@@ -392,10 +388,10 @@
 
 								<div class="setup-actions setup-actions--stacked">
 									<Button variant="primary" class="w-full" onclick={handleGithubNext}>
-										Continue <ArrowRight class="h-4 w-4" />
+										Continue <Icon icon={ArrowRight} text="body" />
 									</Button>
 									<button onclick={handleBack} class="setup-back-link">
-										<ArrowLeft class="h-3.5 w-3.5" /> Back
+										<Icon icon={ArrowLeft} text="footnote" /> Back
 									</button>
 								</div>
 							{:else if !githubAvailable}
@@ -414,11 +410,11 @@
 											Continue
 										</Button>
 										<Button variant="primary" class="flex-1" disabled>
-											<Link2 class="h-4 w-4" /> Connect GitHub
+											<Icon icon={Link2} text="body" /> Connect GitHub
 										</Button>
 									</div>
 									<button onclick={handleBack} class="setup-back-link">
-										<ArrowLeft class="h-3.5 w-3.5" /> Back
+										<Icon icon={ArrowLeft} text="footnote" /> Back
 									</button>
 								</div>
 							{:else}
@@ -437,11 +433,11 @@
 											Skip for now
 										</Button>
 										<Button variant="primary" class="flex-1" onclick={handleLinkGithub}>
-											<Link2 class="h-4 w-4" /> Connect GitHub
+											<Icon icon={Link2} text="body" /> Connect GitHub
 										</Button>
 									</div>
 									<button onclick={handleBack} class="setup-back-link">
-										<ArrowLeft class="h-3.5 w-3.5" /> Back
+										<Icon icon={ArrowLeft} text="footnote" /> Back
 									</button>
 								</div>
 							{/if}
@@ -450,7 +446,7 @@
 						<div in:swap>
 							<div class="setup-step-header">
 								<div class="setup-step-icon setup-step-icon--primary">
-									<PartyPopper class="h-5 w-5" />
+									<Icon icon={PartyPopper} text="title-3" weight="regular" />
 								</div>
 								<div>
 									<h2 class="setup-step-title">You're all set</h2>
@@ -472,11 +468,11 @@
 									loading={completing}
 								>
 									{#if !completing}
-										Go to dashboard <ArrowRight class="h-4 w-4" />
+										Go to dashboard <Icon icon={ArrowRight} text="body" />
 									{/if}
 								</Button>
 								<button onclick={handleBack} class="setup-back-link">
-									<ArrowLeft class="h-3.5 w-3.5" /> Back
+									<Icon icon={ArrowLeft} text="footnote" /> Back
 								</button>
 							</div>
 						</div>

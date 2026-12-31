@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { swap } from '$lib/utils/transitions';
 	import { user, showOnboarding, lastAcceptedOrganization, apiFetch, toasts } from '$lib/stores';
-	import { Loader2, User, Github, PartyPopper, ArrowRight, Check, Link2 } from 'lucide-svelte';
+	import { Loader2, User, PartyPopper, ArrowRight, Check, Link2 } from '@lucide/svelte';
 	import { Avatar } from '$lib/components/ui';
-	import { Dialog, Button, Field, Input, tip } from '@orchardlabs/ui';
+	import { Dialog, Button, Field, Input, tip, Icon, GithubMark } from '@orchardlabs/ui';
 
 	type Step = 'profile' | 'github' | 'welcome';
 
@@ -144,7 +144,7 @@
 							: ''}
 					>
 						{#if getStepIndex(currentStep) > i}
-							<Check class="h-4 w-4" />
+							<Icon icon={Check} text="body" />
 						{:else}
 							{i + 1}
 						{/if}
@@ -169,7 +169,7 @@
 						<div
 							class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-100 dark:bg-primary-900/30"
 						>
-							<User class="h-7 w-7 text-primary-600" />
+							<Icon icon={User} text="title-1" weight="regular" class="text-primary-600" />
 						</div>
 						<h2 class="text-xl font-semibold" style="color: var(--text-default);">
 							Confirm your profile
@@ -224,7 +224,7 @@
 						<Button variant="secondary" class="flex-1" onclick={handleProfileSkip}>Skip</Button>
 						<Button variant="primary" class="flex-1" onclick={handleProfileSave} loading={saving}>
 							Continue
-							<ArrowRight class="h-4 w-4" />
+							<Icon icon={ArrowRight} text="body" />
 						</Button>
 					</div>
 				</div>
@@ -234,7 +234,12 @@
 						<div
 							class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gray-900 dark:bg-white"
 						>
-							<Github class="h-7 w-7 text-white dark:text-gray-900" />
+							<Icon
+								icon={GithubMark}
+								text="title-1"
+								weight="regular"
+								class="text-white dark:text-gray-900"
+							/>
 						</div>
 						<h2 class="text-xl font-semibold" style="color: var(--text-default);">
 							Connect GitHub
@@ -246,7 +251,12 @@
 
 					{#if checkingGithub}
 						<div class="flex justify-center py-8">
-							<Loader2 class="h-8 w-8 animate-spin text-primary-600" />
+							<Icon
+								icon={Loader2}
+								text="display"
+								weight="regular"
+								class="animate-spin text-primary-600"
+							/>
 						</div>
 					{:else if githubLinked}
 						<div class="rounded-card bg-sunken p-4 shadow-[var(--shadow-raised)]">
@@ -255,7 +265,12 @@
 									class="flex h-10 w-10 items-center justify-center rounded-full"
 									style="background-color: color-mix(in srgb, var(--online-indicator) 15%, transparent);"
 								>
-									<Check class="h-5 w-5" style="color: var(--success-muted);" />
+									<Icon
+										icon={Check}
+										text="title-3"
+										weight="regular"
+										style="color: var(--success-muted);"
+									/>
 								</div>
 								<div>
 									<p class="font-medium" style="color: var(--text-default);">GitHub connected</p>
@@ -271,13 +286,19 @@
 						<div class="mt-6">
 							<Button variant="primary" class="w-full" onclick={handleGithubNext}>
 								Continue
-								<ArrowRight class="h-4 w-4" />
+								<Icon icon={ArrowRight} text="body" />
 							</Button>
 						</div>
 					{:else}
 						<div class="space-y-4">
 							<div class="rounded-card border border-dashed border-edge-strong p-4 text-center">
-								<Github class="mx-auto h-10 w-10" style="color: var(--text-muted);" />
+								<Icon
+									icon={GithubMark}
+									text="display"
+									weight="regular"
+									class="mx-auto"
+									style="color: var(--text-muted);"
+								/>
 								<p class="mt-3 text-sm" style="color: var(--text-muted);">
 									Sign in with GitHub to deploy from your repositories. You can deploy any
 									repository your GitHub account can see.
@@ -306,7 +327,7 @@
 								disabled={!githubAvailable}
 								onclick={handleLinkGithub}
 							>
-								<Link2 class="h-4 w-4" />
+								<Icon icon={Link2} text="body" />
 								Connect GitHub
 							</Button>
 						</div>
@@ -318,7 +339,7 @@
 						<div
 							class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary-100 dark:bg-primary-900/30"
 						>
-							<PartyPopper class="h-8 w-8 text-primary-600" />
+							<Icon icon={PartyPopper} text="display" weight="regular" class="text-primary-600" />
 						</div>
 						<h2 class="text-2xl font-bold" style="color: var(--text-default);">You're all set</h2>
 						{#if organization}
@@ -360,7 +381,7 @@
 
 						<Button variant="primary" class="mt-6 w-full" onclick={handleComplete}>
 							Get started
-							<ArrowRight class="h-4 w-4" />
+							<Icon icon={ArrowRight} text="body" />
 						</Button>
 					</div>
 				</div>

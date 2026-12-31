@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { Boxes, Globe } from 'lucide-svelte';
+  import Icon from '../icons/Icon.svelte';
+  import { Boxes, Globe } from '@lucide/svelte';
   import { frameworkPaths } from './frameworks';
   import type { FrameworkIconProps } from './types';
 
@@ -21,7 +22,7 @@
     <path d={path} />
   </svg>
 {:else if isStatic}
-  <Globe {size} />
+  <Icon icon={Globe} {size} />
 {:else}
-  <Boxes {size} />
+  <Icon icon={Boxes} {size} />
 {/if}

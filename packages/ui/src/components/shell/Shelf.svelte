@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ChevronLeft, ChevronRight } from 'lucide-svelte';
+  import { ChevronLeft, ChevronRight } from '@lucide/svelte';
   import { arrive, depart, group, lift, reflow, shared } from '../../motion/index';
   import { partKey } from '../navigation/part';
   import ProgressTrack from '../content/ProgressTrack.svelte';

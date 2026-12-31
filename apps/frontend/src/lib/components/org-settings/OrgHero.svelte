@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Pencil } from 'lucide-svelte';
+	import { Pencil } from '@lucide/svelte';
 	import { Avatar as AvatarBuilder } from 'melt/builders';
 	import {
 		Button,

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Icon from '../icons/Icon.svelte';
   import './internal/controls.css';
   import type { ButtonProps } from '../../contracts';
   import { arrive, depart, lift, press } from '../../motion/index';
@@ -42,10 +43,10 @@
   {/if}
 {/snippet}
 
-{#snippet mark(Icon: NonNullable<ButtonProps['icon']>)}
-  {#key Icon}
+{#snippet mark(Mark: NonNullable<ButtonProps['icon']>)}
+  {#key Mark}
     <span class="glyph" in:arrive={{ change: 'content' }} out:depart={{ change: 'content' }}
-      ><Icon size={iconSize} strokeWidth={1.75} aria-hidden="true" /></span
+      ><Icon icon={Mark} text={size === 'lg' ? 'title-3' : 'body'} weight="medium" /></span
     >
   {/key}
 {/snippet}

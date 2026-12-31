@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { page } from '$app/stores';
-	import { ShieldCheck, Loader2 } from 'lucide-svelte';
+	import { ShieldCheck, Loader2 } from '@lucide/svelte';
 	import { user, isSignedIn, isSuperAdmin, apiFetch, toasts } from '$lib/stores';
-	import { Alert, Button, Card, Field, Input } from '@orchardlabs/ui';
+	import { Alert, Button, Card, Field, Input, Icon } from '@orchardlabs/ui';
 	import { motionStagger } from '$lib/utils/motion.svelte';
 
 	type State = 'checking' | 'ready' | 'claimed' | 'unavailable';
@@ -73,7 +73,7 @@
 <div class="claim-page">
 	{#if state === 'checking'}
 		<div class="claim-loading" data-motion="progress">
-			<Loader2 size={20} class="animate-spin" />
+			<Icon icon={Loader2} text="title-3" weight="regular" class="animate-spin" />
 		</div>
 	{:else}
 		<div class="claim-card" {@attach motionStagger({ index: 0 })}>
@@ -135,7 +135,7 @@
 								loading={submitting}
 								disabled={!token.trim() || (signedOut && !email.trim())}
 							>
-								<ShieldCheck size={15} />
+								<Icon icon={ShieldCheck} text="body" />
 								Claim instance
 							</Button>
 						</div>

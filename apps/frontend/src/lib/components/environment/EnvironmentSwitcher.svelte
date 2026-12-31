@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { createQuery } from '@tanstack/svelte-query';
-	import { Settings2, Plus } from 'lucide-svelte';
+	import { Settings2, Plus } from '@lucide/svelte';
 	import { Badge, Menu, MenuItem, SelectTrigger, MenuSeparator, tip } from '@orchardlabs/ui';
 	import { environmentsQueryOptions } from '$lib/queries/environments';
 	import { envDotColor } from '$lib/utils/format';

@@ -14,7 +14,7 @@
 		Share2,
 		Trash2,
 		X
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import {
 		Card,
 		Sheet,
@@ -26,7 +26,8 @@
 		Popover,
 		Tooltip,
 		CommandMenu,
-		type CommandGroup
+		type CommandGroup,
+		Icon
 	} from '@orchardlabs/ui';
 	import CopyButton from '$lib/components/ui/CopyButton.svelte';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
@@ -114,7 +115,9 @@
 			<div class="ui-modal specimen">
 				<div class="ui-modal-header">
 					<h2 class="ui-modal-title">Rename app</h2>
-					<button type="button" class="ui-modal-close" aria-label="Close"><X size={16} /></button>
+					<button type="button" class="ui-modal-close" aria-label="Close"
+						><Icon icon={X} text="body" /></button
+					>
 				</div>
 				<div class="ui-modal-body">
 					<Field label="Name" hint="Lowercase letters, numbers and dashes. URLs keep working.">
@@ -283,7 +286,7 @@
 			<div class="dns-row">
 				<span class="text-callout text-muted">CNAME</span>
 				<code class="dns-value">{domain || 'hackclub.com'}</code>
-				<ArrowRight size={14} class="text-faint" />
+				<Icon icon={ArrowRight} text="footnote" class="text-faint" />
 				<code class="dns-value">ingress.orchard.my</code>
 			</div>
 		</div>

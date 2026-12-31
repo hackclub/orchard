@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { RefreshCw, RotateCcw } from 'lucide-svelte';
+	import { RefreshCw, RotateCcw } from '@lucide/svelte';
 	import { Button, SearchField } from '@orchardlabs/ui';
 
 	let {

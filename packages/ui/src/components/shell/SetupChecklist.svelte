@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { Check, TriangleAlert } from 'lucide-svelte';
+  import Icon from '../icons/Icon.svelte';
+  import { Check, TriangleAlert } from '@lucide/svelte';
   import Card from '../content/Card.svelte';
   import Skeleton from '../content/Skeleton.svelte';
   import { statusMeta } from '../content/status';
@@ -45,10 +46,10 @@
               {#snippet leading()}
                 <span class="mark mark--{meta.kind}" role="img" aria-label={meta.label}>
                   <span class="sign" class:sign--on={meta.kind === 'success'}>
-                    <Check size={12} strokeWidth={3} />
+                    <Icon icon={Check} text="micro" weight="display" />
                   </span>
                   <span class="sign" class:sign--on={meta.kind === 'warning'}>
-                    <TriangleAlert size={12} strokeWidth={2.5} />
+                    <Icon icon={TriangleAlert} text="micro" weight="semibold" />
                   </span>
                 </span>
               {/snippet}

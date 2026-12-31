@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Moon, Sun, SunMoon } from 'lucide-svelte';
+  import { Moon, Sun, SunMoon } from '@lucide/svelte';
   import { fieldFalloff, fieldWheel, nodeSwatch, specChip } from '../../tokens/generate';
   import {
     DEFAULT_PRESET_ID,

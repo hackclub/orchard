@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { Camera, Trash2, Upload } from 'lucide-svelte';
+  import Icon from '../icons/Icon.svelte';
+  import { Camera, Trash2, Upload } from '@lucide/svelte';
   import { press } from '../../motion/index';
   import FilePicker from '../forms/FilePicker.svelte';
   import Spinner from '../content/Spinner.svelte';
@@ -37,7 +38,7 @@
       >
         <span class="photo">{@render children()}</span>
         <span class="veil" aria-hidden="true">
-          {#if busy}<Spinner size={16} />{:else}<Camera size={16} />{/if}
+          {#if busy}<Spinner size={16} />{:else}<Icon icon={Camera} text="body" />{/if}
         </span>
       </button>
     {/snippet}

@@ -1,18 +1,11 @@
 <script lang="ts">
 	import { group, lift } from '@orchardlabs/ui/motion';
-	import { Button, FilePicker } from '@orchardlabs/ui';
+	import { Button, FilePicker, Icon, GithubMark, type IconComponent } from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import { apiFetch, selectedOrganization, toasts, uploadsEnabled } from '$lib/stores';
-	import {
-		Github,
-		Container,
-		Database,
-		ArrowRight,
-		Image as ImageIcon,
-		ImagePlus
-	} from 'lucide-svelte';
+	import { Container, Database, ArrowRight, Image as ImageIcon, ImagePlus } from '@lucide/svelte';
 	import { springHover, motionStagger, springPop } from '$lib/utils/motion.svelte';
 
 	const orgSlug = $derived($page.params.orgSlug);
@@ -40,14 +33,14 @@
 		id: ResourceType;
 		label: string;
 		desc: string;
-		icon: typeof Github;
+		icon: IconComponent;
 		color: string;
 	}> = [
 		{
 			id: 'github',
 			label: 'GitHub repository',
 			desc: 'Build from a repo',
-			icon: Github,
+			icon: GithubMark,
 			color: '#6e5494'
 		},
 		{
@@ -174,7 +167,7 @@
 				{@attach springPop(() => !!bannerPreview)}
 			>
 				{#if !bannerPreview && $uploadsEnabled}
-					<ImageIcon size={15} />
+					<Icon icon={ImageIcon} text="body" />
 					<span>Add a banner</span>
 				{/if}
 			</button>
@@ -189,7 +182,7 @@
 					{#if iconPreview}
 						<img src={iconPreview} alt="" />
 					{:else}
-						<ImagePlus size={20} />
+						<Icon icon={ImagePlus} text="title-3" weight="regular" />
 					{/if}
 				</button>
 				<input
@@ -228,7 +221,7 @@
 			>
 			<div class="np-grid" {@attach group('dim')}>
 				{#each resources as r, i (r.id)}
-					{@const Icon = r.icon}
+					{@const Mark = r.icon}
 					<button
 						type="button"
 						class="np-card"
@@ -243,7 +236,7 @@
 							style="background: color-mix(in srgb, {r.color} 12%, transparent);"
 							{@attach springPop(() => selected === r.id)}
 						>
-							<Icon size={17} style="color: {r.color}" />
+							<Icon icon={Mark} text="body" style="color: {r.color}" />
 						</div>
 						<span class="np-clabel">{r.label}</span>
 						<span class="np-cdesc">{r.desc}</span>
@@ -262,7 +255,7 @@
 			{@attach springHover()}
 		>
 			{#if !submitting}
-				{selected ? 'Continue' : 'Create project'} <ArrowRight size={16} />
+				{selected ? 'Continue' : 'Create project'} <Icon icon={ArrowRight} text="body" />
 			{/if}
 		</Button>
 	</form>

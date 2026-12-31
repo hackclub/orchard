@@ -1,4 +1,4 @@
-import { CircleCheck, CircleDashed, CircleX, Info, Loader2, TriangleAlert } from 'lucide-svelte';
+import { CircleCheck, CircleDashed, CircleX, Info, Loader2, TriangleAlert } from '@lucide/svelte';
 import type { IconComponent, StatusKind, StatusMeta } from '../../contracts';
 
 export type { DotStep, StatusKind, StatusMeta } from '../../contracts';

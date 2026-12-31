@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Crown } from 'lucide-svelte';
+	import { Crown } from '@lucide/svelte';
 	import { Alert, Button, Dropdown, Field, Dialog, type DropdownOption } from '@orchardlabs/ui';
 	import { Avatar, Stack } from '$lib/components/ui';
 	import type { ProjectMember } from './types';

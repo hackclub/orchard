@@ -4,11 +4,11 @@
 	import { presence } from '$lib/utils/transitions';
 	import { group, lift } from '@orchardlabs/ui/motion';
 	import { rowMotion } from '$lib/utils/rows.svelte';
-	import { Button, Input, EmptyState, Skeleton } from '@orchardlabs/ui';
+	import { Button, Input, EmptyState, Skeleton, Icon } from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { onDestroy, onMount } from 'svelte';
 	import { apiFetch, selectedOrganization, toasts, subscribeOrgEvents } from '$lib/stores';
-	import { Plus, Users, Boxes, ArrowRight, Trash2 } from 'lucide-svelte';
+	import { Plus, Users, Boxes, ArrowRight, Trash2 } from '@lucide/svelte';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 
 	const orgSlug = $derived($page.params.orgSlug);
@@ -169,7 +169,7 @@
 			<p class="pg-sub">Manage your workspaces and their members.</p>
 		</div>
 		<Button variant="primary" onclick={() => (showCreate = true)}>
-			<Plus size={15} /> New workspace
+			<Icon icon={Plus} text="body" /> New workspace
 		</Button>
 	</div>
 
@@ -225,7 +225,7 @@
 		{#if workspaces.length === 0}
 			<Reveal>
 				<EmptyState title="No workspaces yet" description="Create one to get started.">
-					{#snippet icon()}<Boxes size={28} />{/snippet}
+					{#snippet icon()}<Icon icon={Boxes} text="title-1" weight="regular" />{/snippet}
 				</EmptyState>
 			</Reveal>
 		{:else}
@@ -240,7 +240,7 @@
 							class="ws-card"
 						>
 							<div class="ws-card-top">
-								<div class="ws-card-icon"><Boxes size={16} /></div>
+								<div class="ws-card-icon"><Icon icon={Boxes} text="body" /></div>
 								<div class="ws-card-info">
 									<span
 										class="ws-card-name"
@@ -260,15 +260,15 @@
 									}}
 									aria-label="Delete"
 								>
-									<Trash2 size={13} />
+									<Icon icon={Trash2} text="footnote" />
 								</button>
 							</div>
 							<div class="ws-card-foot">
 								<span class="ws-card-stat"
-									><Users size={11} /> {ws.members?.length ?? 0} members</span
+									><Icon icon={Users} text="micro" /> {ws.members?.length ?? 0} members</span
 								>
 								<span class="ws-card-stat">{ws.projects?.length ?? 0} projects</span>
-								<ArrowRight size={13} class="ws-card-arrow" />
+								<Icon icon={ArrowRight} text="footnote" class="ws-card-arrow" />
 							</div>
 						</a>
 					{/each}

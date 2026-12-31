@@ -3,8 +3,8 @@
 	import { untrack } from 'svelte';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
-	import { SquareTerminal } from 'lucide-svelte';
-	import { Button, StatusDot, statusMeta } from '@orchardlabs/ui';
+	import { SquareTerminal } from '@lucide/svelte';
+	import { Button, StatusDot, statusMeta, Icon } from '@orchardlabs/ui';
 	import { LogViewer } from '$lib/components/ui';
 	import type { LogFilters } from '$lib/utils/log-lines';
 	import { queryFrom, type LogsState } from './logs.svelte';
@@ -138,7 +138,7 @@
 	>
 		{#snippet empty()}
 			<div class="empty">
-				<SquareTerminal size={16} aria-hidden="true" />
+				<Icon icon={SquareTerminal} text="body" />
 				<span>No output yet</span>
 			</div>
 		{/snippet}

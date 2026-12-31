@@ -39,7 +39,7 @@
 		Play,
 		Settings as SettingsIcon,
 		ShieldCheck
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import DatabaseProvisioning from '$lib/components/DatabaseProvisioning.svelte';
 	import ResourceLimits from '$lib/components/ResourceLimits.svelte';
 	import DatabaseConnect from '$lib/components/database/DatabaseConnect.svelte';

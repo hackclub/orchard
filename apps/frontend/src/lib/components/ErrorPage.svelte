@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { ArrowLeft } from 'lucide-svelte';
-	import { Button } from '@orchardlabs/ui';
+	import { ArrowLeft } from '@lucide/svelte';
+	import { Button, Icon } from '@orchardlabs/ui';
 
 	interface Props {
 		status?: number;
@@ -44,7 +44,7 @@
 		/>
 		<h1 class="nf-title">{displayMessage}</h1>
 		<Button variant="primary" href="/">
-			<ArrowLeft size={16} />
+			<Icon icon={ArrowLeft} text="body" />
 			Back to dashboard
 		</Button>
 	</div>

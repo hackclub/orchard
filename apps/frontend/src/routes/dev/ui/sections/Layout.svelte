@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { ArrowRight, Check, Folder, House, Plus, Settings, Users } from 'lucide-svelte';
-	import { Card, Button, Switch, StatusBadge, MiddleTruncate } from '@orchardlabs/ui';
+	import { ArrowRight, Check, Folder, House, Plus, Settings, Users } from '@lucide/svelte';
+	import { Card, Button, Switch, StatusBadge, MiddleTruncate, Icon } from '@orchardlabs/ui';
 	import { statusMeta } from '$lib/components/ui/status';
 	import Verdict from './Verdict.svelte';
 
@@ -32,7 +32,7 @@
 
 {#snippet toast(variant: 'do' | 'dont')}
 	<div class="toast toast--{variant}" class:toast--reticule={reticule}>
-		<span class="glyph"><Check size={14} strokeWidth={2.5} /></span>
+		<span class="glyph"><Icon icon={Check} text="footnote" weight="semibold" /></span>
 		<span class="toast-title">Deployed hackclub-site</span>
 		<span class="toast-desc">Live at hackclub-site.orchard.my in 42s</span>
 		{#if reticule}
@@ -140,7 +140,7 @@
 				>
 					<nav class="nav" class:nav--tight={v === 'dont'} aria-label="Example navigation">
 						{#each NAV as item (item.label)}
-							{@const Icon = item.icon}
+							{@const Mark = item.icon}
 							<a
 								href="#layout"
 								class="nav-row"
@@ -148,7 +148,7 @@
 								class:nav-row--hover={item.state === 'hover'}
 								onclick={(e) => e.preventDefault()}
 							>
-								<Icon size={16} strokeWidth={1.75} />
+								<Icon icon={Mark} text="body" />
 								<span>{item.label}</span>
 							</a>
 						{/each}

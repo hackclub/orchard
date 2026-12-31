@@ -1,5 +1,5 @@
 import type { AttentionItem } from '@orchardlabs/ui';
-import { Box, Database, Timer } from 'lucide-svelte';
+import { Box, Database, Timer } from '@lucide/svelte';
 
 export type FailingApp = {
 	label: string;

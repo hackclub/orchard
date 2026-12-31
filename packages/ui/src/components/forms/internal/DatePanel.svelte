@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ChevronLeft, ChevronRight } from 'lucide-svelte';
+  import { ChevronLeft, ChevronRight } from '@lucide/svelte';
   import { onDestroy, onMount, tick, untrack } from 'svelte';
   import Button from '../Button.svelte';
   import IconButton from '../IconButton.svelte';

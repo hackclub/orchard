@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Ellipsis, EthernetPort, MonitorSmartphone, PenLine, Plus, Trash2 } from 'lucide-svelte';
+	import { Ellipsis, EthernetPort, MonitorSmartphone, PenLine, Plus, Trash2 } from '@lucide/svelte';
 	import {
 		Badge,
 		Button,
@@ -10,7 +10,8 @@
 		Widget,
 		List,
 		ListRow,
-		ToneTile
+		ToneTile,
+		Icon
 	} from '@orchardlabs/ui';
 	import CopyButton from '$lib/components/ui/CopyButton.svelte';
 	import PublicAddressLine from './PublicAddressLine.svelte';
@@ -72,7 +73,7 @@
 				<ListRow flush pinned presence title="Port {entry.port.targetPort}">
 					{#snippet leading()}
 						<ToneTile tone="neutral" solid size={32}
-							><EthernetPort size={15} strokeWidth={2.25} /></ToneTile
+							><Icon icon={EthernetPort} text="body" weight="medium" /></ToneTile
 						>
 					{/snippet}
 					{#snippet titleSuffix()}
@@ -146,7 +147,7 @@
 				<ListRow flush pinned title="Tailscale">
 					{#snippet leading()}
 						<ToneTile tone="neutral" solid size={32}
-							><MonitorSmartphone size={15} strokeWidth={2.25} /></ToneTile
+							><Icon icon={MonitorSmartphone} text="body" weight="medium" /></ToneTile
 						>
 					{/snippet}
 					{#snippet subtitle()}

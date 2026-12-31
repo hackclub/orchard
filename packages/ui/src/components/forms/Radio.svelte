@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Icon from '../icons/Icon.svelte';
   import type { RadioProps } from '../../contracts';
   import { indicator, lift, press } from '../../motion/index';
   import { ids, useField } from './internal/field.svelte';
@@ -93,12 +94,12 @@
           {@const Glyph = opt.icon}
           {#if Glyph && opt.tone}
             <span class="tile tile--{opt.tone}" aria-hidden="true"
-              ><Glyph size={16} strokeWidth={1.75} /></span
+              ><Icon icon={Glyph} text="body" /></span
             >
           {/if}
           <span class="card-head">
             {#if Glyph && !opt.tone}
-              <span class="glyph"><Glyph size={16} strokeWidth={1.75} aria-hidden="true" /></span>
+              <span class="glyph"><Icon icon={Glyph} text="body" /></span>
             {/if}
             <span class="title" id="{id}-label">{opt.label}</span>
             <span class="dot" aria-hidden="true"></span>

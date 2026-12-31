@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { Check, CircleAlert } from 'lucide-svelte';
+  import Icon from '../icons/Icon.svelte';
+  import { Check, CircleAlert } from '@lucide/svelte';
   import ProgressTrack from '../content/ProgressTrack.svelte';
   import { morphing } from '../../motion/index';
   import { phaseTone } from './phase';
@@ -18,9 +19,13 @@
       ><ProgressTrack shape="ring" value={value ?? null} tone={phaseTone(tone)} /></span
     >
   {:else if status === 'success'}
-    <span class="mark" in:morphing out:morphing><Check size={16} strokeWidth={2.5} /></span>
+    <span class="mark" in:morphing out:morphing
+      ><Icon icon={Check} text="body" weight="semibold" /></span
+    >
   {:else}
-    <span class="mark" in:morphing out:morphing><CircleAlert size={16} strokeWidth={2.25} /></span>
+    <span class="mark" in:morphing out:morphing
+      ><Icon icon={CircleAlert} text="body" weight="medium" /></span
+    >
   {/if}
 </span>
 

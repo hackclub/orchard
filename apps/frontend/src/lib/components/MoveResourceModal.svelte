@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Reveal from '$lib/components/Reveal.svelte';
-	import { FolderInput } from 'lucide-svelte';
+	import { FolderInput } from '@lucide/svelte';
 	import { Stack } from '$lib/components/ui';
 	import {
 		Alert,

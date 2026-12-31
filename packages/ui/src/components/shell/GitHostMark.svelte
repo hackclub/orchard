@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { GitBranch } from 'lucide-svelte';
+  import Icon from '../icons/Icon.svelte';
+  import { GitBranch } from '@lucide/svelte';
   import type { GitHostMarkProps } from './types';
 
   let { host, size = 16 }: GitHostMarkProps = $props();
@@ -51,7 +52,7 @@
       /></svg
     >
   {:else}
-    <GitBranch {size} />
+    <Icon icon={GitBranch} {size} />
   {/if}
 </span>
 

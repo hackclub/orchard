@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Ellipsis } from 'lucide-svelte';
+  import { Ellipsis } from '@lucide/svelte';
   import { MediaQuery } from 'svelte/reactivity';
   import IconButton from '../forms/IconButton.svelte';
   import Menu from '../overlays/Menu.svelte';

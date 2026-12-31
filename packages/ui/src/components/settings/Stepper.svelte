@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { Minus, Plus } from 'lucide-svelte';
+  import Icon from '../icons/Icon.svelte';
+  import { Minus, Plus } from '@lucide/svelte';
   import { press } from '../../motion/index';
   import type { StepperProps } from './types';
 
@@ -119,7 +120,7 @@
     onpointercancel={stopHold}
     {@attach press('control')}
   >
-    <Minus size={14} strokeWidth={2.25} />
+    <Icon icon={Minus} text="footnote" weight="medium" />
   </button>
   <span class="field">
     <input
@@ -151,7 +152,7 @@
     onpointercancel={stopHold}
     {@attach press('control')}
   >
-    <Plus size={14} strokeWidth={2.25} />
+    <Icon icon={Plus} text="footnote" weight="medium" />
   </button>
 </div>
 

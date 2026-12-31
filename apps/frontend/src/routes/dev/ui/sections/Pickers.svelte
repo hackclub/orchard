@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Container, Cpu, GitBranch, Github, Globe, Server } from 'lucide-svelte';
+	import { Container, Cpu, GitBranch, Globe, Server } from '@lucide/svelte';
 	import {
 		AmountSlider,
 		Badge,
@@ -16,7 +16,9 @@
 		SelectTrigger,
 		SwatchPicker,
 		type DropdownOption,
-		type GitHost
+		type GitHost,
+		Icon,
+		GithubMark
 	} from '@orchardlabs/ui';
 	const HOSTS: GitHost[] = ['github', 'gitlab', 'codeberg', 'gitea', 'bitbucket', 'generic'];
 	import EdgeProviderMark, {
@@ -72,37 +74,37 @@
 			value: 'hackclub/site',
 			label: 'hackclub/site',
 			description: 'Pushed 3 hours ago',
-			icon: Github
+			icon: GithubMark
 		},
 		{
 			value: 'hackclub/arcade-leaderboard',
 			label: 'hackclub/arcade-leaderboard',
 			description: 'Pushed yesterday',
-			icon: Github
+			icon: GithubMark
 		},
 		{
 			value: 'hackclub/orchard',
 			label: 'hackclub/orchard',
 			description: 'Pushed 12 minutes ago',
-			icon: Github
+			icon: GithubMark
 		},
 		{
 			value: 'hackclub/sprig',
 			label: 'hackclub/sprig',
 			description: 'Pushed last week',
-			icon: Github
+			icon: GithubMark
 		},
 		{
 			value: 'hackclub/hcb',
 			label: 'hackclub/hcb',
 			description: 'Pushed 2 days ago',
-			icon: Github
+			icon: GithubMark
 		},
 		{
 			value: 'hackclub/summer',
 			label: 'hackclub/summer',
 			description: 'Pushed in June',
-			icon: Github
+			icon: GithubMark
 		}
 	];
 
@@ -277,7 +279,7 @@
 			creatable
 			width="22rem"
 		>
-			{#snippet optionLeading()}<Github size={15} />{/snippet}
+			{#snippet optionLeading()}<Icon icon={GithubMark} text="body" />{/snippet}
 		</SearchPicker>
 		<SearchPicker
 			options={PICK_REPOS}
@@ -288,7 +290,7 @@
 			searchPlaceholder="Type to search"
 			width="22rem"
 		>
-			{#snippet optionLeading()}<Github size={15} />{/snippet}
+			{#snippet optionLeading()}<Icon icon={GithubMark} text="body" />{/snippet}
 		</SearchPicker>
 	</div>
 </Card>

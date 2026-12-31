@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Globe } from 'lucide-svelte';
+	import { Globe } from '@lucide/svelte';
 	import { Button, Dialog } from '@orchardlabs/ui';
 	import { ModalIntro } from '$lib/components/ui';
 	import DnsSetup from './DnsSetup.svelte';

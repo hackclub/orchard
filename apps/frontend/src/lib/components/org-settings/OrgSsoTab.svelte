@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Reveal from '$lib/components/Reveal.svelte';
 	import { presence } from '$lib/utils/transitions';
-	import { ExternalLink, MoreHorizontal, Pencil, Plus, Trash2 } from 'lucide-svelte';
+	import { ExternalLink, MoreHorizontal, Pencil, Plus, Trash2 } from '@lucide/svelte';
 	import {
 		Alert,
 		Button,

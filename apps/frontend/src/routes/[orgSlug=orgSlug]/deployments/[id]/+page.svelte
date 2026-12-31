@@ -34,7 +34,8 @@
 		resourceStatus,
 		statusMeta,
 		ImageField,
-		Breadcrumbs
+		Breadcrumbs,
+		Icon
 	} from '@orchardlabs/ui';
 	import { uploadsUnavailable } from '$lib/stores/instance-features';
 	import {
@@ -65,9 +66,9 @@
 		GitCommit,
 		WifiOff,
 		RotateCw
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import GoldenReticle from '$lib/components/ui/GoldenReticle.svelte';
-	import { Clock } from '@jis3r/icons';
+	import { Clock } from '@lucide/svelte';
 	import { scale, fade, presence } from '$lib/utils/transitions';
 	import { animate } from 'motion';
 	import {
@@ -80,7 +81,7 @@
 		Globe as TabNetwork,
 		Shield as TabSecurity,
 		SlidersHorizontal as TabSettings
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import SecurityTab from '$lib/components/deployment/SecurityTab.svelte';
 	import { edgeKey } from '$lib/components/deployment/edge/edge-api';
 	import FilesTab from '$lib/components/deployment/FilesTab.svelte';
@@ -94,8 +95,6 @@
 	import { formatCpu as fmtCpuPreset, formatMemory as fmtMemoryPreset } from '$lib/presets';
 
 	import DeploymentProgress from '$lib/components/DeploymentProgress.svelte';
-	import CircleAlertIcon from '$lib/components/icons/CircleAlertIcon.svelte';
-	import TriangleAlertIcon from '$lib/components/icons/TriangleAlertIcon.svelte';
 	import { ansiBuildLines } from '$lib/utils/log-sources.svelte';
 	import { parseBuildkitLogs } from '$lib/utils/buildkitParser';
 	import BuildLog from '$lib/components/deployment/build/BuildLog.svelte';
@@ -2779,26 +2778,6 @@
 			run: toggleConsoleExpand
 		});
 
-		// movingicons.dev: by default each icon only animates when its own 14×14 wrapper
-		// is hovered. Re-fire each icon's mouseenter when the user enters the parent
-		// button/link, so the animation plays on parent hover everywhere.
-		let lastHoverButton: HTMLElement | null = null;
-		const iconHoverSelector =
-			'button, a, .dep-action-btn, .console-tab-btn, .console-source-btn, .console-action-btn, .console-icon-btn, .dep-list-row';
-		const onIconHover = (e: PointerEvent) => {
-			const btn = (e.target as HTMLElement | null)?.closest?.(
-				iconHoverSelector
-			) as HTMLElement | null;
-			if (btn === lastHoverButton) return;
-			lastHoverButton = btn;
-			if (!btn || !decorativeMotion()) return;
-			// @jis3r icons render as <div role="img" aria-label="..."> with inner svg.
-			btn.querySelectorAll<HTMLElement>('[role="img"][aria-label]').forEach((iconWrap) => {
-				iconWrap.dispatchEvent(new MouseEvent('mouseenter', { bubbles: false }));
-			});
-		};
-		document.addEventListener('pointermove', onIconHover, { passive: true });
-
 		const detachPress = pressSpringDelegate(
 			document.body,
 			'.dep-action-btn, .dep-meta-tabs button, .console-action-btn, .console-icon-btn, .console-source-btn, .btn-icon, .btn, .tabs-trigger, .dep-tab, .dep-tab2'
@@ -2807,7 +2786,6 @@
 		return () => {
 			detachPress();
 			if (mainEl) mainEl.style.scrollbarGutter = prevGutter;
-			document.removeEventListener('pointermove', onIconHover);
 			unregisterEscape();
 		};
 	});
@@ -3064,7 +3042,7 @@
 		<div class="dep-stack">
 			{#if sseReloadPrompt || debugAlerts}
 				<div class="sse-reload-banner" role="alert" in:presence out:presence>
-					<div class="sse-reload-icon"><WifiOff size={22} /></div>
+					<div class="sse-reload-icon"><Icon icon={WifiOff} text="title-2" weight="regular" /></div>
 					<div class="sse-reload-body">
 						<span class="sse-reload-title">Live updates disconnected</span>
 						<span class="sse-reload-text"
@@ -3199,7 +3177,7 @@
 
 			{#if deployment?.queuedCommitSha}
 				<div in:presence out:presence class="deploy-queue-banner">
-					<Clock size={15} class="deploy-queue-icon" />
+					<Icon icon={Clock} text="body" class="deploy-queue-icon" />
 					<div class="deploy-queue-text">
 						<span class="deploy-queue-title">Next deploy queued</span>
 						<span class="deploy-queue-detail">

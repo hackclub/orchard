@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { MoreHorizontal, Pencil, Plus, Trash2 } from 'lucide-svelte';
+	import { MoreHorizontal, Pencil, Plus, Trash2 } from '@lucide/svelte';
 	import {
 		Alert,
 		Badge,

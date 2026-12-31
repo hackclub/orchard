@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Reveal from '$lib/components/Reveal.svelte';
 	import { onMount } from 'svelte';
-	import { KeyRound, Plus, Trash2 } from 'lucide-svelte';
+	import { KeyRound, Plus, Trash2 } from '@lucide/svelte';
 	import {
 		Button,
 		Dropdown,
@@ -13,7 +13,8 @@
 		ListRow,
 		FieldGrid,
 		SecretInput,
-		ToneTile
+		ToneTile,
+		Icon
 	} from '@orchardlabs/ui';
 	import { Stack } from '$lib/components/ui';
 	import { apiFetch, toasts } from '$lib/stores';
@@ -142,7 +143,8 @@
 	<List inset={false} label="Registry credentials">
 		{#each credentials as cred (cred.id)}
 			<ListRow flush presence title={cred.registry} subtitle={cred.username}>
-				{#snippet leading()}<ToneTile size={32}><KeyRound size={16} /></ToneTile>{/snippet}
+				{#snippet leading()}<ToneTile size={32}><Icon icon={KeyRound} text="body" /></ToneTile
+					>{/snippet}
 				{#snippet actions()}
 					{#if canEdit}
 						<Button size="sm" onclick={() => openEditor(cred)}>Replace</Button>

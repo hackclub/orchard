@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Ellipsis, ExternalLink, Layers, Plus, RotateCw } from 'lucide-svelte';
+	import { Ellipsis, ExternalLink, Layers, Plus, RotateCw } from '@lucide/svelte';
 	import { useQueryClient } from '@tanstack/svelte-query';
 	import {
 		Button,
@@ -12,7 +12,8 @@
 		StatusDot,
 		resourceStatus,
 		List,
-		SectionTitle
+		SectionTitle,
+		Icon
 	} from '@orchardlabs/ui';
 	import StackRow from '$lib/components/patterns/StackRow.svelte';
 	import { apiFetch, toasts } from '$lib/stores';
@@ -92,7 +93,7 @@
 
 {#if composeStacks.length === 0 && !composeStacksLoading}
 	<EmptyState title="No compose stacks" description="Each service in the file becomes its own app.">
-		{#snippet icon()}<Layers size={20} />{/snippet}
+		{#snippet icon()}<Icon icon={Layers} text="title-3" weight="regular" />{/snippet}
 		{#if canEdit}
 			<Button href={newHref} variant="primary" icon={Plus}>Deploy compose file</Button>
 		{/if}

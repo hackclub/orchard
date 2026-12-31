@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { carries } from '$lib/utils/shared-parts';
 	import type { Snippet } from 'svelte';
-	import { Box, Database, Timer } from 'lucide-svelte';
+	import { Box, Database, Timer } from '@lucide/svelte';
 	import {
 		ItemCard,
 		Sparkline,

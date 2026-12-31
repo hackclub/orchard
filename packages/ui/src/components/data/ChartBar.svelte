@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Pause, Play, Ruler, Undo2, ZoomIn, ZoomOut } from 'lucide-svelte';
+  import { Pause, Play, Ruler, Undo2, ZoomIn, ZoomOut } from '@lucide/svelte';
   import type { Snippet } from 'svelte';
   import Button from '../forms/Button.svelte';
   import IconButton from '../forms/IconButton.svelte';

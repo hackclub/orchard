@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Icon from '../icons/Icon.svelte';
   import StatusDot from '../content/StatusDot.svelte';
   import { swap } from '../content/swap.svelte';
   import { rowIn, rowOut } from './motion.svelte';
@@ -8,7 +9,7 @@
 
   let {
     name,
-    icon: Icon,
+    icon: Mark,
     status,
     href = undefined,
     onclick = undefined,
@@ -38,7 +39,7 @@
   <span class="dot"
     ><StatusDot meta={status} size={8} label={loud ? undefined : status.label} /></span
   >
-  <span class="icon"><Icon size={14} aria-hidden="true" /></span>
+  <span class="icon"><Icon icon={Mark} text="footnote" /></span>
   <span class="words" class:words--split={loud || !!detail}>
     <span class="name" data-allow-clip {@attach tip(() => name)}>{name}</span>
     {#if loud}<span class="state status--{status.kind}" {@attach swap(() => status.label)}

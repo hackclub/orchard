@@ -25,7 +25,7 @@
 		SquareTerminal,
 		Sun,
 		Palette
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import { createQuery } from '@tanstack/svelte-query';
 	import { overviewQueryOptions } from '$lib/queries/overview';
 	import { Avatar } from '$lib/components/ui';

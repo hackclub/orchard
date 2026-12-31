@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { ArrowDown, Copy, Download, TriangleAlert, WrapText } from 'lucide-svelte';
+  import Icon from '../icons/Icon.svelte';
+  import { ArrowDown, Copy, Download, TriangleAlert, WrapText } from '@lucide/svelte';
   import { untrack } from 'svelte';
   import EmptyState from '../content/EmptyState.svelte';
   import Spinner from '../content/Spinner.svelte';
@@ -381,7 +382,7 @@
     </div>
     {#if error}
       <p class="problem" role="alert" in:appear out:vanish>
-        <TriangleAlert size={14} aria-hidden="true" />{error}
+        <Icon icon={TriangleAlert} text="footnote" />{error}
       </p>
     {/if}
   {:else}
@@ -395,7 +396,7 @@
           <Button onclick={() => change(NO_FILTERS)}>Clear filters</Button>
         </EmptyState>
       {:else if error}
-        <p class="problem" role="alert"><TriangleAlert size={14} aria-hidden="true" />{error}</p>
+        <p class="problem" role="alert"><Icon icon={TriangleAlert} text="footnote" />{error}</p>
       {:else if loading}
         <div class="edge"><Spinner size={14} /> Loading logs</div>
       {:else if empty}

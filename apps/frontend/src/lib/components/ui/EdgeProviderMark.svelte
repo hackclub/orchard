@@ -3,7 +3,8 @@
 </script>
 
 <script lang="ts">
-	import { ArrowRight } from 'lucide-svelte';
+	import { Icon } from '@orchardlabs/ui';
+	import { ArrowRight } from '@lucide/svelte';
 
 	let { provider, size = 16 }: { provider: EdgeProviderId; size?: number } = $props();
 </script>
@@ -25,7 +26,7 @@
 			<path d="M24 22.525H0l12-21.05 12 21.05z" />
 		</svg>
 	{:else}
-		<ArrowRight {size} strokeWidth={2} />
+		<Icon icon={ArrowRight} {size} />
 	{/if}
 </span>
 

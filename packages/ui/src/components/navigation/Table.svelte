@@ -1,9 +1,10 @@
 <script lang="ts" generics="T">
+  import Icon from '../icons/Icon.svelte';
+  import { ChevronUp, ChevronsUpDown } from '@lucide/svelte';
   import { untrack } from 'svelte';
   import { arrive, depart, group, motionLevel, reflow, shared } from '../../motion/index';
   import { EASE, FADE, tempo } from '../../tokens/springs';
   import type { TableColumn, TableProps } from '../../contracts';
-  import Glyph from './Glyph.svelte';
   import { hideHint, isTruncated, showHint } from './hint';
   import { partKey } from './part';
   import { ariaSort, cellValue, nextSort, sortRows } from './sort';
@@ -336,10 +337,10 @@
                     aria-hidden="true"
                   >
                     <span class="way" class:way--on={!on}
-                      ><Glyph name="chevrons-up-down" size={12} strokeWidth={2.5} /></span
+                      ><Icon icon={ChevronsUpDown} text="micro" weight="semibold" /></span
                     >
                     <span class="way" class:way--on={on}
-                      ><Glyph name="chevron-up" size={12} strokeWidth={2.5} /></span
+                      ><Icon icon={ChevronUp} text="micro" weight="semibold" /></span
                     >
                   </span>
                 </button>

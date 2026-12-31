@@ -6,7 +6,7 @@
 	import { onDestroy } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { createQuery } from '@tanstack/svelte-query';
-	import { Plus } from 'lucide-svelte';
+	import { Plus } from '@lucide/svelte';
 	import {
 		apiFetch,
 		toasts,
@@ -16,7 +16,15 @@
 	} from '$lib/stores';
 	import { queryClient } from '$lib/query';
 	import { jobsQueryOptions } from '$lib/queries/jobs';
-	import { Button, ConfirmDialog, Dropdown, JobCard, PipelineArt, Skeleton } from '@orchardlabs/ui';
+	import {
+		Button,
+		ConfirmDialog,
+		Dropdown,
+		JobCard,
+		PipelineArt,
+		Skeleton,
+		Icon
+	} from '@orchardlabs/ui';
 	import { formatRelativeTime } from '$lib/utils/format';
 	import { motionStagger } from '$lib/utils/motion.svelte';
 	import type { Job } from '$lib/types/jobs';
@@ -153,7 +161,7 @@
 				/>
 			{/if}
 			<Button variant="primary" href="/{orgSlug}/jobs/new">
-				<Plus size={15} />
+				<Icon icon={Plus} text="body" />
 				New job
 			</Button>
 		</div>

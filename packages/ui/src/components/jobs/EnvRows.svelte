@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Plus, Trash2 } from 'lucide-svelte';
+  import { Plus, Trash2 } from '@lucide/svelte';
   import { arrive, depart, reflow, resize } from '../../motion/index';
   import Button from '../forms/Button.svelte';
   import { rawToEnvVars } from '../settings/env';

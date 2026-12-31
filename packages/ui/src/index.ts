@@ -1,3 +1,4 @@
+export * from './components/icons';
 export * from './components/forms';
 export * from './components/overlays';
 export * from './components/content';

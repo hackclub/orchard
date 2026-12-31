@@ -6,9 +6,10 @@
 		LoadingBar,
 		NumberRoll,
 		ProgressTrack,
-		morphing
+		morphing,
+		Icon
 	} from '@orchardlabs/ui';
-	import { CircleAlert, TriangleAlert } from 'lucide-svelte';
+	import { CircleAlert, TriangleAlert } from '@lucide/svelte';
 	import { formatCpu, formatMemory } from '$lib/utils/format';
 
 	const MIB = 1024 * 1024;
@@ -92,7 +93,7 @@
 					{#if row.tone !== 'neutral'}
 						{@const Mark = row.tone === 'error' ? CircleAlert : TriangleAlert}
 						<span class="mark mark--{row.tone}" transition:morphing
-							><Mark size={14} strokeWidth={2} aria-hidden="true" /></span
+							><Icon icon={Mark} text="footnote" /></span
 						>
 					{/if}
 					<span class="share">

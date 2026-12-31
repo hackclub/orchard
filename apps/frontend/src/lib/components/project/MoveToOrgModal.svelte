@@ -9,11 +9,12 @@
 		Dialog,
 		Spinner,
 		FieldGrid,
-		RemoteImg
+		RemoteImg,
+		Icon
 	} from '@orchardlabs/ui';
 	import { Stack } from '$lib/components/ui';
 	import { goto } from '$app/navigation';
-	import { Building2 } from 'lucide-svelte';
+	import { Building2 } from '@lucide/svelte';
 	import { apiFetch, toasts, organizations } from '$lib/stores';
 
 	type PreviewMember = { id: string; username: string };
@@ -182,7 +183,7 @@
 									><RemoteImg src={org.avatarUrl} class="org-avatar-img" /></span
 								>
 							{:else}
-								<Building2 size={16} />
+								<Icon icon={Building2} text="body" />
 							{/if}
 						{/snippet}
 					</Dropdown>

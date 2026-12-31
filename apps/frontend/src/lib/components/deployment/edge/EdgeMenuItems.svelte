@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { FileText, Pause, Play, RefreshCw } from 'lucide-svelte';
+	import { FileText, Pause, Play, RefreshCw } from '@lucide/svelte';
 	import { MenuItem, MenuLabel, MenuSeparator } from '@orchardlabs/ui';
 	import { EdgeProviderMark } from '$lib/components/ui';
 	import type { EdgeDomain } from './edge-api';

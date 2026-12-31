@@ -3,9 +3,10 @@
 </script>
 
 <script lang="ts">
+  import Icon from '../icons/Icon.svelte';
   import './overlays.css';
   import { untrack } from 'svelte';
-  import { ArrowLeftRight, Calculator, Check } from 'lucide-svelte';
+  import { ArrowLeftRight, Calculator, Check } from '@lucide/svelte';
   import StatusDot from '../content/StatusDot.svelte';
   import AppIcon from '../shell/AppIcon.svelte';
   import Glyph from './Glyph.svelte';
@@ -501,7 +502,7 @@
           <span class="hints">
             {#each hints as hint (hint.label)}
               <span class="hint" class:hint--wide={hint.wide}>
-                {#if hint.done}<Check size={12} strokeWidth={2.5} />{:else}<Keys
+                {#if hint.done}<Icon icon={Check} text="micro" weight="semibold" />{:else}<Keys
                     keys={hint.keys}
                   />{/if}
                 {hint.label}
@@ -538,8 +539,8 @@
     {#if led}
       <span class="lead" aria-hidden="true">
         {#if row.source.type === 'answer'}
-          {@const Icon = row.source.answer.type === 'sum' ? Calculator : ArrowLeftRight}
-          <Icon size={16} />
+          {@const Mark = row.source.answer.type === 'sum' ? Calculator : ArrowLeftRight}
+          <Icon icon={Mark} text="body" />
         {:else if row.image || row.kind === 'project'}
           <AppIcon
             name={row.label.map((part) => part.text).join('')}
@@ -548,10 +549,10 @@
             size="sm"
           />
         {:else if row.icon}
-          {@const Icon = row.icon}
-          <Icon size={16} />
+          {@const Mark = row.icon}
+          <Icon icon={Mark} text="body" />
         {:else if row.kind}
-          <Glyph name={row.kind} weight={1.75} />
+          <Glyph name={row.kind} />
         {/if}
       </span>
     {/if}
@@ -564,7 +565,7 @@
     {#if row.detail}<span class="detail">{@render marks(row.detail)}</span>{/if}
     {#if row.source.type === 'answer'}
       <span class="trail">
-        {#if copied}<Check size={14} strokeWidth={2.25} />{/if}
+        {#if copied}<Icon icon={Check} text="footnote" weight="medium" />{/if}
         <span class="answer">{row.source.answer.answer}</span>
       </span>
     {:else if row.status}

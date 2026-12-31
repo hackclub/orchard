@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { RotateCcw } from 'lucide-svelte';
+  import { RotateCcw } from '@lucide/svelte';
   import { untrack } from 'svelte';
   import { drive, motionLevel } from '../../motion/index';
   import Button from '../forms/Button.svelte';

@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { Settings2, Minus, Plus } from 'lucide-svelte';
-	import { Button, Popover, SegmentedControl, ToggleRow } from '@orchardlabs/ui';
+	import { Settings2, Minus, Plus } from '@lucide/svelte';
+	import { Button, Popover, SegmentedControl, ToggleRow, Icon } from '@orchardlabs/ui';
 	import {
 		terminalDisplay,
 		setTerminalDisplay,
@@ -43,7 +43,7 @@
 						disabled={terminalDisplay.fontSize <= TERMINAL_FONT_MIN}
 						onclick={() => bump(-1)}
 					>
-						<Minus size={12} />
+						<Icon icon={Minus} text="micro" />
 					</button>
 					<span class="ts-value">{terminalDisplay.fontSize}px</span>
 					<button
@@ -53,7 +53,7 @@
 						disabled={terminalDisplay.fontSize >= TERMINAL_FONT_MAX}
 						onclick={() => bump(1)}
 					>
-						<Plus size={12} />
+						<Icon icon={Plus} text="micro" />
 					</button>
 				</span>
 			</div>

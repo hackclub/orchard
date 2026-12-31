@@ -3,10 +3,10 @@
 	import { goto } from '$app/navigation';
 	import { onMount, onDestroy } from 'svelte';
 	import { apiFetch, toasts, selectedOrganization, subscribeOrgEvents } from '$lib/stores';
-	import { ArrowLeft, Loader2, ExternalLink, X } from 'lucide-svelte';
+	import { ArrowLeft, Loader2, ExternalLink, X } from '@lucide/svelte';
 	import DeploymentProgress from '$lib/components/DeploymentProgress.svelte';
 	import { ingressUrl } from '$lib/ingress-url';
-	import { Alert, Button, Card, StatusDot, resourceStatus, tip } from '@orchardlabs/ui';
+	import { Alert, Button, Card, StatusDot, resourceStatus, tip, Icon } from '@orchardlabs/ui';
 
 	interface Deployment {
 		id: string;
@@ -198,7 +198,7 @@
 			onclick={() => window.history.back()}
 			class="back-link mb-8 inline-flex items-center gap-2 text-sm cursor-pointer"
 		>
-			<ArrowLeft class="h-4 w-4" />
+			<Icon icon={ArrowLeft} text="body" />
 			<span>Back to project</span>
 		</button>
 
@@ -206,7 +206,7 @@
 			<Alert tone="error" title={error} />
 		{:else if loading}
 			<div class="flex flex-col items-center justify-center py-16">
-				<Loader2 class="h-12 w-12 animate-spin text-primary-600" />
+				<Icon icon={Loader2} size={48} class="animate-spin text-primary-600" />
 				<p class="mt-4 text-muted">Loading app…</p>
 			</div>
 		{:else if deployment}
@@ -237,7 +237,7 @@
 								rel="noopener noreferrer"
 								class="inline-flex items-center gap-1 text-primary-600 hover:text-primary-700"
 							>
-								<ExternalLink class="h-3.5 w-3.5" />
+								<Icon icon={ExternalLink} text="footnote" />
 							</a>
 						</div>
 					{/if}
@@ -251,7 +251,7 @@
 								{@attach tip(() => liveUrl.replace('https://', ''))}
 							>
 								<span class="min-w-0 truncate">{liveUrl.replace('https://', '')}</span>
-								<ExternalLink class="h-3.5 w-3.5 shrink-0" />
+								<Icon icon={ExternalLink} text="footnote" />
 							</a>
 						</div>
 					{/if}
@@ -278,10 +278,10 @@
 					{#if canCancel}
 						<Button variant="secondary" onclick={cancelBuild} disabled={canceling}>
 							{#if canceling}
-								<Loader2 class="h-4 w-4 animate-spin" />
+								<Icon icon={Loader2} text="body" class="animate-spin" />
 								Canceling…
 							{:else}
-								<X class="h-4 w-4" />
+								<Icon icon={X} text="body" />
 								Cancel deployment
 							{/if}
 						</Button>

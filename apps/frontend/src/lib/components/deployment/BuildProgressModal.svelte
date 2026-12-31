@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { Loader2, ChevronDown, GripHorizontal } from 'lucide-svelte';
-	import { Check, Clock, Maximize2, X } from '@jis3r/icons';
+	import { Loader2, ChevronDown, GripHorizontal } from '@lucide/svelte';
+	import { Check, Clock, Maximize2, X } from '@lucide/svelte';
 	import { animate } from 'motion';
 	import { page } from '$app/state';
 	import {
@@ -10,7 +10,7 @@
 		transition
 	} from '$lib/utils/motion.svelte';
 	import { motionPopover } from '$lib/utils/motion.svelte';
-	import { Button, Dialog, Progress } from '@orchardlabs/ui';
+	import { Button, Dialog, Progress, Icon } from '@orchardlabs/ui';
 	import DeploymentProgress from '$lib/components/DeploymentProgress.svelte';
 	import BuildQueue from './BuildQueue.svelte';
 
@@ -213,7 +213,7 @@
 				{#if cancelingBuild}
 					Canceling…
 				{:else}
-					<X size={14} />
+					<Icon icon={X} text="footnote" />
 					Cancel deployment
 				{/if}
 			</Button>
@@ -246,17 +246,18 @@
 				onpointermove={onHeaderPointerMove}
 				onpointerup={onHeaderPointerUp}
 			>
-				<GripHorizontal
-					size={13}
+				<Icon
+					icon={GripHorizontal}
+					text="footnote"
 					class="build-widget-grip shrink-0"
 					style="color: var(--surface-muted);"
 				/>
 				{#if cardStatus === 'building' || cardStatus === 'pending'}
-					<Loader2 class="h-4 w-4 animate-spin shrink-0 text-primary-500" />
+					<Icon icon={Loader2} text="body" class="animate-spin text-primary-500" />
 				{:else if cardStatus === 'failed'}
-					<X size={16} class="shrink-0 text-red-500" />
+					<Icon icon={X} text="body" class="shrink-0 text-red-500" />
 				{:else if cardStatus === 'running'}
-					<Check size={16} class="h-4 w-4 shrink-0 text-green-500" />
+					<Icon icon={Check} text="body" class="text-green-500" />
 				{/if}
 				<span class="truncate text-sm font-medium">{cardName}</span>
 				<div class="ml-auto flex items-center gap-2 shrink-0">
@@ -264,7 +265,7 @@
 						class="flex items-center gap-1 text-xs type-ident"
 						style="color: var(--surface-muted);"
 					>
-						<Clock size={12} class="h-3 w-3" />
+						<Icon icon={Clock} text="micro" />
 						<span>{formatBuildElapsed(cardElapsed)}</span>
 					</div>
 					<button
@@ -274,7 +275,7 @@
 						onclick={toggleCollapsed}
 					>
 						<span {@attach springRotate(() => !collapsed, { rest: -90, on: 0 })}>
-							<ChevronDown size={15} />
+							<Icon icon={ChevronDown} text="body" />
 						</span>
 					</button>
 					<button
@@ -283,7 +284,7 @@
 						aria-label="Open build details"
 						onclick={onExpandBuildCard}
 					>
-						<Maximize2 size={13} class="h-3.5 w-3.5" />
+						<Icon icon={Maximize2} text="footnote" />
 					</button>
 				</div>
 			</div>

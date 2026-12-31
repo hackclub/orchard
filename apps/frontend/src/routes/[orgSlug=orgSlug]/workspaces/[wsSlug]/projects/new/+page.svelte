@@ -1,12 +1,12 @@
 <script lang="ts">
 	import Reveal from '$lib/components/Reveal.svelte';
 	import { fade, presence } from '$lib/utils/transitions';
-	import { Button, Card, Field, Input, Progress } from '@orchardlabs/ui';
+	import { Button, Card, Field, Input, Progress, Icon } from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import { apiFetch, toasts } from '$lib/stores';
-	import { ArrowLeft } from 'lucide-svelte';
+	import { ArrowLeft } from '@lucide/svelte';
 	import { cubicOut } from 'svelte/easing';
 	import NumberFlow from '@number-flow/svelte';
 
@@ -225,7 +225,7 @@
 			onmouseenter={(e) => (e.currentTarget.style.color = 'var(--center-channel-color)')}
 			onmouseleave={(e) => (e.currentTarget.style.color = 'var(--surface-muted)')}
 		>
-			<ArrowLeft class="h-4 w-4" />
+			<Icon icon={ArrowLeft} text="body" />
 			Back to workspace
 		</button>
 

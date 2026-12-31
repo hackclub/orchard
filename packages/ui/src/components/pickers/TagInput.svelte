@@ -1,6 +1,7 @@
 <script lang="ts">
+  import Icon from '../icons/Icon.svelte';
   import '../forms/internal/controls.css';
-  import { X } from 'lucide-svelte';
+  import { X } from '@lucide/svelte';
   import { arrive, depart, press, reflow, resize } from '../../motion/index';
   import type { TagInputProps } from './types';
   import { tip } from '../overlays/tip.svelte';
@@ -115,7 +116,7 @@
           aria-label="Remove {value}"
           onclick={() => remove(value)}
           data-press="control"
-          {@attach press('control')}><X size={16} strokeWidth={1.75} aria-hidden="true" /></button
+          {@attach press('control')}><Icon icon={X} text="body" /></button
         >
       {/if}
     </span>

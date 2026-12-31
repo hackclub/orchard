@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Plus, Search, X } from 'lucide-svelte';
+	import { Plus, Search, X } from '@lucide/svelte';
 	import {
 		Card,
 		Tabs,

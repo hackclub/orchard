@@ -3,8 +3,8 @@
 	import { page } from '$app/stores';
 	import { onMount } from 'svelte';
 	import { browser } from '$app/environment';
-	import { Loader2, Lock, ShieldX } from 'lucide-svelte';
-	import { Button, Input, tip } from '@orchardlabs/ui';
+	import { Loader2, Lock, ShieldX } from '@lucide/svelte';
+	import { Button, Input, tip, Icon } from '@orchardlabs/ui';
 	import Turnstile from '$lib/components/Turnstile.svelte';
 	import ConsentSignIn from '$lib/components/login/ConsentSignIn.svelte';
 	import { motionStagger } from '$lib/utils/motion.svelte';
@@ -152,19 +152,19 @@
 <div class="protect-page">
 	{#if loading}
 		<div class="protect-loading">
-			<Loader2 class="h-5 w-5 animate-spin" />
+			<Icon icon={Loader2} text="title-3" weight="regular" class="animate-spin" />
 		</div>
 	{:else if error && !info}
 		<div class="protect-stack">
 			<div class="protect-icon protect-icon--error" {@attach motionStagger({ index: 0 })}>
-				<ShieldX size={22} />
+				<Icon icon={ShieldX} text="title-2" weight="regular" />
 			</div>
 			<h1 class="protect-title" {@attach motionStagger({ index: 1 })}>{error}</h1>
 		</div>
 	{:else if info}
 		<div class="protect-stack">
 			<div class="protect-icon" {@attach motionStagger({ index: 0 })}>
-				<Lock size={22} />
+				<Icon icon={Lock} text="title-2" weight="regular" />
 			</div>
 			<h1 class="protect-title" {@attach motionStagger({ index: 1 })}>This app is protected</h1>
 			<p class="protect-subtitle" {@attach motionStagger({ index: 2 })}>
@@ -216,7 +216,7 @@
 					</form>
 				{:else if exchanging}
 					<div class="protect-verifying">
-						<Loader2 class="h-4 w-4 animate-spin" />
+						<Icon icon={Loader2} text="body" class="animate-spin" />
 						<span>Verifying access…</span>
 					</div>
 				{:else if error}

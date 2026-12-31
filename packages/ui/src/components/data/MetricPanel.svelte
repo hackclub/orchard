@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Icon from '../icons/Icon.svelte';
   import { untrack } from 'svelte';
   import {
     ChartArea,
@@ -19,7 +20,7 @@
     Percent,
     Table2,
     TriangleAlert
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import Card from '../content/Card.svelte';
   import Skeleton from '../content/Skeleton.svelte';
   import { swap } from '../content/swap.svelte';
@@ -618,8 +619,9 @@
     {#snippet actions()}
       {#if headline}
         <span class="headline headline--{headline.tone ?? 'neutral'}"
-          >{#if headline.tone && headline.tone !== 'neutral'}<TriangleAlert
-              size={14}
+          >{#if headline.tone && headline.tone !== 'neutral'}<Icon
+              icon={TriangleAlert}
+              text="footnote"
               aria-label={headline.tone === 'error' ? 'Too high' : 'High'}
             />{/if}{headline.value}</span
         >

@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { Calendar } from 'lucide-svelte';
+  import Icon from '../../icons/Icon.svelte';
+  import { Calendar } from '@lucide/svelte';
   import { lift } from '../../../motion/index';
   import Popover from '../../overlays/Popover.svelte';
   import DatePanel from './DatePanel.svelte';
@@ -39,7 +40,7 @@
         aria-label="Open calendar"
         {disabled}
         onfocus={returned}
-        {@attach lift('control')}><Calendar size={16} strokeWidth={1.75} /></button
+        {@attach lift('control')}><Icon icon={Calendar} text="body" /></button
       >
     {/snippet}
     {#snippet children({ close })}

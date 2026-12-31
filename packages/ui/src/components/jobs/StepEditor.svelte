@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { ChevronRight } from 'lucide-svelte';
+  import Icon from '../icons/Icon.svelte';
+  import { ChevronRight } from '@lucide/svelte';
   import Dropdown from '../overlays/Dropdown.svelte';
   import Field from '../forms/Field.svelte';
   import Input from '../forms/Input.svelte';
@@ -82,7 +83,9 @@
     onclick={() => (advanced = !advanced)}
     {@attach press('tint')}
   >
-    <span class="chevron" class:chevron--open={advanced}><ChevronRight size={14} /></span>
+    <span class="chevron" class:chevron--open={advanced}
+      ><Icon icon={ChevronRight} text="footnote" /></span
+    >
     Advanced
   </button>
   {#if advanced}

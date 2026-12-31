@@ -1,5 +1,6 @@
 <script lang="ts" generics="T extends PipelineStep = PipelineStep">
-  import { Box, Container, FileCode } from 'lucide-svelte';
+  import Icon from '../icons/Icon.svelte';
+  import { Box, Container, FileCode } from '@lucide/svelte';
   import { arrive, depart, lift, reflow, shared } from '../../motion/index';
   import { trail, unfold } from '../settings/motion.svelte';
   import LiveDuration from './LiveDuration.svelte';
@@ -32,7 +33,7 @@
 
 {#snippet face(step: T, number: number)}
   {@const type = TYPES[step.type]}
-  {@const Icon = type.icon}
+  {@const Mark = type.icon}
   <span class="trail" aria-hidden="true" {@attach trail(() => step.runStep?.status)}></span>
   <StepRing status={step.runStep?.status ?? null} {number} />
   <span class="name" {@attach tip(() => step.name)}
@@ -44,7 +45,7 @@
       >{step.summary}</span
     >{/if}
   <span class="end">
-    <span class="type"><Icon size={14} aria-hidden="true" /><span>{type.label}</span></span>
+    <span class="type"><Icon icon={Mark} text="footnote" /><span>{type.label}</span></span>
     {#if step.runStep}
       <LiveDuration startedAt={step.runStep.startedAt} finishedAt={step.runStep.finishedAt} />
     {/if}

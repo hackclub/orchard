@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Reveal from '$lib/components/Reveal.svelte';
 	import { presence } from '$lib/utils/transitions';
-	import { Shield } from 'lucide-svelte';
+	import { Shield } from '@lucide/svelte';
 	import {
 		Alert,
 		Button,

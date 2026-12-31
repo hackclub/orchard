@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { Check, Copy } from 'lucide-svelte';
+	import { Icon } from '@orchardlabs/ui';
+	import { Check, Copy } from '@lucide/svelte';
 
 	let { value, label = 'Copy' }: { value: string; label?: string } = $props();
 
@@ -21,8 +22,8 @@
 	aria-label={copied ? 'Copied' : label}
 	onclick={copy}
 >
-	<span class="icon icon--copy"><Copy size={14} /></span>
-	<span class="icon icon--check"><Check size={14} /></span>
+	<span class="icon icon--copy"><Icon icon={Copy} text="footnote" /></span>
+	<span class="icon icon--check"><Icon icon={Check} text="footnote" /></span>
 </button>
 
 <style>

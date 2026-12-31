@@ -9,11 +9,10 @@
 		FolderInput,
 		GitBranch,
 		GitCommitHorizontal,
-		Github,
 		Pencil,
 		RefreshCw,
 		Trash2
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import RenameModal from '$lib/components/RenameModal.svelte';
 	import MoveResourceModal from '$lib/components/MoveResourceModal.svelte';
@@ -35,7 +34,8 @@
 		CodeBlock,
 		SectionTitle,
 		Breadcrumbs,
-		Page
+		Page,
+		GithubMark
 	} from '@orchardlabs/ui';
 	import { Stack } from '$lib/components/ui';
 
@@ -89,7 +89,7 @@
 		if (!stack?.githubRepo) return [];
 		const repo = stack.githubRepo.replace(/\.git$/, '');
 		return [
-			{ label: repoPath, icon: Github, href: repo, external: true },
+			{ label: repoPath, icon: GithubMark, href: repo, external: true },
 			{ label: stack.githubBranch ?? 'main', icon: GitBranch, mono: true },
 			...(stack.lastCommitSha
 				? [

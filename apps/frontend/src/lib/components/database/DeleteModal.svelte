@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { AlertTriangle, Trash2 } from 'lucide-svelte';
-	import { Button, Dialog, Progress } from '@orchardlabs/ui';
+	import { AlertTriangle, Trash2 } from '@lucide/svelte';
+	import { Button, Dialog, Progress, Icon } from '@orchardlabs/ui';
 
 	let {
 		databaseName,
@@ -25,7 +25,7 @@
 
 <Dialog bind:open size="sm" title={`Delete "${databaseName}"?`} onclose={onCancelDelete}>
 	<div class="modal-icon-danger">
-		<AlertTriangle size={20} />
+		<Icon icon={AlertTriangle} text="title-3" weight="regular" />
 	</div>
 	<p class="modal-desc">
 		{#if recoverable}
@@ -63,7 +63,7 @@
 		{:else}
 			<Button variant="secondary" onclick={onCancelDelete}>Cancel</Button>
 			<Button variant="danger" onclick={onStartDeleteCountdown}>
-				<Trash2 class="h-4 w-4" />
+				<Icon icon={Trash2} text="body" />
 				Delete
 			</Button>
 		{/if}

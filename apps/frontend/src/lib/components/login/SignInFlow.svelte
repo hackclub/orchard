@@ -2,7 +2,7 @@
 	import Reveal from '$lib/components/Reveal.svelte';
 	import { browser } from '$app/environment';
 	import { onDestroy, onMount, untrack, type Snippet } from 'svelte';
-	import { ChevronLeft, ChevronRight, KeyRound, Lock, Mail, Check, Sprout } from 'lucide-svelte';
+	import { ChevronLeft, ChevronRight, KeyRound, Lock, Mail, Check, Sprout } from '@lucide/svelte';
 	import {
 		Alert,
 		Button,
@@ -13,7 +13,8 @@
 		List,
 		CodeInput,
 		Divider,
-		ToneTile
+		ToneTile,
+		Icon
 	} from '@orchardlabs/ui';
 	import Turnstile from '$lib/components/Turnstile.svelte';
 	import { apiBase, apiFetch, authConfig } from '$lib/stores';
@@ -493,16 +494,18 @@
 								signInWithPasskey();
 							}}
 						>
-							{#snippet leading()}<ToneTile tone="accent" size={32}><KeyRound size={16} /></ToneTile
+							{#snippet leading()}<ToneTile tone="accent" size={32}
+									><Icon icon={KeyRound} text="body" /></ToneTile
 								>{/snippet}
-							{#snippet trailing()}<ChevronRight size={16} class="chev" />{/snippet}
+							{#snippet trailing()}<Icon icon={ChevronRight} text="body" class="chev" />{/snippet}
 						</ListRow>
 					{/if}
 					{#if hasPassword}
 						<ListRow title="Password" onclick={() => go('password')}>
-							{#snippet leading()}<ToneTile tone="accent" size={32}><Lock size={16} /></ToneTile
+							{#snippet leading()}<ToneTile tone="accent" size={32}
+									><Icon icon={Lock} text="body" /></ToneTile
 								>{/snippet}
-							{#snippet trailing()}<ChevronRight size={16} class="chev" />{/snippet}
+							{#snippet trailing()}<Icon icon={ChevronRight} text="body" class="chev" />{/snippet}
 						</ListRow>
 					{/if}
 					{#if emailCodes}
@@ -511,9 +514,10 @@
 							subtitle="A 6-digit code, valid for 10 minutes"
 							onclick={() => sendCode()}
 						>
-							{#snippet leading()}<ToneTile tone="accent" size={32}><Mail size={16} /></ToneTile
+							{#snippet leading()}<ToneTile tone="accent" size={32}
+									><Icon icon={Mail} text="body" /></ToneTile
 								>{/snippet}
-							{#snippet trailing()}<ChevronRight size={16} class="chev" />{/snippet}
+							{#snippet trailing()}<Icon icon={ChevronRight} text="body" class="chev" />{/snippet}
 						</ListRow>
 					{/if}
 				</List>
@@ -642,7 +646,11 @@
 				</div>
 			{:else if step === 'blocked'}
 				<header class="head">
-					<div class="lead"><ToneTile tone="accent" size={40}><Sprout size={18} /></ToneTile></div>
+					<div class="lead">
+						<ToneTile tone="accent" size={40}
+							><Icon icon={Sprout} text="headline" weight="regular" /></ToneTile
+						>
+					</div>
 					<h1 class="title">
 						{blocked === 'signups_disabled' ? 'Sign-ups are closed' : 'Orchard is invite-only'}
 					</h1>
@@ -660,7 +668,7 @@
 					<div class="lead">
 						<span class="pop"
 							><ToneTile tone="success" solid size={40} label="Signed in"
-								><Check size={18} strokeWidth={2.5} /></ToneTile
+								><Icon icon={Check} text="headline" weight="semibold" /></ToneTile
 							></span
 						>
 					</div>

@@ -1,6 +1,7 @@
 <script lang="ts">
+  import Icon from '../icons/Icon.svelte';
   import '../forms/internal/controls.css';
-  import { Search, X } from 'lucide-svelte';
+  import { Search, X } from '@lucide/svelte';
   import Spinner from '../content/Spinner.svelte';
   import { isTextField, matchesShortcut, typesText } from '../overlays/keys';
   import { arrive, depart, lift } from '../../motion/index';
@@ -42,7 +43,7 @@
   data-disabled={disabled || undefined}
   data-text-edge="{size}-lead"
 >
-  <span class="icon" aria-hidden="true"><Search size={16} strokeWidth={1.75} /></span>
+  <span class="icon" aria-hidden="true"><Icon icon={Search} text="body" /></span>
   <input
     bind:this={input}
     type="search"
@@ -71,7 +72,7 @@
         data-lift="control"
         {@attach lift('control')}
       >
-        <X size={16} strokeWidth={1.75} />
+        <Icon icon={X} text="body" />
       </button>
     </span>
   {:else if shortcut}

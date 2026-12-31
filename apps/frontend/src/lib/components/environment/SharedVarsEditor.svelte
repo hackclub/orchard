@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { KeyRound, Plus } from 'lucide-svelte';
+	import { KeyRound, Plus } from '@lucide/svelte';
 	import {
 		Alert,
 		Button,
@@ -14,7 +14,8 @@
 		type EnvVarIssue,
 		envVarsToRaw,
 		rawToEnvVars,
-		Swap
+		Swap,
+		Icon
 	} from '@orchardlabs/ui';
 	import { Stack } from '$lib/components/ui';
 	import { apiFetch, toasts } from '$lib/stores';
@@ -263,7 +264,7 @@
 			</Alert>
 		{:else if view === 'empty'}
 			<EmptyState title="No shared variables in {place}">
-				{#snippet icon()}<KeyRound size={18} />{/snippet}
+				{#snippet icon()}<Icon icon={KeyRound} text="headline" weight="regular" />{/snippet}
 				<Button variant="primary" icon={Plus} onclick={addFirst}>Add variable</Button>
 			</EmptyState>
 		{:else}

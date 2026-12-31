@@ -1,11 +1,12 @@
 <script lang="ts">
+	import { Icon } from '@orchardlabs/ui';
 	// This route only ever redirects (see +page.server.ts); the markup exists
 	// so SvelteKit has something to render if a redirect is ever skipped.
-	import { Loader2 } from 'lucide-svelte';
+	import { Loader2 } from '@lucide/svelte';
 </script>
 
 <div class="sso-redirect">
-	<Loader2 class="h-5 w-5 animate-spin" />
+	<Icon icon={Loader2} text="title-3" weight="regular" class="animate-spin" />
 	<p>Taking you to your sign-in page…</p>
 </div>
 

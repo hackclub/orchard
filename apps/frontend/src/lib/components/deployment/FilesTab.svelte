@@ -21,7 +21,7 @@
 		TerminalSquare,
 		TriangleAlert,
 		Upload
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import type { Pod } from '$lib/types/deployment';
 	import { getNewestPod, podLabel } from './deployment-helpers';
 	import {
@@ -37,7 +37,8 @@
 		Skeleton,
 		Tooltip,
 		tip,
-		FilePicker
+		FilePicker,
+		Icon
 	} from '@orchardlabs/ui';
 	import GoldenReticle from '$lib/components/ui/GoldenReticle.svelte';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
@@ -570,13 +571,13 @@
 			{@attach tip(() => title)}
 		>
 			{#if storage.kind === 'volume' || storage.kind === 'mounted'}
-				<HardDrive size={14} aria-hidden="true" />
+				<Icon icon={HardDrive} text="footnote" />
 				<span class="fact-text">Volume {storage.mount.volume}</span>
 			{:else if storage.kind === 'temporary'}
-				<Timer size={14} aria-hidden="true" />
+				<Icon icon={Timer} text="footnote" />
 				<span class="fact-text">Cleared on restart</span>
 			{:else if storage.kind === 'read-only'}
-				<Lock size={14} aria-hidden="true" />
+				<Icon icon={Lock} text="footnote" />
 				<span class="fact-text"
 					>{storage.mount &&
 					storage.mount.type !== 'persistent' &&
@@ -585,7 +586,7 @@
 						: 'Read-only'}</span
 				>
 			{:else}
-				<TriangleAlert size={14} aria-hidden="true" />
+				<Icon icon={TriangleAlert} text="footnote" />
 				<span class="fact-text">Lost on restart or redeploy</span>
 			{/if}
 			<span class="sr-only">. {title}</span>
@@ -627,7 +628,7 @@
 			title="This image has no shell"
 			description="Orchard reads files through a shell inside the container, so this app's files can't be browsed. The terminal won't open either."
 		>
-			{#snippet icon()}<TerminalSquare size={20} />{/snippet}
+			{#snippet icon()}<Icon icon={TerminalSquare} text="title-3" weight="regular" />{/snippet}
 			<Button size="sm" icon={ScrollText} href="?tab=observe&view=logs">View logs</Button>
 		</EmptyState>
 	</Card>
@@ -852,10 +853,10 @@
 				{#if dragging}
 					<div class="drop-cue" class:drop-cue--blocked={!canWrite}>
 						{#if canWrite}
-							<Upload size={18} aria-hidden="true" />
+							<Icon icon={Upload} text="headline" weight="regular" />
 							<span>Drop to upload to <span class="mono">{path}</span></span>
 						{:else}
-							<Lock size={18} aria-hidden="true" />
+							<Icon icon={Lock} text="headline" weight="regular" />
 							<span>{readOnlyReason}</span>
 						{/if}
 					</div>

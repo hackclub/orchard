@@ -2,7 +2,7 @@
 	import Reveal from '$lib/components/Reveal.svelte';
 	import { growRows, rowMotion } from '$lib/utils/rows.svelte';
 	import { swap } from '$lib/utils/transitions';
-	import { Button, Dropdown, Field, Input, Breadcrumbs, Checkbox } from '@orchardlabs/ui';
+	import { Button, Dropdown, Field, Input, Breadcrumbs, Checkbox, Icon } from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
 	import { apiFetch, toasts, buildBasePath } from '$lib/stores';
@@ -13,7 +13,7 @@
 		Code,
 		SlidersHorizontal,
 		ChevronDown
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 
 	type ParamType = 'string' | 'number' | 'boolean' | 'select';
 	type ResourceType = 'deployment' | 'database' | 'ingress';
@@ -420,7 +420,12 @@ resources:
 	</div>
 
 	<div class="nt-header">
-		<LayoutTemplate class="h-6 w-6" style="color: var(--sidebar-text-active-border)" />
+		<Icon
+			icon={LayoutTemplate}
+			text="title-2"
+			weight="regular"
+			style="color: var(--sidebar-text-active-border)"
+		/>
 		<div>
 			<h1 class="nt-title">New template</h1>
 			<p class="nt-subtitle">Create a reusable app template</p>
@@ -429,11 +434,11 @@ resources:
 
 	<div class="nt-mode-toggle">
 		<button class="nt-mode-btn" class:nt-mode-active={mode === 'visual'} onclick={switchToVisual}>
-			<SlidersHorizontal class="h-4 w-4" />
+			<Icon icon={SlidersHorizontal} text="body" />
 			Visual editor
 		</button>
 		<button class="nt-mode-btn" class:nt-mode-active={mode === 'yaml'} onclick={switchToYaml}>
-			<Code class="h-4 w-4" />
+			<Icon icon={Code} text="body" />
 			YAML editor
 		</button>
 	</div>
@@ -526,7 +531,7 @@ resources:
 				<div class="nt-section-header">
 					<h2 class="nt-section-title">Parameters</h2>
 					<Button variant="secondary" size="sm" onclick={addParameter}>
-						<Plus class="h-3.5 w-3.5" />
+						<Icon icon={Plus} text="footnote" />
 						Add
 					</Button>
 				</div>
@@ -553,7 +558,7 @@ resources:
 											class="nt-remove-btn"
 											onclick={() => (parameters = without(parameters, param))}
 										>
-											<Trash2 class="h-3.5 w-3.5" />
+											<Icon icon={Trash2} text="footnote" />
 										</button>
 									</div>
 									<div class="nt-grid-2">
@@ -690,7 +695,7 @@ resources:
 																				onclick={() =>
 																					(param.options = without(param.options, opt))}
 																			>
-																				<Trash2 class="h-3 w-3" />
+																				<Icon icon={Trash2} text="micro" />
 																			</button>
 																		</div>
 																	{/each}
@@ -698,7 +703,7 @@ resources:
 															</Reveal>
 														{/if}
 														<Button variant="secondary" size="sm" onclick={() => addOption(param)}>
-															<Plus class="h-3 w-3" /> Add option
+															<Icon icon={Plus} text="micro" /> Add option
 														</Button>
 													</div>
 												</div>
@@ -720,7 +725,7 @@ resources:
 				<div class="nt-section-header">
 					<h2 class="nt-section-title">Resources</h2>
 					<Button variant="secondary" size="sm" onclick={addResource}>
-						<Plus class="h-3.5 w-3.5" />
+						<Icon icon={Plus} text="footnote" />
 						Add
 					</Button>
 				</div>
@@ -741,7 +746,7 @@ resources:
 											aria-expanded={res.expanded}
 											onclick={() => (res.expanded = !res.expanded)}
 										>
-											<ChevronDown class="h-4 w-4" />
+											<Icon icon={ChevronDown} text="body" />
 										</button>
 										<input
 											type="text"
@@ -763,7 +768,7 @@ resources:
 											class="nt-remove-btn"
 											onclick={() => (resources = without(resources, res))}
 										>
-											<Trash2 class="h-3.5 w-3.5" />
+											<Icon icon={Trash2} text="footnote" />
 										</button>
 									</div>
 
@@ -825,7 +830,7 @@ resources:
 																			size="sm"
 																			onclick={() => addPort(res)}
 																		>
-																			<Plus class="h-3 w-3" /> Add
+																			<Icon icon={Plus} text="micro" /> Add
 																		</Button>
 																	</div>
 																	{#if res.ports.length}
@@ -872,7 +877,7 @@ resources:
 																							class="nt-remove-btn"
 																							onclick={() => (res.ports = without(res.ports, port))}
 																						>
-																							<Trash2 class="h-3 w-3" />
+																							<Icon icon={Trash2} text="micro" />
 																						</button>
 																					</div>
 																				{/each}
@@ -889,7 +894,7 @@ resources:
 																			size="sm"
 																			onclick={() => addEnvVar(res)}
 																		>
-																			<Plus class="h-3 w-3" /> Add
+																			<Icon icon={Plus} text="micro" /> Add
 																		</Button>
 																	</div>
 																	{#if res.env.length}
@@ -917,7 +922,7 @@ resources:
 																							class="nt-remove-btn"
 																							onclick={() => (res.env = without(res.env, env))}
 																						>
-																							<Trash2 class="h-3 w-3" />
+																							<Icon icon={Trash2} text="micro" />
 																						</button>
 																					</div>
 																				{/each}
@@ -958,7 +963,7 @@ resources:
 																			size="sm"
 																			onclick={() => addRoute(res)}
 																		>
-																			<Plus class="h-3 w-3" /> Add
+																			<Icon icon={Plus} text="micro" /> Add
 																		</Button>
 																	</div>
 																	{#if res.routes.length}
@@ -1000,7 +1005,7 @@ resources:
 																							onclick={() =>
 																								(res.routes = without(res.routes, route))}
 																						>
-																							<Trash2 class="h-3 w-3" />
+																							<Icon icon={Trash2} text="micro" />
 																						</button>
 																					</div>
 																				{/each}
@@ -1035,7 +1040,7 @@ resources:
 
 	<div class="nt-actions">
 		<Button variant="primary" onclick={save} loading={saving}>
-			{#if !saving}<LayoutTemplate class="h-4 w-4" />{/if}
+			{#if !saving}<Icon icon={LayoutTemplate} text="body" />{/if}
 			Create template
 		</Button>
 	</div>

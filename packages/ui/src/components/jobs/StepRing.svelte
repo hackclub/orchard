@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { Check, Minus, X } from 'lucide-svelte';
+  import Icon from '../icons/Icon.svelte';
+  import { Check, Minus, X } from '@lucide/svelte';
   import { runStatus } from '../content/status';
   import { appear } from '../settings/motion.svelte';
   import type { JobRunStatus } from './types';
@@ -26,13 +27,13 @@
   {/if}
   {#if kind === 'running'}<span class="spin" data-motion="progress" transition:appear></span>{/if}
   {#if kind === 'succeeded'}
-    <span class="mark" transition:appear><Check size={MARK} strokeWidth={3} /></span>
+    <span class="mark" transition:appear><Icon icon={Check} size={MARK} weight="display" /></span>
   {/if}
   {#if kind === 'failed'}
-    <span class="mark" transition:appear><X size={MARK} strokeWidth={3} /></span>
+    <span class="mark" transition:appear><Icon icon={X} size={MARK} weight="display" /></span>
   {/if}
   {#if kind === 'skipped'}
-    <span class="mark" transition:appear><Minus size={MARK} strokeWidth={3} /></span>
+    <span class="mark" transition:appear><Icon icon={Minus} size={MARK} weight="display" /></span>
   {/if}
 </span>
 

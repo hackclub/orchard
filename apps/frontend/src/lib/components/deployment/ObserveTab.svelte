@@ -8,7 +8,7 @@
 		Play,
 		RotateCw,
 		ZoomOut
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
 	import { apiFetch } from '$lib/stores';

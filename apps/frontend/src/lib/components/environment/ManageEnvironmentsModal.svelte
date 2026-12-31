@@ -5,7 +5,7 @@
 	import { Dialog, Button, Input, Badge, tip } from '@orchardlabs/ui';
 	import { escapeHtml } from '$lib/utils/html';
 	import { createQuery } from '@tanstack/svelte-query';
-	import { Star, Trash2, Plus, Pencil, Check, X } from 'lucide-svelte';
+	import { Star, Trash2, Plus, Pencil, Check, X } from '@lucide/svelte';
 	import { apiFetch, toasts } from '$lib/stores';
 	import { queryClient } from '$lib/query';
 	import { environmentsQueryOptions } from '$lib/queries/environments';

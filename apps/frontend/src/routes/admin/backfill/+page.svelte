@@ -3,7 +3,7 @@
 	import { onMount } from 'svelte';
 	import { apiFetch, toasts } from '$lib/stores';
 	import { formatCpu, formatMemory, RESOURCE_PRESETS } from '$lib/presets';
-	import { RefreshCw } from 'lucide-svelte';
+	import { RefreshCw } from '@lucide/svelte';
 	import {
 		CellFacts,
 		ItemLabel,

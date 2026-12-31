@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Settings, SquareTerminal } from 'lucide-svelte';
+	import { Settings, SquareTerminal } from '@lucide/svelte';
 	import { Card, SessionTabs, Tabs as LibraryTabs } from '@orchardlabs/ui';
 	import Tabs from '$lib/components/ui/Tabs.svelte';
 

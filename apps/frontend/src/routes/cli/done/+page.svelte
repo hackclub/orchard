@@ -1,6 +1,7 @@
 <script lang="ts">
+	import { Icon } from '@orchardlabs/ui';
 	import { page } from '$app/stores';
-	import { CheckCircle2, AlertCircle } from 'lucide-svelte';
+	import { CheckCircle2, AlertCircle } from '@lucide/svelte';
 
 	let errorParam = $derived($page.url.searchParams.get('error'));
 	let ok = $derived(!errorParam);
@@ -32,7 +33,12 @@
 				class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full"
 				style="background-color: var(--control-bg);"
 			>
-				<CheckCircle2 class="h-6 w-6" style="color: var(--online-indicator);" />
+				<Icon
+					icon={CheckCircle2}
+					text="title-2"
+					weight="regular"
+					style="color: var(--online-indicator);"
+				/>
 			</div>
 			<h1 class="mb-2 text-xl font-semibold" style="color: var(--text-default);">
 				You're signed in
@@ -41,7 +47,12 @@
 			<div
 				class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-100 dark:bg-red-900/30"
 			>
-				<AlertCircle class="h-6 w-6 text-red-600 dark:text-red-400" />
+				<Icon
+					icon={AlertCircle}
+					text="title-2"
+					weight="regular"
+					class="text-red-600 dark:text-red-400"
+				/>
 			</div>
 			<h1 class="mb-2 text-xl font-semibold" style="color: var(--text-default);">Sign-in failed</h1>
 		{/if}

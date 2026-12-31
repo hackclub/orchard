@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { ListRow, RelativeTime, tip } from '@orchardlabs/ui';
+	import { ListRow, RelativeTime, tip, Icon } from '@orchardlabs/ui';
 	import type { Snippet } from 'svelte';
-	import { Layers, LayoutTemplate } from 'lucide-svelte';
+	import { Layers, LayoutTemplate } from '@lucide/svelte';
 	import { carriesTitle } from '$lib/utils/shared-parts';
 	import ResourceTile from './ResourceTile.svelte';
 	import type { StatusMeta } from '@orchardlabs/ui';
@@ -48,8 +48,7 @@
 	{#snippet titleSuffix()}
 		{#if stack}
 			<span class="stack" {@attach tip(() => `Part of the ${stack} compose stack`)}
-				><Layers size={11} strokeWidth={2.25} aria-hidden="true" /><span class="stack-name"
-					>{stack}</span
+				><Icon icon={Layers} text="micro" weight="medium" /><span class="stack-name">{stack}</span
 				></span
 			>
 		{/if}
@@ -57,7 +56,7 @@
 			<span
 				class="stack"
 				{@attach tip(() => `Part of ${template.instance}, made from the ${template.name} template`)}
-				><LayoutTemplate size={11} strokeWidth={2.25} aria-hidden="true" /><span class="stack-name"
+				><Icon icon={LayoutTemplate} text="micro" weight="medium" /><span class="stack-name"
 					>{template.name}</span
 				></span
 			>

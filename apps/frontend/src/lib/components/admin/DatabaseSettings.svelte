@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { Play } from 'lucide-svelte';
+	import { Play } from '@lucide/svelte';
 	import { apiFetch, toasts } from '$lib/stores';
 	import {
 		Badge,

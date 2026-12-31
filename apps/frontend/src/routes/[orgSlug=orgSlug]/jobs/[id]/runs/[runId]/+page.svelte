@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
 	import { createQuery } from '@tanstack/svelte-query';
-	import { ArrowLeft, Square } from 'lucide-svelte';
+	import { ArrowLeft, Square } from '@lucide/svelte';
 	import {
 		apiFetch,
 		toasts,
@@ -19,7 +19,8 @@
 		LiveDuration,
 		Skeleton,
 		StepPipeline,
-		tip
+		tip,
+		Icon
 	} from '@orchardlabs/ui';
 	import { JobStatusBadge, RunStepLogs } from '$lib/components/jobs';
 	import { formatRelativeTime } from '$lib/utils/format';
@@ -123,7 +124,7 @@
 					data-lift="text"
 					{@attach tip(() => run.jobName ?? undefined)}
 				>
-					<ArrowLeft size={14} />
+					<Icon icon={ArrowLeft} text="footnote" />
 					<span class="jobs-back-label">{run.jobName ?? 'Job'}</span>
 				</a>
 				<div class="job-run-title-row">

@@ -4,10 +4,11 @@
 </script>
 
 <script lang="ts">
-  import { Check, Copy, X } from 'lucide-svelte';
+  import Icon from '../icons/Icon.svelte';
+  import { Check, Copy, X } from '@lucide/svelte';
   import { getContext } from 'svelte';
 
-  let { size = 16, strokeWidth = 1.75 }: { size?: number | string; strokeWidth?: number | string } =
+  let { size = 16, strokeWidth = 1.75 }: { size?: number; strokeWidth?: number | string } =
     $props();
 
   const status = getContext<() => CopyStatus>(COPY_STATUS);
@@ -20,8 +21,8 @@
 
 <span class="mark" style:width="{size}px" style:height="{size}px" aria-hidden="true">
   {#each FACES as face (face.id)}
-    {@const Icon = face.icon}
-    <span class="face" class:face--on={status() === face.id}><Icon {size} {strokeWidth} /></span>
+    {@const Mark = face.icon}
+    <span class="face" class:face--on={status() === face.id}><Icon icon={Mark} {size} /></span>
   {/each}
 </span>
 

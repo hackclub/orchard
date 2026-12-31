@@ -1,8 +1,17 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { Activity, TriangleAlert } from 'lucide-svelte';
+	import { Activity, TriangleAlert } from '@lucide/svelte';
 	import { apiFetch } from '$lib/stores';
-	import { Alert, Button, EmptyState, Skeleton, Tabs, Disclosure, Swap } from '@orchardlabs/ui';
+	import {
+		Alert,
+		Button,
+		EmptyState,
+		Skeleton,
+		Tabs,
+		Disclosure,
+		Swap,
+		Icon
+	} from '@orchardlabs/ui';
 	import MetricPanel from '$lib/components/patterns/MetricPanel.svelte';
 	import { provideChartAxis } from '$lib/components/ui/chart-axis.svelte';
 	import type {
@@ -433,7 +442,7 @@
 			title="Metrics need a dedicated database"
 			description="Shared databases run alongside others, so their CPU and memory aren't measured on their own."
 		>
-			{#snippet icon()}<Activity size={18} />{/snippet}
+			{#snippet icon()}<Icon icon={Activity} text="headline" weight="regular" />{/snippet}
 		</EmptyState>
 	{:else}
 		<div class="toolbar" class:toolbar--tabs={VIEWS.length > 1}>
@@ -462,7 +471,11 @@
 				<div class="board">
 					{#if !loaded && error}
 						<EmptyState title="Metrics aren't available" description={error}>
-							{#snippet icon()}<TriangleAlert size={18} />{/snippet}
+							{#snippet icon()}<Icon
+									icon={TriangleAlert}
+									text="headline"
+									weight="regular"
+								/>{/snippet}
 							<Button variant="secondary" onclick={load}>Retry</Button>
 						</EmptyState>
 					{:else if !loaded}

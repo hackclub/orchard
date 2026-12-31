@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { onMount, type Component } from 'svelte';
-	import { Sparkles, Waves, Activity, BellRing, Gauge, Rocket, ShieldCheck } from 'lucide-svelte';
+	import { Sparkles, Waves, Activity, BellRing, Gauge, Rocket, ShieldCheck } from '@lucide/svelte';
 	import { page } from '$app/stores';
 	import { isSignedIn, isSuperAdmin, showOnboarding, telemetry, user } from '$lib/stores';
 	import { unseenUpdate, markUpdateSeen } from '$lib/stores/updates';
-	import { Dialog, Button, AsciiVine } from '@orchardlabs/ui';
+	import { Dialog, Button, AsciiVine, Icon } from '@orchardlabs/ui';
 	import { motionStagger } from '$lib/utils/motion.svelte';
 	import type { Update } from '$lib/updates';
 
@@ -102,9 +102,9 @@
 
 			<ul class="sheet-features">
 				{#each update.sections as section, i (section.title)}
-					{@const Icon = icons[section.icon] ?? Sparkles}
+					{@const Mark = icons[section.icon] ?? Sparkles}
 					<li class="feature" {@attach motionStagger({ index: i })}>
-						<span class="feature-icon"><Icon size={17} strokeWidth={2} /></span>
+						<span class="feature-icon"><Icon icon={Mark} text="body" /></span>
 						<div class="feature-text">
 							<h3 class="feature-title">{section.title}</h3>
 							<div class="feature-desc">{@html section.html}</div>

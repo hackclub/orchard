@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Plus, ExternalLink, RotateCw, LayoutGrid, List } from 'lucide-svelte';
+	import { Plus, ExternalLink, RotateCw, LayoutGrid, List } from '@lucide/svelte';
 	import {
 		Button,
 		SegmentedControl,

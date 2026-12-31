@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { ArchiveRestore } from 'lucide-svelte';
+	import { ArchiveRestore } from '@lucide/svelte';
 	import { apiFetch, toasts } from '$lib/stores';
 	import { Button, statusMeta, List, ListRow, SectionTitle, RelativeTime } from '@orchardlabs/ui';
 	import ResourceTile from '$lib/components/patterns/ResourceTile.svelte';

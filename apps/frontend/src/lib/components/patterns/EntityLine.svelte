@@ -1,14 +1,15 @@
 <script lang="ts">
 	import { sharedPart } from '$lib/utils/shared-parts';
 	import { lift } from '@orchardlabs/ui/motion';
-	import { Box, Database, Timer } from 'lucide-svelte';
+	import { Box, Database, Timer } from '@lucide/svelte';
 	import {
 		StatusDot,
 		type StatusMeta,
 		Sparkline,
 		RelativeTime,
 		NumberRoll,
-		tip
+		tip,
+		Icon
 	} from '@orchardlabs/ui';
 	import { trafficReading, type Traffic } from '$lib/components/ui/traffic';
 
@@ -41,7 +42,9 @@
 
 <a class="line" data-entity={name} {href} {@attach lift('row')}>
 	<StatusDot meta={status} size={8} />
-	<span class="kind" {@attach sharedPart('icon', href)}><KindIcon size={14} /></span>
+	<span class="kind" {@attach sharedPart('icon', href)}
+		><Icon icon={KindIcon} text="footnote" /></span
+	>
 	<span class="name" {@attach tip(() => name)} {@attach sharedPart('name', href)}>{name}</span>
 	{#if loud}<span class="state state--{status.kind}">{status.label}</span>{/if}
 	<span class="detail">{detail ?? ''}</span>

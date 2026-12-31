@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Icon from '../icons/Icon.svelte';
   import './overlays.css';
   import type { DropdownOption, DropdownProps } from '../../contracts';
   import { useFieldLabel } from '../forms/internal/field.svelte';
@@ -129,8 +130,8 @@
   {#if icon}
     <span class="ui-dropdown-icon">{@render icon(option.value)}</span>
   {:else if option.icon}
-    {@const Icon = option.icon}
-    <span class="ui-dropdown-icon"><Icon size={16} /></span>
+    {@const Mark = option.icon}
+    <span class="ui-dropdown-icon"><Icon icon={Mark} text="body" /></span>
   {/if}
 {/snippet}
 
@@ -217,7 +218,7 @@
           onclick={() => pick(option)}
         >
           <span class="ui-dropdown-check" aria-hidden="true">
-            {#if option.value === value}<Glyph name="check" weight={2.25} />{/if}
+            {#if option.value === value}<Glyph name="check" weight="medium" />{/if}
           </span>
           {@render glyph(option)}
           <span class="ui-dropdown-option-main">

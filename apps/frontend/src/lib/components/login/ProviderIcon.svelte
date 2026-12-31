@@ -7,8 +7,8 @@
 </script>
 
 <script lang="ts">
-	import { IconTile } from '@orchardlabs/ui';
-	import { Building2, KeyRound, ShieldCheck } from 'lucide-svelte';
+	import { IconTile, Icon } from '@orchardlabs/ui';
+	import { Building2, KeyRound, ShieldCheck } from '@lucide/svelte';
 
 	let {
 		preset = 'generic',
@@ -42,11 +42,11 @@
 		/>
 	</svg>
 {:else if preset === 'saml'}
-	<KeyRound {size} />
+	<Icon icon={KeyRound} {size} />
 {:else if preset === 'generic' || preset === 'hackclub'}
-	<ShieldCheck {size} />
+	<Icon icon={ShieldCheck} {size} />
 {:else}
-	<Building2 {size} />
+	<Icon icon={Building2} {size} />
 {/if}
 
 <style>

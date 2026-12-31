@@ -15,8 +15,8 @@
 		showOnboarding
 	} from '$lib/stores';
 	import type { User } from '$lib/stores';
-	import { Loader2, Building2, UserPlus, AlertCircle, LogOut } from 'lucide-svelte';
-	import { Alert, Badge, Button, Card, Field, Input, tip } from '@orchardlabs/ui';
+	import { Loader2, Building2, UserPlus, AlertCircle, LogOut } from '@lucide/svelte';
+	import { Alert, Badge, Button, Card, Field, Input, tip, Icon } from '@orchardlabs/ui';
 	import { rememberReturnTo } from '$lib/utils/url-secrets';
 	import { passkeyErrorMessage, passkeysSupported, registerPasskey } from '$lib/utils/passkey';
 	import { setOwnPassword } from '$lib/utils/set-password';
@@ -263,7 +263,12 @@
 		</div>
 		{#if loading}
 			<div class="text-center">
-				<Loader2 class="mx-auto h-8 w-8 animate-spin text-primary-600" />
+				<Icon
+					icon={Loader2}
+					text="display"
+					weight="regular"
+					class="mx-auto animate-spin text-primary-600"
+				/>
 				<p class="mt-4" style="color: var(--surface-muted);">Loading invitation…</p>
 			</div>
 		{:else if error}
@@ -273,7 +278,12 @@
 						class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full"
 						style="background-color: color-mix(in srgb, var(--error-text-color) 12%, transparent);"
 					>
-						<AlertCircle class="h-6 w-6" style="color: var(--error-text-color);" />
+						<Icon
+							icon={AlertCircle}
+							text="title-2"
+							weight="regular"
+							style="color: var(--error-text-color);"
+						/>
 					</div>
 					<h1 class="mb-2 text-xl font-semibold" style="color: var(--text-default);">
 						Invalid invitation
@@ -289,7 +299,12 @@
 							class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full"
 							style="background-color: var(--warning-bg);"
 						>
-							<LogOut class="h-6 w-6" style="color: var(--warning-text);" />
+							<Icon
+								icon={LogOut}
+								text="title-2"
+								weight="regular"
+								style="color: var(--warning-text);"
+							/>
 						</div>
 						<h1 class="mb-2 text-xl font-semibold" style="color: var(--text-default);">
 							No organization access
@@ -299,7 +314,7 @@
 							sign you out.
 						</p>
 						<Button variant="primary" class="w-full" onclick={handleLogout}>
-							<LogOut class="h-4 w-4" />
+							<Icon icon={LogOut} text="body" />
 							Sign out
 						</Button>
 					</div></Card
@@ -318,7 +333,7 @@
 								class="h-16 w-16 rounded-2xl object-cover"
 							/>
 						{:else}
-							<Building2 class="h-8 w-8 text-primary-600" />
+							<Icon icon={Building2} text="display" weight="regular" class="text-primary-600" />
 						{/if}
 					</div>
 					<h1 class="text-xl font-semibold" style="color: var(--text-default);">
@@ -426,7 +441,12 @@
 						<Reveal>
 							<Stack gap="md">
 								<div class="rounded-card border border-dashed border-edge-strong p-4 text-center">
-									<UserPlus class="mx-auto h-8 w-8 text-primary-600" />
+									<Icon
+										icon={UserPlus}
+										text="display"
+										weight="regular"
+										class="mx-auto text-primary-600"
+									/>
 									<p class="mt-2 text-sm wrap-anywhere" style="color: var(--surface-muted);">
 										{#if invitation.email}
 											Sign in with <strong>{invitation.email}</strong> to accept this invitation.

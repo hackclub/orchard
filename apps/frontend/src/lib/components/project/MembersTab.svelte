@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Reveal from '$lib/components/Reveal.svelte';
-	import { Crown, Eye, Pencil, ShieldCheck, Trash2, UserPlus, X } from 'lucide-svelte';
+	import { Crown, Eye, Pencil, ShieldCheck, Trash2, UserPlus, X } from '@lucide/svelte';
 	import {
 		Badge,
 		Button,
@@ -13,7 +13,8 @@
 		SectionTitle,
 		Combobox,
 		SearchField,
-		Swap
+		Swap,
+		Icon
 	} from '@orchardlabs/ui';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import type { ProjectMember, OrgMember, PendingInvitation } from './types';
@@ -209,7 +210,7 @@
 
 {#snippet roleText(r: string)}
 	{@const RoleIcon = ROLE_ICONS[r as Role] ?? Pencil}
-	<span class="role"><RoleIcon size={14} aria-hidden="true" />{roleLabel(r)}</span>
+	<span class="role"><Icon icon={RoleIcon} text="footnote" />{roleLabel(r)}</span>
 {/snippet}
 
 <Stack gap="lg">

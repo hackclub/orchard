@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Ellipsis, LayoutTemplate, Plus } from 'lucide-svelte';
+	import { Ellipsis, LayoutTemplate, Plus } from '@lucide/svelte';
 	import {
 		Button,
 		EmptyState,
@@ -9,7 +9,8 @@
 		StatusDot,
 		resourceStatus,
 		List,
-		SectionTitle
+		SectionTitle,
+		Icon
 	} from '@orchardlabs/ui';
 	import StackRow, { type StackService } from '$lib/components/patterns/StackRow.svelte';
 	import type { DatabaseSummary, Deployment, TemplateInstanceSummary } from './types';
@@ -65,7 +66,7 @@
 
 {#if instances.length === 0}
 	<EmptyState title="No templates in this project">
-		{#snippet icon()}<LayoutTemplate size={20} />{/snippet}
+		{#snippet icon()}<Icon icon={LayoutTemplate} text="title-3" weight="regular" />{/snippet}
 		{#if canEdit}
 			<Button href={browseHref} variant="primary" icon={Plus}>Deploy a template</Button>
 		{/if}

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { CornerUpRight } from 'lucide-svelte';
+	import { CornerUpRight } from '@lucide/svelte';
 	import { Button, Dialog, Dropdown, Field, Input } from '@orchardlabs/ui';
 	import { ModalIntro } from '$lib/components/ui';
 	import { REDIRECT_STATUS_OPTIONS, redirectLabel } from './network';

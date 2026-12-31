@@ -12,7 +12,7 @@
 		Shield,
 		ShieldCheck,
 		Trash2
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import {
 		Badge,
 		Button,
@@ -26,7 +26,8 @@
 		Widget,
 		List,
 		ListRow,
-		ToneTile
+		ToneTile,
+		Icon
 	} from '@orchardlabs/ui';
 	import { formatRelativeTime } from '$lib/utils/format';
 	import EdgeMenuItems from '../edge/EdgeMenuItems.svelte';
@@ -127,10 +128,11 @@
 					{#snippet leading()}
 						{#if ingress.redirectTarget}
 							<ToneTile tone="neutral" solid size={32}
-								><CornerUpRight size={15} strokeWidth={2.25} /></ToneTile
+								><Icon icon={CornerUpRight} text="body" weight="medium" /></ToneTile
 							>
 						{:else}
-							<ToneTile tone="info" solid size={32}><Globe size={15} strokeWidth={2.25} /></ToneTile
+							<ToneTile tone="info" solid size={32}
+								><Icon icon={Globe} text="body" weight="medium" /></ToneTile
 							>
 						{/if}
 					{/snippet}
@@ -143,7 +145,7 @@
 							{/if}
 							{#if port}
 								<span class="sep">·</span>
-								<span class="to"><Server size={11} aria-hidden="true" />Port {port}</span>
+								<span class="to"><Icon icon={Server} text="micro" />Port {port}</span>
 							{/if}
 							{#if shared}<span class="sep">·</span><span>{shared}</span>{/if}
 							{#if d && health && health.state !== 'direct' && health.state !== 'ok'}
@@ -181,7 +183,7 @@
 										onclick={() => onProtection(ingress)}
 									>
 										<Badge tone="success"
-											><ShieldCheck size={12} strokeWidth={2.25} />{PROTECTION_LABELS[
+											><Icon icon={ShieldCheck} text="micro" weight="medium" />{PROTECTION_LABELS[
 												protection
 											]}</Badge
 										>

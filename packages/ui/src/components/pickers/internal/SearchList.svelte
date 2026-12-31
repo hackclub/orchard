@@ -1,7 +1,8 @@
 <script lang="ts">
+  import Icon from '../../icons/Icon.svelte';
   import '../pickers.css';
   import type { Snippet } from 'svelte';
-  import { Check, Plus, Search } from 'lucide-svelte';
+  import { Check, Plus, Search } from '@lucide/svelte';
   import type { DropdownOption, Size } from '../../../contracts';
   import Input from '../../forms/Input.svelte';
   import Spinner from '../../content/Spinner.svelte';
@@ -186,13 +187,13 @@
       >
         {#if multiple}
           <span class="ui-picker-box" data-checked={on || undefined} aria-hidden="true">
-            <Check size={12} strokeWidth={2.5} />
+            <Icon icon={Check} text="micro" weight="semibold" />
           </span>
         {:else}
           <span class="ui-dropdown-check" aria-hidden="true">
-            {#if row.value === CREATE}<Plus size={16} strokeWidth={1.75} />{:else if on}<Check
-                size={16}
-                strokeWidth={1.75}
+            {#if row.value === CREATE}<Icon icon={Plus} text="body" />{:else if on}<Icon
+                icon={Check}
+                text="body"
               />{/if}
           </span>
         {/if}
@@ -200,7 +201,7 @@
           <span class="ui-dropdown-icon">{@render leading(row)}</span>
         {:else if row.icon}
           {@const Glyph = row.icon}
-          <span class="ui-dropdown-icon"><Glyph size={16} strokeWidth={1.75} /></span>
+          <span class="ui-dropdown-icon"><Icon icon={Glyph} text="body" /></span>
         {/if}
         <span class="ui-dropdown-option-main">
           <span class="ui-dropdown-text" class:ui-dropdown-mono={mono || row.mono}>{row.label}</span

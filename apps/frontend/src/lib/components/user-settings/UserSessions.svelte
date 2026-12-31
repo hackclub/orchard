@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { LogOut, Monitor, Smartphone } from 'lucide-svelte';
+	import { LogOut, Monitor, Smartphone } from '@lucide/svelte';
 	import {
 		Alert,
 		Badge,
@@ -8,7 +8,8 @@
 		List,
 		ListRow,
 		ToneTile,
-		RelativeTime
+		RelativeTime,
+		Icon
 	} from '@orchardlabs/ui';
 	import DataPane from '$lib/components/ui/DataPane.svelte';
 
@@ -99,9 +100,10 @@
 						<ListRow flush presence title={session.deviceName || 'Unknown device'}>
 							{#snippet leading()}
 								<ToneTile size={32}>
-									{#if isMobile(session.deviceName)}<Smartphone size={16} />{:else}<Monitor
-											size={16}
-										/>{/if}
+									{#if isMobile(session.deviceName)}<Icon
+											icon={Smartphone}
+											text="body"
+										/>{:else}<Icon icon={Monitor} text="body" />{/if}
 								</ToneTile>
 							{/snippet}
 							{#snippet titleSuffix()}

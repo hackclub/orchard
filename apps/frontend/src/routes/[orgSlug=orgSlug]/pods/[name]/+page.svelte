@@ -3,7 +3,7 @@
 	import { page } from '$app/stores';
 	import { onMount, onDestroy, untrack } from 'svelte';
 	import { apiFetch, toasts, selectedOrganization, subscribeOrgEvents } from '$lib/stores';
-	import { Loader2, RefreshCw, MoreVertical, Trash2, Terminal } from 'lucide-svelte';
+	import { Loader2, RefreshCw, MoreVertical, Trash2, Terminal } from '@lucide/svelte';
 	import {
 		Alert,
 		Button,
@@ -15,7 +15,8 @@
 		StatusDot,
 		podStatus,
 		statusMeta,
-		tip
+		tip,
+		Icon
 	} from '@orchardlabs/ui';
 	import { LogViewer } from '$lib/components/ui';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
@@ -184,7 +185,12 @@
 	{#if loading}
 		<div class="flex justify-center py-12">
 			<div class="text-center">
-				<Loader2 class="mx-auto h-8 w-8 animate-spin text-primary-600" />
+				<Icon
+					icon={Loader2}
+					text="display"
+					weight="regular"
+					class="mx-auto animate-spin text-primary-600"
+				/>
 				<p class="mt-2 text-sm text-muted">Loading pod details…</p>
 			</div>
 		</div>
@@ -223,17 +229,17 @@
 			{/snippet}
 			{#snippet actions()}
 				<Button variant="secondary" size="sm" onclick={() => fetchPodDetails()} disabled={loading}>
-					<RefreshCw class="h-4 w-4" />
+					<Icon icon={RefreshCw} text="body" />
 					Refresh
 				</Button>
 				<Menu placement="bottom-end">
 					{#snippet trigger(attrs, _open)}
 						<Button variant="ghost" size="sm" aria-label="More actions" {...attrs}>
-							<MoreVertical class="h-4 w-4" />
+							<Icon icon={MoreVertical} text="body" />
 						</Button>
 					{/snippet}
 					<MenuItem onclick={() => (showDeleteModal = true)}>
-						<Trash2 size={14} /> Delete pod
+						<Icon icon={Trash2} text="footnote" /> Delete pod
 					</MenuItem>
 				</Menu>
 			{/snippet}
@@ -289,7 +295,7 @@
 					aria-label="Refresh logs"
 				>
 					{#if !logSource.loading}
-						<RefreshCw class="h-4 w-4" />
+						<Icon icon={RefreshCw} text="body" />
 					{/if}
 				</Button>
 			</div>
@@ -307,7 +313,7 @@
 			>
 				{#snippet empty()}
 					<div class="pod-logs-empty">
-						<Terminal size={16} class="h-4 w-4 opacity-30" />
+						<Icon icon={Terminal} text="body" class="opacity-30" />
 						<span>No output yet</span>
 					</div>
 				{/snippet}

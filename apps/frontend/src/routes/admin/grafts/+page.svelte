@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { presence } from '$lib/utils/transitions';
 	import { onMount } from 'svelte';
-	import { ChevronDown, ExternalLink, ShieldAlert, ShieldCheck, ShieldX } from 'lucide-svelte';
+	import { ChevronDown, ExternalLink, ShieldAlert, ShieldCheck, ShieldX } from '@lucide/svelte';
 	import {
 		Alert,
 		Badge,
@@ -20,7 +20,8 @@
 		SettingsList,
 		Swap,
 		ActionRow,
-		tip
+		tip,
+		Icon
 	} from '@orchardlabs/ui';
 	import { Chip, Stack } from '$lib/components/ui';
 	import { apiFetch } from '$lib/stores';
@@ -200,11 +201,11 @@
 	<Badge tone={sig.tone}>
 		<span class="tier" {@attach tip(() => sig.text)}>
 			{#if sig.tone === 'error'}
-				<ShieldX size={12} />
+				<Icon icon={ShieldX} text="micro" />
 			{:else if sig.tone === 'warning'}
-				<ShieldAlert size={12} />
+				<Icon icon={ShieldAlert} text="micro" />
 			{:else}
-				<ShieldCheck size={12} />
+				<Icon icon={ShieldCheck} text="micro" />
 			{/if}
 			<span class="tier-text">{sig.text}</span>
 		</span>
@@ -225,7 +226,7 @@
 							target="_blank"
 							rel="noreferrer"
 						>
-							github.com/{g.signature.repo}<ExternalLink size={11} />
+							github.com/{g.signature.repo}<Icon icon={ExternalLink} text="micro" />
 						</a>
 					{/if}
 				</p>

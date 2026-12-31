@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { X, Zap, Globe, Gauge, Bell, HeartPulse, Terminal } from 'lucide-svelte';
+	import { X, Zap, Globe, Gauge, Bell, HeartPulse, Terminal } from '@lucide/svelte';
 	import { apiFetch } from '$lib/stores';
 	import { dismissedSteps, dismissStep, dismissAllSteps } from '$lib/stores/checklist';
-	import { Button, Popover, List, ListRow, Ring, ToneTile } from '@orchardlabs/ui';
+	import { Button, Popover, List, ListRow, Ring, ToneTile, Icon } from '@orchardlabs/ui';
 	import CliModal from '$lib/components/CliModal.svelte';
 
 	let {
@@ -154,7 +154,7 @@
 						}}
 					>
 						{#snippet leading()}
-							<ToneTile tone="neutral" size={32}><copy.icon size={16} /></ToneTile>
+							<ToneTile tone="neutral" size={32}><Icon icon={copy.icon} text="body" /></ToneTile>
 						{/snippet}
 						{#snippet actions()}
 							<Button

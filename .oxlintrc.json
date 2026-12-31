@@ -82,6 +82,22 @@
       }
     },
     {
+      "files": ["packages/ui/**", "apps/frontend/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^(lucide|[a-z0-9-]*(icon|phosphor|feather|fontawesome)|@[a-z0-9-]*(icon|phosphor|tabler|fortawesome|material-symbols)[a-z0-9-]*/|@[a-z0-9-]+/[a-z0-9-]*(icon|lucide))",
+                "message": "Icons come from @lucide/svelte and are drawn with Icon from @orchardlabs/ui"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "files": ["apps/server/src/engine/core/**"],
       "rules": {
         "no-restricted-imports": [

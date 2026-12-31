@@ -1,6 +1,7 @@
 <script lang="ts">
+  import Icon from '../icons/Icon.svelte';
   import { tip } from '../overlays/tip.svelte';
-  import { TriangleAlert } from 'lucide-svelte';
+  import { TriangleAlert } from '@lucide/svelte';
   import { reflow } from '../../motion/index';
   import NumberRoll from '../content/NumberRoll.svelte';
   import ProgressTrack from '../content/ProgressTrack.svelte';
@@ -60,7 +61,11 @@
           <span class="share">
             {#if row.tone !== 'neutral'}
               <span class="alarm" in:fade out:fade
-                ><TriangleAlert size={14} aria-label={capacityWord(row.ratio, row.tone)} /></span
+                ><Icon
+                  icon={TriangleAlert}
+                  text="footnote"
+                  aria-label={capacityWord(row.ratio, row.tone)}
+                /></span
               >
             {/if}
             <NumberRoll value="{Math.round(row.ratio * 100)}%" />

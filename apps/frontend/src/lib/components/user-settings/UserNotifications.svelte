@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Ellipsis, Mail, MessageSquare, Plus, Send, Slack, Trash2, Webhook } from 'lucide-svelte';
+	import { Ellipsis, Mail, MessageSquare, Plus, Send, Trash2, Webhook } from '@lucide/svelte';
 	import {
 		Badge,
 		Button,
@@ -17,7 +17,10 @@
 		ListRow,
 		SettingRow,
 		SettingsList,
-		ToneTile
+		ToneTile,
+		Icon,
+		SlackMark,
+		type IconComponent
 	} from '@orchardlabs/ui';
 	import { ModalIntro } from '$lib/components/ui';
 	import { formatRelativeTime } from '$lib/utils/format';
@@ -53,9 +56,9 @@
 		...registerExtensionCategories(settings?.extensionCategories)
 	]);
 
-	const DEST_META: Record<string, { label: string; icon: typeof Webhook }> = {
+	const DEST_META: Record<string, { label: string; icon: IconComponent }> = {
 		email: { label: 'Email', icon: Mail },
-		slack: { label: 'Slack', icon: Slack },
+		slack: { label: 'Slack', icon: SlackMark },
 		discord: { label: 'Discord', icon: MessageSquare }
 	};
 
@@ -302,7 +305,7 @@
 					{@const meta = DEST_META[dest.type]}
 					<ListRow flush pinned presence title={meta.label} subtitle={destStatus(dest)}>
 						{#snippet leading()}
-							<ToneTile size={32}><meta.icon size={16} /></ToneTile>
+							<ToneTile size={32}><Icon icon={meta.icon} text="body" /></ToneTile>
 						{/snippet}
 						{#snippet actions()}
 							<Switch

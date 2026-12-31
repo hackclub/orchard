@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Crown, FolderInput, Trash2 } from 'lucide-svelte';
+	import { Crown, FolderInput, Trash2 } from '@lucide/svelte';
 	import { Card, Field, Button, ImageField, AppIcon, ActionRow } from '@orchardlabs/ui';
 	import Stack from '$lib/components/ui/Stack.svelte';
 

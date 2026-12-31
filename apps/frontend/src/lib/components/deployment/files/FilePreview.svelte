@@ -2,7 +2,7 @@
 	import Reveal from '$lib/components/Reveal.svelte';
 	import { swap } from '$lib/utils/transitions';
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
-	import { AlertTriangle, Download, FileQuestion, PenLine, RefreshCw, X } from 'lucide-svelte';
+	import { AlertTriangle, Download, FileQuestion, PenLine, RefreshCw, X } from '@lucide/svelte';
 	import {
 		Alert,
 		Button,
@@ -13,7 +13,8 @@
 		CodeEditor,
 		FormActions,
 		RelativeTime,
-		tip
+		tip,
+		Icon
 	} from '@orchardlabs/ui';
 	import ModalIntro from '$lib/components/ui/ModalIntro.svelte';
 	import { toasts } from '$lib/stores/toast';
@@ -161,7 +162,7 @@
 			<div class="title-row">
 				<h3 class="name" {@attach tip(() => entry.name)}>{entry.name}</h3>
 				<button type="button" class="close" aria-label="Close preview" onclick={onclose}>
-					<X size={16} aria-hidden="true" />
+					<Icon icon={X} text="body" />
 				</button>
 			</div>
 		{/if}
@@ -239,7 +240,7 @@
 				title="Binary file"
 				description="Preview shows text and images. Download it to open it locally."
 			>
-				{#snippet icon()}<FileQuestion size={20} />{/snippet}
+				{#snippet icon()}<Icon icon={FileQuestion} text="title-3" weight="regular" />{/snippet}
 				<Button size="sm" icon={Download} {href} download={entry.name}>Download</Button>
 			</EmptyState>
 		{:else if editing}

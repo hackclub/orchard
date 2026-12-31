@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { CircleCheck } from 'lucide-svelte';
-	import { Card, Button, StatusDot, Switch } from '@orchardlabs/ui';
+	import { CircleCheck } from '@lucide/svelte';
+	import { Card, Button, StatusDot, Switch, Icon } from '@orchardlabs/ui';
 	import { statusMeta } from '$lib/components/ui/status';
 	import Verdict from './Verdict.svelte';
 
@@ -168,13 +168,13 @@
 		<div class="grid grid-cols-2 gap-4">
 			<Verdict kind="do" note="text-box: trim-both cap alphabetic">
 				<span class="pill" class:pill--boxes={boxes}>
-					<CircleCheck size={20} strokeWidth={2} />
+					<Icon icon={CircleCheck} text="title-3" weight="regular" />
 					<span class="pill-text pill-text--trim">Deployed</span>
 				</span>
 			</Verdict>
 			<Verdict kind="dont" note="Line box padding sits low.">
 				<span class="pill pill--loose" class:pill--boxes={boxes}>
-					<CircleCheck size={20} strokeWidth={2} />
+					<Icon icon={CircleCheck} text="title-3" weight="regular" />
 					<span class="pill-text">Deployed</span>
 				</span>
 			</Verdict>

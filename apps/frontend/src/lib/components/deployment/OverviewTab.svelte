@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Boxes, Pause, Play, SquareTerminal } from 'lucide-svelte';
+	import { Boxes, Pause, Play, SquareTerminal } from '@lucide/svelte';
 	import { untrack } from 'svelte';
 	import { page } from '$app/stores';
 	import {
@@ -9,7 +9,8 @@
 		MenuItem,
 		SelectTrigger,
 		StatusDot,
-		statusMeta
+		statusMeta,
+		Icon
 	} from '@orchardlabs/ui';
 	import { LogViewer } from '$lib/components/ui';
 	import UsageCard from './UsageCard.svelte';
@@ -388,7 +389,7 @@
 				>
 					{#snippet empty()}
 						<div class="console-empty">
-							<SquareTerminal size={16} aria-hidden="true" />
+							<Icon icon={SquareTerminal} text="body" />
 							<span>{selectedPod ? 'No output yet' : 'Pick a pod to read its logs'}</span>
 						</div>
 					{/snippet}

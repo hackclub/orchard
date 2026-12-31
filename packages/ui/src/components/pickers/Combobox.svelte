@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Icon from '../icons/Icon.svelte';
   import '../overlays/overlays.css';
   import './pickers.css';
   import '../forms/internal/controls.css';
@@ -6,7 +7,7 @@
   import { untrack } from 'svelte';
   import { Combobox } from 'melt/builders';
   import { ownIds } from '../overlays/own-ids';
-  import { Check, ChevronsUpDown, CornerDownLeft, Search, X } from 'lucide-svelte';
+  import { Check, ChevronsUpDown, CornerDownLeft, Search, X } from '@lucide/svelte';
   import Spinner from '../content/Spinner.svelte';
   import { floating } from '../forms/internal/floating';
   import { presence } from '../forms/internal/presence.svelte';
@@ -113,7 +114,7 @@
   {#if icon}
     {@const Lead = icon}
     <span class="lead" aria-hidden="true" data-disabled={disabled || undefined}
-      ><Lead size={size === 'lg' ? 20 : 16} strokeWidth={1.75} /></span
+      ><Icon icon={Lead} text={size === 'lg' ? 'title-3' : 'body'} weight="regular" /></span
     >
   {/if}
   <input
@@ -149,7 +150,7 @@
         data-lift="control"
         {@attach lift('control')}
       >
-        <X size={16} strokeWidth={1.75} />
+        <Icon icon={X} text="body" />
       </button>
     </span>
   {:else}
@@ -164,7 +165,7 @@
         data-lift="control"
         {@attach lift('control')}
       >
-        <ChevronsUpDown size={16} strokeWidth={1.75} />
+        <Icon icon={ChevronsUpDown} text="body" />
       </button>
     </span>
   {/if}
@@ -192,7 +193,7 @@
         class="ui-dropdown-option"
       >
         {#if view.checks}<span class="ui-dropdown-check" aria-hidden="true"></span>{/if}
-        <span class="ui-dropdown-icon"><CornerDownLeft size={16} strokeWidth={1.75} /></span>
+        <span class="ui-dropdown-icon"><Icon icon={CornerDownLeft} text="body" /></span>
         <span class="ui-dropdown-option-main">
           <span class="ui-dropdown-text">{createLabel(view.create)}</span>
         </span>
@@ -209,14 +210,14 @@
       >
         {#if view.checks}
           <span class="ui-dropdown-check" aria-hidden="true">
-            {#if combo.isSelected(option.value)}<Check size={16} strokeWidth={1.75} />{/if}
+            {#if combo.isSelected(option.value)}<Icon icon={Check} text="body" />{/if}
           </span>
         {/if}
         {#if leading}
           <span class="ui-dropdown-icon">{@render leading(option)}</span>
         {:else if option.icon}
           {@const Glyph = option.icon}
-          <span class="ui-dropdown-icon"><Glyph size={16} strokeWidth={1.75} /></span>
+          <span class="ui-dropdown-icon"><Icon icon={Glyph} text="body" /></span>
         {/if}
         <span class="ui-dropdown-option-main">
           <span class="ui-dropdown-text">

@@ -1,8 +1,8 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { DialogIntro, ToneTile } from '@orchardlabs/ui';
+	import { DialogIntro, ToneTile, Icon } from '@orchardlabs/ui';
 	import type { StatusKind } from './status';
-	import type { Icon } from './types';
+	import type { Icon as IconSource } from './types';
 
 	let {
 		icon = undefined,
@@ -12,7 +12,7 @@
 		...rest
 	}: {
 		id?: string;
-		icon?: Icon;
+		icon?: IconSource;
 		mark?: Snippet;
 		tone?: StatusKind | 'accent';
 		solid?: boolean;
@@ -28,7 +28,9 @@
 	{#if mark}
 		<ToneTile {tone} size={44}>{@render mark()}</ToneTile>
 	{:else if Glyph}
-		<ToneTile {tone} {solid} size={44}><Glyph size={20} strokeWidth={solid ? 2.25 : 2} /></ToneTile>
+		<ToneTile {tone} {solid} size={44}
+			><Icon icon={Glyph} text="title-3" weight="regular" /></ToneTile
+		>
 	{/if}
 {/snippet}
 

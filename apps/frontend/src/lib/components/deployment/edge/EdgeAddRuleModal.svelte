@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Reveal from '$lib/components/Reveal.svelte';
-	import { ListPlus } from 'lucide-svelte';
+	import { ListPlus } from '@lucide/svelte';
 	import { Button, Dialog, Field, Input, SegmentedControl, SearchPicker } from '@orchardlabs/ui';
 	import { ModalIntro, Stack, type DropdownOption } from '$lib/components/ui';
 	import type { EdgePresets } from './edge-api';

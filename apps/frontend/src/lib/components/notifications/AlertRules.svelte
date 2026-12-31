@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Reveal from '$lib/components/Reveal.svelte';
 	import { untrack } from 'svelte';
-	import { BellRing, Pause, Play, Plus, Trash2 } from 'lucide-svelte';
+	import { BellRing, Pause, Play, Plus, Trash2 } from '@lucide/svelte';
 	import {
 		Button,
 		Card,
@@ -14,7 +14,8 @@
 		statusMeta,
 		List,
 		ListRow,
-		ToneTile
+		ToneTile,
+		Icon
 	} from '@orchardlabs/ui';
 	import { ModalIntro } from '$lib/components/ui';
 	import { stateEcho } from '$lib/utils/motion.svelte';
@@ -210,7 +211,8 @@
 							class="tile motion-echo echo--{meta.kind}"
 							{@attach stateEcho(() => st?.status ?? (rule.enabled ? 'on' : 'off'))}
 						>
-							<ToneTile size={32} tone={st ? meta.kind : 'neutral'}><BellRing size={15} /></ToneTile
+							<ToneTile size={32} tone={st ? meta.kind : 'neutral'}
+								><Icon icon={BellRing} text="body" /></ToneTile
 							>
 						</span>
 					{/snippet}

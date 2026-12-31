@@ -11,7 +11,7 @@
 		Server,
 		Star,
 		Trash2
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import { toasts } from '$lib/stores';
 	import {
 		Alert,
@@ -35,7 +35,8 @@
 		SettingsList,
 		TagInput,
 		RelativeTime,
-		Swap
+		Swap,
+		Icon
 	} from '@orchardlabs/ui';
 	import { Stack } from '$lib/components/ui';
 	import MetaList from '$lib/components/ui/MetaList.svelte';
@@ -359,7 +360,7 @@
 	{:else if view === 'missing'}
 		<Card size="md">
 			<EmptyState title="No cluster called {id}">
-				{#snippet icon()}<Server size={20} />{/snippet}
+				{#snippet icon()}<Icon icon={Server} text="title-3" weight="regular" />{/snippet}
 				<Button href="/admin/clusters">All clusters</Button>
 			</EmptyState>
 		</Card>

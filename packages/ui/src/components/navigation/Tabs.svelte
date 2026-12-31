@@ -1,8 +1,9 @@
 <script lang="ts" generics="T extends string">
+  import { ChevronLeft, ChevronRight } from '@lucide/svelte';
+  import Icon from '../icons/Icon.svelte';
   import { group, indicator } from '../../motion/index';
   import type { TabsProps } from '../../contracts';
   import { edges } from './edges.svelte';
-  import Glyph from './Glyph.svelte';
   import { hint } from './hint';
   import { nextIndex } from './keys';
   import { motionLevel } from '../../motion';
@@ -84,7 +85,7 @@
     onclick={() => page(side === 'start' ? -1 : 1)}
     {@attach hint(() => text, 'bottom')}
   >
-    <Glyph name={side === 'start' ? 'chevron-left' : 'chevron-right'} size={16} />
+    <Icon icon={side === 'start' ? ChevronLeft : ChevronRight} text="body" />
   </button>
 {/snippet}
 
@@ -133,8 +134,8 @@
           {@render face(item, active)}
         {:else}
           {#if icons && item.icon}
-            {@const Icon = item.icon}
-            <Icon size={16} strokeWidth={1.75} aria-hidden="true" />
+            {@const Mark = item.icon}
+            <Icon icon={Mark} text="body" />
           {/if}
           <span class="ui-held" data-label={item.label}><span>{item.label}</span></span>
           {#if item.count !== undefined}<span class="count">{item.count}</span>{/if}

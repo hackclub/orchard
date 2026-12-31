@@ -1,8 +1,8 @@
 <script lang="ts">
 	import Reveal from '$lib/components/Reveal.svelte';
 	import { tick } from 'svelte';
-	import { ChevronRight } from 'lucide-svelte';
-	import { Button, StatusDot, type StatusMeta, statusMeta, formatStepDuration, type RailStep, tip } from '@orchardlabs/ui';
+	import { ChevronRight } from '@lucide/svelte';
+	import { Button, StatusDot, type StatusMeta, statusMeta, formatStepDuration, type RailStep, tip, Icon } from '@orchardlabs/ui';
 	import { formatDuration, type BuildStep, type ParsedBuildLogs } from '$lib/utils/buildkitParser';
 	import { isNoise, type BuildFailure, type BuildPhaseId } from '$lib/utils/build-failure';
 	import {
@@ -287,7 +287,7 @@
 						class="chev"
 						aria-hidden="true"
 						{@attach springRotate(() => !isClosed, { rest: 0, on: 90 })}
-						><ChevronRight size={14} /></span
+						><Icon icon={ChevronRight} text="footnote" /></span
 					>
 					<StatusDot meta={DOT[info.status] ?? DOT.done} label={(DOT[info.status] ?? DOT.done).label} />
 					<span class="section-label">{info.label}</span>
@@ -322,7 +322,7 @@
 											class="stage-chev"
 											aria-hidden="true"
 											{@attach springRotate(() => !stageClosed, { rest: 0, on: 90 })}
-											><ChevronRight size={12} /></span
+											><Icon icon={ChevronRight} text="micro" /></span
 										>
 										<span class="stage-name" {@attach tip(() => stageLabel(stage))}>{stageLabel(stage)}</span>
 										<span class="stage-meta">{stageMeta(stage)}</span>

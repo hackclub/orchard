@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Pipette } from 'lucide-svelte';
+  import { Pipette } from '@lucide/svelte';
   import { onMount, untrack } from 'svelte';
   import { contrastRatio } from '../../tokens/color';
   import Badge from '../content/Badge.svelte';

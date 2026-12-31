@@ -3,13 +3,14 @@
 </script>
 
 <script lang="ts">
+  import Icon from '../icons/Icon.svelte';
+  import { ChevronsUpDown, X } from '@lucide/svelte';
   import './internal/controls.css';
   import type { Snippet } from 'svelte';
   import type { SelectTriggerProps } from '../../contracts';
   import { arrive, depart, lift, morph, morphing, press, resize } from '../../motion/index';
   import { fullText } from './internal/clipped';
   import { ids, useField } from './internal/field.svelte';
-  import Glyph from './internal/Glyph.svelte';
   import Spinner from './internal/Spinner.svelte';
   import Tip from './internal/Tip.svelte';
 
@@ -114,7 +115,7 @@
           >
         {:else}
           <span in:arrive={{ change: 'content' }} out:depart={{ change: 'content' }}
-            ><Glyph name="chevrons" size={16} /></span
+            ><Icon icon={ChevronsUpDown} text="body" /></span
           >
         {/if}
       </span>
@@ -127,7 +128,7 @@
           aria-label="Clear"
           onclick={clear}
           data-lift="control"
-          {@attach lift('control')}><Glyph name="cross" size={16} /></button
+          {@attach lift('control')}><Icon icon={X} text="body" /></button
         >
       </span>
     {/if}

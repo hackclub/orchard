@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { ChevronDown, ChevronUp } from 'lucide-svelte';
+  import Icon from '../../icons/Icon.svelte';
+  import { ChevronDown, ChevronUp } from '@lucide/svelte';
   import { announce, stepFree } from './native';
 
   let { field, disabled = false }: { field: HTMLInputElement | null; disabled?: boolean } =
@@ -52,9 +53,10 @@
         onpointerleave={stop}
         onpointercancel={stop}
       >
-        {#if dir === 1}<ChevronUp size={12} strokeWidth={2.25} />{:else}<ChevronDown
-            size={12}
-            strokeWidth={2.25}
+        {#if dir === 1}<Icon icon={ChevronUp} text="micro" weight="medium" />{:else}<Icon
+            icon={ChevronDown}
+            text="micro"
+            weight="medium"
           />{/if}
       </span>
     {/each}

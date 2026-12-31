@@ -19,7 +19,8 @@
 		IconTile,
 		RelativeTime,
 		ActionRow,
-		tip
+		tip,
+		Icon
 	} from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
@@ -33,7 +34,7 @@
 		Lock,
 		Pencil,
 		Trash2
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import RenameModal from '$lib/components/RenameModal.svelte';
 	import EntityRow from '$lib/components/patterns/EntityRow.svelte';
@@ -316,7 +317,12 @@
 						tint="var(--bg-raised)"
 						onerror={() => (iconFailed = true)}
 					>
-						{#snippet fallback()}<LayoutTemplate size={22} class="glyph" />{/snippet}
+						{#snippet fallback()}<Icon
+								icon={LayoutTemplate}
+								text="title-2"
+								weight="regular"
+								class="glyph"
+							/>{/snippet}
 					</IconTile>
 				</AvatarEdit>
 			{/snippet}
@@ -344,7 +350,7 @@
 			{/snippet}
 			{#snippet facts()}
 				<span class="fact"
-					><LayoutTemplate size={14} />{instance!.template.displayName} template</span
+					><Icon icon={LayoutTemplate} text="footnote" />{instance!.template.displayName} template</span
 				>
 				{#if contents}<span>{contents}</span>{/if}
 				<span>Deployed <RelativeTime date={instance!.createdAt} /></span>
@@ -437,7 +443,7 @@
 						{#each params as p (p.key)}
 							<SettingRow label={p.label}>
 								{#if p.value === null}
-									<span class="hidden-value"><Lock size={13} aria-hidden="true" />Hidden</span>
+									<span class="hidden-value"><Icon icon={Lock} text="footnote" />Hidden</span>
 								{:else if p.value === ''}
 									<span class="empty-value">Not set</span>
 								{:else}

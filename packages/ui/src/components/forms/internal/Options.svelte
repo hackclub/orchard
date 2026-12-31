@@ -5,10 +5,11 @@
 </script>
 
 <script lang="ts">
+  import { Check } from '@lucide/svelte';
+  import Icon from '../../icons/Icon.svelte';
   import type { Snippet } from 'svelte';
   import type { Size } from '../../../contracts';
   import { useFieldLabel } from './field.svelte';
-  import Glyph from './Glyph.svelte';
   import ListPanel from './ListPanel.svelte';
 
   const MANY = 200;
@@ -170,11 +171,11 @@
         onclick={() => pick(option)}
       >
         <span class="ui-dropdown-check" aria-hidden="true">
-          {#if on}<Glyph name="check" size={16} />{/if}
+          {#if on}<Icon icon={Check} text="body" />{/if}
         </span>
         {#if option.icon}
-          {@const Icon = option.icon}
-          <span class="ui-dropdown-icon"><Icon size={16} strokeWidth={1.75} /></span>
+          {@const Mark = option.icon}
+          <span class="ui-dropdown-icon"><Icon icon={Mark} text="body" /></span>
         {/if}
         <span class="ui-dropdown-option-main">
           <span class="ui-dropdown-text">

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Maximize2, Minimize2 } from 'lucide-svelte';
+  import { Maximize2, Minimize2 } from '@lucide/svelte';
   import type { Snippet } from 'svelte';
   import IconButton from '../forms/IconButton.svelte';
   import { fitActions } from './log-fit';

@@ -27,7 +27,7 @@
 		type ProjectContext
 	} from '$lib/stores';
 	import { createQuery } from '@tanstack/svelte-query';
-	import { Copy, Database, Link } from 'lucide-svelte';
+	import { Copy, Database, Link } from '@lucide/svelte';
 	import { overviewQueryOptions } from '$lib/queries/overview';
 	import { fromLocalInput, toLocalInput } from '$lib/components/database/recovery';
 	import { formatWhen } from '$lib/components/database/BackupFormat';

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Pin, RotateCcw } from 'lucide-svelte';
+	import { Pin, RotateCcw } from '@lucide/svelte';
 	import { Button, ColorField } from '@orchardlabs/ui';
 	import {
 		composeColors,

@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { swap } from '$lib/utils/transitions';
 	import { tick, type Snippet } from 'svelte';
-	import { HardDrive, Pencil } from 'lucide-svelte';
-	import { Input, Breadcrumbs, tip } from '@orchardlabs/ui';
+	import { HardDrive, Pencil } from '@lucide/svelte';
+	import { Input, Breadcrumbs, tip, Icon } from '@orchardlabs/ui';
 	import { pathSegments, resolvePath } from '$lib/utils/pod-files';
 
 	let {
@@ -101,7 +101,7 @@
 			{@attach tip('Type a path')}
 			onclick={edit}
 		>
-			<Pencil size={13} aria-hidden="true" />
+			<Icon icon={Pencil} text="footnote" />
 		</button>
 	</div>
 {/if}

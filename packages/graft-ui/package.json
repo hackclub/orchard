@@ -47,6 +47,7 @@
     "postpack": "node scripts/sync.mjs --link"
   },
   "dependencies": {
+    "@lucide/svelte": "1.96.0",
     "lucide-svelte": "^0.510.0",
     "melt": "^0.42.0",
     "@blobatar/svelte": "^2.7.0",

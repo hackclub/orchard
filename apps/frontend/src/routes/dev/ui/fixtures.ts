@@ -1,4 +1,4 @@
-import { Sprout, Timer, Gauge, Leaf, TreeDeciduous } from 'lucide-svelte';
+import { Sprout, Timer, Gauge, Leaf, TreeDeciduous } from '@lucide/svelte';
 import { resourceStatus, buildStatusMeta } from '$lib/components/ui/status';
 import type { SidebarSection } from '@orchardlabs/ui';
 import type { BuildItem } from '$lib/components/patterns/builds';

@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { createQuery } from '@tanstack/svelte-query';
 	import { apiFetch } from '$lib/stores';
-	import { ScrollText } from 'lucide-svelte';
-	import { Button, EmptyState, Widget, List, ListRow } from '@orchardlabs/ui';
+	import { ScrollText } from '@lucide/svelte';
+	import { Button, EmptyState, Widget, List, ListRow, Icon } from '@orchardlabs/ui';
 	import MetricPanel from '$lib/components/patterns/MetricPanel.svelte';
 	import type { ChartSeries } from '$lib/components/ui/time-chart';
 
@@ -83,7 +83,7 @@
 				title="Requests aren't recorded yet"
 				description="Attack attempts appear here once access logs reach Orchard's log store."
 			>
-				{#snippet icon()}<ScrollText size={18} />{/snippet}
+				{#snippet icon()}<Icon icon={ScrollText} text="headline" weight="regular" />{/snippet}
 				<Button href={ACCESS_LOGS_DOCS} target="_blank" rel="noreferrer">Set up access logs</Button>
 			</EmptyState>
 		</Widget>

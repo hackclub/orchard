@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Archive, KeyRound, Pencil } from 'lucide-svelte';
+	import { Archive, KeyRound, Pencil } from '@lucide/svelte';
 	import {
 		Button,
 		Card,
@@ -12,7 +12,8 @@
 		SettingRow,
 		SettingsList,
 		Swap,
-		ToneTile
+		ToneTile,
+		Icon
 	} from '@orchardlabs/ui';
 
 	let {
@@ -94,14 +95,16 @@
 					title={backupBucket}
 					subtitle="{endpointHost} · region {backupRegion || 'auto'}"
 				>
-					{#snippet leading()}<ToneTile size={32}><Archive size={16} /></ToneTile>{/snippet}
+					{#snippet leading()}<ToneTile size={32}><Icon icon={Archive} text="body" /></ToneTile
+						>{/snippet}
 				</ListRow>
 				<ListRow
 					flush
 					title={accessKeyShown ? `Access key ${accessKeyShown}` : 'No access key ID'}
 					subtitle="Secret access key set"
 				>
-					{#snippet leading()}<ToneTile size={32}><KeyRound size={16} /></ToneTile>{/snippet}
+					{#snippet leading()}<ToneTile size={32}><Icon icon={KeyRound} text="body" /></ToneTile
+						>{/snippet}
 				</ListRow>
 			</List>
 		{:else}

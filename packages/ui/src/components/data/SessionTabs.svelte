@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { X } from 'lucide-svelte';
+  import Icon from '../icons/Icon.svelte';
+  import { X } from '@lucide/svelte';
   import { arrive, depart, indicator, motionLevel, reflow, press } from '../../motion/index';
   import { Edges } from './edges.svelte';
   import type { SessionTabsProps } from './types';
@@ -84,7 +85,7 @@
 >
   <span class="thumb" aria-hidden="true" {@attach indicator(active)}></span>
   {#each items as item (item.id)}
-    {@const Icon = item.icon}
+    {@const Mark = item.icon}
     <span
       class="session"
       class:session--closable={item.closable && !!onclose}
@@ -101,7 +102,7 @@
         {@attach tip(() => item.title ?? item.label)}
         onclick={() => select(item.id)}
       >
-        {#if Icon}<Icon size={13} aria-hidden="true" />{/if}
+        {#if Mark}<Icon icon={Mark} text="footnote" />{/if}
         <span class="ui-held" data-label={item.label}><span class="title">{item.label}</span></span>
       </button>
       {#if item.closable && onclose}
@@ -113,7 +114,7 @@
           onclick={() => onclose?.(item.id)}
           {@attach press('control')}
         >
-          <X size={12} />
+          <Icon icon={X} text="micro" />
         </button>
       {/if}
     </span>

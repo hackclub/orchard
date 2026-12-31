@@ -1,8 +1,9 @@
 <script lang="ts">
+	import { Icon } from '@orchardlabs/ui';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
-	import { Loader2 } from 'lucide-svelte';
+	import { Loader2 } from '@lucide/svelte';
 	import { user, isSignedIn, isSuperAdmin, apiFetch } from '$lib/stores';
 	import { InvitationWelcome } from '$lib/components';
 	import { InstanceSetup } from '$lib/components/setup';
@@ -60,7 +61,7 @@
 
 {#if mode === 'checking'}
 	<div class="setup-boot" data-motion="progress">
-		<Loader2 size={20} class="animate-spin" />
+		<Icon icon={Loader2} text="title-3" weight="regular" class="animate-spin" />
 	</div>
 {:else if mode === 'instance'}
 	<InstanceSetup />

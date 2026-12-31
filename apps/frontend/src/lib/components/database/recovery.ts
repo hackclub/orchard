@@ -1,4 +1,4 @@
-import { Eraser, Flag, RefreshCcw, Rocket } from 'lucide-svelte';
+import { Eraser, Flag, RefreshCcw, Rocket } from '@lucide/svelte';
 import {
 	statusMeta,
 	type DotStep,

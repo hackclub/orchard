@@ -1,7 +1,8 @@
 <script lang="ts">
+  import Icon from '../icons/Icon.svelte';
   import { untrack } from 'svelte';
   import { SvelteSet } from 'svelte/reactivity';
-  import { ArrowRight, ExternalLink } from 'lucide-svelte';
+  import { ArrowRight, ExternalLink } from '@lucide/svelte';
   import { tempo } from '../../tokens/springs';
   import StatusDot from '../content/StatusDot.svelte';
   import { statusMeta } from '../content/status';
@@ -255,9 +256,9 @@
               </div>
               <div class="actions">
                 <a class="open" href={primary?.href ?? item.href}
-                  ><span class="open-label">{primary?.label ?? 'Open project'}</span><PrimaryIcon
-                    size={16}
-                    aria-hidden="true"
+                  ><span class="open-label">{primary?.label ?? 'Open project'}</span><Icon
+                    icon={PrimaryIcon}
+                    text="body"
                   /></a
                 >
                 {#if item.url}
@@ -309,9 +310,9 @@
       <div class="side" class:layer--on={variant === 'banner'} inert={variant !== 'banner'}>
         {#if tools}{@render tools()}{/if}
         <a class="open" href={primary?.href ?? current.href}
-          ><span class="open-label">{primary?.label ?? 'Open'}</span><PrimaryIcon
-            size={16}
-            aria-hidden="true"
+          ><span class="open-label">{primary?.label ?? 'Open'}</span><Icon
+            icon={PrimaryIcon}
+            text="body"
           /></a
         >
         {#if items.some((item) => item.url)}

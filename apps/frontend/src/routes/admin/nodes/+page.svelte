@@ -3,7 +3,7 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
-	import { Plus, RefreshCw, Server, Trash2, X } from 'lucide-svelte';
+	import { Plus, RefreshCw, Server, Trash2, X } from '@lucide/svelte';
 	import { apiFetch, toasts } from '$lib/stores';
 	import { formatCpuMilli, formatMemoryBytes } from '$lib/quantity';
 	import {
@@ -35,7 +35,8 @@
 		FieldGrid,
 		FormActions,
 		Swap,
-		tip
+		tip,
+		Icon
 	} from '@orchardlabs/ui';
 	import { Avatar, RowList, Stack } from '$lib/components/ui';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
@@ -572,7 +573,7 @@
 			</div>
 		{:else if view === 'empty'}
 			<EmptyState title="No nodes synced yet">
-				{#snippet icon()}<Server size={20} />{/snippet}
+				{#snippet icon()}<Icon icon={Server} text="title-3" weight="regular" />{/snippet}
 				<Button variant="primary" icon={RefreshCw} loading={syncing} onclick={syncNow}>
 					Sync nodes
 				</Button>

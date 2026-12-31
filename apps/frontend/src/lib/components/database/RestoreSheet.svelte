@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Reveal from '$lib/components/Reveal.svelte';
 	import { presence } from '$lib/utils/transitions';
-	import { Copy, RotateCcw } from 'lucide-svelte';
+	import { Copy, RotateCcw } from '@lucide/svelte';
 	import { apiFetch } from '$lib/stores';
 	import {
 		Alert,
