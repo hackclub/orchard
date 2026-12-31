@@ -41,11 +41,19 @@ test('in dark every theme steps up from page to card to menu', async ({ page }) 
   expect(steps.filter(({ rises: [app, card, menu] }) => app >= card || card >= menu)).toEqual([]);
 });
 
-for (const contrast of ['normal', 'high'])
+for (const contrast of ['normal', 'high', 'system high'])
   test(`every theme reads in ${contrast} contrast`, async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.emulateMedia({
+      reducedMotion: 'reduce',
+      contrast: contrast === 'system high' ? 'more' : 'no-preference'
+    });
     await open(page, PATH);
     if (contrast === 'high')
       await page.evaluate(() => document.documentElement.classList.add('contrast-high'));
+    const pinned = page.locator('[data-theme-sample="Classic Light light"]');
+    const muted = () =>
+      pinned.evaluate((el) => getComputedStyle(el).getPropertyValue('--neutral-9').trim());
+    if (contrast === 'normal') expect(await muted()).toBe('#7a6f70');
+    else await expect.poll(muted).not.toBe('#7a6f70');
     expect(await lowContrast(page)).toEqual([]);
   });

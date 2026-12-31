@@ -580,22 +580,37 @@ A theme is one to three colors on a wheel, a blend and a grain (`ThemeSpec`). Li
 | Slate            | 245, faint     | 45%   | 0     |
 | Mono             | None           | 0     | 16%   |
 
-Five Classic themes, `tokens/legacy.ts`, are twelve fixed colors each: Light and Cream in light, Dark, Midnight and Electric in dark. They paint exactly as they did, so some of their muted and status text is below 4.5:1 until high contrast is on. The contrast tests list each of those pairs by name.
+Five Classic themes, `tokens/legacy.ts`, are twelve fixed colors each: Light and Cream in light, Dark, Midnight and Electric in dark. They paint exactly as they did, so some of their muted, status and accent button text is below 4.5:1 until high contrast is on. The contrast tests list each of those pairs by name, and measure every one in high contrast. `data-pinned` marks an area with fixed colors: the browser tests skip it in normal contrast only.
+
+`sharpenScales` in `tokens/high-contrast.ts` makes the high contrast colors. `paletteVars(spec, scheme, palette, 'high')` calls it, for orchard and for the docs samples alike.
 
 `darkLevels` in `tokens/dark.ts` makes every dark ground, text and line from the page color and, when someone picked one, the card color.
 
-| Id        | Rule                                    | Number or example                                                                                    |
-| --------- | --------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| R-THEME-1 | Higher is lighter                       | Lightness 0.165 for the page, 0.218 for a card, 0.268 for a popover, in every theme                  |
-| R-THEME-2 | A picked page moves everything above it | On `#2a2a2a` a card is `#373737`. Above a page darker than 0.165, a card stays at 0.218              |
-| R-THEME-3 | Grounds are nearly gray                 | Chroma up to 0.034 at full blend, never above 0.045                                                  |
-| R-THEME-4 | Text has three steps                    | Lightness 0.948 for the label, 0.785 for muted, 0.7 for faint                                        |
-| R-THEME-5 | A separator is the label color, thinned | 12%, so it shows the same on a page, a card and a popover                                            |
-| R-THEME-6 | Accents are calmer in dark              | 80% of the chroma that light gives the same color                                                    |
-| R-THEME-7 | A picture or aura is shaded before text | `--aura-shade` is the page at 45% in dark, and `--backdrop-veil` starts at 60% in light, 68% in dark |
-| R-THEME-8 | A picked color is painted exactly       | High contrast is the one exception: it moves text, lines and status colors until they read           |
+| Id        | Rule                                    | Number or example                                                                                                                                                                        |
+| --------- | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| R-THEME-1 | Higher is lighter                       | Lightness 0.165 for the page, 0.218 for a card, 0.268 for a popover, in every theme                                                                                                      |
+| R-THEME-2 | A picked page moves everything above it | On `#2a2a2a` a card is `#373737`. Above a page darker than 0.165, a card stays at 0.218. The steps shrink above a page lighter than 0.395, so no ground passes 0.55 and text keeps 4.5:1 |
+| R-THEME-3 | Grounds are nearly gray                 | Chroma up to 0.034 at full blend, never above 0.045                                                                                                                                      |
+| R-THEME-4 | Text has three steps                    | Lightness 0.948 for the label, 0.785 for muted, 0.7 for faint                                                                                                                            |
+| R-THEME-5 | A separator is the label color, thinned | 12%, so it shows the same on a page, a card and a popover                                                                                                                                |
+| R-THEME-6 | Accents are calmer in dark              | 80% of the chroma that light gives the same color                                                                                                                                        |
+| R-THEME-7 | A picture or aura is shaded before text | `--aura-shade` is the page at 45% in dark, and `--backdrop-veil` starts at 60% in light, 68% in dark                                                                                     |
+| R-THEME-8 | A picked color is painted exactly       | High contrast is the one exception: it moves text, lines, status colors and the accent fill until they read                                                                              |
 
 **Orchard is the default in light and dark.** It has one color and no grain, and the least tint of the themes with color, so a screen full of numbers stays quiet and the only strong color is the action. Its red is close to the error red, so an error always has an icon or a word too.
+
+### Gradients
+
+The aura behind a project is the one gradient behind content. The wheel and chips in the theme picker only preview colors. The project's name picks one of six mixes, `PALETTES` in `Aura.svelte`. Its colors are steps 4 to 7 of the theme's scales, so they follow the theme, light and dark. An uploaded picture replaces it.
+
+| Mix | Colors             |
+| --- | ------------------ |
+| 1   | Red, amber, accent |
+| 2   | Blue, green, blue  |
+| 3   | Green, blue, green |
+| 4   | Amber, red, amber  |
+| 5   | Blue, accent, blue |
+| 6   | Accent, amber, red |
 
 ## Grouped lists and inset cards
 

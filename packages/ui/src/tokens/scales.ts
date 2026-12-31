@@ -146,6 +146,9 @@ function readableOn(fill: string): string {
   return contrastOver(white, fill) >= contrastOver(ink, fill) ? white : ink;
 }
 
+const reachable = (grounds: string[]) =>
+  grounds.filter((ground) => contrastOver('#ffffff', ground) >= TEXT_TARGET);
+
 function enforce(
   scale: Record<string, string>,
   grounds: string[],
@@ -198,8 +201,10 @@ export function generateScales(
     const scale = neutrals[name];
     const grounds = [scale.app, scale.surface, scale.raised];
     const press = (ground: string) => mixHex(scale['10'], ground, PRESS_WASH);
-    const pressed = grounds.map(press);
-    const raised = scheme === 'dark' ? [mixHex(scale['10'], scale['3'], PRESS_WASH * 1.5)] : [];
+    const washed = grounds.map(press);
+    const pressed = scheme === 'dark' ? reachable(washed) : washed;
+    const raised =
+      scheme === 'dark' ? reachable([mixHex(scale['10'], scale['3'], PRESS_WASH * 1.5)]) : [];
     const fitted = { ...scale };
     if (!pinned.has('muted')) {
       fitted['9'] = ensureContrastAll(
@@ -236,7 +241,9 @@ export function generateScales(
     neutrals[n].surface,
     neutrals[n].raised
   ]);
-  const pressed = grounds.map((ground) => mixHex(vars['--neutral-10'], ground, PRESS_WASH));
+  const washed = grounds.map((ground) => mixHex(vars['--neutral-10'], ground, PRESS_WASH));
+  const pressed =
+    scheme === 'dark' ? reachable([...washed, vars['--neutral-2'], vars['--neutral-3']]) : washed;
 
   for (const name of HUE_SCALES) {
     const pin = name === 'accent' ? 'accent' : name === 'blue' ? null : STATUS_PIN[name];

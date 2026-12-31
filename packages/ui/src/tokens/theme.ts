@@ -1,5 +1,6 @@
 import type { ComposedPalette } from './generate';
 import { CORNER, TILE, cornerRadius, tileRadius } from './corner';
+import { sharpenScales } from './high-contrast';
 import { materialVars } from './materials';
 import { generateScales } from './scales';
 import {
@@ -12,6 +13,8 @@ import {
   type Scheme,
   type ThemeSpec
 } from './spec';
+
+export type Contrast = 'default' | 'high';
 
 export type UiTheme = {
   accent: { hue: number; vividness: number };
@@ -109,9 +112,11 @@ export function accentVars(theme: UiTheme, scheme: Scheme): Record<string, strin
 export function paletteVars(
   spec: ThemeSpec,
   scheme: Scheme,
-  palette?: ComposedPalette
+  palette?: ComposedPalette,
+  contrast: Contrast = 'default'
 ): Record<string, string> {
-  const scales = generateScales(spec, scheme, palette);
+  const generated = generateScales(spec, scheme, palette);
+  const scales = contrast === 'high' ? sharpenScales(generated) : generated;
   return { ...scales, ...materialVars(scales, scheme) };
 }
 
