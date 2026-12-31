@@ -480,7 +480,7 @@
     color: var(--text-default);
     font-size: var(--text-body);
     font-weight: var(--weight-semibold);
-    letter-spacing: -0.006em;
+    letter-spacing: var(--track-body);
   }
   .when {
     flex-shrink: 0;

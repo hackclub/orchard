@@ -1,4 +1,4 @@
-import alloFont from '@orchardlabs/ui/fonts/Allo/Allo-Variable.woff2';
+import alloFont from '@orchardlabs/ui/fonts/Allo/Allo-Core.woff2';
 import jakartaFont from '@orchardlabs/ui/fonts/Plus_Jakarta_Sans/PlusJakartaSans-VariableFont_wght.woff2';
 import serifFont from '@orchardlabs/ui/fonts/Source_Serif_4/SourceSerif4-VariableFont_opsz,wght.woff2';
 import monoFont from '@orchardlabs/ui/fonts/JetBrains_Mono/JetBrainsMono-Regular.woff2';
@@ -24,11 +24,17 @@ export type FontOption = {
 	tokens?: Record<string, string>;
 };
 
+const FIXED_TRACKING: Record<string, string> = {
+	'--track-hero': '-0.035em',
+	'--track-display': '-0.022em',
+	'--track-title-1': '-0.018em',
+	'--track-title-2': '-0.014em',
+	'--track-title-3': '-0.01em',
+	'--track-headline': '-0.006em'
+};
+
 const CLASSIC_TOKENS: Record<string, string> = {
-	'--text-display--letter-spacing': '-0.022em',
-	'--text-title-1--letter-spacing': '-0.018em',
-	'--text-title-2--letter-spacing': '-0.014em',
-	'--text-title-3--letter-spacing': '-0.01em',
+	...FIXED_TRACKING,
 	'--weight-regular': '450',
 	'--weight-medium': '550',
 	'--weight-semibold': '650',
@@ -65,7 +71,8 @@ export const FONT_OPTIONS: FontOption[] = [
 		name: 'System',
 		hint: 'Matches your OS',
 		stack: SYSTEM,
-		preview: SYSTEM
+		preview: SYSTEM,
+		tokens: FIXED_TRACKING
 	},
 	{
 		id: 'serif',
@@ -73,7 +80,8 @@ export const FONT_OPTIONS: FontOption[] = [
 		hint: 'Source Serif 4',
 		stack: `'Source Serif 4', Georgia, 'Times New Roman', serif`,
 		preview: "'Source Serif 4', serif",
-		preload: serifFont
+		preload: serifFont,
+		tokens: FIXED_TRACKING
 	},
 	{
 		id: 'mono',
@@ -81,7 +89,8 @@ export const FONT_OPTIONS: FontOption[] = [
 		hint: 'JetBrains Mono',
 		stack: `'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace`,
 		preview: "'JetBrains Mono', monospace",
-		preload: monoFont
+		preload: monoFont,
+		tokens: FIXED_TRACKING
 	},
 	{
 		id: 'hyperlegible',
@@ -89,7 +98,8 @@ export const FONT_OPTIONS: FontOption[] = [
 		hint: 'Built for low vision',
 		stack: `'Atkinson Hyperlegible Next', ${SYSTEM}`,
 		preview: "'Atkinson Hyperlegible Next', sans-serif",
-		preload: hyperlegibleFont
+		preload: hyperlegibleFont,
+		tokens: FIXED_TRACKING
 	},
 	{
 		id: 'dyslexic',
@@ -97,7 +107,8 @@ export const FONT_OPTIONS: FontOption[] = [
 		hint: 'Weighted letterforms',
 		stack: `'OpenDyslexic', ${SYSTEM}`,
 		preview: "'OpenDyslexic', sans-serif",
-		preload: dyslexicFont
+		preload: dyslexicFont,
+		tokens: FIXED_TRACKING
 	}
 ];
 

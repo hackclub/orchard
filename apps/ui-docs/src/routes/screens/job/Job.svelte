@@ -370,7 +370,7 @@
             {job.name}
           </Button>
           <div class="flex flex-wrap items-center gap-3">
-            <h1 class="text-title-2 font-bold text-fg">Run #{shown.number}</h1>
+            <h1 class="text-title-2 font-semibold text-fg">Run #{shown.number}</h1>
             {@render runBadge(shown.status)}
           </div>
           <div class="mt-1 flex flex-wrap gap-x-3 text-callout text-muted">
@@ -414,7 +414,7 @@
           <Button variant="ghost" size="sm" icon={ArrowLeft} href="/screens/jobs">Jobs</Button>
           <div class="flex flex-wrap items-center gap-3">
             <h1
-              class="max-w-full truncate text-title-2 font-bold text-fg"
+              class="max-w-full truncate text-title-2 font-semibold text-fg"
               {@attach tip(() => job.name)}
             >
               {job.name}

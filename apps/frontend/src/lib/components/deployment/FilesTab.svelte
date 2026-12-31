@@ -1121,7 +1121,7 @@
 		font-feature-settings: var(--font-features-ident);
 		--rond: var(--rond-ident);
 		font-size: var(--text-caption);
-		line-height: 1.5rem;
+		line-height: var(--lh-title-3);
 		list-style: none;
 	}
 	.names .more {

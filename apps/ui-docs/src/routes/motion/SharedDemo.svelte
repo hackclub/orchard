@@ -185,15 +185,15 @@
   .name {
     color: var(--text-default);
     font-size: var(--text-callout);
-    font-weight: 500;
+    font-weight: var(--weight-medium);
     white-space: nowrap;
   }
   .title {
     width: fit-content;
     color: var(--text-default);
     font-size: var(--text-title-2);
-    font-weight: 600;
-    line-height: 1.75rem;
+    font-weight: var(--weight-semibold);
+    line-height: var(--lh-title-2);
     white-space: nowrap;
   }
   .status {

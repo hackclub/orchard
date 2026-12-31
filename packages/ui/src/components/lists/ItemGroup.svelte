@@ -271,7 +271,7 @@
     font-size: var(--text-title-3);
     line-height: var(--lh-title-3);
     font-weight: var(--weight-semibold);
-    letter-spacing: -0.01em;
+    letter-spacing: var(--track-title-3);
   }
   .details {
     color: var(--quiet);
@@ -327,7 +327,7 @@
   .group--sm .name {
     font-size: var(--text-body);
     line-height: var(--lh-body);
-    letter-spacing: 0;
+    letter-spacing: normal;
   }
   .group--sm .details {
     flex-shrink: 100;

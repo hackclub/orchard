@@ -659,8 +659,10 @@ html.reduce-transparency:not(.contrast-high) :is(.ui-grow, .ui-list, .ui-plate)[
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 10%, transparent);
   color: var(--material-text-muted, var(--text-muted));
   font-family: inherit;
-  font-size: var(--text-caption);
-  font-weight: var(--weight-medium);
+  font-size: var(--text-kbd);
+  font-weight: var(--wt-kbd);
+  letter-spacing: var(--track-kbd);
+  font-feature-settings: var(--font-features-caps);
   line-height: 1;
   white-space: nowrap;
 }

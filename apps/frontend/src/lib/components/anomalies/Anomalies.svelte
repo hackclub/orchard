@@ -140,7 +140,7 @@
 		margin: 0;
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--text-default);
 	}
 	.anom-resource {
@@ -171,7 +171,7 @@
 		flex-shrink: 0;
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		padding: var(--space-1) var(--space-3);
 		border-radius: var(--radius-control);
 		corner-shape: var(--corner-capsule);

@@ -28,7 +28,9 @@ const HELP = {
 		'controls: var(--radius-control) with corner-shape: var(--corner-capsule). icon boxes: --radius-tile. cards, alerts, code and other boxes with several lines: calc(var(--radius-card) * var(--corner-scale)) with corner-shape: var(--corner). ends: --radius-pill',
 	rawSpacing: 'use a gap token such as --gap-related, --card-pad or --space-4',
 	rawSizes: 'use --control-sm, --control-md, --control-lg or a --row-* height',
-	rawDurations: 'use a spring with its duration, or a fade such as --fade-color with --curve-out'
+	rawDurations: 'use a spring with its duration, or a fade such as --fade-color with --curve-out',
+	rawType:
+		'use --text-*, --wt-* or --weight-* and --track-*, or a class such as text-body and font-semibold'
 };
 
 const { values, positionals } = parseArgs({

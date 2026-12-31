@@ -84,6 +84,10 @@ Terms used below:
 - **R-TYPE-4** [tested] The Tailwind text utilities and the `--text-*` and `--lh-*` tokens hold the same sizes and line heights. A style also sets its tracking, `--track-*`, and weight, `--wt-*`. ([R-TEXT-1](../DESIGN.md))
 - **R-TYPE-5** Numbers that change or are compared use `tabular-nums`. ([Vercel](research/vercel-web-interface-guidelines.md))
 - **R-TYPE-6** Long text wraps at 65 characters: `--measure`. ([R-MEASURE-9](../DESIGN.md))
+- **R-TYPE-7** [tested] A size, weight or tracking is a token, never a number. ([R-TEXT-17](../DESIGN.md), [Typography](../research/typography.md))
+- **R-TYPE-8** [tested] Tracking tightens as the size grows. ([R-TEXT-16](../DESIGN.md), [Apple](research/apple-hig.md))
+- **R-TYPE-9** [tested] A dense view sets `data-density="compact"`, which moves each step down one and keeps the 11px floor. ([R-TEXT-18](../DESIGN.md), [Typography](../research/typography.md))
+- **R-TYPE-10** Ids use Allo with `--font-features-ident`. Code uses JetBrains Mono. ([R-TEXT-20](../DESIGN.md), [Typography](../research/typography.md))
 
 ## Spacing and density
 

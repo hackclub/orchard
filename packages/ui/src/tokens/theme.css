@@ -1,37 +1,16 @@
 @theme {
   --text-hero: 3.5rem;
-  --text-hero--line-height: 4.25rem;
-  --text-hero--letter-spacing: -0.035em;
   --text-display: 2rem;
-  --text-display--line-height: 2.5rem;
-  --text-display--letter-spacing: -0.022em;
   --text-title-1: 1.5rem;
-  --text-title-1--line-height: 2rem;
-  --text-title-1--letter-spacing: -0.018em;
   --text-title-2: 1.25rem;
-  --text-title-2--line-height: 1.75rem;
-  --text-title-2--letter-spacing: -0.014em;
   --text-title-3: 1.0625rem;
-  --text-title-3--line-height: 1.5rem;
-  --text-title-3--letter-spacing: -0.01em;
   --text-headline: 0.9375rem;
-  --text-headline--line-height: 1.25rem;
-  --text-headline--letter-spacing: -0.006em;
   --text-body: 0.875rem;
-  --text-body--line-height: 1.25rem;
-  --text-body--letter-spacing: 0em;
   --text-callout: 0.8125rem;
-  --text-callout--line-height: 1.25rem;
-  --text-callout--letter-spacing: 0em;
+  --text-subhead: var(--text-callout);
   --text-footnote: 0.75rem;
-  --text-footnote--line-height: 1rem;
-  --text-footnote--letter-spacing: 0em;
   --text-caption: var(--text-footnote);
-  --text-caption--line-height: var(--lh-footnote);
-  --text-caption--letter-spacing: var(--track-footnote);
   --text-micro: 0.6875rem;
-  --text-micro--line-height: 1rem;
-  --text-micro--letter-spacing: 0.01em;
 
   --font-weight-normal: 450;
   --font-weight-medium: 550;
@@ -65,16 +44,41 @@
 }
 
 @theme inline {
+  --text-hero--line-height: var(--lh-hero);
+  --text-hero--letter-spacing: var(--track-hero);
   --text-hero--font-weight: var(--wt-hero);
+  --text-display--line-height: var(--lh-display);
+  --text-display--letter-spacing: var(--track-display);
   --text-display--font-weight: var(--wt-display);
+  --text-title-1--line-height: var(--lh-title-1);
+  --text-title-1--letter-spacing: var(--track-title-1);
   --text-title-1--font-weight: var(--wt-title-1);
+  --text-title-2--line-height: var(--lh-title-2);
+  --text-title-2--letter-spacing: var(--track-title-2);
   --text-title-2--font-weight: var(--wt-title-2);
+  --text-title-3--line-height: var(--lh-title-3);
+  --text-title-3--letter-spacing: var(--track-title-3);
   --text-title-3--font-weight: var(--wt-title-3);
+  --text-headline--line-height: var(--lh-headline);
+  --text-headline--letter-spacing: var(--track-headline);
   --text-headline--font-weight: var(--wt-headline);
+  --text-body--line-height: var(--lh-body);
+  --text-body--letter-spacing: var(--track-body);
   --text-body--font-weight: var(--wt-body);
+  --text-callout--line-height: var(--lh-callout);
+  --text-callout--letter-spacing: var(--track-callout);
   --text-callout--font-weight: var(--wt-callout);
+  --text-subhead--line-height: var(--lh-subhead);
+  --text-subhead--letter-spacing: var(--track-subhead);
+  --text-subhead--font-weight: var(--wt-subhead);
+  --text-footnote--line-height: var(--lh-footnote);
+  --text-footnote--letter-spacing: var(--track-footnote);
   --text-footnote--font-weight: var(--wt-footnote);
+  --text-caption--line-height: var(--lh-caption);
+  --text-caption--letter-spacing: var(--track-caption);
   --text-caption--font-weight: var(--wt-caption);
+  --text-micro--line-height: var(--lh-micro);
+  --text-micro--letter-spacing: var(--track-micro);
   --text-micro--font-weight: var(--wt-micro);
 
   --color-fg: var(--text-default);

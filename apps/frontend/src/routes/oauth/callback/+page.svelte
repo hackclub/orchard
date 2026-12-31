@@ -54,7 +54,7 @@
 			>
 				<Icon icon={Lock} box={48} style="color: var(--surface-muted);" />
 			</div>
-			<h1 class="mb-2 text-xl font-semibold" style="color: var(--text-default);">
+			<h1 class="mb-2 text-title-2 font-semibold" style="color: var(--text-default);">
 				{signupsDisabled ? 'Sign-ups closed' : 'Invitation required'}
 			</h1>
 			<p class="mb-4" style="color: var(--surface-muted);">
@@ -69,7 +69,9 @@
 			>
 				<Icon icon={AlertCircle} box={48} class="text-red-600 dark:text-red-400" />
 			</div>
-			<h1 class="mb-2 text-xl font-semibold" style="color: var(--text-default);">Sign-in failed</h1>
+			<h1 class="mb-2 text-title-2 font-semibold" style="color: var(--text-default);">
+				Sign-in failed
+			</h1>
 			<p class="mb-4" style="color: var(--surface-muted);">{error}</p>
 			<Button href="/" variant="primary">Back to sign in</Button>
 		{:else}

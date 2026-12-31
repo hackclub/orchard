@@ -192,7 +192,7 @@
 		min-width: 0;
 		font-size: var(--text-callout);
 		font-weight: var(--weight-medium);
-		letter-spacing: 0;
+		letter-spacing: normal;
 	}
 	.project--compact .meta {
 		flex-shrink: 100;
@@ -366,7 +366,7 @@
 		white-space: nowrap;
 		font-size: var(--text-title-3);
 		font-weight: var(--weight-semibold);
-		letter-spacing: -0.012em;
+		letter-spacing: var(--track-title-3);
 		text-box: trim-both cap alphabetic;
 		padding-block: var(--space-1);
 		margin-block: calc(var(--space-1) * -1);

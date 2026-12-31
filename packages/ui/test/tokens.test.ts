@@ -462,13 +462,14 @@ describe('corners', () => {
 
 describe('type styles', () => {
   const styles = {
-    display: [32, 40, '-0.022em', 'semibold'],
-    'title-1': [24, 32, '-0.018em', 'semibold'],
-    'title-2': [20, 28, '-0.014em', 'semibold'],
-    'title-3': [17, 24, '-0.01em', 'semibold'],
-    headline: [15, 20, '-0.006em', 'semibold'],
+    display: [32, 40, '-0.014em', 'semibold'],
+    'title-1': [24, 32, '-0.011em', 'semibold'],
+    'title-2': [20, 28, '-0.008em', 'semibold'],
+    'title-3': [17, 24, '-0.005em', 'semibold'],
+    headline: [15, 20, '-0.003em', 'semibold'],
     body: [14, 20, '0em', 'regular'],
     callout: [13, 20, '0em', 'regular'],
+    subhead: [13, 20, '0em', 'medium'],
     footnote: [12, 16, '0em', 'regular'],
     caption: [12, 16, '0em', 'regular'],
     micro: [11, 16, '0.01em', 'medium']

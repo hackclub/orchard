@@ -108,7 +108,7 @@
   }
   @media (pointer: coarse) {
     textarea {
-      font-size: 1rem;
+      font-size: var(--text-touch);
       line-height: var(--lh-title-3);
     }
   }

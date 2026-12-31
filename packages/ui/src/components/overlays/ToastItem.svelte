@@ -686,8 +686,8 @@
     overflow-x: clip;
     text-overflow: ellipsis;
     text-box: trim-both cap alphabetic;
-    font-size: 0.8125rem;
-    line-height: 1rem;
+    font-size: var(--text-callout);
+    line-height: var(--lh-footnote);
     font-weight: var(--weight-medium);
     color: var(--toast-ink);
   }

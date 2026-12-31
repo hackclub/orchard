@@ -246,7 +246,7 @@
   }
   @media (pointer: coarse) {
     .select {
-      font-size: 1rem;
+      font-size: var(--text-touch);
     }
   }
 </style>

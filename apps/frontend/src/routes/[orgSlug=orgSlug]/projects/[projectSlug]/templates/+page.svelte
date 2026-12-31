@@ -397,8 +397,8 @@
 	.tpl-title {
 		font-size: var(--text-title-3);
 		line-height: var(--lh-title-3);
-		font-weight: 700;
-		letter-spacing: -0.011em;
+		font-weight: var(--weight-semibold);
+		letter-spacing: var(--track-title-3);
 		color: var(--center-channel-color);
 		margin: 0;
 	}
@@ -422,7 +422,7 @@
 	.tpl-section-title {
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--text-default);
 		margin: 0;
 	}
@@ -488,7 +488,7 @@
 		corner-shape: var(--corner-capsule);
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		border: 1px solid var(--surface-border);
 		background: transparent;
 		color: var(--surface-muted);
@@ -577,7 +577,7 @@
 		white-space: nowrap;
 		font-size: var(--text-body);
 		line-height: var(--lh-body);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--center-channel-color);
 	}
 

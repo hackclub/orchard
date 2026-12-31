@@ -381,7 +381,7 @@
     --pad: var(--space-8);
     --name: var(--text-display);
     --name-lh: var(--lh-display);
-    --name-track: var(--text-display--letter-spacing);
+    --name-track: var(--track-display);
     --pip: var(--space-6);
     --stretch: var(--space-4);
     position: relative;
@@ -413,7 +413,7 @@
     --pad: var(--space-6);
     --name: var(--text-title-1);
     --name-lh: var(--lh-title-1);
-    --name-track: var(--text-title-1--letter-spacing);
+    --name-track: var(--track-title-1);
     min-height: 9rem;
   }
 
@@ -928,12 +928,12 @@
     .shelf {
       --name: var(--text-title-1);
       --name-lh: var(--lh-title-1);
-      --name-track: var(--text-title-1--letter-spacing);
+      --name-track: var(--track-title-1);
     }
     .shelf--banner {
       --name: var(--text-title-2);
       --name-lh: var(--lh-title-2);
-      --name-track: var(--text-title-2--letter-spacing);
+      --name-track: var(--track-title-2);
     }
   }
   @container spotlight (width < 20rem) {
@@ -941,7 +941,7 @@
       --pad: var(--card-pad);
       --name: var(--text-title-2);
       --name-lh: var(--lh-title-2);
-      --name-track: var(--text-title-2--letter-spacing);
+      --name-track: var(--track-title-2);
     }
     .copy--banner {
       grid-column: 1 / -1;

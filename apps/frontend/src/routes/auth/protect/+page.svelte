@@ -281,8 +281,8 @@
 
 	.protect-title {
 		font-size: var(--text-title-3);
-		font-weight: 600;
-		letter-spacing: -0.011em;
+		font-weight: var(--weight-semibold);
+		letter-spacing: var(--track-title-3);
 		color: var(--text-default);
 		margin: 0 0 var(--space-2);
 		line-height: 1.3;
@@ -301,7 +301,7 @@
 		--rond: var(--rond-ident);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		display: inline-block;
 		max-width: 100%;
 		overflow-x: clip;

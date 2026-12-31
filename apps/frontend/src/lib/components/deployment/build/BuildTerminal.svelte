@@ -365,7 +365,7 @@
 		overscroll-behavior: contain;
 		font-family: var(--font-mono);
 		font-size: var(--text-caption);
-		line-height: 1.25rem;
+		line-height: var(--lh-callout);
 		color: var(--console-text);
 		font-variant-ligatures: none;
 	}
@@ -608,7 +608,7 @@
 	}
 	code {
 		font-family: var(--font-mono);
-		font-size: 0.92em;
+		font-size: var(--text-code-inline);
 	}
 	.empty {
 		padding: var(--space-8) var(--space-4);

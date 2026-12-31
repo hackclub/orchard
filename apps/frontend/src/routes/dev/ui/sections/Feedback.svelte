@@ -135,7 +135,7 @@
 		color: var(--green-7);
 	}
 	.ink {
-		font-size: 0.8125rem;
+		font-size: var(--text-callout);
 		font-weight: var(--weight-medium);
 		color: var(--toast-ink);
 	}

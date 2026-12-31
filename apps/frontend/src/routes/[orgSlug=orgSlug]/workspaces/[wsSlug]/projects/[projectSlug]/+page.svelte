@@ -731,10 +731,10 @@
 		max-width: 100%;
 		font-size: var(--text-title-3);
 		line-height: var(--lh-title-3);
-		font-weight: 700;
+		font-weight: var(--weight-semibold);
 		color: var(--center-channel-color);
 		margin: 0;
-		letter-spacing: -0.011em;
+		letter-spacing: var(--track-title-3);
 	}
 
 	.pj-description {
@@ -778,7 +778,7 @@
 	}
 
 	.pj-stat-value {
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--center-channel-color);
 	}
 
@@ -803,7 +803,7 @@
 	.pj-section-title {
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--surface-muted);
 		margin: 0;
 	}
@@ -934,7 +934,7 @@
 		max-width: 100%;
 		font-size: var(--text-body);
 		line-height: var(--lh-body);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--center-channel-color);
 	}
 
@@ -976,7 +976,7 @@
 	.pj-deployment-status-badge {
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		text-transform: capitalize;
 		padding: var(--space-1) var(--space-3);
 		border-radius: var(--radius-pill);
@@ -1006,7 +1006,7 @@
 	.pj-deployment-build-badge {
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		padding: var(--space-1) var(--space-2);
 		border-radius: var(--radius-pill);
 		flex-shrink: 0;
@@ -1073,7 +1073,7 @@
 		color: var(--sidebar-text-active-border);
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
-		font-weight: 700;
+		font-weight: var(--weight-semibold);
 	}
 
 	.pj-member-info {
@@ -1086,7 +1086,7 @@
 	.pj-member-name {
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--center-channel-color);
 		white-space: nowrap;
 		overflow: hidden;
@@ -1105,7 +1105,7 @@
 	.pj-member-role {
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--surface-muted);
 		text-transform: capitalize;
 		flex-shrink: 0;

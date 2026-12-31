@@ -355,7 +355,7 @@
 	.nr-title {
 		font-size: var(--text-headline);
 		line-height: var(--lh-headline);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--text-default);
 		margin: 0;
 	}
@@ -437,7 +437,7 @@
 	.nr-section-title {
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--text-muted);
 		margin: 0 0 var(--space-3);
 	}
@@ -505,7 +505,7 @@
 	.nr-quick-label {
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--text-default);
 	}
 
@@ -593,7 +593,7 @@
 	.nr-tpl-name {
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--text-default);
 	}
 
@@ -609,7 +609,7 @@
 	.nr-tpl-badge {
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		padding: 1px var(--space-2);
 		border-radius: var(--radius-pill);
 		text-transform: capitalize;

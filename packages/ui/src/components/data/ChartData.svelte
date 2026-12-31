@@ -66,7 +66,7 @@
     color: var(--text-muted);
     font-size: var(--text-caption);
     font-variant-numeric: tabular-nums;
-    line-height: 1.5rem;
+    line-height: var(--lh-title-3);
     --rond: var(--rond-data);
   }
   .scroll {

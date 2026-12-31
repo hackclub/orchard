@@ -442,8 +442,8 @@
 	.tpl-title {
 		font-size: var(--text-title-3);
 		line-height: var(--lh-title-3);
-		font-weight: 700;
-		letter-spacing: -0.011em;
+		font-weight: var(--weight-semibold);
+		letter-spacing: var(--track-title-3);
 		color: var(--center-channel-color);
 		margin: 0;
 	}
@@ -477,7 +477,7 @@
 	}
 
 	.tpl-stat-value {
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--center-channel-color);
 	}
 
@@ -494,7 +494,7 @@
 	.tpl-section-title {
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--text-default);
 		margin: 0;
 	}
@@ -571,7 +571,7 @@
 		border-radius: var(--radius-pill);
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		border: 1px solid var(--surface-border);
 		background: transparent;
 		color: var(--surface-muted);
@@ -651,7 +651,7 @@
 	.tpl-card-name {
 		font-size: var(--text-body);
 		line-height: var(--lh-body);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--center-channel-color);
 	}
 
@@ -696,7 +696,7 @@
 	.tpl-card-badge {
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		padding: 2px var(--space-2);
 		border-radius: var(--radius-pill);
 		text-transform: capitalize;

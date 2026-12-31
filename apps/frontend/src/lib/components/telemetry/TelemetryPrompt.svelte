@@ -110,8 +110,8 @@
 	}
 	.tp-title {
 		font-size: var(--text-title-2);
-		font-weight: 650;
-		letter-spacing: -0.011em;
+		font-weight: var(--weight-semibold);
+		letter-spacing: var(--track-title-2);
 		line-height: 1.15;
 		color: var(--text-default);
 	}
@@ -157,7 +157,7 @@
 		font: inherit;
 		font-variation-settings: 'ROND' var(--rond);
 		font-size: var(--text-caption);
-		font-weight: 500;
+		font-weight: var(--weight-medium);
 		color: var(--text-link);
 		text-decoration: underline;
 		text-underline-offset: 2px;

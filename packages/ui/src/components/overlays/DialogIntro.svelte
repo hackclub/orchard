@@ -94,7 +94,7 @@
   }
   .desc :global(code) {
     font-family: var(--font-mono);
-    font-size: 0.92em;
+    font-size: var(--text-code-inline);
     color: var(--material-text, var(--text-default));
   }
 </style>

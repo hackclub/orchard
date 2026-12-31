@@ -182,7 +182,7 @@
     font-size: var(--text-headline);
     line-height: var(--lh-headline);
     font-weight: var(--weight-semibold);
-    letter-spacing: -0.006em;
+    letter-spacing: var(--track-headline);
   }
   .detail {
     color: var(--text-muted);

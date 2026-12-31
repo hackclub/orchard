@@ -10,7 +10,7 @@
 	corner-shape: var(--corner-capsule);
 	font-size: var(--text-caption);
 	line-height: var(--lh-caption);
-	font-weight: 600;
+	font-weight: var(--weight-semibold);
 	color: var(--text-muted);
 	background: transparent;
 	transition:
@@ -60,9 +60,9 @@
 .job-form-section-name {
 	font-size: var(--text-callout);
 	line-height: var(--lh-callout);
-	font-weight: 600;
+	font-weight: var(--weight-semibold);
 	color: var(--text-default);
-	letter-spacing: -0.01em;
+	letter-spacing: var(--track-callout);
 }
 
 .job-form-section-sub {

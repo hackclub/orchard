@@ -139,9 +139,9 @@
     corner-shape: var(--corner-capsule);
     font: inherit;
     font-variation-settings: 'ROND' var(--rond);
-    font-size: var(--text-headline);
-    font-weight: var(--weight-semibold);
-    letter-spacing: var(--text-headline--letter-spacing);
+    font-size: var(--text-button);
+    font-weight: var(--wt-button);
+    letter-spacing: var(--track-button);
     line-height: 1;
     white-space: nowrap;
     text-decoration: none;
@@ -150,12 +150,12 @@
     isolation: isolate;
   }
   .button--sm {
-    font-size: var(--text-callout);
-    letter-spacing: var(--text-callout--letter-spacing);
+    font-size: var(--text-button-sm);
+    letter-spacing: var(--track-button-sm);
   }
   .button--lg {
-    font-size: var(--text-title-3);
-    letter-spacing: var(--text-title-3--letter-spacing);
+    font-size: var(--text-button-lg);
+    letter-spacing: var(--track-button-lg);
   }
   .button--lead {
     padding-inline-start: var(--ctl-pad-icon);

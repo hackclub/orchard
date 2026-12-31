@@ -21,7 +21,7 @@
 
 .modal-desc strong {
 	color: var(--error-text-color);
-	font-weight: 600;
+	font-weight: var(--weight-semibold);
 }
 
 .modal-progress-wrapper {

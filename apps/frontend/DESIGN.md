@@ -110,10 +110,12 @@ callout|caption|micro`, `rounded-control|card|panel`.
 
 ## Typeface
 
-Allo (Josh Puckett, SIL OFL, `src/lib/assets/fonts/Allo/`) is one variable font with three
+Allo (Josh Puckett, SIL OFL, `packages/ui/src/tokens/fonts/Allo/`) is one variable font with three
 axes: weight 100 to 900, roundness `ROND` 0 to 100, and optical size, which follows the
 font size by itself. The obliques are separate static files, one per weight, loaded only
-when italic text renders. The living reference is `/dev/ui#typeface`.
+when italic text renders. The living reference is `/dev/ui#typeface`. Sizes, weights and tracking come
+from the role tokens in `packages/ui/DESIGN.md`; why each was chosen is in
+`packages/ui/research/typography.md`.
 
 **Roundness carries the role.** Every element reads `--rond`, and one global rule in
 `app.css` turns it into `font-variation-settings: 'ROND' var(--rond)`. Set a role on the
@@ -650,6 +652,10 @@ normalising it against Plus Jakarta Sans, whose x-height is within 2% of Allo's.
 overrides and a heavy size reduction because its advance widths are half again as wide
 as the default.
 
+**No jump.** `hooks.server.ts` puts the library's `fontGate()` in the page: the first paint waits up to a
+second for the chosen font, and a later one keeps the matched fallback until the next page. Tracking
+is tuned to Allo's optical size, so every other typeface gets its own in `fonts.ts`.
+
 **No flash.** `applyTheme` caches the generated custom-property text for both schemes in
 `localStorage['orchard-theme-boot']`; the inline script in `app.html` injects it before
 first paint and the store removes that style element once it owns the values.
@@ -672,8 +678,9 @@ first paint and the store removes that style element once it owns the values.
 | `rawSpacing`      | A padding, margin, gap or Tailwind spacing class off the spacing tokens                                                                                                                                                                                                                                                                                                          |
 | `rawSizes`        | A control height written as a length instead of a `--control-*` token                                                                                                                                                                                                                                                                                                            |
 | `rawDurations`    | A transition or animation time or easing that isn't a motion token                                                                                                                                                                                                                                                                                                               |
+| `rawType`         | A font size, weight or tracking written as a number, or a stock Tailwind class such as `text-sm`, `font-bold` or `tracking-tight`                                                                                                                                                                                                                                                |
 
-The last four have a second test, `src/lib/design/raw-styles.test.ts`, that allows none in orchard's
+The last five have a second test, `src/lib/design/raw-styles.test.ts`, that allows none in orchard's
 own styles whatever the baseline says. These pass:
 
 - 1px and 2px hairlines

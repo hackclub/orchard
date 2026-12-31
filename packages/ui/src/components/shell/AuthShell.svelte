@@ -199,10 +199,10 @@
   .headline {
     --rond: var(--rond-hero);
     margin: 0;
-    font-size: clamp(1.75rem, 2.7vw, 2.625rem);
+    font-size: clamp(calc(var(--text-display) * 0.875), 2.7vw, calc(var(--text-display) * 1.3125));
     line-height: 1.18;
     font-weight: var(--weight-medium);
-    letter-spacing: -0.014em;
+    letter-spacing: var(--track-display);
     text-wrap: balance;
     text-box: trim-both cap alphabetic;
   }

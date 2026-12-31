@@ -1,6 +1,8 @@
-import { readFileSync } from 'node:fs';
+import { globSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { rawStyles } from '../../../apps/frontend/scripts/design-scan.mjs';
 import { CORNER, TILE_RATIO, cornerRadius, tileRadius } from '../src/tokens/corner';
 import { contrastOver, hexToOklch, oklch } from '../src/tokens/color';
 import { composePalette, type SimpleThemeColors } from '../src/tokens/generate';
@@ -25,6 +27,7 @@ import { mediaRules, parseRules, readToken, resolve, scopeVars } from './css';
 
 type Vars = Record<string, string>;
 
+const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const written = readFileSync(join(import.meta.dirname, '../docs/rules.md'), 'utf8');
 const rule = (id: string) => written.split('\n').find((line) => line.startsWith(`- **${id}**`))!;
 
@@ -440,6 +443,7 @@ describe('type rules', () => {
     headline: 15,
     body: 14,
     callout: 13,
+    subhead: 13,
     footnote: 12,
     caption: 12,
     micro: 11
@@ -473,7 +477,64 @@ describe('type rules', () => {
     const theme = readToken('theme.css');
     for (const name of names) {
       expect(theme).toContain(`--text-${name}: ${shipped[`--text-${name}`]};`);
-      expect(theme).toContain(`--text-${name}--line-height: ${shipped[`--lh-${name}`]};`);
+      expect(theme).toContain(`--text-${name}--line-height: var(--lh-${name});`);
+    }
+  });
+
+  const semantic = parseRules(readToken('semantic.css'));
+  const regular = scopeVars(semantic, ':root');
+  const compact = { ...regular, ...scopeVars(semantic, "[data-density='compact']") };
+  const number = (name: string, vars: Record<string, string>) =>
+    parseFloat(resolve(`var(${name})`, vars));
+  const FITTED = [
+    'packages/ui/src/components/shell/SetupScene.svelte: font-size: 96px',
+    'packages/ui/src/components/shell/SetupScene.svelte: letter-spacing: -0.05em',
+    'packages/ui/src/components/shell/SpotlightSearch.svelte: font-size: 1em'
+  ];
+  const STEPS = [
+    'display',
+    'title-1',
+    'title-2',
+    'title-3',
+    'headline',
+    'body',
+    'callout',
+    'footnote',
+    'micro'
+  ];
+
+  it('R-TYPE-7: no size, weight or tracking is a number', () => {
+    const files = globSync(
+      ['packages/ui/src/**/*.{svelte,css}', 'apps/ui-docs/src/**/*.{svelte,css}'],
+      {
+        cwd: ROOT
+      }
+    ).filter((file) => !file.startsWith('packages/ui/src/tokens/'));
+    expect(files.length).toBeGreaterThan(200);
+    const found = files.flatMap((file) =>
+      rawStyles(readFileSync(ROOT + file, 'utf8'), file)
+        .filter((raw) => raw.key === 'rawType')
+        .map((raw) => `${file}: ${raw.prop}: ${raw.value}`)
+    );
+    expect(found.sort()).toEqual(FITTED);
+  });
+
+  it('R-TYPE-8: tracking tightens as the size grows', () => {
+    for (const vars of [regular, compact]) {
+      const tracks = STEPS.map((step) => number(`--track-${step}`, vars));
+      expect(tracks).toEqual([...tracks].sort((a, b) => a - b));
+      expect(tracks[0]).toBeLessThan(0);
+    }
+  });
+
+  it('R-TYPE-9: compact is one step down, and never under 11px', () => {
+    for (const step of STEPS) {
+      const size = number(`--text-${step}`, compact) * 16;
+      const ratio = number(`--lh-${step}`, compact) / number(`--text-${step}`, compact);
+      expect(size, step).toBeGreaterThanOrEqual(11);
+      if (step !== 'micro') expect(size, step).toBeLessThan(number(`--text-${step}`, regular) * 16);
+      expect(ratio, step).toBeGreaterThanOrEqual(1.3);
+      expect(ratio, step).toBeLessThanOrEqual(1.55);
     }
   });
 });

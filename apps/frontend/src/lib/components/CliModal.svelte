@@ -110,7 +110,7 @@
 	.cli-heading {
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--text-faint);
 		margin-bottom: var(--space-2);
 	}
@@ -134,7 +134,7 @@
 	.cli-label {
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--text-fg);
 	}
 	.cli-copy {

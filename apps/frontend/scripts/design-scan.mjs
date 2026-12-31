@@ -64,7 +64,7 @@ function markup(content) {
 		.replace(/<style\b[\s\S]*?<\/style>/g, '');
 }
 
-export const STYLE_KEYS = ['rawRadii', 'rawSpacing', 'rawSizes', 'rawDurations'];
+export const STYLE_KEYS = ['rawRadii', 'rawSpacing', 'rawSizes', 'rawDurations', 'rawType'];
 
 const RADIUS_PROP = /^(?:border(?:-\w+)*-radius|--(?:[\w-]*-)?(?:r|radius))$/;
 const CAPSULE = /var\(--radius-(?:mark|control|switch|strip)(?:-\w+)?\)/;
@@ -73,6 +73,9 @@ const SPACING_PROP =
 const SIZE_PROP = /^(?:min-)?(?:height|block-size)$/;
 const DURATION_PROP =
 	/^(?:transition|animation)(?:-(?:duration|delay|timing-function|property))?$|^--[\w-]*-(?:dur|duration|delay)$/;
+const TYPE_PROP = /^(?:font|font-size|font-weight|letter-spacing)$/;
+const TYPE_CLASS =
+	/(?<![\w-])(?:text-(?:xs|sm|base|lg|[2-9]?xl|\[(?:length:)?[\d.]+(?:px|rem|em)\])|font-(?:thin|extralight|light|bold|extrabold|black|\[\d+\])|tracking-(?:tighter|tight|wide|wider|widest|\[[^\]]+\]))(?![\w-])/g;
 const LENGTH = /(?<![\w.#-])-?(?:\d+\.?\d*|\.\d+)(?:rem|px|em|ch|vw|vh|vmin|vmax)\b/g;
 const TIME = /(?<![\w.-])-?(?:\d+\.?\d*|\.\d+)m?s\b/g;
 const EASING =
@@ -223,6 +226,11 @@ function rawSize(value, rule) {
 	return CONTROL_HEIGHTS.has(Number(literal[1]) * (literal[2] === 'rem' ? 16 : 1));
 }
 
+function rawType(prop, value) {
+	if (prop === 'font-weight') return /^\d+$/.test(value);
+	return literals(value, LENGTH).length > 0 && !/var\(--|cq[a-z]+\b/.test(value);
+}
+
 function rawDuration(prop, value) {
 	return value
 		.split(/,(?![^(]*\))/)
@@ -239,6 +247,7 @@ export function rawDeclarations(css, wrappers = []) {
 			if (SPACING_PROP.test(prop)) {
 				return offGrid(value).length ? found('rawSpacing') : [];
 			}
+			if (TYPE_PROP.test(prop)) return rawType(prop, value) ? found('rawType') : [];
 			if (SIZE_PROP.test(prop)) return rawSize(value, rule) ? found('rawSizes') : [];
 			if (DURATION_PROP.test(prop)) return rawDuration(prop, value) ? found('rawDurations') : [];
 			return [];
@@ -331,6 +340,7 @@ export function rawStyles(content, file = '') {
 				.filter((match) => badClass(match[1]))
 				.map(([text]) => text)
 		),
+		...listed('rawType', (css ? classes : classTexts(classes)).match(TYPE_CLASS) ?? []),
 		...listed('rawDurations', [
 			...(classes.match(MOTION_CLASS) ?? []),
 			...(classes.match(MOTION_PARAM) ?? [])

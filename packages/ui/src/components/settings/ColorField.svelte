@@ -198,7 +198,7 @@
   }
   @media (pointer: coarse) {
     .hex {
-      font-size: 1rem;
+      font-size: var(--text-touch);
     }
   }
   @media (max-width: 640px) {

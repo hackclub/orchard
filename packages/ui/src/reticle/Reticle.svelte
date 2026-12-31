@@ -309,7 +309,7 @@
     color: var(--bg-app);
     font-family: var(--font-mono);
     font-size: var(--text-micro);
-    line-height: 1rem;
+    line-height: var(--lh-micro);
     white-space: pre;
   }
   .tag--flag {

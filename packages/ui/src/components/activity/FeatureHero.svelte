@@ -148,7 +148,7 @@
     font-size: var(--text-display);
     line-height: var(--lh-display);
     font-weight: var(--weight-semibold);
-    letter-spacing: -0.014em;
+    letter-spacing: var(--track-display);
     text-wrap: balance;
   }
   .description {

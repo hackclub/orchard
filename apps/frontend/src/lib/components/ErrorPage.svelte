@@ -182,7 +182,7 @@
 
 	.nf-title {
 		font-size: var(--text-title-3);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--text-default);
 		margin-bottom: var(--space-6);
 		line-height: 1.5;

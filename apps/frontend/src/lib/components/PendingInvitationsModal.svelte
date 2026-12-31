@@ -135,7 +135,7 @@
 				>
 					<Icon icon={LogOut} box={48} style="color: var(--status-warning);" />
 				</div>
-				<h2 class="text-xl font-semibold" style="color: var(--text-default);">
+				<h2 class="text-title-2 font-semibold" style="color: var(--text-default);">
 					No organization access
 				</h2>
 				<p class="mt-2" style="color: var(--text-muted);">
@@ -159,7 +159,7 @@
 				</div>
 				<div>
 					<h2 class="font-semibold" style="color: var(--text-default);">Pending invitations</h2>
-					<p class="text-sm" style="color: var(--text-muted);">
+					<p class="text-body" style="color: var(--text-muted);">
 						{invitations.length} organization{invitations.length === 1 ? '' : 's'} want you to join
 					</p>
 				</div>
@@ -195,7 +195,7 @@
 										<Badge tone={getRoleTone(invitation.role)}>{invitation.role}</Badge>
 									</span>
 								</div>
-								<p class="mt-1 text-sm" style="color: var(--text-muted);">
+								<p class="mt-1 text-body" style="color: var(--text-muted);">
 									Invited by {pendingInvitations.getInviterName(invitation.inviter)}
 								</p>
 								<div class="mt-3 flex gap-2">

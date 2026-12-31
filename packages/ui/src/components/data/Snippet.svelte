@@ -75,7 +75,7 @@
     font-family: var(--font-mono);
     font-size: var(--code-size);
     font-variant-ligatures: none;
-    line-height: 1.25rem;
+    line-height: var(--lh-callout);
     white-space: pre;
   }
   .snippet--wrap .scroll {

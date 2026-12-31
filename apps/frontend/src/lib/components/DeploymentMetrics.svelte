@@ -1397,7 +1397,7 @@
 		display: inline-flex;
 		align-items: center;
 		gap: var(--gap-related);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		font-size: var(--text-headline);
 		line-height: var(--lh-headline);
 		color: var(--text-default);
@@ -1411,7 +1411,7 @@
 		border-radius: var(--radius-pill);
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 	}
 	.metrics-badge--live {
 		background-color: var(--status-success-bg);
@@ -1527,11 +1527,11 @@
 	.metrics-card-now {
 		font-variant-numeric: tabular-nums;
 		--rond: var(--rond-data);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		font-size: var(--text-title-3);
 		line-height: var(--lh-title-3);
 		color: var(--accent);
-		letter-spacing: -0.01em;
+		letter-spacing: var(--track-title-3);
 	}
 
 	.metrics-card-chart {
@@ -1604,7 +1604,7 @@
 		--rond: var(--rond-data);
 		font-size: var(--text-callout);
 		line-height: var(--lh-callout);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--text-primary, inherit);
 	}
 
@@ -1736,7 +1736,7 @@
 		display: inline-flex;
 		align-items: center;
 		gap: var(--gap-related);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		font-variant-numeric: tabular-nums;
 		--rond: var(--rond-data);
 	}
@@ -1772,7 +1772,7 @@
 		flex: 1;
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--text-muted, rgba(140, 140, 150, 0.95));
 		white-space: nowrap;
 		overflow: hidden;
@@ -1781,10 +1781,10 @@
 	.mtx-cell-now {
 		font-size: var(--text-body);
 		line-height: var(--lh-body);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		font-variant-numeric: tabular-nums;
 		--rond: var(--rond-data);
-		letter-spacing: -0.01em;
+		letter-spacing: var(--track-body);
 		color: var(--text-primary, inherit);
 	}
 	.mtx-cell-chart {
@@ -1804,7 +1804,7 @@
 		padding-top: var(--space-1);
 	}
 	.mtx-cell-foot b {
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--text-primary, inherit);
 	}
 
@@ -1835,16 +1835,16 @@
 		gap: var(--gap-related);
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--text-muted, rgba(140, 140, 150, 0.95));
 	}
 	.mtx-band-now {
 		font-size: var(--text-title-3);
 		line-height: var(--lh-title-3);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		font-variant-numeric: tabular-nums;
 		--rond: var(--rond-data);
-		letter-spacing: -0.015em;
+		letter-spacing: var(--track-title-3);
 		color: var(--text-primary, inherit);
 	}
 	.mtx-band-stats {
@@ -1906,7 +1906,7 @@
 		padding: 0;
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--accent);
 		cursor: pointer;
 	}

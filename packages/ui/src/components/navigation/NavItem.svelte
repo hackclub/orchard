@@ -81,9 +81,9 @@
     color: var(--material-text, var(--text-default));
     font: inherit;
     font-variation-settings: 'ROND' var(--rond);
-    font-size: var(--text-body);
-    font-weight: var(--weight-medium);
-    letter-spacing: -0.006em;
+    font-size: var(--text-nav);
+    font-weight: var(--wt-nav);
+    letter-spacing: var(--track-nav);
     text-align: left;
     text-decoration: none;
     cursor: pointer;

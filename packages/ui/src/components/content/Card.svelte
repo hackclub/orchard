@@ -213,7 +213,7 @@
     line-clamp: 3;
     font-size: var(--text-headline);
     line-height: var(--lh-headline);
-    letter-spacing: -0.006em;
+    letter-spacing: var(--track-headline);
     font-weight: var(--weight-semibold);
     color: var(--text-default);
   }

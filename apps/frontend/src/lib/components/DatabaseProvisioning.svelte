@@ -495,7 +495,7 @@
 		margin: 0;
 		font-size: var(--text-title-3);
 		line-height: var(--lh-title-3);
-		font-weight: 700;
+		font-weight: var(--weight-semibold);
 		color: var(--text-default);
 		overflow-x: clip;
 		text-overflow: ellipsis;
@@ -612,7 +612,7 @@
 	.prov-step-label {
 		font-size: var(--text-callout);
 		line-height: var(--lh-callout);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--text-default);
 	}
 
@@ -682,7 +682,7 @@
 	}
 
 	.prov-panel-title {
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 	}
 
 	.prov-panel-sub {
@@ -701,7 +701,7 @@
 	.prov-pill {
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		padding: 2px var(--space-2);
 		border-radius: var(--radius-pill);
 	}
@@ -779,7 +779,7 @@
 	.prov-warn-title {
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--text-default);
 	}
 
@@ -799,7 +799,7 @@
 		border-radius: var(--radius-pill);
 		background-color: color-mix(in srgb, var(--away-indicator) 18%, transparent);
 		color: var(--away-indicator);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 	}
 
 	.prov-warn-time {
@@ -834,7 +834,7 @@
 		margin-top: var(--space-2);
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		padding: 2px var(--space-2);
 		border-radius: var(--radius-mark);
 		corner-shape: var(--corner-capsule);

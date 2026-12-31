@@ -451,7 +451,7 @@
 
 	.move-summary-head {
 		font-size: var(--text-caption);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--text-muted);
 	}
 

@@ -315,7 +315,7 @@
 							{#if isDanglingLink(entry)}<span class="missing">missing</span>{/if}
 						{/if}
 						{#if mount}
-							<span class="mount-badge px-3 py-1 text-xs font-semibold tracking-[0.02em]"
+							<span class="mount-badge px-3 py-1 text-caption font-semibold"
 								><Badge>{mountLabel(mount.type)}</Badge></span
 							>
 						{/if}

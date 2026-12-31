@@ -200,10 +200,10 @@
 
 	.nw-title {
 		font-size: var(--text-title-3);
-		font-weight: 700;
+		font-weight: var(--weight-semibold);
 		color: var(--center-channel-color);
 		margin: 0;
-		letter-spacing: -0.011em;
+		letter-spacing: var(--track-title-3);
 		line-height: 1.2;
 	}
 
@@ -243,7 +243,7 @@
 	.nw-label {
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--surface-muted);
 		display: flex;
 		align-items: center;
@@ -253,7 +253,7 @@
 	.nw-optional {
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
-		font-weight: 400;
+		font-weight: var(--weight-regular);
 		color: color-mix(in srgb, var(--surface-muted) 60%, transparent);
 	}
 
@@ -318,7 +318,7 @@
 	.nw-preview-label {
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--surface-muted);
 		white-space: nowrap;
 	}

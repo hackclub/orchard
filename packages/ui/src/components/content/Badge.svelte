@@ -26,10 +26,10 @@
     padding: 0 var(--gap-control-sm);
     border-radius: var(--radius-mark);
     corner-shape: var(--corner-capsule);
-    font-size: var(--text-micro);
-    letter-spacing: 0.01em;
-    font-weight: var(--weight-medium);
-    line-height: var(--lh-micro);
+    font-size: var(--text-badge);
+    letter-spacing: var(--track-badge);
+    font-weight: var(--wt-badge);
+    line-height: var(--lh-badge);
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
     --rond: var(--rond-data);

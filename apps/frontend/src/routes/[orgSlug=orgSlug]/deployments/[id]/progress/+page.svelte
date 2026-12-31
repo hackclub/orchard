@@ -196,7 +196,7 @@
 	<div class="progress-content page-measure [--page-w:42rem] px-(--page-gutter) py-12">
 		<button
 			onclick={() => window.history.back()}
-			class="back-link mb-8 inline-flex items-center gap-2 text-sm cursor-pointer"
+			class="back-link mb-8 inline-flex items-center gap-2 text-body cursor-pointer"
 		>
 			<Icon icon={ArrowLeft} text="body" />
 			<span>Back to project</span>
@@ -219,7 +219,7 @@
 						{headline}
 					</h1>
 					{#if deployment.githubRepo}
-						<div class="mt-2 flex items-center justify-center gap-2 text-sm text-muted">
+						<div class="mt-2 flex items-center justify-center gap-2 text-body text-muted">
 							<span
 								class="type-ident min-w-0 truncate"
 								{@attach tip(() => deployment?.githubBranch)}>{deployment.githubBranch}</span
@@ -247,7 +247,7 @@
 								href={liveUrl}
 								target="_blank"
 								rel="noopener noreferrer"
-								class="progress-url inline-flex min-w-0 max-w-full items-center gap-2 type-ident text-sm"
+								class="progress-url inline-flex min-w-0 max-w-full items-center gap-2 type-ident text-body"
 								{@attach tip(() => liveUrl.replace('https://', ''))}
 							>
 								<span class="min-w-0 truncate">{liveUrl.replace('https://', '')}</span>
@@ -297,7 +297,7 @@
 			</Card>
 
 			{#if canCancel}
-				<div class="mt-6 text-center text-sm text-muted">
+				<div class="mt-6 text-center text-body text-muted">
 					<p>Orchard redirects you when the app is ready.</p>
 				</div>
 			{/if}
@@ -322,8 +322,8 @@
 		gap: var(--gap-row);
 		font-size: var(--text-title-2);
 		line-height: var(--lh-title-2);
-		font-weight: 700;
-		letter-spacing: -0.01em;
+		font-weight: var(--weight-semibold);
+		letter-spacing: var(--track-title-2);
 		max-width: 100%;
 		overflow-wrap: anywhere;
 	}

@@ -186,7 +186,7 @@
 		<div class="flex justify-center py-12">
 			<div class="text-center">
 				<Icon icon={Loader2} box={64} class="mx-auto animate-spin text-primary-600" />
-				<p class="mt-2 text-sm text-muted">Loading pod details…</p>
+				<p class="mt-2 text-body text-muted">Loading pod details…</p>
 			</div>
 		</div>
 	{:else if pod}
@@ -366,7 +366,7 @@
 	.pod-container-name {
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--text-default);
 		flex-shrink: 0;
 	}

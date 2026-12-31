@@ -226,9 +226,9 @@
 	}
 	.weight-sample {
 		color: var(--text-default);
-		font-size: 2.5rem;
+		font-size: var(--text-display);
 		line-height: 1;
-		letter-spacing: -0.011em;
+		letter-spacing: var(--track-display);
 	}
 	.counter {
 		color: var(--text-default);

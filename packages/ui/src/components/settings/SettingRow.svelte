@@ -59,7 +59,7 @@
   }
   .hint :global(code) {
     font-family: var(--font-mono);
-    font-size: 0.95em;
+    font-size: var(--text-code-inline);
     line-height: 1;
     color: var(--text-default);
   }

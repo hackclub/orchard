@@ -19,6 +19,7 @@ export const FOUNDATIONS = [
   '/',
   '/rules',
   '/tokens',
+  '/foundations/typography',
   '/corners',
   '/motion',
   '/materials',

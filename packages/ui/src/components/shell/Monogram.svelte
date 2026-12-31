@@ -32,7 +32,7 @@
     line-height: 1;
   }
   .mono--sm {
-    font-size: 0.625rem;
+    font-size: var(--text-micro);
   }
   .mono--lg {
     width: var(--tile-md);

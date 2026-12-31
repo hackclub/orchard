@@ -213,7 +213,7 @@
 <Shell active="jobs">
   <div class="mx-auto w-full max-w-[62rem] px-6 pt-8 pb-16">
     <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <h1 class="text-title-2 font-bold text-fg">Jobs</h1>
+      <h1 class="text-title-2 font-semibold text-fg">Jobs</h1>
       <div class="flex items-center gap-2.5">
         {#if view !== 'loading' && view !== 'error' && projects.length > 1}
           <Dropdown

@@ -16,10 +16,10 @@
 
 	const dims = $derived(
 		size === 'sm'
-			? { w: 160, h: 110, r: 60, sw: 12, fs: 18, fsSub: 11 }
+			? { w: 160, h: 110, r: 60, sw: 12, text: 'title-3', sub: 'micro' }
 			: size === 'lg'
-				? { w: 280, h: 180, r: 110, sw: 20, fs: 32, fsSub: 14 }
-				: { w: 220, h: 140, r: 84, sw: 16, fs: 24, fsSub: 12 }
+				? { w: 280, h: 180, r: 110, sw: 20, text: 'display', sub: 'body' }
+				: { w: 220, h: 140, r: 84, sw: 16, text: 'title-1', sub: 'footnote' }
 	);
 
 	const cx = $derived(dims.w / 2);
@@ -113,7 +113,7 @@
 		{/if}
 	</svg>
 
-	<div class="speedo-readout" style="font-size: {dims.fs}px;">
+	<div class="speedo-readout" style="font-size: var(--text-{dims.text});">
 		{#if isUnlimited}
 			<Icon icon={InfinityIcon} weight="semibold" class="speedo-infinity" />
 		{:else}
@@ -123,7 +123,7 @@
 
 	<div class="speedo-meta">
 		<p class="speedo-label">{label}</p>
-		<p class="speedo-values" style="font-size: {dims.fsSub}px;">
+		<p class="speedo-values" style="font-size: var(--text-{dims.sub});">
 			{#if isUnlimited}
 				<span class="speedo-strong">{formatValue(value)} used</span>
 				<span class="speedo-muted">· Unlimited</span>
@@ -178,9 +178,9 @@
 		left: 0;
 		right: 0;
 		text-align: center;
-		font-weight: 700;
+		font-weight: var(--weight-semibold);
 		color: var(--text-default);
-		letter-spacing: -0.011em;
+		letter-spacing: var(--track-title-1);
 		pointer-events: none;
 	}
 	.speedo-pct {
@@ -205,13 +205,13 @@
 	.speedo-label {
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--text-muted);
 		margin: 0;
 	}
 	.speedo-values {
 		margin: 2px 0 0;
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--text-default);
 	}
 	.speedo-strong {
@@ -220,7 +220,7 @@
 	}
 	.speedo-muted {
 		color: var(--text-muted);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 	}
 	.speedo-caption {
 		font-size: var(--text-micro);

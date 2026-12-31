@@ -95,8 +95,12 @@
 				stroke-width={thickness}
 			/>
 			{#if total <= 0}
-				<text x={cx} y={cy + 4} text-anchor="middle" font-size="11" fill="var(--text-muted)"
-					>No data</text
+				<text
+					x={cx}
+					y={cy + 4}
+					text-anchor="middle"
+					font-size="var(--text-micro)"
+					fill="var(--text-muted)">No data</text
 				>
 			{:else}
 				<g transform="rotate(-90 {cx} {cy})">
@@ -170,9 +174,9 @@
 	.donut-center-label {
 		font-size: var(--text-headline);
 		line-height: var(--lh-headline);
-		font-weight: 700;
+		font-weight: var(--weight-semibold);
 		color: var(--text-default);
-		letter-spacing: -0.01em;
+		letter-spacing: var(--track-headline);
 	}
 	.donut-center-caption {
 		font-size: var(--text-micro);
@@ -211,7 +215,7 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 	}
 	.donut-legend-value {
 		display: inline-flex;
@@ -221,7 +225,7 @@
 	.donut-legend-amount {
 		font-variant-numeric: tabular-nums;
 		--rond: var(--rond-data);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 	}
 	.donut-legend-pct {
 		font-size: var(--text-micro);

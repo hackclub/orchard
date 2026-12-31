@@ -226,7 +226,7 @@
 		display: flex;
 		align-items: center;
 		gap: var(--gap-related);
-		font-size: 0.8125rem;
+		font-size: var(--text-callout);
 		color: var(--text-faint);
 	}
 </style>

@@ -138,7 +138,7 @@
 	}
 	.layer--dots {
 		color: var(--text-faint);
-		letter-spacing: 0.08em;
+		letter-spacing: var(--track-caps);
 		user-select: none;
 		opacity: 0;
 		transform: translateY(0.25rem);

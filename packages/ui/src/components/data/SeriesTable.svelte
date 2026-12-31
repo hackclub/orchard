@@ -244,7 +244,7 @@
   td {
     padding: var(--space-1) 0 var(--space-1) var(--space-4);
     border-top: 1px solid var(--border-default);
-    line-height: 1.5rem;
+    line-height: var(--lh-title-3);
     vertical-align: top;
   }
   thead th {

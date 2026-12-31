@@ -243,7 +243,7 @@
 	}
 	.step code {
 		font-family: var(--font-mono);
-		font-size: 0.95em;
+		font-size: var(--text-code-inline);
 		color: var(--text-default);
 	}
 	.step a {

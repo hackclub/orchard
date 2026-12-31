@@ -150,6 +150,6 @@
 <style>
 	.gh-slug {
 		color: var(--setup-crimson);
-		font-weight: 500;
+		font-weight: var(--weight-medium);
 	}
 </style>

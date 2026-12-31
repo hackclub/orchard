@@ -1,9 +1,37 @@
 @font-face {
   font-family: 'Allo Fallback';
-  src: local('Arial'), local('Liberation Sans'), local('Arimo'), local('Helvetica');
-  size-adjust: 93%;
-  ascent-override: 104.3%;
-  descent-override: 25.8%;
+  src:
+    local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans'),
+    local('Arimo'), local('Arimo Regular'), local('Helvetica'), local('NimbusSans-Regular');
+  font-weight: 100 499;
+  size-adjust: 105%;
+  ascent-override: 92.3%;
+  descent-override: 23%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Allo Fallback';
+  src:
+    local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans'),
+    local('Arimo'), local('Arimo Regular'), local('Helvetica'), local('NimbusSans-Regular');
+  font-weight: 500 599;
+  size-adjust: 106%;
+  ascent-override: 91.4%;
+  descent-override: 22.8%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Allo Fallback';
+  src:
+    local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'),
+    local('LiberationSans-Bold'), local('Arimo Bold'), local('Arimo-Bold'), local('Helvetica Bold'),
+    local('Helvetica-Bold'), local('NimbusSans-Bold');
+  font-weight: 600 900;
+  size-adjust: 100%;
+  ascent-override: 96.9%;
+  descent-override: 24.1%;
   line-gap-override: 0%;
 }
 
@@ -18,8 +46,37 @@
 
 @font-face {
   font-family: 'Allo';
+  src: url('./fonts/Allo/Allo-Core.woff2') format('woff2');
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+20-7E, U+A0, U+B0-B1, U+B7, U+D7, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026,
+    U+2190-2193, U+21B5, U+2212, U+2318, U+2325;
+}
+
+@font-face {
+  font-family: 'Allo';
+  src: url('./fonts/Allo/Allo-Extended.woff2') format('woff2');
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+A1-AF, U+B2-B6, U+B8-D6, U+D8-148, U+14A-17F, U+192, U+1A0-1A1, U+1AF-1B0, U+218-21B, U+237,
+    U+2BC, U+2C4-2C5, U+2DD, U+2E2, U+2EE, U+300-304, U+306-30A, U+30C, U+31B, U+323, U+327-328,
+    U+1E24-1E25, U+1E36-1E37, U+1E80-1E85, U+1E9E, U+1EA0-1EF9, U+2002-2003, U+2007-200B,
+    U+2010-2012, U+201A, U+201E, U+2020-2021, U+202F-2030, U+2032-2033, U+2039-203A, U+2044, U+20A1,
+    U+20A6, U+20A9-20AE, U+20B1-20B2, U+20B4-20B5, U+20B8-20BA, U+20BC-20C0, U+2103, U+2109, U+2116,
+    U+2122, U+2194-2199, U+21A9, U+21BA-21BB, U+21D0, U+21D2, U+21D4, U+21E5, U+21E7, U+221E,
+    U+2248, U+2260, U+2264-2265, U+22EF, U+2303-2304, U+2315, U+2326, U+232B, U+238B, U+23CE,
+    U+2423, U+25A0-25A1, U+25B2, U+25B4, U+25B6, U+25B8, U+25BC, U+25BE, U+25C0, U+25C2, U+25C6,
+    U+25CB, U+25CF, U+2605, U+2665, U+26A0, U+2713, U+2715, U+2717, U+276E-276F;
+}
+
+@font-face {
+  font-family: 'Allo';
   src: url('./fonts/Allo/Allo-Variable.woff2') format('woff2');
-  font-weight: 100 900;
+  font-weight: 100 399;
   font-style: normal;
   font-display: swap;
 }
