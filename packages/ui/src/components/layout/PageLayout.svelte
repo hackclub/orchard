@@ -46,10 +46,7 @@
     --row-table: 2rem;
     --row-list: 2.25rem;
     --row-list-lg: 3rem;
-    --card-pad: max(
-      var(--space-3),
-      round(up, calc(var(--radius-card) * 0.5), var(--space-1))
-    );
+    --card-pad: max(var(--space-3), round(up, calc(var(--radius-card) * 0.5), var(--space-1)));
     --card-pad-sm: var(--card-pad);
   }
   @media (pointer: coarse) {
