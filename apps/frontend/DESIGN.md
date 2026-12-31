@@ -655,7 +655,9 @@ as the default.
 **No jump.** Allo and JetBrains Mono are `font-display: optional`: text is there from the first paint,
 and a font that comes too late waits for the next page instead of moving this one. The other typefaces
 are `swap`, so a font someone picked to read better always arrives. `bringFont()` loads Allo or Mono
-again when someone picks it or opens another page, because the browser keeps a late one off until a reload. Tracking is tuned to Allo's
+again when someone picks it. `bringArrivedFonts()` does it for every optional face that came late, accented
+letters, obliques and code included, when someone opens another page, because the browser keeps a late one off
+until a reload. Neither downloads a file no page asked for, except the one picked. Tracking is tuned to Allo's
 optical size, so every other typeface sets its own `--track-at-*` in `fonts.ts`, one per size, and
 compact views keep it.
 

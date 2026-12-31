@@ -24,7 +24,7 @@ export type FontOption = {
 	preview: string;
 	preload?: string;
 	tokens?: Record<string, string>;
-	faces?: { family: string; files: Record<string, string> };
+	faces?: { family: string; files: string[] };
 };
 
 const FIXED_TRACKING: Record<string, string> = {
@@ -59,7 +59,7 @@ export const FONT_OPTIONS: FontOption[] = [
 		stack: `'Allo', 'Allo Fallback', ${SYSTEM}`,
 		preview: "'Allo', sans-serif",
 		preload: alloFont,
-		faces: { family: 'Allo', files: { '400 900': alloFont } }
+		faces: { family: 'Allo', files: [alloFont] }
 	},
 	{
 		id: 'jakarta',
@@ -97,7 +97,7 @@ export const FONT_OPTIONS: FontOption[] = [
 		tokens: FIXED_TRACKING,
 		faces: {
 			family: 'JetBrains Mono',
-			files: { 400: monoFont, 520: monoMediumFont, 700: monoBoldFont }
+			files: [monoFont, monoMediumFont, monoBoldFont]
 		}
 	},
 	{
@@ -130,25 +130,71 @@ export function fontById(id: string | null | undefined): FontOption {
 	return FONT_OPTIONS.find((f) => f.id === id) ?? FONT_OPTIONS[0];
 }
 
-const brought = new Set<FontId>();
+type OptionalFace = { family: string; url: string; descriptors: FontFaceDescriptors };
 
-export function bringFont(id: FontId) {
-	const { faces } = fontById(id);
-	if (!faces || brought.has(id)) return;
-	brought.add(id);
-	for (const [weight, file] of Object.entries(faces.files)) {
-		const face = new FontFace(faces.family, `url(${JSON.stringify(file)})`, { weight });
+const brought = new Set<string>();
+let optionalFaces: OptionalFace[] = [];
+
+function rulesOf(sheet: CSSStyleSheet) {
+	try {
+		return [...sheet.cssRules];
+	} catch {
+		return [];
+	}
+}
+
+const bareFamily = (family: string) => family.replace(/["']/g, '');
+
+function readOptionalFaces() {
+	return [...document.styleSheets].flatMap((sheet) =>
+		rulesOf(sheet).flatMap((rule): OptionalFace[] => {
+			if (!(rule instanceof CSSFontFaceRule)) return [];
+			const read = (name: string) => rule.style.getPropertyValue(name);
+			const file = read('src').match(/url\(["']?([^"')]+)/)?.[1];
+			if (!file || read('font-display') !== 'optional') return [];
+			return [
+				{
+					family: bareFamily(read('font-family')),
+					url: new URL(file, sheet.href ?? document.baseURI).href,
+					descriptors: {
+						weight: read('font-weight') || 'normal',
+						style: read('font-style') || 'normal',
+						unicodeRange: read('unicode-range') || 'U+0-10FFFF'
+					}
+				}
+			];
+		})
+	);
+}
+
+const faceKey = ({ family, weight, style, unicodeRange }: FontFace) =>
+	[bareFamily(family), weight, style, unicodeRange].join('|');
+
+function bringFaces(wanted: (face: OptionalFace, arrived: boolean) => boolean) {
+	if (!optionalFaces.length) optionalFaces = readOptionalFaces();
+	const loaded = new Set(
+		[...document.fonts].filter(({ status }) => status === 'loaded').map(faceKey)
+	);
+	for (const optional of optionalFaces) {
+		const { family, url, descriptors } = optional;
+		if (brought.has(url)) continue;
+		const face = new FontFace(family, `url(${JSON.stringify(url)})`, descriptors);
+		if (!wanted(optional, loaded.has(faceKey(face)))) continue;
+		brought.add(url);
 		face.load().then(
 			() => document.fonts.add(face),
-			() => brought.delete(id)
+			() => brought.delete(url)
 		);
 	}
 }
 
-export function bringArrivedFont(id: FontId) {
-	const family = fontById(id).faces?.family;
-	const arrived = [...document.fonts].some(
-		(face) => face.family.replace(/["']/g, '') === family && face.status === 'loaded'
+export function bringFont(id: FontId) {
+	const { faces } = fontById(id);
+	if (!faces) return;
+	const files = faces.files.map((file) => new URL(file, document.baseURI).href);
+	bringFaces(
+		({ family, url }, arrived) => family === faces.family && (arrived || files.includes(url))
 	);
-	if (arrived) bringFont(id);
 }
+
+export const bringArrivedFonts = () => bringFaces((_, arrived) => arrived);

@@ -119,21 +119,78 @@ test.describe('slow connections', () => {
 			);
 		});
 
+	const SAMPLES = {
+		accented: { text: 'éüł', style: 'font: 450 20px var(--font-sans)' },
+		oblique: { text: 'Willimantic', style: 'font: italic 450 20px var(--font-sans)' },
+		code: { text: 'Willimantic', style: 'font: 400 20px var(--font-mono)' }
+	};
+	const fontsDrawn = async (page: Page) => {
+		const link = await page.context().newCDPSession(page);
+		await link.send('DOM.enable');
+		await link.send('CSS.enable');
+		const { root } = await link.send('DOM.getDocument');
+		const drawn: Record<string, string[]> = {};
+		for (const name of Object.keys(SAMPLES)) {
+			const { nodeId } = await link.send('DOM.querySelector', {
+				nodeId: root.nodeId,
+				selector: `[data-sample='${name}']`
+			});
+			const { fonts } = await link.send('CSS.getPlatformFontsForNode', { nodeId });
+			drawn[name] = fonts.map(({ familyName, isCustomFont }) =>
+				isCustomFont ? familyName : 'fallback'
+			);
+		}
+		await link.detach();
+		return drawn;
+	};
+
 	test('a slow Allo is used from the next page on', async ({ page }) => {
 		await signIn();
 		await prepare(page, 'light', 1440);
 		await asShipped(page);
-		const release = await hold(page, /Allo-.*\.woff2$/);
+		const release = await hold(page, /(Allo|JetBrainsMono)-.*\.woff2$/);
 		await page.goto('/ysws', { waitUntil: 'domcontentloaded' });
 		await expect(page.getByText('flavortown').filter({ visible: true }).first()).toBeVisible();
+		await page.evaluate((samples) => {
+			for (const [name, { text, style }] of Object.entries(samples)) {
+				const sample = document.body.appendChild(document.createElement('span'));
+				sample.dataset.sample = name;
+				sample.textContent = text;
+				sample.style.cssText = `position: absolute; ${style}`;
+			}
+		}, SAMPLES);
 		await page.waitForTimeout(500);
 		release();
 		await page.waitForLoadState('load');
 		await page.waitForTimeout(500);
 		expect(await drawnIn(page, 'Allo')).toBe(false);
+		expect(await fontsDrawn(page)).toEqual({
+			accented: ['fallback'],
+			oblique: ['fallback'],
+			code: ['fallback']
+		});
 		await page.getByRole('link', { name: 'Jobs' }).click();
 		await expect(page).toHaveURL(/\/jobs/);
 		await expect.poll(() => drawnIn(page, 'Allo')).toBe(true);
+		await expect
+			.poll(() => fontsDrawn(page))
+			.toEqual({ accented: ['Allo Variable'], oblique: ['Allo'], code: ['JetBrains Mono'] });
+	});
+
+	test('another page fetches no Allo file that no page asked for', async ({ page }) => {
+		await signIn();
+		await prepare(page, 'light', 1440);
+		await asShipped(page);
+		const fetched = new Set<string>();
+		page.on('request', (request) => {
+			const file = request.url().match(/Allo-\w+/)?.[0];
+			if (file) fetched.add(file);
+		});
+		await visit(page, '/ysws');
+		await page.getByRole('link', { name: 'Jobs' }).click();
+		await expect(page).toHaveURL(/\/jobs/);
+		await page.waitForTimeout(500);
+		expect([...fetched]).toEqual(['Allo-Core']);
 	});
 
 	test('a slow accessibility font still arrives', async ({ page }) => {

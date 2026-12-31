@@ -113,7 +113,10 @@
 		{/if}
 	</svg>
 
-	<div class="speedo-readout" style="font-size: var(--text-{dims.text});">
+	<div
+		class="speedo-readout"
+		style="font-size: var(--text-{dims.text}); letter-spacing: var(--track-{dims.text});"
+	>
 		{#if isUnlimited}
 			<Icon icon={InfinityIcon} weight="semibold" class="speedo-infinity" />
 		{:else}
@@ -180,7 +183,6 @@
 		text-align: center;
 		font-weight: var(--weight-semibold);
 		color: var(--text-default);
-		letter-spacing: var(--track-title-1);
 		pointer-events: none;
 	}
 	.speedo-pct {
