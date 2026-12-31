@@ -22,9 +22,10 @@
     Field,
     FormActions,
     FrameworkIcon,
+    Grid,
+    GridCell,
     IconButton,
     Input,
-    IslandPill,
     IslandSheet,
     List,
     ListRow,
@@ -34,11 +35,12 @@
     MenuSeparator,
     Metric,
     MetricPanel,
+    PageHeader,
+    PageLayout,
     Popover,
     Progress,
     Radio,
     RelativeTime,
-    ResourceHeader,
     Ring,
     SearchField,
     SectionTitle,
@@ -48,6 +50,7 @@
     SettingsList,
     SettingsRail,
     SeverityMeter,
+    StatGroup,
     Skeleton,
     Sparkline,
     StatusBadge,
@@ -56,6 +59,7 @@
     Switch,
     Table,
     Tabs,
+    TimeChart,
     ToneTile,
     Widget,
     resourceStatus,
@@ -217,6 +221,7 @@
   let observe = $state('metrics');
   let width = $state(0);
   const narrow = $derived(width > 0 && width < 640);
+  const roomy = $derived(width >= 880);
 
   let name = $state('web');
   let project = $state('hackclub-site');
@@ -1009,6 +1014,19 @@
       color: 'var(--status-error-solid)'
     }
   ]);
+  const requestTotal = $derived([
+    {
+      id: 'requests',
+      label: 'Requests',
+      tone: 'neutral' as const,
+      points: requestSeries[0].points.map(({ x }, i) => ({
+        x,
+        y: requestSeries.reduce((sum, part) => sum + (part.points[i].y ?? 0), 0)
+      }))
+    }
+  ]);
+  const requestsNow = $derived(requestTotal[0].points.at(-1)?.y ?? 0);
+  const failing = $derived(status === 'failed' || status === 'crashed');
   const errorSeries = $derived([
     { id: 'share', label: '5xx share', points: points(0.4, 0.3), tone: 'error' as const }
   ]);
@@ -1564,8 +1582,6 @@
     { value: 'medium', label: 'Medium' },
     { value: 'low', label: 'Low' }
   ];
-  let chartHeight = $state(0);
-
   function takeStep(id: string, close: () => void) {
     close();
     if (id === 'alerts') return location.assign('/screens/org-settings');
@@ -1713,11 +1729,11 @@
   </Menu>
 {/snippet}
 
-{#snippet facts()}
-  <span class="flex min-w-0 items-center gap-1">
+{#snippet address()}
+  <span class="flex min-w-40 shrink-[100] items-center gap-1">
     <a
       {@attach lift('text')}
-      class="flex min-h-6 min-w-0 rounded-control items-center gap-1.5 font-medium text-fg hover:underline"
+      class="flex min-h-6 min-w-0 items-center gap-1.5 rounded-control text-callout font-medium text-fg hover:underline"
       href="https://something.hackclub.com"
     >
       <Globe size={14} class="shrink-0 text-faint" aria-hidden="true" />
@@ -1740,20 +1756,37 @@
       </Menu>
     {/if}
   </span>
-  <a
-    {@attach lift('text')}
-    class="flex min-h-6 items-center gap-1.5 rounded-control hover:text-fg"
-    href="https://github.com/hackclub/hackclub-site/commit/{current.sha}"
-    aria-label="{current.sha} on {branch}, on GitHub"
-  >
-    <Github size={14} class="text-faint" aria-hidden="true" />{branch}
-    <GitCommitHorizontal size={14} class="ml-1.5 text-faint" aria-hidden="true" />{current.sha}
-  </a>
-  <span class="text-faint">Deployed <RelativeTime date={deployedAt} /></span>
+{/snippet}
+
+{#snippet facts()}
+  <span class="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 text-callout text-muted">
+    {#if !roomy}{@render address()}{/if}
+    <a
+      {@attach lift('text')}
+      class="flex min-h-6 items-center gap-1.5 rounded-control hover:text-fg"
+      href="https://github.com/hackclub/hackclub-site/commit/{current.sha}"
+      aria-label="{current.sha} on {branch}, on GitHub"
+    >
+      <Github size={14} class="text-faint" aria-hidden="true" />{branch}
+      <GitCommitHorizontal size={14} class="ml-1.5 text-faint" aria-hidden="true" />{current.sha}
+    </a>
+    <span>Deployed <RelativeTime date={deployedAt} /></span>
+  </span>
 {/snippet}
 
 {#snippet waitingFacts()}
-  <Skeleton class="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-2">{@render facts()}</Skeleton>
+  <Skeleton class="min-w-0">{@render facts()}</Skeleton>
+{/snippet}
+
+{#snippet identity()}
+  {@render badges()}
+  {#if roomy && tab === 'overview' && live}
+    {#if view === 'loading'}
+      <Skeleton class="min-w-0">{@render address()}</Skeleton>
+    {:else}
+      {@render address()}
+    {/if}
+  {/if}
 {/snippet}
 
 {#snippet pausedNotice()}
@@ -1789,26 +1822,48 @@
   />
 {/snippet}
 
-{#snippet vitals()}
+{#snippet podsCard()}
   <Widget title="Pods" meta={podControls} fill class="min-h-42!">
     {#if pods.length}
-      <ul class="flex flex-col gap-2" aria-label="Pods">
+      <ul class="flex flex-col" aria-label="Pods">
         {#each pods as pod (pod.id)}
-          <li>
-            <IslandPill
-              bind:element={pills[pod.id]}
-              tone={pod.state === 'Running' ? 'ok' : 'warn'}
-              label="{pod.id}, {pod.state}"
-              expanded={openPod === pod.id}
+          <li class="-mx-(--widget-pad) border-edge px-(--widget-pad) not-first:border-t">
+            <button
+              bind:this={pills[pod.id]}
+              {@attach lift('row')}
+              type="button"
+              class="flex min-h-14 w-full flex-col justify-center gap-1 rounded-control text-left"
+              aria-label="{pod.id}, {pod.state}"
+              aria-expanded={openPod === pod.id}
               onclick={() => (openPod = pod.id)}
             >
-              {@render podFace(pod)}
+              <span class="flex min-w-0 items-center gap-2">
+                <span class="shrink-0 text-callout font-medium">{pod.id}</span>
+                <StatusBadge variant="plain" meta={metaOf(pod)} />
+                {#if pod.id === selected}<Badge size="sm">Logs</Badge>{/if}
+              </span>
               {#if pod.state === 'Running'}
-                <span class="ml-auto truncate text-caption text-muted tabular-nums">
-                  {pod.cpu}m · {pod.memory.toFixed(1)} GB
+                <span class="flex min-w-0 items-center gap-3 text-caption text-muted tabular-nums">
+                  {#each [{ label: 'CPU', share: pod.cpu / 1000, text: `${pod.cpu}m` }, { label: 'Memory', share: pod.memory / 2, text: `${pod.memory.toFixed(1)} GB` }] as part (part.label)}
+                    <span class="flex min-w-0 flex-1 items-center gap-2">
+                      <span class="min-w-8 flex-1">
+                        <Progress
+                          value={part.share * 100}
+                          tone={part.share > 0.9
+                            ? 'error'
+                            : part.share > 0.8
+                              ? 'warning'
+                              : 'neutral'}
+                          label="{part.label} used by {pod.id}"
+                          labelHidden
+                        />
+                      </span>
+                      <span class="shrink-0 whitespace-nowrap">{part.text}</span>
+                    </span>
+                  {/each}
                 </span>
               {/if}
-            </IslandPill>
+            </button>
           </li>
         {/each}
       </ul>
@@ -1890,126 +1945,152 @@
       {/key}
     {/if}
   </Widget>
+{/snippet}
 
-  <Widget title="Usage">
-    {#snippet meta()}
-      <Button size="sm" variant="ghost" onclick={() => visit('observe', 'metrics')}>Details</Button>
-    {/snippet}
-    <ul class="flex flex-col gap-3">
-      {#each usage as row (row.label)}
-        <li
-          class="grid grid-cols-[minmax(0,1fr)_7rem] items-center gap-x-4 gap-y-1 border-edge not-first:-mx-(--widget-pad) not-first:border-t not-first:px-(--widget-pad) not-first:pt-3"
-        >
-          <span class="col-span-2 text-caption text-muted">{row.label}</span>
-          <span class="flex min-w-0 items-baseline gap-2">
-            <span class="text-title-3 whitespace-nowrap tabular-nums">{row.value}</span>
-            <span class="truncate text-caption text-muted"
-              >{Math.round(row.share * 100)}% of {row.limit}</span
-            >
-          </span>
-          <Sparkline
-            values={row.trend}
-            height={28}
-            tone="neutral"
-            interactive
-            label="{row.label} over the last 30 minutes"
-          />
-          <div class="col-span-2 mt-1">
-            <Progress
-              value={row.share * 100}
-              tone={row.share > 0.9 ? 'error' : row.share > 0.8 ? 'warning' : 'neutral'}
-              label="{row.label} used"
-              labelHidden
-            />
-          </div>
-        </li>
-      {/each}
-    </ul>
-  </Widget>
-
-  <Widget title="Error rate" fill class="min-h-44! @3xl:min-h-38!">
-    {#snippet meta()}
-      <Button size="sm" variant="ghost" onclick={() => visit('observe', 'errors')}
-        >All errors</Button
+{#snippet trafficCells()}
+  <GridCell span={8} md={7} sm={6} fill>
+    <Card>
+      <StatGroup
+        label="Requests"
+        value={requestsNow < 10 ? requestsNow.toFixed(1) : Math.round(requestsNow)}
+        unit="per second"
+        detail={rangeLabel}
+        size="hero"
+        chartHeight={160}
+        status={view === 'loading' ? 'loading' : 'ready'}
       >
-    {/snippet}
-    <div class="flex h-full min-h-0 flex-col gap-2">
-      <div class="flex items-baseline gap-2">
-        <span class="text-title-3 tabular-nums">0.70%</span>
-        <span class="text-caption text-muted">of requests failed · last 30 min</span>
-      </div>
-      <div class="relative min-h-6 flex-1 *:absolute! *:inset-0" bind:clientHeight={chartHeight}>
-        {#if chartHeight > 0}
+        {#snippet chart()}
+          <TimeChart
+            label="Requests per second"
+            series={requestTotal}
+            {from}
+            {to}
+            format={perSecond}
+            height={160}
+            legend={false}
+          />
+        {/snippet}
+      </StatGroup>
+    </Card>
+  </GridCell>
+  <GridCell span={4} md={5} sm={6} fill>
+    <Widget title="Usage">
+      {#snippet meta()}
+        <Button size="sm" variant="ghost" onclick={() => visit('observe', 'errors')}
+          >All errors</Button
+        >
+        <Button size="sm" variant="ghost" onclick={() => visit('observe', 'metrics')}
+          >Details</Button
+        >
+      {/snippet}
+      <StatGroup
+        label="Error rate"
+        value="0.70%"
+        unit="of requests failed"
+        detail="Last 30 minutes"
+        chartHeight={32}
+        status={view === 'loading' ? 'loading' : 'ready'}
+        items={usage.map((row) => ({
+          label: row.label,
+          value: `${Math.round(row.share * 100)}%`,
+          unit: `of ${row.limit}`,
+          meter: row.share
+        }))}
+      >
+        {#snippet chart()}
           <Sparkline
             values={errorTrend}
-            height={chartHeight}
+            height={32}
             tone="neutral"
             interactive
             format={percent}
             label="Error rate over the last 30 minutes"
           />
-        {/if}
-      </div>
+        {/snippet}
+      </StatGroup>
+    </Widget>
+  </GridCell>
+{/snippet}
+
+{#snippet logCells()}
+  <GridCell span={8} md={7} sm={6}>
+    <div class="h-104 min-w-0">
+      {#if view === 'loading'}
+        <LogViewer lines={[]} label="{name} logs" toolbar={false} height="100%" loading />
+      {:else}
+        <Console
+          label="App console"
+          tabs={[
+            { id: 'logs', label: 'Logs' },
+            ...shells.map(({ id, title }) => ({
+              id,
+              label: title,
+              icon: SquareTerminal,
+              closable: true
+            }))
+          ]}
+          bind:value={consoleTab}
+          onclose={closeShell}
+          actions={consoleActions}
+          notice={consoleTab === 'logs' && (paused || lost) ? pausedNotice : undefined}
+        >
+          {#if shell}
+            <div class={['-m-1 min-h-0 flex-1 overflow-y-auto p-1 font-mono', textSize]}>
+              <div role="log" aria-label="Shell on {shell.pod}">
+                {#each shell.lines as line, i (i)}
+                  <div class="wrap-anywhere whitespace-pre-wrap">{line}</div>
+                {/each}
+              </div>
+              <form class="flex items-center gap-[1ch]" onsubmit={runCommand}>
+                <label class="shrink-0 text-muted" for="shell-command">node@{shell.pod}:/app$</label
+                >
+                <input
+                  id="shell-command"
+                  class="min-h-6 min-w-0 flex-1 bg-transparent"
+                  {@attach (field) => after(80, () => field.focus())}
+                  autocomplete="off"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  bind:value={shell.command}
+                />
+              </form>
+            </div>
+          {:else}
+            <LogViewer
+              lines={logs[selected] ?? []}
+              framed={false}
+              precise
+              height="100%"
+              filename="web-{selected}"
+            />
+          {/if}
+        </Console>
+      {/if}
     </div>
-  </Widget>
+  </GridCell>
+  <GridCell span={4} md={5} sm={6} fill>
+    {#if view === 'loading'}
+      <Skeleton class="flex min-h-0 flex-col">{@render podsCard()}</Skeleton>
+    {:else}
+      {@render podsCard()}
+    {/if}
+  </GridCell>
 {/snippet}
 
 {#snippet overview()}
   <div
-    class="grid min-w-0 gap-4 @3xl:min-h-145 @3xl:flex-1 @3xl:grid-rows-[minmax(0,1fr)] @3xl:grid-cols-[minmax(0,1.618fr)_minmax(21rem,1fr)]"
+    role={view === 'loading' ? 'status' : undefined}
+    aria-label={view === 'loading' ? `Loading ${name}` : undefined}
   >
-    <div class="h-128 min-w-0 @3xl:h-full @3xl:min-h-0">
-      <Console
-        label="App console"
-        tabs={[
-          { id: 'logs', label: 'Logs' },
-          ...shells.map(({ id, title }) => ({
-            id,
-            label: title,
-            icon: SquareTerminal,
-            closable: true
-          }))
-        ]}
-        bind:value={consoleTab}
-        onclose={closeShell}
-        actions={consoleActions}
-        notice={consoleTab === 'logs' && (paused || lost) ? pausedNotice : undefined}
-      >
-        {#if shell}
-          <div class={['-m-1 min-h-0 flex-1 overflow-y-auto p-1 font-mono', textSize]}>
-            <div role="log" aria-label="Shell on {shell.pod}">
-              {#each shell.lines as line, i (i)}
-                <div class="wrap-anywhere whitespace-pre-wrap">{line}</div>
-              {/each}
-            </div>
-            <form class="flex items-center gap-[1ch]" onsubmit={runCommand}>
-              <label class="shrink-0 text-muted" for="shell-command">node@{shell.pod}:/app$</label>
-              <input
-                id="shell-command"
-                class="min-h-6 min-w-0 flex-1 bg-transparent"
-                {@attach (field) => after(80, () => field.focus())}
-                autocomplete="off"
-                autocapitalize="off"
-                spellcheck="false"
-                bind:value={shell.command}
-              />
-            </form>
-          </div>
-        {:else}
-          <LogViewer
-            lines={logs[selected] ?? []}
-            framed={false}
-            precise
-            height="100%"
-            filename="web-{selected}"
-          />
-        {/if}
-      </Console>
-    </div>
-
-    <div class="flex min-w-0 flex-col gap-4 @3xl:min-h-0">
-      {@render vitals()}
-    </div>
+    <Grid>
+      {#if failing}
+        {@render logCells()}
+        {@render trafficCells()}
+      {:else}
+        {@render trafficCells()}
+        {@render logCells()}
+      {/if}
+    </Grid>
   </div>
 {/snippet}
 
@@ -2269,12 +2350,14 @@
 
 {#snippet observeTab()}
   <div
-    class="flex flex-col-reverse gap-4 border-b border-edge @3xl:flex-row @3xl:items-end @3xl:justify-between"
+    class="flex flex-col gap-3 @5xl:flex-row @5xl:items-end @5xl:justify-between @5xl:gap-4 @5xl:border-b @5xl:border-edge"
   >
-    <div class="-mb-px min-w-0">
-      <Tabs variant="accent" label="Observe" tabs={views} bind:value={observe} />
+    <div class="min-w-0 border-b border-edge @5xl:border-b-0">
+      <div class="-mb-px">
+        <Tabs variant="accent" label="Observe" tabs={views} bind:value={observe} />
+      </div>
     </div>
-    <div class="flex min-w-0 flex-wrap items-center gap-2 @3xl:pb-2">
+    <div class="flex min-w-0 flex-wrap items-center gap-2 @5xl:pb-2">
       {#if observe === 'metrics'}
         <SegmentedControl
           label="Split"
@@ -2318,81 +2401,90 @@
 
   {#if observe === 'metrics'}
     <Disclosure title="Traffic and errors" size="lg" note="Measured at Traefik" open>
-      <div class="grid gap-4 @4xl:grid-cols-2">
-        <MetricPanel
-          title="Requests"
-          description="Requests per second reaching this app, by status class."
-          series={requestSeries}
-          {from}
-          {to}
-          format={perSecond}
-          mode="stackedAreas"
-          modes={['lines', 'stackedAreas', 'bars']}
-          headline={{ value: '16/s' }}
-          events={releases}
-          bind:hover
-          onzoom={zoom}
-        />
-        <MetricPanel
-          title="Error rate"
-          description="Share of requests that returned a 5xx. Amber from 1%, red from 5%."
-          series={errorSeries}
-          {from}
-          {to}
-          format={percent}
-          modes={['lines', 'areas', 'bars']}
-          headline={{ value: '0.48%' }}
-          thresholds={[{ value: 1, tone: 'warning', label: '1%' }]}
-          events={releases}
-          zeroIsData
-          bind:hover
-          onzoom={zoom}
-        />
-        <MetricPanel
-          class="@4xl:col-span-2"
-          title="Response time"
-          description="Half of requests are faster than typical. 1 in 20 is slower than slow, 1 in 100 slower than worst."
-          series={latencySeries}
-          {from}
-          {to}
-          format={milliseconds}
-          modes={['lines', 'areas']}
-          headline={{ value: '26 ms typical' }}
-          events={releases}
-          bind:hover
-          onzoom={zoom}
-        />
-      </div>
+      <Grid>
+        <GridCell span={6} md={12} fill>
+          <MetricPanel
+            title="Requests"
+            description="Requests per second reaching this app, by status class."
+            series={requestSeries}
+            {from}
+            {to}
+            format={perSecond}
+            mode="stackedAreas"
+            modes={['lines', 'stackedAreas', 'bars']}
+            headline={{ value: '16/s' }}
+            events={releases}
+            bind:hover
+            onzoom={zoom}
+          />
+        </GridCell>
+        <GridCell span={6} md={12} fill>
+          <MetricPanel
+            title="Error rate"
+            description="Share of requests that returned a 5xx. Amber from 1%, red from 5%."
+            series={errorSeries}
+            {from}
+            {to}
+            format={percent}
+            modes={['lines', 'areas', 'bars']}
+            headline={{ value: '0.48%' }}
+            thresholds={[{ value: 1, tone: 'warning', label: '1%' }]}
+            events={releases}
+            zeroIsData
+            bind:hover
+            onzoom={zoom}
+          />
+        </GridCell>
+        <GridCell span={12}>
+          <MetricPanel
+            title="Response time"
+            description="Half of requests are faster than typical. 1 in 20 is slower than slow, 1 in 100 slower than worst."
+            series={latencySeries}
+            {from}
+            {to}
+            format={milliseconds}
+            modes={['lines', 'areas']}
+            headline={{ value: '26 ms typical' }}
+            events={releases}
+            bind:hover
+            onzoom={zoom}
+          />
+        </GridCell>
+      </Grid>
     </Disclosure>
     <Disclosure title="Resources" size="lg" note="{pods.length} running" open>
-      <div class="grid gap-4 @4xl:grid-cols-2">
-        <MetricPanel
-          title="CPU"
-          description="CPU used against the limit of 2.0 cores."
-          series={byPod(129, 40)}
-          {from}
-          {to}
-          format={cores}
-          modes={['lines', 'areas', 'bars']}
-          headline={{ value: usage[0].value }}
-          events={releases}
-          bind:hover
-          onzoom={zoom}
-        />
-        <MetricPanel
-          title="Memory"
-          description="Memory used against the limit of 4.0 GB."
-          series={byPod(2.1, 0.2)}
-          {from}
-          {to}
-          format={gigabytes}
-          modes={['lines', 'areas', 'bars']}
-          headline={{ value: usage[1].value }}
-          events={releases}
-          bind:hover
-          onzoom={zoom}
-        />
-      </div>
+      <Grid>
+        <GridCell span={6} md={12} fill>
+          <MetricPanel
+            title="CPU"
+            description="CPU used against the limit of 2.0 cores."
+            series={byPod(129, 40)}
+            {from}
+            {to}
+            format={cores}
+            modes={['lines', 'areas', 'bars']}
+            headline={{ value: usage[0].value }}
+            events={releases}
+            bind:hover
+            onzoom={zoom}
+          />
+        </GridCell>
+        <GridCell span={6} md={12} fill>
+          <MetricPanel
+            title="Memory"
+            description="Memory used against the limit of 4.0 GB."
+            series={byPod(2.1, 0.2)}
+            {from}
+            {to}
+            format={gigabytes}
+            modes={['lines', 'areas', 'bars']}
+            headline={{ value: usage[1].value }}
+            events={releases}
+            bind:hover
+            onzoom={zoom}
+          />
+        </GridCell>
+      </Grid>
     </Disclosure>
   {:else if observe === 'requests'}
     <div class="flex flex-wrap items-center gap-2">
@@ -3261,53 +3353,49 @@
 
 <Shell>
   <div class="@container h-full" bind:clientWidth={width}>
-    <div
-      class={[
-        'mx-auto flex max-w-400 flex-col gap-(--gap-group) p-6',
-        tab === 'overview' && filled() && '@3xl:h-full @3xl:min-h-192'
-      ]}
-    >
-      <div class="flex flex-col gap-4">
-        <Breadcrumbs
-          crumbs={[
-            { label: 'Home', href: '/screens/your-apps' },
-            { label: project, href: '/screens/project' },
-            { label: name }
-          ]}
-        />
-        <ResourceHeader
+    <PageLayout>
+      {#snippet header()}
+        <div class="flex min-w-0 flex-wrap items-center justify-between gap-x-6 gap-y-1">
+          <Breadcrumbs
+            crumbs={[
+              { label: 'Home', href: '/screens/your-apps' },
+              { label: project, href: '/screens/project' },
+              { label: name }
+            ]}
+          />
+          {#if !narrow && tab === 'overview' && live}
+            {#if view === 'loading'}{@render waitingFacts()}{:else}{@render facts()}{/if}
+          {/if}
+        </div>
+        <PageHeader
           title={name}
-          leading={picture ? leading : undefined}
-          {badges}
-          {actions}
-          facts={tab === 'overview' && live
+          icon={picture ? leading : undefined}
+          badge={identity}
+          actions={narrow ? undefined : actions}
+          collapse={false}
+          meta={narrow && tab === 'overview' && live
             ? view === 'loading'
               ? waitingFacts
               : facts
             : undefined}
-        />
-      </div>
-      {#if live}
-        <Tabs
-          class="max-w-full self-start"
-          label="App sections"
-          tabs={sections}
-          value={tab}
-          onchange={(next) => (tab = next)}
-        />
-      {/if}
+        >
+          {#if narrow}
+            <div class="flex flex-wrap items-center gap-2 pt-2">{@render actions()}</div>
+          {/if}
+        </PageHeader>
+        {#if live}
+          <Tabs
+            class="max-w-full self-start"
+            label="App sections"
+            tabs={sections}
+            value={tab}
+            onchange={(next) => (tab = next)}
+          />
+        {/if}
+      {/snippet}
       {#if view === 'loading'}
         {#if tab === 'overview'}
-          <div
-            class="grid min-w-0 gap-4 @3xl:min-h-145 @3xl:flex-1 @3xl:grid-rows-[minmax(0,1fr)] @3xl:grid-cols-[minmax(0,1.618fr)_minmax(21rem,1fr)]"
-            role="status"
-            aria-label="Loading {name}"
-          >
-            <div class="h-128 min-w-0 @3xl:h-full @3xl:min-h-0">
-              <LogViewer lines={[]} label="{name} logs" toolbar={false} height="100%" loading />
-            </div>
-            <Skeleton class="flex flex-col gap-4 @3xl:min-h-0">{@render vitals()}</Skeleton>
-          </div>
+          {@render overview()}
         {:else}
           <div role="status" aria-label="Loading {name}">
             <Skeleton class="flex flex-col gap-(--gap-group)">{@render section()}</Skeleton>
@@ -3334,7 +3422,7 @@
           >
         </EmptyState>
       {:else}{@render section()}{/if}
-    </div>
+    </PageLayout>
   </div>
 </Shell>
 

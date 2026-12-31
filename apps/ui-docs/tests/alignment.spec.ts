@@ -213,7 +213,7 @@ test('hover grows around the centre', async ({ page }) => {
     ['/components/lists/item-card', '[data-lift=card], [data-lift=tile]'],
     ['/components/lists/item-group', '[data-lift=row]'],
     ['/components/forms/button', '.layer.sheet .button'],
-    ['/screens/jobs', '[data-lift=card], [data-lift=tile]']
+    ['/screens/jobs', '[data-lift=row]']
   ]) {
     await open(page, path);
     const item = page.locator(`main ${target}`).filter({ visible: true }).first();

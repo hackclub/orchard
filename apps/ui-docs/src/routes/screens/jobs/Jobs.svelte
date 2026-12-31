@@ -7,15 +7,26 @@
     EmptyState,
     Field,
     Input,
-    JobCard,
+    List,
+    ListRow,
+    LiveDuration,
+    Menu,
+    MenuItem,
+    PageHeader,
+    PageLayout,
+    RunHistoryStrip,
     ScheduleField,
     Skeleton,
+    StatusBadge,
+    describeCron,
+    runStatus,
+    timeAgo,
     toasts,
     validateCron,
     type JobRunStatus,
     type JobSummary
   } from '@orchardlabs/ui';
-  import { Plus, Timer } from 'lucide-svelte';
+  import { EllipsisVertical, Pause, Pencil, Play, Plus, Timer, Trash2 } from 'lucide-svelte';
   import Shell from '../Shell.svelte';
 
   type Job = JobSummary & {
@@ -153,6 +164,17 @@
     });
   }
 
+  const scheduleOf = (job: Job) => {
+    if (!job.scheduleCron) return 'Manual only';
+    const words = describeCron(job.scheduleCron, job.timeZone);
+    if (!job.enabled) return `${words}, paused`;
+    return job.next ? `${words}, next ${job.next}` : words;
+  };
+  const aboutOf = (job: Job) =>
+    [scheduleOf(job), job.projectName, job.description].filter(Boolean).join(' · ');
+  const isActive = (job: Job) =>
+    job.lastRun?.status === 'pending' || job.lastRun?.status === 'running';
+
   const blank = () => ({
     name: '',
     projectName: PROJECTS[0],
@@ -220,54 +242,94 @@
 {/snippet}
 
 {#snippet list()}
-  <div class="grid gap-3">
+  <List label="Jobs">
     {#each shown as job (job.id)}
-      <JobCard
-        {job}
-        href="/screens/job"
-        editHref="/screens/job?tab=settings"
-        runHref={(run) => `/screens/job?tab=runs&run=${run.number}`}
-        next={job.next}
-        onrun={() => run(job)}
-        ontogglepause={() => togglePause(job)}
-        ondelete={() => remove(job)}
-      />
+      <ListRow title={job.name} subtitle={aboutOf(job)} href="/screens/job" pinned>
+        {#snippet titleSuffix()}
+          {#if job.lastRun}
+            <StatusBadge variant="plain" meta={runStatus(job.lastRun.status)} />
+          {/if}
+        {/snippet}
+        {#snippet trailing()}
+          <span class="pointer-events-auto flex max-w-full min-w-0 items-center gap-4">
+            {#if job.recentRuns.length}
+              <span class="flex max-w-30 min-w-0 shrink @xl:max-w-none">
+                <RunHistoryStrip
+                  runs={job.recentRuns}
+                  href={(run) => `/screens/job?tab=runs&run=${run.number}`}
+                />
+              </span>
+            {/if}
+            <span class="shrink-0 text-right @xl:min-w-20">
+              {#if job.lastRun && isActive(job)}
+                <LiveDuration startedAt={job.lastRun.startedAt} />
+              {:else if job.lastRun}
+                {timeAgo(job.lastRun.finishedAt ?? job.lastRun.createdAt)}
+              {:else}
+                Never run
+              {/if}
+            </span>
+          </span>
+        {/snippet}
+        {#snippet actions()}
+          <Button variant="ghost" size="sm" icon={Play} onclick={() => run(job)}>Run</Button>
+          <Menu label="Actions for {job.name}">
+            {#snippet trigger(props)}
+              <Button
+                {...props}
+                variant="ghost"
+                size="sm"
+                icon={EllipsisVertical}
+                label="Actions for {job.name}"
+              />
+            {/snippet}
+            {#if job.scheduleCron}
+              <MenuItem icon={job.enabled ? Pause : Play} onclick={() => togglePause(job)}>
+                {job.enabled ? 'Pause schedule' : 'Resume schedule'}
+              </MenuItem>
+            {/if}
+            <MenuItem icon={Pencil} href="/screens/job?tab=settings">Edit</MenuItem>
+            <MenuItem icon={Trash2} danger onclick={() => remove(job)}>Delete</MenuItem>
+          </Menu>
+        {/snippet}
+      </ListRow>
     {/each}
-  </div>
+  </List>
 {/snippet}
 
 <Shell active="jobs">
-  <div class="mx-auto w-full max-w-[62rem] px-6 pt-8 pb-16">
-    <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <h1 class="text-title-2 font-semibold text-fg">Jobs</h1>
-      <div class="flex items-center gap-2.5">
-        {#if view === 'loading'}
-          <Skeleton>{@render projectFilter()}</Skeleton>
-        {:else if view !== 'error' && projects.length > 1}
-          {@render projectFilter()}
-        {/if}
-        {#if view !== 'error'}
-          <Button variant="primary" disabled={view === 'loading'} onclick={open}>
-            <Plus size={15} />
-            New job
-          </Button>
-        {/if}
-      </div>
-    </div>
+  <PageLayout>
+    {#snippet header()}
+      <PageHeader title="Jobs" collapse={false}>
+        {#snippet actions()}
+          {#if view === 'loading'}
+            <Skeleton>{@render projectFilter()}</Skeleton>
+          {:else if view !== 'error' && projects.length > 1}
+            {@render projectFilter()}
+          {/if}
+          {#if view !== 'error'}
+            <Button variant="primary" disabled={view === 'loading'} onclick={open}>
+              <Plus size={15} />
+              New job
+            </Button>
+          {/if}
+        {/snippet}
+      </PageHeader>
+    {/snippet}
 
-    {#if view === 'loading'}
-      <div role="status" aria-label="Loading jobs">
-        <Skeleton>{@render list()}</Skeleton>
-      </div>
-    {:else if view === 'error'}
-      <EmptyState
-        kind="error"
-        title="Couldn't load jobs"
-        description="Check your connection, then try again. Schedules keep running in the meantime."
-        onretry={retry}
-      />
-    {:else if shown.length === 0}
-      <div class="rounded-card border border-dashed border-edge-strong">
+    <div class="@container">
+      {#if view === 'loading'}
+        <div role="status" aria-label="Loading jobs">
+          <Skeleton>{@render list()}</Skeleton>
+        </div>
+      {:else if view === 'error'}
+        <EmptyState
+          kind="error"
+          title="Couldn't load jobs"
+          description="Check your connection, then try again. Schedules keep running in the meantime."
+          onretry={retry}
+        />
+      {:else if shown.length === 0}
         <EmptyState
           title="No jobs yet"
           description="Scripts, commands and containers on a schedule or on demand."
@@ -275,11 +337,11 @@
           {#snippet icon()}<Timer />{/snippet}
           <Button variant="primary" onclick={open}>New job</Button>
         </EmptyState>
-      </div>
-    {:else}
-      {@render list()}
-    {/if}
-  </div>
+      {:else}
+        {@render list()}
+      {/if}
+    </div>
+  </PageLayout>
 </Shell>
 
 <Dialog bind:open={creating} title="New job">

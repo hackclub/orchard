@@ -24,6 +24,8 @@
     FieldGrid,
     FormActions,
     GitHostMark,
+    Grid,
+    GridCell,
     IconButton,
     Input,
     List,
@@ -31,12 +33,14 @@
     Menu,
     MenuItem,
     RelativeTime,
-    ResourceHeader,
+    PageHeader,
+    PageLayout,
     SearchField,
+    Section,
     SectionTitle,
     SettingRow,
     SettingsList,
-    SettingsShell,
+    SettingsRail,
     Skeleton,
     StatusBadge,
     Textarea,
@@ -1532,10 +1536,10 @@
 {/snippet}
 
 {#snippet audit()}
-  <Card title="Audit log" description="Last 180 days">
+  <Section title="Audit log" detail="Last 180 days">
     {#snippet actions()}
       {#if entries.length}
-        <div class="w-40 sm:w-64">
+        <div class="w-32 sm:w-64">
           <SearchField
             size="sm"
             id="audit-search"
@@ -1553,10 +1557,9 @@
       />
     {/snippet}
     {#if matching.length}
-      <List inset={false} label="Audit log">
+      <List label="Audit log">
         {#each matching.slice(0, shown) as entry (entry)}
           <ListRow
-            flush
             title="{entry.action} · {entry.target}"
             subtitle={entry.commit
               ? `Kai Nakamura · commitSha: ${entry.commit} · branch: main`
@@ -1599,7 +1602,7 @@
         <Button variant="primary" href="/screens/new-app">Deploy an app</Button>
       </EmptyState>
     {/if}
-  </Card>
+  </Section>
 {/snippet}
 
 {#snippet section()}
@@ -1621,64 +1624,72 @@
 {/snippet}
 
 <Shell>
-  <SettingsShell {groups} activeId={tab} label="Organization settings" onselect={select}>
-    {#snippet trail()}
+  <PageLayout>
+    {#snippet header()}
       <Breadcrumbs
         crumbs={[{ label: 'Home', href: '/screens/your-apps' }, { label: 'Settings' }]}
       />
-    {/snippet}
-
-    {#snippet header()}
-      <ResourceHeader title={org.name}>
-        {#snippet leading()}
+      <PageHeader title={org.name} collapse={false}>
+        {#snippet icon()}
           <AvatarEdit
             label="Change organization logo"
+            size={32}
             removable={!!logo}
             onchange={changeLogo}
             onremove={removeLogo}
           >
-            <Avatar user={{ name: org.name, imageUrl: logo }} alt={org.name} size={64} />
+            <Avatar user={{ name: org.name, imageUrl: logo }} alt={org.name} size={32} />
           </AvatarEdit>
         {/snippet}
+        {#snippet badge()}<Badge>Enterprise plan</Badge>{/snippet}
         {#snippet actions()}
           <Button icon={Pencil} aria-label="Edit organization" onclick={editOrg}>Edit</Button>
         {/snippet}
-        {#snippet facts()}
-          <span>ysws</span>
-          {#if org.description}<span>{org.description}</span>{/if}
-          <span>Owner</span>
-          <span>Enterprise plan</span>
-          {#if ready}
-            <a {@attach lift('text')} class={factLink} href="/screens/members"
-              >{view === 'empty' ? '1 member' : '5 members'}</a
-            >
-            {#if view === 'filled'}
-              <a {@attach lift('text')} class={factLink} href="/screens/members">1 pending invite</a
+        {#snippet meta()}
+          <div class="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
+            <span>ysws</span>
+            {#if org.description}<span class="min-w-0 truncate">{org.description}</span>{/if}
+            <span>Owner</span>
+            {#if ready}
+              <a {@attach lift('text')} class={factLink} href="/screens/members"
+                >{view === 'empty' ? '1 member' : '5 members'}</a
               >
+              {#if view === 'filled'}
+                <a {@attach lift('text')} class={factLink} href="/screens/members"
+                  >1 pending invite</a
+                >
+              {/if}
+            {:else if view === 'loading'}
+              <Skeleton><span class={factLink}>5 members</span></Skeleton>
+              <Skeleton><span class={factLink}>1 pending invite</span></Skeleton>
             {/if}
-          {:else if view === 'loading'}
-            <Skeleton><span class={factLink}>5 members</span></Skeleton>
-            <Skeleton><span class={factLink}>1 pending invite</span></Skeleton>
-          {/if}
+          </div>
         {/snippet}
-      </ResourceHeader>
+      </PageHeader>
     {/snippet}
 
-    {#if view === 'error'}
-      <EmptyState
-        kind="error"
-        title={TABS[tab].failed}
-        description="Try again. If it keeps failing, tell whoever runs your Orchard."
-        onretry={retry}
-      />
-    {:else if view === 'loading'}
-      <div role="status" aria-label="Loading {TABS[tab].title}">
-        <Skeleton class="flex flex-col gap-(--gap-group)">{@render section()}</Skeleton>
-      </div>
-    {:else}
-      {@render section()}
-    {/if}
-  </SettingsShell>
+    <Grid align="start">
+      <GridCell span={3} sm={6}>
+        <SettingsRail {groups} activeId={tab} label="Organization settings" onselect={select} />
+      </GridCell>
+      <GridCell span={7} md={9} sm={6}>
+        {#if view === 'error'}
+          <EmptyState
+            kind="error"
+            title={TABS[tab].failed}
+            description="Try again. If it keeps failing, tell whoever runs your Orchard."
+            onretry={retry}
+          />
+        {:else if view === 'loading'}
+          <div role="status" aria-label="Loading {TABS[tab].title}">
+            <Skeleton class="flex flex-col gap-4">{@render section()}</Skeleton>
+          </div>
+        {:else}
+          {@render section()}
+        {/if}
+      </GridCell>
+    </Grid>
+  </PageLayout>
 </Shell>
 
 <Dialog bind:open={editing} size="sm" title="Edit organization">

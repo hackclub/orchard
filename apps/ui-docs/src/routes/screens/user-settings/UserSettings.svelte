@@ -23,6 +23,8 @@
     Field,
     FieldGrid,
     GitHostMark,
+    Grid,
+    GridCell,
     IconButton,
     Input,
     Kbd,
@@ -32,11 +34,12 @@
     MenuItem,
     MenuSeparator,
     RelativeTime,
-    ResourceHeader,
+    PageHeader,
+    PageLayout,
     SegmentedControl,
     SettingRow,
     SettingsList,
-    SettingsShell,
+    SettingsRail,
     Skeleton,
     Swap,
     SwatchPicker,
@@ -1853,86 +1856,94 @@
 {/snippet}
 
 <Shell>
-  <SettingsShell {groups} activeId={tab} label="Account settings sections" onselect={select}>
-    {#snippet trail()}
-      <Breadcrumbs crumbs={[{ label: 'Home', href: '/screens/your-apps' }, { label: 'Account' }]} />
-    {/snippet}
-
+  <PageLayout>
     {#snippet header()}
-      <ResourceHeader title={fullName}>
-        {#snippet leading()}
+      <Breadcrumbs crumbs={[{ label: 'Home', href: '/screens/your-apps' }, { label: 'Account' }]} />
+      <PageHeader title={fullName} collapse={false}>
+        {#snippet icon()}
           <AvatarEdit
             label="Change profile photo"
+            size={32}
             removable={!!photo}
             onchange={changePhoto}
             onremove={removePhoto}
           >
-            <Avatar user={{ name: fullName, imageUrl: photo }} alt={fullName} size={64} />
+            <Avatar user={{ name: fullName, imageUrl: photo }} alt={fullName} size={32} />
           </AvatarEdit>
         {/snippet}
         {#snippet actions()}
           <Button icon={Pencil} aria-label="Edit profile" onclick={editProfile}>Edit</Button>
         {/snippet}
-        {#snippet facts()}
-          <span>{profile.username}</span>
-          <span class="inline-flex max-w-full min-w-0 items-center gap-1">
-            <span class="truncate">{emailShown ? 'alfie@example.test' : 'al•••@example.test'}</span>
-            <Button
-              variant="ghost"
-              size="sm"
-              shape="capsule"
-              icon={emailShown ? EyeOff : Eye}
-              label={emailShown ? 'Hide email' : 'Show email'}
-              onclick={() => (emailShown = !emailShown)}
-            />
-          </span>
-          {#if ready}
-            <a
-              {@attach lift('text')}
-              class={factLink}
-              href={at('security')}
-              onclick={follow('security')}
-              >{passkeys.length} {passkeys.length === 1 ? 'passkey' : 'passkeys'}</a
-            >
-            <a
-              {@attach lift('text')}
-              class={factLink}
-              href={at('security')}
-              onclick={follow('security')}
-              >{devices.length} {devices.length === 1 ? 'device' : 'devices'}</a
-            >
-            <a
-              {@attach lift('text')}
-              class={factLink}
-              href={at('connections')}
-              onclick={follow('connections')}>GitHub {github ? 'connected' : 'not connected'}</a
-            >
-          {:else if view === 'loading'}
-            <Skeleton><span class={factLink}>{passkeys.length} passkeys</span></Skeleton>
-            <Skeleton><span class={factLink}>{devices.length} devices</span></Skeleton>
-            <Skeleton><span class={factLink}>GitHub connected</span></Skeleton>
-          {/if}
+        {#snippet meta()}
+          <div class="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
+            <span>{profile.username}</span>
+            <span class="inline-flex max-w-full min-w-0 items-center gap-1">
+              <span class="truncate"
+                >{emailShown ? 'alfie@example.test' : 'al•••@example.test'}</span
+              >
+              <Button
+                variant="ghost"
+                size="sm"
+                shape="capsule"
+                icon={emailShown ? EyeOff : Eye}
+                label={emailShown ? 'Hide email' : 'Show email'}
+                onclick={() => (emailShown = !emailShown)}
+              />
+            </span>
+            {#if ready}
+              <a
+                {@attach lift('text')}
+                class={factLink}
+                href={at('security')}
+                onclick={follow('security')}
+                >{passkeys.length} {passkeys.length === 1 ? 'passkey' : 'passkeys'}</a
+              >
+              <a
+                {@attach lift('text')}
+                class={factLink}
+                href={at('security')}
+                onclick={follow('security')}
+                >{devices.length} {devices.length === 1 ? 'device' : 'devices'}</a
+              >
+              <a
+                {@attach lift('text')}
+                class={factLink}
+                href={at('connections')}
+                onclick={follow('connections')}>GitHub {github ? 'connected' : 'not connected'}</a
+              >
+            {:else if view === 'loading'}
+              <Skeleton><span class={factLink}>{passkeys.length} passkeys</span></Skeleton>
+              <Skeleton><span class={factLink}>{devices.length} devices</span></Skeleton>
+              <Skeleton><span class={factLink}>GitHub connected</span></Skeleton>
+            {/if}
+          </div>
         {/snippet}
-      </ResourceHeader>
+      </PageHeader>
     {/snippet}
 
-    {#snippet footer()}1.97.0{/snippet}
-
-    {#if view === 'error'}
-      <EmptyState
-        kind="error"
-        title={TABS[tab].failed}
-        description="Try again. If it keeps failing, tell whoever runs your Orchard."
-        onretry={retry}
-      />
-    {:else if view === 'loading'}
-      <div role="status" aria-label="Loading {TABS[tab].title}">
-        <Skeleton class="flex flex-col gap-(--gap-group)">{@render section()}</Skeleton>
-      </div>
-    {:else}
-      {@render section()}
-    {/if}
-  </SettingsShell>
+    <Grid align="start">
+      <GridCell span={3} sm={6}>
+        <SettingsRail {groups} activeId={tab} label="Account settings sections" onselect={select} />
+      </GridCell>
+      <GridCell span={7} md={9} sm={6}>
+        {#if view === 'error'}
+          <EmptyState
+            kind="error"
+            title={TABS[tab].failed}
+            description="Try again. If it keeps failing, tell whoever runs your Orchard."
+            onretry={retry}
+          />
+        {:else if view === 'loading'}
+          <div role="status" aria-label="Loading {TABS[tab].title}">
+            <Skeleton class="flex flex-col gap-4">{@render section()}</Skeleton>
+          </div>
+        {:else}
+          {@render section()}
+        {/if}
+        <p class="text-center text-footnote text-muted tabular-nums">1.97.0</p>
+      </GridCell>
+    </Grid>
+  </PageLayout>
 </Shell>
 
 <Dialog bind:open={editing} size="sm" title="Edit profile">

@@ -10,26 +10,30 @@
     DialogIntro,
     EmptyState,
     Field,
+    Grid,
+    GridCell,
     Input,
-    Metric,
+    PageHeader,
+    PageLayout,
     Progress,
-    ResourceHeader,
     SearchField,
+    Section,
     SegmentedControl,
     SettingsList,
     Skeleton,
+    StatGroup,
     StatusBadge,
     Table,
     Tabs,
     ToneTile,
     TopList,
-    Widget,
     statusMeta,
     toasts,
     type TableColumn,
     type TableSort
   } from '@orchardlabs/ui';
   import { Activity, BarChart3, Gauge, Pencil, Plus, Users } from 'lucide-svelte';
+  import type { Snippet } from 'svelte';
   import Shell from '../Shell.svelte';
 
   let {
@@ -262,14 +266,23 @@
 
   function capped(label: string, used: number, max: number, format: (n: number) => string): Tile {
     const ratio = used / max;
+    const amount = split(format(used));
     return {
       label,
-      ...split(format(used)),
-      detail: `of ${format(max)} · ${Math.round(ratio * 100)}%`,
+      value: !amount.unit || amount.unit === split(format(max)).unit ? amount.value : format(used),
+      unit: `of ${format(max)}`,
+      detail: `${Math.round(ratio * 100)}% used`,
       tone: tone(ratio),
       ratio
     };
   }
+  const meter = (tile: Tile) => ({
+    label: tile.label.split(' ')[0],
+    value: tile.value,
+    unit: tile.unit,
+    meter: tile.ratio
+  });
+  const status = $derived(view === 'loading' ? ('loading' as const) : ('ready' as const));
   const total = <T>(items: T[], pick: (item: T) => number) =>
     items.reduce((sum, item) => sum + pick(item), 0);
 
@@ -289,18 +302,22 @@
     ),
     capped('Services', 22, cap.services, pods)
   ];
+  const orgLead = orgTiles.reduce((first, tile) => (tile.ratio! > first.ratio! ? tile : first));
+  const orgRest = orgTiles.filter((tile) => tile !== orgLead);
 
   const mineTiles: Tile[] = [
     {
       label: 'CPU you can still assign',
-      ...split(cpu(cap.cpu - reserved.cpu)),
-      detail: `${cpu(total(mine, (m) => m.cpu))} used by you · ${cpu(cap.cpu)} in total`,
+      value: split(cpu(cap.cpu - reserved.cpu)).value,
+      unit: `of ${cpu(cap.cpu)}`,
+      detail: `${cpu(total(mine, (m) => m.cpu))} used by you`,
       ratio: reserved.cpu / cap.cpu
     },
     {
       label: 'Memory you can still assign',
-      ...split(memory(cap.memory - reserved.memory)),
-      detail: `${memory(total(mine, (m) => m.memory))} used by you · ${memory(cap.memory)} in total`,
+      value: split(memory(cap.memory - reserved.memory)).value,
+      unit: `of ${memory(cap.memory)}`,
+      detail: `${memory(total(mine, (m) => m.memory))} used by you`,
       ratio: reserved.memory / cap.memory
     }
   ];
@@ -404,24 +421,15 @@
       meta: count(id) || id === 'ok' ? verdicts[id] : statusMeta('neutral', verdicts[id].label)
     }))
   );
-  const sizingTiles = $derived<Tile[]>([
-    {
-      label: 'Right-sized',
-      value: String(count('ok')),
-      detail: `of ${workloads.length} workloads`,
-      ratio: count('ok') / workloads.length
-    },
-    {
-      label: 'Under-provisioned',
-      value: String(count('under')),
-      detail: count('under')
-        ? 'Near their limits, may be throttled or killed'
-        : 'None near their limits',
-      tone: count('under') ? 'error' : 'neutral'
-    },
-    { label: 'Unused CPU', ...split(cpu(unused.cpu)), detail: 'Reserved but not used' },
-    { label: 'Unused memory', ...split(memory(unused.memory)), detail: 'Reserved but not used' }
-  ]);
+  const sizing = $derived<Tile>({
+    label: 'Right-sized',
+    value: String(count('ok')),
+    unit: `of ${workloads.length} workloads`,
+    detail: count('under')
+      ? 'Under-provisioned workloads are near their limits and may be throttled or killed.'
+      : 'None near their limits.',
+    ratio: count('ok') / workloads.length
+  });
   const mostUnused = $derived((kind: 'cpu' | 'memory') =>
     workloads
       .map((w) => ({
@@ -527,26 +535,13 @@
   }
 </script>
 
-{#snippet tiles(items: Tile[])}
-  <div class={['grid gap-4', items.length > 2 ? 'grid-cols-2 @3xl:grid-cols-4' : 'grid-cols-2']}>
-    {#each items as t (t.label)}
-      <Widget>
-        <Metric label={t.label} value={t.value} unit={t.unit} detail={t.detail} tone={t.tone}>
-          {#snippet chart()}
-            {#if t.ratio !== undefined}
-              <Progress
-                value={Math.min(100, t.ratio * 100)}
-                size="sm"
-                tone={t.tone ?? 'neutral'}
-                label={t.label}
-                labelHidden
-              />
-            {/if}
-          {/snippet}
-        </Metric>
-      </Widget>
-    {/each}
-  </div>
+{#snippet bar(tile: Tile)}
+  <Progress
+    value={Math.min(100, (tile.ratio ?? 0) * 100)}
+    tone={tile.tone ?? 'neutral'}
+    label={tile.label}
+    labelHidden
+  />
 {/snippet}
 
 {#snippet used(amount: string, of: string, ratio: number, label: string)}
@@ -621,234 +616,410 @@
   </Field>
 {/snippet}
 
-{#snippet section()}
-  {#if tab === 'members'}
-    {@render tiles(memberTiles)}
-    <Card title="Default allowance">
-      <SettingsList>
-        <ActionRow
-          label="{standardText('cpu')} CPU · {standardText('memory')} memory"
-          hint="Members without their own allowance get this"
-        >
-          <Button
-            size="sm"
-            icon={Pencil}
-            aria-label="Edit default allowance"
-            onclick={() => edit(null)}>Edit</Button
-          >
-        </ActionRow>
-      </SettingsList>
-    </Card>
-    <Card title="Members">
-      {#snippet actions()}
-        <SearchField
-          size="sm"
-          id="usage-member-search"
-          placeholder="Search members"
-          bind:value={memberQuery}
-        />
-      {/snippet}
-      <Table
-        label="Members"
-        columnMin="0"
-        inset={false}
-        columns={memberColumns}
-        rows={shownMembers}
-        rowKey={(m) => m.id}
-        bind:sort={memberSort}
-        empty={noMembers}
-      >
-        {#snippet cell(m, col)}
-          {#if col.id === 'member'}
-            <span class="flex min-w-0 items-center gap-3 py-2.5">
-              <Avatar user={m} size={32} />
-              <span class="flex min-w-0 flex-col gap-0.5">
-                <span class="truncate font-medium">{m.name}</span>
-                <span class="truncate text-callout text-muted">
-                  {narrow ? m.role : m.email}
-                </span>
+{#snippet soft(body: Snippet)}
+  {#if view === 'loading'}
+    <Skeleton class="flex flex-col [&>*>*]:flex-1">{@render body()}</Skeleton>
+  {:else}
+    {@render body()}
+  {/if}
+{/snippet}
+
+{#snippet memberList()}
+  <Section title="Members">
+    {#snippet actions()}
+      <SearchField
+        size="sm"
+        id="usage-member-search"
+        placeholder="Search members"
+        bind:value={memberQuery}
+      />
+    {/snippet}
+    <Table
+      label="Members"
+      columnMin="0"
+      columns={memberColumns}
+      rows={shownMembers}
+      rowKey={(m) => m.id}
+      bind:sort={memberSort}
+      empty={noMembers}
+    >
+      {#snippet cell(m, col)}
+        {#if col.id === 'member'}
+          <span class="flex min-w-0 items-center gap-3 py-2">
+            <Avatar user={m} size={32} />
+            <span class="flex min-w-0 flex-col">
+              <span class="truncate font-medium">{m.name}</span>
+              <span class="truncate text-callout text-muted">
+                {narrow ? m.role : m.email}
               </span>
             </span>
-          {:else if col.id === 'role'}
-            <span class="text-callout text-muted">{m.role}</span>
-          {:else if col.id === 'edit'}
-            <Button
-              size="sm"
-              variant="ghost"
-              icon={Pencil}
-              label="Edit {m.name}'s allowance"
-              onclick={() => edit(m.id)}
-            />
-          {:else if narrow}
-            <span class="flex flex-col text-callout tabular-nums">
-              <strong class="font-medium">{cpu(m.cpu)}</strong>
-              <span class="text-muted">{memory(m.memory)}</span>
+          </span>
+        {:else if col.id === 'role'}
+          <span class="text-callout text-muted">{m.role}</span>
+        {:else if col.id === 'edit'}
+          <Button
+            size="sm"
+            variant="ghost"
+            icon={Pencil}
+            label="Edit {m.name}'s allowance"
+            onclick={() => edit(m.id)}
+          />
+        {:else if narrow}
+          <span class="flex flex-col text-callout tabular-nums">
+            <strong class="font-medium">{cpu(m.cpu)}</strong>
+            <span class="text-muted">{memory(m.memory)}</span>
+          </span>
+        {:else}
+          {@const kind = col.id as 'cpu' | 'memory'}
+          <span class="text-callout tabular-nums">
+            <strong class="font-medium">{formats[kind](m[kind])}</strong>
+            <span class="text-muted">of {limitText(m, kind)}</span>
+          </span>
+        {/if}
+      {/snippet}
+    </Table>
+  </Section>
+{/snippet}
+
+{#snippet standardCard()}
+  <Card title="Default allowance">
+    <SettingsList>
+      <ActionRow
+        label="{standardText('cpu')} CPU · {standardText('memory')} memory"
+        hint="Members without their own allowance get this"
+      >
+        <Button
+          size="sm"
+          icon={Pencil}
+          aria-label="Edit default allowance"
+          onclick={() => edit(null)}>Edit</Button
+        >
+      </ActionRow>
+    </SettingsList>
+  </Card>
+{/snippet}
+
+{#snippet byProject()}
+  <Card title="By project">
+    {#snippet actions()}
+      <SegmentedControl
+        label="Rank projects by"
+        size="sm"
+        shape="capsule"
+        options={metrics}
+        value={projectMetric}
+        onchange={(value) => (projectMetric = value as typeof projectMetric)}
+      />
+    {/snippet}
+    <TopList
+      label="Projects"
+      items={projects.map((p) => ({ ...p, value: p[projectMetric] }))}
+      format={formats[projectMetric]}
+    />
+  </Card>
+{/snippet}
+
+{#snippet verdictCard()}
+  <Card title="Right-sizing">
+    {#snippet actions()}
+      <Button size="sm" variant="ghost" onclick={() => (tab = 'right-sizing')}>Details</Button>
+    {/snippet}
+    <div class="flex flex-col gap-3">
+      <CheckList label="Workload verdicts" items={checks} />
+      <p class="text-callout text-muted">
+        {cpu(unused.cpu)} and {memory(unused.memory)} reserved but unused at the 95th percentile over
+        {range}.
+      </p>
+    </div>
+  </Card>
+{/snippet}
+
+{#snippet byWorkload()}
+  <Card title="By workload">
+    {#snippet actions()}
+      <SegmentedControl
+        label="Rank workloads by"
+        size="sm"
+        shape="capsule"
+        options={metrics.slice(0, 2)}
+        value={mineMetric}
+        onchange={(value) => (mineMetric = value as typeof mineMetric)}
+      />
+    {/snippet}
+    <TopList
+      label="Your workloads"
+      items={mine.map((m) => ({ ...m, value: m[mineMetric] }))}
+      format={formats[mineMetric]}
+    />
+  </Card>
+{/snippet}
+
+{#snippet workloadList()}
+  <Section title="Workloads">
+    {#snippet actions()}
+      {#if !narrow}
+        <SegmentedControl
+          label="Verdict"
+          size="sm"
+          shape="capsule"
+          options={verdictOptions}
+          value={verdict}
+          onchange={(value) => (verdict = value as typeof verdict)}
+        />
+      {/if}
+      <SearchField
+        size="sm"
+        id="usage-workload-search"
+        placeholder="Search workloads"
+        bind:value={workloadQuery}
+      />
+    {/snippet}
+    {#if narrow}
+      <SegmentedControl
+        label="Verdict"
+        size="sm"
+        shape="capsule"
+        options={verdictOptions}
+        value={verdict}
+        onchange={(value) => (verdict = value as typeof verdict)}
+      />
+    {/if}
+    <Table
+      label="Workloads"
+      columnMin="0"
+      columns={workloadColumns}
+      rows={shownWorkloads}
+      rowKey={(w) => w.id}
+      bind:sort={workloadSort}
+      empty={noWorkloads}
+    >
+      {#snippet cell(w, col)}
+        {#if col.id === 'name'}
+          <span class="flex min-w-0 flex-col py-2">
+            <span class="truncate font-medium">{w.name}</span>
+            <span class="truncate text-callout text-muted">
+              {narrow
+                ? `${w.project} · ${memory(w.memoryUsed)} of ${memory(w.memory)}`
+                : `${w.project} · ${w.kind}`}
             </span>
-          {:else}
-            {@const kind = col.id as 'cpu' | 'memory'}
-            <span class="text-callout tabular-nums">
-              <strong class="font-medium">{formats[kind](m[kind])}</strong>
-              <span class="text-muted">of {limitText(m, kind)}</span>
-            </span>
-          {/if}
-        {/snippet}
-      </Table>
-    </Card>
+          </span>
+        {:else if col.id === 'cpu'}
+          {@render used(cpu(w.cpuUsed), cpu(w.cpu), w.cpuUsed / w.cpu, 'CPU used')}
+        {:else if col.id === 'memory'}
+          {@render used(
+            memory(w.memoryUsed),
+            memory(w.memory),
+            w.memoryUsed / w.memory,
+            'Memory used'
+          )}
+        {:else}
+          <StatusBadge meta={verdicts[w.verdict]} />
+        {/if}
+      {/snippet}
+    </Table>
+  </Section>
+{/snippet}
+
+{#snippet section()}
+  {#if tab === 'members'}
+    <Grid align="start">
+      <GridCell span={8} md={12}>
+        {@render soft(memberList)}
+      </GridCell>
+      <GridCell span={4} md={12}>
+        <Grid>
+          <GridCell span={6} md={6} fill>
+            <Card>
+              <StatGroup
+                label={memberTiles[0].label}
+                value={memberTiles[0].value}
+                unit={memberTiles[0].unit}
+                items={[meter(memberTiles[1])]}
+                chartHeight={8}
+                warnAt={0.75}
+                errorAt={0.9}
+                {status}
+              >
+                {#snippet chart()}{@render bar(memberTiles[0])}{/snippet}
+              </StatGroup>
+            </Card>
+          </GridCell>
+          <GridCell span={6} md={6} fill>
+            {@render soft(standardCard)}
+          </GridCell>
+        </Grid>
+      </GridCell>
+    </Grid>
   {:else if view === 'empty'}
     {@render nothing()}
   {:else if tab === 'organization'}
-    {@render tiles(orgTiles)}
-    <div class="grid items-start gap-4 @3xl:grid-cols-[minmax(0,1.618fr)_minmax(0,1fr)]">
-      <Card title="By project">
-        {#snippet actions()}
-          <SegmentedControl
-            label="Rank projects by"
-            size="sm"
-            shape="capsule"
-            options={metrics}
-            value={projectMetric}
-            onchange={(value) => (projectMetric = value as typeof projectMetric)}
-          />
-        {/snippet}
-        <TopList
-          label="Projects"
-          items={projects.map((p) => ({ ...p, value: p[projectMetric] }))}
-          format={formats[projectMetric]}
-        />
-      </Card>
-      <Card title="Right-sizing">
-        {#snippet actions()}
-          <Button size="sm" variant="ghost" onclick={() => (tab = 'right-sizing')}>Details</Button>
-        {/snippet}
-        <div class="flex flex-col gap-3">
-          <CheckList label="Workload verdicts" items={checks} />
-          <p class="text-callout text-muted">
-            {cpu(unused.cpu)} and {memory(unused.memory)} reserved but unused at the 95th percentile over
-            {range}.
-          </p>
-        </div>
-      </Card>
-    </div>
+    <Grid>
+      <GridCell span={8} md={7} sm={6} fill>
+        <Card>
+          <StatGroup
+            size="hero"
+            label={orgLead.label}
+            value={orgLead.value}
+            unit={orgLead.unit}
+            detail="{orgLead.detail}, the closest to its limit"
+            chartHeight={8}
+            {status}
+          >
+            {#snippet chart()}{@render bar(orgLead)}{/snippet}
+          </StatGroup>
+        </Card>
+      </GridCell>
+      <GridCell span={4} md={5} sm={6} fill>
+        <Card>
+          <StatGroup
+            label={orgRest[0].label}
+            value={orgRest[0].value}
+            unit={orgRest[0].unit}
+            items={orgRest.slice(1).map(meter)}
+            chartHeight={8}
+            warnAt={0.75}
+            errorAt={0.9}
+            {status}
+          >
+            {#snippet chart()}{@render bar(orgRest[0])}{/snippet}
+          </StatGroup>
+        </Card>
+      </GridCell>
+      <GridCell span={8} md={7} sm={6} fill>
+        {@render soft(byProject)}
+      </GridCell>
+      <GridCell span={4} md={5} sm={6} fill>
+        {@render soft(verdictCard)}
+      </GridCell>
+    </Grid>
   {:else if tab === 'yours'}
-    {@render tiles(mineTiles)}
-    <Card title="By workload">
-      {#snippet actions()}
-        <SegmentedControl
-          label="Rank workloads by"
-          size="sm"
-          shape="capsule"
-          options={metrics.slice(0, 2)}
-          value={mineMetric}
-          onchange={(value) => (mineMetric = value as typeof mineMetric)}
-        />
-      {/snippet}
-      <TopList
-        label="Your workloads"
-        items={mine.map((m) => ({ ...m, value: m[mineMetric] }))}
-        format={formats[mineMetric]}
-      />
-    </Card>
+    <Grid>
+      <GridCell span={8} md={7} sm={6} fill>
+        <Card>
+          <StatGroup
+            size="hero"
+            label={mineTiles[0].label}
+            value={mineTiles[0].value}
+            unit={mineTiles[0].unit}
+            detail={mineTiles[0].detail}
+            chartHeight={8}
+            {status}
+          >
+            {#snippet chart()}{@render bar(mineTiles[0])}{/snippet}
+          </StatGroup>
+        </Card>
+      </GridCell>
+      <GridCell span={4} md={5} sm={6} fill>
+        <Card>
+          <StatGroup
+            label={mineTiles[1].label}
+            value={mineTiles[1].value}
+            unit={mineTiles[1].unit}
+            detail={mineTiles[1].detail}
+            chartHeight={8}
+            {status}
+          >
+            {#snippet chart()}{@render bar(mineTiles[1])}{/snippet}
+          </StatGroup>
+        </Card>
+      </GridCell>
+      <GridCell>
+        {@render soft(byWorkload)}
+      </GridCell>
+    </Grid>
   {:else}
-    {@render tiles(sizingTiles)}
-    <div class="grid gap-4 @3xl:grid-cols-2">
-      <Card title="Most unused CPU">
-        <TopList label="Unused CPU" items={mostUnused('cpu')} format={cpu} />
-      </Card>
-      <Card title="Most unused memory">
-        <TopList label="Unused memory" items={mostUnused('memory')} format={memory} />
-      </Card>
-    </div>
-    <Card title="Workloads">
-      {#snippet actions()}
-        {#if !narrow}
-          <SegmentedControl
-            label="Verdict"
-            size="sm"
-            shape="capsule"
-            options={verdictOptions}
-            value={verdict}
-            onchange={(value) => (verdict = value as typeof verdict)}
-          />
-        {/if}
-        <SearchField
-          size="sm"
-          id="usage-workload-search"
-          placeholder="Search workloads"
-          bind:value={workloadQuery}
-        />
-      {/snippet}
-      <div class="flex flex-col gap-3">
-        {#if narrow}
-          <SegmentedControl
-            label="Verdict"
-            size="sm"
-            shape="capsule"
-            options={verdictOptions}
-            value={verdict}
-            onchange={(value) => (verdict = value as typeof verdict)}
-          />
-        {/if}
-        <Table
-          label="Workloads"
-          columnMin="0"
-          inset={false}
-          columns={workloadColumns}
-          rows={shownWorkloads}
-          rowKey={(w) => w.id}
-          bind:sort={workloadSort}
-          empty={noWorkloads}
-        >
-          {#snippet cell(w, col)}
-            {#if col.id === 'name'}
-              <span class="flex min-w-0 flex-col gap-0.5 py-2.5">
-                <span class="truncate font-medium">{w.name}</span>
-                <span class="truncate text-callout text-muted">
-                  {narrow
-                    ? `${w.project} · ${memory(w.memoryUsed)} of ${memory(w.memory)}`
-                    : `${w.project} · ${w.kind}`}
-                </span>
-              </span>
-            {:else if col.id === 'cpu'}
-              {@render used(cpu(w.cpuUsed), cpu(w.cpu), w.cpuUsed / w.cpu, 'CPU used')}
-            {:else if col.id === 'memory'}
-              {@render used(
-                memory(w.memoryUsed),
-                memory(w.memory),
-                w.memoryUsed / w.memory,
-                'Memory used'
-              )}
-            {:else}
-              <StatusBadge meta={verdicts[w.verdict]} />
-            {/if}
-          {/snippet}
-        </Table>
-      </div>
-    </Card>
+    <Grid align="start">
+      <GridCell span={8} md={12}>
+        {@render soft(workloadList)}
+      </GridCell>
+      <GridCell span={4} md={12}>
+        <Grid>
+          <GridCell span={4} md={4} fill>
+            <Card>
+              <div class="flex flex-col gap-3">
+                <StatGroup
+                  label={sizing.label}
+                  value={sizing.value}
+                  unit={sizing.unit}
+                  items={checks.slice(1).map((check) => ({
+                    label: check.label,
+                    value: check.value,
+                    tone: check.id === 'under' && count('under') ? 'error' : undefined
+                  }))}
+                  chartHeight={8}
+                  {status}
+                >
+                  {#snippet chart()}{@render bar(sizing)}{/snippet}
+                </StatGroup>
+                {#if view !== 'loading'}<p class="text-callout text-muted">{sizing.detail}</p>{/if}
+              </div>
+            </Card>
+          </GridCell>
+          {#each ['cpu', 'memory'] as const as kind (kind)}
+            <GridCell span={4} md={4} fill>
+              <Card>
+                <StatGroup
+                  label={kind === 'cpu' ? 'Unused CPU' : 'Unused memory'}
+                  value={split(formats[kind](unused[kind])).value}
+                  unit={split(formats[kind](unused[kind])).unit}
+                  detail="Reserved but not used"
+                  {status}
+                >
+                  {#snippet chart()}
+                    <TopList
+                      label={kind === 'cpu' ? 'Unused CPU' : 'Unused memory'}
+                      items={mostUnused(kind)}
+                      format={formats[kind]}
+                    />
+                  {/snippet}
+                </StatGroup>
+              </Card>
+            </GridCell>
+          {/each}
+        </Grid>
+      </GridCell>
+    </Grid>
   {/if}
 {/snippet}
 
 <Shell active="usage">
-  <div
-    class="mx-auto flex max-w-[100rem] flex-col gap-(--gap-group) p-6 [--section-r:var(--radius-card)]"
-  >
-    <Breadcrumbs crumbs={[{ label: 'Home', href: '/screens/your-apps' }, { label: 'Usage' }]} />
-
-    <ResourceHeader title="Usage">
-      {#snippet facts()}
-        {#if view === 'loading'}
-          <Skeleton><span>{projects.length} projects</span></Skeleton>
-          <Skeleton><span>{members.length} members</span></Skeleton>
-          <Skeleton><span>{workloads.length} workloads measured</span></Skeleton>
-        {:else if view === 'empty'}
-          <span>0 projects</span>
-          <span>{members.length} members</span>
-        {:else if view === 'filled'}
-          <span>{projects.length} projects</span>
-          <span>{members.length} members</span>
-          <span>{workloads.length} workloads measured</span>
-        {/if}
-      {/snippet}
-    </ResourceHeader>
+  <PageLayout>
+    {#snippet header()}
+      <Breadcrumbs crumbs={[{ label: 'Home', href: '/screens/your-apps' }, { label: 'Usage' }]} />
+      <PageHeader title="Usage">
+        {#snippet badge()}
+          <span class="flex min-w-0 flex-[100_1_0%] gap-3 truncate text-callout text-muted">
+            {#if view === 'loading'}
+              <Skeleton><span>{projects.length} projects</span></Skeleton>
+              <Skeleton><span>{members.length} members</span></Skeleton>
+              <Skeleton><span>{workloads.length} workloads measured</span></Skeleton>
+            {:else if view === 'empty'}
+              <span>0 projects</span>
+              <span>{members.length} members</span>
+            {:else if view === 'filled'}
+              <span>{projects.length} projects</span>
+              <span>{members.length} members</span>
+              <span class="truncate">{workloads.length} workloads measured</span>
+            {/if}
+          </span>
+        {/snippet}
+      </PageHeader>
+      {#if view !== 'error'}
+        <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <Tabs label="Usage sections" {tabs} bind:value={tab} />
+          {#if view !== 'empty' && (tab === 'organization' || tab === 'right-sizing')}
+            <SegmentedControl
+              label="Range"
+              size="sm"
+              shape="capsule"
+              options={ranges}
+              value={range}
+              onchange={(value) => (range = value as Range)}
+            />
+          {/if}
+        </div>
+      {/if}
+    {/snippet}
 
     {#if view === 'error'}
       <EmptyState
@@ -858,35 +1029,15 @@
         onretry={retry}
       />
     {:else}
-      <div class="flex flex-wrap items-center justify-between gap-4">
-        <Tabs label="Usage sections" {tabs} bind:value={tab} />
-        {#if view !== 'empty' && (tab === 'organization' || tab === 'right-sizing')}
-          <SegmentedControl
-            label="Range"
-            size="sm"
-            shape="capsule"
-            options={ranges}
-            value={range}
-            onchange={(value) => (range = value as Range)}
-          />
-        {/if}
-      </div>
-
-      <div
-        class="@container flex flex-col gap-(--gap-group)"
-        bind:clientWidth={width}
-        aria-busy={view === 'loading'}
-      >
+      <div bind:clientWidth={width} aria-busy={view === 'loading'}>
         {#if view === 'loading'}
-          <div role="status" aria-label="Loading usage">
-            <Skeleton class="flex flex-col gap-(--gap-group)">{@render section()}</Skeleton>
-          </div>
+          <div role="status" aria-label="Loading usage">{@render section()}</div>
         {:else}
           {@render section()}
         {/if}
       </div>
     {/if}
-  </div>
+  </PageLayout>
 
   <Dialog bind:open={editing} size="sm" labelledby="allowance-title">
     <div class="flex flex-col gap-4">
