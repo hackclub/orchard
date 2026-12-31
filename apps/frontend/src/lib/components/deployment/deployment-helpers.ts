@@ -235,7 +235,7 @@ export function crashOrder(
 ): CrashOrder | null {
 	if (!id) return null;
 	if (held?.id === id) return held;
-	if (!pods?.length) return null;
+	if (!pods) return null;
 	return {
 		id,
 		crashing: pods.some((pod) =>

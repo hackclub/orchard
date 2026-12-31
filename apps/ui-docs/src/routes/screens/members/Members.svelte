@@ -469,7 +469,8 @@
   </Popover>
 {/snippet}
 
-{#snippet access(member: Member)}
+{#snippet access(member: Member, place: 'column' | 'name' = 'column')}
+  {@const key = `${place}:${member.id}`}
   {#if member.role === 'owner' || member.role === 'admin'}
     <Tooltip text="Owners and admins can open every project">
       <span class="text-callout whitespace-nowrap text-muted">All projects</span>
@@ -478,14 +479,14 @@
     <Tooltip text="Security managers can see every project">
       <span class="text-callout whitespace-nowrap text-muted">All projects</span>
     </Tooltip>
-  {:else if member.projects.length || openAccess === member.id}
+  {:else if member.projects.length || openAccess === key}
     <span class="-ms-2 flex">
       <AccessMenu
         bind:open={
-          () => openAccess === member.id,
+          () => openAccess === key,
           (open) => {
-            if (open) openAccess = member.id;
-            else if (openAccess === member.id) openAccess = null;
+            if (open) openAccess = key;
+            else if (openAccess === key) openAccess = null;
           }
         }
         label="Projects {member.name} was added to"
@@ -630,7 +631,7 @@
                 {/snippet}
                 {#snippet cell(member, column)}
                   {#if column.id === 'member'}
-                    {#snippet under()}{@render access(member)}{/snippet}
+                    {#snippet under()}{@render access(member, 'name')}{/snippet}
                     {@render who(
                       member.name,
                       member.off ? `${member.email} · Access turned off` : member.email,

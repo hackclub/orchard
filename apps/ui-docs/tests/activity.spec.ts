@@ -608,6 +608,36 @@ test('a focused problem gets a ring and stays put', async ({ page }) => {
   await expect(row).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
 });
 
+test('build rows show short names in full and never push the time out', async ({ page }) => {
+  await gotoDocs(page, at('recent-builds'));
+  const read = (scope: Locator) =>
+    scope.locator('.list .row').evaluateAll((rows) =>
+      rows.map((row) => {
+        const name = row.querySelector<HTMLElement>('.row-app')!;
+        const when = row.querySelector<HTMLElement>('.row-when')!.getBoundingClientRect();
+        const box = row.getBoundingClientRect();
+        return {
+          name: name.textContent!.trim(),
+          cut: name.scrollWidth > name.clientWidth,
+          inside: when.right <= box.right + 0.5 && when.width >= 1,
+          after: when.left >= name.getBoundingClientRect().right
+        };
+      })
+    );
+  const small = await read(page.getByTestId('small-card'));
+  expect(small.map((row) => row.name).slice(0, 3)).toEqual(['worker', 'shipwright', 'game-server']);
+  expect(small.map((row) => row.cut)).toEqual([false, false, false, true]);
+  for (const row of small) {
+    expect(row.inside).toBe(true);
+    expect(row.after).toBe(true);
+  }
+  const wide = await read(example(page, 'Running, live and failed'));
+  expect(wide.length).toBeGreaterThan(0);
+  for (const row of wide) expect(row.cut).toBe(false);
+  const message = example(page, 'Running, live and failed').locator('.row-msg').first();
+  await expect(message).toBeVisible();
+});
+
 test('the compact strip keeps long names inside and gives each a full touch target', async ({
   page
 }) => {

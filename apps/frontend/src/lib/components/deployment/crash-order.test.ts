@@ -25,7 +25,6 @@ test('a crash that starts while the page is open moves nothing', () => {
 });
 
 test('nothing is decided before the first pods arrive', () => {
-	assert.equal(crashOrder(null, 'app-1', []), null);
 	assert.equal(crashOrder(null, 'app-1', undefined), null);
 	assert.equal(crashOrder(null, undefined, pods('CrashLoopBackOff')), null);
 });
@@ -34,4 +33,14 @@ test('another app decides its own order', () => {
 	const first = crashOrder(null, 'app-1', pods('CrashLoopBackOff'));
 	const next = crashOrder(first, 'app-2', pods(null));
 	assert.deepEqual(next, { id: 'app-2', crashing: false });
+});
+
+test('an app that opens with no pods keeps the calm order when its first pods crash', () => {
+	let held: CrashOrder | null = null;
+	const seen: boolean[] = [];
+	for (const list of [[], pods('CrashLoopBackOff'), pods(null), pods('CrashLoopBackOff')]) {
+		held = crashOrder(held, 'app-1', list);
+		seen.push(held!.crashing);
+	}
+	assert.deepEqual(seen, [false, false, false, false]);
 });

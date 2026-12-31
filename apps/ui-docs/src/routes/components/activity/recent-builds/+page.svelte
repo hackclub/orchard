@@ -88,6 +88,21 @@
         ]}
       />
     </State>
+    <State label="In a 256 px card" align="fill">
+      <div class="w-64 max-w-full" data-testid="small-card">
+        <RecentBuilds
+          limit={5}
+          builds={[
+            done,
+            ...['worker', 'shipwright', 'game-server', LONG].map((title, index) => ({
+              ...done,
+              id: `small-${index}`,
+              title
+            }))
+          ]}
+        />
+      </div>
+    </State>
     <State label="Play" align="fill">
       <div class="grid content-start gap-3">
         <div><Button size="sm" onclick={start}>Start a build</Button></div>

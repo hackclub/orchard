@@ -327,8 +327,12 @@
     --rond: var(--rond-data);
   }
   .list {
-    display: flex;
-    flex-direction: column;
+    container: recent-builds / inline-size;
+    display: grid;
+    grid-template-columns:
+      var(--tile-md) minmax(0, max-content) minmax(0, 1fr)
+      minmax(4rem, max-content);
+    column-gap: var(--gap-row);
     margin: 0 calc(var(--space-2) * -1) calc(var(--space-2) * -1);
     padding-top: var(--space-2);
     background: linear-gradient(var(--border-strong), var(--border-strong)) center top /
@@ -336,10 +340,9 @@
   }
   .row {
     display: grid;
-    grid-template-columns: var(--tile-md) minmax(0, 2fr) minmax(0, 3fr) minmax(4rem, max-content);
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
     align-items: center;
-    gap: var(--gap-related);
-    column-gap: var(--gap-row);
     height: 2.25rem;
     padding-inline: var(--space-2);
     color: inherit;
@@ -362,10 +365,16 @@
     white-space: nowrap;
     color: var(--text-muted);
   }
+  @container recent-builds (width < 18rem) {
+    .row-msg {
+      display: none;
+    }
+  }
   .row-msg--error {
     color: var(--status-error);
   }
   .row-when {
+    grid-column: 4;
     text-align: end;
     color: var(--text-muted);
     font-size: var(--text-caption);

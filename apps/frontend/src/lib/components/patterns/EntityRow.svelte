@@ -46,20 +46,28 @@
 		>
 	{/snippet}
 	{#snippet titleSuffix()}
-		{#if stack}
-			<span class="stack" {@attach tip(() => `Part of the ${stack} compose stack`)}
-				><Icon icon={Layers} text="micro" weight="medium" /><span class="stack-name">{stack}</span
-				></span
-			>
-		{/if}
-		{#if template}
-			<span
-				class="stack"
-				{@attach tip(() => `Part of ${template.instance}, made from the ${template.name} template`)}
-				><Icon icon={LayoutTemplate} text="micro" weight="medium" /><span class="stack-name"
-					>{template.name}</span
-				></span
-			>
+		{#if stack || template}
+			<span class="tags" data-allow-clip>
+				<span class="peg" aria-hidden="true"></span>
+				{#if stack}
+					<span class="stack" {@attach tip(() => `Part of the ${stack} compose stack`)}
+						><Icon icon={Layers} text="micro" weight="medium" /><span class="stack-name"
+							>{stack}</span
+						></span
+					>
+				{/if}
+				{#if template}
+					<span
+						class="stack"
+						{@attach tip(
+							() => `Part of ${template.instance}, made from the ${template.name} template`
+						)}
+						><Icon icon={LayoutTemplate} text="micro" weight="medium" /><span class="stack-name"
+							>{template.name}</span
+						></span
+					>
+				{/if}
+			</span>
 		{/if}
 		{#if !quiet}<span class="state state--{status.kind}">{status.label}</span>{/if}
 	{/snippet}
@@ -105,13 +113,27 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 	}
+	.tags {
+		display: flex;
+		flex: 0 9999 auto;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0 var(--gap-related);
+		min-width: 0;
+		height: 1.125rem;
+		overflow: clip;
+	}
+	.peg {
+		width: 0;
+		height: 1.125rem;
+		margin-inline-end: calc(var(--gap-related) * -1);
+	}
 	.stack {
 		display: inline-flex;
 		align-items: center;
 		gap: var(--space-1);
-		flex-shrink: 99;
-		min-width: 2.25rem;
-		max-width: 45%;
+		flex: none;
+		max-width: 10rem;
 		height: 1.125rem;
 		padding: 0 var(--control-pad-sm);
 		border-radius: var(--radius-pill);

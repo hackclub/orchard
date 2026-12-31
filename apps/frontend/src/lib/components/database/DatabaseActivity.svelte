@@ -7,6 +7,7 @@
 		Skeleton,
 		Sparkline,
 		StatGroup,
+		Table,
 		TimeChart,
 		Widget,
 		Icon
@@ -59,12 +60,6 @@
 			unit: '/s'
 		},
 		{ id: 'cacheHit', label: 'Cache hit', format: (v: number) => v.toFixed(1), unit: '%' },
-		{
-			id: 'connections',
-			label: 'Connections',
-			format: (v: number) => String(Math.round(v)),
-			unit: ''
-		},
 		{ id: 'cpu', label: 'CPU', format: (v: number) => String(Math.round(v)), unit: 'm' },
 		{
 			id: 'mem',
@@ -89,6 +84,11 @@
 		})
 	);
 
+	const COLUMNS = [
+		{ id: 'label', label: 'Measure', width: 'minmax(0, 1fr)' },
+		{ id: 'value', label: 'Now', width: 'max-content', align: 'end' as const },
+		{ id: 'trend', label: 'Last hour', width: 'minmax(4rem, 12rem)' }
+	];
 	const CHART = 176;
 	const lead = $derived(rows.find((row) => row.id === 'tps'));
 	const rest = $derived(rows.filter((row) => row.id !== 'tps'));
@@ -100,11 +100,21 @@
 {/snippet}
 
 {#snippet list()}
-	<ul class="rows">
-		{#each rest as row (row.id)}
-			<li class="row">
+	<Table
+		columns={COLUMNS}
+		rows={rest}
+		rowKey={(row) => row.id}
+		label="Other activity in the last hour"
+		columnMin="0"
+		compact
+		inset
+	>
+		{#snippet cell(row, column)}
+			{#if column.id === 'label'}
 				<span class="label">{row.label}</span>
+			{:else if column.id === 'value'}
 				<span class="value">{row.value}<span class="unit">{row.unit}</span></span>
+			{:else}
 				<span class="trend">
 					<Sparkline
 						values={row.values}
@@ -113,9 +123,9 @@
 						label="{row.label} over the last hour"
 					/>
 				</span>
-			</li>
-		{/each}
-	</ul>
+			{/if}
+		{/snippet}
+	</Table>
 {/snippet}
 
 {#snippet figures(waiting: boolean)}
@@ -175,27 +185,6 @@
 		gap: var(--gap-row);
 		min-width: 0;
 	}
-	.rows {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		column-gap: var(--gap-group);
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-	.row {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto 6rem;
-		align-items: center;
-		column-gap: var(--gap-row);
-		min-height: var(--control-sm);
-		border-top: var(--hairline) solid var(--border-default);
-	}
-	@container db-activity (max-width: 30rem) {
-		.rows {
-			grid-template-columns: minmax(0, 1fr);
-		}
-	}
 	.label {
 		overflow: hidden;
 		font-size: var(--text-callout);
@@ -218,6 +207,7 @@
 	}
 	.trend {
 		display: block;
+		width: 100%;
 		min-width: 0;
 	}
 </style>
