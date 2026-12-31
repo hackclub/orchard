@@ -1504,18 +1504,15 @@
 	.facts {
 		display: flex;
 		flex: 100 1 0%;
-		gap: var(--gap-row);
+		flex-wrap: wrap;
+		gap: 0 var(--gap-row);
 		min-width: 0;
-		overflow: hidden;
 		color: var(--text-muted);
 		font-size: var(--text-callout);
 		line-height: var(--lh-callout);
-		white-space: nowrap;
 	}
-	.facts > :last-child {
-		min-width: 0;
-		overflow: hidden;
-		text-overflow: ellipsis;
+	.facts > * {
+		white-space: nowrap;
 	}
 	.stack,
 	.form {

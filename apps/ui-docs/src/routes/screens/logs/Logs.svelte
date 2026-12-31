@@ -597,7 +597,7 @@
 
 <Shell>
   <div class="@container h-full" bind:clientWidth={width}>
-    <PageLayout>
+    <PageLayout fill>
       {#snippet header()}
         <Breadcrumbs
           crumbs={[
@@ -618,7 +618,7 @@
         </PageHeader>
         <Tabs class="max-w-full self-start" label="App sections" tabs={sections} value="observe" />
       {/snippet}
-      <div class="flex min-w-0 flex-col gap-2">
+      <div class="flex min-h-0 min-w-0 flex-1 flex-col gap-2">
         <div
           class="flex flex-col gap-2 border-edge @3xl:flex-row @3xl:items-end @3xl:justify-between @3xl:gap-4 @3xl:border-b"
         >
@@ -645,23 +645,25 @@
             <Button variant="primary" onclick={() => pick(1440)}>Show the last 24h</Button>
           </EmptyState>
         {:else}
-          <div class="h-[calc(100svh-24.5rem)] min-h-104 max-sm:[&_.caption]:hidden">
-            <LogViewer
-              lines={view === 'loading' ? [] : lines}
-              loading={view === 'loading'}
-              bind:filters
-              bind:following
-              precise
-              height="100%"
-              filename="{name}-logs"
-              sourceLabel="Pod"
-              caption="Searching stored logs"
-              {loadingEarlier}
-              {atStart}
-              onloadearlier={loadEarlier}
-              onexport={exportLines}
-              notice={paused ? pausedNotice : undefined}
-            />
+          <div class="relative min-h-104 flex-1 max-sm:mx-2">
+            <div class="absolute inset-0 max-sm:[&_.caption]:hidden">
+              <LogViewer
+                lines={view === 'loading' ? [] : lines}
+                loading={view === 'loading'}
+                bind:filters
+                bind:following
+                precise
+                height="100%"
+                filename="{name}-logs"
+                sourceLabel="Pod"
+                caption="Searching stored logs"
+                {loadingEarlier}
+                {atStart}
+                onloadearlier={loadEarlier}
+                onexport={exportLines}
+                notice={paused ? pausedNotice : undefined}
+              />
+            </div>
           </div>
         {/if}
       </div>

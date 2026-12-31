@@ -738,7 +738,11 @@
 
 {#snippet backdrop()}
   {#if project.background && !deleted}
-    <ProjectBackdrop name={project.name} image={project.background} />
+    <div
+      class="absolute inset-0 [--backdrop-veil:linear-gradient(to_bottom,color-mix(in_oklab,var(--bg-app)_84%,transparent)_0%,color-mix(in_oklab,var(--bg-app)_90%,transparent)_22%,color-mix(in_oklab,var(--bg-app)_96%,transparent)_42%,var(--bg-app)_70%)]"
+    >
+      <ProjectBackdrop name={project.name} image={project.background} />
+    </div>
   {/if}
 {/snippet}
 

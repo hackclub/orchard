@@ -228,6 +228,14 @@ describe('layout', () => {
     expect(out).toContain('min-height: 48px');
   });
 
+  it('reaches the bottom of the window when asked to fill', () => {
+    const out = html(PageLayout, { fill: true, children: text('log') });
+    expect(out).toContain('page--fill');
+    expect(html(PageLayout, { children: text('log') })).not.toContain('page--fill');
+    expect(style('PageLayout')).toMatch(/\.page--fill \{\s*min-height: 100%/);
+    expect(style('PageLayout')).toMatch(/\.page--fill > \.body \{\s*flex: 1 1 auto/);
+  });
+
   it('draws a meter under the lead, toned by the same limits', () => {
     const calm = html(StatGroup, { label: 'Disk', value: '24%', meter: 0.24 });
     const full = html(StatGroup, { label: 'Disk', value: '95%', meter: 0.95 });

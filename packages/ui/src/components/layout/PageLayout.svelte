@@ -5,6 +5,7 @@
     width = 'grid',
     density = undefined,
     flush = false,
+    fill = false,
     header = undefined,
     children,
     class: className = ''
@@ -14,6 +15,7 @@
 <div
   class="page page--{width} {className}"
   class:page--flush={flush}
+  class:page--fill={fill}
   class:page--compact={density === 'compact'}
   class:page--comfortable={density === 'comfortable'}
 >
@@ -41,6 +43,13 @@
   .page--flush {
     max-width: var(--page-w);
     padding: 0;
+  }
+  .page--fill {
+    min-height: 100%;
+  }
+  .page--fill > .body {
+    flex: 1 1 auto;
+    min-height: 0;
   }
   .page--compact,
   :global([data-layout-density='compact']) .page:not(.page--comfortable) {

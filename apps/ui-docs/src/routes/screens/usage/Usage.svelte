@@ -988,7 +988,7 @@
       <Breadcrumbs crumbs={[{ label: 'Home', href: '/screens/your-apps' }, { label: 'Usage' }]} />
       <PageHeader title="Usage">
         {#snippet badge()}
-          <span class="flex min-w-0 flex-[100_1_0%] gap-3 truncate text-callout text-muted">
+          <span class="flex min-w-0 flex-[100_1_0%] flex-wrap gap-x-3 text-callout text-muted">
             {#if view === 'loading'}
               <Skeleton><span>{projects.length} projects</span></Skeleton>
               <Skeleton><span>{members.length} members</span></Skeleton>
@@ -999,7 +999,7 @@
             {:else if view === 'filled'}
               <span>{projects.length} projects</span>
               <span>{members.length} members</span>
-              <span class="truncate">{workloads.length} workloads measured</span>
+              <span>{workloads.length} workloads measured</span>
             {/if}
           </span>
         {/snippet}

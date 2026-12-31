@@ -8,6 +8,7 @@ export interface PageLayoutProps {
   width?: 'grid' | 'form';
   density?: Density;
   flush?: boolean;
+  fill?: boolean;
   header?: Snippet;
   children: Snippet;
   class?: string;

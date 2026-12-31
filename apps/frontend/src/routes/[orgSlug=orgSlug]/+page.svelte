@@ -422,7 +422,6 @@
 	});
 
 	const compact = $derived($dashboardDensity === 'compact');
-	const hasSide = $derived(loading || buildsLoading || builds.length > 0);
 
 	const expandKey = (slug: string) => `home-expanded:${slug}`;
 	let expandedIds = $state<Set<string> | null>(null);
@@ -618,6 +617,8 @@
 	const builds = $derived<BuildItem[]>(
 		toBuildItems(activeBuilds, recentBuilds, { orgSlug, failedFav, projectIcon })
 	);
+
+	const hasSide = $derived(loading || buildsLoading || builds.length > 0);
 
 	const NEW_ITEMS: NewMenuItem[] = [
 		{

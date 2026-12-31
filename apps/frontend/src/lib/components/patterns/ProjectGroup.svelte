@@ -205,7 +205,7 @@
 	.project--compact .actions {
 		opacity: 1;
 	}
-	.project--compact .round:not(:hover) {
+	.project--compact .round {
 		background: none;
 	}
 	@media (min-width: 641px) {

@@ -398,7 +398,6 @@
         details={details(project)}
         status={summary(project.items)}
         layout={lines ? 'lines' : 'dense'}
-        size="sm"
         bind:expanded={
           () => (wanted ? !folded[project.name] : !!expanded[project.name]),
           (open) => {

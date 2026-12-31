@@ -524,10 +524,7 @@
 							/>
 							{#if real && runs.length}
 								<span class="hidden shrink-0 pb-1 @lg:flex">
-									<RunHistoryStrip
-										{runs}
-										href={(run) => `/${orgSlug}/jobs/${jobId}/runs/${run.id}`}
-									/>
+									<RunHistoryStrip {runs} />
 								</span>
 							{/if}
 						</div>

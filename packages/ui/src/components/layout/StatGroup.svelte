@@ -3,6 +3,7 @@
   import Skeleton from '../content/Skeleton.svelte';
   import { swap } from '../content/swap.svelte';
   import { capacityTone } from '../data/capacity';
+  import { fullText } from '../forms/internal/clipped';
   import Sparkline from '../data/Sparkline.svelte';
   import Button from '../forms/Button.svelte';
   import type { StatGroupProps, StatItem, StatTone } from './types';
@@ -55,7 +56,7 @@
   aria-busy={loading}
 >
   <div class="lead">
-    <span class="label">{label}</span>
+    <span class="label" data-truncates {@attach fullText}>{label}</span>
     {#if loading}
       <Skeleton class="bone"><span class="line"><span class="value">00.0</span></span></Skeleton>
     {:else if broken}
@@ -69,8 +70,11 @@
       </span>
     {/if}
     {#if note && !loading && !broken && value !== null}
-      <span class="detail detail--{stale ? 'neutral' : tone}" {@attach swap(() => note)}
-        >{note}</span
+      <span
+        class="detail detail--{stale ? 'neutral' : tone}"
+        data-truncates
+        {@attach fullText}
+        {@attach swap(() => note)}>{note}</span
       >
     {/if}
   </div>
@@ -101,7 +105,7 @@
         {@const state = stale ? 'neutral' : toneOf(item)}
         {@const absent = broken || item.value === null}
         <div class="item">
-          <dt class="name">{item.label}</dt>
+          <dt class="name" data-truncates {@attach fullText}>{item.label}</dt>
           <dd class="amount amount--{state}">
             {#if loading}
               <Skeleton><span class="figure">00.0</span></Skeleton>

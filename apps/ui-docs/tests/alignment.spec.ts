@@ -98,9 +98,8 @@ type Columns = { path: string; rows: string; left: string[]; right?: string; hea
 const COLUMNS: Columns[] = [
   {
     path: '/screens/project',
-    rows: '.rows .row',
-    left: ['[data-tile]', '.name', '.reason'],
-    head: '.widget .title'
+    rows: '.row[role=listitem]',
+    left: ['[data-tile]', '.title', '.subtitle']
   },
   {
     path: '/screens/project',

@@ -1171,6 +1171,7 @@
 	</PageLayout>
 {:else}
 	{@const failed = activeTab === 'resources' && attention.length > 0}
+	{@const shown = project}
 	<PageLayout>
 		{#snippet header()}
 			<div
@@ -1181,17 +1182,16 @@
 				})}
 			>
 				<PageHeader
-					title={project.name}
-					description={[project.organization?.name, project.description]
-						.filter(Boolean)
-						.join(' · ') || undefined}
+					title={shown.name}
+					description={[shown.organization?.name, shown.description].filter(Boolean).join(' · ') ||
+						undefined}
 					status={failed && heroStatus.tone === 'error'
 						? undefined
 						: statusMeta(heroStatus.tone, heroStatus.label, heroStatus.tone === 'progress')}
 					collapseLabel="Project actions"
 				>
 					{#snippet icon()}
-						<AppIcon name={project.name} kind="project" icon={project.icon ?? null} size="md" />
+						<AppIcon name={shown.name} kind="project" icon={shown.icon ?? null} size="md" />
 					{/snippet}
 					{#snippet actions()}
 						{#if canEdit}
@@ -1480,6 +1480,13 @@
 		inset: 0;
 		z-index: 0;
 		pointer-events: none;
+		--backdrop-veil: linear-gradient(
+			to bottom,
+			color-mix(in oklab, var(--bg-app) 84%, transparent) 0%,
+			color-mix(in oklab, var(--bg-app) 90%, transparent) 22%,
+			color-mix(in oklab, var(--bg-app) 96%, transparent) 42%,
+			var(--bg-app) 70%
+		);
 	}
 	.title,
 	.bar {

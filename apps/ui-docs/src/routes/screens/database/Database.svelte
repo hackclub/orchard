@@ -2521,6 +2521,54 @@
   {/if}
 {/snippet}
 
+{#snippet headerActions()}
+  {#if view !== 'error' && status !== 'deleted'}
+    {#if status === 'stopped'}
+      <Button variant="primary" icon={Play} onclick={() => setRunning(true)}>Start</Button>
+    {:else}
+      <Button
+        icon={RefreshCw}
+        loading={status === 'restarting'}
+        disabled={view === 'loading'}
+        onclick={() => (confirmRestart = true)}>Restart</Button
+      >
+      <Button
+        variant={fresh ? 'secondary' : 'primary'}
+        icon={Plug}
+        disabled={view === 'loading'}
+        onclick={openConnect}
+      >
+        Connect
+      </Button>
+    {/if}
+    <Menu placement="bottom-end">
+      {#snippet trigger(props)}
+        <Button
+          {...props}
+          variant="ghost"
+          icon={Ellipsis}
+          label="More actions"
+          disabled={view === 'loading'}
+        />
+      {/snippet}
+      {#if status !== 'stopped'}
+        <MenuItem icon={Square} disabled={!running} onclick={() => (confirmStop = true)}>
+          Stop
+        </MenuItem>
+      {/if}
+      <MenuItem icon={Pencil} onclick={openRename}>Rename</MenuItem>
+      <MenuItem icon={FolderInput} onclick={openMove}>Move to project</MenuItem>
+      <MenuSeparator />
+      <MenuItem
+        icon={Trash2}
+        danger
+        disabled={protections.deletion}
+        onclick={() => (confirmDelete = true)}>Delete database</MenuItem
+      >
+    </Menu>
+  {/if}
+{/snippet}
+
 <Shell>
   <PageLayout class="[--section-r:var(--radius-card)]">
     {#snippet header()}
@@ -2531,7 +2579,12 @@
           { label: name }
         ]}
       />
-      <PageHeader title={name} badge={identity}>
+      <PageHeader
+        title={name}
+        badge={identity}
+        actions={width < 640 ? undefined : headerActions}
+        collapse={false}
+      >
         {#snippet meta()}
           {#if view !== 'error' && view !== 'loading'}
             <span class="text-callout @xl:hidden">
@@ -2540,53 +2593,9 @@
             </span>
           {/if}
         {/snippet}
-        {#snippet actions()}
-          {#if view !== 'error' && status !== 'deleted'}
-            {#if status === 'stopped'}
-              <Button variant="primary" icon={Play} onclick={() => setRunning(true)}>Start</Button>
-            {:else}
-              <Button
-                icon={RefreshCw}
-                loading={status === 'restarting'}
-                disabled={view === 'loading'}
-                onclick={() => (confirmRestart = true)}>Restart</Button
-              >
-              <Button
-                variant={fresh ? 'secondary' : 'primary'}
-                icon={Plug}
-                disabled={view === 'loading'}
-                onclick={openConnect}
-              >
-                Connect
-              </Button>
-            {/if}
-            <Menu placement="bottom-end">
-              {#snippet trigger(props)}
-                <Button
-                  {...props}
-                  variant="ghost"
-                  icon={Ellipsis}
-                  label="More actions"
-                  disabled={view === 'loading'}
-                />
-              {/snippet}
-              {#if status !== 'stopped'}
-                <MenuItem icon={Square} disabled={!running} onclick={() => (confirmStop = true)}>
-                  Stop
-                </MenuItem>
-              {/if}
-              <MenuItem icon={Pencil} onclick={openRename}>Rename</MenuItem>
-              <MenuItem icon={FolderInput} onclick={openMove}>Move to project</MenuItem>
-              <MenuSeparator />
-              <MenuItem
-                icon={Trash2}
-                danger
-                disabled={protections.deletion}
-                onclick={() => (confirmDelete = true)}>Delete database</MenuItem
-              >
-            </Menu>
-          {/if}
-        {/snippet}
+        {#if width < 640}
+          <div class="flex flex-wrap items-center gap-2 pt-2">{@render headerActions()}</div>
+        {/if}
       </PageHeader>
       {#if view !== 'error' && status !== 'deleted'}
         <div class="flex min-w-0"><Tabs label="Database sections" {tabs} bind:value={tab} /></div>

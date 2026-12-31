@@ -395,7 +395,10 @@
     <span class="flex shrink-0"><Avatar user={{ name: title, imageUrl: image }} size={32} /></span>
     <span class="flex min-w-0 flex-col">
       <span class="truncate text-body font-medium text-fg" {@attach tip(() => title)}>{title}</span>
-      <span class="truncate text-callout text-muted" {@attach tip(() => detail)}>{detail}</span>
+      <span
+        class="{narrow ? 'break-all' : 'truncate'} text-callout text-muted"
+        {@attach tip(() => detail)}>{detail}</span
+      >
     </span>
   </span>
 {/snippet}

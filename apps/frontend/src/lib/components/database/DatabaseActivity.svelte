@@ -10,7 +10,6 @@
 		Widget,
 		Icon
 	} from '@orchardlabs/ui';
-	import TimeChart from '$lib/components/ui/TimeChart.svelte';
 
 	let {
 		databaseId,
@@ -133,7 +132,7 @@
 							series={[{ id: 'tps', label: 'Per second', points: drawn, tone: 'neutral' }]}
 							from={drawn[0].x}
 							to={drawn[drawn.length - 1].x}
-							formatY={(v) => `${Math.round(v).toLocaleString()}/s`}
+							format={(v) => `${Math.round(v).toLocaleString()}/s`}
 							height={CHART}
 							label="Transactions over the last hour"
 							display="areas"

@@ -19,9 +19,9 @@
 <section class="section {className}" aria-labelledby="{id}-title">
   <div class="head">
     <svelte:element this={`h${level}`} id="{id}-title" class="title">
-      <span class="name" {@attach fullText}>{title}</span>{#if count !== undefined}<span
-          class="count"
-          {@attach swap(() => count)}>{count.toLocaleString('en-US')}</span
+      <span class="name" data-truncates {@attach fullText}>{title}</span
+      >{#if count !== undefined}<span class="count" {@attach swap(() => count)}
+          >{count.toLocaleString('en-US')}</span
         >{/if}
     </svelte:element>
     {#if detail}<span class="detail" {@attach swap(() => detail)}>{detail}</span>{/if}
