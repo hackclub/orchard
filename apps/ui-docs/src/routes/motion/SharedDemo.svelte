@@ -119,7 +119,7 @@
   .detail {
     border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--depth-sheen), var(--bg-surface);
+    background: var(--bg-surface);
     box-shadow: var(--shadow-raised);
   }
   li {
@@ -131,7 +131,7 @@
     position: absolute;
     top: 0;
     right: 0;
-    left: 3.5rem;
+    left: 3.75rem;
     height: 1px;
     background: var(--border-default);
     transition: opacity var(--fade-out) var(--curve-out);
@@ -148,7 +148,7 @@
     gap: var(--space-3);
     align-items: center;
     height: 3rem;
-    padding: 0 var(--space-2);
+    padding: 0 var(--space-4);
     border-radius: calc((var(--radius-card) - var(--space-1)) * var(--corner-scale));
     corner-shape: var(--corner);
   }

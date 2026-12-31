@@ -199,7 +199,7 @@
     height: var(--space-4);
     border-radius: 50%;
     background-color: var(--bg-raised);
-    box-shadow: var(--depth-open);
+    box-shadow: var(--ring-open);
     transition:
       background-color var(--fade-color) var(--curve-out),
       box-shadow var(--fade-color) var(--curve-out),
@@ -228,10 +228,8 @@
       transform calc(var(--spring-pop-exit-duration) * var(--motion-move)) var(--spring-pop-exit);
   }
   .opt--on .dot {
-    background: var(--depth-gloss), var(--accent-solid);
-    box-shadow:
-      inset 0 0 0 1px color-mix(in oklab, var(--accent-solid), var(--accent-10) 35%),
-      var(--depth-solid);
+    background: var(--accent-solid);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent-solid), var(--accent-10) 35%);
   }
   .opt--on .dot::after {
     opacity: 1;
@@ -243,23 +241,16 @@
   .choices--list .native:focus-visible ~ .dot {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
-    transform: translateY(calc(var(--lift-rise-control) * var(--motion-move) * -1));
   }
   .choices--list .native:focus-visible ~ .dot::before {
     opacity: 1;
-  }
-  .choices--list .opt--on .native:focus-visible ~ .dot {
-    box-shadow: inset 0 1px 0 var(--depth-light-soft);
   }
   .opt--off .dot {
     opacity: var(--opacity-disabled);
   }
   @media (hover: hover) and (pointer: fine) {
     .opt:hover:not(.opt--off, .opt--on) .dot {
-      box-shadow: var(--depth-open-hover);
-    }
-    .choices--list .opt:hover:not(.opt--off) .dot {
-      transform: translateY(calc(var(--lift-rise-control) * var(--motion-move) * -1));
+      box-shadow: var(--ring-open-hover);
     }
     .choices--list .opt:hover:not(.opt--off) .dot::before {
       opacity: 1;
@@ -271,7 +262,7 @@
       var(--spring-press);
   }
   .choices--list .opt:active:not(.opt--off, .opt--on) .dot {
-    box-shadow: var(--depth-open-hover);
+    box-shadow: var(--ring-open-hover);
   }
 
   .title {
@@ -334,11 +325,8 @@
     padding: var(--space-4);
     border-radius: var(--card-r);
     corner-shape: var(--corner);
-    background: var(--depth-sheen), var(--bg-raised);
+    background: var(--bg-raised);
     box-shadow: var(--shadow-raised);
-  }
-  .choices--cards .opt:has(.native:focus-visible) {
-    transform: translateY(calc(var(--lift-rise-control) * var(--motion-move) * -1));
   }
   .choices--cards .opt:has(.native:focus-visible)::after {
     opacity: 1;
@@ -365,15 +353,6 @@
   .choices:has(.native:focus-visible) .focus-frame {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
-  }
-  .choices:has(.native:focus-visible) .focus-frame,
-  .choices:has(.opt--on .native:focus-visible) .picked {
-    translate: 0 calc(var(--lift-rise-control) * var(--motion-move) * -1);
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .choices:has(.opt--on:hover:not(.opt--off, :active)) .picked {
-      translate: 0 calc(var(--lift-rise-control) * var(--motion-move) * -1);
-    }
   }
   .tile {
     display: inline-flex;

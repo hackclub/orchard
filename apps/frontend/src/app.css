@@ -232,98 +232,69 @@ html {
 	color: var(--text-on-accent);
 }
 
-/* Button base styles: primary/secondary/tertiary hierarchy */
 .btn {
-	@apply inline-flex items-center justify-center gap-2 rounded-control px-3 text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none;
+	@apply inline-flex items-center justify-center gap-2 rounded-control px-3 text-callout font-semibold;
 	min-height: var(--control-md);
-	letter-spacing: 0.01em;
-	line-height: 1.25;
+	corner-shape: var(--corner-capsule);
 	transition:
 		transform var(--spring-lift-duration) var(--spring-lift),
 		color var(--fade-color) var(--curve-out),
 		background-color var(--fade-color) var(--curve-out),
-		border-color var(--fade-color) var(--curve-out),
-		box-shadow var(--fade-color) var(--curve-out),
 		opacity var(--fade-in) var(--curve-out);
 }
 
-/* Primary: solid, high contrast, the obvious action */
+.btn:disabled {
+	opacity: 0.5;
+	pointer-events: none;
+}
+
 .btn-primary {
-	@apply focus-visible:ring-primary-500;
 	background-color: var(--accent);
 	color: var(--text-on-accent);
-	box-shadow: var(--elev-1);
+}
+
+.btn-secondary {
+	background-color: color-mix(in oklab, var(--neutral-10) 8%, transparent);
+	color: var(--text-default);
+}
+
+.btn-ghost {
+	background-color: transparent;
+	color: var(--text-muted);
+}
+
+.btn-danger {
+	background-color: color-mix(in oklab, var(--red-solid) 12%, transparent);
+	color: var(--danger-text);
 }
 
 @media (hover: hover) and (pointer: fine) {
 	.btn-primary:hover {
-		background-color: var(--button-hover-bg);
-		box-shadow: var(--elev-2);
-		transform: translateY(calc(var(--lift-rise-control) * var(--motion-move) * -1));
+		background-color: var(--accent-solid-hover);
 	}
-}
 
-/* Secondary: outline / low-contrast, clear but not prominent */
-.btn-secondary {
-	@apply focus-visible:ring-gray-500;
-	background-color: var(--control-bg);
-	color: var(--control-text);
-	border: 1px solid var(--surface-border);
-	transition:
-		background-color var(--fade-color) var(--curve-out),
-		color var(--fade-color) var(--curve-out),
-		border-color var(--fade-color) var(--curve-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
 	.btn-secondary:hover {
-		background-color: var(--control-hover-bg);
-		border-color: color-mix(in srgb, var(--surface-border) 60%, var(--center-channel-color));
+		background-color: color-mix(in oklab, var(--neutral-10) 12%, transparent);
 	}
-}
 
-/* Ghost/tertiary: discoverable but unobtrusive, styled like links */
-.btn-ghost {
-	@apply bg-transparent focus-visible:ring-gray-500;
-	color: var(--surface-muted);
-	transition:
-		background-color var(--fade-color) var(--curve-out),
-		color var(--fade-color) var(--curve-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
 	.btn-ghost:hover {
-		background-color: var(--control-hover-bg);
-		color: var(--center-channel-color);
+		color: var(--text-default);
 	}
-}
 
-/* Danger: secondary by default, not big/red/bold until confirmation */
-.btn-danger {
-	@apply focus-visible:ring-red-500;
-	color: var(--text-on-danger);
-	background-color: color-mix(in srgb, var(--error-text-color) 90%, #000);
-	box-shadow: var(--elev-1);
-}
-
-@media (hover: hover) and (pointer: fine) {
 	.btn-danger:hover {
-		background-color: var(--error-text-color);
-		box-shadow: var(--elev-2);
-		transform: translateY(calc(var(--lift-rise-control) * var(--motion-move) * -1));
+		background-color: color-mix(in oklab, var(--red-solid) 18%, transparent);
 	}
 }
 
-.btn-primary:active,
-.btn-danger:active {
+.btn:active {
+	opacity: var(--press-dim);
 	transform: scale(calc(1 + (var(--press-scale-control) - 1) * var(--motion-move)));
 	transition-duration: var(--spring-press-duration);
 	transition-timing-function: var(--spring-press);
-	box-shadow: var(--elev-1);
 }
 
 .btn-sm {
-	@apply px-2 text-xs rounded-control-sm;
+	@apply px-2 text-caption rounded-control-sm;
 	min-height: var(--control-sm);
 }
 
@@ -477,7 +448,7 @@ html {
 	border: none;
 	border-radius: var(--radius-control);
 	corner-shape: var(--corner-capsule);
-	background: var(--depth-sheen), var(--bg-raised);
+	background: var(--bg-raised);
 	box-shadow: var(--shadow-raised);
 	color: var(--text-default);
 	font-size: var(--text-body);

@@ -101,7 +101,7 @@ test('an instance card reads as one tidy block', everyMode, async ({ page }) => 
   const cards = await readCards(page.locator('main [data-resource-card]'));
   check(cards);
   for (const { padding, sections } of cards) {
-    expect(padding[0]).toBeCloseTo(12, 0);
+    expect(padding[0]).toBeCloseTo(20, 0);
     for (const gap of sections) expect(gap).toBeCloseTo(12, 0);
   }
   await expectNoOverflow(page);
@@ -155,8 +155,8 @@ for (const path of ['/components/jobs/job-card', '/screens/jobs'])
     for (const card of cards) {
       expect(card.badges).toBeLessThanOrEqual(1);
       for (const gap of card.toName) expect(gap).toBeCloseTo(8, 0);
-      expect(card.left).toBeCloseTo(12, 0);
-      expect(card.right).toBeCloseTo(12, 0);
+      expect(card.left).toBeCloseTo(20, 0);
+      expect(card.right).toBeCloseTo(20, 0);
       expect(card.spill).toBe(false);
       expect(card.bare).toBe(0);
     }
@@ -184,7 +184,7 @@ test('usage tiles keep their numbers on one line', everyMode, async ({ page }) =
   );
   expect(tiles.length).toBeGreaterThan(1);
   for (const tile of tiles) {
-    for (const pad of tile.pads) expect(pad).toBeCloseTo(12, 0);
+    for (const pad of tile.pads) expect(pad).toBeCloseTo(20, 0);
     const beside = tiles.filter(({ row }) => row === tile.row);
     for (const other of beside) expect(Math.abs(other.value - tile.value)).toBeLessThanOrEqual(0.5);
   }

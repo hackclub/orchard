@@ -157,7 +157,7 @@ test('5,000 new log lines draw at once without moving a row', async ({ page }) =
   expect(result.took).toBeLessThan(1_500);
 });
 
-test('a focused legend entry gets a ring and rises', async ({ page }) => {
+test('a focused legend entry gets a ring and stays put', async ({ page }) => {
   await gotoDocs(page, '/components/metrics/time-chart');
   const entry = example(page, /^Lines$/).getByRole('button', { name: 'web', exact: true });
   await entry.focus();
@@ -165,7 +165,7 @@ test('a focused legend entry gets a ring and rises', async ({ page }) => {
   await page.keyboard.press('Tab');
   await expect(entry).toBeFocused();
   await expect(entry).toHaveCSS('outline-style', 'solid');
-  await expect(entry).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, -1)');
+  await expect(entry).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
 });
 
 test('with reduced motion new numbers show at once', async ({ page }) => {
@@ -421,7 +421,7 @@ test('corners in the console bar follow the console', async ({ page }) => {
       };
     });
   const corners = await read();
-  expect(corners.gap).toBe(8);
+  expect(corners.gap).toBe(12);
   expect(corners.buttons.length).toBeGreaterThan(1);
   expect(corners.tabs).toHaveLength(2);
   expect(corners.outer).toBeCloseTo(28, 1);

@@ -138,7 +138,7 @@
     display: none;
   }
   .address {
-    padding: var(--space-3);
+    padding: var(--space-3) var(--control-pad-lg);
     overflow: hidden;
     border: 1px solid var(--setup-line);
     border-radius: var(--radius-control-lg);

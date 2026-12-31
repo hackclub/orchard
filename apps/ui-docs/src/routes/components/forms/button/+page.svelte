@@ -95,7 +95,7 @@
     <State label="Row">
       <div class="flex flex-wrap gap-2">
         <Button>Cancel</Button>
-        <Button variant="danger" icon={Trash2}>Delete app</Button>
+        <Button variant="danger" icon={Trash2}>Delete</Button>
       </div>
     </State>
     <State label="Long text">

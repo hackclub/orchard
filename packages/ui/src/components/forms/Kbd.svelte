@@ -25,8 +25,8 @@
     padding: 0 var(--space-1);
     border-radius: var(--radius-mark);
     corner-shape: var(--corner-capsule);
-    background: var(--depth-sheen), var(--bg-raised);
-    box-shadow: var(--depth-raised);
+    background: var(--bg-raised);
+    box-shadow: var(--shadow-raised);
     color: var(--text-muted);
     font-family: inherit;
     font-size: var(--text-caption);

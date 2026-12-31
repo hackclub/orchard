@@ -270,7 +270,7 @@
     align-items: center;
     gap: var(--gap-row);
     height: var(--card);
-    padding: 0 var(--space-2) 0 var(--space-3);
+    padding: 0 var(--space-2) 0 var(--inset-strip);
     border-radius: calc(var(--radius-strip) * var(--corner-scale));
     corner-shape: var(--corner);
     background: linear-gradient(var(--tint), var(--tint)), var(--bg-surface);
@@ -372,7 +372,7 @@
     .alerts--tall .note {
       display: grid;
       grid-template-columns: auto minmax(0, 1fr) auto;
-      padding-inline: var(--space-3);
+      padding-inline: var(--inset-strip);
       align-content: center;
       gap: var(--space-1) var(--space-3);
     }

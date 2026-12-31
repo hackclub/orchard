@@ -5,6 +5,7 @@ import { COMPONENTS, FOUNDATIONS, PAGES, RETICLE, SCREENS, open, shards } from '
 type Issue = { rule: string; at: string; detail: string };
 type Reticle = {
   audit: () => Issue[];
+  cornerIssues: (root: Element) => Issue[];
   linesOf: (node: Text) => { left: number; cap: number; ex: number; base: number }[];
   textNodes: (root: Element) => Text[];
   painted: (el: Element) => boolean;
@@ -36,7 +37,7 @@ for (const [i, paths] of shards(
   8
 ).entries())
   test(
-    `corners, tiles, padding and centre lines hold on every page, ${i + 1} of 8 (R-CURVE-6)`,
+    `corners, tiles, padding, insets and centre lines hold on every page, ${i + 1} of 8 (R-CURVE-6, R-INSET-1)`,
     bothWidths,
     async ({ page }) => {
       test.setTimeout(120_000);
@@ -44,12 +45,202 @@ for (const [i, paths] of shards(
       const found: string[] = [];
       for (const path of paths) {
         await measured(page, path);
-        const issues = await page.evaluate(() => window.reticle.audit());
+        const issues = await page.evaluate(() => [
+          ...window.reticle.audit(),
+          ...window.reticle.cornerIssues(document.body)
+        ]);
         found.push(...issues.map(({ rule, at, detail }) => `${path} ${rule}: ${at}: ${detail}`));
       }
       expect(found).toEqual([]);
     }
   );
+
+const OPENERS: [string, string | RegExp][] = [
+  ['/components/overlays/dialog', 'Edit project'],
+  ['/components/overlays/sheet', /./],
+  ['/components/overlays/menu', /./],
+  ['/components/overlays/popover', /./],
+  ['/components/overlays/dropdown', /./],
+  ['/components/overlays/toast', /./],
+  ['/components/pickers/search-picker', /./],
+  ['/components/pickers/multi-select', /./],
+  ['/components/pickers/command-menu', /./]
+];
+
+test('what opens keeps its content off the curve (R-INSET-1)', bothWidths, async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const found: string[] = [];
+  for (const [path, name] of OPENERS) {
+    await open(page, path);
+    const opener = page
+      .locator('main .layer.sheet')
+      .first()
+      .locator('button, [role=combobox]')
+      .and(page.locator(typeof name === 'string' ? `:text-is("${name}")` : ':visible'))
+      .or(page.getByRole('button', { name, exact: true }).and(page.locator('.layer.sheet button')))
+      .first();
+    await opener.click();
+    const layer = page
+      .locator('dialog[open], [popover]:popover-open, [role=dialog], [role=menu], [role=listbox]')
+      .or(page.locator('[data-toast], .toast'))
+      .filter({ visible: true })
+      .first();
+    await expect(layer, path).toBeVisible();
+    await page.evaluate(RETICLE);
+    const issues = await page.evaluate(() => window.reticle.cornerIssues(document.body));
+    found.push(...issues.map(({ at, detail }) => `${path}: ${at}: ${detail}`));
+  }
+  expect(found).toEqual([]);
+});
+
+type Columns = { path: string; rows: string; left: string[]; right?: string; head?: string };
+const COLUMNS: Columns[] = [
+  {
+    path: '/screens/project',
+    rows: '.rows .row',
+    left: ['[data-tile]', '.name', '.reason'],
+    head: '.widget .title'
+  },
+  {
+    path: '/screens/project',
+    rows: '.list a.row',
+    left: ['.row-icon', '.row-app', '.row-msg'],
+    right: '.row-when',
+    head: '.widget .title'
+  },
+  {
+    path: '/components/activity/needs-attention',
+    rows: '.rows .row',
+    left: ['[data-tile]', '.name', '.reason'],
+    head: '.widget .title'
+  },
+  {
+    path: '/components/activity/recent-builds',
+    rows: '.list a.row',
+    left: ['.row-icon', '.row-app', '.row-msg'],
+    right: '.row-when',
+    head: '.widget .title'
+  },
+  {
+    path: '/components/lists/item-group',
+    rows: '.items .line',
+    left: ['.dot', '.icon', '.name'],
+    right: '.meta'
+  }
+];
+
+test('icons, names and values share columns down a list', bothWidths, async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const { path, rows, left, right, head } of COLUMNS) {
+    await measured(page, path);
+    const lists = await page.locator(`main ${rows}`).evaluateAll(
+      (all, [left, right, head]) => {
+        const seen = all.filter((row) => window.reticle.visible(row));
+        const shown = (row: Element, part: string) => {
+          const el = [...row.querySelectorAll(part)].find((one) => window.reticle.visible(one));
+          return el?.getBoundingClientRect();
+        };
+        return [...new Set(seen.map((row) => row.parentElement!))].map((list) => {
+          const own = seen.filter((row) => row.parentElement === list);
+          const spread = (values: (number | undefined)[]) => {
+            const known = values.filter((value) => value !== undefined);
+            return known.length ? Math.max(...known) - Math.min(...known) : 0;
+          };
+          const title = head && list.closest(head.split(' ')[0])?.querySelector(head.split(' ')[1]);
+          const start = shown(own[0], left[0])!.left;
+          return {
+            rows: own.length,
+            left: left.map((part) => spread(own.map((row) => shown(row, part)?.left))),
+            right: right ? spread(own.map((row) => shown(row, right)?.right)) : 0,
+            inset: title ? Math.abs(title.getBoundingClientRect().left - start) : 0,
+            middle: Math.max(
+              ...own.map((row) => {
+                const icon = shown(row, left[0])!;
+                const box = row.getBoundingClientRect();
+                return Math.abs((icon.top + icon.bottom - box.top - box.bottom) / 2);
+              })
+            )
+          };
+        });
+      },
+      [left, right, head] as const
+    );
+    expect(lists.length, path).toBeGreaterThan(0);
+    expect(Math.max(...lists.map((list) => list.rows)), path).toBeGreaterThan(
+      path.startsWith('/screens') ? 0 : 1
+    );
+    const off = lists.filter(
+      (list) => Math.max(...list.left, list.right, list.inset, list.middle) > 1
+    );
+    expect(off, `${path} ${rows}`).toEqual([]);
+  }
+});
+
+test(
+  'lines inside a card reach both edges, rows start where the title does',
+  bothWidths,
+  async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await measured(page, '/screens/app');
+    const rows = await page.locator('main .widget').evaluateAll((all) =>
+      all.flatMap((widget) => {
+        const box = widget.getBoundingClientRect();
+        const title = widget.querySelector('.title')!.getBoundingClientRect();
+        return [...widget.querySelectorAll('li')]
+          .filter((row) => parseFloat(getComputedStyle(row).borderTopWidth) > 0)
+          .map((row) => {
+            const at = row.getBoundingClientRect();
+            const lines = window.reticle.textNodes(row).flatMap(window.reticle.linesOf);
+            return {
+              left: at.left - box.left,
+              right: box.right - at.right,
+              start: Math.min(...lines.map((line) => line.left)) - title.left
+            };
+          });
+      })
+    );
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows)
+      for (const [side, off] of Object.entries(row))
+        expect(Math.abs(off), side).toBeLessThanOrEqual(1);
+  }
+);
+
+test('hover grows around the centre', async ({ page }) => {
+  for (const [path, target] of [
+    ['/components/content/card', '[data-testid=card-group] a'],
+    ['/components/lists/item-card', '[data-lift=card], [data-lift=tile]'],
+    ['/components/lists/item-group', '[data-lift=row]'],
+    ['/components/forms/button', '.layer.sheet .button'],
+    ['/screens/jobs', '[data-lift=card], [data-lift=tile]']
+  ]) {
+    await open(page, path);
+    const item = page.locator(`main ${target}`).filter({ visible: true }).first();
+    await item.scrollIntoViewIfNeeded();
+    const middle = () =>
+      item.evaluate((el) => {
+        const { left, top, width, height } = el.getBoundingClientRect();
+        return { x: left + width / 2, y: top + height / 2, width };
+      });
+    await page.mouse.move(0, 0);
+    await expect.poll(async () => (await middle()).x).toBeGreaterThan(0);
+    const before = await middle();
+    for (const at of [0.1, 0.9]) {
+      const { x, y, width, height } = (await item.boundingBox())!;
+      await page.mouse.move(x + width * at, y + height * at);
+      await expect.poll(() => item.evaluate((el) => el.matches(':hover')), path).toBe(true);
+      await item.evaluate(async (el) => {
+        await new Promise((next) => requestAnimationFrame(() => requestAnimationFrame(next)));
+        await Promise.allSettled(el.getAnimations().map(({ finished }) => finished));
+      });
+      const after = await middle();
+      expect(Math.abs(after.x - before.x), path).toBeLessThan(1);
+      expect(Math.abs(after.y - before.y), path).toBeLessThan(1);
+      expect(after.width / before.width, path).toBeLessThanOrEqual(1.0205);
+    }
+  }
+});
 
 test('the pages cover the whole site', () => {
   expect(PAGES.length).toBeGreaterThan(150);
@@ -321,3 +512,110 @@ test('the reticle marks a bad corner after hundreds of elements', async ({ page 
   await expect(page.locator('[data-reticle] .flag')).toHaveCount(1);
   await expect(page.locator('[data-reticle] .tag--flag')).toHaveText('40 > 16');
 });
+
+test('an action at the end of a header reads whole', async ({ page }) => {
+  await open(page, '/screens/app');
+  for (const name of ['Details', 'All errors']) {
+    const label = page.getByRole('button', { name, exact: true }).first().locator('.label');
+    await expect(label).toBeVisible();
+    expect(await label.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+  }
+});
+
+test('buttons on a hovered card are evenly spaced and end on its inset (R-OPTICAL-2)', async ({
+  page
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, '/components/lists/item-card');
+  const card = page
+    .locator('main .card--acts')
+    .filter({ has: page.locator('.item--quick') })
+    .filter({ has: page.locator('[aria-haspopup]') })
+    .first();
+  await card.scrollIntoViewIfNeeded();
+  await card.hover();
+  await expect
+    .poll(() =>
+      card
+        .locator('.item')
+        .last()
+        .evaluate((el) => getComputedStyle(el).opacity)
+    )
+    .toBe('1');
+  const { gaps, end, inset, wanted } = await card.evaluate((el) => {
+    const fan = el.querySelector('[data-hover-actions]')!;
+    const boxes = [...fan.querySelectorAll('.item .button')].map((one) =>
+      one.getBoundingClientRect()
+    );
+    const scale = el.getBoundingClientRect().width / (el as HTMLElement).offsetWidth;
+    return {
+      gaps: boxes.slice(1).map((box, i) => (box.left - boxes[i].right) / scale),
+      end: (el.getBoundingClientRect().right - boxes.at(-1)!.right) / scale,
+      inset: parseFloat(getComputedStyle(fan).right),
+      wanted: parseFloat(getComputedStyle(fan).columnGap)
+    };
+  });
+  expect(gaps.length).toBeGreaterThan(0);
+  for (const gap of gaps) expect(Math.abs(gap - wanted)).toBeLessThan(1);
+  expect(inset).toBe(20);
+  expect(Math.abs(end - inset)).toBeLessThan(1);
+});
+
+test('buttons in the inline and corner layouts are evenly spaced at every size', async ({
+  page
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const seen = new Set<string>();
+  for (const path of [
+    '/components/lists/hover-actions',
+    '/components/lists/item-card',
+    '/components/lists/item-group'
+  ]) {
+    await open(page, path);
+    const fans = await page.locator('main [data-hover-actions]').evaluateAll((all) =>
+      all
+        .filter((fan) => fan.checkVisibility())
+        .map((fan) => {
+          const items = [...fan.querySelectorAll<HTMLElement>('.item')];
+          return {
+            kind: [...fan.classList]
+              .filter((one) => /^fan--(corner|inline|md)$/.test(one))
+              .join(' '),
+            off: items.map((item) => {
+              const [box, button] = [item, item.querySelector('.button')!].map((el) =>
+                el.getBoundingClientRect()
+              );
+              return Math.max(Math.abs(box.left - button.left), Math.abs(box.right - button.right));
+            })
+          };
+        })
+    );
+    for (const { kind, off } of fans) {
+      seen.add(kind);
+      expect(Math.max(...off), `${path} ${kind}`).toBeLessThan(1);
+    }
+  }
+  expect([...seen].join(' ')).toMatch(/corner/);
+  expect([...seen].join(' ')).toMatch(/inline/);
+});
+
+for (const path of ['/screens/app', '/screens/logs'])
+  test(`the setup ring starts where the header text does on a phone, ${path}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page, path);
+    const setup = page.getByRole('button', { name: /^Set up, / }).first();
+    const row = setup.locator('xpath=ancestor::div[contains(@class, "basis-full")]/..');
+    const ring = (await setup.locator('.leading svg').first().boundingBox())!;
+    const edge = (await row.boundingBox())!.x;
+    const lefts = await row
+      .getByRole('button')
+      .evaluateAll((all) =>
+        all
+          .filter((el) => !el.getAttribute('aria-label')?.startsWith('Set up'))
+          .map((el) => el.getBoundingClientRect().left)
+      );
+    expect(lefts.length).toBeGreaterThan(0);
+    expect(Math.abs(Math.min(...lefts) - edge)).toBeLessThan(1);
+    expect(Math.abs(ring.x - edge)).toBeLessThan(1);
+  });

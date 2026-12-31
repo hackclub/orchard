@@ -285,15 +285,14 @@
     padding: 2px;
     corner-shape: var(--corner-capsule);
     background: var(--control-fill);
-    box-shadow: var(--depth-recessed);
   }
   .thumb {
     display: block;
     width: 50%;
     height: 100%;
     corner-shape: var(--corner-capsule);
-    background: var(--depth-sheen), var(--bg-raised);
-    box-shadow: var(--depth-raised);
+    background: var(--bg-raised);
+    box-shadow: var(--shadow-raised);
   }
   @media (width >= 48rem) {
     .pair {

@@ -14,6 +14,9 @@ export const CAPSULE = 56;
 export const SMALL = 44;
 const LARGE = 96;
 const PADS = [2, 6, 10, 14];
+export const INSET_RATIO = 0.6;
+export const CLEARANCE = 4;
+export const CURVED = 12;
 const EASE = 0.75;
 
 const SHAPES = {
@@ -390,6 +393,95 @@ export function paddingIssues(root: Element): Issue[] {
       issues.push({ rule: 'sides', at: nameOf(el), detail: `${left} left, ${right} right` });
   }
   return issues;
+}
+
+const PICTURE = '[data-tile], .ui-tone-tile, .ui-avatar, img, video, canvas, [data-decorative]';
+
+export const insetFor = (radius: number) => Math.ceil((radius * INSET_RATIO) / STEP) * STEP;
+
+function surfaceOf(el: Element) {
+  let at: Element | null = el;
+  while (at) {
+    at = painted(at) && radiusOf(at) > 0 ? at : roundedParent(at);
+    if (!at || at.closest(PICTURE) || capsule(at) || exempt(at)) return null;
+    if (radiusOf(at) >= CURVED) return at;
+    at = roundedParent(at);
+  }
+  return null;
+}
+
+function scrolls(el: Element, surface: Element) {
+  for (let at: Element | null = el; at && at !== surface; at = at.parentElement)
+    if (at.scrollWidth > at.clientWidth + 1 && getComputedStyle(at).overflowX !== 'visible')
+      return true;
+  return false;
+}
+
+const slides = (el: Element) =>
+  el.scrollWidth > el.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(el).overflowX);
+
+function rolls(el: Element, surface: Element) {
+  for (let at: Element | null = el; at; at = at === surface ? null : at.parentElement)
+    if (at.scrollHeight > at.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(at).overflowY))
+      return true;
+  return false;
+}
+
+const unseen = (el: Element) => {
+  for (let at: Element | null = el; at; at = at.parentElement)
+    if (at.clientWidth === 1 && at.clientHeight === 1) return true;
+  return false;
+};
+
+function contents(root: Element) {
+  const found: { el: Element; box: Rect }[] = [];
+  for (const node of textNodes(root)) {
+    const el = node.parentElement!;
+    for (const { left, right, cap, base } of linesOf(node))
+      found.push({ el, box: { left, right, top: cap, bottom: base } });
+  }
+  for (const svg of root.querySelectorAll<SVGSVGElement>('svg')) {
+    const { width, height } = svg.getBoundingClientRect();
+    if (visible(svg) && width >= 12 && width <= 28 && height <= 28)
+      found.push({ el: svg, box: drawnBox(svg) });
+  }
+  return found;
+}
+
+export function cornerIssues(root: Element): Issue[] {
+  const issues = new Map<string, Issue>();
+  for (const { el, box } of contents(root)) {
+    if (el.closest('[data-reticle], [data-reticle-skip], [aria-hidden="true"] [inert]')) continue;
+    const surface = surfaceOf(el);
+    if (!surface || unseen(el) || scrolls(el, surface)) continue;
+    const outer = surface.getBoundingClientRect();
+    if (surface instanceof HTMLElement && Math.abs(outer.width / surface.offsetWidth - 1) > 0.02)
+      continue;
+    const corners = cornersOf(surface);
+    const cut = slides(surface);
+    const moving = rolls(el, surface);
+    const sides = [
+      ['top left', box.left - outer.left, box.top - outer.top],
+      ['top right', outer.right - box.right, box.top - outer.top],
+      ['bottom right', outer.right - box.right, outer.bottom - box.bottom],
+      ['bottom left', box.left - outer.left, outer.bottom - box.bottom]
+    ] as const;
+    for (const [i, [corner, x, y]] of sides.entries()) {
+      const radius = corners[i];
+      if (cut && corner.endsWith('right')) continue;
+      if (radius < CURVED || x < 0 || y < 0 || x >= radius || y >= radius) continue;
+      const room = radius - Math.hypot(radius - x, radius - y);
+      const least = insetFor(radius);
+      if ((moving || room >= CLEARANCE - 0.1) && x >= least - EASE) continue;
+      const at = nameOf(surface);
+      issues.set(`${at} ${corner}`, {
+        rule: 'corner',
+        at,
+        detail: `${corner} of ${radius.toFixed(0)}: ${nameOf(el)} is ${x.toFixed(1)} in (at least ${least}) with ${room.toFixed(1)} to the curve (at least ${CLEARANCE})`
+      });
+    }
+  }
+  return [...issues.values()];
 }
 
 export function audit(root: Element = document.body): Issue[] {

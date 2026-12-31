@@ -589,7 +589,7 @@
     align-items: center;
     gap: var(--gap-related);
     margin: 0;
-    padding: var(--space-2) var(--space-3);
+    padding: var(--space-3) var(--inset-card);
     border-top: 1px solid var(--console-edge);
     color: var(--status-error);
     overflow-wrap: anywhere;

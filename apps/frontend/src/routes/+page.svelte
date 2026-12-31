@@ -366,10 +366,9 @@
 				<h1 class="hp-greeting">{greeting}{userName ? `, ${userName}` : ''}</h1>
 			</div>
 			{#if $selectedOrganization}
-				<a href={`/${$selectedOrganization.slug}/new`} class="hp-new-btn">
-					<Plus size={15} />
-					New app
-				</a>
+				<Button variant="primary" icon={Plus} href={`/${$selectedOrganization.slug}/new`}
+					>New app</Button
+				>
 			{/if}
 		</div>
 
@@ -474,10 +473,9 @@
 							{#if $selectedOrganization}
 								<h3 class="hp-empty-title">Deploy your first app</h3>
 								<p class="hp-empty-desc">Projects keep your apps, databases and team together.</p>
-								<a href={`/${$selectedOrganization.slug}/new`} class="hp-new-btn">
-									<Plus size={16} />
-									New app
-								</a>
+								<Button variant="primary" icon={Plus} href={`/${$selectedOrganization.slug}/new`}
+									>New app</Button
+								>
 							{:else}
 								<h3 class="hp-empty-title">You aren't in an organization yet</h3>
 								<p class="hp-empty-desc">Ask an administrator to invite you to one.</p>

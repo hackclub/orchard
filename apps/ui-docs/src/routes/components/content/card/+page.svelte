@@ -97,7 +97,7 @@
         <Card flush title="Flush body">
           <ul class="text-body text-fg">
             {#each ['web', 'worker', 'scheduler'] as name (name)}
-              <li class="border-t border-edge px-4 py-2">{name}</li>
+              <li class="border-t border-edge px-(--card-pad) py-2">{name}</li>
             {/each}
           </ul>
         </Card>
@@ -178,9 +178,9 @@
         {#each ['none', 'sm', 'md', 'lg'] as const as padding (padding)}
           <Card {padding}>
             <span
-              class="block h-full min-h-16 bg-active p-2 text-body text-fg {padding === 'none'
-                ? 'rounded-[inherit] [corner-shape:inherit]'
-                : 'rounded-floor'}">{padding}</span
+              class="block h-full min-h-16 bg-active text-body text-fg {padding === 'none'
+                ? 'rounded-[inherit] p-(--card-pad) [corner-shape:inherit]'
+                : 'rounded-floor p-2'}">{padding}</span
             >
           </Card>
         {/each}

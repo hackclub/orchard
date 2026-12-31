@@ -41,7 +41,7 @@
     border: none;
     border-radius: var(--radius-control-lg);
     corner-shape: var(--corner-capsule);
-    background: var(--depth-sheen), var(--bg-surface);
+    background: var(--bg-surface);
     box-shadow: var(--elev-1);
     color: var(--island-fg);
     font: inherit;

@@ -176,7 +176,7 @@
   }
   @media (width < 48rem) {
     .sheet {
-      --sheet-pad: var(--space-4);
+      --sheet-pad: var(--inset-sheet);
       inset: auto 0 var(--vv-bottom, 0px);
       width: auto;
       max-width: none;

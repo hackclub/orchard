@@ -56,10 +56,6 @@ const KEPT_RAW: Kept = {
 		count: 1,
 		reason: 'a client address in a table cell, which filters the requests by that address'
 	},
-	'deployments/[id]/+page.svelte': {
-		count: 1,
-		reason: 'the reload control takes the colour of the disconnected banner it sits in'
-	},
 	'deployments/[id]/progress/+page.svelte': {
 		count: 1,
 		reason: 'the back link above the build, set as plain text'

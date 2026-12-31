@@ -170,8 +170,8 @@
     will-change: transform;
     border-radius: var(--radius-control-sm);
     corner-shape: var(--corner-capsule);
-    background: var(--depth-sheen), var(--bg-surface);
-    box-shadow: var(--depth-raised);
+    background: var(--bg-surface);
+    box-shadow: var(--shadow-raised);
   }
   @media (hover: hover) and (pointer: fine) {
     .session:not(.session--active):has(.hit:hover) {

@@ -158,9 +158,8 @@
     --motion-also:
       background-color var(--fade-color) var(--curve-out),
       opacity var(--fade-color) var(--curve-out);
-    --lift-rise: 0px;
     --lift-wash: var(--wash-hover);
-    --lift-shadow: var(--depth-raised);
+    --lift-shadow: none;
     display: inline-flex;
     align-items: center;
     gap: var(--ctl-gap);
@@ -171,8 +170,8 @@
     border: none;
     border-radius: var(--ctl-r);
     corner-shape: var(--corner-capsule);
-    background: var(--depth-sheen), var(--bg-raised);
-    box-shadow: var(--depth-raised);
+    background: var(--select-sheen), var(--select-fill);
+    box-shadow: var(--select-depth);
     color: var(--text-default);
     font: inherit;
     font-variation-settings: 'ROND' var(--rond);
@@ -201,6 +200,12 @@
     cursor: not-allowed;
   }
   .leading {
+    --status-success-solid: var(--status-success);
+    --status-warning-solid: var(--status-warning);
+    --status-error-solid: var(--status-error);
+    --status-info-solid: var(--status-info);
+    --status-progress-solid: var(--status-progress);
+    --status-deploy-solid: var(--status-deploy);
     --tile-r-max: var(--radius-tile-sm);
     display: inline-flex;
     flex-shrink: 0;

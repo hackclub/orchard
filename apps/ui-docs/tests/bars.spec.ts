@@ -99,15 +99,16 @@ for (const path of framed) {
 
     expect(frame.pad).toBe(isNarrow(page) ? 0 : 8);
     expect(panel.top - control.bottom).toBeCloseTo(8, 1);
-    expect(control.left - frame.left).toBeCloseTo(frame.pad, 1);
+    expect(control.left - frame.left).toBeCloseTo(isNarrow(page) ? 0 : frame.pad + 8, 1);
     expect(control.top - frame.top).toBeCloseTo(frame.pad, 1);
-    expect(panel.left - frame.left).toBeCloseTo(frame.pad, 1);
+    expect(panel.left - frame.left).toBeCloseTo(isNarrow(page) ? -16 : frame.pad, 1);
+    expect(panel.left - frame.left).toBeCloseTo(frame.right - panel.right, 1);
     expect(frame.bottom - panel.bottom).toBeCloseTo(frame.pad, 1);
     expect(copy.height).toBeCloseTo(control.height, 1);
     expect(Math.abs(copy.middle - control.middle)).toBeLessThanOrEqual(0.5);
-    expect(copy.right).toBeCloseTo(panel.right, 1);
+    expect(frame.right - copy.right).toBeCloseTo(control.left - frame.left, 1);
     expect(panel.radius).toBeCloseTo(frame.radius - frame.pad, 1);
-    expect(control.radius).toBeLessThanOrEqual(frame.radius - frame.pad);
+    if (!isNarrow(page)) expect(control.radius).toBeLessThanOrEqual(frame.radius - frame.pad);
   });
 }
 

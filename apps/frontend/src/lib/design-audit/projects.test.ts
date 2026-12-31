@@ -76,12 +76,8 @@ const KEPT: Record<string, Kept> = {
 		}
 	},
 	[`${ROUTES}/workspaces/[wsSlug]/+page.svelte`]: {
-		hexColors: {
-			count: 1,
-			why: 'the white .ws-btn-primary label is antialiased differently when written as --on-solid'
-		},
 		legacyTokens: {
-			count: 45,
+			count: 36,
 			why: 'old names, most of which app.css now points at library tokens'
 		},
 		legacyClasses: {
@@ -89,17 +85,17 @@ const KEPT: Record<string, Kept> = {
 			why: 'the .skeleton loading header and project cards have their own shimmer, which Skeleton replaces with a different animation and fill'
 		},
 		rawControls: {
-			count: 8,
-			why: 'seven .ws-btn buttons and .ws-search-input have their own height, radius and hover fill, which Button and Input change'
+			count: 1,
+			why: '.ws-search-input has its own height, radius and hover fill, which Input changes'
 		}
 	},
 	[`${ROUTES}/workspaces/[wsSlug]/projects/[projectSlug]/+page.svelte`]: {
 		hexColors: {
-			count: 7,
-			why: 'six --pj-color status greens, ambers and reds for light and dark match no --status token, and the white .pj-btn-primary label is antialiased differently as --on-solid'
+			count: 6,
+			why: 'six --pj-color status greens, ambers and reds for light and dark match no --status token'
 		},
 		legacyTokens: {
-			count: 47,
+			count: 37,
 			why: 'old names, most of which app.css now points at library tokens'
 		},
 		legacyClasses: {
@@ -107,17 +103,17 @@ const KEPT: Record<string, Kept> = {
 			why: 'the .skeleton loading header and deployment cards have their own shimmer, which Skeleton replaces with a different animation and fill'
 		},
 		rawControls: {
-			count: 5,
-			why: 'the .pj-btn buttons and .pj-search-input have their own height, radius and hover fill, which Button and Input change'
+			count: 1,
+			why: '.pj-search-input has its own height, radius and hover fill, which Input changes'
 		}
 	},
 	[`${ROUTES}/workspaces/[wsSlug]/projects/[projectSlug]/templates/+page.svelte`]: {
 		hexColors: {
-			count: 7,
-			why: 'the violet, blue, green and amber category colours are fixed in both schemes, and the white .tpl-cat-active and .tpl-btn-primary labels are antialiased differently as --on-solid'
+			count: 6,
+			why: 'the violet, blue, green and amber category colours are fixed in both schemes, and the white .tpl-cat-active label is antialiased differently as --on-solid'
 		},
 		legacyTokens: {
-			count: 33,
+			count: 32,
 			why: 'old names, most of which app.css now points at library tokens'
 		},
 		legacyClasses: {
@@ -144,17 +140,13 @@ const KEPT: Record<string, Kept> = {
 		}
 	},
 	[`${ROUTES}/workspaces/new/+page.svelte`]: {
-		hexColors: {
-			count: 1,
-			why: 'the white .nw-btn-primary label is antialiased differently when written as --on-solid'
-		},
 		legacyTokens: {
-			count: 27,
+			count: 20,
 			why: 'old names, most of which app.css now points at library tokens'
 		},
 		rawControls: {
-			count: 5,
-			why: 'the three .nw-input fields and two .nw-btn buttons have their own height, radius and focus ring, which Input, Textarea and Button change'
+			count: 3,
+			why: 'the three .nw-input fields have their own height, radius and focus ring, which Input and Textarea change'
 		}
 	}
 };

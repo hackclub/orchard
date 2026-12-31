@@ -130,7 +130,7 @@
     box-sizing: content-box;
     width: var(--gutter);
     margin: 0;
-    padding: var(--pad-y) var(--space-4) var(--pad-y) var(--space-3);
+    padding: var(--pad-y) var(--space-4);
     color: var(--text-faint);
     font: inherit;
     font-variation-settings: 'ROND' var(--rond);

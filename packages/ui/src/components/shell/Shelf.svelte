@@ -376,19 +376,16 @@
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
     --_scale: min(var(--lift-scale), var(--lift-cap, 2));
-    --_rise: var(--lift-rise);
     --_shadow: 1;
   }
   @media (hover: hover) and (pointer: fine) {
     .tile:hover .art {
       --_scale: min(var(--lift-scale), var(--lift-cap, 2));
-      --_rise: var(--lift-rise);
       --_shadow: 1;
     }
   }
   .tile:active .art {
     --_scale: var(--press-scale);
-    --_rise: 0px;
     --_shadow: 0;
     --_time: var(--spring-press-duration);
     --_curve: var(--spring-press);

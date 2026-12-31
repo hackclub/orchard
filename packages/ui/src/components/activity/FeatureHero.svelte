@@ -119,7 +119,7 @@
     min-height: max(15rem, var(--col));
     border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--depth-sheen), var(--bg-surface);
+    background: var(--bg-surface);
     box-shadow: var(--shadow-raised);
   }
   .copy {

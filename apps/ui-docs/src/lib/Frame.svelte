@@ -145,8 +145,8 @@
     box-sizing: border-box;
     min-width: 0;
     --frame-pad: 0px;
-    --sheet-pad: var(--space-2);
-    --panel-radius: calc(var(--radius-card) + var(--sheet-pad));
+    --sheet-pad: var(--space-4) var(--page-gutter);
+    --panel-radius: 0px;
     --frame-radius: calc(var(--panel-radius) + var(--frame-pad));
     --frame-inner: calc((var(--frame-radius) - var(--frame-pad)) * var(--corner-scale));
     padding: var(--frame-pad);
@@ -158,6 +158,7 @@
     align-items: center;
     justify-content: space-between;
     margin-bottom: var(--space-2);
+    padding-inline: var(--bar-pad, 0);
   }
   .tools {
     display: flex;
@@ -212,8 +213,11 @@
   }
   .view {
     position: relative;
-    background: var(--depth-sheen), var(--bg-surface);
-    box-shadow: var(--elev-1);
+    background: var(--bg-surface);
+    margin-inline: calc(-1 * var(--frame-bleed, var(--page-gutter)));
+    box-shadow:
+      0 var(--hairline) 0 var(--border-default),
+      0 calc(-1 * var(--hairline)) 0 var(--border-default);
     border-radius: var(--frame-inner);
     corner-shape: var(--corner);
   }
@@ -275,7 +279,9 @@
   @media (width >= 48rem) {
     .frame-box {
       --frame-pad: var(--space-2);
-      background: var(--depth-sheen), var(--bg-surface);
+      --frame-bleed: 0px;
+      --bar-pad: var(--space-2);
+      background: var(--bg-surface);
       box-shadow: var(--elev-1);
       --sheet-pad: var(--space-6);
       --panel-radius: var(--radius-card);

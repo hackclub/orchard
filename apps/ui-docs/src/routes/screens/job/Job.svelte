@@ -394,13 +394,13 @@
         >
           {#snippet detail(step)}
             {#if step.status === 'pending'}
-              <p class="px-4 py-3 text-callout text-muted">Waiting to start</p>
+              <p class="px-(--card-pad) py-3 text-callout text-muted">Waiting to start</p>
             {:else if step.status === 'skipped'}
-              <p class="px-4 py-3 text-callout text-muted">Skipped</p>
+              <p class="px-(--card-pad) py-3 text-callout text-muted">Skipped</p>
             {:else}
               <StepLogs text={step.logs} running={step.status === 'running'} />
               {#if step.exitCode !== null}
-                <p class="px-4 pb-3 text-caption text-muted">
+                <p class="px-(--card-pad) pb-3 text-caption text-muted">
                   exit code {step.exitCode}{step.exitCode ? ' · Error' : ''}
                 </p>
               {/if}

@@ -187,7 +187,7 @@
   .code-bar {
     display: flex;
     align-items: center;
-    padding: var(--space-1);
+    padding: var(--space-1) calc(var(--inset-card) - 0.375rem);
   }
   @media (width >= 64rem) {
     .page:not(.page--full) > :is(.stage, .code) {

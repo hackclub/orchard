@@ -89,12 +89,12 @@
 <style>
   .secret {
     position: relative;
-    --secret-pad: var(--space-1);
+    --secret-pad: var(--space-2);
     display: flex;
     align-items: flex-start;
     gap: var(--gap-control);
     min-width: 0;
-    padding: var(--secret-pad) var(--secret-pad) var(--secret-pad) var(--control-pad);
+    padding: var(--secret-pad) var(--control-pad-lg);
     border-radius: var(--radius-control-lg);
     corner-shape: var(--corner-capsule);
     background: var(--console-bg);

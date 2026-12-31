@@ -524,10 +524,18 @@ test('dismissing an alert closes the gap over several frames', async ({ page }) 
 test('avatars make room for the one under the pointer', async ({ page }) => {
   await gotoDocs(page, at('avatar-stack'));
   const slots = example(page, 'Limit of 6').locator('.slot');
+  const middle = async () => {
+    const { x, y, width, height } = (await slots.nth(2).boundingBox())!;
+    return [x + width / 2, y + height / 2];
+  };
+  await slots.nth(2).scrollIntoViewIfNeeded();
+  const rest = await middle();
   await slots.nth(2).hover();
-  await expect(slots.nth(2)).toHaveCSS('translate', '0px -4px');
+  await expect(slots.nth(2)).toHaveCSS('translate', 'none');
   await expect(slots.nth(3)).toHaveCSS('translate', '4px');
   await expect(slots.nth(1)).toHaveCSS('translate', '-4px');
+  const held = await middle();
+  for (const i of [0, 1]) expect(Math.abs(held[i] - rest[i])).toBeLessThan(1);
 });
 
 test('corners inside an alert follow its own', async ({ page }) => {
@@ -566,7 +574,7 @@ test('corners inside an alert follow its own', async ({ page }) => {
     expect(inner).toBeCloseTo(6, 1);
 });
 
-test('a focused problem gets a ring and rises', async ({ page }) => {
+test('a focused problem gets a ring and stays put', async ({ page }) => {
   await gotoDocs(page, at('needs-attention'));
   const row = example(page, 'Several').locator('a').first();
   await row.focus();
@@ -574,7 +582,7 @@ test('a focused problem gets a ring and rises', async ({ page }) => {
   await page.keyboard.press('Tab');
   await expect(row).toBeFocused();
   await expect(row).toHaveCSS('outline-style', 'solid');
-  await expect(row).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, -1)');
+  await expect(row).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
 });
 
 test('with reduced motion the sheet and alerts stay in place', async ({ page }) => {

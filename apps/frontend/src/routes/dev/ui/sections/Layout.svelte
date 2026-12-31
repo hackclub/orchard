@@ -267,7 +267,7 @@
 		padding: var(--pad);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
-		background: var(--depth-sheen), var(--bg-surface);
+		background: var(--bg-surface);
 		box-shadow: var(--shadow-raised);
 	}
 
@@ -435,7 +435,7 @@
 		overflow: auto;
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
-		background: var(--depth-sheen), var(--bg-surface);
+		background: var(--bg-surface);
 		box-shadow: var(--shadow-raised);
 	}
 	.focus-row {

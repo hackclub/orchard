@@ -259,7 +259,7 @@
 			disabled={!name.trim() || submitting}
 			loading={submitting}
 			{@attach motionStagger({ index: 5, from: { y: 10 } })}
-			{@attach springHover({ lift: -1 })}
+			{@attach springHover()}
 		>
 			{#if !submitting}
 				{selected ? 'Continue' : 'Create project'} <ArrowRight size={16} />
@@ -525,7 +525,7 @@
 		padding: var(--card-pad);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
-		background: var(--depth-sheen), var(--bg-surface);
+		background: var(--bg-surface);
 		box-shadow: var(--shadow-raised);
 	}
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { tip } from '@orchardlabs/ui';
+	import { Button, tip } from '@orchardlabs/ui';
 	import Reveal from '$lib/components/Reveal.svelte';
 	import { group, lift } from '@orchardlabs/ui/motion';
 	import { rowMotion } from '$lib/utils/rows.svelte';
@@ -9,7 +9,6 @@
 	import { apiFetch, toasts } from '$lib/stores';
 	import {
 		ArrowLeft,
-		Loader2,
 		Search,
 		LayoutTemplate,
 		Database,
@@ -242,13 +241,12 @@
 				<p class="tpl-subtitle">Deploy preconfigured app stacks.</p>
 			</div>
 			<div class="tpl-header-actions">
-				<a
+				<Button
+					variant="primary"
+					icon={Plus}
 					href="/{orgSlug}/workspaces/{wsSlug}/projects/{projectSlug}/templates/new"
-					class="tpl-btn tpl-btn-primary"
+					>Create template</Button
 				>
-					<Plus class="h-4 w-4" />
-					Create template
-				</a>
 			</div>
 		</div>
 
@@ -623,7 +621,7 @@
 		cursor: pointer;
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
-		background: var(--depth-sheen), var(--bg-surface);
+		background: var(--bg-surface);
 		box-shadow: var(--shadow-raised);
 	}
 
@@ -731,51 +729,6 @@
 		corner-shape: var(--corner-capsule);
 		background-color: color-mix(in srgb, var(--surface-border) 50%, transparent);
 		color: var(--surface-muted);
-	}
-
-	/* Buttons: matches project page button system */
-	.tpl-btn {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--gap-related);
-		padding: var(--space-2) var(--space-4);
-		border-radius: var(--radius-control);
-		corner-shape: var(--corner-capsule);
-		font-size: var(--text-footnote);
-		line-height: var(--lh-footnote);
-		font-weight: 600;
-		border: none;
-		cursor: pointer;
-		text-decoration: none;
-		transition:
-			transform var(--spring-lift-duration) var(--spring-lift),
-			background-color var(--fade-color) var(--curve-out),
-			border-color var(--fade-color) var(--curve-out),
-			color var(--fade-color) var(--curve-out),
-			box-shadow var(--fade-color) var(--curve-out),
-			opacity var(--fade-in) var(--curve-out);
-		white-space: nowrap;
-	}
-
-	.tpl-btn-primary {
-		background-color: var(--sidebar-text-active-border);
-		color: #fff;
-		box-shadow: var(--elev-1);
-	}
-
-	@media (hover: hover) and (pointer: fine) {
-		.tpl-btn-primary:hover {
-			opacity: 0.95;
-			transform: translateY(calc(var(--lift-rise-control) * var(--motion-move) * -1));
-			box-shadow: var(--elev-2);
-		}
-	}
-
-	.tpl-btn-primary:active {
-		transform: scale(calc(1 + (var(--press-scale-control) - 1) * var(--motion-move)));
-		transition-duration: var(--spring-press-duration);
-		transition-timing-function: var(--spring-press);
-		box-shadow: var(--elev-1);
 	}
 
 	.tpl-empty {

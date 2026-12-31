@@ -156,7 +156,6 @@
     pointer-events: auto;
   }
   .face:has(> .hit:focus-visible) {
-    --_rise: var(--lift-rise);
     --_wash: calc(var(--lift-wash) / var(--wash-press));
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: calc(var(--focus-ring-width) * -1);
@@ -164,7 +163,6 @@
   .row--clickable > .face:active:not(:has(.end :active)),
   .face:has(> .hit:active) {
     --_scale: var(--press-scale);
-    --_rise: 0px;
     --_wash: 1;
     --_time: var(--spring-press-duration);
     --_curve: var(--spring-press);

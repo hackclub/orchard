@@ -1165,7 +1165,7 @@ test('menu rows share a height and their columns', everyMode, async ({ warmPage:
   const keyed = rows.filter((row) => row.keys !== undefined);
   expect(keyed.length).toBeGreaterThan(1);
   expect(new Set(keyed.map((row) => row.keys)).size).toBe(1);
-  expect(keyed[0].end - keyed[0].keys!).toBe(8);
+  expect(keyed[0].end - keyed[0].keys!).toBe(12);
 });
 
 test('rows without an icon line up with the ones that have one', async ({ warmPage: page }) => {
@@ -1226,7 +1226,7 @@ test(
     await expect(dialog).toBeVisible();
     await expect.poll(() => moving(dialog)).toBe(0);
     const narrow = isNarrow(page);
-    const pad = narrow ? 16 : 24;
+    const pad = 24;
     const layout = await dialog.evaluate((el) => {
       const box = (selector: string) => el.querySelector(selector)!.getBoundingClientRect();
       const panel = el.getBoundingClientRect();
@@ -2118,7 +2118,7 @@ test('the tooltip page shows one tooltip open at rest', everyMode, async ({ warm
   await expect(open).toHaveCount(1);
 });
 
-test('on a phone the popover content fills the sheet, 16 from each edge', async ({ page }) => {
+test('on a phone the popover content fills the sheet, 24 from each edge', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   for (const [path, opener, label] of [
     ['popover', 'Share', 'Share'],
@@ -2130,10 +2130,10 @@ test('on a phone the popover content fills the sheet, 16 from each edge', async 
     await expect(panel).toHaveAttribute('data-open', '');
     await expect.poll(() => moving(panel)).toBe(0);
     const field = (await panel.getByRole('textbox').boundingBox())!;
-    expect(field.x).toBe(16);
-    expect(field.x + field.width).toBe(390 - 16);
+    expect(field.x).toBe(24);
+    expect(field.x + field.width).toBe(390 - 24);
     const last = (await panel.getByRole('button').last().boundingBox())!;
-    expect(last.x + last.width).toBe(390 - 16);
+    expect(last.x + last.width).toBe(390 - 24);
     await page.keyboard.press('Escape');
     await expect(panel).toBeHidden();
   }
@@ -2147,8 +2147,8 @@ test('on a phone the popover content fills the sheet, 16 from each edge', async 
   const box = (await panel.boundingBox())!;
   const field = (await panel.getByRole('textbox').boundingBox())!;
   expect(field.width).toBe(256);
-  expect(field.x - box.x).toBe(12);
-  expect(box.width).toBe(256 + 24);
+  expect(field.x - box.x).toBe(16);
+  expect(box.width).toBe(256 + 32);
 });
 
 test('a docked popover stays above the on-screen keyboard', async ({ page }) => {

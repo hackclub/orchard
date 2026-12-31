@@ -81,6 +81,7 @@
   }
   .name {
     font-size: var(--text-body);
+    font-weight: var(--weight-medium);
   }
   .reason {
     color: var(--status-error);

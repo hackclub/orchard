@@ -117,9 +117,6 @@
     pointer-events: none;
     transition: opacity var(--hover-out) var(--curve-out);
   }
-  .control:has(.native:focus-visible) {
-    transform: translateY(calc(var(--lift-rise-control) * var(--motion-move) * -1));
-  }
   .control:has(.native:focus-visible)::before {
     opacity: 1;
   }
@@ -132,7 +129,7 @@
     border-radius: var(--box-r);
     corner-shape: var(--corner);
     background-color: var(--bg-raised);
-    box-shadow: var(--depth-open);
+    box-shadow: var(--ring-open);
     appearance: none;
     cursor: inherit;
     transition:
@@ -142,10 +139,8 @@
   }
   .native:checked,
   .native--mixed {
-    background: var(--depth-gloss), var(--accent-solid);
-    box-shadow:
-      inset 0 0 0 1px color-mix(in oklab, var(--accent-solid), var(--accent-10) 35%),
-      var(--depth-solid);
+    background: var(--accent-solid);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent-solid), var(--accent-10) 35%);
   }
   .choice .native[aria-invalid='true']:not(:checked, .native--mixed) {
     background-color: color-mix(in oklab, var(--red-solid) 7%, var(--bg-raised));
@@ -223,15 +218,12 @@
     color: var(--text-faint);
   }
   @media (hover: hover) and (pointer: fine) {
-    .choice:hover:not(.choice--disabled) .control {
-      transform: translateY(calc(var(--lift-rise-control) * var(--motion-move) * -1));
-    }
     .choice:hover:not(.choice--disabled) .control::before {
       opacity: 1;
     }
     .choice:hover:not(.choice--disabled)
       .native:not(:checked, .native--mixed, [aria-invalid='true']) {
-      box-shadow: var(--depth-open-hover);
+      box-shadow: var(--ring-open-hover);
     }
     .choice:hover:not(.choice--disabled) .native:is(:checked, .native--mixed) {
       background-color: var(--accent-solid-hover);
@@ -247,7 +239,7 @@
   }
   .choice:active:not(.choice--disabled)
     .native:not(:checked, .native--mixed, [aria-invalid='true']) {
-    box-shadow: var(--depth-open-hover), var(--depth-pressed);
+    box-shadow: var(--ring-open-hover);
   }
   @media (pointer: coarse) {
     .choice::before {

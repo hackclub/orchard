@@ -61,8 +61,9 @@ Two of these are off the 4px grid: `--gap-control-sm` and `--float-pad` are 6, a
 | `rounded-*`                         | Squircle for 8 tokens   | One for every radius token, capsule or surface                                                                                            | R-CURVE-12, R-CURVE-15                         |
 | `--corner` in a `data-scheme` frame | Round                   | As on the page                                                                                                                            | R-CURVE-12                                     |
 | `--radius-inner`, `rounded-inner`   | None                    | max(6, outer - gap), set by `.concentric`                                                                                                 | R-CURVE-10                                     |
-| `--control-edge`                    | 3:1 outline             | A hairline of ink at 7%. The 3:1 is in `--control-well` and `--mark-ring`                                                                 | R-TONE-5                                       |
-| `--depth-*`                         | None                    | One set for raised, recessed, solid, knob and pressed                                                                                     | R-DEPTH-1 to R-DEPTH-12                        |
+| `--control-edge`                    | 3:1 outline             | A hairline of ink at 11%. The 3:1 is in `--control-well` and `--mark-ring`                                                                | R-TONE-5                                       |
+| `--depth-*`                         | None                    | Raised, recessed, well, knob and sheen, for the small controls in the list                                                                | R-DEPTH-1 to R-DEPTH-5                         |
+| `--inset-*`                         | None                    | strip 16, panel 16, card 20, sheet 24, from the radius                                                                                    | R-INSET-1 to R-INSET-4                         |
 
 `--radius-floor` stops at 8 at any `radiusScale`, so it stays the smallest radius of a surface.
 
@@ -73,12 +74,12 @@ A parent has the class `concentric` and sets `--concentric-radius` and `--concen
 | Token                           | Before, light                        | Now, light                                       | Rule     |
 | ------------------------------- | ------------------------------------ | ------------------------------------------------ | -------- |
 | `--elev-0`                      | None                                 | No shadow                                        | R-ELEV-1 |
-| `--elev-1`, `--shadow-raised`   | Edge, 0 1 2 at 4%                    | Edge, 0 1 2 at 5%                                | R-ELEV-2 |
-| `--elev-2`, `--shadow-lifted`   | Edge, 0 1 2 at 4%, 0 4 12 at 4%      | Edge, 0 1 2 at 4%, 0 4 12 at 6%                  | R-ELEV-3 |
+| `--elev-1`, `--shadow-raised`   | Edge, 0 1 2 at 4%                    | Edge, 0 1 2 at 3%                                | R-ELEV-2 |
+| `--elev-2`, `--shadow-lifted`   | Edge, 0 1 2 at 4%, 0 4 12 at 4%      | Edge, 0 0 4 at 4%, 0 0 20 at 9%                  | R-ELEV-3 |
 | `--elev-3`, `--shadow-floating` | Edge, 0 4 12 at 6%, 0 12 32 at 8%    | Edge, 0 2 4 at 4%, 0 8 16 at 6%, 0 16 40 at 8%   | R-ELEV-4 |
 | `--elev-4`, `--shadow-overlay`  | Edge, 0 12 24 at 10%, 0 32 64 at 14% | Edge, 0 4 8 at 4%, 0 16 32 at 8%, 0 32 72 at 14% | R-ELEV-5 |
 
-The dark alphas are in DESIGN.md, with a 1px top edge of white at 6%. `--elev-ring` is the hairline of every level: `--hairline` wide, 1px or 0.5px on a 2x screen, in `--elev-edge`.
+The dark alphas are in DESIGN.md. `--elev-ring` is the hairline of every level: `--hairline` wide, 1px or 0.5px on a 2x screen, in `--elev-edge`.
 
 ## Color
 

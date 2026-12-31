@@ -93,7 +93,7 @@
 
 	const RUN_COLUMNS: TableColumn<JobRun>[] = [
 		{ id: 'run', label: 'Run', width: 'minmax(3.5rem, 1fr)' },
-		{ id: 'status', label: 'Status', width: '7.5rem' },
+		{ id: 'status', label: 'Status', width: 'clamp(7rem, 33cqi, 7.5rem)' },
 		{ id: 'trigger', label: 'Trigger', width: 'minmax(0, 1.5fr)', from: 'sm' },
 		{ id: 'started', label: 'Started', width: '7rem', from: 'sm' },
 		{ id: 'duration', label: 'Duration', width: 'clamp(4.5rem, 23cqi, 5rem)' },

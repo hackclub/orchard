@@ -51,7 +51,7 @@
   background-color: var(--control-fill);
   box-shadow:
     inset 0 0 0 1px var(--ctl-edge),
-    var(--depth-recessed);
+    var(--field-depth);
   color: var(--text-default);
   transition:
     background-color var(--fade-color) var(--curve-out),
@@ -64,7 +64,7 @@
     background-color: var(--control-fill-hover);
     box-shadow:
       inset 0 0 0 1px var(--ctl-edge-strong),
-      var(--depth-recessed);
+      var(--field-depth);
   }
 }
 
@@ -79,14 +79,14 @@
   background-color: var(--bg-raised);
   box-shadow:
     inset 0 0 0 1px var(--ctl-edge-strong),
-    var(--ctl-focus-shadow, var(--depth-recessed));
+    var(--field-depth);
 }
 
 .ui-textbox[data-error] {
   background-color: color-mix(in oklab, var(--red-solid) 7%, transparent);
   box-shadow:
     inset 0 0 0 1px var(--status-error),
-    var(--depth-recessed);
+    var(--field-depth);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -94,7 +94,7 @@
     background-color: color-mix(in oklab, var(--red-solid) 7%, transparent);
     box-shadow:
       inset 0 0 0 1px var(--status-error),
-      var(--depth-recessed);
+      var(--field-depth);
   }
 }
 
@@ -103,7 +103,7 @@
   background-color: var(--bg-raised);
   box-shadow:
     inset 0 0 0 1px var(--status-error),
-    var(--ctl-focus-shadow, var(--depth-recessed));
+    var(--field-depth);
 }
 
 .ui-textbox:disabled,
@@ -128,7 +128,6 @@
   color: var(--text-muted);
   cursor: pointer;
   --motion-also: color var(--fade-color) var(--curve-out);
-  --lift-rise: 0px;
   --lift-shadow: none;
   --lift-wash: var(--wash-hover);
 }

@@ -101,12 +101,11 @@
     padding: var(--card-pad);
     border-radius: calc(var(--item-r, var(--radius-card)) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--depth-sheen), var(--bg-raised);
+    background: var(--bg-raised);
     box-shadow: var(--shadow-raised);
   }
   .card--interactive:is(:has(> .hit:focus-visible), :has(:global([aria-expanded='true']))) {
     --_scale: min(var(--lift-scale), var(--lift-cap, 2));
-    --_rise: var(--lift-rise);
     --_shadow: 1;
   }
   .card--interactive:has(> .hit:focus-visible) {
@@ -115,9 +114,8 @@
   }
   .card--interactive:has(> .hit:active) {
     --_scale: var(--press-scale);
-    --_rise: 0px;
     --_shadow: 0;
-    --_wash: calc(1 - var(--motion-move));
+    --_wash: calc((1 - var(--motion-move)) * 0.6);
     --_time: var(--spring-press-duration);
     --_curve: var(--spring-press);
   }
@@ -164,7 +162,7 @@
     .card--acts .text {
       mask-image: linear-gradient(
         90deg,
-        black calc(100% - var(--item-clear) * 1.5),
+        black calc(100% - var(--item-clear) * 1.25),
         transparent calc(100% - var(--item-clear) + 1px)
       );
       transition: --item-clear var(--fade-in) var(--curve-out);

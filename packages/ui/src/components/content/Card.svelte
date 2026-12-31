@@ -123,7 +123,7 @@
     min-width: 0;
     border-radius: calc(var(--card-outer) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--depth-sheen), var(--bg-surface);
+    background: var(--bg-surface);
     box-shadow: var(--shadow-raised);
   }
   .panel {
@@ -237,6 +237,10 @@
     margin-left: auto;
     margin-block: calc((var(--lh-headline) - var(--control-sm)) / 2);
   }
+  .actions > :global(.button--ghost:not(.button--icon):last-child) {
+    margin-inline-end: calc(-1 * var(--ctl-pad));
+    max-width: calc(100% + var(--ctl-pad));
+  }
   .actions:has(> :global(:is(.ui-badge, .sb):only-child)) {
     flex-shrink: 1;
     min-width: 0;
@@ -297,16 +301,14 @@
   }
   .section--interactive:has(> .hit:focus-visible) {
     --_scale: min(var(--lift-scale), var(--lift-cap, 2));
-    --_rise: var(--lift-rise);
     --_shadow: 1;
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
   }
   .section--interactive:has(> .hit:active) {
     --_scale: var(--press-scale);
-    --_rise: 0px;
     --_shadow: 0;
-    --_wash: calc(1 - var(--motion-move));
+    --_wash: calc((1 - var(--motion-move)) * 0.6);
     --_time: var(--spring-press-duration);
     --_curve: var(--spring-press);
   }

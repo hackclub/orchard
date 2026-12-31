@@ -41,7 +41,7 @@
 		display: flex;
 		align-items: flex-start;
 		gap: 0.625rem;
-		padding: 0.875rem;
+		padding: 1rem 1.25rem;
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 		box-shadow: inset 0 0 0 1px var(--tone-border);

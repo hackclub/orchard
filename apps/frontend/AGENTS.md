@@ -124,7 +124,7 @@ import { springHover, motionStagger, springPop, springCollapse, springRotate, sp
 |---|---|---|
 | `transition(name, opts?)` | Resolve a named spring for the current tier | `animate(el, kf, transition('smooth'))` |
 | `motion(el, kf, name?, opts?)` | Tier-aware `animate` that also drops transforms at `reduced` | `motion(el, { opacity: 0, y: 8 }, 'smooth')` |
-| `springHover(opts?)` | Lift + press/release on hover/click | `{@attach springHover()}` |
+| `springHover(opts?)` | Press/release on click; lifts on hover only when given `lift` | `{@attach springHover()}` |
 | `motionStagger(opts)` | Staggered entrance for lists/grids | `{@attach motionStagger({ index: i })}` |
 | `springPop(active)` | One-shot pop when boolean flips to true | `{@attach springPop(() => isActive)}` |
 | `springCollapse(collapsed)` | Spring-driven height collapse | `{@attach springCollapse(() => isCollapsed)}` |
@@ -141,7 +141,7 @@ import { springHover, motionStagger, springPop, springCollapse, springRotate, sp
 | `springProgress(name, opts?)` | A named spring sampled as progress over time, for Svelte transitions | `springProgress('glide').at(ms)` |
 | `presence` (`$lib/utils/transitions`) | In-flow enter and exit that opens and closes its own space | `<div in:presence out:presence>` |
 | `swap` (`$lib/utils/transitions`) | Incoming half of a content swap; use the `Swap` component | `<Swap key={tab}>…</Swap>` |
-| `pressSpringDelegate(root, sel)` | Delegated hover/press for many children | Called imperatively in `onMount` |
+| `pressSpringDelegate(root, sel)` | Delegated press feedback for many children | Called imperatively in `onMount` |
 | `motionEnabled()` / `decorativeMotion()` | Tier predicates for imperative code | `if (!motionEnabled()) return;` |
 
 **Rules:**
@@ -163,7 +163,7 @@ import { springHover, motionStagger, springPop, springCollapse, springRotate, sp
 
 ### When to use what
 
-- **Interactive element (button, card, link):** `springHover`: 2px lift on hover, constant press scale
+- **Interactive element (button, card, link):** `springHover`: constant press scale, no lift on hover
 - **List of items appearing:** `motionStagger` with `index`; never pass `stride`, the 25ms default is the demo's
 - **`originBurst` on a group:** never pass `stride` either. It derives one from `BURST_WINDOW` so a 2-tile and an 11-tile group take the same time; a fixed per-item stride turns a long list into a slow top-to-bottom wave
 - **Expand/collapse content:** `springCollapse`

@@ -110,15 +110,6 @@
     .hit:hover {
       opacity: 1;
     }
-    .hit:hover ~ :is(.dot, .label, .dur, .detail) {
-      translate: 0 calc(-1px * var(--motion-move));
-    }
-  }
-  .hit:focus-visible ~ :is(.dot, .label, .dur, .detail) {
-    translate: 0 calc(-1px * var(--motion-move));
-  }
-  .hit:active ~ :is(.dot, .label, .dur, .detail) {
-    translate: 0 0;
   }
   .hit:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
@@ -130,7 +121,6 @@
   .detail {
     position: relative;
     pointer-events: none;
-    transition: translate calc(var(--hover-out) * var(--motion-move)) var(--curve-out);
   }
   .step:not(:first-child) {
     box-shadow: inset 0 1px 0 var(--border-default);

@@ -119,7 +119,7 @@
 <style>
   .group {
     --group-r: var(--radius-card);
-    --head-pad: var(--card-pad);
+    --head-pad: calc(var(--card-pad) - var(--space-2));
     --head-r: calc((var(--group-r) - var(--head-pad)) * var(--corner-scale));
     --control-r: var(--radius-control);
     --group-pad: var(--space-2);
@@ -135,13 +135,12 @@
     min-width: 0;
     border-radius: calc(var(--group-r) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--depth-sheen), var(--bg-raised);
+    background: var(--bg-raised);
     box-shadow: var(--shadow-raised);
     overflow: clip;
   }
   .group--sm {
-    --head-pad: var(--space-2);
-    --head-h: calc(var(--control-md) + var(--head-pad) * 2);
+    --head-h: calc(var(--control-md) + var(--space-2) * 2);
   }
   .group--media {
     --fg: var(--on-media);
@@ -226,7 +225,6 @@
   }
   @media (hover: hover) and (pointer: fine) {
     .toggle:hover .chevron {
-      translate: 0 calc(var(--lift-rise-row) * var(--motion-move) * -1);
       background: var(--tint);
       color: var(--fg);
     }
@@ -235,7 +233,6 @@
     background: var(--tint-press);
   }
   .toggle:focus-visible .chevron {
-    translate: 0 calc(var(--lift-rise-row) * var(--motion-move) * -1);
     background: var(--tint);
     color: var(--fg);
   }
@@ -317,7 +314,11 @@
   .group--sm .head {
     gap: var(--gap-related);
   }
+  .group--sm .toggle {
+    gap: 0;
+  }
   .group--sm .text {
+    margin-inline-start: var(--space-2);
     flex-direction: row;
     align-items: baseline;
     gap: var(--gap-row);
@@ -336,6 +337,7 @@
   }
   .items {
     --item-r: calc(var(--group-r) - var(--tray-pad));
+    --card-pad: calc(var(--inset-card) - var(--tray-pad));
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
     gap: var(--tray-pad);
@@ -350,6 +352,7 @@
   }
   .group--rows .items,
   .group--lines .items {
+    --card-pad: var(--inset-card);
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
     background: none;

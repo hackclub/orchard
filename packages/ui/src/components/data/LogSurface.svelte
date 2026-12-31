@@ -229,7 +229,7 @@
 <style>
   .surface {
     --log-r: 0px;
-    --log-inset: var(--space-2);
+    --log-inset: var(--space-3);
     position: relative;
     display: flex;
     flex-direction: column;
@@ -279,7 +279,7 @@
     min-height: 0;
   }
   .surface--framed > .stage:not(:has(:global([data-log-view]))) {
-    padding: calc(var(--log-bar) + var(--space-3)) var(--space-3) var(--space-3);
+    padding: calc(var(--log-bar) + var(--space-3)) var(--inset-card) var(--space-4);
     overflow: hidden;
   }
   .notice {

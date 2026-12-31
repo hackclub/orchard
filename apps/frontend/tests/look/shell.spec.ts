@@ -63,7 +63,10 @@ const SWAPPED: Record<string, Screen> = {
 		path: '/ysws/workspaces/northwind/projects/flavortown',
 		answers: { '/workspaces/slug/northwind': WORKSPACE },
 		open: async (page) => {
-			await page.locator('.pj-btn-primary').first().click();
+			await page
+				.getByRole('button', { name: /^(New|Create resource)$/ })
+				.first()
+				.click();
 			await expect(page.getByText('Create new resource')).toBeVisible();
 		}
 	},

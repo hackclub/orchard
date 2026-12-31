@@ -240,7 +240,7 @@
       <Button onclick={() => (flush = true)}>Pick a flush region</Button>
     </State>
     <State label="Recent, sums and units">
-      <Button onclick={() => (everything = true)}>Search or work out a sum</Button>
+      <Button onclick={() => (everything = true)}>Search or do a sum</Button>
     </State>
   </StateGrid>
   <p class="text-callout text-muted" class:sr-only={!picked} role="status">{picked}</p>
@@ -339,7 +339,7 @@
 <CommandPalette
   bind:open={everything}
   shortcut={null}
-  label="Search or work out a sum"
+  label="Search or do a sum"
   {items}
   {actions}
   limit={{ apps: 6, projects: 3, actions: 4 }}

@@ -35,13 +35,17 @@
   in:rowIn
   out:rowOut
 >
-  <StatusDot meta={status} size={8} label={loud ? undefined : status.label} />
+  <span class="dot"
+    ><StatusDot meta={status} size={8} label={loud ? undefined : status.label} /></span
+  >
   <span class="icon"><Icon size={14} aria-hidden="true" /></span>
-  <span class="name" data-allow-clip {@attach tip(() => name)}>{name}</span>
-  {#if loud}<span class="state status--{status.kind}" {@attach swap(() => status.label)}
-      >{status.label}</span
-    >{/if}
-  <span class="detail" data-allow-clip {@attach tip(() => detail)}>{detail ?? ''}</span>
+  <span class="words" class:words--split={loud || !!detail}>
+    <span class="name" data-allow-clip {@attach tip(() => name)}>{name}</span>
+    {#if loud}<span class="state status--{status.kind}" {@attach swap(() => status.label)}
+        >{status.label}</span
+      >{/if}
+    <span class="detail" data-allow-clip {@attach tip(() => detail)}>{detail ?? ''}</span>
+  </span>
   {#if chart || value}
     <span class="reading">
       {#if chart}<span class="chart">{@render chart()}</span>{/if}
@@ -64,8 +68,8 @@
     align-items: center;
     gap: var(--gap-row);
     width: 100%;
-    height: var(--row-menu);
-    padding: 0 var(--space-2);
+    min-height: var(--row-menu);
+    padding: var(--space-1) calc(var(--inset-card) - var(--group-pad, var(--space-2)));
     border: none;
     border-radius: calc(var(--line-r, var(--radius-control)));
     corner-shape: var(--corner-capsule);
@@ -90,10 +94,28 @@
   .reading > span:not(.chart) {
     text-box: trim-both cap alphabetic;
   }
+  .dot,
   .icon {
-    display: flex;
-    flex-shrink: 0;
+    display: grid;
+    flex: 0 0 1rem;
+    place-items: center;
+  }
+  .icon {
+    flex-basis: 1.25rem;
     color: var(--text-faint);
+  }
+  .words {
+    display: flex;
+    flex: 1;
+    align-items: baseline;
+    gap: var(--gap-row);
+    min-width: 0;
+  }
+  .name {
+    flex: 1;
+  }
+  .words--split .name {
+    flex: 0 0 clamp(8rem, 30cqi, 14rem);
   }
   .name,
   .detail {
@@ -127,9 +149,17 @@
     width: 3rem;
   }
   .meta {
-    min-width: 3.25rem;
+    min-width: 4rem;
   }
   @container (max-width: 26rem) {
+    .words--split {
+      flex-wrap: wrap;
+      gap: var(--gap-related);
+      padding-block: var(--space-2);
+    }
+    .words--split .name {
+      flex-basis: 100%;
+    }
     .chart {
       display: none;
     }

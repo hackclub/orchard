@@ -216,14 +216,29 @@ test('on a phone the sidebar slides in from the edge and gives focus back', asyn
 
 const lifted = (el: Element) => getComputedStyle(el).transform;
 
-test('a focused tile lifts under its ring', async ({ warmPage: page }) => {
+test('a focused tile grows from its centre under its ring', async ({ warmPage: page }) => {
   await open(page, 'shelf');
   const art = page.locator('main .shelf a .art').first();
   await page.keyboard.press('Tab');
   await page.locator('main .shelf a').first().focus();
-  const height = () => art.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform));
-  await expect.poll(async () => (await height()).a).toBeGreaterThan(1.004);
-  await expect.poll(async () => (await height()).f).toBeLessThan(-1);
+  await expect
+    .poll(() => art.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a))
+    .toBeGreaterThan(1.004);
+  const { e, f, origin, middle, ring } = await art.evaluate((el: HTMLElement) => {
+    const style = getComputedStyle(el);
+    const { e, f } = new DOMMatrix(style.transform);
+    return {
+      e,
+      f,
+      origin: style.transformOrigin.split(' ').slice(0, 2).map(parseFloat),
+      middle: [el.offsetWidth / 2, el.offsetHeight / 2],
+      ring: parseFloat(style.outlineWidth)
+    };
+  });
+  expect([e, f]).toEqual([0, 0]);
+  expect(Math.abs(origin[0] - middle[0])).toBeLessThan(1);
+  expect(Math.abs(origin[1] - middle[1])).toBeLessThan(1);
+  expect(ring).toBeGreaterThan(0);
 });
 
 test('turning on reduced motion halfway through a slide stops it', async ({ page }) => {

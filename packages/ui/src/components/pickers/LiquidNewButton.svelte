@@ -480,7 +480,6 @@
   }
 
   .trigger {
-    --lift-rise: 0px;
     position: relative;
     z-index: 2;
     display: inline-grid;
@@ -511,6 +510,9 @@
   .trigger[aria-expanded='true']:not(:active)::before {
     opacity: 0;
   }
+  .trigger[aria-expanded='false']:active {
+    opacity: var(--press-dim);
+  }
   .trigger:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
@@ -528,11 +530,7 @@
   }
   .skin--accent {
     background: var(--accent-solid);
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.16);
     transition: background-color var(--fade-color) var(--curve-out);
-  }
-  .new-menu[data-drawn] .skin--accent {
-    box-shadow: none;
   }
   @media (hover: hover) and (pointer: fine) {
     .trigger[aria-expanded='false']:hover .skin--accent {

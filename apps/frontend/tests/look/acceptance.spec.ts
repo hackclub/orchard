@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { expect, type Page } from '@playwright/test';
+import { RETICLE } from '../../../ui-docs/tests/pages';
 import {
 	fails,
 	openAudit,
@@ -338,7 +339,7 @@ type Look = {
 	wash: string;
 	plate: string;
 };
-type Need = 'lift' | 'highlight' | 'ring';
+type Need = 'lift' | 'still' | 'highlight' | 'ring';
 type Stop = { id: string; name: string; need: Need };
 
 async function watchFocus(page: Page) {
@@ -382,6 +383,7 @@ async function watchFocus(page: Page) {
 					.filter(Boolean)
 					.join('|'),
 				rise: around(el)
+					.filter((one) => one === el || !one.closest('[role=progressbar], [role=img]'))
 					.map((one) => moved(one, ''))
 					.filter(Boolean)
 					.join('|'),
@@ -410,12 +412,14 @@ async function watchFocus(page: Page) {
 		const ITEMS =
 			'[aria-haspopup], [role=combobox], [role=tab], [role=radio], [role=menuitem], [role=option]';
 		const GROUPS =
-			'nav, header.topbar, table, [role=tablist], [role=radiogroup], [role=toolbar], [role=menu], [role=listbox], .lv-actions, .stepper';
+			'nav, header.topbar, table, [role=tablist], [role=radiogroup], [role=toolbar], [role=menu], [role=listbox], .lv-actions, .lv-ticks, .stepper';
 		const CHOSEN = '[aria-selected=true], [aria-checked=true], [aria-current]';
 		const need = (el: Element) => {
 			if (el.matches(FIELDS)) return 'ring';
 			if (el.matches(ITEMS) || el.closest(GROUPS)) return el.matches(CHOSEN) ? 'ring' : 'highlight';
-			return 'lift';
+			const lifted = '[data-lift=card], [data-lift=tile]';
+			const covers = el.matches('.hit') && el.parentElement!.matches(lifted);
+			return covers || el.matches(lifted) ? 'lift' : 'still';
 		};
 		let count = 0;
 		Object.assign(window, {
@@ -484,6 +488,7 @@ test.describe('focus', () => {
 						const changed = (keys: (keyof Look)[]) => keys.some((key) => on[key] !== off[key]);
 						if (!/[2-9]px/.test(on.ring) || !changed(['ring'])) return [`${what} has no ring`];
 						if (need === 'lift' && !changed(['rise', 'shadow'])) return [`${what} doesn't lift`];
+						if (need === 'still' && changed(['rise'])) return [`${what} moves`];
 						if (need === 'highlight' && !changed(['rise', 'shadow', 'wash', 'plate']))
 							return [`${what} isn't highlighted`];
 						return [];
@@ -537,6 +542,21 @@ test.describe('reduced motion', () => {
 			});
 });
 
+test.describe('corners', () => {
+	for (const width of WIDTHS)
+		for (const name of Object.keys(SCREENS))
+			test(`${name} at ${width} keeps its content off the curves`, async ({ page }) => {
+				await show(page, name, 'light', width);
+				await fitHeight(page);
+				await page.evaluate(RETICLE);
+				const issues = (await page.evaluate('reticle.cornerIssues(document.body)')) as {
+					at: string;
+					detail: string;
+				}[];
+				expect(issues.map(({ at, detail }) => `${at}: ${detail}`)).toEqual([]);
+			});
+});
+
 test('a card lifts under the pointer', async ({ page }) => {
 	await show(page, 'dashboard', 'light', 1440, { 'animation-level': 'full' });
 	await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -546,7 +566,12 @@ test('a card lifts under the pointer', async ({ page }) => {
 		card.evaluate((el) => {
 			const { transform, boxShadow } = getComputedStyle(el);
 			const after = getComputedStyle(el, '::after');
-			return { transform, shadow: `${boxShadow} ${after.boxShadow} ${after.opacity}` };
+			const { left, right, top, bottom } = el.getBoundingClientRect();
+			return {
+				transform,
+				shadow: `${boxShadow} ${after.boxShadow} ${after.opacity}`,
+				middle: [(left + right) / 2, (top + bottom) / 2]
+			};
 		});
 	await page.mouse.move(0, 0);
 	const off = await read();
@@ -555,6 +580,7 @@ test('a card lifts under the pointer', async ({ page }) => {
 	const on = await read();
 	expect(on.transform).not.toBe(off.transform);
 	expect(on.shadow).not.toBe(off.shadow);
+	for (const at of [0, 1]) expect(Math.abs(on.middle[at] - off.middle[at])).toBeLessThan(1);
 });
 
 type Surface = {

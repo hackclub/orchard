@@ -258,7 +258,6 @@ export function staggerDelay(index: number, stride = STAGGER_STRIDE): number {
  * the fade-in on live DOM. */
 const staggeredEls = new WeakSet<Element>();
 
-const HOVER_LIFT = -2;
 const HOVER_EASE = { duration: 0.12, ease: 'easeOut' };
 const finePointer = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
 const PRESS_SCALE = 0.97;
@@ -502,14 +501,14 @@ export function originBurst(opts: {
 }
 
 /**
- * Hover lift plus press feedback. Decorative, so it only runs at `full`; at
- * lower tiers the CSS colour transition on the element carries the hover state.
+ * Press feedback, plus a hover lift when `lift` asks for one. Decorative, so it
+ * only runs at `full`; at lower tiers the element's CSS carries the hover state.
  */
 export function springHover(
 	opts: { rest?: number; lift?: number; forwardIconHover?: boolean } = {}
 ) {
 	const rest = opts.rest ?? 0;
-	const lift = opts.lift ?? HOVER_LIFT;
+	const lift = opts.lift ?? 0;
 	return (el: Element) => {
 		const target = el as HTMLElement;
 		let pressed = false;
@@ -1022,53 +1021,39 @@ export function springPop(active: () => boolean) {
 }
 
 /**
- * Delegated hover/press for containers with many interactive children, so we
+ * Delegated press feedback for containers with many interactive children, so we
  * don't need an attachment per button.
  */
 export function pressSpringDelegate(root: HTMLElement, selector: string) {
-	let hovered: HTMLElement | null = null;
-	const resolve = (e: PointerEvent) =>
-		((e.target as HTMLElement | null)?.closest?.(selector) as HTMLElement | null) ?? null;
-	const onMove = (e: PointerEvent) => {
-		if (!decorativeMotion() || !finePointer()) return;
-		const t = resolve(e);
-		if (t === hovered) return;
-		if (hovered && !t?.contains(hovered) && !hovered.contains(t as Node)) {
-			animate(hovered, { y: 0, scale: 1 }, HOVER_EASE as never);
-		}
-		if (t && root.contains(t)) {
-			animate(t, { y: HOVER_LIFT, scale: 1 }, HOVER_EASE as never);
-		}
-		hovered = t;
-	};
-	const onLeaveRoot = () => {
-		if (!hovered) return;
-		animate(hovered, { y: 0, scale: 1 }, HOVER_EASE as never);
-		hovered = null;
-	};
+	let pressed: HTMLElement | null = null;
 	const onDown = (e: PointerEvent) => {
 		if (!decorativeMotion()) return;
-		const t = resolve(e);
+		const t = (e.target as HTMLElement | null)?.closest?.(selector) as HTMLElement | null;
 		if (!t || !root.contains(t)) return;
-		animate(t, { scale: PRESS_SCALE, y: 0 }, transition('interactive') as never);
+		pressed = t;
+		animate(t, { scale: PRESS_SCALE }, transition('interactive') as never);
 	};
-	const onUp = (e: PointerEvent) => {
+	const release = () => {
+		if (!pressed) return;
+		const t = pressed;
+		pressed = null;
 		if (!decorativeMotion()) return;
-		const t = resolve(e);
-		if (!t || !root.contains(t)) return;
-		animate(t, { scale: 1, y: t === hovered ? HOVER_LIFT : 0 }, transition('snappy') as never);
+		animate(t, { scale: 1 }, transition('snappy') as never);
+	};
+	const onMove = (e: PointerEvent) => {
+		if (pressed && !pressed.contains(e.target as Node)) release();
 	};
 	root.addEventListener('pointermove', onMove, { passive: true });
-	root.addEventListener('pointerleave', onLeaveRoot);
+	root.addEventListener('pointerleave', release);
 	root.addEventListener('pointerdown', onDown);
-	root.addEventListener('pointerup', onUp);
-	root.addEventListener('pointercancel', onUp);
+	root.addEventListener('pointerup', release);
+	root.addEventListener('pointercancel', release);
 	return () => {
 		root.removeEventListener('pointermove', onMove);
-		root.removeEventListener('pointerleave', onLeaveRoot);
+		root.removeEventListener('pointerleave', release);
 		root.removeEventListener('pointerdown', onDown);
-		root.removeEventListener('pointerup', onUp);
-		root.removeEventListener('pointercancel', onUp);
+		root.removeEventListener('pointerup', release);
+		root.removeEventListener('pointercancel', release);
 	};
 }
 

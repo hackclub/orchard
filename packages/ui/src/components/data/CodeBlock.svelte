@@ -82,7 +82,9 @@
       <span class="actions">{@render actions()}</span>
     </figcaption>
   {:else if copyable || wrapToggle}
-    <span class="actions actions--float toolbar">{@render actions()}</span>
+    <span class="actions actions--float toolbar"
+      ><span class="veil" data-edge-fade="right" aria-hidden="true"></span>{@render actions()}</span
+    >
   {/if}
   <div class="view" {@attach wrapToggle && !fill ? resize() : undefined}>
     <div
@@ -127,6 +129,7 @@
 <style>
   .code {
     --code-gap: var(--space-1);
+    --code-end: calc(var(--inset-card) - 0.375rem);
     --code-outer: var(--radius-inner, var(--radius-card));
     --code-r: calc(var(--code-outer) * var(--corner-scale));
     --radius-control-sm: max(var(--radius-floor), var(--code-outer) - var(--code-gap));
@@ -141,6 +144,7 @@
   }
   .code--line {
     --code-r: calc(var(--radius-panel) * var(--corner-scale));
+    --code-end: calc(var(--inset-panel) - 0.375rem);
   }
   .code::after {
     position: absolute;
@@ -174,7 +178,7 @@
     gap: var(--space-2);
     box-sizing: border-box;
     height: calc(var(--control-sm) + var(--code-gap) * 2);
-    padding: 0 var(--code-gap) 0 var(--card-pad);
+    padding: 0 var(--code-end) 0 var(--card-pad);
     background: var(--console-quiet);
     font-size: var(--text-callout);
     line-height: var(--lh-callout);
@@ -208,15 +212,14 @@
     --radius-control-sm: max(var(--radius-floor), var(--code-outer) - var(--space-2));
     position: absolute;
     top: var(--space-2);
-    right: var(--space-2);
+    right: var(--code-end);
     z-index: 2;
   }
-  .actions--float::before {
+  .veil {
     position: absolute;
     inset: 0 calc(var(--space-2) * -1) 0 calc(var(--space-3) * -1);
     z-index: -1;
     background: linear-gradient(to right, transparent, var(--console-bg) var(--space-3));
-    content: '';
     pointer-events: none;
   }
   .view {
@@ -256,7 +259,9 @@
     border-radius: var(--code-r);
   }
   .actions--float + .view .source {
-    padding-right: calc(var(--space-4) + var(--code-tools) * (var(--control-sm) + var(--space-1)));
+    padding-right: calc(
+      var(--code-end) + var(--space-2) + var(--code-tools) * (var(--control-sm) + var(--space-1))
+    );
   }
   .pre {
     width: max-content;

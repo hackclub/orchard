@@ -499,7 +499,6 @@ el.animate(kf, springTiming('snap'));`;
 		height: 1.25rem;
 		border-radius: 50%;
 		background: var(--accent);
-		box-shadow: inset 0 1px 0 var(--solid-edge);
 	}
 	.pace-row {
 		display: grid;
@@ -596,7 +595,7 @@ el.animate(kf, springTiming('snap'));`;
 		padding: 0 var(--control-pad-lg);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
-		background: var(--depth-sheen), var(--bg-surface);
+		background: var(--bg-surface);
 		box-shadow: var(--shadow-raised);
 	}
 	.tiers {

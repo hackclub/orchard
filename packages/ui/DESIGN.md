@@ -136,20 +136,20 @@ This list is closed. Anything else that changes without a move is a bug.
 
 Hover and keyboard focus answer the same way. Focus adds the ring.
 
-| Id        | Kind                                                                                       | Scale                    | Rise | Shadow                      | Press |
-| --------- | ------------------------------------------------------------------------------------------ | ------------------------ | ---- | --------------------------- | ----- |
-| R-LIFT-1  | Card or tile that is one target                                                            | 1.02, capped by R-LIFT-7 | 2 px | level 1 to level 2          | 0.99  |
-| R-LIFT-2  | Tile with media                                                                            | As a card                | 2 px | level 1 to level 2          | 0.99  |
-| R-LIFT-3  | Standalone control: button, switch, checkbox                                               | 1                        | 1 px | 0 to level 1                | 0.96  |
-| R-LIFT-4  | Row in a list or settings group                                                            | 1                        | 1 px | none, 7% wash               | 0.98  |
-| R-LIFT-5  | Row in a menu, table or palette; popover trigger                                           | 1                        | 0    | none, 7% wash               | Tint  |
-| R-LIFT-6  | Text field, select field, slider track                                                     | 1                        | 0    | none, stronger edge         | None  |
-| R-LIFT-14 | Item in a sidebar, tab bar, segmented control or toolbar group, or a button inside a field | 1                        | 0    | none, a 7% wash on the item | Tint  |
+| Id        | Kind                                                                                       | Scale                     | Shadow                      | Press |
+| --------- | ------------------------------------------------------------------------------------------ | ------------------------- | --------------------------- | ----- |
+| R-LIFT-1  | Card or tile that is one target                                                            | 1.015, capped by R-LIFT-7 | level 1 to level 2          | 0.98  |
+| R-LIFT-2  | Tile with media                                                                            | As a card                 | level 1 to level 2          | 0.98  |
+| R-LIFT-3  | Standalone control: button, switch, checkbox                                               | 1                         | none, its fill              | 0.96  |
+| R-LIFT-4  | Row in a list or settings group                                                            | 1                         | none, 7% wash               | 0.98  |
+| R-LIFT-5  | Row in a menu, table or palette; popover trigger                                           | 1                         | none, 7% wash               | Tint  |
+| R-LIFT-6  | Text field, select field, slider track                                                     | 1                         | none, stronger edge         | None  |
+| R-LIFT-14 | Item in a sidebar, tab bar, segmented control or toolbar group, or a button inside a field | 1                         | none, a 7% wash on the item | Tint  |
 
 | Id        | Rule                                                    | Number or example                                                                                                                                                                                                                                            |
 | --------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| R-LIFT-7  | A lift never grows more than 4 px on a side             | scale = min(1.02, 1 + 8 / longest side). 240 px wide: 1.02. 400 px: 1.02. 800 px: 1.01                                                                                                                                                                       |
-| R-LIFT-8  | The target stays still and its inner layer moves        | A 2 px rise on the target itself would flicker under a pointer at the bottom edge                                                                                                                                                                            |
+| R-LIFT-7  | A lift never grows more than 4 px on a side             | scale = min(1.015, 1 + 8 / longest side). 240 px wide: 1.015. 400 px: 1.015. 800 px: 1.01                                                                                                                                                                    |
+| R-LIFT-8  | The center stays where it was                           | It grows from `transform-origin: center`, with no rise, and the shadow is as wide on every side. An e2e test measures the center before and after: under 1 px                                                                                                |
 | R-LIFT-9  | Hover effects need a real pointer                       | Every `:hover` rule sits in `@media (hover: hover) and (pointer: fine)`, and a unit test fails on one that does not. What a hover reveals is shown under the exact opposite, `@media not ((hover: hover) and (pointer: fine))`. On touch there is press only |
 | R-LIFT-10 | A card that holds fields or several targets stays still | A settings card with 3 toggles never lifts, its rows do. An app card that opens the app lifts                                                                                                                                                                |
 | R-LIFT-11 | The shadow fades, it isn't recalculated                 | The level 2 shadow sits on its own layer and goes from opacity 0 to 1 with the lift                                                                                                                                                                          |
@@ -160,12 +160,12 @@ Hover and keyboard focus answer the same way. Focus adds the ring.
 
 ### Press
 
-| Id        | Rule                                                  | Number or example                                                                                                                      |
-| --------- | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| R-PRESS-1 | Press replaces the lift                               | A lifted card goes from 1.02 and 2 px to 0.99 and 0 px on `press`, and back when it ends. A hover returns on `--curve-out` (R-LIFT-15) |
-| R-PRESS-2 | Press shows on pointer down, the action runs on click | Seen in 91 ms. Sliding off before release cancels both                                                                                 |
-| R-PRESS-3 | What opens an overlay answers with tint only          | 11% wash. The overlay is placed from its box, so the box must not change                                                               |
-| R-PRESS-4 | A trigger stays pressed while its overlay is open     | 7% wash until the overlay has closed                                                                                                   |
+| Id        | Rule                                                  | Number or example                                                                                                     |
+| --------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| R-PRESS-1 | Press replaces the lift                               | A lifted card goes from 1.015 to 0.98 on `press`, and back when it ends. A hover returns on `--curve-out` (R-LIFT-15) |
+| R-PRESS-2 | Press shows on pointer down, the action runs on click | Seen in 91 ms. Sliding off before release cancels both                                                                |
+| R-PRESS-3 | What opens an overlay answers with tint only          | 11% wash. The overlay is placed from its box, so the box must not change                                              |
+| R-PRESS-4 | A trigger stays pressed while its overlay is open     | 7% wash until the overlay has closed                                                                                  |
 
 ### Neighbors
 
@@ -176,7 +176,7 @@ Hover and keyboard focus answer the same way. Focus adds the ring.
 | R-NEIGHBOR-3 | The group comes back at once                                                           | No grace: the moment the pointer leaves, the others return in 120 ms                                                                                                                                                                                                         |
 | R-NEIGHBOR-4 | It is for small groups of cards and tiles                                              | 2 to 12 siblings. A list, a table and a larger grid dim nothing                                                                                                                                                                                                              |
 | R-NEIGHBOR-5 | In a sidebar, tab bar, segmented control or toolbar group the highlight is on one item | The 7% wash appears on the item under the pointer and leaves with it. It never glides between items. Items have a rise of 0, no scale and still labels, and a press is an 11% wash. Keyboard focus shows the ring at 0 ms plus the same highlight                            |
-| R-NEIGHBOR-6 | In a stack of avatars the neighbors part                                               | The hovered one rises 4 px, the next ones move 4 px away, then 2 px, then 0                                                                                                                                                                                                  |
+| R-NEIGHBOR-6 | In a stack of avatars the neighbors part                                               | The hovered one stays, the next ones move 4 px away, then 2 px, then 0                                                                                                                                                                                                       |
 | R-NEIGHBOR-7 | A group of tooltips acts as one                                                        | First opens after 500 ms, the next within 300 ms opens at 0 ms and glides across                                                                                                                                                                                             |
 | R-NEIGHBOR-8 | Hovering one series quiets the others                                                  | Other lines and bars go to 30% opacity in 140 ms, and so does their legend. The 3:1 of R-TONE-4 then holds for the one being read. In high contrast the others stay at 100% and the hovered line goes from 2 to 3 px                                                         |
 
@@ -263,17 +263,16 @@ One curve gives every radius: half the height, and never more than 28 (`cornerRa
 
 Worked examples for R-CURVE-10 and R-CURVE-11:
 
-| Parent            | Inset | Child              | Radius                  |
-| ----------------- | ----- | ------------------ | ----------------------- |
-| Menu, 24          | 6 px  | Row, 36 px         | Half its height, 18     |
-| Switcher, 18      | 2 px  | Thumb, 28 px       | Half its height, 14     |
-| Card, 28          | 12 px | Icon tile, 44 px   | 28 - 12 = 16            |
-| Card, 28          | 12 px | Button, 32 px      | 28 - 12 = 16, a capsule |
-| Card, 28          | 8 px  | Card inside a tray | 28 - 8 = 20             |
-| Card, 28          | 4 px  | Row highlight      | 28 - 4 = 24             |
-| Sheet, 36         | 24 px | Code block         | 36 - 24 = 12            |
-| Field, 20         | 8 px  | Key cap, 16 px     | Half its height, 8      |
-| Preview frame, 36 | 8 px  | Stage, 28          | 36 - 8 = 28             |
+| Parent            | Inset | Child                   | Radius              |
+| ----------------- | ----- | ----------------------- | ------------------- |
+| Menu, 24          | 6 px  | Row, 36 px              | Half its height, 18 |
+| Switcher, 18      | 2 px  | Thumb, 28 px            | Half its height, 14 |
+| Card, 28          | 20 px | Panel or well inside it | 28 - 20 = 8         |
+| Card, 28          | 8 px  | Card inside a tray      | 28 - 8 = 20         |
+| Card, 28          | 4 px  | Row highlight           | 28 - 4 = 24         |
+| Sheet, 36         | 24 px | Code block              | 36 - 24 = 12        |
+| Field, 20         | 8 px  | Key cap, 16 px          | Half its height, 8  |
+| Preview frame, 36 | 8 px  | Stage, 28               | 36 - 8 = 28         |
 
 ## 4. Spacing
 
@@ -306,7 +305,7 @@ Worked examples for R-CURVE-10 and R-CURVE-11:
 | ------------ | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | R-MEASURE-1  | Control height               | 28, 32 or 40. Default 32. On touch the target is 44 whatever the look                                                                                                                                 |
 | R-MEASURE-2  | Control side padding         | 8 at 28, 12 at 32, 16 at 40                                                                                                                                                                           |
-| R-MEASURE-3  | Card padding                 | 12 on all four sides, for every card (`--card-pad`), so a 32 px control in the corner is concentric. 24 for dialogs and sheets, 16 below 768 px                                                       |
+| R-MEASURE-3  | Card padding                 | 20 on all four sides, for every card (`--card-pad`), from its radius (R-INSET-3). 24 for dialogs and sheets                                                                                           |
 | R-MEASURE-4  | Row height                   | 36 in menus and sidebars, 40 in tables, 48 in lists, 56 with two lines or a control. 44 or more on touch                                                                                              |
 | R-MEASURE-5  | Sidebar                      | 256 wide, 8 padding, so rows are 240. Collapsed 52, which is a 36 row plus 8 on each side                                                                                                             |
 | R-MEASURE-6  | Top bar                      | 48 high, 32 px controls, 8 between them                                                                                                                                                               |
@@ -316,11 +315,30 @@ Worked examples for R-CURVE-10 and R-CURVE-11:
 | R-MEASURE-10 | Card grid                    | Columns of at least 240 with 16 between, filling the row                                                                                                                                              |
 | R-MEASURE-11 | Icon                         | 16 in controls of 28 and 32, 20 in 40, 16 in rows, 24 in empty states. Stroke 1.75                                                                                                                    |
 | R-MEASURE-12 | Smallest target with a mouse | 24 by 24, padded out invisibly, and targets never overlap                                                                                                                                             |
-| R-MEASURE-13 | Row header with an icon      | 44 px tile, 32 px controls, 12 of padding on every side: 68 high. Small: 28 px tile, 32 px controls, 8 of padding, 48 high                                                                            |
+| R-MEASURE-13 | Row header with an icon      | 44 px tile, 32 px controls, 12 above and below, 20 at the sides: 68 high. Small: 28 px tile, 32 px controls, 8 of padding, 48 high                                                                    |
 | R-MEASURE-14 | Icon tile                    | 20, 28 or 44, nothing between                                                                                                                                                                         |
 | R-MEASURE-15 | Divider inside a card        | Edge to edge. Never inset, so a header, a row and a footer all end at the same line                                                                                                                   |
-| R-MEASURE-16 | Resource card                | 12 px padding and 12 px between sections, one StatusBadge 8 px after the name. Metrics use `repeat(auto-fill, 64px)`, 12 px gaps, on one baseline. Destructive actions live only in the overflow menu |
+| R-MEASURE-16 | Resource card                | 20 px padding and 12 px between sections, one StatusBadge 8 px after the name. Metrics use `repeat(auto-fill, 64px)`, 12 px gaps, on one baseline. Destructive actions live only in the overflow menu |
 | R-MEASURE-17 | Nothing meets or is cut      | Two texts, or a text and a control, never overlap or touch, and no text is clipped without an ellipsis, at 1440, 1024, 768 and 390                                                                    |
+
+### Inset and corners
+
+A rounder corner needs a deeper inset, or the content sits on the curve. The inset comes from the radius, so it follows when `radiusScale` changes.
+
+`inset = max(floor, radius x 0.6, rounded up to the 4 px step)`
+
+| Id        | Surface                                | Radius x 0.6 | Inset | Token           |
+| --------- | -------------------------------------- | ------------ | ----- | --------------- |
+| R-INSET-1 | Strip, toast, 23                       | 13.8         | 16    | `--inset-strip` |
+| R-INSET-2 | Panel, popover, menu text, 24          | 14.4         | 16    | `--inset-panel` |
+| R-INSET-3 | Card, metric, widget, list, island, 28 | 16.8         | 20    | `--inset-card`  |
+| R-INSET-4 | Dialog, sheet, 36                      | 21.6         | 24    | `--inset-sheet` |
+
+| Id        | Rule                                   | Number or example                                                                                                                     |
+| --------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| R-INSET-5 | What sits in a corner clears the curve | At least 4 px between the corner of the content and the arc. An e2e test measures it on every component, for each radius of 12 and up |
+| R-INSET-6 | What is inside stays concentric        | Its radius is the outer radius minus the inset: 28 - 20 = 8, 36 - 24 = 12                                                             |
+| R-INSET-7 | A capsule is a control, not a surface  | Its text starts at `--control-pad`                                                                                                    |
 
 ### Optical alignment
 
@@ -331,7 +349,7 @@ To check these, turn on the reticle with ⌥⇧G or the button in the docs top b
 | R-OPTICAL-1  | An icon lines up with the capitals, not the line box          | Center a 16 px icon on the cap height of a 14 px label. Correct by up to 1 px, measured on a screenshot at 200%                      |
 | R-OPTICAL-2  | An icon-only button hangs so its glyph meets the text edge    | Margin of (button - icon) / 2: -8 for 16 in 32, -6 for 16 in 28, -10 for 20 in 40. Only without a resting fill                       |
 | R-OPTICAL-3  | A borderless text button hangs by its padding                 | -12 at 32 px, so "Back" starts where the title starts                                                                                |
-| R-OPTICAL-4  | Title, text and list text share one left edge                 | In a card the header, every row's text and the footer start at 12. A status line starts where its title starts, dot included         |
+| R-OPTICAL-4  | Title, text and list text share one left edge                 | In a card the header, every row's text and the footer start at 20. A status line starts where its title starts, dot included         |
 | R-OPTICAL-5  | Numbers that change or are compared are tabular               | `tabular-nums` and right-aligned: 9.80, 12.40, 108.00                                                                                |
 | R-OPTICAL-6  | The side with an icon gets less padding                       | A 32 px button with a leading icon: 8 left, 12 right                                                                                 |
 | R-OPTICAL-7  | Lopsided glyphs move toward their weight                      | A play triangle of 16 px sits 1 px to the right in a circle                                                                          |
@@ -369,44 +387,67 @@ One face, Allo. Weights are 450, 550 and 650 in light, 20 less in dark. A style 
 
 ## Elevation
 
-An edge is one hairline, never a glow: 1 px, or 0.5 px on a 2x screen, black at 10% in light and white at 10% in dark (14% and 16% at 0.5 px). Inside the top edge sits one lit line of 1 px, white at 90% in light and at 10% in dark. Shadows are black. The alphas in brackets are for dark.
+An edge is one hairline, never a glow: 1 px, or 0.5 px on a 2x screen, black at 10% in light and white at 10% in dark (14% and 16% at 0.5 px). Nothing is lit from above. Shadows are black. The alphas in brackets are for dark.
 
-| Id       | Level       | Shadow under the edge                                                           | Ground                             | Used by                              |
-| -------- | ----------- | ------------------------------------------------------------------------------- | ---------------------------------- | ------------------------------------ |
-| R-ELEV-1 | 0, page     | None, and no edge                                                               | `--bg-app`                         | Page, sunken trays                   |
-| R-ELEV-2 | 1, resting  | 0 1px 2px at 7% (20%), 0 10px 28px -10px at 14% (none)                          | `--elev-bg-1`                      | Cards, grouped lists, sidebar        |
-| R-ELEV-3 | 2, lifted   | 0 2px 4px at 6%, 0 14px 34px -10px at 20% (0 1px 2px at 16%, 0 4px 12px at 20%) | `--elev-bg-2`                      | Hovered or focused card, dragged row |
-| R-ELEV-4 | 3, floating | 0 2px 4px at 4% (16%), 0 8px 16px at 6% (20%), 0 16px 40px at 8% (28%)          | `--elev-bg-3`, or regular material | Menus, popovers, tooltips, toasts    |
-| R-ELEV-5 | 4, modal    | 0 4px 8px at 4% (20%), 0 16px 32px at 8% (28%), 0 32px 72px at 14% (40%)        | `--elev-bg-4`, or thick material   | Dialogs, sheets, command palette     |
+| Id       | Level       | Shadow under the edge                                                         | Ground                             | Used by                              |
+| -------- | ----------- | ----------------------------------------------------------------------------- | ---------------------------------- | ------------------------------------ |
+| R-ELEV-1 | 0, page     | None, and no edge                                                             | `--bg-app`                         | Page, sunken trays                   |
+| R-ELEV-2 | 1, resting  | 0 1px 2px at 3% (none)                                                        | `--elev-bg-1`                      | Cards, grouped lists, sidebar        |
+| R-ELEV-3 | 2, lifted   | 0 0 4px at 4% (16%), 0 0 20px at 9% (0 0 18px at 26%), the same on every side | `--elev-bg-2`                      | Hovered or focused card, dragged row |
+| R-ELEV-4 | 3, floating | 0 2px 4px at 4% (16%), 0 8px 16px at 6% (20%), 0 16px 40px at 8% (28%)        | `--elev-bg-3`, or regular material | Menus, popovers, tooltips, toasts    |
+| R-ELEV-5 | 4, modal    | 0 4px 8px at 4% (20%), 0 16px 32px at 8% (28%), 0 32px 72px at 14% (40%)      | `--elev-bg-4`, or thick material   | Dialogs, sheets, command palette     |
 
-| Id       | Rule                            | Number or example                                                                                                                                                                                     |
-| -------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| R-ELEV-6 | In dark, higher is also lighter | Page `#180c0d`, card `#241919`, raised `#322425`                                                                                                                                                      |
-| R-ELEV-7 | One step at a time              | A hovered card goes from 1 to 2, never to 3. No card inside a card                                                                                                                                    |
-| R-ELEV-8 | One edge and one lit top line   | Every level has a 1 px hairline and `inset 0 1px 0` in white at 90% (10% in dark). An inset shadow with a blur means recessed, never raised. The ring and the shadow follow the radius of the element |
-| R-ELEV-9 | A press lowers it               | Hover goes from level 1 to 2, press back to 0 with the scale of its kind: a card 0.99, a row 0.98 (R-LIFT-1, R-LIFT-4). Neither adds light                                                            |
+| Id       | Rule                            | Number or example                                                                                                                          |
+| -------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| R-ELEV-6 | In dark, higher is also lighter | Page `#180c0d`, card `#241919`, raised `#322425`                                                                                           |
+| R-ELEV-7 | One step at a time              | A hovered card goes from 1 to 2, never to 3. No card inside a card                                                                         |
+| R-ELEV-8 | One edge, nothing lit           | Every level has a 1 px hairline and no highlight. The ring and the shadow follow the radius of the element                                 |
+| R-ELEV-9 | A press lowers it               | Hover goes from level 1 to 2, press back to 1 with the scale of its kind: a card 0.98, a row 0.98 (R-LIFT-1, R-LIFT-4). Neither adds light |
 
 ### Depth
 
-Light comes from above. What can be pressed stands out of its surface, what holds something sinks into it. Every shadow, sheen and highlight is one of these tokens, and no component writes its own.
+Everything is flat. A card, a panel, a list, a widget, a chart, a field and a button have one ground, no gradient, no lit line and no bevel. Depth is for the few small controls that act like a physical part, and for what floats, which gets it from its shadow alone (R-ELEV-4, R-ELEV-5).
 
-| Id        | Token                                   | Light                                                                                                      | Dark                                        | Used by                                                    |
-| --------- | --------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------- | ---------------------------------------------------------- |
-| R-DEPTH-1 | `--depth-card`                          | Lit top line, contact shadow 0 1px 2px at 7%, ambient 0 10px 28px -10px at 14%                             | Top line at 10%, contact at 20%, no ambient | Card, list, checklist, chart                               |
-| R-DEPTH-2 | `--depth-raised`                        | Lit top line, 0 1px 1px and 0 2px 5px at 8%                                                                | Top line at 16%, 0 1px 2px at 24%           | Neutral button, segment and tab thumb, checklist row to do |
-| R-DEPTH-3 | `--depth-solid` with `--depth-gloss`    | Top line at 28%, base line at 10%, 0 1px 2px at 18%, 0 3px 8px -2px at 16%. Gloss: white 18% to 0 over 60% | Top line at 24%, gloss at 12%               | Solid button, checked box and radio, done mark             |
-| R-DEPTH-4 | `--depth-knob` with `--depth-knob-fill` | White to `rgb(241 241 243)`, 0 1px 1px at 16%, 0 2px 5px at 22%                                            | White to `rgb(228 228 231)`                 | Switch thumb, slider knob                                  |
-| R-DEPTH-5 | `--depth-recessed`                      | Inset 0 1px 2px at 10%, hairline at 4%                                                                     | Inset at 28%, white hairline at 5%          | Field, segmented track, checklist row that is done         |
-| R-DEPTH-6 | `--depth-well`                          | Inset 0 1px 3px at 28%                                                                                     | The same                                    | Switch track                                               |
-| R-DEPTH-7 | `--depth-open`                          | Ring of 1.5 px in `--control-ring`, inset 0 2px 3px at 16%. 2 px on hover                                  | The same                                    | Unchecked box and radio                                    |
-| R-DEPTH-8 | `--depth-pressed`                       | Inset 0 1px 3px at 18%                                                                                     | Inset at 36%                                | Any raised control while it is held                        |
-| R-DEPTH-9 | `--depth-sheen`                         | White at 50% to ink at 2.5%, over the ground                                                               | White at 4.5% to 0                          | Every raised or carded ground                              |
+These may use `--depth-*`, and a unit test fails on any other file:
 
-| Id         | Rule                                 | Number or example                                                                                                         |
-| ---------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
-| R-DEPTH-10 | In dark, height is light, not shadow | A lighter ground (R-ELEV-6) and the lit top line. No wide black shadow at level 1                                         |
-| R-DEPTH-11 | Pressing sinks it                    | `:active` swaps the raised shadow for `--depth-pressed`. Size and place stay, apart from the press scale                  |
-| R-DEPTH-12 | Nothing depends on depth alone       | High contrast adds `--border-strong` edges. Reduced transparency changes nothing here, since depth uses no blur behind it |
+| Id        | Where                                                           | Tokens                                                  |
+| --------- | --------------------------------------------------------------- | ------------------------------------------------------- |
+| R-DEPTH-1 | `Switch`                                                        | `--depth-well`, `--depth-knob`, `--depth-knob-fill`     |
+| R-DEPTH-2 | `Slider`                                                        | `--depth-recessed`, `--depth-knob`, `--depth-knob-fill` |
+| R-DEPTH-3 | `SegmentedControl`, `Tabs` as pills, the switch on a docs frame | `--depth-recessed`, `--depth-raised`, `--depth-sheen`   |
+| R-DEPTH-4 | `Stepper`, the reference for a small physical control           | `--depth-recessed`, `--depth-raised`, `--depth-sheen`   |
+| R-DEPTH-5 | `ParamField`, for the fields and selects inside it              | `--depth-recessed`, `--depth-raised`, `--depth-sheen`   |
+
+| Token                                   | Light                                                           | Dark                               |
+| --------------------------------------- | --------------------------------------------------------------- | ---------------------------------- |
+| `--depth-raised`                        | Hairline, lit top line, 0 1px 1px at 5%, 0 1px 3px at 6%        | Lit line at 10%, 0 1px 2px at 20%  |
+| `--depth-knob` with `--depth-knob-fill` | White to `rgb(241 241 243)`, 0 1px 1px at 12%, 0 2px 5px at 20% | White to `rgb(228 228 231)`        |
+| `--depth-recessed`                      | Inset 0 1px 2px at 8%, hairline at 4%                           | Inset at 22%, white hairline at 5% |
+| `--depth-well`                          | Inset 0 1px 2px at 14%                                          | The same                           |
+| `--depth-sheen`                         | White at 50% to 0, over the ground                              | White at 4.5% to 0                 |
+
+| Id        | Rule                           | Number or example                                                                          |
+| --------- | ------------------------------ | ------------------------------------------------------------------------------------------ |
+| R-DEPTH-6 | An unchecked box is a ring     | `--ring-open`, 1.5 px in `--control-ring`, 2 px on hover. Checked it is a flat accent fill |
+| R-DEPTH-7 | Pressing dims, it doesn't sink | A button goes to 80% opacity (`--press-dim`) and scale 0.96 (R-BUTTON-6)                   |
+| R-DEPTH-8 | Nothing depends on depth alone | High contrast adds `--border-strong` edges                                                 |
+
+### Buttons
+
+Buttons are flat, as on iOS. No gradient, bevel, border or shadow in any state.
+
+| Id         | Style                         | Ground                    | Text        | Hover                                            |
+| ---------- | ----------------------------- | ------------------------- | ----------- | ------------------------------------------------ |
+| R-BUTTON-1 | Filled, `primary`             | `--accent-solid`          | White       | `--accent-solid-hover`                           |
+| R-BUTTON-2 | Gray, `secondary`             | Label color at 8%         | Label color | 12%                                              |
+| R-BUTTON-3 | Tinted, `tinted` and `danger` | Accent at 14%, red at 12% | Accent, red | 19%, 18%                                         |
+| R-BUTTON-4 | Plain, `ghost`                | None                      | Muted       | Label color. An icon alone also gets a 7% ground |
+
+| Id         | Rule                                   | Number or example                                                                                                                                                                                      |
+| ---------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| R-BUTTON-5 | Text is semibold at every size         | 15 px at 32 high, 13 at 28, 17 at 40, tracked -0.006em, 0 and -0.01em                                                                                                                                  |
+| R-BUTTON-6 | Pressed is dimmed and slightly smaller | 80% opacity and scale 0.96. Colored text turns to the main text color, so it stays at 4.5:1. A filled button dims to 85% and a selected toggle to 95%, so the label stays at 4.5:1 and the edge at 3:1 |
+| R-BUTTON-7 | Corners are a capsule                  | R-CURVE-1                                                                                                                                                                                              |
 
 ## Materials
 
@@ -462,7 +503,7 @@ The tint is `--neutral-raised`. Tint strengths are the lowest that keep 4.5:1 ov
 | Id     | Rule                                            | Number or example                                                                                                                                                                                                                                                                                                                                                  |
 | ------ | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | R-TV-1 | The ring                                        | 2 px, 2 px outside, solid `--focus-ring-color`, on `:focus-visible`. 2 px inside where a parent clips                                                                                                                                                                                                                                                              |
-| R-TV-2 | Ring and lift together                          | Tab to a card: ring at 0 ms, then scale 1.02 and 2 px on `lift`. The ring moves with the card. In a sidebar, tab bar, segmented control or toolbar group it is ring and highlight, with no rise (R-NEIGHBOR-5)                                                                                                                                                     |
+| R-TV-2 | Ring and lift together                          | Tab to a card: ring at 0 ms, then scale 1.015 on `lift`. The ring moves with the card. In a sidebar, tab bar, segmented control or toolbar group it is ring and highlight (R-NEIGHBOR-5)                                                                                                                                                                           |
 | R-TV-3 | No specular highlight                           | tvOS lights the focused tile where the finger is. With a mouse that reads as sticky, so the lift and its shadow carry the effect                                                                                                                                                                                                                                   |
 | R-TV-4 | No tilt and no parallax                         | A picture sits still in its frame. Ours                                                                                                                                                                                                                                                                                                                            |
 | R-TV-5 | Focus lifts on `lift`, hover on `--curve-out`   | A key press is one step, so it can spring. A pointer passes by, so it can not                                                                                                                                                                                                                                                                                      |
@@ -473,14 +514,14 @@ The tint is `--neutral-raised`. Tint strengths are the lowest that keep 4.5:1 ov
 
 ## Color
 
-| Id       | Text or mark                                                      | Light and dark                                                                                                                                                                                                                                                                                                                                                                                                                       | High contrast                                |
-| -------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------- |
-| R-TONE-1 | `--text-default`                                                  | 7:1 on grounds, 4.5:1 on materials                                                                                                                                                                                                                                                                                                                                                                                                   | 7:1                                          |
-| R-TONE-2 | `--text-muted`                                                    | 4.5:1                                                                                                                                                                                                                                                                                                                                                                                                                                | 7:1                                          |
-| R-TONE-3 | `--text-faint`, link and status text                              | 4.5:1                                                                                                                                                                                                                                                                                                                                                                                                                                | 4.5:1                                        |
-| R-TONE-4 | Status dots, meaningful icons, chart marks, ring                  | 3:1                                                                                                                                                                                                                                                                                                                                                                                                                                  | 3:1                                          |
-| R-TONE-5 | An unchecked box, radio or switch, and the ring of a selected row | 3:1 with `--control-well`, `--control-ring` and `--mark-ring`. A field, button or segment at rest has no dark stroke: a fill of ink at 6%, and at most a hairline of ink at 7%, `--control-edge`. A text field still has 1.3:1 against its ground, so it never vanishes, and 3:1 when it is invalid. WCAG 1.4.11 asks 3:1 only of what is needed to identify a control, and a field is identified by its label, value or placeholder | 3:1 with `--border-strong`, on every control |
-| R-TONE-6 | White text on a solid fill                                        | 4.5:1 on `--{hue}-solid`                                                                                                                                                                                                                                                                                                                                                                                                             | 4.5:1                                        |
+| Id       | Text or mark                                                      | Light and dark                                                                                                                                                                                                                                                                                                                                                                                                                        | High contrast                                |
+| -------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| R-TONE-1 | `--text-default`                                                  | 7:1 on grounds, 4.5:1 on materials                                                                                                                                                                                                                                                                                                                                                                                                    | 7:1                                          |
+| R-TONE-2 | `--text-muted`                                                    | 4.5:1                                                                                                                                                                                                                                                                                                                                                                                                                                 | 7:1                                          |
+| R-TONE-3 | `--text-faint`, link and status text                              | 4.5:1                                                                                                                                                                                                                                                                                                                                                                                                                                 | 4.5:1                                        |
+| R-TONE-4 | Status dots, meaningful icons, chart marks, ring                  | 3:1                                                                                                                                                                                                                                                                                                                                                                                                                                   | 3:1                                          |
+| R-TONE-5 | An unchecked box, radio or switch, and the ring of a selected row | 3:1 with `--control-well`, `--control-ring` and `--mark-ring`. A field, button or segment at rest has no dark stroke: a fill of ink at 6%, and at most a hairline of ink at 11%, `--control-edge`. A text field still has 1.3:1 against its ground, so it never vanishes, and 3:1 when it is invalid. WCAG 1.4.11 asks 3:1 only of what is needed to identify a control, and a field is identified by its label, value or placeholder | 3:1 with `--border-strong`, on every control |
+| R-TONE-6 | White text on a solid fill                                        | 4.5:1 on `--{hue}-solid`                                                                                                                                                                                                                                                                                                                                                                                                              | 4.5:1                                        |
 
 | Id        | Rule                                                               | Number or example                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | --------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -685,7 +726,7 @@ A TV poster grows by 9 to 14% because it is seen from across a room. At a desk 2
 
 | Rule taken                                 | Number or example                                                 | Became           |
 | ------------------------------------------ | ----------------------------------------------------------------- | ---------------- |
-| The focused item lifts                     | Scale 1.02, 2 px. No light and no travel                          | R-LIFT-1, R-TV-3 |
+| The focused item lifts                     | Scale 1.015. No light and no travel                               | R-LIFT-1, R-TV-3 |
 | The others step back                       | Opacity 0.92 and scale 0.99, or scale alone in high contrast      | R-NEIGHBOR-1     |
 | Pictures are layers that shift a little    | Not with a mouse. A picture sits still                            | R-TV-4, R-TV-6   |
 | Leave room so a lifted item covers nothing | 40 pt between tiles on TV, 16 px at a desk                        | R-LIFT-12        |
@@ -696,10 +737,10 @@ A TV poster grows by 9 to 14% because it is seen from across a room. At a desk 2
 
 Read: [Pointing devices](https://developer.apple.com/design/human-interface-guidelines/pointing-devices).
 
-| Rule taken                                        | Number or example                                          | Became                            |
-| ------------------------------------------------- | ---------------------------------------------------------- | --------------------------------- |
-| Lift means scale and shadow together              | A card and a tile move both, a control and a row only rise | R-LIFT-1, R-TV-3                  |
-| Hit areas touch, so the highlight doesn't flicker | One item always has it, and it changes at once             | R-NEIGHBOR-5, R-LIFT-14, R-LIFT-8 |
+| Rule taken                                        | Number or example                                                     | Became                            |
+| ------------------------------------------------- | --------------------------------------------------------------------- | --------------------------------- |
+| Lift means scale and shadow together              | A card and a tile change both, a control and a row only change ground | R-LIFT-1, R-TV-3                  |
+| Hit areas touch, so the highlight doesn't flicker | One item always has it, and it changes at once                        | R-NEIGHBOR-5, R-LIFT-14, R-LIFT-8 |
 
 ### Lists, boxes and collections
 
@@ -767,7 +808,7 @@ Left out: Title Case, `&` for "and", and APCA, since the AA targets are in WCAG 
 | --------------------------------------------------- | -------------------------------- | ----------------------- |
 | Motion can be interrupted and starts at the trigger | Tested at 30% and 70%            | R-INTERRUPT-1, R-GROW-1 |
 | Never `transition: all`                             | `transform, opacity`             | R-INTERRUPT-9           |
-| Nested corners are concentric                       | 28 - 12 = 16                     | R-CURVE-10              |
+| Nested corners are concentric                       | 28 - 20 = 8                      | R-CURVE-10              |
 | Two shadows and a see-through edge                  | Level 2 has 2 shadows and 1 edge | R-ELEV-3                |
 | Align by eye                                        | Up to 1 px                       | R-OPTICAL-1             |
 | Targets of 24, or 44 on phones, and 16 px fields    | Padded out invisibly             | R-MEASURE-12, R-TEXT-13 |
@@ -883,7 +924,7 @@ Read: [Kobra](https://kobra.systems), [our note](docs/research/kobra-systems.md)
 | Rule taken                             | Number or example             | Became             |
 | -------------------------------------- | ----------------------------- | ------------------ |
 | The edge is a hairline at about 10%    | 1 px, ink at 10%              | R-MATERIAL-2       |
-| A large surface presses less           | 0.99                          | R-LIFT-1           |
+| A large surface presses less           | 0.98                          | R-LIFT-1           |
 | Small text, few sizes                  | 14 and 13 do most of the work | R-TEXT-6, R-TEXT-7 |
 | A busy button keeps its word and focus | "Save" with a spinner         | R-LOAD-5           |
 

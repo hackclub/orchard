@@ -176,21 +176,21 @@ describe('spring maths', () => {
 });
 
 describe('lift', () => {
-  it('uses the scale, rise and press of each kind', () => {
-    expect(LIFT.card).toMatchObject({ scale: 1.02, rise: 2, press: 0.99 });
-    expect(LIFT.tile).toMatchObject({ scale: 1.02, rise: 2, press: 0.99 });
-    expect(LIFT.control).toMatchObject({ scale: 1, rise: 1, press: 0.96 });
-    expect(LIFT.text).toMatchObject({ scale: 1, rise: 1, shadow: 'none', press: 0.96 });
-    expect(LIFT.row).toMatchObject({ scale: 1, rise: 1, press: 0.98 });
+  it('uses the scale, shadow and press of each kind', () => {
+    expect(LIFT.card).toMatchObject({ scale: 1.015, press: 0.98 });
+    expect(LIFT.tile).toMatchObject({ scale: 1.015, press: 0.98 });
+    expect(LIFT.control).toMatchObject({ scale: 1, shadow: 'none', press: 0.96 });
+    expect(LIFT.text).toMatchObject({ scale: 1, shadow: 'none', press: 0.96 });
+    expect(LIFT.row).toMatchObject({ scale: 1, shadow: 'none', press: 0.98 });
   });
 
   it('never grows more than 4px on a side', () => {
-    expect(liftScale('card', 240, 160)).toBe(1.02);
-    expect(liftScale('card', 400, 200)).toBe(1.02);
+    expect(liftScale('card', 240, 160)).toBe(1.015);
+    expect(liftScale('card', 400, 200)).toBe(1.015);
     expect(liftScale('card', 800, 300)).toBe(1.01);
     expect(liftScale('tile', 200, 1600)).toBe(1.005);
     expect(liftScale('control', 800, 40)).toBe(1);
-    expect(liftScale('card', 0, 0)).toBe(1.02);
+    expect(liftScale('card', 0, 0)).toBe(1.015);
     for (const side of [120, 400, 640, 1280]) {
       expect((liftScale('card', side, 80) - 1) * side).toBeLessThanOrEqual(8 + 1e-9);
     }
@@ -557,7 +557,7 @@ describe('reduced motion', () => {
     const vars = scopeVars(parseRules(readToken('springs.css').split('@media')[0]), ':root');
     for (const [kind, spec] of Object.entries(LIFT)) {
       expect(vars[`--lift-scale-${kind}`]).toBe(String(spec.scale));
-      expect(vars[`--lift-rise-${kind}`]).toBe(`${spec.rise}px`);
+      expect(vars[`--lift-rise-${kind}`]).toBeUndefined();
       expect(vars[`--lift-shadow-${kind}`]).toBe(spec.shadow);
       expect(vars[`--press-scale-${kind}`]).toBe(String(spec.press));
     }

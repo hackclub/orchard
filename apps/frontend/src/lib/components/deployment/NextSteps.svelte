@@ -133,7 +133,7 @@
 						showValue={false}
 					/>
 				{/snippet}
-				Set up <span class="ns-count">{visible.length}</span>
+				Set up <span class="ns-count text-muted">{visible.length}</span>
 			</Button>
 		{/snippet}
 		{#snippet children({ close })}
@@ -192,7 +192,6 @@
 		color: var(--text-default);
 	}
 	.ns-count {
-		color: var(--text-muted);
 		font-variant-numeric: tabular-nums;
 		--rond: var(--rond-data);
 	}

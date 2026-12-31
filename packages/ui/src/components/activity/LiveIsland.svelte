@@ -781,7 +781,7 @@
     transition: transform calc(var(--spring-lift-duration) * var(--motion-move)) var(--spring-lift);
   }
   .swell[data-hover] {
-    transform: translateY(1px) scale(1.02);
+    transform: scale(1.02);
   }
   .canvas {
     position: absolute;

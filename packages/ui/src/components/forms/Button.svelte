@@ -52,7 +52,6 @@
 
 {#snippet body()}
   <span class="hit" aria-hidden="true"></span>
-  {#if variant === 'primary'}<span class="gloss" aria-hidden="true"></span>{/if}
   {#if icon || leading}
     <span class="ui-swap mark" data-busy={loading || undefined} aria-hidden="true">
       {#if icon}{@render mark(icon)}{:else}<span class="leading">{@render leading?.()}</span>{/if}
@@ -139,15 +138,23 @@
     corner-shape: var(--corner-capsule);
     font: inherit;
     font-variation-settings: 'ROND' var(--rond);
-    font-size: var(--ctl-text);
-    font-weight: var(--weight-medium);
-    letter-spacing: -0.005em;
+    font-size: var(--text-headline);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--text-headline--letter-spacing);
     line-height: 1;
     white-space: nowrap;
     text-decoration: none;
     cursor: pointer;
     user-select: none;
     isolation: isolate;
+  }
+  .button--sm {
+    font-size: var(--text-callout);
+    letter-spacing: var(--text-callout--letter-spacing);
+  }
+  .button--lg {
+    font-size: var(--text-title-3);
+    letter-spacing: var(--text-title-3--letter-spacing);
   }
   .button--lead {
     padding-inline-start: var(--ctl-pad-icon);
@@ -161,9 +168,10 @@
   }
   .button:active:not(:disabled) {
     --rond: var(--rond-press);
+    opacity: var(--press-dim);
   }
-  .button[aria-haspopup] {
-    --lift-rise: 0px;
+  .button--primary:active:not(:disabled) {
+    opacity: 0.85;
   }
   .button:disabled {
     cursor: default;
@@ -176,21 +184,21 @@
     --hang: calc((var(--ctl-icon) - var(--ctl-h)) / 2);
   }
   .button--icon.button--ghost:first-child:not(:only-child):not(
-      :global(.toolbar *, [role='toolbar'] *)
+      :global(.toolbar *, [role='toolbar'] *, [data-hover-actions] *)
     ),
   :global(
     .anchor:first-child:not(:has(+ .tip:last-child))
-      > .button--icon.button--ghost:not(.toolbar *, [role='toolbar'] *)
+      > .button--icon.button--ghost:not(.toolbar *, [role='toolbar'] *, [data-hover-actions] *)
   ) {
     max-width: none;
     margin-inline-start: var(--hang);
   }
   .button--icon.button--ghost:last-child:not(:only-child):not(
-      :global(.toolbar *, [role='toolbar'] *)
+      :global(.toolbar *, [role='toolbar'] *, [data-hover-actions] *)
     ),
   :global(
     .anchor:not(:first-child):has(+ .tip:last-child)
-      > .button--icon.button--ghost:not(.toolbar *, [role='toolbar'] *)
+      > .button--icon.button--ghost:not(.toolbar *, [role='toolbar'] *, [data-hover-actions] *)
   ) {
     max-width: none;
     margin-inline-end: var(--hang);
@@ -227,28 +235,13 @@
   .button--primary {
     background: var(--accent-solid);
     color: var(--on-solid);
-    box-shadow: var(--depth-solid);
-  }
-  .gloss {
-    position: absolute;
-    z-index: -1;
-    inset: 0;
-    border-radius: inherit;
-    corner-shape: inherit;
-    background: var(--depth-gloss);
-    pointer-events: none;
-  }
-  .button:is(:active, :disabled, [aria-pressed='true']):not(.button--loading) .gloss {
-    display: none;
   }
   .button--secondary {
-    background-color: color-mix(in oklab, var(--neutral-10) 7%, transparent);
-    background-image: var(--depth-sheen);
+    background-color: color-mix(in oklab, var(--neutral-10) 8%, transparent);
     color: var(--text-default);
-    box-shadow: var(--depth-raised);
   }
   .button--tinted {
-    background-color: color-mix(in oklab, var(--accent-solid) 13%, transparent);
+    background-color: color-mix(in oklab, var(--accent-solid) 14%, transparent);
     color: var(--tinted-text);
   }
   .button--ghost {
@@ -270,16 +263,6 @@
       inset 0 0 0 var(--hairline) var(--on-media-edge),
       0 0 0 var(--focus-ring-offset) oklch(from var(--on-media-pill) l c h / 0.8);
   }
-  .button:is(.button--primary, .button--secondary):active:not(:disabled) {
-    background-image: none;
-    box-shadow: var(--depth-pressed);
-  }
-  .button--tinted:active:not(:disabled) {
-    color: color-mix(in oklab, var(--tinted-text), var(--accent-10) 60%);
-  }
-  .button--danger:active:not(:disabled) {
-    color: color-mix(in oklab, var(--danger-text), var(--red-10) 60%);
-  }
   .button:disabled:not(.button--loading) {
     background: var(--neutral-2);
     color: var(--text-faint);
@@ -291,22 +274,27 @@
   .button[aria-pressed='true'] {
     background: var(--float-press);
     color: var(--text-default);
-    box-shadow: var(--mark-edge), var(--depth-pressed);
+    box-shadow: var(--mark-edge);
+  }
+  .button[aria-pressed='true']:active:not(:disabled) {
+    opacity: 0.95;
   }
   @media (hover: hover) and (pointer: fine) {
     .button--primary:hover:not(:disabled) {
       background-color: var(--accent-solid-hover);
     }
     .button--secondary:hover:not(:disabled) {
-      background-color: color-mix(in oklab, var(--neutral-10) 11%, transparent);
+      background-color: color-mix(in oklab, var(--neutral-10) 12%, transparent);
     }
     .button--tinted:hover:not(:disabled) {
       background-color: color-mix(in oklab, var(--accent-solid) 19%, transparent);
       color: color-mix(in oklab, var(--tinted-text), var(--accent-10) 60%);
     }
     .button--ghost:hover:not(:disabled) {
-      background-color: color-mix(in oklab, var(--neutral-10) 7%, transparent);
       color: var(--text-default);
+    }
+    .button--icon.button--ghost:hover:not(:disabled) {
+      background-color: color-mix(in oklab, var(--neutral-10) 7%, transparent);
     }
     .button--danger:hover:not(:disabled) {
       background-color: color-mix(in oklab, var(--red-solid) 18%, transparent);
@@ -329,5 +317,9 @@
       height: 2.75rem;
       translate: -50% -50%;
     }
+  }
+  :is(.button--tinted, .button--danger, .button--ghost):active:not(:disabled),
+  .button:not(.button--primary):active:not(:disabled) :global(:is(.kbd, .text-muted)) {
+    color: var(--text-default);
   }
 </style>

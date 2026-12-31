@@ -36,7 +36,7 @@
     padding: 0 var(--card-pad);
     border-radius: var(--radius-strip);
     corner-shape: var(--corner-capsule);
-    background: var(--depth-sheen), var(--bg-surface);
+    background: var(--bg-surface);
     box-shadow: var(--shadow-raised);
   }
   .spot {

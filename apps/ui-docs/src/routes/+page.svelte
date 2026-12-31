@@ -103,10 +103,10 @@
     align-items: center;
     gap: var(--space-3);
     margin-top: var(--gap-row);
-    padding: var(--space-3);
+    padding: var(--space-4) var(--inset-card);
     border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--depth-sheen), var(--bg-surface);
+    background: var(--bg-surface);
     box-shadow: var(--elev-1);
   }
   .command code {
@@ -163,7 +163,7 @@
     padding: var(--space-3) var(--space-4);
     border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--depth-sheen), var(--bg-surface);
+    background: var(--bg-surface);
     box-shadow: var(--elev-1);
     color: var(--text-muted);
   }

@@ -33,11 +33,11 @@
 
 <style>
   .rh {
-    --rh-inset: calc(var(--section-r, var(--radius-card)) - var(--space-3));
+    --rh-inset: var(--inset-card);
     padding: var(--space-5) var(--space-6);
     border-radius: calc(var(--section-r, var(--radius-card)) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--depth-sheen), var(--bg-surface);
+    background: var(--bg-surface);
     box-shadow: var(--shadow-raised);
   }
   .rh--lead {
@@ -112,7 +112,7 @@
   }
   @media (max-width: 640px) {
     .rh {
-      padding: var(--space-4);
+      padding: var(--inset-card);
     }
     .rh-actions {
       flex-wrap: wrap;

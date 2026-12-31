@@ -139,7 +139,7 @@
     padding: var(--space-1);
     border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--depth-sheen), var(--bg-surface);
+    background: var(--bg-surface);
     box-shadow: var(--shadow-raised);
     text-align: left;
     cursor: pointer;
@@ -181,7 +181,7 @@
     justify-content: space-between;
     gap: var(--space-2);
     min-height: 2.5rem;
-    padding: 0 var(--space-1) var(--space-1);
+    padding: 0 var(--space-4) var(--space-3);
   }
   .name,
   .note {
@@ -219,7 +219,7 @@
     padding: var(--card-pad);
     border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--depth-sheen), var(--bg-surface);
+    background: var(--bg-surface);
     box-shadow: var(--shadow-raised);
     text-align: left;
     cursor: pointer;

@@ -1603,7 +1603,7 @@
 
 {#snippet actions()}
   {#if setup.length && live}
-    <div class="max-sm:order-1 max-sm:-ml-3 max-sm:basis-full">
+    <div class="max-sm:order-1 max-sm:-ml-2 max-sm:basis-full">
       <Popover placement="bottom-end" label="Finish setting up" class="w-88">
         {#snippet trigger(attrs)}
           <Button {...attrs} variant="ghost" aria-label="Set up, {setup.length} left">
@@ -1787,7 +1787,7 @@
 
 {#snippet overview()}
   <div
-    class="grid min-w-0 gap-4 @3xl:min-h-0 @3xl:flex-1 @3xl:grid-cols-[minmax(0,1.618fr)_minmax(21rem,1fr)]"
+    class="grid min-w-0 gap-4 @3xl:min-h-145 @3xl:flex-1 @3xl:grid-rows-[minmax(0,1fr)] @3xl:grid-cols-[minmax(0,1.618fr)_minmax(21rem,1fr)]"
   >
     <div class="h-128 min-w-0 @3xl:h-full @3xl:min-h-0">
       <Console
@@ -1839,7 +1839,7 @@
     </div>
 
     <div class="flex min-w-0 flex-col gap-4 @3xl:min-h-0">
-      <Widget title="Pods" meta={podControls} fill class="min-h-38!">
+      <Widget title="Pods" meta={podControls} fill class="min-h-42!">
         {#if pods.length}
           <ul class="flex flex-col gap-2" aria-label="Pods">
             {#each pods as pod (pod.id)}
@@ -1917,7 +1917,10 @@
                     />
                   </span>
                 </div>
-                <div class="grid grid-cols-[repeat(auto-fill,4rem)] gap-3" data-metrics>
+                <div
+                  class="grid grid-cols-[repeat(auto-fill,3.75rem)] gap-x-2 gap-y-3"
+                  data-metrics
+                >
                   <Metric
                     size="sm"
                     label="Uptime"
@@ -1952,7 +1955,7 @@
         <ul class="flex flex-col gap-3">
           {#each usage as row (row.label)}
             <li
-              class="grid grid-cols-[minmax(0,1fr)_7rem] items-center gap-x-4 gap-y-1 border-edge not-first:-mx-3 not-first:border-t not-first:px-3 not-first:pt-3"
+              class="grid grid-cols-[minmax(0,1fr)_7rem] items-center gap-x-4 gap-y-1 border-edge not-first:-mx-(--widget-pad) not-first:border-t not-first:px-(--widget-pad) not-first:pt-3"
             >
               <span class="col-span-2 text-caption text-muted">{row.label}</span>
               <span class="flex min-w-0 items-baseline gap-2">
@@ -1981,7 +1984,7 @@
         </ul>
       </Widget>
 
-      <Widget title="Error rate" fill class="min-h-44 @3xl:min-h-30">
+      <Widget title="Error rate" fill class="min-h-44! @3xl:min-h-38!">
         {#snippet meta()}
           <Button size="sm" variant="ghost" onclick={() => visit('observe', 'errors')}
             >All errors</Button
@@ -2458,7 +2461,7 @@
           <Card padding="none">
             <button
               type="button"
-              class="flex w-full items-center gap-3 px-4 py-3 text-left"
+              class="flex w-full items-center gap-3 px-(--card-pad) py-3 text-left"
               aria-expanded={open}
               onclick={() => (openIssue = open ? null : issue.id)}
             >
@@ -2475,7 +2478,7 @@
               >
             </button>
             {#if open}
-              <div class="flex flex-col gap-3 px-4 pb-4">
+              <div class="flex flex-col gap-3 px-(--card-pad) pb-(--card-pad)">
                 <CodeBlock code={issue.trace} title="Stack trace" wrap />
                 <div class="flex gap-2">
                   {#if issue.state === 'open'}

@@ -103,7 +103,7 @@
     padding: 0 var(--space-2) 0 var(--space-3);
     border-radius: var(--radius-control-lg);
     corner-shape: var(--corner-capsule);
-    background: var(--depth-sheen), var(--bg-surface);
+    background: var(--bg-surface);
     box-shadow: var(--shadow-raised);
     font-family: var(--font-mono);
     font-size: var(--text-footnote);

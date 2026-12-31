@@ -50,7 +50,7 @@
     padding: var(--widget-pad);
     border-radius: calc(var(--widget-r) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--depth-sheen), var(--bg-surface);
+    background: var(--bg-surface);
     box-shadow: var(--shadow-raised);
   }
   .widget--fill {
@@ -95,6 +95,10 @@
     line-height: var(--lh-caption);
     font-variant-numeric: tabular-nums;
     --rond: var(--rond-data);
+  }
+  .meta > :global(.button--ghost:not(.button--icon):last-child) {
+    margin-inline-end: calc(-1 * var(--ctl-pad));
+    max-width: calc(100% + var(--ctl-pad));
   }
   .meta:has(:global(.button)) {
     margin-block: calc(var(--space-1) * -1);

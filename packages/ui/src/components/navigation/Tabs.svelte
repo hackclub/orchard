@@ -385,9 +385,6 @@
     background: var(--depth-sheen), color-mix(in oklab, var(--bg-raised), var(--on-solid) 16%);
     box-shadow: var(--depth-raised);
   }
-  .tabs:has(.tab--active:active) :is(.ink--pill, .ink--toolbar) {
-    box-shadow: var(--depth-pressed);
-  }
   .ink--underline::after {
     content: '';
     position: absolute;

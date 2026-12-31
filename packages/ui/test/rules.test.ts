@@ -154,6 +154,16 @@ function mixOklab(a: string, b: string, weight: number): string {
 
 function paint(name: string, all: Vars): { hex: string; alpha: number } {
   const value = resolve(`var(${name})`, all);
+  if (value.startsWith('max(')) {
+    const sum = value
+      .replace(/\bcalc\(/g, '(')
+      .replace(/([\d.]+)rem\b/g, (_, n: string) => String(Number(n) * 16))
+      .replace(/\bround\(\s*up,/g, 'up(');
+    return new Function('max', 'up', `return ${sum}`)(
+      Math.max,
+      (n: number, step: number) => Math.ceil(n / step) * step
+    );
+  }
   if (value === 'oklch(1 0 0)') return { hex: '#ffffff', alpha: 1 };
   const blend = value.match(/^color-mix\(in oklab, (#[0-9a-f]{6}) (\d+)%, (#[0-9a-f]{6})\)$/);
   if (blend) return { hex: mixOklab(blend[1], blend[3], Number(blend[2]) / 100), alpha: 1 };
@@ -175,6 +185,16 @@ function low(names: string[], grounds: string[], target: number, all: Vars, labe
 
 function px(name: string, all: Vars = root): number {
   const value = resolve(`var(${name})`, all);
+  if (value.startsWith('max(')) {
+    const sum = value
+      .replace(/\bcalc\(/g, '(')
+      .replace(/([\d.]+)rem\b/g, (_, n: string) => String(Number(n) * 16))
+      .replace(/\bround\(\s*up,/g, 'up(');
+    return new Function('max', 'up', `return ${sum}`)(
+      Math.max,
+      (n: number, step: number) => Math.ceil(n / step) * step
+    );
+  }
   const match = value.match(/^(?:calc\()?([\d.]+)(rem|px)(?: \* ([\d.]+)\))?$/);
   expect(match, `${name}: ${value}`).not.toBeNull();
   return Number(match![1]) * (match![2] === 'rem' ? 16 : 1) * Number(match![3] ?? 1);
@@ -274,7 +294,7 @@ describe('color rules', () => {
     expect(root['--mark-edge']).toBe('inset 0 0 0 1px var(--mark-ring)');
     expect(vars('light', { highContrast: true })['--nav-active-shadow']).toBe('var(--mark-edge)');
     expect(vars('dark', { highContrast: true })['--nav-active-shadow']).toBe('var(--mark-edge)');
-    expect(root['--depth-open']).toContain('inset 0 0 0 1.5px var(--control-ring)');
+    expect(root['--ring-open']).toContain('inset 0 0 0 1.5px var(--control-ring)');
   });
 
   it('R-COLOR-7: neutral text steps get stronger in order', () => {
@@ -512,10 +532,11 @@ describe('spacing rules', () => {
     const text = rule('R-LAYOUT-3');
     for (const all of [root, tablet, desktop])
       expect(text).toContain(`\`--card-pad\` ${px('--card-pad', all)} for every card`);
-    for (const all of [tablet, desktop])
+    for (const all of [root, tablet, desktop])
       expect(text).toContain(
-        `\`--card-pad-lg\` ${px('--card-pad-lg', all)} for dialogs and sheets, ${px('--card-pad-lg')} below 768px`
+        `\`--card-pad-lg\` ${px('--card-pad-lg', all)} for dialogs and sheets`
       );
+    expect(text).toContain(`radius x ${root['--inset-ratio']}`);
   });
 });
 

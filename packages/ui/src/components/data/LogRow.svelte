@@ -100,7 +100,7 @@
     align-items: baseline;
     gap: var(--space-3);
     min-height: var(--log-row);
-    padding: 0 var(--space-6) 0 var(--space-4);
+    padding: 0 var(--space-6) 0 var(--inset-card);
   }
   :global(.surface:not(.surface--framed)) .line {
     padding-left: 0;

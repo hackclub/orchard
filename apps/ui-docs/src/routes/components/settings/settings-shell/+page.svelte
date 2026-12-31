@@ -88,7 +88,7 @@
   </StateGrid>
 
   {#snippet good()}<div
-      class="w-full overflow-clip rounded-card border border-edge max-sm:[--page-gutter:var(--space-6)]"
+      class="w-full overflow-clip rounded-card border border-edge [--page-gutter:var(--space-5)]"
     >
       <SettingsShell groups={groups.slice(0, 1)} activeId="general" label="One rail"
         >{#snippet header()}<PageHeader title="Storefront" />{/snippet}<Card
@@ -97,7 +97,7 @@
       >
     </div>{/snippet}
   {#snippet bad()}<div
-      class="w-full overflow-clip rounded-card border border-edge max-sm:[--page-gutter:var(--space-6)]"
+      class="w-full overflow-clip rounded-card border border-edge [--page-gutter:var(--space-5)]"
     >
       <SettingsShell groups={groups.slice(0, 1)} activeId="general" label="Outer rail"
         >{#snippet header()}<PageHeader title="Storefront" />{/snippet}<SettingsRail

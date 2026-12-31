@@ -592,7 +592,7 @@
 		padding: var(--space-2) var(--space-3);
 		border-radius: calc(var(--radius-panel) * var(--corner-scale));
 		corner-shape: var(--corner);
-		background: var(--depth-sheen), var(--bg-surface);
+		background: var(--bg-surface);
 		box-shadow: var(--shadow-raised);
 		font-family: var(--font-sans);
 		font-size: var(--text-callout);

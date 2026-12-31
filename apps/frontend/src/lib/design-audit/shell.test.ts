@@ -56,7 +56,7 @@ const UNRENDERED = 'nothing renders this file, and library Button and Input woul
 
 const KEPT_HEX: Kept = {
 	'DeploymentMetrics.svelte': {
-		count: 3,
+		count: 2,
 		reason: 'chart lines and the marker text have no library colour with the same value'
 	},
 	'DonutChart.svelte': {
@@ -85,7 +85,7 @@ const KEPT_RAW: Kept = {
 	'telemetry/TelemetryPrompt.svelte': { count: 1, reason: `text link: ${OWN_SHAPE}` },
 	'CliModal.svelte': { count: 1, reason: OWN_SHAPE },
 	'DatabaseProvisioning.svelte': { count: 3, reason: `panel header rows: ${OWN_SHAPE}` },
-	'DeploymentMetrics.svelte': { count: 8, reason: UNRENDERED },
+	'DeploymentMetrics.svelte': { count: 5, reason: UNRENDERED },
 	'InvitationWelcome.svelte': { count: 5, reason: `steps and back links: ${OWN_SHAPE}` },
 	'NewResourceModal.svelte': {
 		count: 5,
@@ -119,7 +119,7 @@ const KEPT_WRAPPERS: Kept = {
 
 const KEPT_HOME_CSS = {
 	hexColors: 6,
-	legacyTokens: 6,
+	legacyTokens: 4,
 	reason: `stat tile hues lighten in dark in the library, and ${NO_FIELD_TOKENS}`
 };
 

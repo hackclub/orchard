@@ -1034,31 +1034,27 @@
   --spring-interactive-exit-duration: calc(158ms * var(--tempo));
   --motion-move: 1;
   --lift-scale-control: 1;
-  --lift-rise-control: 1px;
-  --lift-shadow-control: var(--shadow-raised);
+  --lift-shadow-control: none;
   --lift-wash-control: 0;
   --press-scale-control: 0.96;
   --lift-scale-text: 1;
-  --lift-rise-text: 1px;
   --lift-shadow-text: none;
   --lift-wash-text: 0;
   --press-scale-text: 0.96;
   --lift-scale-row: 1;
-  --lift-rise-row: 1px;
   --lift-shadow-row: none;
   --lift-wash-row: 0.07;
   --press-scale-row: 0.98;
-  --lift-scale-tile: 1.02;
-  --lift-rise-tile: 2px;
+  --lift-scale-tile: 1.015;
   --lift-shadow-tile: var(--shadow-lifted);
   --lift-wash-tile: 0;
-  --press-scale-tile: 0.99;
-  --lift-scale-card: 1.02;
-  --lift-rise-card: 2px;
+  --press-scale-tile: 0.98;
+  --lift-scale-card: 1.015;
   --lift-shadow-card: var(--shadow-lifted);
   --lift-wash-card: 0;
-  --press-scale-card: 0.99;
+  --press-scale-card: 0.98;
   --lift-growth: 4px;
+  --press-dim: 0.8;
   --wash-hover: 0.07;
   --wash-press: 0.11;
   --hover-in: calc(140ms * var(--tempo));
@@ -1079,7 +1075,7 @@
 }
 
 [data-scheme] {
-  --lift-shadow-control: var(--shadow-raised);
+  --lift-shadow-control: none;
   --lift-shadow-text: none;
   --lift-shadow-row: none;
   --lift-shadow-tile: var(--shadow-lifted);

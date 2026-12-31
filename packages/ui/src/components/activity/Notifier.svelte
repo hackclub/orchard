@@ -1098,9 +1098,6 @@
     border-radius: calc(var(--radius-panel) * var(--corner-scale));
     corner-shape: var(--corner);
   }
-  button.face:focus-visible .face-in {
-    translate: 0 calc(var(--lift-rise-control) * var(--motion-move) * -1);
-  }
   .faces :is(.face:global([data-moving]), .sheet-window:global([data-moving]) .face):focus-visible {
     outline-color: transparent;
     transition: none;

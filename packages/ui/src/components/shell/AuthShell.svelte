@@ -308,7 +308,7 @@
       padding: var(--space-16) var(--space-2) 10rem;
     }
     .sheet:not(.sheet--landed) {
-      --sheet-pad: var(--space-4);
+      --sheet-pad: var(--inset-card);
     }
     .auth:not(.auth--hero) .sheet {
       background: transparent;

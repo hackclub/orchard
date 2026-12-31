@@ -4,7 +4,7 @@
 	import { group, lift } from '@orchardlabs/ui/motion';
 	import { rowMotion } from '$lib/utils/rows.svelte';
 	import { backdrop, fromTrigger } from '$lib/utils/transitions';
-	import { Dropdown, Combobox, Breadcrumbs, tip } from '@orchardlabs/ui';
+	import { Button, Dropdown, Combobox, Breadcrumbs, tip } from '@orchardlabs/ui';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
 	import { onDestroy, onMount } from 'svelte';
@@ -12,7 +12,6 @@
 	import { mergeAttrs } from 'melt';
 	import { SpatialMenu } from 'melt/builders';
 	import {
-		Loader2,
 		Plus,
 		FolderKanban,
 		Calendar,
@@ -22,8 +21,7 @@
 		LogOut,
 		Check,
 		X,
-		Users,
-		Boxes
+		Users
 	} from 'lucide-svelte';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 
@@ -472,20 +470,14 @@
 					{/if}
 				</div>
 				{#if canManageMembers}
-					<button
-						class="ws-btn ws-btn-danger"
+					<Button
+						variant="danger"
+						loading={deletingWorkspace}
+						icon={Trash2}
 						onclick={() => {
 							showDeleteWorkspaceModal = true;
-						}}
-						disabled={deletingWorkspace}
+						}}>Delete</Button
 					>
-						{#if deletingWorkspace}
-							<Loader2 class="h-4 w-4 animate-spin" />
-						{:else}
-							<Trash2 class="h-4 w-4" />
-						{/if}
-						Delete
-					</button>
 				{/if}
 			</div>
 			{#if deleteError}
@@ -534,10 +526,9 @@
 						/>
 					</div>
 				{/if}
-				<a href="/{orgSlug}/workspaces/{wsSlug}/projects/new" class="ws-btn ws-btn-primary">
-					<Plus class="h-4 w-4" />
-					New project
-				</a>
+				<Button variant="primary" icon={Plus} href="/{orgSlug}/workspaces/{wsSlug}/projects/new"
+					>New project</Button
+				>
 			</div>
 		</div>
 
@@ -546,13 +537,11 @@
 				<div class="ws-empty-card">
 					<span style:color="var(--surface-muted)"><FolderKanban class="h-10 w-10" /></span>
 					<p>No projects yet</p>
-					<a
-						href="/{orgSlug}/workspaces/{wsSlug}/projects/new"
-						class="ws-btn ws-btn-primary ws-btn-mt"
-					>
-						<Plus class="h-4 w-4" />
-						Create project
-					</a>
+					<div class="mt-2">
+						<Button variant="primary" icon={Plus} href="/{orgSlug}/workspaces/{wsSlug}/projects/new"
+							>Create project</Button
+						>
+					</div>
 				</div>
 			</Reveal>
 		{:else if filteredProjects.length}
@@ -614,46 +603,35 @@
 				<div class="ws-team-actions">
 					{#if $user && currentUserId}
 						{#if !isMember}
-							<button
-								class="ws-btn ws-btn-primary ws-btn-sm"
-								onclick={joinWorkspace}
-								disabled={joining}
+							<Button
+								variant="primary"
+								size="sm"
+								loading={joining}
+								icon={Check}
+								onclick={joinWorkspace}>Join</Button
 							>
-								{#if joining}
-									<Loader2 class="h-3 w-3 animate-spin" />
-								{:else}
-									<Check class="h-3 w-3" />
-								{/if}
-								Join
-							</button>
 						{:else if !isWorkspaceAdmin}
-							<button
-								class="ws-btn ws-btn-ghost ws-btn-sm"
+							<Button
+								variant="ghost"
+								size="sm"
+								loading={leaving}
+								icon={LogOut}
 								onclick={() => {
 									showLeaveModal = true;
-								}}
-								disabled={leaving}
+								}}>Leave</Button
 							>
-								{#if leaving}
-									<Loader2 class="h-3 w-3 animate-spin" />
-								{:else}
-									<LogOut class="h-3 w-3" />
-								{/if}
-								Leave
-							</button>
 						{/if}
 					{/if}
 					{#if canManageMembers}
-						<button
-							class="ws-btn ws-btn-secondary ws-btn-sm"
+						<Button
+							variant="secondary"
+							size="sm"
+							icon={UserPlus}
 							onclick={() => {
 								showInviteDialog = true;
 								fetchOrgMembers();
-							}}
+							}}>Add</Button
 						>
-							<UserPlus class="h-3 w-3" />
-							Add
-						</button>
 					{/if}
 				</div>
 			</div>
@@ -709,16 +687,16 @@
 		<div class="ws-dialog" data-material="thick" in:fromTrigger out:fromTrigger>
 			<div class="ws-dialog-header">
 				<h2>Add member</h2>
-				<button
-					class="ws-btn ws-btn-ghost"
+				<Button
+					variant="ghost"
+					icon={X}
+					label="Close"
 					onclick={() => {
 						showInviteDialog = false;
 						selectedUserId = '';
 						selectedRoleId = '';
 					}}
-				>
-					<X class="h-4 w-4" />
-				</button>
+				/>
 			</div>
 
 			<div class="ws-dialog-body">
@@ -767,29 +745,22 @@
 				</div>
 
 				<div class="ws-dialog-actions">
-					<button
-						class="ws-btn ws-btn-secondary"
+					<Button
+						variant="secondary"
 						onclick={() => {
 							showInviteDialog = false;
 							selectedUserId = '';
 							selectedRoleId = '';
 						}}
-						disabled={inviting}
+						disabled={inviting}>Cancel</Button
 					>
-						Cancel
-					</button>
-					<button
-						class="ws-btn ws-btn-primary"
+					<Button
+						variant="primary"
+						loading={inviting}
+						icon={UserPlus}
 						onclick={addMember}
-						disabled={!selectedUserId || !selectedRoleId || inviting}
+						disabled={!selectedUserId || !selectedRoleId || inviting}>Add member</Button
 					>
-						{#if inviting}
-							<Loader2 class="h-4 w-4 animate-spin" />
-						{:else}
-							<UserPlus class="h-4 w-4" />
-						{/if}
-						Add member
-					</button>
 				</div>
 			</div>
 		</div>
@@ -975,7 +946,7 @@
 		cursor: pointer;
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
-		background: var(--depth-sheen), var(--bg-surface);
+		background: var(--bg-surface);
 		box-shadow: var(--shadow-raised);
 		--motion-also: box-shadow var(--fade-color) var(--curve-out);
 	}
@@ -1065,7 +1036,7 @@
 		padding: var(--card-pad);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
-		background: var(--depth-sheen), var(--bg-surface);
+		background: var(--bg-surface);
 		box-shadow: var(--shadow-raised);
 	}
 
@@ -1158,107 +1129,6 @@
 		line-height: var(--lh-caption);
 		color: var(--surface-muted);
 		margin: 0;
-	}
-
-	.ws-btn {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--gap-related);
-		padding: var(--space-2) var(--space-4);
-		border-radius: var(--radius-control);
-		corner-shape: var(--corner-capsule);
-		font-size: var(--text-footnote);
-		line-height: var(--lh-footnote);
-		font-weight: 600;
-		border: none;
-		cursor: pointer;
-		text-decoration: none;
-		transition:
-			transform var(--spring-lift-duration) var(--spring-lift),
-			background-color var(--fade-color) var(--curve-out),
-			border-color var(--fade-color) var(--curve-out),
-			color var(--fade-color) var(--curve-out),
-			box-shadow var(--fade-color) var(--curve-out),
-			opacity var(--fade-in) var(--curve-out);
-		white-space: nowrap;
-	}
-
-	.ws-btn:disabled {
-		opacity: 0.5;
-		cursor: not-allowed;
-	}
-
-	.ws-btn-primary {
-		background-color: var(--sidebar-text-active-border);
-		color: #fff;
-		box-shadow: var(--elev-1);
-	}
-
-	@media (hover: hover) and (pointer: fine) {
-		.ws-btn-primary:hover:not(:disabled) {
-			opacity: 0.9;
-			transform: translateY(calc(var(--lift-rise-control) * var(--motion-move) * -1));
-			box-shadow: var(--elev-2);
-		}
-	}
-
-	.ws-btn-primary:active:not(:disabled) {
-		transform: scale(calc(1 + (var(--press-scale-control) - 1) * var(--motion-move)));
-		transition-duration: var(--spring-press-duration);
-		transition-timing-function: var(--spring-press);
-		box-shadow: var(--elev-1);
-	}
-
-	.ws-btn-mt {
-		margin-top: var(--space-2);
-	}
-
-	.ws-btn-secondary {
-		background-color: color-mix(in srgb, var(--surface-border) 60%, transparent);
-		color: var(--center-channel-color);
-	}
-
-	@media (hover: hover) and (pointer: fine) {
-		.ws-btn-secondary:hover:not(:disabled) {
-			background-color: color-mix(in srgb, var(--surface-border) 90%, transparent);
-		}
-	}
-
-	.ws-btn-danger {
-		background-color: color-mix(in srgb, var(--error-text-color) 12%, transparent);
-		color: var(--error-text-color);
-	}
-
-	@media (hover: hover) and (pointer: fine) {
-		.ws-btn-danger:hover:not(:disabled) {
-			background-color: color-mix(in srgb, var(--error-text-color) 20%, transparent);
-		}
-	}
-
-	.ws-btn-ghost {
-		background: none;
-		color: var(--surface-muted);
-		padding: var(--space-2);
-		border-radius: var(--radius-control);
-		corner-shape: var(--corner-capsule);
-	}
-
-	@media (hover: hover) and (pointer: fine) {
-		.ws-btn-ghost:hover {
-			background-color: color-mix(in srgb, var(--surface-border) 50%, transparent);
-		}
-	}
-
-	.ws-btn-sm {
-		padding: var(--space-1) var(--space-3);
-		font-size: var(--text-caption);
-		line-height: var(--lh-caption);
-		gap: var(--space-1);
-	}
-
-	.ws-btn-full {
-		width: 100%;
-		justify-content: center;
 	}
 
 	.ws-dialog-overlay {
