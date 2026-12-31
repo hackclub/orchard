@@ -405,7 +405,7 @@
       {:else if error}
         <EmptyState kind="error" title="Couldn't load logs" description={error} {onretry} />
       {:else if loading}
-        <div class="waiting">
+        <div class="waiting" data-allow-clip>
           <span class="spoken" role="status">Loading logs</span>
           {#each LINES as width, i (i)}
             <div class="bones">
@@ -642,8 +642,9 @@
     white-space: nowrap;
   }
   .waiting {
-    align-self: start;
+    align-self: stretch;
     width: 100%;
+    contain: size;
     overflow: hidden;
   }
   .bones {

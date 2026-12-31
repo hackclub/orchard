@@ -148,6 +148,7 @@ Terms used below:
 - **R-LOAD-3** A skeleton has the size and shape of the final content, so nothing shifts. ([Vercel](research/vercel-web-interface-guidelines.md), [Geist](research/vercel-geist.md))
 - **R-LOAD-4** Only content gets a skeleton. Buttons, fields, menus and toasts don't. ([Carbon](research/ibm-carbon.md))
 - **R-LOAD-5** A busy button keeps its label and focus, shows a spinner and sets `aria-busy`. ([Vercel](research/vercel-web-interface-guidelines.md), [UI Arc](research/uiarc.md))
+- **R-LOAD-6** Every placeholder on a page shares one shimmer, in one color and one phase.
 
 ## Empty states
 

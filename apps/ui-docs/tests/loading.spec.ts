@@ -49,7 +49,9 @@ const bands = (page: Page) =>
     const at = seen.map((bone) => {
       const after = getComputedStyle(bone, '::after');
       const moved = new DOMMatrix(after.transform).m41;
-      return Math.round(bone.getBoundingClientRect().left + parseFloat(after.left) + moved);
+      return Math.round(
+        bone.getBoundingClientRect().left + (parseFloat(after.translate) || 0) + moved
+      );
     });
     const starts = document
       .getAnimations()

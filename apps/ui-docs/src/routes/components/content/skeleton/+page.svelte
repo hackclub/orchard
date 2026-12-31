@@ -1,8 +1,13 @@
 <script lang="ts">
-  import { Skeleton } from '@orchardlabs/ui';
+  import { Avatar, List, ListRow, Skeleton } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
 
   const props = [
+    {
+      name: 'children',
+      type: 'Snippet',
+      description: 'The real component with sample data. Its shape becomes the placeholder.'
+    },
     { name: 'width', type: 'string', default: "'100%'", description: 'Any CSS width.' },
     { name: 'height', type: 'string', default: 'One text line', description: 'Any CSS height.' },
     { name: 'rounded', type: 'string', default: "'6px'", description: 'Any CSS radius.' },
@@ -10,10 +15,20 @@
   ];
 </script>
 
+{#snippet people()}
+  <List label="Members">
+    {#each ['Someone here', 'Another person'] as name (name)}
+      <ListRow title={name} subtitle="someone@example.com">
+        {#snippet leading()}<Avatar user={{ name }} size={32} alt="" />{/snippet}
+      </ListRow>
+    {/each}
+  </List>
+{/snippet}
+
 <ComponentDoc
   title="Skeleton"
   {props}
-  guide={['Match the size of what is loading.', 'Fill the space with bars of one length.']}
+  guide={['Fill the real component with sample data.', 'Fill the space with bars of one length.']}
 >
   <div class="grid gap-6" data-allow-clip>
     <StateGrid>
@@ -21,24 +36,13 @@
       <State label="Heading"><Skeleton width="60%" height="1.5rem" /></State>
       <State label="Round"><Skeleton width="2.5rem" height="2.5rem" rounded="50%" /></State>
     </StateGrid>
-    <State label="List row">
-      <div class="flex w-full items-center gap-3" aria-busy="true">
-        <Skeleton width="2.5rem" height="2.5rem" rounded="50%" class="shrink-0" />
-        <div class="min-w-0 flex-1">
-          <Skeleton width="40%" />
-          <Skeleton width="70%" />
-        </div>
-      </div>
+    <State label="From a list">
+      <div class="w-full" aria-busy="true"><Skeleton>{@render people()}</Skeleton></div>
     </State>
   </div>
 
   {#snippet good()}
-    <div class="flex w-full max-w-60 items-center gap-3">
-      <Skeleton width="2.25rem" height="2.25rem" rounded="50%" class="shrink-0" />
-      <div class="min-w-0 flex-1">
-        <Skeleton width="50%" /><Skeleton width="85%" />
-      </div>
-    </div>
+    <div class="w-full max-w-60"><Skeleton>{@render people()}</Skeleton></div>
   {/snippet}
   {#snippet bad()}
     <div class="grid w-full max-w-60 gap-2">

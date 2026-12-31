@@ -74,7 +74,8 @@
     position: absolute;
     top: 0;
     bottom: 0;
-    left: var(--shimmer-x, 0);
+    left: 0;
+    translate: var(--shimmer-x, 0px) 0;
     width: 100vw;
     background: linear-gradient(90deg, transparent 0%, var(--shimmer-sheen) 50%, transparent 100%);
     transform: translateX(-100%);

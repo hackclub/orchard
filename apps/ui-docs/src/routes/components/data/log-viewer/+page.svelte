@@ -81,6 +81,11 @@
       description: 'Shown under the lines, which stay.'
     },
     {
+      name: 'onretry',
+      type: '() => void',
+      description: 'Adds a Try again button when nothing could load.'
+    },
+    {
       name: 'onloadearlier',
       type: '() => Promise<void> | void',
       description: 'Called near the top. The line being read keeps its place.'

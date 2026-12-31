@@ -114,7 +114,7 @@ Cite a rule by its ID, for example `R-PICK-1`. Every rule links its source. In t
 
 ## Empty, loading and broken
 
-- **R-COMPOSE-26** Only the part that failed shows an error: an `Alert` with "Try again" in its place. Never use an `EmptyState` for a failed load, because people would think their things are gone. ([Primer](https://primer.style/product/ui-patterns/degraded-experiences/), [Cloudscape](https://cloudscape.design/patterns/general/empty-states/))
+- **R-COMPOSE-26** Only the part that failed shows an error: an `EmptyState` with `kind="error"` and `onretry` in its place, titled "Couldn't load apps". Never word a failed load like an empty one, because people would think their things are gone. An `Alert` is for a failed action, or when the old content stays. ([Primer](https://primer.style/product/ui-patterns/degraded-experiences/), [Cloudscape](https://cloudscape.design/patterns/general/empty-states/))
 - **R-COMPOSE-27** With nothing created yet, the primary button moves from the `Page` into the `EmptyState`. With filters on, the only button there is a `secondary` one that clears them. ([Cloudscape](https://cloudscape.design/patterns/general/empty-states/), [Geist](https://vercel.com/geist/empty-state))
 
 ## Phones
