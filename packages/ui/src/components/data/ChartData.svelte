@@ -69,18 +69,19 @@
     line-height: 1.5rem;
     --rond: var(--rond-data);
   }
-  .data:has(> .scroll:focus-visible) {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
-  }
   .scroll {
+    margin-inline: calc(var(--space-2) * -1);
+    padding-inline: var(--space-2);
+    border-radius: calc(var(--radius-floor) * var(--corner-scale));
+    corner-shape: var(--corner);
     max-height: max(var(--row) * 2, round(down, var(--most) - var(--space-2) * 2, var(--row)));
     overflow: auto;
     overscroll-behavior: contain;
     scroll-padding-top: var(--row);
   }
   .scroll:focus-visible {
-    outline: none;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
   table {
     width: 100%;

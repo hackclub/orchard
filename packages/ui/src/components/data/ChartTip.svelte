@@ -49,8 +49,9 @@
   const clips = $derived.by(() => {
     const all: Element[] = [];
     for (let up = el?.parentElement; up && up !== document.body; up = up.parentElement) {
-      const { overflowX, overflowY } = getComputedStyle(up);
+      const { overflowX, overflowY, position } = getComputedStyle(up);
       if (overflowX !== 'visible' || overflowY !== 'visible') all.push(up);
+      if (position === 'fixed' || up.matches(':modal, :popover-open')) break;
     }
     return all;
   });
