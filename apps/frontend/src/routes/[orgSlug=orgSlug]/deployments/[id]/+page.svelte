@@ -3254,6 +3254,7 @@
 					{#if tab.id === 'overview'}
 						<OverviewTab
 							{deployment}
+							fresh={deploymentQuery.isFetchedAfterMount}
 							consoleVisible={tabs.value === 'overview'}
 							{activePods}
 							{resourcePressure}

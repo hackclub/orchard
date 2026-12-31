@@ -95,6 +95,30 @@
         />
       </div>
     </State>
+    <State label="Compact, long name and long reason" align="fill">
+      <div class="w-full max-w-[20.5rem]" data-testid="long-reason">
+        <NeedsAttention
+          compact
+          title="Failing apps"
+          items={[
+            {
+              id: 'refused',
+              title: LONG,
+              reason: 'Has a change Kubernetes refused',
+              href: '#',
+              icon: Container
+            },
+            {
+              id: 'replicas',
+              title: 'worker',
+              reason: 'Has no ready replicas',
+              href: '#',
+              icon: Container
+            }
+          ]}
+        />
+      </div>
+    </State>
     <State label="Live" align="fill">
       <div class="grid content-start gap-3">
         <div class="flex flex-wrap gap-2">

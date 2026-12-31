@@ -247,7 +247,7 @@ Three-level hierarchy: **Org cap** → **Member allowance** → **Deployment req
   then extended by SSE) at 4, then the console at 8 beside `PodsList` (one `IslandPill` per pod; opening one
   morphs an `IslandSheet` over the whole card; replicas in the kit `Dropdown`) at 4. Cells in a row share one
   top and one bottom. When the first pod data of a visit shows a crash loop the console row comes first;
-  `crashOrder` in `deployment-helpers.ts` latches that order until the person leaves or opens another app, and
+  `crashOrder` in `deployment-helpers.ts` latches that order, from this visit's fresh data only, until the person leaves or opens another app, and
   the cells render in that order so Tab follows the screen. Never reorder on a later status change. Nodes and
   other infrastructure stay hidden.
 - Problems show as one `AlertStack` line above the panels; it expands to the full list. They come from
@@ -313,13 +313,16 @@ Three-level hierarchy: **Org cap** → **Member allowance** → **Deployment req
   and offers Turn on right there while it is off), format (URI, psql, .env, JDBC), which instances (primary,
   standbys, any; private only), and the kit `SecretString`, which only fetches the real password from `/connection` on reveal or
   copy (the server audits that call).
-- Overview is one kit `Grid`: `DatabaseActivity` (a `StatGroup`: transactions per second as the lead figure with its
-  chart, then cache hit, connections, CPU and memory with sparklines) at 8 columns beside `DatabaseHealth` at 4,
-  then the Postgres console (`TerminalTab`: kit `LogViewer`, killed output, psql/shell tabs) across the page.
-  `DatabaseHealth` is two cards: **Usage** (a `StatGroup` of disk against its size and connections against
-  `max_connections`, each with a meter, plus the WAL backlog) and **Health** (one kit `CheckList` of states only:
-  each instance with the primary from `liveStatus.currentPrimary`, backups, version). Anything with a limit goes
-  in Usage, never in the check list. The page scrolls; nothing is locked to the viewport.
+- Overview is one kit `Grid`: `DatabaseActivity` at 8 columns beside `DatabaseHealth` at 4, then the Postgres
+  console (`TerminalTab`: kit `LogViewer`, killed output, psql/shell tabs) across the page. `DatabaseActivity` is a
+  hero `StatGroup` for transactions per second with its chart, then a compact kit `Table` of cache hit, CPU and
+  memory (now, and the last hour as a sparkline). `DatabaseHealth` is two cards: **Usage** (a `StatGroup` of disk
+  against its size and connections against `max_connections`, each with a meter, plus the WAL backlog; the
+  connection count shows alone while the maximum is unknown) and **Health** (one kit `CheckList` of states only:
+  each instance with the primary from `liveStatus.currentPrimary`, backups, version). Connections appear only in
+  Usage, and anything with a limit goes there, never in the check list. The page scrolls; nothing is locked to
+  the viewport. When this visit's first status is unhealthy the console comes first; `visitOrder` latches that
+  order until the person leaves or opens another database, and the blocks render in that order.
 - Observe (`DatabaseObserve`): Metrics and Queries. `/databases/:id/metrics` returns the container series plus the
   CloudNativePG exporter series (`connections`, `tps`, `cacheHit`, `lag`, `size`, `deadlocks`, `disk`,
   `diskCapacity`), scraped by the `cnpg-instances` job in the chart. A series with no points drops its panel.

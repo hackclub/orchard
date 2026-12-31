@@ -134,6 +134,15 @@
     .ph--wrap > .row {
       grid-column: 1 / -1;
     }
+    .ph--wrap > :global(*) {
+      order: 2;
+    }
+    .ph--wrap > .back,
+    .ph--wrap > .row,
+    .ph--wrap > .description,
+    .ph--wrap > .meta {
+      order: 0;
+    }
     .ph--wrap > .actions {
       grid-column: 1 / -1;
       order: 1;

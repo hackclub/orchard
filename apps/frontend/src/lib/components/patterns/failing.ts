@@ -21,3 +21,5 @@ export const attentionItems = (apps: FailingApp[]): AttentionItem[] =>
 		icon: KIND_ICON[app.kind ?? 'deployment'],
 		image: app.icon
 	}));
+
+export { oncePerResource } from './once-per-resource';

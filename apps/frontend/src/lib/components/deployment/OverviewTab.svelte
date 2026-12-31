@@ -40,6 +40,7 @@
 		consoleExpanded,
 		consoleAnimating = $bindable(),
 		consoleVisible = true,
+		fresh = true,
 		consoleRef = $bindable(),
 		scaling,
 		deletingPod,
@@ -76,6 +77,7 @@
 		consoleExpanded: boolean;
 		consoleAnimating: boolean;
 		consoleVisible?: boolean;
+		fresh?: boolean;
 		consoleRef: HTMLElement | null;
 		scaling: boolean;
 		deletingPod: string | null;
@@ -222,7 +224,7 @@
 
 	let held: CrashOrder | null = null;
 	const cells = $derived.by(() => {
-		held = crashOrder(held, deployment?.id, deployment?.pods);
+		held = crashOrder(held, deployment?.id, fresh ? deployment?.pods : undefined);
 		return held?.crashing
 			? (['console', 'pods', 'errors', 'usage'] as const)
 			: (['errors', 'usage', 'console', 'pods'] as const);

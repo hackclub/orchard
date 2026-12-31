@@ -675,6 +675,42 @@ test('the compact strip keeps long names inside and gives each a full touch targ
   await expect(page.getByRole('tooltip')).toContainText('checkout-and-payments-1');
 });
 
+test('a long reason wraps under the name in the compact strip', async ({ page }) => {
+  await gotoDocs(page, at('needs-attention'));
+  const strip = page.getByTestId('long-reason');
+  const notice = (await strip.locator('.notice').boundingBox())!;
+  const rows = await strip.locator('a[data-attention]').evaluateAll((links) =>
+    links.map((link) => {
+      const name = link.querySelector<HTMLElement>('.link-name')!;
+      const reason = link.querySelector<HTMLElement>('.link-reason')!;
+      const nameBox = name.getBoundingClientRect();
+      const reasonBox = reason.getBoundingClientRect();
+      return {
+        text: name.textContent!.trim(),
+        nameWidth: nameBox.width,
+        nameBottom: nameBox.bottom,
+        nameRight: nameBox.right,
+        reasonTop: reasonBox.top,
+        reasonLeft: reasonBox.left,
+        reasonRight: reasonBox.right,
+        reasonCut: reason.scrollWidth > reason.clientWidth,
+        linkWidth: link.getBoundingClientRect().width,
+        cut: name.scrollWidth > name.clientWidth
+      };
+    })
+  );
+  const [long, short] = rows;
+  expect(long.nameWidth).toBeGreaterThan(long.linkWidth - 1);
+  expect(long.reasonTop).toBeGreaterThanOrEqual(long.nameBottom - 1);
+  expect(short.cut).toBe(false);
+  expect(short.text).toBe('worker');
+  for (const row of rows) {
+    expect(row.reasonCut).toBe(false);
+    expect(row.reasonRight).toBeLessThanOrEqual(notice.x + notice.width + 0.5);
+    expect(row.nameRight).toBeLessThanOrEqual(notice.x + notice.width + 0.5);
+  }
+});
+
 test('with reduced motion the sheet and alerts stay in place', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await gotoDocs(page, at('island-sheet'));

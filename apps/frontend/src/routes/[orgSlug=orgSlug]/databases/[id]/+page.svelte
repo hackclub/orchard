@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { visitOrder, type VisitOrder } from '$lib/utils/visit-order';
 	import { presence, swap } from '$lib/utils/transitions';
 	import '$lib/components/database/database.css';
 	import { page } from '$app/stores';
@@ -471,6 +472,12 @@
 		);
 	});
 
+	let heldOrder: VisitOrder | null = null;
+	const overviewBlocks = $derived.by(() => {
+		heldOrder = visitOrder(heldOrder, database?.id, database?.liveStatus ? dbUnhealthy : undefined);
+		return heldOrder?.failing ? (['console', 'cards'] as const) : (['cards', 'console'] as const);
+	});
+
 	async function lifecycleAction(kind: 'stop' | 'start' | 'restart') {
 		if (kind === 'stop') stoppingDb = true;
 		else if (kind === 'start') startingDb = true;
@@ -679,7 +686,9 @@
 			const incoming = await response.json();
 			database = {
 				...incoming,
-				liveStatus: incoming?.liveStatus ?? database?.liveStatus,
+				liveStatus:
+					incoming?.liveStatus ??
+					(database?.id === incoming?.id ? database?.liveStatus : undefined),
 				pods: incoming?.pods?.length ? incoming.pods : (database?.pods ?? []),
 				publicStatus:
 					incoming?.publicStatus !== undefined
@@ -2053,68 +2062,69 @@
 			<DatabaseProvisioning {dbId} dbName={database.name} onDone={() => fetchDatabase(true)} />
 		{:else}
 			{#if terminalVisited}
-				<div
-					class="db-overview"
-					class:db-overview--failing={dbUnhealthy}
-					hidden={activeTab !== 'overview'}
-				>
-					{#if database.mode !== 'shared'}
-						<Grid>
-							<GridCell span={8} sm={6} fill>
-								<DatabaseActivity databaseId={database.id} observeHref={hrefFor('observe')} />
-							</GridCell>
-							<GridCell span={4} sm={6} class="db-side">
-								<DatabaseHealth
+				<div class="db-overview" hidden={activeTab !== 'overview'}>
+					{#each overviewBlocks as block (block)}
+						{#if block === 'cards'}
+							{#if database.mode !== 'shared'}
+								<Grid>
+									<GridCell span={8} sm={6} fill>
+										<DatabaseActivity databaseId={database.id} observeHref={hrefFor('observe')} />
+									</GridCell>
+									<GridCell span={4} sm={6} class="db-side">
+										<DatabaseHealth
+											{database}
+											maxConnections={settingsLoaded
+												? Number(paramValue('max_connections')) || null
+												: null}
+											backupsHref={hrefFor('backups')}
+											versionHref={hrefFor('security')}
+											settingsHref={hrefFor('settings', 'resources')}
+										/>
+									</GridCell>
+								</Grid>
+							{/if}
+						{:else}
+							<section
+								class="db-console"
+								class:db-console--alone={database.mode === 'shared'}
+								aria-label="Console"
+							>
+								<TerminalTab
 									{database}
-									maxConnections={settingsLoaded
-										? Number(paramValue('max_connections')) || null
-										: null}
-									backupsHref={hrefFor('backups')}
-									versionHref={hrefFor('security')}
-									settingsHref={hrefFor('settings', 'resources')}
+									visible={activeTab === 'overview'}
+									{logs}
+									{logsLoading}
+									{logsError}
+									bind:logsRef
+									bind:activeConsoleTab
+									bind:terminalTabs
+									bind:consoleExpanded
+									bind:tailLines
+									bind:logsPodName
+									bind:logsPrevious
+									{killedList}
+									killedLoading={killedLoading || !killedFetched}
+									{killedLogs}
+									{killedLogsLoading}
+									{killedLogsFailed}
+									{killedError}
+									onRetryKilledLogs={fetchKilledLogs}
+									{expandedKilled}
+									onFetchLogs={() => fetchLogs()}
+									onRetryLogs={() => fetchLogs(true)}
+									onFetchKilled={fetchKilled}
+									onToggleKilled={toggleKilled}
+									onOpenSqlShell={openSqlShell}
+									{sqlShellOpening}
+									onCloseTerminalTab={closeTerminalTab}
+									onTerminalTitle={setTerminalTitle}
+									onTerminalBell={setTerminalBell}
+									onTerminalSession={setTerminalSession}
+									{podShortName}
 								/>
-							</GridCell>
-						</Grid>
-					{/if}
-					<section
-						class="db-console"
-						class:db-console--alone={database.mode === 'shared'}
-						aria-label="Console"
-					>
-						<TerminalTab
-							{database}
-							visible={activeTab === 'overview'}
-							{logs}
-							{logsLoading}
-							{logsError}
-							bind:logsRef
-							bind:activeConsoleTab
-							bind:terminalTabs
-							bind:consoleExpanded
-							bind:tailLines
-							bind:logsPodName
-							bind:logsPrevious
-							{killedList}
-							killedLoading={killedLoading || !killedFetched}
-							{killedLogs}
-							{killedLogsLoading}
-							{killedLogsFailed}
-							{killedError}
-							onRetryKilledLogs={fetchKilledLogs}
-							{expandedKilled}
-							onFetchLogs={() => fetchLogs()}
-							onRetryLogs={() => fetchLogs(true)}
-							onFetchKilled={fetchKilled}
-							onToggleKilled={toggleKilled}
-							onOpenSqlShell={openSqlShell}
-							{sqlShellOpening}
-							onCloseTerminalTab={closeTerminalTab}
-							onTerminalTitle={setTerminalTitle}
-							onTerminalBell={setTerminalBell}
-							onTerminalSession={setTerminalSession}
-							{podShortName}
-						/>
-					</section>
+							</section>
+						{/if}
+					{/each}
 				</div>
 			{/if}
 
@@ -2443,9 +2453,6 @@
 	}
 	.db-console--alone {
 		height: max(26rem, calc(100dvh - 14rem));
-	}
-	.db-overview--failing .db-console {
-		order: -1;
 	}
 	.db-console > :global(*) {
 		flex: 1 1 auto;

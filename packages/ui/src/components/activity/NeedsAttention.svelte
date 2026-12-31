@@ -82,9 +82,12 @@
   }
   .link {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: var(--gap-related);
+    align-content: center;
+    gap: 0 var(--gap-related);
     min-width: 0;
+    max-width: 100%;
     min-height: var(--target);
     border-radius: var(--radius-control-sm);
     color: var(--text-muted);
@@ -96,6 +99,7 @@
   }
   .link-name {
     min-width: 0;
+    max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -103,8 +107,8 @@
     font-weight: var(--weight-medium);
   }
   .link-reason {
-    flex-shrink: 0;
-    white-space: nowrap;
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
   @media (hover: hover) and (pointer: fine) {
     .link:hover .link-name {

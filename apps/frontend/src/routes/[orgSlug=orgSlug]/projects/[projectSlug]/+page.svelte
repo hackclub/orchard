@@ -56,7 +56,11 @@
 	import { Avatar } from '$lib/components/ui';
 	import EntityRow from '$lib/components/patterns/EntityRow.svelte';
 	import { fetchAnomalies } from '$lib/components/anomalies/anomalies';
-	import { attentionItems, type FailingApp } from '$lib/components/patterns/failing';
+	import {
+		attentionItems,
+		oncePerResource,
+		type FailingApp
+	} from '$lib/components/patterns/failing';
 	import { EnvironmentSwitcher } from '$lib/components/environment';
 	import { buildsQueryOptions } from '$lib/queries/overview';
 	import { toBuildItems } from '$lib/components/org-dashboard/build-items';
@@ -904,7 +908,7 @@
 		};
 		const anomalies = anomaliesQuery.data ?? [];
 		const covered = new Set(anomalies.map((a) => a.resource.id));
-		return [
+		return oncePerResource([
 			...anomalies.map((a) => ({
 				label: a.resource.name,
 				href: a.href,
@@ -922,7 +926,7 @@
 					kind: 'deployment' as const,
 					icon: depIcon(d)
 				}))
-		];
+		]);
 	});
 
 	const heroStatus = $derived.by(() => {

@@ -239,14 +239,16 @@
 	const limits = $derived.by((): StatItem[] => {
 		const open = live?.connections;
 		const out: StatItem[] = [
-			open == null || !maxConnections
+			open == null
 				? { label: 'Connections', value: null }
-				: {
-						label: 'Connections',
-						value: Math.round(open),
-						unit: `of ${Math.round(maxConnections)}`,
-						meter: open / maxConnections
-					}
+				: !maxConnections
+					? { label: 'Connections', value: Math.round(open) }
+					: {
+							label: 'Connections',
+							value: Math.round(open),
+							unit: `of ${Math.round(maxConnections)}`,
+							meter: open / maxConnections
+						}
 		];
 		if (wal > 0) {
 			out.push({
