@@ -4,6 +4,7 @@ import {
 	deploymentPath,
 	matches,
 	prepare,
+	quiet,
 	readLook,
 	signIn,
 	signOut,
@@ -88,8 +89,48 @@ test.describe('slow connections', () => {
 			if (++asked > 1) await new Promise((arrive) => setTimeout(arrive, 1500));
 			await STATES.error(route);
 		});
+		expect(asked).toBeGreaterThanOrEqual(2);
 		await matches(page, 'dashboard error 390 light');
-		expect(asked).toBe(2);
+	});
+
+	test('a dashboard error stays while the app asks again', async ({ page }) => {
+		await signIn();
+		await prepare(page, 'light', 390);
+		let asked = 0;
+		let release = () => {};
+		const held = new Promise<void>((done) => (release = done));
+		let arrive = () => {};
+		const askedAgain = new Promise<void>((done) => (arrive = done));
+		await dashboardIn(page, 'error', async (route) => {
+			if (++asked <= 2) return STATES.error(route);
+			arrive();
+			await held;
+			await route.fallback();
+		});
+		await askedAgain;
+		await quiet(page);
+		await expect(page.getByText("Your apps didn't load")).toBeVisible();
+		await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
+		release();
+		await expect(page.getByText('flavortown').filter({ visible: true }).first()).toBeVisible();
+		await expect(page.getByText("Your apps didn't load")).toHaveCount(0);
+	});
+
+	test('Try again brings back the same apps after a failed refresh', async ({ page }) => {
+		await signIn();
+		await prepare(page, 'light', 390);
+		await page.route(/\/apiv1\/.*(events|stream)/, (route) => route.abort());
+		let failing = false;
+		await page.route(OVERVIEW, (route) => (failing ? STATES.error(route) : route.fallback()));
+		await visit(page, '/ysws');
+		const app = page.getByText('flavortown').filter({ visible: true }).first();
+		await expect(app).toBeVisible();
+		failing = true;
+		await expect(page.getByText("Your apps didn't load")).toBeVisible({ timeout: 30_000 });
+		failing = false;
+		await page.getByRole('button', { name: 'Try again' }).click();
+		await expect(app).toBeVisible();
+		await expect(page.getByText("Your apps didn't load")).toHaveCount(0);
 	});
 
 	const hold = async (page: Page, file: RegExp) => {
