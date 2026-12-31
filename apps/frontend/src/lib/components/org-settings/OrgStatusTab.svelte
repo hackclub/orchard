@@ -263,7 +263,10 @@
 						target="_blank"
 						rel="noopener noreferrer"
 						{@attach tip(() => p.host ?? `/status/${p.slug}`)}
-						><span class="url-text">{p.host ?? `/status/${p.slug}`}</span><Icon icon={ArrowUpRight} text="micro" /></a
+						><span class="url-text">{p.host ?? `/status/${p.slug}`}</span><Icon
+							icon={ArrowUpRight}
+							text="micro"
+						/></a
 					>
 					<span>
 						· {p.components.length}

@@ -88,7 +88,7 @@ export function uptimeLabel(pct: number): string {
 
 export const STATUS_UNREACHABLE = "Couldn't reach the status service, retrying…";
 export const STATUS_FAILING = 'The status service had a problem, retrying…';
-export const STATUS_MISSING = 'There is no status page here.';
+export const STATUS_MISSING = 'No status page here';
 export const STATUS_RETRY_DELAYS_MS = [1_000, 3_000];
 export const STATUS_SERVER_RETRY_DELAYS_MS = [5_000];
 export const STATUS_RETRY_AFTER_CAP_MS = 30_000;
