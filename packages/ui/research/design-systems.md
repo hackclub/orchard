@@ -452,7 +452,8 @@ This is today's list view with its faults fixed, in one container instead of fiv
 | Folding groups                                                         | "Traffic and errors" and "Response and resources"                            |
 | Line, Area, Bars per chart                                             | The labelled button                                                          |
 | Add note, CSV, image, link                                             | The "more" menu beside it                                                    |
-| "Measured at Traefik" behind an info icon                              | Written at the right of the group title                                      |
+| "Measured at Traefik"                                                  | Same place, at the right of the group title                                  |
+| Info icon on each chart                                                | First entry of the "more" menu                                               |
 | Average, minimum, maximum, now per series                              | "Now" in the legend. The full table is in the full-size view, one click away |
 
 #### Settings
