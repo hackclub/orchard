@@ -21,6 +21,8 @@ const START = 110;
 const FRAME = 16;
 const LIVE = '.notifier:not(.notifier--inline)';
 
+const middle = (list: number[]) => list.toSorted((a, b) => a - b)[list.length >> 1];
+
 async function gauge(page: Page) {
   await page.evaluate(async (runs) => {
     const frame = document.body.appendChild(document.createElement('iframe'));
@@ -84,8 +86,6 @@ async function mainWork(page: Page, press: string, wait = 900) {
 }
 
 type Work = { peak: number; usual: number };
-
-const middle = (list: number[]) => list.toSorted((a, b) => a - b)[list.length >> 1];
 
 const sum = (tasks: number[]): Work => ({
   peak: Math.max(...tasks),
