@@ -274,7 +274,7 @@ describe('color rules', () => {
     ).toEqual([]);
   });
 
-  it('R-COLOR-12: an unchecked control and a selected ring have 3:1 on every ground', () => {
+  it('R-COLOR-12: an unchecked control and the focus ring have 3:1 on every ground', () => {
     expect(
       SCHEMES.flatMap((scheme) =>
         [undefined, ...HUES].flatMap((hue) =>
@@ -284,7 +284,7 @@ describe('color rules', () => {
               '--control-well-hover',
               '--control-ring',
               '--control-ring-hover',
-              '--mark-ring'
+              '--focus-ring'
             ],
             GROUNDS,
             3,
@@ -294,7 +294,11 @@ describe('color rules', () => {
         )
       )
     ).toEqual([]);
-    expect(root['--mark-edge']).toBe('inset 0 0 0 1px var(--mark-ring)');
+    expect(root['--mark-edge']).toBe('0 0 #0000');
+    for (const scheme of SCHEMES)
+      expect(vars(scheme, { highContrast: true })['--mark-edge']).toBe(
+        'inset 0 0 0 1px var(--border-strong)'
+      );
     expect(vars('light', { highContrast: true })['--nav-active-shadow']).toBe('var(--mark-edge)');
     expect(vars('dark', { highContrast: true })['--nav-active-shadow']).toBe('var(--mark-edge)');
     expect(root['--ring-open']).toContain('inset 0 0 0 1.5px var(--control-ring)');

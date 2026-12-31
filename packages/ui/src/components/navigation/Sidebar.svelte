@@ -581,10 +581,11 @@
     height: var(--space-12);
     margin: 0;
     padding: var(--space-6) var(--space-2) var(--space-2);
-    color: var(--material-text-muted);
-    font-size: var(--text-caption);
-    font-weight: var(--weight-medium);
-    line-height: var(--lh-caption);
+    color: var(--nav-label);
+    font-size: var(--text-section);
+    font-weight: var(--wt-section);
+    line-height: var(--lh-section);
+    --rond: var(--rond-label);
   }
   .heading--first {
     height: var(--space-6);

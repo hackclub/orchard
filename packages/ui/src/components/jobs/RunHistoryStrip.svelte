@@ -115,7 +115,7 @@
     background: color-mix(in srgb, var(--job-done) 75%, var(--bg-surface));
   }
   .bar--fail {
-    background: color-mix(in srgb, var(--status-error) 80%, var(--bg-surface));
+    background: var(--status-error-solid);
   }
   .bar--live {
     background: var(--job-live);

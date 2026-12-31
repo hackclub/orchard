@@ -1,5 +1,14 @@
 import type { SimpleThemeColors } from './generate';
-import { radiusFor, hueToAngle, type ThemeMode, type ThemeSpec } from './spec';
+import {
+  DEFAULT_PRESET_ID,
+  hueToAngle,
+  presetById,
+  radiusFor,
+  specsEqual,
+  type Scheme,
+  type ThemeMode,
+  type ThemeSpec
+} from './spec';
 
 export type LegacyTheme = {
   id: string;
@@ -123,4 +132,35 @@ export const LEGACY_THEMES: LegacyTheme[] = [
 export function legacyById(id: string | null | undefined): LegacyTheme | null {
   if (!id) return null;
   return LEGACY_THEMES.find((t) => t.id === id) ?? null;
+}
+
+export const isClassicSpec = (spec: ThemeSpec): boolean =>
+  specsEqual(spec, presetById(DEFAULT_PRESET_ID)!.spec);
+
+export const classicColours = (scheme: Scheme): SimpleThemeColors => legacyById(scheme)!.colours;
+
+const GROUNDS: (keyof SimpleThemeColors)[] = [
+  'background',
+  'foreground',
+  'muted',
+  'border',
+  'card',
+  'sidebarBackground',
+  'sidebarForeground'
+];
+
+export function classicPins(
+  scheme: Scheme,
+  given: Partial<SimpleThemeColors>
+): Partial<SimpleThemeColors> {
+  const { accentForeground, ...colours } = classicColours(scheme);
+  const own = given.accent ? {} : { accentForeground };
+  const pins = GROUNDS.some((key) => given[key]) ? { accent: colours.accent } : colours;
+  return { ...pins, ...own, ...given };
+}
+
+export function isClassic(colours: Partial<SimpleThemeColors>, scheme: Scheme): boolean {
+  return Object.entries(classicColours(scheme)).every(
+    ([key, value]) => colours[key as keyof SimpleThemeColors] === value
+  );
 }

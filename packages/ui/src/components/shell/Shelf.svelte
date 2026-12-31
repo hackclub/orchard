@@ -442,8 +442,7 @@
     left: var(--space-3);
   }
   .art--media .bar {
-    --progress-track: var(--on-media-track);
-    --progress-edge: var(--on-media-track-edge);
+    --progress-well: var(--on-media-track);
     --progress-neutral: var(--on-media);
     --track-height: var(--space-1);
     --progress-ground: var(--on-media-track-edge);

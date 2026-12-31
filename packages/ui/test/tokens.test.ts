@@ -95,11 +95,10 @@ describe('color tokens', () => {
       '--status-info-bg',
       '--status-neutral-bg'
     ];
-    for (const scheme of SCHEMES)
-      for (const name of names)
-        if (scheme === 'light' || name !== '--border-default') color(name, scheme);
-    expect(resolve('var(--border-default)', allVars('dark'))).toBe(
-      `color-mix(in oklab, ${color('--text-default', 'dark')} 12%, transparent)`
+    for (const scheme of SCHEMES) for (const name of names) color(name, scheme);
+    const tinted = allVars('dark', { tint: 1 });
+    expect(resolve('var(--border-default)', tinted)).toBe(
+      `color-mix(in oklab, ${color('--text-default', 'dark', { tint: 1 })} 12%, transparent)`
     );
   });
 });
@@ -134,7 +133,7 @@ describe('contrast', () => {
         contrastOver(color('--text-link', scheme), color('--bg-surface', scheme)),
         `link (${scheme})`
       ).toBeGreaterThanOrEqual(AA);
-      for (const fill of ['--accent', '--accent-hover']) {
+      for (const fill of ['--accent-solid', '--accent-solid-hover', '--accent-hover']) {
         expect(
           contrastOver(color('--text-on-accent', scheme), color(fill, scheme)),
           `on-accent on ${fill} (${scheme})`
@@ -223,7 +222,8 @@ describe('radius', () => {
 });
 
 describe('theme contract', () => {
-  const other: UiThemeOverrides = { accent: { hue: 250 } };
+  const other: UiThemeOverrides = { accent: { hue: 250 }, tint: 1 };
+  const orchard: UiThemeOverrides = { tint: 1 };
   const tinted = (name: string) =>
     name === '--accent' || name.startsWith('--accent-') || name.startsWith('--neutral-');
   const accentRefs = (value: string, all: Record<string, string>) =>
@@ -231,7 +231,7 @@ describe('theme contract', () => {
 
   it('recolors every accent or neutral derived token from the accent override alone', () => {
     for (const scheme of SCHEMES) {
-      const before = allVars(scheme);
+      const before = allVars(scheme, orchard);
       const after = allVars(scheme, other);
       const rules = semantic.filter((r) =>
         scheme === 'light' ? r.selector === ':root' : [':root', ':root.dark'].includes(r.selector)
@@ -262,7 +262,7 @@ describe('theme contract', () => {
       for (const kind of ['red', 'amber', 'green', 'blue']) {
         for (let step = 1; step <= 10; step++) {
           expect(accentVars(resolveTheme(other), scheme)[`--${kind}-${step}`]).toBe(
-            accentVars(DEFAULT_THEME, scheme)[`--${kind}-${step}`]
+            accentVars(resolveTheme(orchard), scheme)[`--${kind}-${step}`]
           );
         }
       }
@@ -290,10 +290,11 @@ describe('theme contract', () => {
       Math.min(...[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)));
     for (const scheme of SCHEMES) {
       const plain: UiThemeOverrides = { tint: 0 };
-      expect(grey(color('--bg-app', scheme))).toBeGreaterThan(1);
+      expect(grey(color('--bg-app', scheme, orchard))).toBeGreaterThan(1);
+      const calm = { accent: { hue: 250 }, tint: 0 };
       const edge = scheme === 'light' ? '--border-default' : '--border-strong';
       for (const name of ['--bg-app', '--bg-surface', '--bg-raised', edge]) {
-        expect(grey(color(name, scheme, plain)), `${name} (${scheme})`).toBeLessThanOrEqual(1);
+        expect(grey(color(name, scheme, calm)), `${name} (${scheme})`).toBeLessThanOrEqual(1);
       }
       expect(color('--accent', scheme, plain)).toBe(color('--accent', scheme));
       for (const fg of ['--text-default', '--text-muted', '--text-faint']) {
@@ -476,8 +477,8 @@ describe('type styles', () => {
     body: [14, 20, '0em', 'regular'],
     callout: [13, 20, '0em', 'regular'],
     subhead: [13, 20, '0em', 'medium'],
-    footnote: [12, 16, '0em', 'regular'],
-    caption: [12, 16, '0em', 'regular'],
+    footnote: [12, 16, '0em', 'small'],
+    caption: [12, 16, '0em', 'small'],
     micro: [11, 16, '0.01em', 'medium']
   };
 
@@ -487,7 +488,7 @@ describe('type styles', () => {
       Object.keys(styles).map((name) => {
         const weight = Object.keys(vars).find(
           (key) =>
-            /^--weight-(regular|medium|semibold)$/.test(key) &&
+            /^--weight-(regular|small|medium|semibold)$/.test(key) &&
             vars[key] === resolve(`var(--wt-${name})`, vars)
         );
         return [

@@ -145,6 +145,7 @@ const preset = (
 export const DEFAULT_ACCENT = { hue: 20, vividness: 0.864 };
 
 export const PALETTE_PRESETS: PalettePreset[] = [
+  preset('classic', 'Classic', DEFAULT_ACCENT.hue, DEFAULT_ACCENT.vividness, 1, 0, 0),
   preset('orchard', 'Orchard', DEFAULT_ACCENT.hue, DEFAULT_ACCENT.vividness, 1, 0.14, 0),
   preset('paper', 'Paper', 55, 0.42, 1, 0.5, 0.2),
   preset('cream', 'Cream', 24, 0.68, 2, 0.55, 0.14),
@@ -158,7 +159,7 @@ export const PALETTE_PRESETS: PalettePreset[] = [
   preset('mono', 'Mono', 20, 0, 1, 0, 0.16)
 ];
 
-export const DEFAULT_PRESET_ID = 'orchard';
+export const DEFAULT_PRESET_ID = 'classic';
 
 export function presetById(id: string | null | undefined): PalettePreset | null {
   if (!id) return null;

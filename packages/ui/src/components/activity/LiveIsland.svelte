@@ -753,8 +753,7 @@
     --status-success: var(--island-ok);
     --status-error: var(--island-bad);
     --progress-ground: var(--island-fill);
-    --progress-track: color-mix(in oklab, var(--island-fg) 14%, transparent);
-    --progress-edge: color-mix(in oklab, var(--island-fg) 48%, transparent);
+    --progress-well: color-mix(in oklab, var(--island-fg) 14%, transparent);
     --progress-mark: var(--island-fg);
     --progress-neutral: var(--island-fg);
     --progress-idle: color-mix(in oklab, var(--island-fg) 62%, var(--island-fill));

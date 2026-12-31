@@ -5,7 +5,6 @@ import { materialVars } from './materials';
 import { generateScales } from './scales';
 import {
   DEFAULT_ACCENT,
-  DEFAULT_PRESET_ID,
   hueToAngle,
   presetById,
   radiusFor,
@@ -30,11 +29,11 @@ export type UiThemeOverrides = {
   fonts?: Partial<UiTheme['fonts']>;
 };
 
-const base = presetById(DEFAULT_PRESET_ID)!.spec;
+const base = presetById('orchard')!.spec;
 
 export const DEFAULT_THEME: UiTheme = {
   accent: { ...DEFAULT_ACCENT },
-  tint: 1,
+  tint: 0,
   radiusScale: 1,
   fonts: {
     sans: "'Allo', 'Allo Fallback', ui-sans-serif, system-ui, sans-serif",

@@ -47,7 +47,7 @@
     background: color-mix(in srgb, var(--job-done) 75%, var(--bg-surface));
   }
   .dot--failed {
-    background: color-mix(in srgb, var(--status-error) 80%, var(--bg-surface));
+    background: var(--status-error-solid);
   }
   .dot--running {
     background: var(--job-live);

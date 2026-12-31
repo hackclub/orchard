@@ -158,7 +158,6 @@
   --control-well-hover: color-mix(in oklab, var(--ink) 66%, var(--bg-surface));
   --control-ring: color-mix(in oklab, var(--ink) 65%, var(--bg-surface));
   --control-ring-hover: color-mix(in oklab, var(--ink) 74%, var(--bg-surface));
-  --mark-ring: color-mix(in oklab, var(--accent-9) 84%, transparent);
   --shimmer-sheen: color-mix(in oklab, var(--bg-surface) 55%, transparent);
   --island-fill: var(--neutral-10);
   --island-fg: var(--neutral-app);
@@ -180,15 +179,15 @@
   );
   --aura-shade: transparent;
   --line-strength: 100%;
-  --mark-edge: inset 0 0 0 1px var(--mark-ring);
+  --mark-edge: 0 0 #0000;
   --scrim: rgb(0 0 0 / 0.4);
   --opacity-disabled: 0.6;
 
   --accent: var(--accent-7);
   --accent-hover: var(--accent-8);
   --accent-subtle: var(--accent-2);
-  --focus-ring: color-mix(in oklab, var(--accent-9) 80%, transparent);
-  --focus-ring-color: var(--accent-9);
+  --focus-ring: color-mix(in oklab, var(--ink) 55%, var(--bg-surface));
+  --focus-ring-color: var(--focus-ring);
   --focus-ring-width: 2px;
   --focus-ring-offset: 2px;
 
@@ -210,7 +209,7 @@
   --status-progress-mark: var(--status-progress);
 
   --status-success-solid: var(--green-7);
-  --status-warning-solid: color-mix(in oklab, var(--amber-9) 74%, var(--amber-7));
+  --status-warning-solid: var(--amber-fill);
   --status-error-solid: var(--red-7);
   --status-info-solid: var(--blue-7);
   --status-neutral-solid: var(--neutral-solid);
@@ -219,17 +218,16 @@
   --status-deploy-solid: oklch(0.62 0.19 293);
 
   --progress-height: 0.375rem;
-  --progress-track: color-mix(in oklab, var(--ink) 8%, transparent);
-  --progress-edge: color-mix(in oklab, var(--ink) 52%, transparent);
+  --progress-tint: 10%;
   --progress-mark: var(--text-default);
-  --progress-neutral: var(--neutral-10);
+  --progress-neutral: color-mix(in oklab, var(--neutral-9) 80%, var(--ink));
   --progress-idle: var(--neutral-8);
-  --progress-info: color-mix(in oklab, var(--blue-solid) 95%, var(--ink));
+  --progress-info: var(--blue-fill);
   --progress-violet: color-mix(in oklab, var(--hue-violet) 92%, var(--ink));
-  --progress-accent: color-mix(in oklab, var(--accent-solid) 95%, var(--ink));
-  --progress-success: color-mix(in oklab, var(--green-solid) 95%, var(--ink));
-  --progress-warning: color-mix(in oklab, var(--amber-solid) 95%, var(--ink));
-  --progress-error: color-mix(in oklab, var(--red-solid) 95%, var(--ink));
+  --progress-accent: var(--accent-fill);
+  --progress-success: var(--green-fill);
+  --progress-warning: var(--amber-fill);
+  --progress-error: var(--red-fill);
   --progress-success-soft: color-mix(in oklab, var(--progress-success) 68%, var(--ink));
   --progress-warning-soft: color-mix(in oklab, var(--progress-warning) 68%, var(--ink));
   --status-deploy: oklch(0.5 0.19 293);
@@ -303,6 +301,7 @@
   --corner-scale: 1;
 
   --weight-regular: 450;
+  --weight-small: 500;
   --weight-medium: 550;
   --weight-semibold: 650;
   --weight-display: 800;
@@ -458,7 +457,7 @@
   --ease-out: cubic-bezier(0.32, 0.72, 0, 1);
   --console-bg: color-mix(in srgb, var(--bg-surface) 96%, var(--ink));
   --console-text: var(--text-default);
-  --console-dim: var(--text-muted);
+  --console-dim: color-mix(in oklab, var(--text-muted) 88%, var(--text-default));
   --console-faint: var(--text-faint);
   --console-edge: color-mix(in srgb, var(--ink) 11%, transparent);
   --console-raised: color-mix(in srgb, var(--bg-raised) 90%, var(--ink));
@@ -519,7 +518,7 @@ html.contrast-high [data-scheme] {
   --elev-edge: var(--border-strong);
   --control-edge: var(--border-strong);
   --control-edge-strong: var(--text-default);
-  --mark-ring: var(--border-strong);
+  --mark-edge: inset 0 0 0 1px var(--border-strong);
   --nav-active-shadow: var(--mark-edge);
 }
 
@@ -530,7 +529,7 @@ html.contrast-high [data-scheme='dark'] {
   --elev-edge: var(--border-strong);
   --control-edge: var(--border-strong);
   --control-edge-strong: var(--text-default);
-  --mark-ring: var(--border-strong);
+  --mark-edge: inset 0 0 0 1px var(--border-strong);
   --nav-active-shadow: var(--mark-edge);
 }
 
@@ -544,7 +543,7 @@ html.contrast-high [data-scheme='dark'] {
     --elev-edge: var(--border-strong);
     --control-edge: var(--border-strong);
     --control-edge-strong: var(--text-default);
-    --mark-ring: var(--border-strong);
+    --mark-edge: inset 0 0 0 1px var(--border-strong);
     --nav-active-shadow: var(--mark-edge);
   }
 
@@ -555,7 +554,7 @@ html.contrast-high [data-scheme='dark'] {
     --elev-edge: var(--border-strong);
     --control-edge: var(--border-strong);
     --control-edge-strong: var(--text-default);
-    --mark-ring: var(--border-strong);
+    --mark-edge: inset 0 0 0 1px var(--border-strong);
     --nav-active-shadow: var(--mark-edge);
   }
 }
@@ -592,11 +591,6 @@ html.reduce-transparency *::after {
 [data-scheme='dark'] {
   --status-deploy-solid: oklch(0.68 0.17 293);
 
-  --progress-accent: color-mix(in oklab, var(--accent-solid) 66%, var(--ink));
-  --progress-info: color-mix(in oklab, var(--blue-7) 80%, var(--ink));
-  --progress-success: color-mix(in oklab, var(--green-7) 97%, var(--ink));
-  --progress-warning: color-mix(in oklab, var(--amber-7) 97%, var(--ink));
-  --progress-error: color-mix(in oklab, var(--red-7) 94%, var(--ink));
   --status-deploy: oklch(0.78 0.13 293);
   --status-deploy-bg: oklch(0.3 0.08 293);
   --material-glass-bg: color-mix(in oklab, var(--neutral-raised) 82%, transparent);
@@ -674,7 +668,7 @@ html.reduce-transparency *::after {
   --wt-body: var(--weight-regular);
   --wt-callout: var(--weight-regular);
   --wt-subhead: var(--weight-medium);
-  --wt-footnote: var(--weight-regular);
+  --wt-footnote: var(--weight-small);
   --wt-caption: var(--wt-footnote);
   --wt-micro: var(--weight-medium);
 
@@ -684,10 +678,11 @@ html.reduce-transparency *::after {
   --wt-label: var(--weight-medium);
   --wt-nav: var(--weight-medium);
   --wt-table: var(--weight-regular);
-  --wt-table-head: var(--weight-medium);
+  --wt-table-head: var(--weight-semibold);
+  --wt-section: var(--weight-semibold);
   --wt-metric: var(--weight-semibold);
-  --wt-ident: var(--weight-regular);
-  --wt-badge: var(--weight-medium);
+  --wt-ident: var(--weight-small);
+  --wt-badge: var(--weight-semibold);
   --wt-kbd: var(--weight-medium);
 }
 
@@ -750,6 +745,7 @@ html.reduce-transparency *::after {
   --text-button-lg: var(--text-title-3);
   --text-label: var(--text-callout);
   --text-nav: var(--text-body);
+  --text-section: var(--text-footnote);
   --text-table: var(--text-callout);
   --text-table-head: var(--text-footnote);
   --text-metric: var(--text-title-2);
@@ -762,6 +758,7 @@ html.reduce-transparency *::after {
   --lh-button-lg: var(--lh-title-3);
   --lh-label: var(--lh-callout);
   --lh-nav: var(--lh-body);
+  --lh-section: var(--lh-footnote);
   --lh-table: var(--lh-callout);
   --lh-table-head: var(--lh-footnote);
   --lh-metric: var(--lh-title-2);
@@ -774,6 +771,7 @@ html.reduce-transparency *::after {
   --track-button-lg: var(--track-title-3);
   --track-label: var(--track-callout);
   --track-nav: var(--track-body);
+  --track-section: var(--track-footnote);
   --track-table: var(--track-callout);
   --track-table-head: var(--track-footnote);
   --track-metric: var(--track-title-2);
@@ -827,14 +825,15 @@ html.reduce-transparency *::after {
   --font-rond-sharp: 0;
   --font-rond-friendly: 50;
   --font-rond-round: 100;
-  --rond-body: 50;
-  --rond-heading: 70;
-  --rond-control: 85;
+  --rond-body: 60;
+  --rond-heading: 85;
+  --rond-label: 100;
+  --rond-control: 100;
   --rond-press: 100;
   --rond-selected: 100;
   --rond-hero: 100;
-  --rond-data: 30;
-  --rond-caps: 40;
+  --rond-data: 60;
+  --rond-caps: 60;
   --rond-ident: 10;
   --font-opsz-display: 32;
 }
@@ -848,6 +847,7 @@ html.reduce-transparency *::after {
 :root.dark,
 [data-scheme='dark'] {
   --weight-regular: 430;
+  --weight-small: 480;
   --weight-medium: 530;
   --weight-semibold: 630;
   --weight-display: 780;
@@ -998,8 +998,7 @@ html.motion-reduce .lds-ellipsis div {
     --status-neutral: CanvasText;
     --status-progress: CanvasText;
     --status-deploy: CanvasText;
-    --progress-track: Canvas;
-    --progress-edge: CanvasText;
+    --progress-well: Canvas;
     --progress-mark: CanvasText;
     --progress-neutral: Highlight;
     --progress-accent: Highlight;

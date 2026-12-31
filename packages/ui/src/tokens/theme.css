@@ -325,6 +325,9 @@
   :where(h1, h2, h3, h4) {
     --rond: var(--rond-heading);
   }
+  :where(label, legend, th, dt) {
+    --rond: var(--rond-label);
+  }
   :where(button, [role='button'], [role='tab'], [role='menuitem'], [role='option'], kbd) {
     --rond: var(--rond-control);
   }

@@ -11,6 +11,7 @@ import {
   oklchAlpha
 } from './color';
 import { DARK, darkBase, darkLevels } from './dark';
+import { classicPins, isClassicSpec } from './legacy';
 import {
   angleToHue,
   maxChroma,
@@ -486,8 +487,9 @@ export type ComposedPalette = {
 export function composePalette(
   spec: ThemeSpec,
   scheme: Scheme,
-  overrides: Partial<SimpleThemeColors> = {}
+  given: Partial<SimpleThemeColors> = {}
 ): ComposedPalette {
+  const overrides = isClassicSpec(spec) ? classicPins(scheme, given) : given;
   const pinned = new Set(
     (Object.keys(overrides) as (keyof SimpleThemeColors)[]).filter((key) => overrides[key])
   );
