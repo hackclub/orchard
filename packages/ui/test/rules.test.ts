@@ -487,6 +487,8 @@ describe('type rules', () => {
   const number = (name: string, vars: Record<string, string>) =>
     parseFloat(resolve(`var(${name})`, vars));
   const FITTED = [
+    'packages/ui/src/components/content/Avatar.svelte: font-size: max(40cqi, 0.5625rem)',
+    'packages/ui/src/components/shell/AuthShell.svelte: font-size: clamp(calc(var(--text-display) * 0.875), 2.7vw, calc(var(--text-display) * 1.3125))',
     'packages/ui/src/components/shell/SetupScene.svelte: font-size: 96px',
     'packages/ui/src/components/shell/SetupScene.svelte: letter-spacing: -0.05em',
     'packages/ui/src/components/shell/SpotlightSearch.svelte: font-size: 1em'
