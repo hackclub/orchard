@@ -13,7 +13,7 @@ export const CHECKS = {
   'motion-speed': 'A layer pops, opens past 260ms or closes past 180ms',
   'motion-origin': 'A layer opens away from its trigger',
   'long-motion': 'A transition or animation runs over 400ms',
-  'icon-circle': 'The hover fill of an icon button is not a centred circle',
+  'icon-circle': 'The hover fill of an icon button is off centre or spills past its button',
   'double-edge': 'Two drawn edges run within 6px of each other',
   'uneven-padding': 'The gaps on two sides of a card differ by more than 4px',
   'hover-shift': 'A neighbour changes when a row is hovered',

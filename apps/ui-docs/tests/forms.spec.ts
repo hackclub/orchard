@@ -227,12 +227,17 @@ for (const [label, height] of [
       .evaluateAll((all) =>
         all.map((el) => {
           const box = el.getBoundingClientRect();
-          return { height: box.height, middle: box.top + box.height / 2 };
+          return {
+            field: el.matches('.control, .trigger'),
+            height: box.height,
+            middle: box.top + box.height / 2
+          };
         })
       );
     expect(boxes).toHaveLength(4);
+    expect(boxes.filter((box) => box.field)).toHaveLength(2);
     for (const box of boxes) {
-      expect(box.height).toBeCloseTo(height, 1);
+      expect(box.height).toBeCloseTo(box.field ? Math.min(height, 36) : height, 1);
       expect(box.middle).toBeCloseTo(boxes[0].middle, 1);
     }
     const lines = await state(page, label)
@@ -1029,7 +1034,7 @@ for (const [slug, label, marks, options, chosen] of [
   });
 }
 
-test('Icon buttons hang outside a row but stay inside a toolbar', async ({ warmPage: page }) => {
+test('Icon buttons stay inside a row and a toolbar', async ({ warmPage: page }) => {
   await gotoDocs(page, '/components/forms/icon-button');
   const overhang = (label: string) =>
     state(page, label).evaluate((figure) => {
@@ -1041,9 +1046,109 @@ test('Icon buttons hang outside a row but stay inside a toolbar', async ({ warmP
         margins: [styles[0].marginLeft, styles[1].marginRight]
       };
     });
-  expect((await overhang('Row')).out).toBeGreaterThan(4);
-  for (const label of ['In a toolbar', 'In a toolbar, no tooltips'])
+  for (const label of ['Row', 'In a toolbar', 'In a toolbar, no tooltips'])
     expect(await overhang(label), label).toEqual({ out: 0, margins: ['0px', '0px'] });
+});
+
+const drawn = (el: Element) => {
+  const style = getComputedStyle(el);
+  const box = el.getBoundingClientRect();
+  const scale = parseFloat(style.getPropertyValue('--corner-scale')) || 1;
+  return {
+    height: box.height,
+    width: box.width,
+    padding: style.padding,
+    weight: style.fontWeight,
+    radius: Math.round((parseFloat(style.borderTopLeftRadius) / scale) * 10) / 10,
+    shadow: style.boxShadow.replace(/(oklab|oklch|rgba?|color)\([^)]*\) /g, ''),
+    image: style.backgroundImage,
+    outline: style.outlineStyle === 'none' ? 0 : parseFloat(style.outlineWidth)
+  };
+};
+
+const RAISED = '0px 0px 0px 1px, 0px 1px 2px 0px';
+const KNOB = '0px 1px 2px 0px, 0px 2px 6px 0px';
+const MARK = '0px 1px 0px 0px inset, 0px 1px 2px 0px';
+
+const MAIN: [string, string | null, string, Partial<ReturnType<typeof drawn>>][] = [
+  [
+    'button',
+    null,
+    '.button--primary.ui-control--md:not(.button--icon)',
+    { height: 32, padding: '0px 13px', weight: '550', shadow: '0px 1px 2px 0px' }
+  ],
+  [
+    'button',
+    'Small',
+    '.button:not(.button--icon)',
+    { height: 28, padding: '0px 10px', weight: '550' }
+  ],
+  [
+    'button',
+    'Large',
+    '.button:not(.button--icon)',
+    { height: 40, padding: '0px 18px', weight: '550' }
+  ],
+  ['icon-button', 'Small', '.button--icon', { height: 28, width: 28, radius: 8 }],
+  ['icon-button', null, '.button--icon.ui-control--md', { height: 32, width: 32, radius: 10 }],
+  ['icon-button', 'Large', '.button--icon', { height: 40, width: 40, radius: 12 }],
+  ['icon-button', 'Capsule', '.button--capsule', { height: 32, width: 32 }],
+  ['input', 'Empty', '.control', { height: 32, padding: '0px 11px', weight: '450' }],
+  ['input', 'Small', '.control', { height: 28, padding: '0px 11px' }],
+  ['input', 'Large', '.control', { height: 36, padding: '0px 12px' }],
+  ['textarea', 'Empty', '.area', { padding: '6px 11px', weight: '450' }],
+  ['field', 'Label', 'label', { height: 18, weight: '550' }],
+  ['kbd', 'One key', '.kbd', { height: 20, padding: '0px 6px', weight: '550', shadow: RAISED }],
+  [
+    'select',
+    'Default',
+    '.trigger',
+    { height: 32, padding: '0px 8px 0px 10px', weight: '450', shadow: RAISED }
+  ],
+  ['segmented-control', 'Default', '.seg', { height: 32, padding: '2px', shadow: 'none' }],
+  ['segmented-control', 'Default', '.seg .thumb', { height: 28, shadow: KNOB, image: 'none' }],
+  ['checkbox', 'Default', '.native', { height: 16, width: 16, radius: 5 }],
+  ['checkbox', 'Checked', '.native', { height: 16, width: 16, shadow: MARK }],
+  ['radio', 'Default', '.opt--on .dot', { height: 16, width: 16, shadow: MARK }],
+  ['switch', 'Off', '.switch', { height: 22, width: 36 }],
+  ['switch', 'Off', '.switch .thumb', { height: 18, width: 18, shadow: KNOB, image: 'none' }],
+  ['toggle-row', 'On', '.switch', { height: 22, width: 36 }],
+  ['toggle-row', 'On', '.switch .thumb', { height: 18, width: 18, shadow: KNOB, image: 'none' }],
+  ['file-picker', 'One file', '.button', { height: 32, weight: '550' }]
+];
+
+test("Every control has main's size, padding, weight and depth", async ({ warmPage: page }) => {
+  let slug = '';
+  for (const [next, label, selector, expected] of MAIN) {
+    if (next !== slug) await gotoDocs(page, `/components/forms/${(slug = next)}`);
+    const root = label ? state(page, label).first() : page.locator('main');
+    const found = await root.locator(selector).first().evaluate(drawn);
+    expect(found, `${slug}: ${label ?? ''} ${selector}`).toMatchObject(expected);
+  }
+});
+
+test('A select swaps its raised edge for the ring, with and without an error', async ({
+  warmPage: page
+}) => {
+  await gotoDocs(page, '/components/forms/select');
+  for (const [label, rest] of [
+    ['Default', RAISED],
+    ['Invalid, in a Field with an error', '0px 0px 0px 1px inset']
+  ] as const) {
+    const trigger = state(page, label).first().locator('.trigger').first();
+    expect(await trigger.evaluate(drawn), label).toMatchObject({ shadow: rest, outline: 0 });
+    await trigger.focus();
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Tab');
+    await expect(trigger).toBeFocused();
+    await expect
+      .poll(() => trigger.evaluate(drawn), label)
+      .toMatchObject({ shadow: 'none', outline: 2 });
+    await trigger.evaluate((el: HTMLElement) => el.blur());
+    await expect
+      .poll(() => trigger.evaluate(drawn), label)
+      .toMatchObject({ shadow: rest, outline: 0 });
+  }
 });
 
 test.describe('Select on touch', () => {

@@ -30,7 +30,11 @@ const walk = (coarse: boolean) => {
 		const { borderTopLeftRadius } = getComputedStyle(el);
 		const corner = parseFloat(borderTopLeftRadius);
 		const radius = borderTopLeftRadius.endsWith('%') ? (corner / 100) * short : corner;
-		const square = ['copy', 'tool'].includes(el.classList[0]);
+		const scale = parseFloat(getComputedStyle(el).getPropertyValue('--corner-scale')) || 1;
+		const library = el.classList.contains('button--icon') && !el.closest('.ui-control-group');
+		const capsule = el.classList.contains('button--capsule');
+		const main = ['copy', 'tool'].includes(el.classList[0]);
+		const square = { 28: 8, 32: 10, 40: 12 }[height];
 		const row = el.classList.contains('fold') && el.closest('nav')?.querySelector('.item');
 		const wrong = (
 			row
@@ -39,10 +43,13 @@ const walk = (coarse: boolean) => {
 						borderTopLeftRadius !== getComputedStyle(row).borderTopLeftRadius && `radius ${radius}`
 					]
 				: [
-						Math.abs(width - height) > 1 && `${width} by ${height}`,
-						square
-							? radius >= short / 2 - 0.5 && `a circle where main has a rounded square`
-							: radius < short / 2 - 0.5 && `radius ${radius}`
+						el.role !== 'radio' && Math.abs(width - height) > 1 && `${width} by ${height}`,
+						library &&
+							!capsule &&
+							Math.abs(radius / scale - (square ?? 0)) > 0.1 &&
+							`radius ${radius}`,
+						library && capsule && radius < short / 2 - 0.5 && `capsule radius ${radius}`,
+						main && radius >= short / 2 - 0.5 && `a circle where main has a rounded square`
 					]
 		).filter(Boolean);
 		if (coarse && el.classList.contains('fold')) {
@@ -58,7 +65,7 @@ for (const pointer of ['mouse', 'touch'] as const)
 	for (const [place, paths] of Object.entries(PLACES))
 		test.describe(() => {
 			test.use({ hasTouch: pointer === 'touch', isMobile: pointer === 'touch' });
-			test(`icon buttons have their shape with a ${pointer}, ${place}`, async ({ page }) => {
+			test(`icon buttons keep main's shapes with a ${pointer}, ${place}`, async ({ page }) => {
 				await signIn();
 				await prepare(page, 'light', 1280);
 				const odd: string[] = [];

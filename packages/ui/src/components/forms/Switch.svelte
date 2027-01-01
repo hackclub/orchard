@@ -70,7 +70,8 @@
     padding: 0;
     border: none;
     border-radius: var(--radius-pill);
-    background-color: var(--neutral-5);
+    background-color: var(--control-well);
+    box-shadow: var(--depth-well);
     cursor: pointer;
     vertical-align: middle;
   }
@@ -82,7 +83,9 @@
     background-color: var(--green-7);
   }
   .switch[aria-invalid='true'] {
-    box-shadow: 0 0 0 1.5px var(--status-error);
+    box-shadow:
+      var(--depth-well),
+      0 0 0 1.5px var(--status-error);
   }
   .switch:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);

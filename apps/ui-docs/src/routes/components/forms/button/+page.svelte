@@ -26,6 +26,12 @@
       default: "'md'",
       description: 'Buttons in a row share a size.'
     },
+    {
+      name: 'shape',
+      type: "'rounded' | 'capsule'",
+      default: "'rounded'",
+      description: 'Capsule makes an icon button a circle.'
+    },
     { name: 'href', type: 'string', description: 'Renders a link.' },
     {
       name: 'type',
@@ -86,6 +92,7 @@
     <State label="Loading"><Button variant="primary" loading>Deploying</Button></State>
     <State label="Small"><Button size="sm">Deploy</Button></State>
     <State label="Large"><Button size="lg">Deploy</Button></State>
+    <State label="Capsule"><Button shape="capsule">Deploy</Button></State>
     <State label="Icon"><Button icon={Rocket}>Deploy</Button></State>
     <State label="Trailing icon"><Button iconRight={ArrowRight}>Continue</Button></State>
     <State label="Link"><Button href="/">Overview</Button></State>

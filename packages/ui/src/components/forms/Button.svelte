@@ -168,7 +168,7 @@
   }
   .button:disabled {
     cursor: default;
-    opacity: 0.4;
+    opacity: var(--opacity-disabled);
   }
   .button--loading:disabled {
     opacity: 0.75;
@@ -273,6 +273,9 @@
     .button--media:hover:not(:disabled) {
       background-color: var(--on-media-fill-hover);
     }
+  }
+  :is(.button--tinted, .button--danger):active:not(:disabled) {
+    color: var(--text-default);
   }
   .hit {
     display: none;

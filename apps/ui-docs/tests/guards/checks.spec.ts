@@ -94,6 +94,8 @@ const tabs = (leaves: boolean) => `
 const icon = (style: string) => `
   <style>#icon { width: 32px; height: 32px; padding: 8px; ${style} }</style>
   <button id="icon" aria-label="Close"><svg viewBox="0 0 16 16" width="16" height="16" style="display:block"><path d="M0 0h16v16H0z"/></svg></button>`;
+const spill =
+  '<style>#icon { background: none } #icon::before { content: ""; position: absolute; inset: -6px; border-radius: 50%; background: #ddd }</style>';
 const words = (text: string, rest = '') =>
   `<span style="white-space:nowrap;${rest}">${text}</span>`;
 
@@ -215,8 +217,8 @@ const cases: { check: Check; bad: string; good: string; run: Run }[] = [
   },
   {
     check: 'icon-circle',
-    bad: icon('border-radius:8px'),
-    good: icon('border-radius:50%'),
+    bad: icon('border-radius:8px; padding:8px 4px 8px 12px'),
+    good: icon('border-radius:8px'),
     run: (page) => presses(page, where(page), [])
   },
   {
@@ -431,10 +433,17 @@ const narrow: { what: string; check: Check; bad: string; good: string; run: Run 
     run: (page) => presses(page, where(page), [])
   },
   {
+    what: 'a circle where main had one',
+    check: 'icon-circle',
+    bad: icon('border-radius:50%; position:relative') + spill,
+    good: icon('border-radius:50%'),
+    run: (page) => presses(page, where(page), [])
+  },
+  {
     what: 'a picture with an edit mark',
     check: 'icon-circle',
-    bad: icon('border-radius:8px'),
-    good: icon('border-radius:8px').replace('<svg', '<span data-tile></span><svg'),
+    bad: icon('width:40px'),
+    good: icon('width:40px').replace('<svg', '<span data-tile></span><svg'),
     run: (page) => presses(page, where(page), [])
   }
 ];

@@ -221,9 +221,11 @@
   .select.select--error {
     box-shadow: inset 0 0 0 1px var(--status-error);
   }
-  .select:focus-visible {
+  .select:focus-visible,
+  .select.select--error:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
+    box-shadow: none;
   }
   .select:disabled {
     opacity: 0.5;
