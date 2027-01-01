@@ -18,6 +18,10 @@
   --code-ground: var(--bg-sunken);
 }
 
+.toolbar[data-material] {
+  --console-dim: var(--material-text-muted);
+}
+
 :root {
   color-scheme: light;
   scroll-padding-block: calc(var(--bar-height) + var(--space-6)) var(--space-8);
