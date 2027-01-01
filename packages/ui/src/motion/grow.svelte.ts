@@ -122,10 +122,19 @@ export function grow(options: GrowOptions) {
       }
     };
 
+    let due = 0;
+    let fresh = false;
     const moved = new MutationObserver(() => {
       if (!shown) return;
-      if (place() && unseen) turn();
-      moved.takeRecords();
+      fresh ||= unseen;
+      due ||= requestAnimationFrame(() => {
+        due = 0;
+        const early = fresh;
+        fresh = false;
+        if (!shown) return;
+        if (place() && early) turn();
+        moved.takeRecords();
+      });
     });
     moved.observe(el, { attributes: true, attributeFilter: ['style', 'class'] });
 
@@ -168,6 +177,7 @@ export function grow(options: GrowOptions) {
     });
 
     return () => {
+      cancelAnimationFrame(due);
       moved.disconnect();
       delete el.dataset.grow;
       delete el.dataset.growEdge;

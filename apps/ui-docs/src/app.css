@@ -63,3 +63,7 @@ code,
     content: '';
   }
 }
+
+[data-material='chrome'] {
+  --nav-label: var(--material-chrome-text-muted);
+}
