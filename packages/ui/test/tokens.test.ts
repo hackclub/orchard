@@ -498,7 +498,7 @@ describe('type styles', () => {
     'button-lg': [15, 20, '-0.005em', 'medium'],
     label: [13, 18, '0em', 'medium'],
     nav: [14, 20, '-0.006em', 'medium'],
-    section: [12, 18, '0em', 'semibold'],
+    section: [12, 16, '0em', 'semibold'],
     table: [14, 20, '0em', 'regular'],
     'table-head': [12, 16, '0em', 'medium'],
     metric: [20, 26, '-0.014em', 'semibold'],

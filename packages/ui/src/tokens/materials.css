@@ -157,6 +157,8 @@ html:root.contrast-high [data-scheme] {
   --material-text-muted: var(--material-thin-text-muted);
   --text-muted: var(--material-thin-text-muted);
   --text-faint: var(--material-thin-text-muted);
+  --console-dim: var(--material-thin-text-muted);
+  --nav-label: var(--material-thin-text-muted);
   --text-link: var(--material-thin-text);
   --status-success: var(--material-thin-text);
   --status-warning: var(--material-thin-text);
@@ -182,6 +184,8 @@ html:root.contrast-high [data-scheme] {
   --material-text-muted: var(--material-regular-text-muted);
   --text-muted: var(--material-regular-text-muted);
   --text-faint: var(--material-regular-text-muted);
+  --console-dim: var(--material-regular-text-muted);
+  --nav-label: var(--material-regular-text-muted);
   --text-link: var(--material-soft-link);
   --line-strength: 88%;
   --status-success: var(--material-soft-success);
@@ -209,6 +213,8 @@ html:root.contrast-high [data-scheme] {
   --material-text-muted: var(--material-chrome-text-muted);
   --text-muted: var(--material-chrome-text-muted);
   --text-faint: var(--material-chrome-text-muted);
+  --console-dim: var(--material-chrome-text-muted);
+  --nav-label: var(--material-chrome-text-muted);
   --text-link: var(--material-soft-link);
   --line-strength: 88%;
   --status-success: var(--material-soft-success);

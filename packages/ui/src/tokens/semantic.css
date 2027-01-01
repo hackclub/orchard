@@ -824,7 +824,7 @@ html.reduce-transparency *::after {
   --lh-button-lg: var(--lh-headline);
   --lh-label: var(--lh-callout);
   --lh-nav: var(--lh-body);
-  --lh-section: var(--lh-footnote);
+  --lh-section: var(--lh-caption);
   --lh-table: var(--lh-body);
   --lh-table-head: var(--lh-caption);
   --lh-metric: var(--lh-title-2);
