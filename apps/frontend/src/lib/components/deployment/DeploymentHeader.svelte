@@ -359,7 +359,7 @@
 				{@render identity()}
 				{@render actions()}
 			</div>
-			<div class="dh-body" {@attach springCollapse(() => headerCollapsed)}>
+			<div class="dh-body" inert={headerCollapsed} {@attach springCollapse(() => headerCollapsed)}>
 				<div class="dh-body-inner">{@render facts()}</div>
 			</div>
 		</Card>

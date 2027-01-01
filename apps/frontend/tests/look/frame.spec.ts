@@ -78,3 +78,17 @@ test('every screen keeps one sidebar, one edge and one card corner', async ({ pa
 		expect([CARD, null], path).toContain(card);
 	}
 });
+
+test('a folded deployment header keeps its address out of the tab order', async ({ page }) => {
+	await signIn();
+	await prepare(page, 'light', 1440);
+	const path = await deploymentPath('web');
+	const address = page.locator('.dh-body a[href]').first();
+	await visit(page, path);
+	await address.focus();
+	await expect(address).toBeFocused();
+	await visit(page, `${path}?tab=settings`);
+	await expect(page.locator('.dh-body')).toHaveJSProperty('inert', true);
+	await address.evaluate((link: HTMLElement) => link.focus());
+	await expect(address).not.toBeFocused();
+});

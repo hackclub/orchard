@@ -151,3 +151,26 @@ test('revoking keeps the search and what it found while members reload', async (
 	await expect(revoke).toHaveCount(7);
 	await expect(search).toHaveCount(0);
 });
+
+for (const width of [768, 900, 1024, 1180])
+	test(`member names and invitation emails show in full at ${width}`, async ({ page }) => {
+		await signIn();
+		await prepare(page, 'light', width);
+		await visit(page, '/ysws/settings?tab=members');
+		await expect(page.getByText('new-hire@example.test', { exact: true })).toBeVisible();
+		const tables = page.locator('[role="table"], table');
+		await expect(tables).toHaveCount(2);
+		const labels = await tables.evaluateAll((all) =>
+			all.flatMap((table) =>
+				[...table.querySelectorAll('*')]
+					.filter(
+						(el) => getComputedStyle(el).textOverflow === 'ellipsis' && el.textContent?.trim()
+					)
+					.map((el) => ({ text: el.textContent!.trim(), cut: el.scrollWidth - el.clientWidth }))
+			)
+		);
+		const texts = labels.map(({ text }) => text);
+		for (const shown of ['Kai Nakamura', 'kai@example.test', 'new-hire@example.test'])
+			expect(texts).toContain(shown);
+		expect(labels.filter(({ cut }) => cut > 0)).toEqual([]);
+	});

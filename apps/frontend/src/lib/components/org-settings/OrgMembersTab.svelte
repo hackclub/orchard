@@ -230,26 +230,25 @@
 			sortable: true,
 			sortValue: (m) => (memberName(m) || m.user.email).toLowerCase()
 		},
-		{ id: 'access', label: 'Access', width: ACCESS_WIDTH, from: 'md' },
+		{ id: 'access', label: 'Access', width: ACCESS_WIDTH, from: 'lg' },
 		{
 			id: 'role',
 			label: 'Role',
-			width: stepAt('40rem', 'clamp(6.25rem, 32cqi, 10rem)', '10rem'),
+			width: stepAt('40rem', 'clamp(6rem, 30cqi, 10rem)', '10rem'),
 			sortable: true,
 			sortValue: (m) => ROLE_ORDER[memberRole(m)]
 		},
 		{
 			id: 'actions',
-			width: stepAt('40rem', canUnlink ? '6rem' : '3.75rem', '11rem'),
+			width: stepAt('60rem', canUnlink ? '4rem' : '2.25rem', '11rem'),
 			align: 'end'
 		}
 	]);
 
 	const inviteColumns: TableColumn<Invitation>[] = [
 		{ id: 'member', width: 'minmax(0, 1fr)' },
-		{ id: 'access', width: ACCESS_WIDTH, from: 'sm' },
-		{ id: 'role', width: 'clamp(5rem, 20cqi, 10rem)' },
-		{ id: 'actions', width: 'clamp(5.5rem, 22cqi, 11rem)', align: 'end' }
+		{ id: 'role', width: stepAt('40rem', '6rem', '10rem'), from: 'sm' },
+		{ id: 'actions', width: '4rem', align: 'end' }
 	];
 
 	let search = $state('');
@@ -442,7 +441,7 @@
 		{/snippet}
 		{#snippet cell(member, col)}
 			{#if col.id === 'member'}
-				<CellFacts indent
+				<CellFacts indent until="lg"
 					><ItemLabel title={memberName(member) || member.user.email} detail={memberDetail(member)}>
 						{#snippet leading()}
 							<Avatar
@@ -529,14 +528,20 @@
 		>
 			{#snippet cell(invitation, col)}
 				{#if col.id === 'member'}
-					<ItemLabel
-						title={invitation.email}
-						detail="Invited {shortDate(invitation.createdAt)} · expires {shortDate(
-							invitation.expiresAt
-						)}"
+					<CellFacts indent until="sm" facts={[formatRole(invitation.role)]}
+						><ItemLabel
+							title={invitation.email}
+							detail="Invited {shortDate(invitation.createdAt)} · expires {shortDate(
+								invitation.expiresAt
+							)}"
+						>
+							{#snippet leading()}<Avatar
+									seed={invitation.email}
+									mood="sleepy"
+									size={32}
+								/>{/snippet}
+						</ItemLabel></CellFacts
 					>
-						{#snippet leading()}<Avatar seed={invitation.email} mood="sleepy" size={32} />{/snippet}
-					</ItemLabel>
 				{:else if col.id === 'role'}
 					<span class="quiet">{formatRole(invitation.role)}</span>
 				{:else if col.id === 'actions'}
@@ -608,7 +613,7 @@
 		display: flex;
 		margin-inline-start: calc(var(--space-2) * -1);
 	}
-	@container (width < 40rem) {
+	@container (width < 60rem) {
 		.word {
 			display: none;
 		}
