@@ -559,7 +559,7 @@ describe("main's look", () => {
     for (const file of ['Checkbox.svelte', 'Radio.svelte']) {
       const css = source(file).replace(/\s+/g, ' ');
       expect(css, file).toContain(
-        'inset 0 1px 0 color-mix(in oklab, var(--accent-contrast) 18%, transparent), 0 1px 2px color-mix(in oklab, var(--accent-10) 24%, transparent)'
+        'inset 0 0 0 1px var(--control-edge-strong), inset 0 1px 0 color-mix(in oklab, var(--accent-contrast) 18%, transparent);'
       );
     }
     expect(rule(source('Checkbox.svelte'), '.native')).toContain('width: var(--space-4);');

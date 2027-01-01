@@ -49,7 +49,6 @@
     width: 100%;
   }
   .row--disabled {
-    opacity: var(--opacity-disabled);
     cursor: not-allowed;
   }
   .info {
@@ -78,5 +77,8 @@
   }
   .row--disabled .info {
     cursor: not-allowed;
+  }
+  .row--disabled :is(.label, .hint) {
+    color: var(--text-faint);
   }
 </style>
