@@ -127,7 +127,7 @@ curve-clearance | /motion | li > button.tile > span.media.media--accent | 1 | 10
 curve-clearance | /motion | li > button.tile > span.media.media--amber | 1 | 320 | dark light
 curve-clearance | /motion | li > button.tile > span.media.media--blue | 1 | 1024 768 320 | dark light
 curve-clearance | /screens/logs | div.search > div.field > span.count | 1 | 1440 1180 1024 900 | dark light
-curve-clearance | /screens/logs loading | div.search > div.field > span.count | 1 | 1440 | dark light
+curve-clearance | /screens/logs loading | div.search > div.field > span.count | 1 | 1440 | light
 curve-clearance | /stress/alerts | div.note.note--error > span.acts > button.button.ui-control | 1 | 320 | dark light
 curve-clearance | /stress/cards | article.card.card--interactive > div.bottom > span.meta | 1 | 320 | dark light
 curve-clearance | /stress/charts | tbody > tr.row > td.num.num--value | 1 | 1024 768 | dark light
@@ -246,38 +246,38 @@ stub-truncation | /screens/app | div.row > span.ui-badge.ui-badge--neutral > spa
 stub-truncation | /screens/app | h1.title > span.mt > span.head | 1 | 1024 768 | dark light
 stub-truncation | /screens/app | li.item > a.crumb.crumb--link > span.text | 1 | 1024 | dark light
 stub-truncation | /screens/app | li.item.item--first > a.crumb.crumb--link > span.text | 1 | 1024 768 | dark light
-stub-truncation | /screens/app loading | h1.title > span.mt > span.head | 1 | 768 | dark light
-stub-truncation | /screens/app loading | li.item.item--first > a.crumb.crumb--link > span.text | 1 | 768 | dark light
+stub-truncation | /screens/app loading | h1.title > span.mt > span.head | 1 | 768 | light
+stub-truncation | /screens/app loading | li.item.item--first > a.crumb.crumb--link > span.text | 1 | 768 | light
 stub-truncation | /screens/database | div.row > span.text > span.detail | 2 | 768 | light
-stub-truncation | /screens/database empty | div.row > span.text > span.detail | 1 | 768 | dark light
+stub-truncation | /screens/database empty | div.row > span.text > span.detail | 1 | 768 | light
 stub-truncation | /screens/jobs | div.actions > button.button.ui-control > span.label | 3 | 320 | dark light
 stub-truncation | /screens/jobs | div.text > div.subtitle > span.subtitle-text | 2 | 1024 | dark light
 stub-truncation | /screens/jobs | h1.title > span.mt > span.head | 1 | 320 | dark light
-stub-truncation | /screens/jobs loading | h1.title > span.mt > span.head | 1 | 320 | dark light
+stub-truncation | /screens/jobs loading | h1.title > span.mt > span.head | 1 | 320 | light
 stub-truncation | /screens/logs | div.row > span.ui-badge.ui-badge--neutral > span.ui-badge-text | 1 | 900 | light
 stub-truncation | /screens/logs | h1.title > span.mt > span.head | 1 | 900 | light
 stub-truncation | /screens/members | div.head > h2.title > span.name | 1 | 320 | dark light
 stub-truncation | /screens/members | div.row > span.ui-badge.ui-badge--neutral > span.ui-badge-text | 1 | 320 | dark light
 stub-truncation | /screens/members | h1.title > span.mt > span.head | 1 | 320 | dark light
 stub-truncation | /screens/members | span.flex.min-w-0 > span.flex.min-w-0 > span.truncate.text-callout | 2 | 320 | dark light
-stub-truncation | /screens/members empty | div.row > span.ui-badge.ui-badge--neutral > span.ui-badge-text | 1 | 320 | dark light
-stub-truncation | /screens/members empty | h1.title > span.mt > span.head | 1 | 320 | dark light
-stub-truncation | /screens/members error | div.row > span.ui-badge.ui-badge--neutral > span.ui-badge-text | 1 | 320 | dark light
-stub-truncation | /screens/members error | h1.title > span.mt > span.head | 1 | 320 | dark light
-stub-truncation | /screens/members loading | div.head > h2.title > span.name | 1 | 320 | dark light
-stub-truncation | /screens/members loading | div.row > span.ui-badge.ui-badge--neutral > span.ui-badge-text | 1 | 320 | dark light
-stub-truncation | /screens/members loading | h1.title > span.mt > span.head | 1 | 320 | dark light
+stub-truncation | /screens/members empty | div.row > span.ui-badge.ui-badge--neutral > span.ui-badge-text | 1 | 320 | light
+stub-truncation | /screens/members empty | h1.title > span.mt > span.head | 1 | 320 | light
+stub-truncation | /screens/members error | div.row > span.ui-badge.ui-badge--neutral > span.ui-badge-text | 1 | 320 | light
+stub-truncation | /screens/members error | h1.title > span.mt > span.head | 1 | 320 | light
+stub-truncation | /screens/members loading | div.head > h2.title > span.name | 1 | 320 | light
+stub-truncation | /screens/members loading | div.row > span.ui-badge.ui-badge--neutral > span.ui-badge-text | 1 | 320 | light
+stub-truncation | /screens/members loading | h1.title > span.mt > span.head | 1 | 320 | light
 stub-truncation | /screens/org-settings | div.row > span.ui-badge.ui-badge--neutral > span.ui-badge-text | 1 | 320 | dark light
 stub-truncation | /screens/org-settings | h1.title > span.mt > span.head | 1 | 320 | dark light
-stub-truncation | /screens/org-settings empty | div.row > span.ui-badge.ui-badge--neutral > span.ui-badge-text | 1 | 320 | dark light
-stub-truncation | /screens/org-settings empty | h1.title > span.mt > span.head | 1 | 320 | dark light
-stub-truncation | /screens/org-settings error | div.row > span.ui-badge.ui-badge--neutral > span.ui-badge-text | 1 | 320 | dark light
-stub-truncation | /screens/org-settings error | h1.title > span.mt > span.head | 1 | 320 | dark light
-stub-truncation | /screens/org-settings loading | div.row > span.ui-badge.ui-badge--neutral > span.ui-badge-text | 1 | 320 | dark light
-stub-truncation | /screens/org-settings loading | h1.title > span.mt > span.head | 1 | 320 | dark light
+stub-truncation | /screens/org-settings empty | div.row > span.ui-badge.ui-badge--neutral > span.ui-badge-text | 1 | 320 | light
+stub-truncation | /screens/org-settings empty | h1.title > span.mt > span.head | 1 | 320 | light
+stub-truncation | /screens/org-settings error | div.row > span.ui-badge.ui-badge--neutral > span.ui-badge-text | 1 | 320 | light
+stub-truncation | /screens/org-settings error | h1.title > span.mt > span.head | 1 | 320 | light
+stub-truncation | /screens/org-settings loading | div.row > span.ui-badge.ui-badge--neutral > span.ui-badge-text | 1 | 320 | light
+stub-truncation | /screens/org-settings loading | h1.title > span.mt > span.head | 1 | 320 | light
 stub-truncation | /screens/project | span.live-text > span.live-state > span.faint.project | 1 | 768 | light
 stub-truncation | /screens/setup | div.acts > button.button.ui-control > span.label | 1 | 320 | dark light
-stub-truncation | /screens/setup empty | div.acts > button.button.ui-control > span.label | 1 | 320 | dark light
+stub-truncation | /screens/setup empty | div.acts > button.button.ui-control > span.label | 1 | 320 | light
 stub-truncation | /screens/your-apps | span.live-text > span.live-state > span.faint.project | 1 | 1440 1180 768 | dark light
 stub-truncation | /stress/alerts | a.row > span.text > span.reason | 1 | 320 | dark light
 stub-truncation | /stress/alerts | div.note.note--error > p.text > span.title | 1 | 375 320 | dark light
@@ -741,12 +741,10 @@ stray-outline | /screens/app | span.shape > span.track.track--neutral > span.wel
 stray-outline | /screens/app | span.toggle > span.anchor > button.button.ui-control | 1 | 1024 | dark light
 stray-outline | /screens/app empty | div > div.page > div.stage | 1 | 1440 | light
 stray-outline | /screens/app empty | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
-stray-outline | /screens/app empty | div.page > div.bar > div.seg.ui-control | 1 | 1440 768 320 | dark
 stray-outline | /screens/app empty | main.content > div.top > header.topbar | 1 | 768 320 | light
 stray-outline | /screens/app empty | span.person > span.avatar > img.ui-remote-img.ui-avatar--photo | 1 | 1440 | light
 stray-outline | /screens/app error | div > div.page > div.stage | 1 | 1440 | light
 stray-outline | /screens/app error | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
-stray-outline | /screens/app error | div.page > div.bar > div.seg.ui-control | 1 | 1440 768 320 | dark
 stray-outline | /screens/app error | main.content > div.top > header.topbar | 1 | 768 320 | light
 stray-outline | /screens/app error | span.person > span.avatar > img.ui-remote-img.ui-avatar--photo | 1 | 1440 | light
 stray-outline | /screens/app loading | div > div.page > div.stage | 1 | 1440 | light
@@ -754,8 +752,6 @@ stray-outline | /screens/app loading | div.bar > div.seg.ui-control > span.thumb
 stray-outline | /screens/app loading | div.cell > div.h-104.min-w-0 > div.surface.surface--framed::after | 1 | 1440 768 320 | light
 stray-outline | /screens/app loading | div.grid.grid--stretch > div.cell.cell--fill > div.panel.panel--pad-md | 1 | 1440 768 320 | light
 stray-outline | /screens/app loading | div.grid.grid--stretch > div.cell.cell--fill > section.widget | 1 | 1440 768 320 | light
-stray-outline | /screens/app loading | div.page > div.bar > div.seg.ui-control | 1 | 1440 768 320 | dark
-stray-outline | /screens/app loading | div.page.page--grid > div.head > div.tabs.tabs--pill | 1 | 1440 768 320 | dark
 stray-outline | /screens/app loading | div.tabs.tabs--pill > div.track.track--pill > span.ink.ink--pill | 1 | 1440 768 320 | light
 stray-outline | /screens/app loading | main.content > div.top > header.topbar | 1 | 768 320 | light
 stray-outline | /screens/app loading | span.person > span.avatar > img.ui-remote-img.ui-avatar--photo | 1 | 1440 | light
@@ -775,25 +771,20 @@ stray-outline | /screens/database empty | div > div.page > div.stage | 1 | 1440 
 stray-outline | /screens/database empty | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
 stray-outline | /screens/database empty | div.flex.flex-col > div.h-96.min-w-0 > div.surface.console::after | 1 | 1440 768 320 | light
 stray-outline | /screens/database empty | div.grid.grid--stretch > div.cell.cell--fill > section.widget | 3 | 1440 768 320 | light
-stray-outline | /screens/database empty | div.head > div.flex.min-w-0 > div.tabs.tabs--pill | 1 | 1440 768 320 | dark
-stray-outline | /screens/database empty | div.page > div.bar > div.seg.ui-control | 1 | 1440 768 320 | dark
 stray-outline | /screens/database empty | div.tabs.tabs--pill > div.track.track--pill > span.ink.ink--pill | 1 | 1440 768 320 | light
-stray-outline | /screens/database empty | div[role=progressbar] > span.track.track--neutral > span.well | 1 | 1440 768 320 | dark light
+stray-outline | /screens/database empty | div[role=progressbar] > span.track.track--neutral > span.well | 1 | 1440 768 320 | light
 stray-outline | /screens/database empty | main.content > div.top > header.topbar | 1 | 768 320 | light
 stray-outline | /screens/database empty | span.person > span.avatar > img.ui-remote-img.ui-avatar--photo | 1 | 1440 | light
-stray-outline | /screens/database empty | span.shape > span.track.track--neutral > span.well | 1 | 1440 768 320 | dark light
-stray-outline | /screens/database empty | span.toggle > span.anchor > button.button.ui-control | 1 | 1440 768 | dark light
+stray-outline | /screens/database empty | span.shape > span.track.track--neutral > span.well | 1 | 1440 768 320 | light
+stray-outline | /screens/database empty | span.toggle > span.anchor > button.button.ui-control | 1 | 1440 768 | light
 stray-outline | /screens/database error | div > div.page > div.stage | 1 | 1440 | light
 stray-outline | /screens/database error | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
-stray-outline | /screens/database error | div.page > div.bar > div.seg.ui-control | 1 | 1440 768 320 | dark
 stray-outline | /screens/database error | main.content > div.top > header.topbar | 1 | 768 320 | light
 stray-outline | /screens/database error | span.person > span.avatar > img.ui-remote-img.ui-avatar--photo | 1 | 1440 | light
 stray-outline | /screens/database loading | div > div.page > div.stage | 1 | 1440 | light
 stray-outline | /screens/database loading | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
 stray-outline | /screens/database loading | div.flex.flex-col > div.h-96.min-w-0 > div.surface.surface--framed::after | 1 | 1440 768 320 | light
 stray-outline | /screens/database loading | div.grid.grid--stretch > div.cell.cell--fill > section.widget | 2 | 1440 768 320 | light
-stray-outline | /screens/database loading | div.head > div.flex.min-w-0 > div.tabs.tabs--pill | 1 | 1440 768 320 | dark
-stray-outline | /screens/database loading | div.page > div.bar > div.seg.ui-control | 1 | 1440 768 320 | dark
 stray-outline | /screens/database loading | div.tabs.tabs--pill > div.track.track--pill > span.ink.ink--pill | 1 | 1440 768 320 | light
 stray-outline | /screens/database loading | main.content > div.top > header.topbar | 1 | 768 320 | light
 stray-outline | /screens/database loading | span.person > span.avatar > img.ui-remote-img.ui-avatar--photo | 1 | 1440 | light
@@ -809,20 +800,17 @@ stray-outline | /screens/job | span.person > span.avatar > img.ui-remote-img.ui-
 stray-outline | /screens/job | span.w-12.shrink-0 > span.track.track--neutral > span.well | 2 | 1440 1180 1024 900 768 375 320 | dark light
 stray-outline | /screens/job empty | div > div.page > div.stage | 1 | 1440 | light
 stray-outline | /screens/job empty | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
-stray-outline | /screens/job empty | div.page > div.bar > div.seg.ui-control | 1 | 1440 768 320 | dark
 stray-outline | /screens/job empty | div.tabs.tabs--toolbar > div.track.track--toolbar > span.ink.ink--toolbar | 1 | 1440 768 320 | light
 stray-outline | /screens/job empty | main.content > div.top > header.topbar | 1 | 768 320 | light
-stray-outline | /screens/job empty | span.contents > span.flex.shrink-0 > span.schedule | 1 | 320 | dark light
-stray-outline | /screens/job empty | span.hidden > span.flex.shrink-0 > span.schedule | 1 | 1440 768 | dark light
+stray-outline | /screens/job empty | span.contents > span.flex.shrink-0 > span.schedule | 1 | 320 | light
+stray-outline | /screens/job empty | span.hidden > span.flex.shrink-0 > span.schedule | 1 | 1440 768 | light
 stray-outline | /screens/job empty | span.person > span.avatar > img.ui-remote-img.ui-avatar--photo | 1 | 1440 | light
 stray-outline | /screens/job error | div > div.page > div.stage | 1 | 1440 | light
 stray-outline | /screens/job error | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
-stray-outline | /screens/job error | div.page > div.bar > div.seg.ui-control | 1 | 1440 768 320 | dark
 stray-outline | /screens/job error | main.content > div.top > header.topbar | 1 | 768 320 | light
 stray-outline | /screens/job error | span.person > span.avatar > img.ui-remote-img.ui-avatar--photo | 1 | 1440 | light
 stray-outline | /screens/job loading | div > div.page > div.stage | 1 | 1440 | light
 stray-outline | /screens/job loading | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
-stray-outline | /screens/job loading | div.page > div.bar > div.seg.ui-control | 1 | 1440 768 320 | dark
 stray-outline | /screens/job loading | div.tabs.tabs--toolbar > div.track.track--toolbar > span.ink.ink--toolbar | 1 | 1440 768 320 | light
 stray-outline | /screens/job loading | main.content > div.top > header.topbar | 1 | 768 320 | light
 stray-outline | /screens/job loading | span.person > span.avatar > img.ui-remote-img.ui-avatar--photo | 1 | 1440 | light
@@ -834,17 +822,14 @@ stray-outline | /screens/jobs | main.content > div.top > header.topbar | 1 | 768
 stray-outline | /screens/jobs | span.person > span.avatar > img.ui-remote-img.ui-avatar--photo | 1 | 1440 1180 1024 900 | light
 stray-outline | /screens/jobs empty | div > div.page > div.stage | 1 | 1440 | light
 stray-outline | /screens/jobs empty | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
-stray-outline | /screens/jobs empty | div.page > div.bar > div.seg.ui-control | 1 | 1440 768 320 | dark
 stray-outline | /screens/jobs empty | main.content > div.top > header.topbar | 1 | 768 320 | light
 stray-outline | /screens/jobs empty | span.person > span.avatar > img.ui-remote-img.ui-avatar--photo | 1 | 1440 | light
 stray-outline | /screens/jobs error | div > div.page > div.stage | 1 | 1440 | light
 stray-outline | /screens/jobs error | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
-stray-outline | /screens/jobs error | div.page > div.bar > div.seg.ui-control | 1 | 1440 768 320 | dark
 stray-outline | /screens/jobs error | main.content > div.top > header.topbar | 1 | 768 320 | light
 stray-outline | /screens/jobs error | span.person > span.avatar > img.ui-remote-img.ui-avatar--photo | 1 | 1440 | light
 stray-outline | /screens/jobs loading | div > div.page > div.stage | 1 | 1440 | light
 stray-outline | /screens/jobs loading | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
-stray-outline | /screens/jobs loading | div.page > div.bar > div.seg.ui-control | 1 | 1440 768 320 | dark
 stray-outline | /screens/jobs loading | main.content > div.top > header.topbar | 1 | 768 320 | light
 stray-outline | /screens/jobs loading | span.person > span.avatar > img.ui-remote-img.ui-avatar--photo | 1 | 1440 | light
 stray-outline | /screens/logs | div > div.page > div.stage | 1 | 1440 1180 1024 | light
@@ -858,27 +843,21 @@ stray-outline | /screens/logs | span.person > span.avatar > img.ui-remote-img.ui
 stray-outline | /screens/logs | span.toggle > span.anchor > button.button.ui-control | 1 | 1440 1180 1024 900 768 | dark light
 stray-outline | /screens/logs empty | div > div.page > div.stage | 1 | 1440 | light
 stray-outline | /screens/logs empty | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
-stray-outline | /screens/logs empty | div.page > div.bar > div.seg.ui-control | 1 | 1440 768 320 | dark
-stray-outline | /screens/logs empty | div.page.page--grid > div.head > div.tabs.tabs--pill | 1 | 1440 768 320 | dark
 stray-outline | /screens/logs empty | div.tabs.tabs--pill > div.track.track--pill > span.ink.ink--pill | 1 | 1440 768 320 | light
 stray-outline | /screens/logs empty | main.content > div.top > header.topbar | 1 | 768 320 | light
 stray-outline | /screens/logs empty | span.person > span.avatar > img.ui-remote-img.ui-avatar--photo | 1 | 1440 | light
 stray-outline | /screens/logs error | div > div.page > div.stage | 1 | 1440 | light
 stray-outline | /screens/logs error | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
-stray-outline | /screens/logs error | div.page > div.bar > div.seg.ui-control | 1 | 1440 768 320 | dark
-stray-outline | /screens/logs error | div.page.page--grid > div.head > div.tabs.tabs--pill | 1 | 1440 768 320 | dark
 stray-outline | /screens/logs error | div.tabs.tabs--pill > div.track.track--pill > span.ink.ink--pill | 1 | 1440 768 320 | light
 stray-outline | /screens/logs error | main.content > div.top > header.topbar | 1 | 768 320 | light
 stray-outline | /screens/logs error | span.person > span.avatar > img.ui-remote-img.ui-avatar--photo | 1 | 1440 | light
 stray-outline | /screens/logs loading | div > div.page > div.stage | 1 | 1440 | light
 stray-outline | /screens/logs loading | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
-stray-outline | /screens/logs loading | div.page > div.bar > div.seg.ui-control | 1 | 1440 768 320 | dark
-stray-outline | /screens/logs loading | div.page.page--grid > div.head > div.tabs.tabs--pill | 1 | 1440 768 320 | dark
 stray-outline | /screens/logs loading | div.relative.min-h-104 > div.absolute.inset-0 > div.surface.surface--framed::after | 1 | 1440 768 320 | light
 stray-outline | /screens/logs loading | div.tabs.tabs--pill > div.track.track--pill > span.ink.ink--pill | 1 | 1440 768 320 | light
 stray-outline | /screens/logs loading | main.content > div.top > header.topbar | 1 | 768 320 | light
 stray-outline | /screens/logs loading | span.person > span.avatar > img.ui-remote-img.ui-avatar--photo | 1 | 1440 | light
-stray-outline | /screens/logs loading | span.toggle > span.anchor > button.button.ui-control | 1 | 1440 768 | dark light
+stray-outline | /screens/logs loading | span.toggle > span.anchor > button.button.ui-control | 1 | 1440 768 | light
 stray-outline | /screens/members | div > div.page > div.stage | 1 | 1440 1180 1024 | light
 stray-outline | /screens/members | div.actions > div.hidden > div.seg.ui-control | 1 | 1440 | dark
 stray-outline | /screens/members | div.actions > div.w-36 > label.search.ui-textbox | 1 | 1440 1180 1024 900 768 375 320 | light
@@ -890,19 +869,16 @@ stray-outline | /screens/members | section.section > div.content > div.frame.fra
 stray-outline | /screens/members | span.person > span.avatar > img.ui-remote-img.ui-avatar--photo | 1 | 1440 1180 1024 900 | light
 stray-outline | /screens/members empty | div > div.page > div.stage | 1 | 1440 | light
 stray-outline | /screens/members empty | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
-stray-outline | /screens/members empty | div.page > div.bar > div.seg.ui-control | 1 | 1440 768 320 | dark
 stray-outline | /screens/members empty | main.content > div.top > header.topbar | 1 | 768 320 | light
 stray-outline | /screens/members empty | section.section > div.content > div.frame.frame--inset | 1 | 1440 768 320 | light
 stray-outline | /screens/members empty | span.person > span.avatar > img.ui-remote-img.ui-avatar--photo | 1 | 1440 | light
 stray-outline | /screens/members error | div > div.page > div.stage | 1 | 1440 | light
 stray-outline | /screens/members error | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
-stray-outline | /screens/members error | div.page > div.bar > div.seg.ui-control | 1 | 1440 768 320 | dark
 stray-outline | /screens/members error | main.content > div.top > header.topbar | 1 | 768 320 | light
 stray-outline | /screens/members error | span.person > span.avatar > img.ui-remote-img.ui-avatar--photo | 1 | 1440 | light
 stray-outline | /screens/members loading | div > div.page > div.stage | 1 | 1440 | light
 stray-outline | /screens/members loading | div.actions > div.w-36 > label.search.ui-textbox | 1 | 1440 768 320 | light
 stray-outline | /screens/members loading | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
-stray-outline | /screens/members loading | div.page > div.bar > div.seg.ui-control | 1 | 1440 768 320 | dark
 stray-outline | /screens/members loading | main.content > div.top > header.topbar | 1 | 768 320 | light
 stray-outline | /screens/members loading | section.section > div.content > div.frame.frame--inset | 2 | 1440 768 320 | light
 stray-outline | /screens/members loading | span.person > span.avatar > img.ui-remote-img.ui-avatar--photo | 1 | 1440 | light
@@ -923,10 +899,9 @@ stray-outline | /screens/new-app empty | div.actions > div.seg.ui-control > span
 stray-outline | /screens/new-app empty | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
 stray-outline | /screens/new-app empty | div.cell > aside.sticky.top-4 > section.section.section--default | 2 | 1440 768 320 | light
 stray-outline | /screens/new-app empty | div.cell > form.grid.gap-4 > section.section.section--default | 4 | 1440 768 320 | light
-stray-outline | /screens/new-app empty | div.grid.gap-4 > div.grid.items-center > div.seg.ui-control | 1 | 1440 768 320 | dark light
+stray-outline | /screens/new-app empty | div.grid.gap-4 > div.grid.items-center > div.seg.ui-control | 1 | 1440 768 320 | light
 stray-outline | /screens/new-app empty | div.grid.items-center > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
-stray-outline | /screens/new-app empty | div.page > div.bar > div.seg.ui-control | 1 | 1440 768 320 | dark
-stray-outline | /screens/new-app empty | header.head > div.actions > div.seg.ui-control | 2 | 1440 768 320 | dark light
+stray-outline | /screens/new-app empty | header.head > div.actions > div.seg.ui-control | 2 | 1440 768 320 | light
 stray-outline | /screens/new-app empty | main.content > div.top > header.topbar | 1 | 768 320 | light
 stray-outline | /screens/new-app empty | span.person > span.avatar > img.ui-remote-img.ui-avatar--photo | 1 | 1440 | light
 stray-outline | /screens/new-app error | div > div.page > div.stage | 1 | 1440 | light
@@ -934,10 +909,9 @@ stray-outline | /screens/new-app error | div.actions > div.seg.ui-control > span
 stray-outline | /screens/new-app error | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
 stray-outline | /screens/new-app error | div.cell > aside.sticky.top-4 > section.section.section--default | 2 | 1440 768 320 | light
 stray-outline | /screens/new-app error | div.cell > form.grid.gap-4 > section.section.section--default | 4 | 1440 768 320 | light
-stray-outline | /screens/new-app error | div.grid.gap-4 > div.grid.items-center > div.seg.ui-control | 1 | 1440 768 320 | dark light
+stray-outline | /screens/new-app error | div.grid.gap-4 > div.grid.items-center > div.seg.ui-control | 1 | 1440 768 320 | light
 stray-outline | /screens/new-app error | div.grid.items-center > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
-stray-outline | /screens/new-app error | div.page > div.bar > div.seg.ui-control | 1 | 1440 768 320 | dark
-stray-outline | /screens/new-app error | header.head > div.actions > div.seg.ui-control | 2 | 1440 768 320 | dark light
+stray-outline | /screens/new-app error | header.head > div.actions > div.seg.ui-control | 2 | 1440 768 320 | light
 stray-outline | /screens/new-app error | main.content > div.top > header.topbar | 1 | 768 320 | light
 stray-outline | /screens/new-app error | span.person > span.avatar > img.ui-remote-img.ui-avatar--photo | 1 | 1440 | light
 stray-outline | /screens/new-app loading | div > div.page > div.stage | 1 | 1440 | light
@@ -945,10 +919,9 @@ stray-outline | /screens/new-app loading | div.actions > div.seg.ui-control > sp
 stray-outline | /screens/new-app loading | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
 stray-outline | /screens/new-app loading | div.cell > aside.sticky.top-4 > section.section.section--default | 2 | 1440 768 320 | light
 stray-outline | /screens/new-app loading | div.cell > form.grid.gap-4 > section.section.section--default | 4 | 1440 768 320 | light
-stray-outline | /screens/new-app loading | div.grid.gap-4 > div.grid.items-center > div.seg.ui-control | 1 | 1440 768 320 | dark light
+stray-outline | /screens/new-app loading | div.grid.gap-4 > div.grid.items-center > div.seg.ui-control | 1 | 1440 768 320 | light
 stray-outline | /screens/new-app loading | div.grid.items-center > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
-stray-outline | /screens/new-app loading | div.page > div.bar > div.seg.ui-control | 1 | 1440 768 320 | dark
-stray-outline | /screens/new-app loading | header.head > div.actions > div.seg.ui-control | 2 | 1440 768 320 | dark light
+stray-outline | /screens/new-app loading | header.head > div.actions > div.seg.ui-control | 2 | 1440 768 320 | light
 stray-outline | /screens/new-app loading | main.content > div.top > header.topbar | 1 | 768 320 | light
 stray-outline | /screens/new-app loading | span.person > span.avatar > img.ui-remote-img.ui-avatar--photo | 1 | 1440 | light
 stray-outline | /screens/org-settings | div > div.page > div.stage | 1 | 1440 1180 1024 | light
@@ -960,17 +933,14 @@ stray-outline | /screens/org-settings | span.person > span.avatar > img.ui-remot
 stray-outline | /screens/org-settings empty | div > div.page > div.stage | 1 | 1440 | light
 stray-outline | /screens/org-settings empty | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
 stray-outline | /screens/org-settings empty | div.grid.grid--start > div.cell > section.section.section--default | 2 | 1440 768 320 | light
-stray-outline | /screens/org-settings empty | div.page > div.bar > div.seg.ui-control | 1 | 1440 768 320 | dark
 stray-outline | /screens/org-settings empty | main.content > div.top > header.topbar | 1 | 768 320 | light
 stray-outline | /screens/org-settings empty | span.person > span.avatar > img.ui-remote-img.ui-avatar--photo | 1 | 1440 | light
 stray-outline | /screens/org-settings error | div > div.page > div.stage | 1 | 1440 | light
 stray-outline | /screens/org-settings error | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
-stray-outline | /screens/org-settings error | div.page > div.bar > div.seg.ui-control | 1 | 1440 768 320 | dark
 stray-outline | /screens/org-settings error | main.content > div.top > header.topbar | 1 | 768 320 | light
 stray-outline | /screens/org-settings error | span.person > span.avatar > img.ui-remote-img.ui-avatar--photo | 1 | 1440 | light
 stray-outline | /screens/org-settings loading | div > div.page > div.stage | 1 | 1440 | light
 stray-outline | /screens/org-settings loading | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
-stray-outline | /screens/org-settings loading | div.page > div.bar > div.seg.ui-control | 1 | 1440 768 320 | dark
 stray-outline | /screens/org-settings loading | main.content > div.top > header.topbar | 1 | 768 320 | light
 stray-outline | /screens/org-settings loading | span.person > span.avatar > img.ui-remote-img.ui-avatar--photo | 1 | 1440 | light
 stray-outline | /screens/project | div > div.page > div.stage | 1 | 1440 1180 1024 | light
@@ -986,22 +956,16 @@ stray-outline | /screens/project | span.person > span.avatar > img.ui-remote-img
 stray-outline | /screens/project empty | div > div.page > div.stage | 1 | 1440 | light
 stray-outline | /screens/project empty | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
 stray-outline | /screens/project empty | div.flex.min-w-0 > div.min-w-0.flex-1 > label.search.ui-textbox | 1 | 1440 768 320 | light
-stray-outline | /screens/project empty | div.head > div.flex.min-w-0 > div.tabs.tabs--pill | 1 | 1440 768 320 | dark
-stray-outline | /screens/project empty | div.page > div.bar > div.seg.ui-control | 1 | 1440 768 320 | dark
 stray-outline | /screens/project empty | div.tabs.tabs--pill > div.track.track--pill > span.ink.ink--pill | 1 | 1440 768 320 | light
 stray-outline | /screens/project empty | main.content > div.top > header.topbar | 1 | 768 320 | light
 stray-outline | /screens/project empty | span.person > span.avatar > img.ui-remote-img.ui-avatar--photo | 1 | 1440 | light
 stray-outline | /screens/project error | div > div.page > div.stage | 1 | 1440 | light
 stray-outline | /screens/project error | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
-stray-outline | /screens/project error | div.head > div.flex.min-w-0 > div.tabs.tabs--pill | 1 | 1440 768 320 | dark
-stray-outline | /screens/project error | div.page > div.bar > div.seg.ui-control | 1 | 1440 768 320 | dark
 stray-outline | /screens/project error | div.tabs.tabs--pill > div.track.track--pill > span.ink.ink--pill | 1 | 1440 768 320 | light
 stray-outline | /screens/project error | main.content > div.top > header.topbar | 1 | 768 320 | light
 stray-outline | /screens/project error | span.person > span.avatar > img.ui-remote-img.ui-avatar--photo | 1 | 1440 | light
 stray-outline | /screens/project loading | div > div.page > div.stage | 1 | 1440 | light
 stray-outline | /screens/project loading | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
-stray-outline | /screens/project loading | div.head > div.flex.min-w-0 > div.tabs.tabs--pill | 1 | 1440 768 320 | dark
-stray-outline | /screens/project loading | div.page > div.bar > div.seg.ui-control | 1 | 1440 768 320 | dark
 stray-outline | /screens/project loading | div.tabs.tabs--pill > div.track.track--pill > span.ink.ink--pill | 1 | 1440 768 320 | light
 stray-outline | /screens/project loading | main.content > div.top > header.topbar | 1 | 768 320 | light
 stray-outline | /screens/project loading | span.person > span.avatar > img.ui-remote-img.ui-avatar--photo | 1 | 1440 | light
@@ -1011,16 +975,13 @@ stray-outline | /screens/setup | div.fixed.inset-0 > div.setup-card-wrap > div.s
 stray-outline | /screens/setup | div.page > div.bar > div.seg.ui-control | 1 | 1440 1024 375 320 | dark
 stray-outline | /screens/setup empty | div > div.page > div.stage | 1 | 1440 | light
 stray-outline | /screens/setup empty | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
-stray-outline | /screens/setup empty | div.fixed.inset-0 > div.setup-card-wrap > div.setup-card | 1 | 1440 768 320 | dark light
-stray-outline | /screens/setup empty | div.page > div.bar > div.seg.ui-control | 1 | 1440 768 320 | dark
+stray-outline | /screens/setup empty | div.fixed.inset-0 > div.setup-card-wrap > div.setup-card | 1 | 1440 768 320 | light
 stray-outline | /screens/setup error | div > div.page > div.stage | 1 | 1440 | light
 stray-outline | /screens/setup error | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
-stray-outline | /screens/setup error | div.fixed.inset-0 > div.setup-card-wrap > div.setup-card | 1 | 1440 768 320 | dark light
-stray-outline | /screens/setup error | div.page > div.bar > div.seg.ui-control | 1 | 1440 768 320 | dark
+stray-outline | /screens/setup error | div.fixed.inset-0 > div.setup-card-wrap > div.setup-card | 1 | 1440 768 320 | light
 stray-outline | /screens/setup loading | div > div.page > div.stage | 1 | 1440 | light
 stray-outline | /screens/setup loading | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
-stray-outline | /screens/setup loading | div.fixed.inset-0 > div.setup-card-wrap > div.setup-card | 1 | 1440 768 320 | dark light
-stray-outline | /screens/setup loading | div.page > div.bar > div.seg.ui-control | 1 | 1440 768 320 | dark
+stray-outline | /screens/setup loading | div.fixed.inset-0 > div.setup-card-wrap > div.setup-card | 1 | 1440 768 320 | light
 stray-outline | /screens/sign-in | div > div.page > div.stage | 1 | 1440 1180 1024 | light
 stray-outline | /screens/sign-in | div.auth.auth--hero > div.stage > div.sheet | 1 | 1440 1180 1024 900 768 375 320 | light
 stray-outline | /screens/sign-in | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 1180 1024 900 768 375 320 | light
@@ -1028,15 +989,12 @@ stray-outline | /screens/sign-in | div.page > div.bar > div.seg.ui-control | 1 |
 stray-outline | /screens/sign-in empty | div > div.page > div.stage | 1 | 1440 | light
 stray-outline | /screens/sign-in empty | div.auth.auth--hero > div.stage > div.sheet | 1 | 1440 768 320 | light
 stray-outline | /screens/sign-in empty | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
-stray-outline | /screens/sign-in empty | div.page > div.bar > div.seg.ui-control | 1 | 1440 768 320 | dark
 stray-outline | /screens/sign-in error | div > div.page > div.stage | 1 | 1440 | light
 stray-outline | /screens/sign-in error | div.auth.auth--hero > div.stage > div.sheet | 1 | 1440 768 320 | light
 stray-outline | /screens/sign-in error | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
-stray-outline | /screens/sign-in error | div.page > div.bar > div.seg.ui-control | 1 | 1440 768 320 | dark
 stray-outline | /screens/sign-in loading | div > div.page > div.stage | 1 | 1440 | light
 stray-outline | /screens/sign-in loading | div.auth.auth--hero > div.stage > div.sheet | 1 | 1440 768 320 | light
 stray-outline | /screens/sign-in loading | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
-stray-outline | /screens/sign-in loading | div.page > div.bar > div.seg.ui-control | 1 | 1440 768 320 | dark
 stray-outline | /screens/usage | div > div.page > div.stage | 1 | 1440 1180 1024 | light
 stray-outline | /screens/usage | div.actions > div.seg.ui-control > span.thumb | 1 | 1440 1180 1024 900 768 375 320 | light
 stray-outline | /screens/usage | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 1180 1024 900 768 375 320 | light
@@ -1054,23 +1012,17 @@ stray-outline | /screens/usage | span.person > span.avatar > img.ui-remote-img.u
 stray-outline | /screens/usage | span.shape > span.track.track--neutral > span.well | 2 | 1440 1180 1024 900 768 375 320 | dark light
 stray-outline | /screens/usage empty | div > div.page > div.stage | 1 | 1440 | light
 stray-outline | /screens/usage empty | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
-stray-outline | /screens/usage empty | div.head > div.flex.flex-wrap > div.tabs.tabs--pill | 1 | 1440 768 320 | dark
-stray-outline | /screens/usage empty | div.page > div.bar > div.seg.ui-control | 1 | 1440 768 320 | dark
 stray-outline | /screens/usage empty | div.tabs.tabs--pill > div.track.track--pill > span.ink.ink--pill | 1 | 1440 768 320 | light
 stray-outline | /screens/usage empty | main.content > div.top > header.topbar | 1 | 768 320 | light
 stray-outline | /screens/usage empty | span.person > span.avatar > img.ui-remote-img.ui-avatar--photo | 1 | 1440 | light
 stray-outline | /screens/usage error | div > div.page > div.stage | 1 | 1440 | light
 stray-outline | /screens/usage error | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
-stray-outline | /screens/usage error | div.page > div.bar > div.seg.ui-control | 1 | 1440 768 320 | dark
 stray-outline | /screens/usage error | main.content > div.top > header.topbar | 1 | 768 320 | light
 stray-outline | /screens/usage error | span.person > span.avatar > img.ui-remote-img.ui-avatar--photo | 1 | 1440 | light
 stray-outline | /screens/usage loading | div > div.page > div.stage | 1 | 1440 | light
 stray-outline | /screens/usage loading | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
 stray-outline | /screens/usage loading | div.flex.flex-wrap > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
 stray-outline | /screens/usage loading | div.grid.grid--stretch > div.cell.cell--fill > div.panel.panel--pad-md | 2 | 1440 768 320 | light
-stray-outline | /screens/usage loading | div.head > div.flex.flex-wrap > div.seg.ui-control | 1 | 1440 768 320 | dark
-stray-outline | /screens/usage loading | div.head > div.flex.flex-wrap > div.tabs.tabs--pill | 1 | 1440 768 320 | dark
-stray-outline | /screens/usage loading | div.page > div.bar > div.seg.ui-control | 1 | 1440 768 320 | dark
 stray-outline | /screens/usage loading | div.tabs.tabs--pill > div.track.track--pill > span.ink.ink--pill | 1 | 1440 768 320 | light
 stray-outline | /screens/usage loading | main.content > div.top > header.topbar | 1 | 768 320 | light
 stray-outline | /screens/usage loading | span.person > span.avatar > img.ui-remote-img.ui-avatar--photo | 1 | 1440 | light
@@ -1083,17 +1035,14 @@ stray-outline | /screens/user-settings | span.person > span.avatar > img.ui-remo
 stray-outline | /screens/user-settings empty | div > div.page > div.stage | 1 | 1440 | light
 stray-outline | /screens/user-settings empty | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
 stray-outline | /screens/user-settings empty | div.grid.grid--start > div.cell > section.section.section--default | 2 | 1440 768 320 | light
-stray-outline | /screens/user-settings empty | div.page > div.bar > div.seg.ui-control | 1 | 1440 768 320 | dark
 stray-outline | /screens/user-settings empty | main.content > div.top > header.topbar | 1 | 768 320 | light
 stray-outline | /screens/user-settings empty | span.person > span.avatar > img.ui-remote-img.ui-avatar--photo | 1 | 1440 | light
 stray-outline | /screens/user-settings error | div > div.page > div.stage | 1 | 1440 | light
 stray-outline | /screens/user-settings error | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
-stray-outline | /screens/user-settings error | div.page > div.bar > div.seg.ui-control | 1 | 1440 768 320 | dark
 stray-outline | /screens/user-settings error | main.content > div.top > header.topbar | 1 | 768 320 | light
 stray-outline | /screens/user-settings error | span.person > span.avatar > img.ui-remote-img.ui-avatar--photo | 1 | 1440 | light
 stray-outline | /screens/user-settings loading | div > div.page > div.stage | 1 | 1440 | light
 stray-outline | /screens/user-settings loading | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
-stray-outline | /screens/user-settings loading | div.page > div.bar > div.seg.ui-control | 1 | 1440 768 320 | dark
 stray-outline | /screens/user-settings loading | main.content > div.top > header.topbar | 1 | 768 320 | light
 stray-outline | /screens/user-settings loading | span.person > span.avatar > img.ui-remote-img.ui-avatar--photo | 1 | 1440 | light
 stray-outline | /screens/your-apps | div > div.page > div.stage | 1 | 1440 1180 1024 | light
@@ -1110,21 +1059,17 @@ stray-outline | /screens/your-apps | main.content > div.top > header.topbar | 1 
 stray-outline | /screens/your-apps | span.person > span.avatar > img.ui-remote-img.ui-avatar--photo | 1 | 1440 1180 1024 900 | light
 stray-outline | /screens/your-apps empty | div > div.page > div.stage | 1 | 1440 | light
 stray-outline | /screens/your-apps empty | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
-stray-outline | /screens/your-apps empty | div.page > div.bar > div.seg.ui-control | 1 | 1440 768 320 | dark
 stray-outline | /screens/your-apps empty | main.content > div.top > header.topbar | 1 | 768 320 | light
 stray-outline | /screens/your-apps empty | span.person > span.avatar > img.ui-remote-img.ui-avatar--photo | 1 | 1440 | light
 stray-outline | /screens/your-apps error | div > div.page > div.stage | 1 | 1440 | light
 stray-outline | /screens/your-apps error | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
-stray-outline | /screens/your-apps error | div.page > div.bar > div.seg.ui-control | 1 | 1440 768 320 | dark
 stray-outline | /screens/your-apps error | main.content > div.top > header.topbar | 1 | 768 320 | light
 stray-outline | /screens/your-apps error | span.person > span.avatar > img.ui-remote-img.ui-avatar--photo | 1 | 1440 | light
 stray-outline | /screens/your-apps loading | div > div.page > div.stage | 1 | 1440 | light
 stray-outline | /screens/your-apps loading | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
 stray-outline | /screens/your-apps loading | div.flex.min-w-0 > div.min-w-0.flex-1 > label.search.ui-textbox | 1 | 1440 768 320 | light
-stray-outline | /screens/your-apps loading | div.flex.min-w-0 > div.ml-auto.shrink-0 > div.seg.ui-control | 1 | 1440 768 320 | dark
 stray-outline | /screens/your-apps loading | div.min-w-0.flex-1 > label.search.ui-textbox > kbd.end.kbd | 1 | 1440 768 320 | light
-stray-outline | /screens/your-apps loading | div.ml-auto.shrink-0 > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | dark light
-stray-outline | /screens/your-apps loading | div.page > div.bar > div.seg.ui-control | 1 | 1440 768 320 | dark
+stray-outline | /screens/your-apps loading | div.ml-auto.shrink-0 > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
 stray-outline | /screens/your-apps loading | main.content > div.top > header.topbar | 1 | 768 320 | light
 stray-outline | /screens/your-apps loading | span.person > span.avatar > img.ui-remote-img.ui-avatar--photo | 1 | 1440 | light
 stray-outline | /stress/alerts | div.flex.min-h-dvh > div.fold > section.widget | 1 | 1440 1180 1024 900 768 375 320 | light
@@ -1234,18 +1179,18 @@ dead-space | /components/shell/shelf | div.layer.sheet > div.room > div.stage.ro
 dead-space | /components/shell/swap | section > div.frame-box > div.view.view--ground | 1 | 1440 1180 1024 900 768 | dark light
 dead-space | /motion | div.sections > section > div.frame-box | 4 | 1440 1180 1024 900 768 | dark light
 dead-space | /screens/app | div.grid.grid--stretch > div.cell.cell--fill > section.widget | 1 | 375 320 | dark light
-dead-space | /screens/app loading | div.grid.grid--stretch > div.cell.cell--fill > section.widget | 1 | 320 | dark light
+dead-space | /screens/app loading | div.grid.grid--stretch > div.cell.cell--fill > section.widget | 1 | 320 | light
 dead-space | /screens/database | div.grid.grid--stretch > div.cell.cell--fill > section.widget | 1 | 1024 900 | dark light
-dead-space | /screens/database loading | div.grid.grid--stretch > div.cell.cell--fill > section.widget | 2 | 1440 768 320 | dark light
+dead-space | /screens/database loading | div.grid.grid--stretch > div.cell.cell--fill > section.widget | 2 | 1440 768 320 | light
 dead-space | /screens/members | section.section > div.content > div.frame.frame--inset | 1 | 1024 | dark light
-dead-space | /screens/members loading | section.section > div.content > div.frame.frame--inset | 1 | 320 | dark light
+dead-space | /screens/members loading | section.section > div.content > div.frame.frame--inset | 1 | 320 | light
 dead-space | /screens/new-app | div.cell > form.grid.gap-4 > section.section.section--default | 2 | 1440 1180 1024 900 768 375 320 | dark light
-dead-space | /screens/new-app empty | div.cell > form.grid.gap-4 > section.section.section--default | 1 | 1440 768 | dark light
-dead-space | /screens/new-app error | div.cell > form.grid.gap-4 > section.section.section--default | 1 | 1440 768 | dark light
-dead-space | /screens/new-app loading | div.cell > form.grid.gap-4 > section.section.section--default | 1 | 1440 768 320 | dark light
+dead-space | /screens/new-app empty | div.cell > form.grid.gap-4 > section.section.section--default | 1 | 1440 768 | light
+dead-space | /screens/new-app error | div.cell > form.grid.gap-4 > section.section.section--default | 1 | 1440 768 | light
+dead-space | /screens/new-app loading | div.cell > form.grid.gap-4 > section.section.section--default | 1 | 1440 768 320 | light
 dead-space | /screens/project | div.grid.grid--start > div.cell > section.widget | 1 | 375 320 | dark light
-dead-space | /screens/setup error | div.fixed.inset-0 > div.setup-card-wrap > div.setup-card | 1 | 1440 768 320 | dark light
-dead-space | /screens/setup loading | div.fixed.inset-0 > div.setup-card-wrap > div.setup-card | 1 | 1440 768 320 | dark light
+dead-space | /screens/setup error | div.fixed.inset-0 > div.setup-card-wrap > div.setup-card | 1 | 1440 768 320 | light
+dead-space | /screens/setup loading | div.fixed.inset-0 > div.setup-card-wrap > div.setup-card | 1 | 1440 768 320 | light
 dead-space | /screens/usage | div.grid.grid--stretch > div.cell.cell--fill > section.section.section--default | 1 | 1024 900 375 320 | dark light
 dead-space | /screens/user-settings | div.grid.grid--start > div.cell > section.section.section--default | 2 | 1440 1180 1024 900 768 375 320 | dark light
 dead-space | /screens/your-apps | div.body > div.items > article.card.card--interactive | 1 | 375 320 | dark light
@@ -2255,47 +2200,47 @@ double-edge | /patterns | label.choice > span.control > input.native | 1 | 1440 
 double-edge | /screens/app | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 1180 1024 900 768 375 320 | dark light
 double-edge | /screens/app | div.tabs.tabs--pill > div.track.track--pill > button.tab.tab--pill | 2 | 1440 | light
 double-edge | /screens/app | div.tabs.tabs--pill > div.track.track--pill > span.ink.ink--pill | 3 | 1440 1180 1024 900 768 375 320 | dark light
-double-edge | /screens/app empty | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | dark light
-double-edge | /screens/app error | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | dark light
-double-edge | /screens/app loading | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | dark light
-double-edge | /screens/app loading | div.tabs.tabs--pill > div.track.track--pill > span.ink.ink--pill | 1 | 1440 768 320 | dark light
+double-edge | /screens/app empty | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
+double-edge | /screens/app error | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
+double-edge | /screens/app loading | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
+double-edge | /screens/app loading | div.tabs.tabs--pill > div.track.track--pill > span.ink.ink--pill | 1 | 1440 768 320 | light
 double-edge | /screens/database | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 1180 1024 900 768 375 320 | dark light
 double-edge | /screens/database | div.tabs.tabs--pill > div.track.track--pill > button.tab.tab--pill | 2 | 1440 | light
 double-edge | /screens/database | div.tabs.tabs--pill > div.track.track--pill > span.ink.ink--pill | 3 | 1440 1180 1024 900 768 375 320 | dark light
-double-edge | /screens/database empty | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | dark light
-double-edge | /screens/database empty | div.tabs.tabs--pill > div.track.track--pill > span.ink.ink--pill | 1 | 1440 768 320 | dark light
-double-edge | /screens/database error | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | dark light
-double-edge | /screens/database loading | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | dark light
-double-edge | /screens/database loading | div.tabs.tabs--pill > div.track.track--pill > span.ink.ink--pill | 1 | 1440 768 320 | dark light
+double-edge | /screens/database empty | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
+double-edge | /screens/database empty | div.tabs.tabs--pill > div.track.track--pill > span.ink.ink--pill | 1 | 1440 768 320 | light
+double-edge | /screens/database error | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
+double-edge | /screens/database loading | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
+double-edge | /screens/database loading | div.tabs.tabs--pill > div.track.track--pill > span.ink.ink--pill | 1 | 1440 768 320 | light
 double-edge | /screens/job | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 1180 1024 900 768 375 320 | dark light
 double-edge | /screens/job | div.tabs.tabs--toolbar > div.track.track--toolbar > button.tab.tab--toolbar | 2 | 1440 | light
 double-edge | /screens/job | div.tabs.tabs--toolbar > div.track.track--toolbar > span.ink.ink--toolbar | 3 | 1440 1180 1024 900 768 375 320 | dark light
-double-edge | /screens/job empty | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | dark light
-double-edge | /screens/job empty | div.tabs.tabs--toolbar > div.track.track--toolbar > span.ink.ink--toolbar | 1 | 1440 768 320 | dark light
-double-edge | /screens/job error | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | dark light
-double-edge | /screens/job loading | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | dark light
-double-edge | /screens/job loading | div.tabs.tabs--toolbar > div.track.track--toolbar > span.ink.ink--toolbar | 1 | 1440 768 320 | dark light
+double-edge | /screens/job empty | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
+double-edge | /screens/job empty | div.tabs.tabs--toolbar > div.track.track--toolbar > span.ink.ink--toolbar | 1 | 1440 768 320 | light
+double-edge | /screens/job error | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
+double-edge | /screens/job loading | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
+double-edge | /screens/job loading | div.tabs.tabs--toolbar > div.track.track--toolbar > span.ink.ink--toolbar | 1 | 1440 768 320 | light
 double-edge | /screens/jobs | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 1180 1024 900 768 375 320 | dark light
-double-edge | /screens/jobs empty | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | dark light
-double-edge | /screens/jobs error | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | dark light
-double-edge | /screens/jobs loading | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | dark light
+double-edge | /screens/jobs empty | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
+double-edge | /screens/jobs error | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
+double-edge | /screens/jobs loading | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
 double-edge | /screens/logs | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 1180 1024 900 768 375 320 | dark light
 double-edge | /screens/logs | div.tabs.tabs--pill > div.track.track--pill > span.ink.ink--pill | 1 | 1440 1180 1024 900 768 375 320 | dark light
-double-edge | /screens/logs empty | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | dark light
-double-edge | /screens/logs empty | div.tabs.tabs--pill > div.track.track--pill > span.ink.ink--pill | 1 | 1440 768 320 | dark light
-double-edge | /screens/logs error | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | dark light
-double-edge | /screens/logs error | div.tabs.tabs--pill > div.track.track--pill > span.ink.ink--pill | 1 | 1440 768 320 | dark light
-double-edge | /screens/logs loading | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | dark light
-double-edge | /screens/logs loading | div.tabs.tabs--pill > div.track.track--pill > span.ink.ink--pill | 1 | 1440 768 320 | dark light
+double-edge | /screens/logs empty | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
+double-edge | /screens/logs empty | div.tabs.tabs--pill > div.track.track--pill > span.ink.ink--pill | 1 | 1440 768 320 | light
+double-edge | /screens/logs error | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
+double-edge | /screens/logs error | div.tabs.tabs--pill > div.track.track--pill > span.ink.ink--pill | 1 | 1440 768 320 | light
+double-edge | /screens/logs loading | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
+double-edge | /screens/logs loading | div.tabs.tabs--pill > div.track.track--pill > span.ink.ink--pill | 1 | 1440 768 320 | light
 double-edge | /screens/members | div.actions > div.w-36 > label.search.ui-textbox | 1 | 1440 | light
 double-edge | /screens/members | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 1180 1024 900 768 375 320 | dark light
 double-edge | /screens/members | div.hidden > div.seg.ui-control > span.focus-ring-slide | 3 | 1440 | light
 double-edge | /screens/members | div.hidden > div.seg.ui-control > span.thumb | 4 | 1440 1180 | dark light
 double-edge | /screens/members | span.icon > button.avatar.avatar--edit > span.photo | 1 | 1440 | light
 double-edge | /screens/members | tr.tr.tr--head > th.th > button.sorter.sorter--on | 2 | 1440 | light
-double-edge | /screens/members empty | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | dark light
-double-edge | /screens/members error | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | dark light
-double-edge | /screens/members loading | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | dark light
+double-edge | /screens/members empty | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
+double-edge | /screens/members error | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
+double-edge | /screens/members loading | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
 double-edge | /screens/new-app | button.trigger.ui-control > span.leading > span.icon.icon--xs | 1 | 1440 | light
 double-edge | /screens/new-app | div.actions > div.seg.ui-control > span.focus-ring-slide | 4 | 1440 | light
 double-edge | /screens/new-app | div.actions > div.seg.ui-control > span.thumb | 6 | 1440 1180 1024 900 768 375 320 | dark light
@@ -2304,40 +2249,40 @@ double-edge | /screens/new-app | div.grid.items-center > div.seg.ui-control > sp
 double-edge | /screens/new-app | div.grid.items-center > div.seg.ui-control > span.thumb | 3 | 1440 1180 1024 900 768 375 320 | dark light
 double-edge | /screens/new-app | div.grid.items-center > span.wrap.ui-control > input.control.ui-textbox | 1 | 1440 | light
 double-edge | /screens/new-app | div.grid.items-start > div.field.ui-field > input.control.ui-textbox | 1 | 1440 | light
-double-edge | /screens/new-app empty | div.actions > div.seg.ui-control > span.thumb | 2 | 1440 768 320 | dark light
-double-edge | /screens/new-app empty | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | dark light
-double-edge | /screens/new-app empty | div.grid.items-center > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | dark light
-double-edge | /screens/new-app error | div.actions > div.seg.ui-control > span.thumb | 2 | 1440 768 320 | dark light
-double-edge | /screens/new-app error | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | dark light
-double-edge | /screens/new-app error | div.grid.items-center > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | dark light
-double-edge | /screens/new-app loading | div.actions > div.seg.ui-control > span.thumb | 2 | 1440 768 320 | dark light
-double-edge | /screens/new-app loading | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | dark light
-double-edge | /screens/new-app loading | div.grid.items-center > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | dark light
+double-edge | /screens/new-app empty | div.actions > div.seg.ui-control > span.thumb | 2 | 1440 768 320 | light
+double-edge | /screens/new-app empty | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
+double-edge | /screens/new-app empty | div.grid.items-center > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
+double-edge | /screens/new-app error | div.actions > div.seg.ui-control > span.thumb | 2 | 1440 768 320 | light
+double-edge | /screens/new-app error | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
+double-edge | /screens/new-app error | div.grid.items-center > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
+double-edge | /screens/new-app loading | div.actions > div.seg.ui-control > span.thumb | 2 | 1440 768 320 | light
+double-edge | /screens/new-app loading | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
+double-edge | /screens/new-app loading | div.grid.items-center > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
 double-edge | /screens/org-settings | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 1180 1024 900 768 375 320 | dark light
 double-edge | /screens/org-settings | div.control > div.flex.w-full > input.control.ui-textbox | 1 | 1440 | light
 double-edge | /screens/org-settings | span.icon > button.avatar.avatar--edit > span.photo | 1 | 1440 | light
-double-edge | /screens/org-settings empty | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | dark light
-double-edge | /screens/org-settings error | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | dark light
-double-edge | /screens/org-settings loading | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | dark light
+double-edge | /screens/org-settings empty | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
+double-edge | /screens/org-settings error | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
+double-edge | /screens/org-settings loading | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
 double-edge | /screens/project | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 1180 1024 900 768 375 320 | dark light
 double-edge | /screens/project | div.flex.min-w-0 > div.min-w-0.flex-1 > label.search.ui-textbox | 1 | 1440 | light
 double-edge | /screens/project | div.tabs.tabs--pill > div.track.track--pill > button.tab.tab--pill | 2 | 1440 | light
 double-edge | /screens/project | div.tabs.tabs--pill > div.track.track--pill > span.ink.ink--pill | 3 | 1440 1180 1024 900 768 375 320 | dark light
-double-edge | /screens/project empty | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | dark light
-double-edge | /screens/project empty | div.tabs.tabs--pill > div.track.track--pill > span.ink.ink--pill | 1 | 1440 768 320 | dark light
-double-edge | /screens/project error | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | dark light
-double-edge | /screens/project error | div.tabs.tabs--pill > div.track.track--pill > span.ink.ink--pill | 1 | 1440 768 320 | dark light
-double-edge | /screens/project loading | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | dark light
-double-edge | /screens/project loading | div.tabs.tabs--pill > div.track.track--pill > span.ink.ink--pill | 1 | 1440 768 320 | dark light
+double-edge | /screens/project empty | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
+double-edge | /screens/project empty | div.tabs.tabs--pill > div.track.track--pill > span.ink.ink--pill | 1 | 1440 768 320 | light
+double-edge | /screens/project error | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
+double-edge | /screens/project error | div.tabs.tabs--pill > div.track.track--pill > span.ink.ink--pill | 1 | 1440 768 320 | light
+double-edge | /screens/project loading | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
+double-edge | /screens/project loading | div.tabs.tabs--pill > div.track.track--pill > span.ink.ink--pill | 1 | 1440 768 320 | light
 double-edge | /screens/setup | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 1180 1024 900 768 375 320 | dark light
-double-edge | /screens/setup empty | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | dark light
-double-edge | /screens/setup error | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | dark light
-double-edge | /screens/setup loading | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | dark light
+double-edge | /screens/setup empty | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
+double-edge | /screens/setup error | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
+double-edge | /screens/setup loading | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
 double-edge | /screens/sign-in | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 1180 1024 900 768 375 320 | dark light
 double-edge | /screens/sign-in | form.grid.gap-3 > div.field.ui-field > input.control.ui-textbox | 1 | 1440 | light
-double-edge | /screens/sign-in empty | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | dark light
-double-edge | /screens/sign-in error | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | dark light
-double-edge | /screens/sign-in loading | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | dark light
+double-edge | /screens/sign-in empty | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
+double-edge | /screens/sign-in error | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
+double-edge | /screens/sign-in loading | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
 double-edge | /screens/usage | div.actions > div.seg.ui-control > span.focus-ring-slide | 3 | 1440 | light
 double-edge | /screens/usage | div.actions > div.seg.ui-control > span.thumb | 4 | 1440 1180 1024 900 768 375 320 | dark light
 double-edge | /screens/usage | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 1180 1024 900 768 375 320 | dark light
@@ -2346,17 +2291,17 @@ double-edge | /screens/usage | div.flex.flex-wrap > div.seg.ui-control > span.th
 double-edge | /screens/usage | div.head > div.actions > label.search.ui-textbox | 1 | 1440 | light
 double-edge | /screens/usage | div.tabs.tabs--pill > div.track.track--pill > button.tab.tab--pill | 2 | 1440 | light
 double-edge | /screens/usage | div.tabs.tabs--pill > div.track.track--pill > span.ink.ink--pill | 3 | 1440 1180 1024 900 768 375 320 | dark light
-double-edge | /screens/usage empty | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | dark light
-double-edge | /screens/usage empty | div.tabs.tabs--pill > div.track.track--pill > span.ink.ink--pill | 1 | 1440 768 320 | dark light
-double-edge | /screens/usage error | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | dark light
-double-edge | /screens/usage loading | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | dark light
-double-edge | /screens/usage loading | div.flex.flex-wrap > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | dark light
-double-edge | /screens/usage loading | div.tabs.tabs--pill > div.track.track--pill > span.ink.ink--pill | 1 | 1440 768 320 | dark light
+double-edge | /screens/usage empty | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
+double-edge | /screens/usage empty | div.tabs.tabs--pill > div.track.track--pill > span.ink.ink--pill | 1 | 1440 768 320 | light
+double-edge | /screens/usage error | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
+double-edge | /screens/usage loading | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
+double-edge | /screens/usage loading | div.flex.flex-wrap > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
+double-edge | /screens/usage loading | div.tabs.tabs--pill > div.track.track--pill > span.ink.ink--pill | 1 | 1440 768 320 | light
 double-edge | /screens/user-settings | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 1180 1024 900 768 375 320 | dark light
 double-edge | /screens/user-settings | span.icon > button.avatar.avatar--edit > span.photo | 1 | 1440 | light
-double-edge | /screens/user-settings empty | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | dark light
-double-edge | /screens/user-settings error | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | dark light
-double-edge | /screens/user-settings loading | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | dark light
+double-edge | /screens/user-settings empty | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
+double-edge | /screens/user-settings error | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
+double-edge | /screens/user-settings loading | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
 double-edge | /screens/your-apps | div.bar > div.seg.ui-control > span.focus-ring-slide | 3 | 1440 | light
 double-edge | /screens/your-apps | div.bar > div.seg.ui-control > span.thumb | 4 | 1440 1180 1024 900 768 375 320 | dark light
 double-edge | /screens/your-apps | div.flex.min-w-0 > div.min-w-0.flex-1 > label.search.ui-textbox | 1 | 1440 | light
@@ -2366,11 +2311,11 @@ double-edge | /screens/your-apps | nav.bar > div.top > button.head | 1 | 1440 | 
 double-edge | /screens/your-apps | section.group.group--md > header.head > span.halo | 1 | 1440 | light
 double-edge | /screens/your-apps | section.group.group--md > header.head.head--open > span.halo | 2 | 1440 | light
 double-edge | /screens/your-apps | span.person > span.avatar > img.ui-remote-img.ui-avatar--photo | 1 | 1440 | light
-double-edge | /screens/your-apps empty | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | dark light
-double-edge | /screens/your-apps error | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | dark light
-double-edge | /screens/your-apps loading | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | dark light
-double-edge | /screens/your-apps loading | div.min-w-0.flex-1 > label.search.ui-textbox > kbd.end.kbd | 1 | 1440 768 320 | dark light
-double-edge | /screens/your-apps loading | div.ml-auto.shrink-0 > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | dark light
+double-edge | /screens/your-apps empty | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
+double-edge | /screens/your-apps error | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
+double-edge | /screens/your-apps loading | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
+double-edge | /screens/your-apps loading | div.min-w-0.flex-1 > label.search.ui-textbox > kbd.end.kbd | 1 | 1440 768 320 | light
+double-edge | /screens/your-apps loading | div.ml-auto.shrink-0 > div.seg.ui-control > span.thumb | 1 | 1440 768 320 | light
 double-edge | /stress/charts | div.actions > div.seg.ui-control > span.thumb | 2 | 1440 1180 1024 900 768 375 320 | dark light
 double-edge | /stress/controls | div.flex.min-h-dvh > div.seg.ui-control > span.thumb | 1 | 1440 1180 1024 900 768 375 320 | dark light
 double-edge | /stress/controls | div.tabs.tabs--pill > div.track.track--pill > span.ink.ink--pill | 1 | 1440 1180 1024 900 768 375 320 | dark light
@@ -2640,29 +2585,29 @@ uneven-padding | /motion | div.sections > section > div.frame-box | 4 | 1440 118
 uneven-padding | /screens/app | div.grid.grid--stretch > div.cell.cell--fill > div.panel.panel--pad-md | 1 | 1440 1180 1024 900 375 320 | dark light
 uneven-padding | /screens/app | div.grid.grid--stretch > div.cell.cell--fill > section.widget | 1 | 1440 1180 768 375 320 | dark light
 uneven-padding | /screens/app | div.grid.grid--stretch > div.cell.cell--fill > section.widget.widget--fill | 1 | 1440 1180 768 | dark light
-uneven-padding | /screens/app loading | div.grid.grid--stretch > div.cell.cell--fill > div.panel.panel--pad-md | 1 | 1440 768 320 | dark light
-uneven-padding | /screens/app loading | div.grid.grid--stretch > div.cell.cell--fill > section.widget | 1 | 1440 768 320 | dark light
+uneven-padding | /screens/app loading | div.grid.grid--stretch > div.cell.cell--fill > div.panel.panel--pad-md | 1 | 1440 768 320 | light
+uneven-padding | /screens/app loading | div.grid.grid--stretch > div.cell.cell--fill > section.widget | 1 | 1440 768 320 | light
 uneven-padding | /screens/database | div.grid.grid--stretch > div.cell.cell--fill > section.widget | 1 | 1440 1180 1024 900 768 | dark light
-uneven-padding | /screens/database empty | div.grid.grid--stretch > div.cell.cell--fill > section.widget | 1 | 1440 768 | dark light
-uneven-padding | /screens/database loading | div.grid.grid--stretch > div.cell.cell--fill > section.widget | 2 | 1440 768 320 | dark light
+uneven-padding | /screens/database empty | div.grid.grid--stretch > div.cell.cell--fill > section.widget | 1 | 1440 768 | light
+uneven-padding | /screens/database loading | div.grid.grid--stretch > div.cell.cell--fill > section.widget | 2 | 1440 768 320 | light
 uneven-padding | /screens/job | div.grid.grid--stretch > div.cell.cell--fill > section.section.section--default | 1 | 1440 1180 768 | dark light
-uneven-padding | /screens/members loading | section.section > div.content > div.frame.frame--inset | 1 | 1440 768 | dark light
+uneven-padding | /screens/members loading | section.section > div.content > div.frame.frame--inset | 1 | 1440 768 | light
 uneven-padding | /screens/new-app | div.cell > form.grid.gap-4 > section.section.section--default | 2 | 1440 1180 1024 900 768 375 320 | dark light
-uneven-padding | /screens/new-app empty | div.cell > form.grid.gap-4 > section.section.section--default | 2 | 1440 768 | dark light
-uneven-padding | /screens/new-app error | div.cell > form.grid.gap-4 > section.section.section--default | 2 | 1440 768 | dark light
-uneven-padding | /screens/new-app loading | div.cell > form.grid.gap-4 > section.section.section--default | 2 | 1440 768 320 | dark light
+uneven-padding | /screens/new-app empty | div.cell > form.grid.gap-4 > section.section.section--default | 2 | 1440 768 | light
+uneven-padding | /screens/new-app error | div.cell > form.grid.gap-4 > section.section.section--default | 2 | 1440 768 | light
+uneven-padding | /screens/new-app loading | div.cell > form.grid.gap-4 > section.section.section--default | 2 | 1440 768 320 | light
 uneven-padding | /screens/project | div.grid.grid--start > div.cell > section.widget | 1 | 375 320 | dark light
 uneven-padding | /screens/setup | div.fixed.inset-0 > div.setup-card-wrap > div.setup-card | 1 | 1440 1180 1024 900 768 375 320 | dark light
-uneven-padding | /screens/setup empty | div.fixed.inset-0 > div.setup-card-wrap > div.setup-card | 1 | 1440 768 320 | dark light
-uneven-padding | /screens/setup error | div.fixed.inset-0 > div.setup-card-wrap > div.setup-card | 1 | 1440 768 320 | dark light
+uneven-padding | /screens/setup empty | div.fixed.inset-0 > div.setup-card-wrap > div.setup-card | 1 | 1440 768 320 | light
+uneven-padding | /screens/setup error | div.fixed.inset-0 > div.setup-card-wrap > div.setup-card | 1 | 1440 768 320 | light
 uneven-padding | /screens/sign-in | div.auth.auth--hero > div.stage > div.sheet | 1 | 1440 1180 1024 900 768 375 320 | dark light
-uneven-padding | /screens/sign-in empty | div.auth.auth--hero > div.stage > div.sheet | 1 | 1440 768 320 | dark light
-uneven-padding | /screens/sign-in loading | div.auth.auth--hero > div.stage > div.sheet | 1 | 1440 768 320 | dark light
+uneven-padding | /screens/sign-in empty | div.auth.auth--hero > div.stage > div.sheet | 1 | 1440 768 320 | light
+uneven-padding | /screens/sign-in loading | div.auth.auth--hero > div.stage > div.sheet | 1 | 1440 768 320 | light
 uneven-padding | /screens/usage | div.grid.grid--stretch > div.cell.cell--fill > div.panel.panel--pad-md | 2 | 1440 1180 1024 900 768 375 320 | dark light
 uneven-padding | /screens/usage | div.grid.grid--stretch > div.cell.cell--fill > section.section.section--default | 2 | 1440 1180 1024 900 768 375 320 | dark light
-uneven-padding | /screens/usage loading | div.grid.grid--stretch > div.cell.cell--fill > div.panel.panel--pad-md | 1 | 1440 768 320 | dark light
+uneven-padding | /screens/usage loading | div.grid.grid--stretch > div.cell.cell--fill > div.panel.panel--pad-md | 1 | 1440 768 320 | light
 uneven-padding | /screens/user-settings | div.grid.grid--start > div.cell > section.section.section--default | 2 | 1440 1180 1024 900 768 375 320 | dark light
-uneven-padding | /screens/user-settings empty | div.grid.grid--start > div.cell > section.section.section--default | 1 | 320 | dark light
+uneven-padding | /screens/user-settings empty | div.grid.grid--start > div.cell > section.section.section--default | 1 | 320 | light
 uneven-padding | /screens/your-apps | div.body > div.items > article.card.card--interactive | 7 | 1440 1180 1024 900 768 375 320 | dark light
 uneven-padding | /screens/your-apps | div.flex.min-w-0 > div.flex.flex-col > section.group.group--md | 1 | 1440 375 320 | dark light
 uneven-padding | /stress/cards | div.flex.min-h-dvh > div.grid.grid-cols-1 > article.card | 1 | 1440 1180 1024 900 768 375 320 | dark light

@@ -71,7 +71,7 @@ writeFileSync(
     '- On each page, at most two of the same kind of button, menu, row or tooltip are tried: the first and the last.',
     '- Parts every component page repeats (contents list, code bar, arrows, props and keyboard tables) are tried on the Card page. The app sidebar is tried on the Your apps screen. They are still measured everywhere.',
     '- Menus and tooltips are opened at 320px, and again at 1440px when they are near an edge or new there, in light.',
-    '- Dark is measured at 1440, 1024, 375 and 320px. The loading, empty and error states of a screen are measured at 1440, 768 and 320px.',
+    '- Dark is measured at 1440, 1024, 375 and 320px. The loading, empty and error states of a screen are measured at 1440, 768 and 320px, in light.',
     '- These sit under another element, so a pointer cannot reach them:',
     ...left.map(
       ({ path, what, missed, covered }) =>

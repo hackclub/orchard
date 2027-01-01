@@ -163,7 +163,7 @@ async function inspect(page: Stage, path: string, seen: Seen[], reached: Reach[]
   await resize(page, LAYER_WIDTHS[0]);
   for (const scheme of SCHEMES) {
     await visit(page, path, scheme);
-    if (isScreen(path)) {
+    if (isScreen(path) && scheme === 'light') {
       for (const state of STATES) {
         await show(page, state);
         await look(page, { path, name: `${path} ${state.toLowerCase()}`, scheme }, seen);

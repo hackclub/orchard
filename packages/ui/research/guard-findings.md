@@ -1,6 +1,6 @@
 # Guard findings
 
-The guard suite finds 1059 elements that break a check, in 2700 places. Every place is a line in `apps/ui-docs/tests/guards/known.txt`: check, page, selector, how many, widths, schemes. Fix one, then delete its lines.
+The guard suite finds 1059 elements that break a check, in 2645 places. Every place is a line in `apps/ui-docs/tests/guards/known.txt`: check, page, selector, how many, widths, schemes. Fix one, then delete its lines.
 
 Elements are listed once here, with the pages they are on and the numbers from the first.
 
@@ -10,7 +10,7 @@ Elements are listed once here, with the pages they are on and the numbers from t
 | `curve-clearance`   | Content sits closer than 4px to a rounded outline        | 43       | 126    |
 | `concentric-corner` | A corner does not follow the corner around it            | 17       | 17     |
 | `stub-truncation`   | Text is cut to a stub                                    | 102      | 165    |
-| `stray-outline`     | A thin outline has a colour outside the border token     | 262      | 844    |
+| `stray-outline`     | A thin outline has a colour outside the border token     | 262      | 789    |
 | `overlap`           | Two texts or controls overlap                            | 2        | 2      |
 | `dead-space`        | A card is left empty at the bottom                       | 35       | 93     |
 | `offscreen-layer`   | A floating layer leaves the viewport                     | 1        | 1      |
@@ -210,42 +210,39 @@ Elements are listed once here, with the pages they are on and the numbers from t
 
 - `div.bar.touch-hit > div.switch > span.thumb`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(227, 227, 227, 1.00) (1440 light). On /components/activity/action-row, /components/activity/activity-group, /components/activity/activity-row and 154 more.
 - `div.bar > div.seg.ui-control > span.thumb`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(227, 227, 227, 1.00) (1440 light). On /components/metrics/metric-group, /screens/app, /screens/app empty and 54 more.
-- `div > div.page > div.stage`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(237, 222, 221, 1.00) (1440 light). On /screens/app, /screens/app empty, /screens/app error and 53 more.
-- `div.page > div.bar > div.seg.ui-control`: 1px ring in rgba(255, 255, 255, 0.05), the border token is rgba(239, 239, 239, 0.12) (1440 dark). On /screens/app, /screens/app empty, /screens/app error and 53 more.
+- `div > div.page > div.stage`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(237, 222, 221, 1.00) (1024 light). On /screens/app, /screens/app empty, /screens/app error and 53 more.
 - `main.content > div.top > header.topbar`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(227, 227, 227, 1.00) (1440 light). On /components/shell/app-frame, /screens/app, /screens/app empty and 46 more.
-- `span.person > span.avatar > img.ui-remote-img.ui-avatar--photo`: 1px outline in rgba(33, 33, 33, 0.12), the border token is rgba(237, 222, 221, 1.00) (1440 light). On /screens/app, /screens/app empty, /screens/app error and 45 more.
+- `span.person > span.avatar > img.ui-remote-img.ui-avatar--photo`: 1px outline in rgba(33, 33, 33, 0.12), the border token is rgba(237, 222, 221, 1.00) (900 light). On /screens/app, /screens/app empty, /screens/app error and 45 more.
 - `div.tabs.tabs--pill > div.track.track--pill > span.ink.ink--pill`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(227, 227, 227, 1.00) (1440 light). On /, /components/navigation/tabs, /patterns and 17 more.
+- `div.page > div.bar > div.seg.ui-control`: 1px ring in rgba(255, 255, 255, 0.05), the border token is rgba(239, 239, 239, 0.12) (320 dark). On /screens/app, /screens/database, /screens/job and 11 more.
 - `div.actions > div.seg.ui-control > span.thumb`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(227, 227, 227, 1.00) (1440 light). On /components, /components/metrics/metric-group, /components/metrics/metric-panel and 10 more.
 - `header.head > div.actions > div.seg.ui-control`: 1px ring in rgba(255, 255, 255, 0.05), the border token is rgba(239, 239, 239, 0.12) (320 dark). On /components/metrics/metric-group, /components/metrics/metric-panel, /components/metrics/overview and 8 more.
 - `span.toggle > span.anchor > button.button.ui-control`: 1px ring in rgba(230, 173, 172, 0.84), the border token is rgba(239, 239, 239, 0.12) (1024 dark). On /components/data/console, /components/data/log-viewer, /components/jobs/step-logs and 7 more.
 - `div[role=progressbar] > span.track.track--neutral > span.well`: 1px ring in rgba(238, 238, 238, 0.52), the border token is rgba(239, 239, 239, 0.12) (320 dark). On /components/lists/widget, /components/metrics/overview, /components/metrics/progress and 4 more.
-- `div.head > div.flex.min-w-0 > div.tabs.tabs--pill`: 1px ring in rgba(255, 255, 255, 0.05), the border token is rgba(239, 239, 239, 0.12) (1440 dark). On /screens/database, /screens/database empty, /screens/database loading and 4 more.
-- `div.page.page--grid > div.head > div.tabs.tabs--pill`: 1px ring in rgba(255, 255, 255, 0.05), the border token is rgba(239, 239, 239, 0.12) (1440 dark). On /screens/app, /screens/app loading, /screens/logs and 3 more.
 - `span.bar > span.track.track--neutral > span.well`: 1px ring in rgba(238, 238, 238, 0.48), the border token is rgba(239, 239, 239, 0.12) (320 dark). On /components/activity/live-island, /components/activity/notifier, /components/activity/recent-builds and 2 more.
 - `span.shape > span.track.track--neutral > span.well`: 1px ring in rgba(238, 238, 238, 0.52), the border token is rgba(239, 239, 239, 0.12) (320 dark). On /components/layout/stat-group, /screens/app, /screens/database and 2 more.
 - `div.picker > div.seg.ui-control > span.thumb`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(227, 227, 227, 1.00) (1440 light). On /components/metrics/metric-group, /components/metrics/metric-panel, /components/metrics/overview and 2 more.
 - `div.auth.auth--hero > div.stage > div.sheet`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(227, 227, 227, 1.00) (1440 light). On /components/shell/auth-shell, /screens/sign-in, /screens/sign-in empty and 2 more.
-- `div.grid.grid--stretch > div.cell.cell--fill > section.widget`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(237, 222, 221, 1.00) (1440 light). On /screens/app, /screens/app loading, /screens/database and 2 more.
+- `div.grid.grid--stretch > div.cell.cell--fill > section.widget`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(237, 222, 221, 1.00) (320 light). On /screens/app, /screens/app loading, /screens/database and 2 more.
 - `span.bar > span.track > span.well`: 1px ring in rgba(238, 238, 238, 0.48), the border token is rgba(239, 239, 239, 0.12) (320 dark). On /components/activity/live-island, /components/activity/notifier, /components/activity/recent-builds, /stress/island.
 - `div.bar > div.end > div.seg.ui-control`: 1px ring in rgba(255, 255, 255, 0.05), the border token is rgba(239, 239, 239, 0.12) (320 dark). On /components/metrics/metric-group, /components/metrics/metric-panel, /components/metrics/overview, /components/metrics/time-chart.
 - `div.end > div.seg.ui-control > span.thumb`: 1px ring in rgba(230, 173, 172, 0.84), the border token is rgba(239, 239, 239, 0.12) (320 dark). On /components/metrics/metric-group, /components/metrics/metric-panel, /components/metrics/overview, /components/metrics/time-chart.
 - `div.range > div.picker > div.seg.ui-control`: 1px ring in rgba(255, 255, 255, 0.05), the border token is rgba(239, 239, 239, 0.12) (320 dark). On /components/metrics/metric-group, /components/metrics/metric-panel, /components/metrics/overview, /components/metrics/time-chart.
 - `div.tabs.tabs--toolbar > div.track.track--toolbar > span.ink.ink--toolbar`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(227, 227, 227, 1.00) (1440 light). On /components/navigation/tabs, /screens/job, /screens/job empty, /screens/job loading.
-- `div.grid.grid--stretch > div.cell.cell--fill > div.panel.panel--pad-md`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(237, 222, 221, 1.00) (1440 light). On /screens/app, /screens/app loading, /screens/usage, /screens/usage loading.
-- `div.cell > aside.sticky.top-4 > section.section.section--default`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(237, 222, 221, 1.00) (1440 light). On /screens/new-app, /screens/new-app empty, /screens/new-app error, /screens/new-app loading.
-- `div.cell > form.grid.gap-4 > section.section.section--default`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(237, 222, 221, 1.00) (1440 light). On /screens/new-app, /screens/new-app empty, /screens/new-app error, /screens/new-app loading.
-- `div.grid.gap-4 > div.grid.items-center > div.seg.ui-control`: 1px ring in rgba(255, 255, 255, 0.05), the border token is rgba(239, 239, 239, 0.12) (1440 dark). On /screens/new-app, /screens/new-app empty, /screens/new-app error, /screens/new-app loading.
-- `div.grid.items-center > div.seg.ui-control > span.thumb`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(237, 222, 221, 1.00) (1440 light). On /screens/new-app, /screens/new-app empty, /screens/new-app error, /screens/new-app loading.
-- `div.grid.grid--start > div.cell > section.section.section--default`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(237, 222, 221, 1.00) (1440 light). On /screens/org-settings, /screens/org-settings empty, /screens/user-settings, /screens/user-settings empty.
-- `div.flex.min-w-0 > div.min-w-0.flex-1 > label.search.ui-textbox`: 1px ring in rgba(36, 27, 27, 0.11), the border token is rgba(237, 222, 221, 1.00) (1440 light). On /screens/project, /screens/project empty, /screens/your-apps, /screens/your-apps loading.
-- `div.fixed.inset-0 > div.setup-card-wrap > div.setup-card`: 1px ring in rgba(46, 46, 23, 0.04), the border token is rgba(227, 227, 227, 1.00) (1440 dark). On /screens/setup, /screens/setup empty, /screens/setup error, /screens/setup loading.
+- `div.grid.grid--stretch > div.cell.cell--fill > div.panel.panel--pad-md`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(237, 222, 221, 1.00) (320 light). On /screens/app, /screens/app loading, /screens/usage, /screens/usage loading.
+- `div.cell > aside.sticky.top-4 > section.section.section--default`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(237, 222, 221, 1.00) (320 light). On /screens/new-app, /screens/new-app empty, /screens/new-app error, /screens/new-app loading.
+- `div.cell > form.grid.gap-4 > section.section.section--default`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(237, 222, 221, 1.00) (320 light). On /screens/new-app, /screens/new-app empty, /screens/new-app error, /screens/new-app loading.
+- `div.grid.gap-4 > div.grid.items-center > div.seg.ui-control`: 1px ring in rgba(255, 255, 255, 0.05), the border token is rgba(239, 239, 239, 0.12) (320 dark). On /screens/new-app, /screens/new-app empty, /screens/new-app error, /screens/new-app loading.
+- `div.grid.items-center > div.seg.ui-control > span.thumb`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(237, 222, 221, 1.00) (320 light). On /screens/new-app, /screens/new-app empty, /screens/new-app error, /screens/new-app loading.
+- `div.grid.grid--start > div.cell > section.section.section--default`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(237, 222, 221, 1.00) (320 light). On /screens/org-settings, /screens/org-settings empty, /screens/user-settings, /screens/user-settings empty.
+- `div.flex.min-w-0 > div.min-w-0.flex-1 > label.search.ui-textbox`: 1px ring in rgba(36, 27, 27, 0.11), the border token is rgba(237, 222, 221, 1.00) (320 light). On /screens/project, /screens/project empty, /screens/your-apps, /screens/your-apps loading.
+- `div.fixed.inset-0 > div.setup-card-wrap > div.setup-card`: 1px ring in rgba(46, 46, 23, 0.04), the border token is rgba(227, 227, 227, 1.00) (1024 dark). On /screens/setup, /screens/setup empty, /screens/setup error, /screens/setup loading.
 - `button.button.ui-control > span.kbds > kbd.kbd`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(227, 227, 227, 1.00) (1440 light). On /, /components/forms/button, /motion.
 - `div.head > div.actions > div.seg.ui-control`: 1px ring in rgba(255, 255, 255, 0.05), the border token is rgba(239, 239, 239, 0.12) (320 dark). On /components, /foundations/loading, /foundations/typography.
 - `label.choice > span.control > input.native`: 1px ring in rgba(201, 111, 112, 1.00), the border token is rgba(239, 239, 239, 0.12) (320 dark). On /components/forms/checkbox, /components/forms/field, /patterns.
 - `li.item.item--error > span.track > span.well`: 1px ring in rgba(238, 238, 238, 0.52), the border token is rgba(239, 239, 239, 0.12) (320 dark). On /components/metrics/capacity-list, /components/metrics/overview, /stress/charts.
 - `li.item.item--neutral > span.track > span.well`: 1px ring in rgba(238, 238, 238, 0.52), the border token is rgba(239, 239, 239, 0.12) (320 dark). On /components/metrics/capacity-list, /components/metrics/overview, /stress/charts.
-- `section.section > div.content > div.frame.frame--inset`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(237, 222, 221, 1.00) (1440 light). On /screens/members, /screens/members empty, /screens/members loading.
-- `div.head > div.flex.flex-wrap > div.tabs.tabs--pill`: 1px ring in rgba(255, 255, 255, 0.05), the border token is rgba(239, 239, 239, 0.12) (1440 dark). On /screens/usage, /screens/usage empty, /screens/usage loading.
+- `section.section > div.content > div.frame.frame--inset`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(237, 222, 221, 1.00) (320 light). On /screens/members, /screens/members empty, /screens/members loading.
 - `div.frame > section.alerts.alerts--open > div.note.note--error`: 1px ring in rgba(233, 189, 184, 0.36), the border token is rgba(239, 239, 239, 0.12) (320 dark). On /components/activity/alert-stack, /stress/alerts.
 - `div.frame > section.alerts.alerts--open > div.note.note--warning`: 1px ring in rgba(233, 195, 143, 0.36), the border token is rgba(239, 239, 239, 0.12) (320 dark). On /components/activity/alert-stack, /stress/alerts.
 - `div.field.ui-field > div.seg.ui-control > span.thumb`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(227, 227, 227, 1.00) (1440 light). On /components/forms/field, /components/settings/param-field.
@@ -258,18 +255,18 @@ Elements are listed once here, with the pages they are on and the numbers from t
 - `div.slider > div.hit.hit--track > div.groove`: 1px ring in rgba(28, 28, 28, 0.14), the border token is rgba(227, 227, 227, 1.00) (1440 light). On /components/settings/color-picker, /components/settings/slider.
 - `div.slider > div.hit > div.groove`: 1px ring in rgba(255, 255, 255, 0.05), the border token is rgba(239, 239, 239, 0.12) (320 dark). On /components/settings/slider, /components/settings/theme-picker.
 - `div.grid.justify-items-center > div.setup-card-wrap > div.setup-card`: 1px ring in rgba(46, 46, 23, 0.04), the border token is rgba(227, 227, 227, 1.00) (320 dark). On /components/shell/setup-card, /components/shell/setup-step.
-- `div.flex.flex-col > div.h-96.min-w-0 > div.surface.console::after`: 1px ring in rgba(36, 27, 27, 0.11), the border token is rgba(237, 222, 221, 1.00) (1440 light). On /screens/database, /screens/database empty.
-- `div.grid.grid--stretch > div.cell.cell--fill > section.section.section--default`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(237, 222, 221, 1.00) (1440 light). On /screens/job, /screens/usage.
-- `span.contents > span.flex.shrink-0 > span.schedule`: 1px ring in rgba(207, 163, 249, 0.31), the border token is rgba(239, 239, 239, 0.12) (375 dark). On /screens/job, /screens/job empty.
-- `span.hidden > span.flex.shrink-0 > span.schedule`: 1px ring in rgba(207, 163, 249, 0.31), the border token is rgba(239, 239, 239, 0.12) (1440 dark). On /screens/job, /screens/job empty.
-- `div.relative.min-h-104 > div.absolute.inset-0 > div.surface.surface--framed::after`: 1px ring in rgba(36, 27, 27, 0.11), the border token is rgba(237, 222, 221, 1.00) (1440 light). On /screens/logs, /screens/logs loading.
-- `div.actions > div.w-36 > label.search.ui-textbox`: 1px ring in rgba(36, 27, 27, 0.11), the border token is rgba(237, 222, 221, 1.00) (1440 light). On /screens/members, /screens/members loading.
-- `div.grid.grid--start > div.cell > section.widget`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(237, 222, 221, 1.00) (1440 light). On /screens/project, /screens/your-apps.
-- `div.flex.flex-wrap > div.seg.ui-control > span.thumb`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(237, 222, 221, 1.00) (1440 light). On /screens/usage, /screens/usage loading.
-- `div.head > div.flex.flex-wrap > div.seg.ui-control`: 1px ring in rgba(255, 255, 255, 0.05), the border token is rgba(239, 239, 239, 0.12) (1440 dark). On /screens/usage, /screens/usage loading.
-- `div.flex.min-w-0 > div.ml-auto.shrink-0 > div.seg.ui-control`: 1px ring in rgba(255, 255, 255, 0.05), the border token is rgba(239, 239, 239, 0.12) (1440 dark). On /screens/your-apps, /screens/your-apps loading.
-- `div.min-w-0.flex-1 > label.search.ui-textbox > kbd.end.kbd`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(237, 222, 221, 1.00) (1440 light). On /screens/your-apps, /screens/your-apps loading.
-- `div.ml-auto.shrink-0 > div.seg.ui-control > span.thumb`: 1px ring in rgba(230, 173, 172, 0.84), the border token is rgba(239, 239, 239, 0.12) (1440 dark). On /screens/your-apps, /screens/your-apps loading.
+- `div.page.page--grid > div.head > div.tabs.tabs--pill`: 1px ring in rgba(255, 255, 255, 0.05), the border token is rgba(239, 239, 239, 0.12) (320 dark). On /screens/app, /screens/logs.
+- `div.flex.flex-col > div.h-96.min-w-0 > div.surface.console::after`: 1px ring in rgba(36, 27, 27, 0.11), the border token is rgba(237, 222, 221, 1.00) (320 light). On /screens/database, /screens/database empty.
+- `div.head > div.flex.min-w-0 > div.tabs.tabs--pill`: 1px ring in rgba(255, 255, 255, 0.05), the border token is rgba(239, 239, 239, 0.12) (320 dark). On /screens/database, /screens/project.
+- `div.grid.grid--stretch > div.cell.cell--fill > section.section.section--default`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(237, 222, 221, 1.00) (320 light). On /screens/job, /screens/usage.
+- `span.contents > span.flex.shrink-0 > span.schedule`: 1px ring in rgba(207, 163, 249, 0.31), the border token is rgba(239, 239, 239, 0.12) (320 dark). On /screens/job, /screens/job empty.
+- `span.hidden > span.flex.shrink-0 > span.schedule`: 1px ring in rgba(207, 163, 249, 0.31), the border token is rgba(239, 239, 239, 0.12) (1024 dark). On /screens/job, /screens/job empty.
+- `div.relative.min-h-104 > div.absolute.inset-0 > div.surface.surface--framed::after`: 1px ring in rgba(36, 27, 27, 0.11), the border token is rgba(237, 222, 221, 1.00) (320 light). On /screens/logs, /screens/logs loading.
+- `div.actions > div.w-36 > label.search.ui-textbox`: 1px ring in rgba(36, 27, 27, 0.11), the border token is rgba(237, 222, 221, 1.00) (320 light). On /screens/members, /screens/members loading.
+- `div.grid.grid--start > div.cell > section.widget`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(237, 222, 221, 1.00) (320 light). On /screens/project, /screens/your-apps.
+- `div.flex.flex-wrap > div.seg.ui-control > span.thumb`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(237, 222, 221, 1.00) (320 light). On /screens/usage, /screens/usage loading.
+- `div.min-w-0.flex-1 > label.search.ui-textbox > kbd.end.kbd`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(237, 222, 221, 1.00) (320 light). On /screens/your-apps, /screens/your-apps loading.
+- `div.ml-auto.shrink-0 > div.seg.ui-control > span.thumb`: 1px ring in rgba(230, 173, 172, 0.84), the border token is rgba(239, 239, 239, 0.12) (320 dark). On /screens/your-apps, /screens/your-apps loading.
 - `main > div.flex.min-h-dvh > section.widget`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(237, 222, 221, 1.00) (1440 light). On /stress/builds, /stress/empty.
 - `div.sections > section > div.tabs.tabs--pill`: 1px ring in rgba(255, 255, 255, 0.05), the border token is rgba(239, 239, 239, 0.12) (320 dark). On /.
 - `section.ui-agroup > div.ui-agroup-list > div.ui-arow.motion-echo`: 1px ring in rgba(230, 173, 172, 0.84), the border token is rgba(239, 239, 239, 0.12) (320 dark). On /components/activity/activity-row.
@@ -443,18 +440,21 @@ Elements are listed once here, with the pages they are on and the numbers from t
 - `div.demo > div.seg.ui-control > span.thumb`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(227, 227, 227, 1.00) (1440 light). On /patterns.
 - `li > div.demo > div.seg.ui-control`: 1px ring in rgba(255, 255, 255, 0.05), the border token is rgba(239, 239, 239, 0.12) (320 dark). On /patterns.
 - `li > div.demo > div.tabs.tabs--pill`: 1px ring in rgba(255, 255, 255, 0.05), the border token is rgba(239, 239, 239, 0.12) (320 dark). On /patterns.
-- `div.cell > div.h-104.min-w-0 > div.surface.console::after`: 1px ring in rgba(36, 27, 27, 0.11), the border token is rgba(237, 222, 221, 1.00) (1440 light). On /screens/app.
-- `div.grid.grid--stretch > div.cell.cell--fill > section.widget.widget--fill`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(237, 222, 221, 1.00) (1440 light). On /screens/app.
-- `div.cell > div.h-104.min-w-0 > div.surface.surface--framed::after`: 1px ring in rgba(36, 27, 27, 0.11), the border token is rgba(237, 222, 221, 1.00) (320 light). On /screens/app loading.
-- `div.flex.flex-col > div.h-96.min-w-0 > div.surface.surface--framed::after`: 1px ring in rgba(36, 27, 27, 0.11), the border token is rgba(237, 222, 221, 1.00) (320 light). On /screens/database loading.
-- `span.w-12.shrink-0 > span.track.track--neutral > span.well`: 1px ring in rgba(240, 238, 238, 0.52), the border token is rgba(239, 239, 239, 0.12) (1440 dark). On /screens/job.
-- `div.body > div > div.list.list--inset`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(237, 222, 221, 1.00) (1440 light). On /screens/jobs.
+- `div.cell > div.h-104.min-w-0 > div.surface.console::after`: 1px ring in rgba(36, 27, 27, 0.11), the border token is rgba(237, 222, 221, 1.00) (320 light). On /screens/app.
+- `div.grid.grid--stretch > div.cell.cell--fill > section.widget.widget--fill`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(237, 222, 221, 1.00) (320 light). On /screens/app.
+- `div.cell > div.h-104.min-w-0 > div.surface.surface--framed::after`: 1px ring in rgba(36, 27, 27, 0.11), the border token is rgba(237, 222, 221, 1.00) (1440 light). On /screens/app loading.
+- `div.flex.flex-col > div.h-96.min-w-0 > div.surface.surface--framed::after`: 1px ring in rgba(36, 27, 27, 0.11), the border token is rgba(237, 222, 221, 1.00) (1440 light). On /screens/database loading.
+- `span.w-12.shrink-0 > span.track.track--neutral > span.well`: 1px ring in rgba(240, 238, 238, 0.52), the border token is rgba(239, 239, 239, 0.12) (320 dark). On /screens/job.
+- `div.body > div > div.list.list--inset`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(237, 222, 221, 1.00) (320 light). On /screens/jobs.
 - `div.actions > div.hidden > div.seg.ui-control`: 1px ring in rgba(255, 255, 255, 0.05), the border token is rgba(239, 239, 239, 0.12) (1440 dark). On /screens/members.
-- `div.hidden > div.seg.ui-control > span.thumb`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(237, 222, 221, 1.00) (1440 light). On /screens/members.
-- `button.trigger.ui-control > span.leading > img.ui-remote-img.ui-avatar--photo`: 1px outline in rgba(33, 33, 33, 0.12), the border token is rgba(237, 222, 221, 1.00) (1440 light). On /screens/new-app.
-- `div.cell > div.flex.min-w-0 > div.list.list--inset`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(237, 222, 221, 1.00) (1440 light). On /screens/project.
-- `div.body > div.items > article.card.card--interactive`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(237, 222, 221, 1.00) (1440 light). On /screens/your-apps.
-- `div.flex.min-w-0 > div.flex.flex-col > section.group.group--md`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(237, 222, 221, 1.00) (1440 light). On /screens/your-apps.
+- `div.hidden > div.seg.ui-control > span.thumb`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(237, 222, 221, 1.00) (1180 light). On /screens/members.
+- `button.trigger.ui-control > span.leading > img.ui-remote-img.ui-avatar--photo`: 1px outline in rgba(33, 33, 33, 0.12), the border token is rgba(237, 222, 221, 1.00) (320 light). On /screens/new-app.
+- `div.cell > div.flex.min-w-0 > div.list.list--inset`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(237, 222, 221, 1.00) (320 light). On /screens/project.
+- `div.head > div.flex.flex-wrap > div.seg.ui-control`: 1px ring in rgba(255, 255, 255, 0.05), the border token is rgba(239, 239, 239, 0.12) (320 dark). On /screens/usage.
+- `div.head > div.flex.flex-wrap > div.tabs.tabs--pill`: 1px ring in rgba(255, 255, 255, 0.05), the border token is rgba(239, 239, 239, 0.12) (320 dark). On /screens/usage.
+- `div.body > div.items > article.card.card--interactive`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(237, 222, 221, 1.00) (320 light). On /screens/your-apps.
+- `div.flex.min-w-0 > div.flex.flex-col > section.group.group--md`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(237, 222, 221, 1.00) (320 light). On /screens/your-apps.
+- `div.flex.min-w-0 > div.ml-auto.shrink-0 > div.seg.ui-control`: 1px ring in rgba(255, 255, 255, 0.05), the border token is rgba(239, 239, 239, 0.12) (320 dark). On /screens/your-apps.
 - `div.flex.min-h-dvh > div.fold > section.widget`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(237, 222, 221, 1.00) (1440 light). On /stress/alerts.
 - `div.flex.min-h-dvh > div.max-w-64 > section.widget`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(237, 222, 221, 1.00) (1440 light). On /stress/builds.
 - `div.flex.min-h-dvh > div.fit > article.card`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(237, 222, 221, 1.00) (1440 light). On /stress/cards.
@@ -481,14 +481,14 @@ Elements are listed once here, with the pages they are on and the numbers from t
 - `section > div.frame-box > div.view.view--ground`: 107.3px empty below the last child of a 320px card (1024 dark). On /components/activity/activity-group, /components/activity/alert-stack, /components/data/code-block and 19 more.
 - `div.room > div.states > figure`: 272px empty below the last child of a 416px card (320 dark). On /components/activity/alert-stack, /components/activity/island-sheet, /components/content/empty-state and 16 more.
 - `div.layer.sheet > div.room > div.stage.rounded-card`: 180.9px empty below the last child of a 471.6px card (768 light). On /components/shell/app-frame, /components/shell/auth-shell, /components/shell/page and 2 more.
-- `div.grid.grid--stretch > div.cell.cell--fill > section.widget`: 128px empty below the last child of a 256px card (375 dark). On /screens/app, /screens/app loading, /screens/database, /screens/database loading.
-- `div.cell > form.grid.gap-4 > section.section.section--default`: 81px empty below the last child of a 164px card (375 dark). On /screens/new-app, /screens/new-app empty, /screens/new-app error, /screens/new-app loading.
+- `div.grid.grid--stretch > div.cell.cell--fill > section.widget`: 162px empty below the last child of a 290px card (320 dark). On /screens/app, /screens/app loading, /screens/database, /screens/database loading.
+- `div.cell > form.grid.gap-4 > section.section.section--default`: 149px empty below the last child of a 184px card (320 dark). On /screens/new-app, /screens/new-app empty, /screens/new-app error, /screens/new-app loading.
 - `div.panels > div.panel > section.section.section--default`: div.view > div.drawn > figure.chart stays 144px high and leaves 60px empty in a stretched 256px card (1024 dark). On /components/metrics/metric-group, /components/metrics/metric-panel, /components/metrics/overview.
 - `section.group > div.panels > section.section.section--default`: section.section.section--default > div.body > figure.chart stays 172px high and leaves 35px empty in a stretched 252px card (1440 dark). On /components/metrics/metric-group, /components/metrics/metric-panel, /components/metrics/overview.
 - `div.sample > div.room > div.stage.rounded-card`: 101px empty below the last child of a 540px card (320 dark). On /components/shell/app-frame, /components/shell/auth-shell, /components/shell/page.
 - `div.grid.grid--stretch > div.cell.cell--fill > section.section.section--default`: 138px empty below the last child of a 208px card (1440 dark). On /components/layout/grid, /screens/usage.
 - `section.section > div.content > div.frame.frame--inset`: 236px empty below the last child of a 316px card (1024 dark). On /screens/members, /screens/members loading.
-- `div.fixed.inset-0 > div.setup-card-wrap > div.setup-card`: 48px empty below the last child of a 357px card (320 dark). On /screens/setup error, /screens/setup loading.
+- `div.fixed.inset-0 > div.setup-card-wrap > div.setup-card`: 48px empty below the last child of a 337px card (1440 light). On /screens/setup error, /screens/setup loading.
 - `nav.dock > button.tile > span.art`: 45.2px empty below the last child of a 134.4px card (1440 dark). On /components/activity/dock.
 - `nav.dock.dock--wrap-hints > button.tile > span.art`: 45.2px empty below the last child of a 134.4px card (1440 dark). On /components/activity/dock.
 - `div.grid.gap-4 > div.frame > section.hero`: 24px empty below the last child of a 240px card (320 dark). On /components/activity/feature-hero.
@@ -507,10 +507,10 @@ Elements are listed once here, with the pages they are on and the numbers from t
 - `div.main > div.grid.grid-cols-2 > div.h-40.rounded-card`: 73.6px empty below the last child of a 112px card (1024 dark). On /components/shell/page.
 - `div.split > aside.aside > div.h-40.rounded-card`: 80px empty below the last child of a 120px card (320 dark). On /components/shell/page.
 - `div.sections > section > div.frame-box`: 29px empty below the last child of a 968px card (1024 dark). On /motion.
-- `div.grid.grid--start > div.cell > section.widget`: 153.4px empty below the last child of a 208.4px card (375 dark). On /screens/project.
-- `div.grid.grid--start > div.cell > section.section.section--default`: 33px empty below the last child of a 172px card (1440 dark). On /screens/user-settings.
-- `div.body > div.items > article.card.card--interactive`: 28px empty below the last child of a 108px card (375 dark). On /screens/your-apps.
-- `div.flex.min-w-0 > div.flex.flex-col > section.group.group--md`: 48px empty below the last child of a 540px card (375 dark). On /screens/your-apps.
+- `div.grid.grid--start > div.cell > section.widget`: 153.4px empty below the last child of a 208.4px card (320 dark). On /screens/project.
+- `div.grid.grid--start > div.cell > section.section.section--default`: 277px empty below the last child of a 332px card (320 dark). On /screens/user-settings.
+- `div.body > div.items > article.card.card--interactive`: 28px empty below the last child of a 108px card (320 dark). On /screens/your-apps.
+- `div.flex.min-w-0 > div.flex.flex-col > section.group.group--md`: 48px empty below the last child of a 540px card (320 dark). On /screens/your-apps.
 - `div.grid.grid-cols-1 > div.panel > section.section.section--default`: div.view > div.drawn > figure.chart stays 156px high and leaves 206px empty in a stretched 414px card (1024 dark). On /stress/charts.
 - `section > div.grid.grid-cols-1 > div.grid.min-w-0`: 101px empty below the last child of a 156px card (320 dark). On /tokens.
 
@@ -589,7 +589,7 @@ Elements are listed once here, with the pages they are on and the numbers from t
 - `span.picker.show-focus-within > span.wrap.ui-control > button.trigger.ui-control`: div.sample > div.w-full.show-focus-within > div.ui-surface.ui-list opens from a first frame 8.0px away from its trigger (1440 light). On /components/forms/select.
 - `span.picker.show-hover > span.wrap.ui-control > button.trigger.ui-control`: div.sample > div.w-full.show-hover > div.ui-surface.ui-list opens from a first frame 8.0px away from its trigger (1440 light). On /components/forms/select.
 - `article.card > div.actions > button.button.ui-control`: article.card > div.actions > div.ui-menu.ui-grow opens from a first frame 8.0px away from its trigger (1440 light). On /components/jobs/job-card.
-- `article.card.card--linked > div.actions > button.button.ui-control`: article.card.card--linked > div.actions > div.ui-menu.ui-grow opens from a first frame 8.1px away from its trigger (1440 light). On /components/jobs/job-card.
+- `article.card.card--linked > div.actions > button.button.ui-control`: article.card.card--linked > div.actions > div.ui-menu.ui-grow opens from a first frame 8.2px away from its trigger (1440 light). On /components/jobs/job-card.
 - `div.pick > span.wrap.ui-control > button.trigger.ui-control`: div.stat.stat--neutral > div.pick > div.ui-popover.ui-grow opens from a first frame 8.0px away from its trigger (1440 light). On /components/metrics/stat.
 - `header.ph.ph--collapse > div.row > button.more`: header.ph.ph--collapse > div.row > div.actions opens from a first frame 688.3px away from its trigger (1440 light). On /components/navigation/page-header.
 - `div.foot.foot--plain > div.mine > button.me`: div.foot.foot--plain > div.mine > div.ui-menu.ui-grow opens from a first frame 8.0px away from its trigger (1440 light). On /components/navigation/sidebar.
@@ -815,7 +815,7 @@ Elements are listed once here, with the pages they are on and the numbers from t
 - `ul.legend > li.entry > button.key`: on focus, draws a 2px outline rgba(173, 44, 58, 1.00) and a 1px ring rgba(173, 44, 58, 0.84) (1440 light). On /components/metrics/metric-group, /components/metrics/metric-panel, /components/metrics/overview, /components/metrics/time-chart.
 - `div.tabs.tabs--toolbar > div.track.track--toolbar > span.ink.ink--toolbar`: 1px ring rgba(255, 255, 255, 0.10) runs 2px from the 1px ring rgba(255, 255, 255, 0.05) of div.sample > div.w-full.min-w-0 > div.tabs.tabs--toolbar (320 dark). On /components/navigation/tabs, /screens/job, /screens/job empty, /screens/job loading.
 - `div.actions > div.seg.ui-control > span.focus-ring-slide`: on focus, 2px outline rgba(173, 44, 58, 1.00) runs 2px from the 1px ring rgba(0, 0, 0, 0.04) of div.head > div.actions > div.seg.ui-control (1440 light). On /foundations/loading, /foundations/typography, /screens/new-app, /screens/usage.
-- `div.grid.items-center > div.seg.ui-control > span.thumb`: 1px ring rgba(255, 255, 255, 0.10) runs 2px from the 1px ring rgba(255, 255, 255, 0.05) of div.grid.gap-4 > div.grid.items-center > div.seg.ui-control (1440 dark). On /screens/new-app, /screens/new-app empty, /screens/new-app error, /screens/new-app loading.
+- `div.grid.items-center > div.seg.ui-control > span.thumb`: 1px ring rgba(255, 255, 255, 0.10) runs 2px from the 1px ring rgba(255, 255, 255, 0.05) of div.grid.gap-4 > div.grid.items-center > div.seg.ui-control (320 dark). On /screens/new-app, /screens/new-app empty, /screens/new-app error, /screens/new-app loading.
 - `label.choice > span.control > input.native`: on focus, draws a 2px outline rgba(173, 44, 58, 1.00) and a 1px ring rgba(142, 23, 40, 1.00) (1440 light). On /components/forms/checkbox, /components/forms/field, /patterns.
 - `div.swatches > span.trigger > button.swatch`: on focus, draws a 2px outline rgba(173, 44, 58, 1.00) and a 1px ring rgba(33, 33, 33, 0.12) (1440 light). On /components/settings/color-picker, /components/settings/swatch-picker, /components/settings/theme-picker.
 - `div.control > div.stepper.stepper--md > button.step`: on focus, 2px outline rgba(173, 44, 58, 1.00) runs 2px from the 1px ring rgba(0, 0, 0, 0.10) of div.setting > div.control > div.stepper.stepper--md (1440 light). On /components/settings/setting-row, /components/settings/settings-list, /components/settings/settings-shell.
@@ -844,9 +844,9 @@ Elements are listed once here, with the pages they are on and the numbers from t
 - `div.sample > div.root > button.swatch`: on focus, draws a 2px outline rgba(173, 44, 58, 1.00) and a 1px ring rgba(0, 0, 0, 0.10) (1440 light). On /components/settings/color-field, /components/settings/color-picker.
 - `div.secret > span.wrap.ui-control > input.control.ui-textbox`: on focus, draws a 2px outline rgba(173, 44, 58, 1.00) and a 1px ring rgba(33, 33, 33, 0.18) (1440 light). On /components/settings/param-field, /components/settings/secret-input.
 - `div.flex.min-w-0 > div.min-w-0.flex-1 > label.search.ui-textbox`: on focus, draws a 2px outline rgba(173, 44, 58, 1.00) and a 1px ring rgba(33, 28, 28, 0.18) (1440 light). On /screens/project, /screens/your-apps.
-- `div.flex.flex-wrap > div.seg.ui-control > span.thumb`: 1px ring rgba(255, 255, 255, 0.10) runs 2px from the 1px ring rgba(255, 255, 255, 0.05) of div.head > div.flex.flex-wrap > div.seg.ui-control (1440 dark). On /screens/usage, /screens/usage loading.
-- `div.min-w-0.flex-1 > label.search.ui-textbox > kbd.end.kbd`: 1px ring rgba(255, 255, 255, 0.10) runs 6px from the 1px ring rgba(237, 237, 237, 0.11) of div.flex.min-w-0 > div.min-w-0.flex-1 > label.search.ui-textbox (1440 dark). On /screens/your-apps, /screens/your-apps loading.
-- `div.ml-auto.shrink-0 > div.seg.ui-control > span.thumb`: 1px ring rgba(230, 173, 172, 0.84) runs 2px from the 1px ring rgba(255, 255, 255, 0.05) of div.flex.min-w-0 > div.ml-auto.shrink-0 > div.seg.ui-control (1440 dark). On /screens/your-apps, /screens/your-apps loading.
+- `div.flex.flex-wrap > div.seg.ui-control > span.thumb`: 1px ring rgba(255, 255, 255, 0.10) runs 2px from the 1px ring rgba(255, 255, 255, 0.05) of div.head > div.flex.flex-wrap > div.seg.ui-control (320 dark). On /screens/usage, /screens/usage loading.
+- `div.min-w-0.flex-1 > label.search.ui-textbox > kbd.end.kbd`: 1px ring rgba(255, 255, 255, 0.10) runs 6px from the 1px ring rgba(237, 237, 237, 0.11) of div.flex.min-w-0 > div.min-w-0.flex-1 > label.search.ui-textbox (320 dark). On /screens/your-apps, /screens/your-apps loading.
+- `div.ml-auto.shrink-0 > div.seg.ui-control > span.thumb`: 1px ring rgba(230, 173, 172, 0.84) runs 2px from the 1px ring rgba(255, 255, 255, 0.05) of div.flex.min-w-0 > div.ml-auto.shrink-0 > div.seg.ui-control (320 dark). On /screens/your-apps, /screens/your-apps loading.
 - `div.stack > span.slot > span.ui-avatar.ui-avatar--initials`: draws a 1px outline rgba(239, 239, 239, 0.12) and a 2px ring rgba(26, 26, 26, 1.00) (320 dark). On /components/activity/avatar-stack.
 - `nav.dock > button.tile > span.art`: on focus, draws a 2px outline rgba(173, 44, 58, 1.00) and a 1px ring rgba(0, 0, 0, 0.10) (1440 light). On /components/activity/dock.
 - `nav.dock.dock--wrap-hints > button.tile > span.art`: on focus, draws a 2px outline rgba(173, 44, 58, 1.00) and a 1px ring rgba(0, 0, 0, 0.10) (1440 light). On /components/activity/dock.
@@ -1016,21 +1016,21 @@ Elements are listed once here, with the pages they are on and the numbers from t
 - `section > div.frame-box > div.view.view--ground`: 95.7px at the top and 107.3px at the bottom (1024 dark). On /components/activity/activity-group, /components/activity/activity-row, /components/activity/alert-stack and 37 more.
 - `div.sections > section > div.frame-box`: 16px at the top and 115.3px at the bottom (1024 dark). On /components/activity/activity-group, /components/activity/alert-stack, /components/data/code-block and 21 more.
 - `div.layer.sheet > div.room > div.stage.rounded-card`: 9.4px at the top and 14.2px at the bottom (1024 dark). On /components/shell/app-frame, /components/shell/auth-shell, /components/shell/page and 5 more.
-- `div.grid.grid--stretch > div.cell.cell--fill > section.widget`: 24px at the top and 62.5px at the bottom (1440 dark). On /screens/app, /screens/app loading, /screens/database and 2 more.
+- `div.grid.grid--stretch > div.cell.cell--fill > section.widget`: 24px at the top and 182px at the bottom (320 dark). On /screens/app, /screens/app loading, /screens/database and 2 more.
 - `div.auth.auth--hero > div.stage > div.sheet`: 19.5px at the top and 15px at the bottom (320 dark). On /components/shell/auth-shell, /screens/sign-in, /screens/sign-in empty, /screens/sign-in loading.
-- `div.grid.grid--stretch > div.cell.cell--fill > div.panel.panel--pad-md`: 26px at the top and 20px at the bottom (1440 dark). On /screens/app, /screens/app loading, /screens/usage, /screens/usage loading.
-- `div.cell > form.grid.gap-4 > section.section.section--default`: 24px at the top and 38px at the bottom (1440 dark). On /screens/new-app, /screens/new-app empty, /screens/new-app error, /screens/new-app loading.
+- `div.grid.grid--stretch > div.cell.cell--fill > div.panel.panel--pad-md`: 26px at the top and 20px at the bottom (320 dark). On /screens/app, /screens/app loading, /screens/usage, /screens/usage loading.
+- `div.cell > form.grid.gap-4 > section.section.section--default`: 24px at the top and 149px at the bottom (320 dark). On /screens/new-app, /screens/new-app empty, /screens/new-app error, /screens/new-app loading.
 - `div.grid.grid--stretch > div.cell.cell--fill > section.section.section--default`: 24px at the top and 138px at the bottom (1440 dark). On /components/layout/grid, /screens/job, /screens/usage.
 - `div.panels > div.panel > section.section.section--default`: 22px at the top and 28px at the bottom (320 dark). On /components/metrics/metric-group, /components/metrics/metric-panel, /components/metrics/overview.
 - `section.group > div.panels > section.section.section--default`: 24px at the top and 36px at the bottom (1440 dark). On /components/metrics/metric-group, /components/metrics/metric-panel, /components/metrics/overview.
 - `div.sample > div.room > div.stage.rounded-card`: 24.3px at the top and 158px at the bottom (320 dark). On /components/shell/app-frame, /components/shell/auth-shell, /components/shell/page.
-- `div.fixed.inset-0 > div.setup-card-wrap > div.setup-card`: 83px at the top and 45.8px at the bottom (1440 dark). On /screens/setup, /screens/setup empty, /screens/setup error.
+- `div.fixed.inset-0 > div.setup-card-wrap > div.setup-card`: 83px at the top and 45.8px at the bottom (320 dark). On /screens/setup, /screens/setup empty, /screens/setup error.
 - `div.sections > section > div.card`: 24px at the left and 20px at the right (375 dark). On /components/content/card, /components/lists/item-card.
 - `figure > div.sample > article.card.card--interactive`: 26px at the top and 21.6px at the bottom (320 dark). On /components/lists/hover-actions, /components/lists/item-card.
 - `div.body > div.items > article.card.card--interactive`: 18px at the top and 13.6px at the bottom (320 dark). On /components/lists/item-group, /screens/your-apps.
 - `figure > div.sample > div.list.list--inset`: 26px at the left and 20px at the right (320 dark). On /components/lists/item-row, /components/lists/list.
 - `div.grid.justify-items-center > div.setup-card-wrap > div.setup-card`: 74.7px at the top and 28.8px at the bottom (320 dark). On /components/shell/setup-card, /components/shell/setup-step.
-- `div.grid.grid--start > div.cell > section.section.section--default`: 16px at the top and 33px at the bottom (1440 dark). On /screens/user-settings, /screens/user-settings empty.
+- `div.grid.grid--start > div.cell > section.section.section--default`: 24px at the top and 30px at the bottom (320 dark). On /screens/user-settings, /screens/user-settings empty.
 - `section.ui-agroup > div.ui-agroup-list > div.ui-arow.motion-echo`: 48px at the left and 8px at the right (320 dark). On /components/activity/activity-row.
 - `div.frame > section.alerts.alerts--many > div.note.note--error`: 16px at the left and 10.1px at the right (320 dark). On /components/activity/alert-stack.
 - `div.frame > section.alerts.alerts--open > div.note.note--error`: 16px at the left and 10.1px at the right (320 dark). On /components/activity/alert-stack.
@@ -1105,9 +1105,9 @@ Elements are listed once here, with the pages they are on and the numbers from t
 - `div.grid.gap-4 > ul.services > li.service`: 40px at the left and 24.5px at the right (1024 dark). On /motion.
 - `div.layer.sheet > div.views > ul.apps`: 26px at the left and 20px at the right (320 dark). On /motion.
 - `div.grid.grid--stretch > div.cell.cell--fill > section.widget.widget--fill`: 27px at the top and 375px at the bottom (1440 dark). On /screens/app.
-- `section.section > div.content > div.frame.frame--inset`: 12px at the top and 292px at the bottom (768 dark). On /screens/members loading.
-- `div.grid.grid--start > div.cell > section.widget`: 24px at the top and 173.4px at the bottom (375 dark). On /screens/project.
-- `div.flex.min-w-0 > div.flex.flex-col > section.group.group--md`: 18px at the top and 24px at the bottom (1440 dark). On /screens/your-apps.
+- `section.section > div.content > div.frame.frame--inset`: 12px at the top and 292px at the bottom (1440 light). On /screens/members loading.
+- `div.grid.grid--start > div.cell > section.widget`: 24px at the top and 173.4px at the bottom (320 dark). On /screens/project.
+- `div.flex.min-w-0 > div.flex.flex-col > section.group.group--md`: 18px at the top and 67px at the bottom (320 dark). On /screens/your-apps.
 - `div.flex.min-h-dvh > div.grid.grid-cols-1 > article.card`: 32px at the top and 21.5px at the bottom (320 dark). On /stress/cards.
 - `div.flex.min-h-dvh > div.grid.grid-cols-1 > article.card.card--interactive`: 32px at the left and 16.7px at the right (375 dark). On /stress/cards.
 - `div.grid.grid-cols-1 > div.panel > section.section.section--default`: 24px at the top and 29px at the bottom (320 dark). On /stress/charts.
@@ -1142,7 +1142,7 @@ Elements are listed once here, with the pages they are on and the numbers from t
 
 - `header.head > div.heading > h2.title`: "Postgres updates" starts at 768px, below 600px (1024 dark). On /screens/org-settings, /screens/usage, /screens/user-settings.
 - `section.section > div.head > h2.title`: "Members" starts at 752px, below 600px (1024 dark). On /screens/members.
-- `section.widget > header.head > h2.title`: "Recent builds" starts at 712px, below 600px (1024 dark). On /screens/project.
+- `section.widget > header.head > h2.title`: "Recent builds" starts at 884px, below 600px (320 dark). On /screens/project.
 
 ## Content touches the edge of the viewport
 
@@ -1155,41 +1155,41 @@ Elements are listed once here, with the pages they are on and the numbers from t
 - On each page, at most two of the same kind of button, menu, row or tooltip are tried: the first and the last.
 - Parts every component page repeats (contents list, code bar, arrows, props and keyboard tables) are tried on the Card page. The app sidebar is tried on the Your apps screen. They are still measured everywhere.
 - Menus and tooltips are opened at 320px, and again at 1440px when they are near an edge or new there, in light.
-- Dark is measured at 1440, 1024, 375 and 320px. The loading, empty and error states of a screen are measured at 1440, 768 and 320px.
+- Dark is measured at 1440, 1024, 375 and 320px. The loading, empty and error states of a screen are measured at 1440, 768 and 320px, in light.
 - These sit under another element, so a pointer cannot reach them:
   - /components/lists/item-tile, tooltips at 320: `span.tile.tile--md > span.dot > span.dot.dot--success`, `span.tile.tile--md > span.dot > span.dot.dot--progress`, `span.tile.tile--md > span.dot > span.dot.dot--error`, `span.tile.tile--lg > span.dot > span.dot.dot--neutral`
-  - /components/settings/step-rail, tooltips at 320: `li.step > span.dot > span.dot.dot--success`, `ol.rail > li.step > span.label`, `li.step > span.dot > span.dot.dot--progress`, `li.step > span.dot > span.dot.dot--info`, `li.step > span.dot > span.dot.dot--error`, `li.step > span.dot > span.dot.dot--neutral`, `li.step.step--select > span.dot > span.dot.dot--success`, `ol.rail > li.step.step--select > span.label`
   - /screens/project, tooltips at 320: `button.trigger.ui-control > span.leading > span.dot.dot--success`, `span.tile.tile--md > span.dot > span.dot.dot--error`, `div.text > div.title-line > span.title`, `div.title-line > span.tags > span.tag`, `div.subtitle > span.facts > span.clip.address`, `div.subtitle > span.facts > span.clip.detail`, `span.flex.items-center > span.min-w-18.text-right > time.rt`, `span.tile.tile--md > span.dot > span.dot.dot--success`
+  - /components/settings/step-rail, tooltips at 320: `li.step > span.dot > span.dot.dot--success`, `ol.rail > li.step > span.label`, `li.step > span.dot > span.dot.dot--progress`, `li.step > span.dot > span.dot.dot--info`, `li.step > span.dot > span.dot.dot--error`, `li.step > span.dot > span.dot.dot--neutral`, `li.step.step--select > span.dot > span.dot.dot--success`, `ol.rail > li.step.step--select > span.label`
   - /components/lists/list, tooltips at 320: `div.text > div.title-line > span.title`, `div.text > div.subtitle > span.subtitle-text`, `div.end > div.trailing > span.fact`
   - /foundations/themes, tooltips at 320: `div.trailing > span.sb.sb--subtle > span.dot.dot--success`, `div.trailing > span.sb.sb--subtle > span.dot.dot--progress`, `div.trailing > span.sb.sb--subtle > span.dot.dot--error`
   - /components/activity/island-sheet, tooltips at 320: `div.flex.items-center > span.sb.sb--subtle > span.dot.dot--success`, `div.flex.items-center > span.sb.sb--subtle > span.dot.dot--warning`, `div.flex.items-center > span.sb.sb--subtle > span.dot.dot--error`, `div.relative.h-42 > button.pill.pill--ok > span.dot.dot--success`
   - /components/activity/island-sheet, tooltips at 1440: `div.flex.items-center > span.ml-auto.flex > span.tip.ui-surface`
-  - /components/lists/hover-actions, tooltips at 320: `div.top > div.text > span.name`, `div.top > div.text > span.detail`, `div.bottom > span.status > span.dot.dot--success`, `div.text > div.title-line > span.title`, `div.end > div.trailing > span.fact`
   - /screens/job, tooltips at 320: `div.actions > span.sb.sb--plain > span.dot.dot--success`
+  - /components/lists/hover-actions, tooltips at 320: `div.top > div.text > span.name`, `div.top > div.text > span.detail`, `div.bottom > span.status > span.dot.dot--success`, `div.text > div.title-line > span.title`, `div.end > div.trailing > span.fact`
   - /components/lists/hover-actions, tooltips at 1440: `div.fan.fan--corner > span.item > span.tip.ui-surface`
   - /components/navigation/table, tooltips at 320: `td.td > span.sb.sb--plain > span.dot.dot--success`, `td.td > span.sb.sb--plain > span.dot.dot--error`, `td.td > span.sb.sb--plain > span.dot.dot--neutral`, `tr.tr.tr--row > td.td > span.dot.dot--success`
   - /components/shell/shelf, tooltips at 320: `span.caption-top > span.when > time.rt`
   - /components/lists/item-card, tooltips at 320: `div.top > div.text > span.name`, `div.top > div.text > span.detail`, `div.bottom > span.status > span.dot.dot--success`, `div.bottom > span.status > span.dot.dot--neutral`, `div.bottom > span.status > span.dot.dot--progress`, `div.bottom > span.status > span.dot.dot--warning`
   - /components/jobs/job-card, tooltips at 320: `div.title > span.status > span.sb.sb--subtle`, `span.status > span.sb.sb--subtle > span.dot.dot--success`, `div.about > div.meta > span.project`, `article.card > div.about > p.description`, `span.status > span.sb.sb--subtle > span.dot.dot--error`, `article.card.card--linked > div.about > p.description`, `div.title > a.name > span.words`
   - /components/lists/item-card, tooltips at 1440: `div.fan.fan--corner > span.item > span.tip.ui-surface`
+  - /screens/jobs, tooltips at 320: `div.text > div.title-line > span.title`, `div.text > div.title-line > span.sb.sb--plain`, `div.title-line > span.sb.sb--plain > span.dot.dot--error`, `div.text > div.subtitle > span.subtitle-text`, `ul.strip > li > span.bar.bar--ok`, `ul.strip > li > span.bar.bar--fail`, `div.title-line > span.sb.sb--plain > span.dot.dot--success`
   - /components/data/console, tooltips at 320: `div.float > div.island.island--notice > span.dot.dot--warning`
   - /components/activity/live-island, tooltips at 320: `span.cell.face-cell > span.face-text > span.face-app.face-app--running`, `span.cell.face-cell > span.face-text > span.face-app.face-app--success`, `span.cell.face-cell > span.face-text > span.face-app.face-app--error`
-  - /screens/jobs, tooltips at 320: `div.text > div.title-line > span.title`, `div.text > div.title-line > span.sb.sb--plain`, `div.title-line > span.sb.sb--plain > span.dot.dot--error`, `div.text > div.subtitle > span.subtitle-text`, `ul.strip > li > span.bar.bar--ok`, `ul.strip > li > span.bar.bar--fail`, `div.title-line > span.sb.sb--plain > span.dot.dot--success`
   - /screens/jobs, rows: `span.hidden.min-w-0 > ul.strip.strip--linked > li.bar.bar--empty`
   - /components/data/console, buttons and fields: `div.tools > span.wrap.ui-control > button.trigger.ui-control`, `div.row > div.tools > button.button.ui-control`, `div.log > div.frame > button.rail`
   - /components/navigation/tabs, buttons and fields: `div.w-full.min-w-0 > div.tabs.tabs--pill > button.nudge.nudge--end`
   - /components/shell/spotlight-search, buttons and fields: `div.slot > div.bar.carry > input.field`
   - /components/metrics/metric-group, tooltips at 1440: `div.range > div.picker > span.tip.ui-surface`
   - /components/lists/item-group, tooltips at 320: `span.text > span.status.status--narrow > span.dot.dot--success`, `a.line.line--interactive > span.dot > span.dot.dot--success`, `span.text > span.status.status--narrow > span.dot.dot--error`, `div.top > div.text > span.name`, `div.top > div.text > span.detail`, `div.bottom > span.status > span.dot.dot--success`, `div.bottom > span.status.status--error > span.dot.dot--error`, `span.tile.tile--md > span.dot > span.dot.dot--success`, `div.text > div.title-line > span.title`, `div.subtitle > span.facts > span.clip.detail`, `div.end > div.trailing > span.fact`, `span.tile.tile--md > span.dot > span.dot.dot--error`, `a.line.line--interactive > span.dot > span.dot.dot--error`, `span.text > span.status.status--narrow > span.dot.dot--progress`
-  - /components/lists/item-group, tooltips at 1440: `header.head.head--open > span.status > span.dot.dot--success`, `header.head.head--open > span.status.status--loud > span.dot.dot--error`, `header.head > span.status > span.dot.dot--progress`, `header.head > span.status.status--loud > span.dot.dot--error`
   - /screens/logs, tooltips at 320: `div.row > span.sb.sb--subtle > span.dot.dot--success`
+  - /components/lists/item-group, tooltips at 1440: `header.head.head--open > span.status > span.dot.dot--success`, `header.head.head--open > span.status.status--loud > span.dot.dot--error`, `header.head > span.status > span.dot.dot--progress`, `header.head > span.status.status--loud > span.dot.dot--error`
   - /components/data/log-viewer, buttons and fields: `div.log > div.frame > button.rail`, `div.grid.grid-cols-1 > div.flex.flex-wrap > button.button.ui-control`, `div.log.log--nowrap > div.frame > button.rail`, `span.filters.filters--on > span.anchor > button.button.ui-control`, `div.bar.toolbar > div.chips > button.chip`, `div.empty.empty--md > div.action > button.button.ui-control`, `figure > div.sample > button.button.ui-control`
   - /components/metrics/metric-panel, tooltips at 1440: `div.grid.w-full > div.picker > span.tip.ui-surface`
   - /components/lists/item-label, tooltips at 320: `span.detail > span.sb.sb--plain > span.dot.dot--success`
   - /components/metrics/overview, tooltips at 1440: `header.head > div.actions > span.tip.ui-surface`
   - /components/lists/item-line, tooltips at 320: `a.line.line--interactive > span.dot > span.dot.dot--success`, `a.line.line--interactive > span.dot > span.dot.dot--error`, `a.line.line--interactive > span.dot > span.dot.dot--progress`, `div.line > span.dot > span.dot.dot--neutral`
-  - /components/settings/check-list, tooltips at 320: `div.row > span.dot > span.dot.dot--success`, `div.row > span.dot > span.dot.dot--warning`, `div.row > span.dot > span.dot.dot--error`, `div.row > span.dot > span.dot.dot--neutral`, `a.row.row--link > span.dot > span.dot.dot--success`, `a.row.row--link > span.dot > span.dot.dot--warning`, `a.row.row--link > span.dot > span.dot.dot--error`, `div.row > span.dot > span.dot.dot--progress`
   - /screens/new-app, tooltips at 320: `span.leading > span.grid.size-4 > span.dot.dot--success`
+  - /components/settings/check-list, tooltips at 320: `div.row > span.dot > span.dot.dot--success`, `div.row > span.dot > span.dot.dot--warning`, `div.row > span.dot > span.dot.dot--error`, `div.row > span.dot > span.dot.dot--neutral`, `a.row.row--link > span.dot > span.dot.dot--success`, `a.row.row--link > span.dot > span.dot.dot--warning`, `a.row.row--link > span.dot > span.dot.dot--error`, `div.row > span.dot > span.dot.dot--progress`
   - /components/activity/notifier, buttons and fields: `div.notifier.notifier--inline > div.faces > button.face.bud-face`
   - /components/lists/item-row, tooltips at 320: `span.tile.tile--md > span.dot > span.dot.dot--success`, `div.text > div.title-line > span.title`, `div.subtitle > span.facts > span.clip.address`, `div.subtitle > span.facts > span.clip.detail`, `div.end > div.trailing > span.fact`, `span.tile.tile--md > span.dot > span.dot.dot--error`, `span.tile.tile--md > span.dot > span.dot.dot--progress`, `span.tile.tile--md > span.dot > span.dot.dot--warning`, `div.title-line > span.tags > span.tag`, `span.tags > span.tag > span.clip`, `span.tile.tile--md > span.dot > span.dot.dot--neutral`
   - /components/metrics/range-picker, tooltips at 1440: `div.sample > div.picker > span.tip.ui-surface`
@@ -1206,10 +1206,10 @@ Elements are listed once here, with the pages they are on and the numbers from t
   - /components/jobs/step-pipeline, tooltips at 1440: `div.row > div.tools > span.tip.ui-surface`
   - /components/jobs/step-pipeline, buttons and fields: `div.grid.w-full > div > button.button.ui-control`
   - /components/shell/resource-header, tooltips at 320: `div.rh-identity > span.sb.sb--subtle > span.dot.dot--success`, `div.rh-identity > span.sb.sb--subtle > span.dot.dot--progress`, `div.rh-identity > span.sb.sb--subtle > span.dot.dot--error`
-  - /components/metrics/time-chart, tooltips at 1440: `div.range > div.picker > span.tip.ui-surface`
-  - /motion, tooltips at 320: `span.status > span.sb.sb--plain > span.dot.dot--success`, `span.status > span.sb.sb--plain > span.dot.dot--progress`
   - /screens/your-apps, tooltips at 320: `span.text > span.status.status--narrow > span.dot.dot--progress`, `div.top > div.text > span.name`, `div.top > div.text > span.detail`, `div.bottom > span.status > span.dot.dot--success`, `div.bottom > span.status > span.dot.dot--progress`, `span.text > span.status.status--narrow > span.dot.dot--error`, `span.text > span.status.status--narrow > span.dot.dot--success`
+  - /components/metrics/time-chart, tooltips at 1440: `div.range > div.picker > span.tip.ui-surface`
   - /screens/your-apps, tooltips at 1440: `div.actions > a.button.ui-control > span.label`, `header.head.head--open > span.status > span.dot.dot--progress`, `header.head > span.status.status--loud > span.dot.dot--error`, `header.head > span.status > span.dot.dot--success`, `span.live-top > span.live-text > span.live-app`, `span.live-text > span.live-state > span.faint.project`, `a.live.live--success > span.live-foot > span.live-msg`
+  - /motion, tooltips at 320: `span.status > span.sb.sb--plain > span.dot.dot--success`, `span.status > span.sb.sb--plain > span.dot.dot--progress`
   - /components/shell/setup-checklist, tooltips at 320: `div.text > div.title-line > span.title`, `div.text > div.subtitle > span.subtitle-text`
   - /components/content/status-badge, tooltips at 320: `div.flex.flex-wrap > span.sb.sb--subtle > span.dot.dot--success`, `div.flex.flex-wrap > span.sb.sb--subtle > span.dot.dot--progress`, `div.flex.flex-wrap > span.sb.sb--subtle > span.dot.dot--error`, `div.flex.flex-wrap > span.sb.sb--plain > span.dot.dot--success`, `div.flex.flex-wrap > span.sb.sb--subtle > span.dot.dot--warning`, `div.flex.flex-wrap > span.sb.sb--plain > span.dot.dot--warning`, `div.flex.flex-wrap > span.sb.sb--plain > span.dot.dot--error`, `div.flex.flex-wrap > span.sb.sb--subtle > span.dot.dot--info`, `div.flex.flex-wrap > span.sb.sb--plain > span.dot.dot--info`, `div.flex.flex-wrap > span.sb.sb--subtle > span.dot.dot--neutral`, `div.flex.flex-wrap > span.sb.sb--plain > span.dot.dot--neutral`, `div.flex.flex-wrap > span.sb.sb--plain > span.dot.dot--progress`, `div.flex.flex-wrap > span.sb.sb--subtle > span.dot.dot--deploy`, `div.flex.flex-wrap > span.sb.sb--plain > span.dot.dot--deploy`, `div.sample > span.sb.sb--subtle > span.dot.dot--deploy`, `div.flex.w-full > span.sb.sb--subtle > span.dot.dot--warning`
   - /screens/app, tooltips at 320: `div.row > span.sb.sb--subtle > span.dot.dot--success`, `span.flex.min-w-0 > span.sb.sb--plain > span.dot.dot--success`
@@ -1220,9 +1220,9 @@ Elements are listed once here, with the pages they are on and the numbers from t
   - /screens/database, tooltips at 320: `div.row > span.sb.sb--subtle > span.dot.dot--success`, `div.meta > span.inline-flex.items-center > span.dot.dot--success`, `div.row > span.dot > span.dot.dot--success`
   - /screens/database, tooltips at 1440: `div.meta > span.inline-flex.items-center > span.dot.dot--success`
   - /stress/island, tooltips at 320: `span.cell.face-cell > span.face-text > span.face-app.face-app--running`, `span.face-text > span.cell.face-step > span.face-phase`, `span.cell.face-cell > span.face-text > span.face-app.face-app--error`
-  - /stress/cards, tooltips at 320: `div.top > div.text > span.name`, `div.top > div.text > span.detail`, `div.bottom > span.status > span.dot.dot--success`, `div.bottom > span.status > span.dot.dot--neutral`, `div.title > a.name > span.words`, `article.card > div.about > p.description`, `div.about > div.meta > span.project`
   - /stress/lists, tooltips at 320: `span.tile.tile--md > span.dot > span.dot.dot--success`, `div.subtitle > span.facts > span.clip.address`, `div.subtitle > span.facts > span.clip.detail`, `div.end > div.trailing > span.fact`, `span.tile.tile--md > span.dot > span.dot.dot--error`
   - /stress/lists, tooltips at 1440: `span.tile.tile--md > span.dot > span.dot.dot--success`, `div.text > div.title-line > span.title`, `div.subtitle > span.facts > span.clip.address`, `div.subtitle > span.facts > span.clip.detail`, `div.end > div.trailing > span.fact`, `span.tile.tile--md > span.dot > span.dot.dot--error`
+  - /stress/cards, tooltips at 320: `div.top > div.text > span.name`, `div.top > div.text > span.detail`, `div.bottom > span.status > span.dot.dot--success`, `div.bottom > span.status > span.dot.dot--neutral`, `div.title > a.name > span.words`, `article.card > div.about > p.description`, `div.about > div.meta > span.project`
   - /stress/cards, tooltips at 1440: `div.top > div.text > span.name`, `div.top > div.text > span.detail`, `div.bottom > span.status > span.dot.dot--success`, `article.card > div.about > p.description`, `div.about > div.meta > span.project`
   - /stress/controls, tooltips at 320: `div.flex.max-w-48 > span.sb.sb--subtle > span.dot.dot--success`
   - /stress/controls, tooltips at 1440: `div.flex.max-w-48 > span.sb.sb--subtle > span.dot.dot--success`

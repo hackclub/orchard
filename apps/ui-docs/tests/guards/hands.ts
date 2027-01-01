@@ -242,8 +242,8 @@ const offscreen = (page: Stage, index: number, tip: boolean) =>
       const frame = () => new Promise((done) => requestAnimationFrame(done));
       let layers: HTMLElement[] = [];
       const until = performance.now() + (tip ? 40 : 250);
-      while (!layers.length && performance.now() < until) {
-        await new Promise((done) => setTimeout(done, 8));
+      for (let n = 0; !layers.length && (n < 6 || performance.now() < until); n++) {
+        await frame();
         layers = window.hands.layers().filter((el) => !window.hands.before.has(el));
       }
       if (!layers.length) return found;
