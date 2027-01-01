@@ -4,7 +4,14 @@
   import ToastItem from './ToastItem.svelte';
   import { takenRoom } from './room.svelte';
   import { isTextField, matchesShortcut, typesText } from './keys';
-  import { TOAST_GAP, TOAST_HEIGHT, TOAST_LIMIT, createTouchOrder, stackToasts } from './stack';
+  import {
+    TOAST_GAP,
+    TOAST_HEIGHT,
+    TOAST_LIMIT,
+    TOAST_WIDTH,
+    createTouchOrder,
+    stackToasts
+  } from './stack';
   import { DEFAULT_POSITION, toasts } from './toast';
   import type { Toast, ToastViewportProps } from './types';
 
@@ -219,6 +226,25 @@
         {onfocusout}
         {onkeydown}
       >
+        {#if opened(pos)}
+          {#each list as toast (toast.id)}
+            {@const place = places.get(toast.id)}
+            {#if place && !place.tucked && !toast.exiting}
+              <span
+                class="slot"
+                data-edge={pos.startsWith('top') ? 'bottom' : 'top'}
+                data-align={pos.endsWith('left')
+                  ? 'left'
+                  : pos.endsWith('center')
+                    ? 'center'
+                    : 'right'}
+                style:--offset="{place.offset}px"
+                style:--h="{(heights[toast.id] ?? TOAST_HEIGHT) + TOAST_GAP}px"
+                style:--w="{TOAST_WIDTH}px"
+              ></span>
+            {/if}
+          {/each}
+        {/if}
         {#each list as toast (toast.id)}
           <ToastItem
             {toast}
@@ -256,6 +282,30 @@
     width: 0;
     height: 0;
     pointer-events: none;
+  }
+  .slot {
+    position: absolute;
+    width: min(var(--w), 100vw - var(--edge) * 2);
+    height: var(--h);
+    pointer-events: auto;
+    translate: 0 calc(var(--offset) * var(--away));
+  }
+  .slot[data-edge='top'] {
+    --away: -1;
+    bottom: 0;
+  }
+  .slot[data-edge='bottom'] {
+    --away: 1;
+    top: 0;
+  }
+  .slot[data-align='left'] {
+    left: 0;
+  }
+  .slot[data-align='center'] {
+    left: calc(min(var(--w), 100vw - var(--edge) * 2) / -2);
+  }
+  .slot[data-align='right'] {
+    right: 0;
   }
   .viewport[data-position^='top'] {
     top: var(--edge);

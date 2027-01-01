@@ -60,6 +60,7 @@
     border-radius: 0;
     background: none;
     box-shadow: none;
+    --material-text-muted: var(--material-chrome-text-muted);
   }
   .docs-nav > :global(nav > .top) {
     z-index: 1;

@@ -1,6 +1,7 @@
 import type { Toast } from './types';
 
 export const TOAST_HEIGHT = 40;
+export const TOAST_WIDTH = 350;
 export const TOAST_GAP = 12;
 export const TOAST_LIMIT = 3;
 export const TOAST_PEEK = 10;

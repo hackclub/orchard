@@ -7,7 +7,7 @@
   import Glyph, { type GlyphName } from './Glyph.svelte';
   import Spinner from './Spinner.svelte';
   import { Spring, shake } from './motion.svelte';
-  import { TOAST_HEIGHT, TOAST_SHRINK } from './stack';
+  import { TOAST_HEIGHT, TOAST_SHRINK, TOAST_WIDTH } from './stack';
   import { TOAST_DURATION } from './toast';
   import type { Toast, ToastLook, ToastSource } from './types';
   import { tip } from './tip.svelte';
@@ -77,7 +77,7 @@
 
   const uid = $props.id();
   let screen = $state(Infinity);
-  const width = $derived(Math.min(350, screen, room));
+  const width = $derived(Math.min(TOAST_WIDTH, screen, room));
   let ready = $state(false);
   let root = $state<HTMLElement>();
   let drawn = $state<HTMLElement>();

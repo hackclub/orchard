@@ -1398,6 +1398,9 @@ const still = (items: Locator) =>
     all.every((item) => item.hasAttribute('data-ready') && item.getAnimations().length === 0)
   );
 
+const inStack = (page: Page, at: { x: number; y: number }) =>
+  page.evaluate(({ x, y }) => !!document.elementFromPoint(x, y)?.closest('[data-position]'), at);
+
 const rising = (values: number[]) =>
   values.every((value, i) => i === 0 || Math.abs(value) > Math.abs(values[i - 1]));
 
@@ -1466,8 +1469,12 @@ test('dismissing the middle of three toasts lets the others close the gap', asyn
   expect(before[2] - before[1]).toBe(52);
 
   await hold(page, 'start', '.toast');
-  await live.nth(1).getByRole('button', { name: 'Dismiss' }).click();
+  const dismiss = live.nth(1).getByRole('button', { name: 'Dismiss' });
+  const box = (await dismiss.boundingBox())!;
+  const pointer = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  await dismiss.click();
   await expect(live).toHaveCount(2);
+  expect(await inStack(page, pointer)).toBe(true);
   await expect.poll(() => caught(page, live.first())).toBeGreaterThan(0);
   expect(await tops(live)).toEqual([before[0], before[2]]);
   expect(await lasts(live.first(), 'translate')).toBeGreaterThan(150);
@@ -1484,6 +1491,7 @@ test('dismissing the middle of three toasts lets the others close the gap', asyn
   const after = await tops(live);
 
   expect(after).toEqual([before[1], before[2]]);
+  expect(await inStack(page, pointer)).toBe(true);
   expect(path.every((step) => step > 0 && step < 52)).toBe(true);
   expect(rising(path)).toBe(true);
   expect(new Set(path.map((step) => step.toFixed(1))).size).toBe(path.length);
