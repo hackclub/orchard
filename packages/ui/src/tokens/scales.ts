@@ -22,7 +22,7 @@ export type ScaleVars = Record<string, string>;
 
 export const TEXT_TARGET = 4.5;
 export const EDGE_TARGET = 3;
-export const SOLID_TARGET = 7;
+export const SOLID_TARGET = 4.5;
 export const PRESS_WASH = 0.11;
 export const WELL_TINT = 0.1;
 const ROW_REST: Record<Scheme, string> = { light: '#e7e6e4', dark: '#2a2a2b' };

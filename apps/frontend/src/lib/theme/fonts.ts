@@ -1,8 +1,7 @@
-import alloFont from '@orchardlabs/ui/fonts/Allo/Allo-Core.woff2';
+import alloFont from '@orchardlabs/ui/fonts/Allo/Allo-Variable.woff2';
 import jakartaFont from '@orchardlabs/ui/fonts/Plus_Jakarta_Sans/PlusJakartaSans-VariableFont_wght.woff2';
 import serifFont from '@orchardlabs/ui/fonts/Source_Serif_4/SourceSerif4-VariableFont_opsz,wght.woff2';
 import monoFont from '@orchardlabs/ui/fonts/JetBrains_Mono/JetBrainsMono-Regular.woff2';
-import monoMediumFont from '@orchardlabs/ui/fonts/JetBrains_Mono/JetBrainsMono-Medium.woff2';
 import monoBoldFont from '@orchardlabs/ui/fonts/JetBrains_Mono/JetBrainsMono-Bold.woff2';
 import hyperlegibleFont from '@orchardlabs/ui/fonts/Atkinson_Hyperlegible/AtkinsonHyperlegibleNext-VariableFont_wght.woff2';
 import dyslexicFont from '@orchardlabs/ui/fonts/OpenDyslexic/OpenDyslexic-Regular.woff2';
@@ -97,7 +96,7 @@ export const FONT_OPTIONS: FontOption[] = [
 		tokens: FIXED_TRACKING,
 		faces: {
 			family: 'JetBrains Mono',
-			files: [monoFont, monoMediumFont, monoBoldFont]
+			files: [monoFont, monoBoldFont]
 		}
 	},
 	{

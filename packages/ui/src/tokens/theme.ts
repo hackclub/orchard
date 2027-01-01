@@ -36,8 +36,8 @@ export const DEFAULT_THEME: UiTheme = {
   tint: 0,
   radiusScale: 1,
   fonts: {
-    sans: "'Allo', 'Allo Fallback', ui-sans-serif, system-ui, sans-serif",
-    mono: "'JetBrains Mono', 'JetBrains Mono Fallback', ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace"
+    sans: "'Allo', ui-sans-serif, system-ui, sans-serif",
+    mono: "'JetBrains Mono', ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace"
   }
 };
 
@@ -63,6 +63,7 @@ const RADII = {
   card: CORNER.card / 16,
   panel: CORNER.panel / 16,
   sheet: CORNER.sheet / 16,
+  widget: CORNER.sheet / 16,
   floor: CORNER.floor / 16,
   xs: 0.25,
   sm: 0.375,

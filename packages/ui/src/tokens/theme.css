@@ -8,18 +8,16 @@
   --text-body: 0.875rem;
   --text-callout: 0.8125rem;
   --text-subhead: var(--text-callout);
-  --text-footnote: 0.75rem;
-  --text-caption: var(--text-footnote);
+  --text-footnote: 0.8125rem;
+  --text-caption: 0.75rem;
   --text-micro: 0.6875rem;
 
   --font-weight-normal: 450;
   --font-weight-medium: 550;
   --font-weight-semibold: 650;
 
-  --font-sans: 'Allo', 'Allo Fallback', ui-sans-serif, system-ui, sans-serif;
-  --font-mono:
-    'JetBrains Mono', 'JetBrains Mono Fallback', ui-monospace, SFMono-Regular, 'SF Mono', Menlo,
-    monospace;
+  --font-sans: 'Allo', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace;
   --font-mono-terminal:
     'JetBrains Mono', ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Monaco, Consolas, monospace;
 
@@ -40,6 +38,7 @@
   --radius-card: 0.75rem;
   --radius-panel: 0.875rem;
   --radius-sheet: 1.25rem;
+  --radius-widget: 1.25rem;
   --radius-floor: 0.375rem;
 }
 
@@ -60,10 +59,10 @@
   --text-title-3--letter-spacing: var(--track-title-3);
   --text-title-3--font-weight: var(--wt-title-3);
   --text-headline--line-height: var(--lh-headline);
-  --text-headline--letter-spacing: var(--track-headline);
+  --text-headline--letter-spacing: var(--track-at-15);
   --text-headline--font-weight: var(--wt-headline);
   --text-body--line-height: var(--lh-body);
-  --text-body--letter-spacing: var(--track-body);
+  --text-body--letter-spacing: var(--track-at-14);
   --text-body--font-weight: var(--wt-body);
   --text-callout--line-height: var(--lh-callout);
   --text-callout--letter-spacing: var(--track-callout);
@@ -261,6 +260,13 @@
 @utility rounded-sheet {
   &:not(._) {
     border-radius: calc(var(--radius-sheet) * var(--corner-scale, 1));
+    corner-shape: var(--corner);
+  }
+}
+
+@utility rounded-widget {
+  &:not(._) {
+    border-radius: calc(var(--radius-widget) * var(--corner-scale, 1));
     corner-shape: var(--corner);
   }
 }

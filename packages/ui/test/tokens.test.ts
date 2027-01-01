@@ -335,7 +335,16 @@ const size = (name: string, vars = allVars('light')) => pixels(resolve(`var(${na
 describe('spacing', () => {
   const SPACING =
     /^--(space-\d+|gap-.+|control-(pad.*|sm|md|lg)|card-pad.*|inset-(?!ratio).+|row-.+|page-.+|nav-(width.*|pad)|bar-height|float-(pad|item-(h|px|gap)))$/;
-  const OFF_GRID = { '--gap-control-sm': 6, '--float-pad': 6 };
+  const OFF_GRID = {
+    '--gap-control-sm': 6,
+    '--gap-label': 6,
+    '--control-pad-sm': 10,
+    '--control-pad': 13,
+    '--control-pad-lg': 18,
+    '--inset-strip': 14,
+    '--float-pad': 6,
+    '--float-item-gap': 10
+  };
   const screens = {
     phone: {},
     tablet: scopeVars(mediaRules(sheet, 'width >= 48rem'), 'html:root'),
@@ -343,7 +352,7 @@ describe('spacing', () => {
     touch: scopeVars(mediaRules(sheet, 'pointer: coarse'), 'html:root')
   };
 
-  it('puts every spacing token on the 4px grid, but for the two R-GAP-2 names', () => {
+  it('puts every spacing token on the 4px grid, but for the names that hold a size from main', () => {
     for (const [screen, overrides] of Object.entries(screens)) {
       const vars = { ...allVars('light'), ...overrides };
       const names = Object.keys(vars).filter((name) => SPACING.test(name));
@@ -364,7 +373,7 @@ describe('spacing', () => {
     const expected = {
       '--gap-hint': 4,
       '--gap-control': 8,
-      '--gap-label': 8,
+      '--gap-label': 6,
       '--gap-related': 8,
       '--gap-row': 12,
       '--gap-touch': 12,
@@ -374,24 +383,26 @@ describe('spacing', () => {
       '--gap-page-title': 32,
       '--gap-section': 48,
       '--gap-page-end': 64,
-      '--control-pad-sm': 8,
-      '--control-pad': 12,
-      '--control-pad-lg': 16,
-      '--card-pad-sm': 20,
-      '--card-pad': 20,
-      '--inset-strip': 16,
-      '--inset-panel': 16,
-      '--inset-card': 20,
+      '--control-pad-sm': 10,
+      '--control-pad': 13,
+      '--control-pad-lg': 18,
+      '--card-pad-sm': 12,
+      '--card-pad': 16,
+      '--inset-strip': 14,
+      '--inset-panel': 12,
+      '--inset-card': 16,
       '--inset-sheet': 24,
       '--row-menu': 36,
-      '--row-table': 40,
-      '--row-list': 48,
+      '--row-table': 44,
+      '--row-list': 52,
       '--row-list-lg': 56,
       '--nav-width': 256,
       '--nav-width-collapsed': 52,
       '--nav-pad': 8,
-      '--bar-height': 48,
-      '--page-narrow': 768,
+      '--bar-height': 44,
+      '--float-item-h': 36,
+      '--float-item-px': 8,
+      '--page-narrow': 704,
       '--page-default': 1024,
       '--page-wide': 1344
     };
@@ -467,23 +478,38 @@ describe('corners', () => {
 
 describe('type styles', () => {
   const styles = {
-    display: [32, 40, '-0.014em', 'semibold'],
-    'title-1': [24, 32, '-0.011em', 'semibold'],
-    'title-2': [20, 28, '-0.008em', 'semibold'],
-    'title-3': [17, 24, '-0.005em', 'semibold'],
-    headline: [15, 20, '-0.003em', 'semibold'],
-    body: [14, 20, '0em', 'regular'],
-    callout: [13, 20, '0em', 'regular'],
-    subhead: [13, 20, '0em', 'medium'],
-    footnote: [12, 16, '0em', 'small'],
-    caption: [12, 16, '0em', 'small'],
-    micro: [11, 16, '0.01em', 'medium']
+    display: [32, 38, '-0.012em', 'semibold'],
+    'title-1': [24, 30, '-0.01em', 'semibold'],
+    'title-2': [20, 26, '-0.008em', 'semibold'],
+    'title-3': [17, 22, '-0.006em', 'semibold'],
+    headline: [15, 20, '-0.012em', 'semibold'],
+    body: [14, 20, '-0.006em', 'regular'],
+    callout: [13, 18, '0em', 'regular'],
+    subhead: [13, 18, '0em', 'medium'],
+    footnote: [13, 18, '0em', 'regular'],
+    caption: [12, 16, '0em', 'regular'],
+    micro: [11, 14, '0em', 'regular']
+  };
+  const UNTRACKED = ['headline', 'body'];
+  const roles = {
+    button: [14, 20, '-0.005em', 'medium'],
+    'button-sm': [13, 18, '-0.005em', 'medium'],
+    'button-lg': [15, 20, '-0.005em', 'medium'],
+    label: [13, 18, '0em', 'medium'],
+    nav: [14, 20, '-0.006em', 'medium'],
+    section: [12, 18, '0em', 'semibold'],
+    table: [14, 20, '0em', 'regular'],
+    'table-head': [12, 16, '0em', 'medium'],
+    metric: [20, 26, '-0.014em', 'semibold'],
+    ident: [13, 18, '0em', 'regular'],
+    badge: [12, 16, '0em', 'medium'],
+    kbd: [12, 16, '0em', 'medium']
   };
 
   it('sets size, line height, tracking and weight for every style', () => {
     const vars = allVars('light');
     const found = Object.fromEntries(
-      Object.keys(styles).map((name) => {
+      Object.keys({ ...styles, ...roles }).map((name) => {
         const weight = Object.keys(vars).find(
           (key) =>
             /^--weight-(regular|small|medium|semibold)$/.test(key) &&
@@ -500,7 +526,9 @@ describe('type styles', () => {
         ];
       })
     );
-    expect(found).toEqual(styles);
+    expect(found).toEqual({ ...styles, ...roles });
+    expect(vars['--weight-code']).toBe('400');
+    expect(size('--code-size')).toBe(12);
   });
 
   it('carries all four into the Tailwind step', () => {
@@ -510,7 +538,7 @@ describe('type styles', () => {
         theme.match(new RegExp(`--text-${name}--${part}: ([^;]+);`))?.[1] ?? '';
       expect(resolve(step('line-height'), vars), name).toBe(resolve(`var(--lh-${name})`, vars));
       expect(resolve(step('letter-spacing'), vars), name).toBe(
-        resolve(`var(--track-${name})`, vars)
+        UNTRACKED.includes(name) ? '0em' : resolve(`var(--track-${name})`, vars)
       );
       expect(step('font-weight'), name).toBe(`var(--wt-${name})`);
     }
@@ -532,37 +560,37 @@ describe('elevation', () => {
       )
     ].map(([, y, blur]) => [Number(y), Number(blur)]);
 
-  it('has the shadows of R-ELEV-1 to R-ELEV-5, one soft one in dark', () => {
+  it('has the shadows of main at every level, darker in dark', () => {
     expect([0, 1, 2, 3, 4].map((level) => alphas(level, 'light'))).toEqual([
       [],
-      [0.05],
-      [0.04, 0.09],
-      [0.04, 0.06, 0.08],
-      [0.04, 0.08, 0.14]
+      [0.04],
+      [0.04, 0.04],
+      [0.06, 0.08],
+      [0.1, 0.14]
     ]);
     expect([0, 1, 2, 3, 4].map((level) => alphas(level, 'dark'))).toEqual([
       [],
-      [],
-      [0.18],
-      [0.24],
-      [0.32]
+      [0.3],
+      [0.04, 0.04],
+      [0.3, 0.4],
+      [0.4, 0.5]
     ]);
   });
 
-  it('lifts evenly on every side and floats further with each level', () => {
+  it('floats further with each level', () => {
     const reach = (scheme: Scheme) =>
       [1, 2, 3, 4].map((level) => Math.max(0, ...drops(level, scheme).map(([y]) => y)));
-    expect(reach('light')).toEqual([1, 0, 16, 32]);
-    expect(reach('dark')).toEqual([0, 0, 8, 24]);
+    expect(reach('light')).toEqual([1, 4, 12, 32]);
+    expect(reach('dark')).toEqual([1, 4, 12, 32]);
   });
 
-  it('draws no line and nothing lit', () => {
+  it('rings every level with one hairline and lights nothing', () => {
     for (const scheme of SCHEMES) {
       for (const level of [1, 2, 3, 4]) {
         const drawn = resolve(`var(--elev-${level})`, allVars(scheme));
-        expect(drawn.match(/0 0 0 1px/g) ?? [], `${scheme} ${level}`).toEqual([]);
+        expect(drawn.match(/0 0 0 1px/g) ?? [], `${scheme} ${level}`).toEqual(['0 0 0 1px']);
         const contact = drawn.match(/0 0 1px rgb/g) ?? [];
-        expect(contact.length, `${scheme} ${level}`).toBe(level > 1 ? 1 : 0);
+        expect(contact.length, `${scheme} ${level}`).toBe(0);
         const inner = drawn.match(/inset [^,]+/g) ?? [];
         expect(inner, `${scheme} ${level}`).toEqual([]);
       }
@@ -588,7 +616,9 @@ describe('elevation', () => {
         ['floating', 3],
         ['overlay', 4]
       ]) {
-        expect(vars[`--shadow-${name}`]).toBe(`var(--elev-${level})`);
+        expect(resolve(`var(--shadow-${name})`, vars), `${name} in ${scheme}`).toBe(
+          resolve(`var(--elev-${level})`, vars)
+        );
       }
     }
   });
@@ -739,5 +769,103 @@ describe('applyTheme', () => {
     applyTheme(part.root, pink, 'light');
     expect(part.set).toEqual(themeVars(resolveTheme(pink), 'light'));
     expect(page.adoptedStyleSheets).toEqual([]);
+  });
+});
+
+describe('kept from the redesign', () => {
+  const lightVars = scopeVars(semantic, ':root');
+  const darkVars = { ...lightVars, ...scopeVars(semantic, ':root.dark') };
+  const scaleLight = scopeVars(shipped, ':root');
+  const springs = readToken('springs.css');
+
+  it('rounds by role with the values of today', () => {
+    const radius = (name: string) => theme.match(new RegExp(`--radius-${name}: ([^;]+);`))?.[1];
+    expect(
+      Object.fromEntries(
+        [
+          'check',
+          'mark-sm',
+          'mark',
+          'control-sm',
+          'control',
+          'control-lg',
+          'strip',
+          'switch',
+          'card',
+          'panel',
+          'sheet',
+          'floor'
+        ].map((name) => [name, radius(name)])
+      )
+    ).toEqual({
+      check: '0.3125rem',
+      'mark-sm': '0.5rem',
+      mark: '0.75rem',
+      'control-sm': '0.875rem',
+      control: '1.25rem',
+      'control-lg': '1.375rem',
+      strip: '0.75rem',
+      switch: '1.125rem',
+      card: '0.75rem',
+      panel: '0.875rem',
+      sheet: '1.25rem',
+      floor: '0.375rem'
+    });
+    expect(theme).toContain('corner-shape: var(--corner);');
+    expect(theme).toContain('corner-shape: var(--corner-capsule);');
+  });
+
+  it('fills a status with the vivid Classic Light colors', () => {
+    expect(scaleLight['--red-fill']).toBe('#d53044');
+    expect(scaleLight['--amber-fill']).toBe('#b86500');
+    expect(scaleLight['--green-fill']).toBe('#008d65');
+    expect(scaleLight['--blue-fill']).toBe('#1979e0');
+    expect(lightVars['--status-success-solid']).toBe('var(--green-fill)');
+    expect(lightVars['--status-warning-solid']).toBe('var(--amber-fill)');
+    expect(lightVars['--status-error-solid']).toBe('var(--red-7)');
+    expect(lightVars['--status-info-solid']).toBe('var(--blue-7)');
+  });
+
+  it('bands latency in four colors, in light and in dark', () => {
+    const bands = (vars: Record<string, string>) =>
+      [1, 2, 3, 4].map((step) => vars[`--latency-${step}`]);
+    expect(bands(lightVars)).toEqual(['#c76800', '#b54812', '#982b16', '#691712']);
+    expect(bands(darkVars)).toEqual(['#a3661c', '#d2701f', '#ff8450', '#ffb59c']);
+  });
+
+  it('rings keyboard focus in neutral ink and borders in the neutral scale', () => {
+    expect(lightVars['--focus-ring']).toBe(
+      'color-mix(in oklab, var(--ink) 56%, var(--bg-surface))'
+    );
+    expect(darkVars['--focus-ring']).toBe('color-mix(in oklab, var(--ink) 52%, var(--bg-surface))');
+    expect(lightVars['--focus-ring-color']).toBe('var(--focus-ring)');
+    expect(lightVars['--focus-ring-width']).toBe('2px');
+    expect(lightVars['--focus-ring-offset']).toBe('2px');
+    expect(lightVars['--border-default']).toBe('var(--neutral-border)');
+    expect(lightVars['--border-strong']).toBe('var(--neutral-5)');
+  });
+
+  it('opens and closes a menu in 200ms or less', () => {
+    const ms = (name: string) =>
+      Number(springs.match(new RegExp(`--spring-${name}-duration: calc\\((\\d+)ms`))?.[1]);
+    expect(ms('snap')).toBe(192);
+    expect(ms('snap-exit')).toBe(167);
+    expect(ms('snap')).toBeLessThanOrEqual(200);
+    expect(ms('snap-exit')).toBeLessThanOrEqual(200);
+    expect(lightVars['--dur-fast']).toBe('140ms');
+    expect(lightVars['--dur-base']).toBe('220ms');
+  });
+
+  it('draws every skeleton from one shimmer', () => {
+    expect(lightVars['--shimmer-base']).toBe('color-mix(in oklab, var(--ink) 9%, transparent)');
+    expect(lightVars['--shimmer-sheen']).toBe(
+      'color-mix(in oklab, var(--bg-surface) 55%, transparent)'
+    );
+    expect(darkVars['--shimmer-sheen']).toBe('color-mix(in oklab, var(--ink) 6%, transparent)');
+    expect(lightVars['--shimmer-duration']).toBe('2800ms');
+    expect(lightVars['--skeleton-base']).toBe('var(--shimmer-base)');
+    expect(lightVars['--skeleton-sheen']).toBe('var(--shimmer-sheen)');
+    expect(lightVars['--skullet-base']).toBe('var(--skeleton-base)');
+    expect(lightVars['--skullet-highlight']).toBe('var(--skeleton-sheen)');
   });
 });

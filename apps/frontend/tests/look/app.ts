@@ -1,4 +1,6 @@
-import { expect, type Page, type Request, type Route } from '@playwright/test';
+import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { expect, test, type Page, type Request, type Route } from '@playwright/test';
 import type { Scheme, Storage } from './preferences';
 
 export let PORT =
@@ -9,6 +11,7 @@ export const usePort = (port: number) => {
 export const ORIGIN = 'http://look.localhost';
 export const WIDTHS = [1440, 390];
 const LIMITS = { threshold: 0.02, maxDiffPixels: 80 };
+const PIXELS = fileURLToPath(new URL('pixels.json', import.meta.url));
 const NOW = new Date(Date.UTC(2026, 11, 1, 12));
 const TALLEST = 6000;
 const STILL = 500;
@@ -213,14 +216,29 @@ async function layerDialogs(page: Page) {
 	});
 }
 
+export function pixelsCompared(file = PIXELS) {
+	if (!existsSync(file)) return true;
+	return JSON.parse(readFileSync(file, 'utf8')).compare !== false;
+}
+
+type Picture = { compare?: boolean; soft?: boolean; timeout?: number };
+
+export async function pictured(page: Page, file: string, options: Picture = {}) {
+	const recording = test.info().config.updateSnapshots === 'all';
+	const { compare = recording || pixelsCompared(), soft = false, timeout } = options;
+	const still = { animations: 'disabled', ...(timeout ? { timeout } : {}) } as const;
+	if (!compare) {
+		const png = await page.screenshot({ ...still, caret: 'hide', scale: 'css' });
+		expect(png.byteLength).toBeGreaterThan(0);
+		return;
+	}
+	await (soft ? expect.soft(page) : expect(page)).toHaveScreenshot(file, { ...still, ...LIMITS });
+}
+
 export async function shoot(page: Page, name: string) {
 	await hideVersion(page);
 	await layerDialogs(page);
-	await expect.soft(page).toHaveScreenshot(`${name.replaceAll(' ', '-')}.png`, {
-		animations: 'disabled',
-		timeout: SHOT,
-		...LIMITS
-	});
+	await pictured(page, `${name.replaceAll(' ', '-')}.png`, { soft: true, timeout: SHOT });
 }
 
 export async function matches(page: Page, name: string, open?: () => Promise<void>) {

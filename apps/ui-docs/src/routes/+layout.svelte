@@ -2,7 +2,7 @@
   import '../app.css';
   import { onMount, untrack } from 'svelte';
   import { MediaQuery } from 'svelte/reactivity';
-  import sans from '@orchardlabs/ui/fonts/Allo/Allo-Core.woff2?url';
+  import sans from '@orchardlabs/ui/fonts/Allo/Allo-Variable.woff2?url';
   import mono from '@orchardlabs/ui/fonts/JetBrains_Mono/JetBrainsMono-Regular.woff2?url';
   import { page } from '$app/state';
   import { afterNavigate, goto, onNavigate } from '$app/navigation';

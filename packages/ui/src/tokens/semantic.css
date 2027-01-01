@@ -44,7 +44,7 @@
   --gap-hint: var(--space-1);
   --gap-control-sm: 0.375rem;
   --gap-control: var(--space-2);
-  --gap-label: var(--space-2);
+  --gap-label: 0.375rem;
   --gap-related: var(--space-2);
   --gap-row: var(--space-3);
   --gap-touch: var(--space-3);
@@ -55,21 +55,21 @@
   --gap-section: var(--space-12);
   --gap-page-end: var(--space-16);
 
-  --control-pad-sm: var(--space-2);
-  --control-pad: var(--space-3);
-  --control-pad-lg: var(--space-4);
+  --control-pad-sm: 0.625rem;
+  --control-pad: 0.8125rem;
+  --control-pad-lg: 1.125rem;
 
   --inset-ratio: 0.6;
   --inset-strip: max(
-    var(--space-4),
+    0.875rem,
     round(up, calc(var(--radius-strip) * var(--inset-ratio)), var(--space-1))
   );
   --inset-panel: max(
-    var(--space-4),
+    var(--space-3),
     round(up, calc(var(--radius-panel) * var(--inset-ratio)), var(--space-1))
   );
   --inset-card: max(
-    var(--space-5),
+    var(--space-4),
     round(up, calc(var(--radius-card) * var(--inset-ratio)), var(--space-1))
   );
   --inset-sheet: max(
@@ -77,20 +77,23 @@
     round(up, calc(var(--radius-sheet) * var(--inset-ratio)), var(--space-1))
   );
 
-  --card-pad-sm: var(--inset-card);
+  --card-pad-sm: max(
+    var(--space-3),
+    round(up, calc(var(--radius-card) * var(--inset-ratio)), var(--space-1))
+  );
   --card-pad: var(--inset-card);
   --card-pad-lg: max(var(--space-4), var(--inset-sheet));
 
   --row-menu: 2.25rem;
-  --row-table: 2.5rem;
-  --row-list: 3rem;
+  --row-table: 2.75rem;
+  --row-list: 3.25rem;
   --row-list-lg: 3.5rem;
 
   --page-gutter: var(--space-4);
   --nav-width: 16rem;
   --nav-width-collapsed: 3.25rem;
   --nav-pad: var(--space-2);
-  --bar-height: 3rem;
+  --bar-height: 2.75rem;
   --measure: 65ch;
 }
 
@@ -150,6 +153,9 @@
 
   --border-default: var(--neutral-border);
   --border-strong: var(--neutral-5);
+  --surface-border: var(--border-default);
+  --dropdown-border: var(--border-default);
+  --surface-muted: var(--text-muted);
   --control-edge: color-mix(in oklab, var(--ink) 17%, transparent);
   --control-edge-strong: color-mix(in oklab, var(--ink) 32%, transparent);
   --control-fill: color-mix(in oklab, var(--ink) 6%, transparent);
@@ -217,7 +223,7 @@
   --status-progress-solid: var(--status-warning-solid);
   --status-deploy-solid: oklch(0.62 0.19 293);
 
-  --progress-height: 0.375rem;
+  --progress-height: 0.25rem;
   --progress-tint: 10%;
   --progress-mark: var(--text-default);
   --progress-neutral: var(--blue-fill);
@@ -254,12 +260,25 @@
   --material-glass-filter: blur(16px) saturate(1.5);
   --material-glass-edge: color-mix(in oklab, var(--neutral-10) 10%, transparent);
 
-  --shadow-raised: var(--elev-1);
-  --shadow-glass: var(--elev-3);
-  --rim-glass: linear-gradient(var(--elev-edge), var(--elev-edge));
+  --shadow-raised: 0 0 0 1px var(--border-default), 0 1px 2px rgb(0 0 0 / 0.04);
+  --shadow-glass: 0 1px 2px rgb(0 0 0 / 0.06), 0 20px 44px -22px rgb(0 0 0 / 0.32);
+  --bevel-glass: inset 0 1px 14px rgb(255 255 255 / 0.08);
+  --rim-glass: linear-gradient(
+    135deg,
+    rgb(255 255 255 / 0.95) 0%,
+    rgb(255 255 255 / 0.45) 12%,
+    rgb(255 255 255 / 0.2) 32%,
+    rgb(255 255 255 / 0.14) 55%,
+    rgb(255 255 255 / 0.3) 82%,
+    rgb(255 255 255 / 0.8) 100%
+  );
   --shadow-lifted: var(--elev-2);
-  --shadow-floating: var(--elev-3);
-  --shadow-overlay: var(--elev-4);
+  --shadow-floating:
+    0 0 0 1px var(--material-glass-edge), 0 4px 12px rgb(0 0 0 / 0.06),
+    0 12px 32px rgb(0 0 0 / 0.08);
+  --shadow-overlay:
+    0 0 0 1px var(--material-glass-edge), 0 12px 24px rgb(0 0 0 / 0.1),
+    0 32px 64px rgb(0 0 0 / 0.14);
 
   --hairline: 1px;
   --edge-light: 10%;
@@ -293,14 +312,15 @@
   --radius-card: 0.75rem;
   --radius-panel: 0.875rem;
   --radius-sheet: 1.25rem;
+  --radius-widget: 1.25rem;
   --radius-float: var(--radius-panel);
   --radius-palette: var(--radius-panel);
   --float-pad: calc(0.375rem + max(0px, (var(--radius-float) - 0.875rem) / 4));
   --float-r: calc(var(--radius-float) * var(--corner-scale));
   --float-item-r: max(var(--radius-floor), var(--radius-float) - var(--float-pad));
   --float-item-h: var(--row-menu);
-  --float-item-px: 0.75rem;
-  --float-item-gap: var(--gap-control);
+  --float-item-px: 0.5rem;
+  --float-item-gap: 0.625rem;
   --float-hover: color-mix(in oklab, var(--neutral-10) 7%, transparent);
   --float-press: color-mix(in oklab, var(--neutral-10) 11%, transparent);
   --radius-floor: 0.375rem;
@@ -312,7 +332,7 @@
   --corner-scale: 1;
 
   --weight-regular: 450;
-  --weight-small: 500;
+  --weight-small: 450;
   --weight-medium: 550;
   --weight-semibold: 650;
   --weight-display: 800;
@@ -325,10 +345,10 @@
   --z-toast: 900;
   --z-tooltip: 1000;
 
-  --nav-active-bg: color-mix(in oklab, var(--neutral-10) 8%, transparent);
+  --nav-active-bg: var(--bg-surface);
   --nav-active-fg: var(--text-default);
   --nav-active-icon: var(--accent-9);
-  --nav-active-shadow: none;
+  --nav-active-shadow: 0 1px 3px color-mix(in oklab, var(--neutral-10) 8%, transparent);
   --material-chrome-bg: color-mix(
     in oklab,
     var(--neutral-chrome) var(--neutral-chrome-mix),
@@ -336,6 +356,8 @@
   );
   --material-chrome-edge: color-mix(in oklab, var(--neutral-10) 9%, transparent);
   --on-solid: oklch(1 0 0);
+  --solid-sheen: linear-gradient(oklch(1 0 0 / 0.16), oklch(1 0 0 / 0));
+  --solid-edge: oklch(1 0 0 / 0.28);
   --on-media: oklch(1 0 0);
   --on-media-muted: oklch(1 0 0 / 0.88);
   --on-media-warning: color-mix(in oklab, var(--amber-7) 70%, var(--on-media));
@@ -388,7 +410,7 @@
   --toast-loading: color-mix(in oklab, var(--text-default) 10%, transparent);
   --toast-loading-on: var(--text-default);
 
-  --page-narrow: 48rem;
+  --page-narrow: 44rem;
   --page-default: 64rem;
   --page-wide: 84rem;
   --page-w: var(--page-default);
@@ -422,6 +444,8 @@
   --shimmer-base: color-mix(in oklab, var(--ink) 9%, transparent);
   --skeleton-base: var(--shimmer-base);
   --skeleton-sheen: var(--shimmer-sheen);
+  --skullet-base: var(--skeleton-base);
+  --skullet-highlight: var(--skeleton-sheen);
 
   --radius-xs: 0.25rem;
   --radius-sm: 0.375rem;
@@ -458,14 +482,11 @@
   --select-fill: color-mix(in oklab, var(--ink) 8%, transparent);
   --ring-open: inset 0 0 0 1.5px var(--control-ring);
   --ring-open-hover: inset 0 0 0 2px var(--control-ring-hover);
-  --elev-1: 0 1px 2px rgb(0 0 0 / 0.05);
-  --elev-2: var(--elev-ring), 0 0 4px rgb(0 0 0 / 0.04), 0 0 20px rgb(0 0 0 / 0.09);
-  --elev-3:
-    var(--elev-ring), 0 2px 4px rgb(0 0 0 / 0.04), 0 8px 16px rgb(0 0 0 / 0.06),
-    0 16px 40px rgb(0 0 0 / 0.08);
-  --elev-4:
-    var(--elev-ring), 0 4px 8px rgb(0 0 0 / 0.04), 0 16px 32px rgb(0 0 0 / 0.08),
-    0 32px 72px rgb(0 0 0 / 0.14);
+  --elev-1: var(--shadow-raised);
+  --elev-2:
+    0 0 0 1px var(--border-default), 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 12px rgb(0 0 0 / 0.04);
+  --elev-3: var(--shadow-floating);
+  --elev-4: var(--shadow-overlay);
 
   --ease-out: cubic-bezier(0.32, 0.72, 0, 1);
   --console-bg: color-mix(in srgb, var(--bg-surface) 96%, var(--ink));
@@ -478,10 +499,11 @@
   --console-quiet: color-mix(in srgb, var(--ink) 4%, transparent);
   --console-strong: var(--ink);
 
-  --code-size: var(--text-callout);
+  --code-size: var(--text-caption);
   --code-line: 1.25rem;
-  --weight-code: 520;
+  --weight-code: 400;
 
+  --syntax-mix: 62%;
   --syntax-keyword: color-mix(in oklab, var(--status-info) 80%, var(--console-text));
   --syntax-string: color-mix(in oklab, var(--status-success) 80%, var(--console-text));
   --syntax-number: color-mix(in oklab, var(--status-success) 80%, var(--console-text));
@@ -489,7 +511,7 @@
   --syntax-key: color-mix(in oklab, var(--status-info) 80%, var(--console-text));
   --syntax-tag: color-mix(in oklab, var(--status-info) 80%, var(--console-text));
   --syntax-heading: var(--console-text);
-  --syntax-comment: var(--console-dim);
+  --syntax-comment: var(--console-faint);
   --syntax-punct: var(--console-dim);
 
   --tint-marked: color-mix(in oklab, var(--status-info) 9%, transparent);
@@ -666,10 +688,14 @@ html.reduce-transparency *::after {
   --elev-bg-2: color-mix(in oklab, var(--bg-surface) 96%, var(--neutral-10));
   --elev-bg-3: var(--bg-raised);
   --elev-bg-4: color-mix(in oklab, var(--bg-raised) 96%, var(--neutral-10));
-  --elev-1: 0 0 #0000;
-  --elev-2: var(--elev-ring), 0 0 16px rgb(0 0 0 / 0.18);
-  --elev-3: var(--elev-ring), 0 8px 24px rgb(0 0 0 / 0.24);
-  --elev-4: var(--elev-ring), 0 24px 56px rgb(0 0 0 / 0.32);
+  --shadow-raised: 0 0 0 1px var(--border-default), 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-glass: 0 1px 2px rgb(0 0 0 / 0.4), 0 24px 52px -20px rgb(0 0 0 / 0.65);
+  --bevel-glass: inset 0 1px 16px rgb(255 255 255 / 0.05);
+  --rim-glass: linear-gradient(rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.07));
+  --shadow-floating:
+    0 0 0 1px var(--material-glass-edge), 0 4px 12px rgb(0 0 0 / 0.3), 0 12px 32px rgb(0 0 0 / 0.4);
+  --shadow-overlay:
+    0 0 0 1px var(--material-glass-edge), 0 12px 24px rgb(0 0 0 / 0.4), 0 32px 64px rgb(0 0 0 / 0.5);
 
   --hue-gray: #9ca3af;
   --hue-slate: #94a3b8;
@@ -682,6 +708,7 @@ html.reduce-transparency *::after {
   --hue-amber: #fbbf24;
 
   --console-bg: var(--bg-app);
+  --syntax-mix: 78%;
   --ansi-light: 0%;
 }
 
@@ -699,33 +726,33 @@ html.reduce-transparency *::after {
   --wt-subhead: var(--weight-medium);
   --wt-footnote: var(--weight-small);
   --wt-caption: var(--wt-footnote);
-  --wt-micro: var(--weight-medium);
+  --wt-micro: var(--weight-regular);
 
-  --wt-button: var(--weight-semibold);
-  --wt-button-sm: var(--weight-semibold);
-  --wt-button-lg: var(--weight-semibold);
+  --wt-button: var(--weight-medium);
+  --wt-button-sm: var(--weight-medium);
+  --wt-button-lg: var(--weight-medium);
   --wt-label: var(--weight-medium);
   --wt-nav: var(--weight-medium);
   --wt-table: var(--weight-regular);
-  --wt-table-head: var(--weight-semibold);
+  --wt-table-head: var(--weight-medium);
   --wt-section: var(--weight-semibold);
   --wt-metric: var(--weight-semibold);
-  --wt-ident: var(--weight-small);
-  --wt-badge: var(--weight-semibold);
+  --wt-ident: var(--weight-regular);
+  --wt-badge: var(--weight-medium);
   --wt-kbd: var(--weight-medium);
 }
 
 :root {
-  --track-at-56: -0.02em;
-  --track-at-32: -0.014em;
-  --track-at-24: -0.011em;
+  --track-at-56: -0.035em;
+  --track-at-32: -0.012em;
+  --track-at-24: -0.01em;
   --track-at-20: -0.008em;
-  --track-at-17: -0.005em;
-  --track-at-15: -0.003em;
+  --track-at-17: -0.006em;
+  --track-at-15: 0em;
   --track-at-14: 0em;
   --track-at-13: 0em;
   --track-at-12: 0em;
-  --track-at-11: 0.01em;
+  --track-at-11: 0em;
 }
 
 :root,
@@ -739,76 +766,77 @@ html.reduce-transparency *::after {
   --text-body: 0.875rem;
   --text-callout: 0.8125rem;
   --text-subhead: var(--text-callout);
-  --text-footnote: 0.75rem;
-  --text-caption: var(--text-footnote);
+  --text-footnote: 0.8125rem;
+  --text-caption: 0.75rem;
   --text-micro: 0.6875rem;
 
   --lh-hero: 4.25rem;
-  --lh-display: 2.5rem;
-  --lh-title-1: 2rem;
-  --lh-title-2: 1.75rem;
-  --lh-title-3: 1.5rem;
+  --lh-display: 2.375rem;
+  --lh-title-1: 1.875rem;
+  --lh-title-2: 1.625rem;
+  --lh-title-3: 1.375rem;
   --lh-headline: 1.25rem;
   --lh-body: 1.25rem;
-  --lh-callout: 1.25rem;
+  --lh-callout: 1.125rem;
   --lh-subhead: var(--lh-callout);
-  --lh-footnote: 1rem;
-  --lh-caption: var(--lh-footnote);
-  --lh-micro: 1rem;
+  --lh-footnote: 1.125rem;
+  --lh-caption: 1rem;
+  --lh-micro: 0.875rem;
 
   --track-hero: var(--track-at-56);
   --track-display: var(--track-at-32);
   --track-title-1: var(--track-at-24);
   --track-title-2: var(--track-at-20);
   --track-title-3: var(--track-at-17);
-  --track-headline: var(--track-at-15);
-  --track-body: var(--track-at-14);
+  --track-headline: -0.012em;
+  --track-body: -0.006em;
   --track-callout: var(--track-at-13);
   --track-subhead: var(--track-callout);
-  --track-footnote: var(--track-at-12);
-  --track-caption: var(--track-footnote);
+  --track-footnote: var(--track-at-13);
+  --track-caption: var(--track-at-12);
   --track-micro: var(--track-at-11);
 
-  --text-button: var(--text-headline);
+  --text-button: var(--text-body);
   --text-button-sm: var(--text-callout);
-  --text-button-lg: var(--text-title-3);
+  --text-button-lg: var(--text-headline);
   --text-label: var(--text-callout);
   --text-nav: var(--text-body);
-  --text-section: var(--text-footnote);
-  --text-table: var(--text-callout);
-  --text-table-head: var(--text-footnote);
+  --text-section: var(--text-caption);
+  --text-table: var(--text-body);
+  --text-table-head: var(--text-caption);
   --text-metric: var(--text-title-2);
-  --text-ident: var(--text-callout);
-  --text-badge: var(--text-micro);
-  --text-kbd: var(--text-micro);
+  --text-ident: var(--text-footnote);
+  --text-badge: var(--text-caption);
+  --text-kbd: var(--text-caption);
 
-  --lh-button: var(--lh-headline);
+  --lh-button: var(--lh-body);
   --lh-button-sm: var(--lh-callout);
-  --lh-button-lg: var(--lh-title-3);
+  --lh-button-lg: var(--lh-headline);
   --lh-label: var(--lh-callout);
   --lh-nav: var(--lh-body);
   --lh-section: var(--lh-footnote);
-  --lh-table: var(--lh-callout);
-  --lh-table-head: var(--lh-footnote);
+  --lh-table: var(--lh-body);
+  --lh-table-head: var(--lh-caption);
   --lh-metric: var(--lh-title-2);
-  --lh-ident: var(--lh-callout);
-  --lh-badge: var(--lh-micro);
-  --lh-kbd: var(--lh-micro);
+  --lh-ident: var(--lh-footnote);
+  --lh-badge: var(--lh-caption);
+  --lh-kbd: var(--lh-caption);
 
-  --track-button: var(--track-headline);
-  --track-button-sm: var(--track-callout);
-  --track-button-lg: var(--track-title-3);
+  --track-control: -0.005em;
+  --track-button: var(--track-control);
+  --track-button-sm: var(--track-control);
+  --track-button-lg: var(--track-control);
   --track-label: var(--track-callout);
   --track-nav: var(--track-body);
-  --track-section: var(--track-footnote);
-  --track-table: var(--track-callout);
-  --track-table-head: var(--track-footnote);
-  --track-metric: var(--track-title-2);
-  --track-ident: var(--track-callout);
-  --track-badge: var(--track-micro);
-  --track-kbd: var(--track-micro);
+  --track-section: var(--track-caption);
+  --track-table: var(--track-at-14);
+  --track-table-head: var(--track-caption);
+  --track-metric: -0.014em;
+  --track-ident: var(--track-footnote);
+  --track-badge: var(--track-caption);
+  --track-kbd: var(--track-caption);
 
-  --track-title: var(--track-title-2);
+  --track-title: -0.012em;
   --track-caps: 0.04em;
   --track-otp: 0.3em;
   --text-touch: 1rem;
@@ -823,7 +851,8 @@ html.reduce-transparency *::after {
   --text-headline: 0.875rem;
   --text-body: 0.8125rem;
   --text-callout: 0.75rem;
-  --text-footnote: 0.6875rem;
+  --text-footnote: 0.75rem;
+  --text-caption: 0.6875rem;
 
   --lh-display: 2rem;
   --lh-title-1: 1.75rem;
@@ -841,28 +870,29 @@ html.reduce-transparency *::after {
   --track-headline: var(--track-at-14);
   --track-body: var(--track-at-13);
   --track-callout: var(--track-at-12);
-  --track-footnote: var(--track-at-11);
+  --track-footnote: var(--track-at-12);
+  --track-caption: var(--track-at-11);
 }
 
 :root,
 [data-scheme] {
   --font-features-body: normal;
-  --font-features-ident: 'ss02', 'zero', 'tnum', 'clig' 0;
+  --font-features-ident: 'ss02', 'zero', 'tnum';
   --font-features-caps: 'case';
   --font-features-figures: 'tnum';
   --font-features-fractions: 'frac';
   --font-rond-sharp: 0;
   --font-rond-friendly: 50;
   --font-rond-round: 100;
-  --rond-body: 60;
-  --rond-heading: 85;
-  --rond-label: 100;
-  --rond-control: 100;
+  --rond-body: 50;
+  --rond-heading: 70;
+  --rond-label: 50;
+  --rond-control: 85;
   --rond-press: 100;
   --rond-selected: 100;
   --rond-hero: 100;
-  --rond-data: 60;
-  --rond-caps: 60;
+  --rond-data: 30;
+  --rond-caps: 40;
   --rond-ident: 10;
   --font-opsz-display: 32;
 }
@@ -876,7 +906,7 @@ html.reduce-transparency *::after {
 :root.dark,
 [data-scheme='dark'] {
   --weight-regular: 430;
-  --weight-small: 480;
+  --weight-small: 430;
   --weight-medium: 530;
   --weight-semibold: 630;
   --weight-display: 780;
@@ -921,6 +951,7 @@ html.motion-reduce *::after {
 }
 
 html.motion-reduce {
+  --skullet-animation: none;
   --shimmer-duration: 0.01ms;
   --dur-fast: 0.01ms;
   --dur-base: 0.01ms;
