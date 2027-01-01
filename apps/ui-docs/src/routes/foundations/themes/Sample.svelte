@@ -103,7 +103,12 @@
     border: 0;
     border-radius: var(--float-r);
     corner-shape: var(--corner);
-    box-shadow: var(--elev-3);
+    box-shadow: var(--elev-2);
+  }
+  @media (width < 22.5rem) {
+    .menu {
+      margin-top: 0;
+    }
   }
   .item {
     display: flex;

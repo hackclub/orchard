@@ -24,6 +24,7 @@ export const CHECKS = {
 
 export type Check = keyof typeof CHECKS;
 export type Finding = { check: Check; at: string; detail: string };
+export type Edge = { kind: string; width: number; color: number[] };
 
 type Box = { left: number; top: number; right: number; bottom: number };
 type Reticle = typeof import('../../../../packages/ui/src/reticle/measure');
@@ -37,7 +38,11 @@ export type Kit = {
   alike: (a: number[], b: number[], under: number[]) => boolean;
   rings: (style: CSSStyleDeclaration) => { width: number; color: string; kind: string }[];
   token: (el: Element, name: string) => number[];
-  doubled: (els: Iterable<Element>, styleOf?: (el: Element) => CSSStyleDeclaration) => Finding[];
+  doubled: (
+    els: Iterable<Element>,
+    styleOf?: (el: Element) => CSSStyleDeclaration,
+    counts?: (a: Edge, b: Edge) => boolean
+  ) => Finding[];
 };
 
 declare global {
@@ -133,7 +138,8 @@ export function installKit() {
     `${Math.round(edge.width * 10) / 10}px ${edge.kind} rgba(${edge.color.slice(0, 3).join(', ')}, ${(edge.color[3] / 255).toFixed(2)})`;
   const doubled = (
     els: Iterable<Element>,
-    styleOf: (el: Element) => CSSStyleDeclaration = getComputedStyle
+    styleOf: (el: Element) => CSSStyleDeclaration = getComputedStyle,
+    counts: (a: Edge, b: Edge) => boolean = () => true
   ) => {
     const found: Finding[] = [];
     const known = new Map<Element, ReturnType<typeof edgeOf>>();
@@ -152,7 +158,7 @@ export function installKit() {
           color.slice(0, 3).reduce((sum, part) => sum + part)
         );
         const contrasting = Math.min(...tones) < 30 && Math.max(...tones) > 735;
-        if (!near(a.color, b.color) && !contrasting)
+        if (!near(a.color, b.color) && !contrasting && counts(a, b))
           found.push({
             check: 'double-edge',
             at: selector(el),
@@ -175,6 +181,7 @@ export function installKit() {
         if (gaps.every((gap) => gap > NEAR)) break;
         const outer = read(up);
         if (!outer.length || !gaps.some((gap) => Math.abs(gap) <= NEAR)) continue;
+        if (!counts(own[0], outer[0])) break;
         found.push({
           check: 'double-edge',
           at: selector(el),

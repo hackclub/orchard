@@ -1,4 +1,4 @@
-import type { Finding } from './checks';
+import type { Edge, Finding } from './checks';
 import { HEIGHT } from './known';
 import type { Stage } from './visit';
 
@@ -31,6 +31,7 @@ type Hands = {
   layer?: HTMLElement;
   motion?: Promise<Finding[]>;
   rest?: Set<string>;
+  still?: Edge[];
 };
 
 declare global {
@@ -522,6 +523,14 @@ const ringStep = (page: Stage, index: number, step: Step) =>
         }
       if (step === 'rest' || step === 'blur') {
         window.hands.rest = new Set(now.keys());
+        const still = [...now.values()];
+        for (let up = el.parentElement, n = 0; up && n < 6; up = up.parentElement, n++)
+          still.push(...rings(getComputedStyle(up)).map((ring) => ({ ...ring, at: up })));
+        window.hands.still = still.map(({ kind, width, color }) => ({
+          kind,
+          width,
+          color: rgba(color)
+        }));
         return [];
       }
       const fresh = [...now]
@@ -551,10 +560,21 @@ const ringStep = (page: Stage, index: number, step: Step) =>
             ]
           : [];
       if (document.activeElement !== el || !el.matches(':focus-visible')) return [];
-      const found: Finding[] = doubled(new Set([el, ...around])).map((one) => ({
-        ...one,
-        detail: `on focus, ${one.detail}`
-      }));
+      const ringed = (edge: Edge) =>
+        edge.kind === 'outline' && focus.some((one) => near(one, edge.color));
+      const resting = (edge: Edge) =>
+        edge.kind !== 'outline' &&
+        (window.hands.still ?? []).some(
+          (one) => one.kind === edge.kind && one.width === edge.width && near(one.color, edge.color)
+        );
+      const withFocus = (a: Edge, b: Edge) =>
+        !((ringed(a) && resting(b)) || (ringed(b) && resting(a)));
+      const found: Finding[] = doubled(new Set([el, ...around]), undefined, withFocus).map(
+        (one) => ({
+          ...one,
+          detail: `on focus, ${one.detail}`
+        })
+      );
       const ring =
         loud[0] ??
         fresh.find(({ width }) => width >= 1) ??
