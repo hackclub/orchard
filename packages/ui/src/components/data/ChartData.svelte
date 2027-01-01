@@ -72,7 +72,8 @@
   .scroll {
     margin-inline: calc(var(--space-2) * -1);
     padding-inline: var(--space-2);
-    border-radius: calc(var(--radius-floor) * var(--corner-scale));
+    --scroll-r: min(var(--radius-floor), var(--space-2) / var(--corner-scale));
+    border-radius: calc(var(--scroll-r) * var(--corner-scale));
     corner-shape: var(--corner);
     max-height: max(var(--row) * 2, round(down, var(--most) - var(--space-2) * 2, var(--row)));
     overflow: auto;

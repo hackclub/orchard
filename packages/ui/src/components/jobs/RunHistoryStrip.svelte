@@ -95,7 +95,7 @@
     display: block;
     width: 6px;
     height: 20px;
-    border-radius: calc(var(--radius-floor) / 3 * var(--corner-scale));
+    border-radius: calc(var(--radius-floor) / 4 * var(--corner-scale));
     corner-shape: var(--corner);
     transition:
       background-color var(--fade-color) var(--curve-out),

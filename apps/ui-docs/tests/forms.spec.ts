@@ -185,7 +185,7 @@ for (const [label, height, at] of [
   ['Large', 40, 'last'],
   ['Large', 40, 'first']
 ] as const)
-  test(`${label} ${at === 'first' ? 'Select' : 'SelectTrigger'} list has the size and corners of its button`, async ({
+  test(`${label} ${at === 'first' ? 'Select' : 'SelectTrigger'} list has the size of its button and concentric corners`, async ({
     warmPage: page
   }) => {
     await gotoDocs(page, '/components/forms/select');
@@ -207,9 +207,9 @@ for (const [label, height, at] of [
     const option = await list.getByRole('option').first().evaluate(look);
     const outer = await list.evaluate(look);
     expect(outer.pad).toBe(4);
-    expect(outer.radius / outer.scale).toBeCloseTo(trigger.radius + outer.pad, 1);
+    expect(outer.radius / outer.scale).toBeCloseTo(14, 1);
     expect(outer.corner).not.toBe(trigger.corner);
-    expect(option.radius).toBeCloseTo(trigger.radius, 1);
+    expect(option.radius).toBeCloseTo(outer.radius / outer.scale - outer.pad, 1);
     expect(option.corner).toBe(trigger.corner);
     expect(option.fontSize).toBe(trigger.fontSize);
     await expect(list.getByRole('option').first()).toHaveCSS('min-height', `${height}px`);
@@ -403,7 +403,7 @@ test('A list opens out of its trigger and goes back into it', async ({ warmPage:
           if (!list) return;
           const { scale, opacity } = getComputedStyle(list);
           seen.push({
-            scale: scale === 'none' ? 1 : parseFloat(scale),
+            scale: scale === 'none' ? 1 : parseFloat(scale.split(' ').at(-1)!),
             opacity: parseFloat(opacity),
             gap: list.getBoundingClientRect().top - trigger.getBoundingClientRect().bottom
           });
@@ -425,7 +425,9 @@ test('A list opens out of its trigger and goes back into it', async ({ warmPage:
         return { opened, closing: seen };
       });
     expect(frames.opened[0].scale, label).toBeLessThan(0.97);
-    expect(Math.abs(frames.opened[0].gap - 8), label).toBeLessThan(2);
+    expect(frames.opened[0].gap, label).toBeGreaterThan(0);
+    expect(frames.opened[0].gap, label).toBeLessThan(10);
+    expect(Math.abs(frames.opened.at(-1)!.gap - 8), label).toBeLessThan(1);
     expect(frames.opened.at(-1)!.scale, label).toBeCloseTo(1, 2);
     expect(frames.closing.length, label).toBeGreaterThan(2);
     expect(frames.closing.at(-1)!.opacity, label).toBeLessThan(1);

@@ -642,6 +642,7 @@
     line-height: var(--lh-callout);
   }
   .status-dot {
+    --dot-ground: oklch(from var(--on-media-pill) l c h / 1);
     display: flex;
     flex-shrink: 0;
     align-items: center;

@@ -330,7 +330,7 @@
     position: absolute;
     inset: -3px;
     border-radius: 50%;
-    box-shadow: 0 0 0 var(--focus-ring-width) var(--focus-ring-color);
+    box-shadow: 0 0 0 calc(var(--focus-ring-width) + 1px) var(--focus-ring-color);
     opacity: 0;
     transition: none;
   }

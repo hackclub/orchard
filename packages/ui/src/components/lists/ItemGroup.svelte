@@ -153,6 +153,7 @@
     --hover-action-fg: var(--on-media);
   }
   .group--media > .head {
+    --dot-ground: oklch(from var(--on-media-pill) l c h / 1);
     --status-success-solid: var(--on-media-success);
     --status-warning-solid: var(--on-media-warning);
     --status-progress-solid: var(--on-media-warning);

@@ -324,6 +324,10 @@
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: -2px;
   }
+  .tab--pill:focus-visible,
+  .tab--toolbar:focus-visible {
+    outline-offset: 0;
+  }
   .tab--pill {
     gap: 0.4375rem;
     height: var(--tab-h);
