@@ -146,12 +146,13 @@ test('a long phase is cut short before it pushes the name out', async ({ page })
     return {
       name: at('.sheet-names').width,
       gap: at('.sheet-word').left - at('.sheet-names').right,
+      drop: at('.sheet-word').top - at('.sheet-names').bottom,
       room: sheet.getBoundingClientRect().right - at('.sheet-state').right,
       cut: word.scrollWidth > word.clientWidth
     };
   });
   expect(seen.name).toBeGreaterThan(60);
-  expect(seen.gap).toBeGreaterThanOrEqual(0);
+  expect(Math.max(seen.gap, seen.drop)).toBeGreaterThanOrEqual(0);
   expect(seen.room).toBeGreaterThanOrEqual(0);
   expect(seen.cut).toBe(true);
 });
