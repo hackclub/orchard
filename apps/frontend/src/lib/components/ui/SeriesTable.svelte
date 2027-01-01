@@ -146,12 +146,13 @@
 	.swatch {
 		flex-shrink: 0;
 		width: 0.75rem;
-		height: 0;
-		border-top: 1px solid var(--border-default);
+		height: 2px;
 		border-radius: var(--radius-pill);
+		background: var(--swatch);
 	}
 	.swatch--dashed {
-		border-top-style: dashed;
+		border-radius: 0;
+		background: repeating-linear-gradient(90deg, var(--swatch) 0 3px, transparent 3px 5px);
 	}
 	.finding {
 		overflow: hidden;

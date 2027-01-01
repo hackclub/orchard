@@ -93,7 +93,7 @@
       {#if loading}
         <Skeleton height="0.25rem" />
       {:else if value !== null}
-        <ProgressTrack value={meter} tone={stale ? 'neutral' : level} />
+        <ProgressTrack value={meter} tone={stale ? 'idle' : level} />
       {/if}
     </div>
   {:else if broken && onretry}
@@ -123,7 +123,7 @@
               {#if loading || absent}
                 <span></span>
               {:else if item.meter != null}
-                <ProgressTrack value={item.meter} tone={state} />
+                <ProgressTrack value={item.meter} tone={stale ? 'idle' : state} />
               {:else if item.trend}
                 <Sparkline values={item.trend} height={16} tone={state} />
               {/if}

@@ -607,10 +607,6 @@
     line-height: var(--name-lh);
     text-shadow: var(--on-media-shadow);
   }
-  .description,
-  :global([data-shape]) .status-dot {
-    --dot-ground: transparent;
-  }
   .status-label {
     display: -webkit-box;
     overflow: hidden;
@@ -629,6 +625,10 @@
   .status {
     --status-warning-solid: var(--on-media-warning);
     --status-progress-solid: var(--on-media-warning);
+    --status-success-solid: var(--on-media-success);
+    --status-error-solid: var(--on-media-error);
+    --status-info-solid: var(--on-media-info);
+    --status-neutral-dot: var(--on-media-muted);
     display: flex;
     gap: var(--space-2);
     color: var(--on-media-muted);
@@ -642,7 +642,6 @@
     line-height: var(--lh-callout);
   }
   .status-dot {
-    --dot-ground: oklch(from var(--on-media-pill) l c h / 1);
     display: flex;
     flex-shrink: 0;
     align-items: center;

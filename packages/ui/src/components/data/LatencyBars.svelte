@@ -1,7 +1,7 @@
 <script lang="ts">
   import { reflow } from '../../motion/index';
   import { tip } from '../overlays/tip.svelte';
-  import { LATENCY_BANDS, formatLatency, latencyBands, latencyPeak, tickRoom } from './latency';
+  import { LATENCY_BANDS, formatLatency, latencyBands, latencyPeak, latencyTicks } from './latency';
   import { arriveRow, departRow } from './list-motion';
   import type { LatencyBarsProps } from './types';
 
@@ -22,7 +22,6 @@
   </ul>
   <ul class="rows" aria-label={label} bind:clientWidth={width} {@attach reflow()}>
     {#each ranked as row (row.id)}
-      {@const apart = tickRoom(row, peak, width)}
       <li class="row" in:arriveRow out:departRow>
         <div class="head">
           <span class="name" data-allow-clip {@attach tip(() => row.label)}>{row.label}</span>
@@ -45,19 +44,11 @@
             {/each}
           </div>
           <div class="ticks">
-            <span
-              class="tick"
-              class:tick--end={row.p50 / peak > 0.8}
-              style:--at="{(row.p50 / peak) * 100}%"
-              >p50{#if !apart}{' '}and p95{/if}</span
-            >
-            {#if apart}
-              <span
-                class="tick"
-                class:tick--end={row.p95 / peak > 0.8}
-                style:--at="{(row.p95 / peak) * 100}%">p95</span
+            {#each latencyTicks(row, peak, width, format) as tick (tick.id)}
+              <span class="tick" style:--at="{tick.at * 100}%" style:--room="{tick.width}px"
+                >{tick.text}</span
               >
-            {/if}
+            {/each}
           </div>
         </div>
       </li>
@@ -190,12 +181,8 @@
   }
   .tick {
     position: absolute;
-    left: var(--at);
+    left: clamp(0px, var(--at), 100% - var(--room));
     white-space: nowrap;
-  }
-  .tick--end {
-    right: calc(100% - var(--at));
-    left: auto;
   }
   @container latency (width < 20rem) {
     .values {

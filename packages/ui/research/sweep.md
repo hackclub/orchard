@@ -86,12 +86,13 @@ Check: `apps/frontend/tests/look/frame.spec.ts` holds the card corner on nine sc
 - Icons use a mask, so Chromium, Firefox and WebKit draw the same shape: AppIcon, Monogram, ToneTile, ItemTile, ActivityMark, Avatar for organizations, Dock, Sidebar, orchard's ResourceTile, NewResourceModal, UpdatesModal, AlertRules, Anomalies, InvitationWelcome, DatabaseProvisioning, templates, workspaces and sign in. People stay circles.
 - Against Apple's icon path the shape differs by less than 0.6% of its area at 32, 48 and 96 px in all three browsers.
 - The mask had cut the status dot off the corner of ResourceTile. The dot is now outside the mask.
-- Checks: `apps/frontend/src/lib/design/raw-styles.test.ts` for a radius without its corner shape, and `is cut by` in `frame.spec.ts` and `apps/ui-docs/tests/layout.spec.ts`. The browser suites run in Chromium only. Firefox and WebKit were compared by hand.
+- Checks: `apps/frontend/src/lib/design/raw-styles.test.ts` for a radius without its corner shape, and `is cut by` in `frame.spec.ts` and `apps/ui-docs/tests/layout.spec.ts`. `corners.spec.ts` compares the icon shape with Apple's path and the corners of cards and buttons. It runs in Chromium with the other specs, and in WebKit and Firefox with `pnpm --filter ui-docs test:corners`, after `npx playwright install webkit firefox`.
 
 ## No thin outlines
 
 - Gone from: AlertStack notes, Alert, danger Card, ChartTip, CodeBlock, LogSurface, Snippet, Sparkline marks, media Button, menus, popovers, CommandMenu, avatars, environment dots, theme samples, StepPipeline, and the orchard env rows, provider icons, appearance chips and file drop cue.
-- Kept: focus rings, one edge on a form field, dividers in `--border-default`, and edges in high contrast and forced colors.
+- The floating sidebar lost its ring and has a soft shadow. Flush against the page it keeps one divider.
+- Kept: focus rings, the edge of a glass panel, one edge on a form field, dividers in `--border-default`, and edges in high contrast and forced colors.
 - Check: `packages/ui/test/outlines.test.ts`.
 
 ## One edge per field
@@ -101,7 +102,7 @@ Check: `apps/frontend/tests/look/frame.spec.ts` holds the card corner on nine sc
 
 ## Highlight by fill, ring for the keyboard
 
-- Selected rows, tabs, chips and toggles are a fill. The ring appears on `:focus-visible` only. Plain `:focus` is used for two things: to drop the browser's outline, and to fill the menu row in use.
+- Selected rows, tabs, chips and toggles are a fill. The title of a chosen row is heavier too. The ring appears on `:focus-visible` only, in a soft grey between 3:1 and 5:1 that high contrast raises past 7:1. Plain `:focus` is used for two things: to drop the browser's outline, and to fill the menu row in use.
 - The pressed line numbers and wrap buttons of orchard's LogViewer were 1.1:1 against their bar. They now use the same filled state as every toggle.
 - Lists have one highlight that springs between rows and leaves with the pointer. Hover styles apply only to a device that hovers.
 - Checks: `packages/ui/audit/contrast.ts` in both apps, `one highlight sits on the row in use` in `lists.spec.ts`.
@@ -110,7 +111,9 @@ Check: `apps/frontend/tests/look/frame.spec.ts` holds the card corner on nine sc
 
 - Every icon-only button is a square with a circle behind it and a glyph about half its size: 12 in 24, 14 in 28, 16 in 32, 18 in 36, 20 in 40 and 44.
 - Moved to it: Notifier, PageHeader, AvatarEdit, TopBar, ToggleButton, ChartTip, StepList, SeriesTable, Sidebar fold, TagInput, and the orchard pages for templates, members, settings, deployments and admin.
-- Check: `every icon button is a circle around a glyph half its size` in `icon-buttons.spec.ts`, on every docs page. The same walk over eleven orchard screens found none.
+- Check: `every icon button is a circle around a glyph half its size` in `icon-buttons.spec.ts`, on every docs page.
+- Orchard has its own: `icon buttons are circles` in `apps/frontend/tests/look/icon-buttons.spec.ts` walks its screens with a mouse and with touch. It found the scroll buttons of Tabs, which were not round at 44px. They are now.
+- The sidebar fold button was an ellipse on touch. It is a 36px circle with a 44px target.
 
 ## Rows, lists and dividers
 
@@ -124,9 +127,10 @@ Check: `apps/frontend/tests/look/frame.spec.ts` holds the card corner on nine sc
 ## Bars, meters and charts
 
 - The label has the whole row, with the bar under it in the same tint: TopList, CapacityList, SeverityMeter, ActivityMeter, ProgressTrack.
-- Fills are vivid and have their own tokens, apart from text. Warning starts at 80%, error past the limit. Each has 3:1 against its track and card in every theme, which is why the light ones are a little darker than the hex values asked for.
+- Fills are vivid and have their own tokens, apart from text. Warning starts at 80%, error at the limit: processor and memory use share `limitTone` in `apps/frontend/src/lib/utils/limit-tone.ts`, on the deployment, its metrics and the usage page. Disk, build cache and database health warn earlier on purpose, because a full disk stops writes. Each has 3:1 against its track and card in every theme, which is why the light ones are a little darker than the hex values asked for.
 - Charts fill their card, and their tooltip stays on the screen.
-- Latency by route is one track per route on a shared scale with p50 and p95 marks.
+- Normal use is blue, like a build in the activity pill on main. It was a dark grey.
+- Latency by route is one track per route on a shared scale. The p50 and p95 marks print their value and share one label when they would touch.
 - A dot in progress is one colored arc. The faint ring behind it is gone.
 - Checks: `packages/ui/test/contrast.test.ts`, `apps/ui-docs/tests/bars.spec.ts`, `apps/ui-docs/tests/metrics.spec.ts`.
 

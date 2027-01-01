@@ -128,6 +128,22 @@ describe('corner radii', () => {
     );
   });
 
+  it('make the sidebar search a pill and a full-width select a field', () => {
+    const rule = (file: string, selector: string) =>
+      readFileSync(resolve(root, 'packages/ui/src/components', file), 'utf8')
+        .split(`\n  ${selector} {`)
+        .slice(1)
+        .map((after) => after.split('\n  }')[0])
+        .join('\n');
+    expect(rule('navigation/Sidebar.svelte', '.search')).toContain(
+      'border-radius: var(--radius-pill);'
+    );
+    const field = '--ctl-radius: var(--radius-field);';
+    expect(rule('forms/SelectTrigger.svelte', '.wrap--block')).toContain(field);
+    expect(rule('forms/SelectTrigger.svelte', '.trigger')).not.toContain('--ctl-radius');
+    expect(rule('forms/internal/NativeSelect.svelte', '.select')).toContain(field);
+  });
+
   it('grow with the element, then stop', () => {
     expect([20, 28, 32, 40, 80, 400].map((size) => cornerRadius(size))).toEqual([
       10, 14, 16, 20, 28, 28

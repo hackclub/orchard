@@ -17,6 +17,7 @@
     MenuItem,
     MenuSeparator,
     PageLayout,
+    lift,
     Popover,
     RelativeTime,
     ResourceHeader,
@@ -61,7 +62,6 @@
     X,
     ZoomOut
   } from 'lucide-svelte';
-  import { lift } from '@orchardlabs/ui/motion';
   import Shell from '../Shell.svelte';
 
   let {

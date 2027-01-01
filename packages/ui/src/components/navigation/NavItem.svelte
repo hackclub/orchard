@@ -201,6 +201,14 @@
     font-variant-numeric: tabular-nums;
     --rond: var(--rond-data);
   }
+  .item:active .count:not(.count--danger) {
+    color: var(--material-text, var(--text-default));
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .item:hover .count:not(.count--danger) {
+      color: var(--material-text, var(--text-default));
+    }
+  }
   .count--danger {
     background: var(--red-solid);
     color: var(--on-solid);

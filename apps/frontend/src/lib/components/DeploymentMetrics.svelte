@@ -1911,9 +1911,10 @@
 		position: absolute;
 		top: 0;
 		bottom: 0;
-		border-left: 1px solid var(--border-default);
-		border-right: 1px solid var(--border-default);
-		background-color: color-mix(in srgb, var(--accent) 10%, transparent);
+		background:
+			linear-gradient(var(--accent), var(--accent)) left / 1px 100% no-repeat,
+			linear-gradient(var(--accent), var(--accent)) right / 1px 100% no-repeat,
+			color-mix(in srgb, var(--accent) 10%, transparent);
 		cursor: grab;
 		touch-action: none;
 	}

@@ -626,6 +626,9 @@
     box-shadow: var(--mark-edge);
     opacity: 1;
   }
+  .tr--selected > .td:first-child {
+    font-weight: var(--weight-semibold);
+  }
   .th,
   .td {
     display: flex;

@@ -36,6 +36,7 @@
 	} from '$lib/components/ui/time-chart';
 	import { provideChartAxis } from '$lib/components/ui/chart-axis.svelte';
 	import { selectedOrganization, subscribeOrgEvents } from '$lib/stores';
+	import { limitTone } from '$lib/utils/limit-tone';
 	import { podLabel } from '$lib/utils/format';
 	import { anomalies } from './findings';
 	import { levelOf } from './log-levels';
@@ -195,8 +196,7 @@
 		const ratio = v / limit;
 		return {
 			value: `${format(v)} · ${Math.round(ratio * 100)}% of limit`,
-			tone:
-				ratio >= 1 ? ('error' as const) : ratio >= 0.8 ? ('warning' as const) : ('neutral' as const)
+			tone: limitTone(ratio)
 		};
 	}
 
@@ -1020,7 +1020,7 @@
 								'How long requests to each domain and path took, from typical to slowest.'
 							)}{/snippet}
 						<Widget title="Slowest routes" meta={spreadInfo} class="metric-panel">
-							<LatencyBars label="Slowest routes" items={timed} />
+							<div class="routes"><LatencyBars label="Slowest routes" items={timed} /></div>
 						</Widget>
 					{:else}
 						{@render rank(
@@ -1402,6 +1402,11 @@
 	}
 	.rank {
 		max-height: 11rem;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+	}
+	.routes {
+		max-height: 24rem;
 		overflow-y: auto;
 		overscroll-behavior: contain;
 	}

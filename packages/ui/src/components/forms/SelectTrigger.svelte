@@ -149,6 +149,7 @@
     max-width: 100%;
   }
   .wrap--block {
+    --ctl-radius: var(--radius-field);
     display: flex;
     width: 100%;
   }

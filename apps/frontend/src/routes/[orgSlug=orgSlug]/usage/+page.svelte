@@ -15,6 +15,7 @@
 	import { formatCpuMilli, formatMemoryBytes } from '$lib/quantity';
 	import { Activity, BarChart3, Gauge, Pencil, Puzzle, Users } from '@lucide/svelte';
 	import GraftMount from '$lib/grafts/GraftMount.svelte';
+	import { limitTone } from '$lib/utils/limit-tone';
 	import { graftHost } from '$lib/grafts/host.svelte';
 	import {
 		CellFacts,
@@ -484,11 +485,6 @@
 		return i > 0 ? { value: s.slice(0, i), unit: s.slice(i + 1) } : { value: s };
 	}
 
-	function toneFor(ratio: number | null): Tone {
-		if (ratio == null) return 'neutral';
-		return ratio >= 0.9 ? 'error' : ratio >= 0.75 ? 'warning' : 'neutral';
-	}
-
 	function capTile(
 		label: string,
 		used: number,
@@ -513,7 +509,7 @@
 			value: same ? amount.value : fmt(used),
 			unit: `of ${fmt(cap)}`,
 			detail: `${Math.round(ratio * 100)}% used`,
-			tone: toneFor(ratio),
+			tone: limitTone(ratio),
 			ratio
 		};
 	}
@@ -553,7 +549,7 @@
 				detail: total
 					? `${fmt(used)} used by you · ${fmt(total)} in total`
 					: `${fmt(used)} used by you`,
-				tone: toneFor(ratio),
+				tone: limitTone(ratio),
 				ratio
 			};
 		};
@@ -674,11 +670,6 @@
 			default:
 				return statusMeta('neutral', 'No data yet');
 		}
-	}
-
-	function utilTone(u: number | null): 'neutral' | 'warning' | 'error' {
-		if (u == null) return 'neutral';
-		return u >= 0.9 ? 'error' : u >= 0.75 ? 'warning' : 'neutral';
 	}
 
 	function tabHref(t: Tab) {
@@ -1214,7 +1205,7 @@
 										value={Math.min(100, (r.cpuUtilization ?? 0) * 100)}
 										max={100}
 										size="sm"
-										tone={utilTone(r.cpuUtilization)}
+										tone={limitTone(r.cpuUtilization)}
 										label="CPU used"
 										labelHidden
 									/>
@@ -1233,7 +1224,7 @@
 										value={Math.min(100, (r.memoryUtilization ?? 0) * 100)}
 										max={100}
 										size="sm"
-										tone={utilTone(r.memoryUtilization)}
+										tone={limitTone(r.memoryUtilization)}
 										label="Memory used"
 										labelHidden
 									/>

@@ -100,6 +100,14 @@
   .item--dim :is(.name, .value) {
     color: var(--text-muted);
   }
+  :global(html.contrast-high) .item--dim :is(.name, .value) {
+    color: var(--text-default);
+  }
+  @media (prefers-contrast: more) {
+    .item--dim :is(.name, .value) {
+      color: var(--text-default);
+    }
+  }
   .item--dim .fill {
     opacity: var(--dim);
   }

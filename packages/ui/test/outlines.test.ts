@@ -14,7 +14,7 @@ const STROKE =
   /(?:^|[\s;{])(?:border|outline|box-shadow)\s*:\s*([^;}]*?(?:(?:inset\s+)?0 0 0 [\d.]+(?:px|rem)|[\d.]+(?:px|rem) (?:solid|dashed))[^;}]*)/g;
 const FIELDS = /var\(--(?:control-edge|ctl-edge|ctl-edge-strong|status-error|border-field)\)/;
 const FOCUS = /var\(--focus-ring|var\(--on-solid\)/;
-const SYSTEM = /\b(?:CanvasText|transparent)\b|var\(--material-border\)/;
+const SYSTEM = /\b(?:CanvasText|transparent)\b|^1px solid var\(--material-border\)$/;
 
 const ALLOWED: Record<string, string> = {
   'packages/ui/src/components/activity/LiveIsland.svelte': 'the edge of a floating island',
@@ -83,6 +83,7 @@ describe('outlines', () => {
     expect(strokes('.a { box-shadow: inset 0 0 0 1px var(--neutral-6); }')).toHaveLength(1);
     expect(strokes('.a { border: 1px solid var(--border-default); }')).toHaveLength(1);
     expect(strokes('.a { outline: 1px dashed red; }')).toHaveLength(1);
+    expect(strokes('.a { box-shadow: inset 0 0 0 1px var(--material-border); }')).toHaveLength(1);
     expect(strokes('.a { border: 1px solid var(--control-edge); }')).toEqual([]);
     expect(strokes('.a { outline: 2px solid var(--focus-ring-color); }')).toEqual([]);
     expect(boxed('class="rounded-card border border-edge p-2"')).toHaveLength(1);

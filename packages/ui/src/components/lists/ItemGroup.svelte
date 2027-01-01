@@ -151,7 +151,14 @@
     --hover-action-bg: var(--on-media-fill);
     --hover-action-bg-hover: var(--on-media-fill-hover);
     --hover-action-fg: var(--on-media);
-    --dot-ground: oklch(from var(--on-media-pill) l c h / 1);
+  }
+  .group--media > .head {
+    --status-success-solid: var(--on-media-success);
+    --status-warning-solid: var(--on-media-warning);
+    --status-progress-solid: var(--on-media-warning);
+    --status-error-solid: var(--on-media-error);
+    --status-info-solid: var(--on-media-info);
+    --status-neutral-dot: var(--on-media-muted);
   }
   .head {
     position: relative;

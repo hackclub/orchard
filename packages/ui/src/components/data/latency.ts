@@ -26,6 +26,27 @@ export function latencyBands(row: LatencyRow, peak: number) {
   });
 }
 
-export function tickRoom(row: LatencyRow, peak: number, width: number): boolean {
-  return ((row.p95 - row.p50) / peak) * width >= 32;
+const TICK_CHAR = 6.5;
+const TICK_GAP = 8;
+
+export function latencyTicks(
+  row: LatencyRow,
+  peak: number,
+  width: number,
+  format: (ms: number) => string = formatLatency
+) {
+  const tick = (id: string, at: number, text: string) => {
+    const room = Math.ceil(text.length * TICK_CHAR);
+    return {
+      id,
+      at,
+      text,
+      width: room,
+      left: Math.max(0, Math.min(at * width, width - room))
+    };
+  };
+  const p50 = tick('p50', row.p50 / peak, `p50 ${format(row.p50)}`);
+  const p95 = tick('p95', row.p95 / peak, `p95 ${format(row.p95)}`);
+  if (p50.left + p50.width + TICK_GAP <= p95.left) return [p50, p95];
+  return [tick('p50', p50.at, `${p50.text} · ${p95.text}`)];
 }

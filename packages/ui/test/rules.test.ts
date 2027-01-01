@@ -354,6 +354,12 @@ describe('focus rules', () => {
         )
       )
     ).toEqual([]);
+    for (const scheme of SCHEMES) {
+      const set = vars(scheme);
+      const strong = vars(scheme, { highContrast: true });
+      expect(RESTING.filter((ground) => !low(names, [ground], 5, set, scheme).length)).toEqual([]);
+      expect(low(names, RESTING, 7, strong, scheme)).toEqual([]);
+    }
   });
 });
 

@@ -184,6 +184,7 @@
     min-width: 0;
   }
   .select {
+    --ctl-radius: var(--radius-field);
     display: block;
     width: 100%;
     height: var(--ctl-h);

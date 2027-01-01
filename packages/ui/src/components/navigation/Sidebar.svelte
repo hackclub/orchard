@@ -311,13 +311,16 @@
     border: 0;
     border-radius: var(--sidebar-radius, calc(var(--radius-panel) * var(--corner-scale)));
     corner-shape: var(--corner);
-    box-shadow: inset var(--sidebar-edge, 0 0 0 1px) var(--material-border);
+    box-shadow:
+      inset var(--sidebar-edge, 0 0 0 0) var(--material-border),
+      var(--sidebar-shadow, var(--elev-2));
     font-variation-settings: 'ROND' var(--rond);
     overflow: hidden;
     transition: width var(--glide);
   }
   .bar--drawer {
     --nav-radius: var(--radius-row);
+    --sidebar-shadow: 0 0 #0000;
     border-radius: var(--sidebar-radius, calc(var(--radius-sheet) * var(--corner-scale)));
   }
   .bar--collapsed {
@@ -386,6 +389,7 @@
   .search {
     gap: var(--gap-label);
     height: var(--row);
+    border-radius: var(--radius-pill);
     padding: 0 var(--space-2) 0 calc((var(--cell) - 1.5rem) / 2);
     background: var(--float-hover);
     color: var(--material-text-muted);
@@ -420,6 +424,9 @@
     button.head:hover {
       background: var(--float-hover);
     }
+    button.head:hover .plan {
+      color: var(--material-text);
+    }
     button.search:hover {
       background: var(--float-press);
       color: var(--material-text);
@@ -435,6 +442,9 @@
   }
   button.head:active {
     background: var(--float-press);
+  }
+  button.head:active .plan {
+    color: var(--material-text);
   }
   button.head[aria-expanded='true'],
   button.me[aria-expanded='true'] {
@@ -684,13 +694,15 @@
     min-width: 0;
   }
   .fold {
+    --fold: min(var(--cell), var(--row));
+    --fold-y: calc((var(--row) - var(--fold)) / 2);
     position: absolute;
-    right: 0;
-    bottom: 0;
+    right: calc((var(--cell) - var(--fold)) / 2);
+    bottom: var(--fold-y);
     display: grid;
     place-items: center;
-    width: var(--cell);
-    height: var(--row);
+    width: var(--fold);
+    height: var(--fold);
     padding: 0;
     border: none;
     border-radius: 50%;
@@ -700,6 +712,11 @@
       bottom var(--glide),
       background-color var(--fade-color) var(--curve-out),
       color var(--fade-color) var(--curve-out);
+  }
+  .fold::before {
+    content: '';
+    position: absolute;
+    inset: calc(var(--fold-y) * -1);
   }
 
   :is(.words, .chev, .caps, .word, .trail, .heading span) {
@@ -733,6 +750,6 @@
     padding-right: 0;
   }
   .bar--collapsed .foot:not(.foot--alone) .fold {
-    bottom: calc(var(--row) + var(--space-1));
+    bottom: calc(var(--row) + var(--space-1) + var(--fold-y));
   }
 </style>

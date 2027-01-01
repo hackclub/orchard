@@ -186,7 +186,7 @@
   --accent: var(--accent-7);
   --accent-hover: var(--accent-8);
   --accent-subtle: var(--accent-2);
-  --focus-ring: color-mix(in oklab, var(--ink) 70%, var(--bg-surface));
+  --focus-ring: color-mix(in oklab, var(--ink) 56%, var(--bg-surface));
   --focus-ring-color: var(--focus-ring);
   --focus-ring-width: 2px;
   --focus-ring-offset: 2px;
@@ -220,7 +220,7 @@
   --progress-height: 0.375rem;
   --progress-tint: 10%;
   --progress-mark: var(--text-default);
-  --progress-neutral: color-mix(in oklab, var(--neutral-9) 80%, var(--ink));
+  --progress-neutral: var(--blue-fill);
   --progress-idle: var(--neutral-8);
   --latency-1: #c76800;
   --latency-2: #b54812;
@@ -339,6 +339,9 @@
   --on-media: oklch(1 0 0);
   --on-media-muted: oklch(1 0 0 / 0.88);
   --on-media-warning: color-mix(in oklab, var(--amber-7) 70%, var(--on-media));
+  --on-media-success: color-mix(in oklab, var(--green-7) 70%, var(--on-media));
+  --on-media-error: color-mix(in oklab, var(--red-7) 70%, var(--on-media));
+  --on-media-info: color-mix(in oklab, var(--blue-7) 70%, var(--on-media));
   --on-media-fill: oklch(0 0 0 / 0.42);
   --on-media-fill-hover: oklch(0 0 0 / 0.54);
   --on-media-solid: oklch(0.26 0 0 / 0.84);
@@ -531,6 +534,7 @@ html.contrast-high [data-scheme] {
   --control-edge: var(--border-strong);
   --control-edge-strong: var(--text-default);
   --mark-edge: inset 0 0 0 1px var(--border-strong);
+  --focus-ring: color-mix(in oklab, var(--ink) 80%, var(--bg-surface));
   --nav-active-shadow: var(--mark-edge);
 }
 
@@ -544,6 +548,7 @@ html.contrast-high [data-scheme='dark'] {
   --control-edge: var(--border-strong);
   --control-edge-strong: var(--text-default);
   --mark-edge: inset 0 0 0 1px var(--border-strong);
+  --focus-ring: color-mix(in oklab, var(--ink) 80%, var(--bg-surface));
   --nav-active-shadow: var(--mark-edge);
 }
 
@@ -560,6 +565,7 @@ html.contrast-high [data-scheme='dark'] {
     --control-edge: var(--border-strong);
     --control-edge-strong: var(--text-default);
     --mark-edge: inset 0 0 0 1px var(--border-strong);
+    --focus-ring: color-mix(in oklab, var(--ink) 80%, var(--bg-surface));
     --nav-active-shadow: var(--mark-edge);
   }
 
@@ -573,6 +579,7 @@ html.contrast-high [data-scheme='dark'] {
     --control-edge: var(--border-strong);
     --control-edge-strong: var(--text-default);
     --mark-edge: inset 0 0 0 1px var(--border-strong);
+    --focus-ring: color-mix(in oklab, var(--ink) 80%, var(--bg-surface));
     --nav-active-shadow: var(--mark-edge);
   }
 }
@@ -612,6 +619,7 @@ html.reduce-transparency *::after {
   --latency-3: #ff8450;
   --latency-4: #ffb59c;
   --status-deploy-solid: oklch(0.68 0.17 293);
+  --focus-ring: color-mix(in oklab, var(--ink) 52%, var(--bg-surface));
 
   --status-deploy: oklch(0.78 0.13 293);
   --status-deploy-bg: oklch(0.3 0.08 293);

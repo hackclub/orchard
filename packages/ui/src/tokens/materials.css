@@ -235,6 +235,7 @@ html:root.contrast-high [data-scheme] {
     --progress-warning: var(--status-warning-mark);
     --progress-error: var(--status-error-mark);
     --progress-info: var(--status-info-mark);
+    --progress-neutral: var(--progress-info);
     --progress-idle: var(--status-neutral-mark);
     --progress-accent: var(--accent-9);
     --progress-violet: color-mix(in oklab, var(--hue-violet) 70%, var(--text-default));
@@ -263,7 +264,7 @@ html:root.contrast-high [data-scheme] {
 
 [data-material='regular'],
 [data-material='chrome'] {
-  --focus-ring: color-mix(in oklab, var(--ink) 68%, var(--bg-surface));
+  --focus-ring: color-mix(in oklab, var(--ink) 64%, var(--bg-surface));
   --focus-ring-color: var(--focus-ring);
 }
 

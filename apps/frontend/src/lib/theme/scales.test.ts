@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { contrastOver, hexToOklch } from './color';
 import { HUE_SCALES, NEUTRAL_SCALES, TEXT_TARGET, generateScales, type ScaleVars } from './scales';
 import { composePalette } from './generate';
@@ -27,7 +29,9 @@ function assertScales(vars: ScaleVars, label: string) {
 		}
 	}
 	for (const h of HUE_SCALES) {
-		for (const step of label === 'classic/dark' && h === 'accent' ? ['solid'] : ['7', '8']) {
+		const filled =
+			label === 'classic/dark' && h === 'accent' ? ['8', 'solid', 'solid-hover'] : ['7', '8'];
+		for (const step of filled) {
 			const r = ratio(vars, `--${h}-contrast`, `--${h}-${step}`);
 			assert.ok(r >= TEXT_TARGET, `${label}: --${h}-contrast on --${h}-${step} is ${r.toFixed(2)}`);
 		}
@@ -138,4 +142,20 @@ test('a pinned black background keeps derived surfaces neutral', () => {
 		const fg = ratio(vars, '--neutral-10', `--neutral-${ground}`);
 		assert.ok(fg >= TEXT_TARGET + 3, `--neutral-10 on ${ground} is ${fg.toFixed(2)}`);
 	}
+});
+
+test('text in the accent ink sits on the solid accent', () => {
+	const root = fileURLToPath(new URL('../../', import.meta.url));
+	const weak = readdirSync(root, { recursive: true, encoding: 'utf8' })
+		.filter((name) => /\.(svelte|css)$/.test(name) && !name.startsWith('routes/dev/'))
+		.flatMap((name) =>
+			[...readFileSync(root + name, 'utf8').matchAll(/[^{};]*\{([^{}]*)\}/g)]
+				.filter(
+					([, body]) =>
+						/(?:^|[\s;])color: var\(--text-on-accent\)/.test(body) &&
+						/background(?:-color)?: var\(--accent(?:-hover)?\)/.test(body)
+				)
+				.map(([rule]) => `${name}: ${rule.trim().split('\n')[0]}`)
+		);
+	assert.deepEqual(weak, []);
 });

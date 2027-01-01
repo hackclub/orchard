@@ -1,5 +1,10 @@
 import { expect, test } from 'vitest';
-import { formatLatency, latencyBands, latencyPeak, tickRoom } from '../src/components/data/latency';
+import {
+  formatLatency,
+  latencyBands,
+  latencyPeak,
+  latencyTicks
+} from '../src/components/data/latency';
 
 const fast = { label: 'GET /health', p50: 4, p90: 7, p95: 9, max: 21 };
 const tail = { label: 'POST /export', p50: 80, p90: 160, p95: 240, max: 4000 };
@@ -38,7 +43,22 @@ test('out of order percentiles never make a negative band', () => {
   expect(bands.every((band) => band.share >= 0)).toBe(true);
 });
 
-test('tick labels hide when p50 and p95 would touch', () => {
-  expect(tickRoom(tail, 4000, 400)).toBe(false);
-  expect(tickRoom(tail, 400, 400)).toBe(true);
+test('ticks name their value, and share one label when they would touch', () => {
+  expect(latencyTicks(tail, 400, 400).map(({ text }) => text)).toEqual(['p50 80 ms', 'p95 240 ms']);
+  expect(latencyTicks(tail, 4000, 400).map(({ text }) => text)).toEqual(['p50 80 ms · p95 240 ms']);
+  expect(latencyTicks(fast, 4000, 400, (ms) => `${ms}!`)[0].text).toBe('p50 4! · p95 9!');
+});
+
+test('ticks never overlap or leave the track, down to 240px', () => {
+  for (const width of [240, 320, 480, 1200])
+    for (const p50 of [0, 4, 96, 900, 2400, 3990])
+      for (const p95 of [p50, p50 + 40, p50 + 900, 4000]) {
+        const ticks = latencyTicks({ label: 'row', p50, p90: p95, p95, max: 4000 }, 4000, width);
+        let end = 0;
+        for (const tick of ticks) {
+          expect(tick.left).toBeGreaterThanOrEqual(end);
+          end = tick.left + tick.width;
+          expect(end).toBeLessThanOrEqual(width);
+        }
+      }
 });

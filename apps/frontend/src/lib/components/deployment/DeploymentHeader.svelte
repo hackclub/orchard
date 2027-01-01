@@ -20,6 +20,7 @@
 	import {
 		Badge,
 		Button,
+		Card,
 		type DotStep,
 		Menu,
 		MenuItem,
@@ -352,18 +353,16 @@
 
 <div class="dh-lead">
 	{#if crumbs}{@render crumbs()}{/if}
-	<section
-		class="dh-card"
-		data-surface="card"
-		{@attach !sample && motionStagger({ index: 0, from: { y: 14 } })}
-	>
-		<div class="dh-top">
-			{@render identity()}
-			{@render actions()}
-		</div>
-		<div class="dh-body" {@attach springCollapse(() => headerCollapsed)}>
-			<div class="dh-body-inner">{@render facts()}</div>
-		</div>
+	<section {@attach !sample && motionStagger({ index: 0, from: { y: 14 } })}>
+		<Card>
+			<div class="dh-top">
+				{@render identity()}
+				{@render actions()}
+			</div>
+			<div class="dh-body" {@attach springCollapse(() => headerCollapsed)}>
+				<div class="dh-body-inner">{@render facts()}</div>
+			</div>
+		</Card>
 	</section>
 </div>
 
@@ -373,14 +372,6 @@
 		flex-direction: column;
 		gap: var(--gap-row);
 		min-width: 0;
-	}
-	.dh-card {
-		min-width: 0;
-		padding: var(--space-4) var(--inset-card);
-		border-radius: calc(var(--section-r, var(--radius-card)) * var(--corner-scale));
-		corner-shape: var(--corner);
-		background: var(--bg-surface);
-		box-shadow: var(--shadow-raised);
 	}
 	.dh-body-inner {
 		padding-top: var(--space-2);

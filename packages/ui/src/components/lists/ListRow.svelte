@@ -261,6 +261,9 @@
     line-height: var(--lh-body);
     font-weight: var(--weight-medium);
   }
+  .row--selected .title {
+    font-weight: var(--weight-semibold);
+  }
   .subtitle {
     display: flex;
     align-items: center;

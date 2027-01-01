@@ -241,8 +241,7 @@
     height: var(--tab-h);
     padding: 0;
     border: none;
-    border-radius: var(--radius-inner);
-    corner-shape: var(--corner-capsule);
+    border-radius: 50%;
     background: var(--fill-soft);
     color: var(--text-muted);
     cursor: pointer;

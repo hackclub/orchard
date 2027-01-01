@@ -57,12 +57,12 @@ Terms used below:
 - **R-COLOR-9** [tested] With high contrast on, faint text has at least 4.5:1 on every ground and is never weaker than with it off, in themes with pinned colors too. Muted text has 7:1 in the default theme. ([R-TONE-2](../DESIGN.md), [R-TONE-3](../DESIGN.md), [Apple](research/apple-hig.md))
 - **R-COLOR-10** Text has at least 4.5:1, and icons, status dots, focus rings and field edges 3:1, on what is drawn around them, in every variant and state, light and dark. Disabled text is `--text-faint`, never `opacity`. `contrast.spec.ts` in the docs app measures it. ([R-TONE-14](../DESIGN.md))
 - **R-COLOR-11** An area with its own theme sets `data-scheme` and nothing else, and an overlay takes the theme of the place it opened in. ([R-TONE-21](../DESIGN.md), [R-TONE-15](../DESIGN.md))
-- **R-COLOR-12** [tested] An unchecked box, radio or switch and the ring of a selected row have at least 3:1 on every ground. A field or button at rest has a fill and no dark stroke. ([R-TONE-5](../DESIGN.md))
+- **R-COLOR-12** [tested] An unchecked box, radio or switch and the focus ring have at least 3:1 on every ground. A selected row has a fill and a heavier title, and a ring only in high contrast. A field or button at rest has a fill and no dark stroke. ([R-TONE-5](../DESIGN.md))
 
 ## Focus
 
 - **R-FOCUS-1** [tested] The ring is 2px wide at a 2px offset, on fields too, in solid `--focus-ring-color`. ([R-TV-1](../DESIGN.md), [Geist](research/vercel-geist.md))
-- **R-FOCUS-2** [tested] The ring has at least 3:1 on every ground, in light and dark, for any accent hue. ([Primer](research/github-primer.md), [Carbon](research/ibm-carbon.md))
+- **R-FOCUS-2** [tested] The ring has at least 3:1 on every ground, in light and dark, for any accent hue, and under 5:1 on the page, a card and a raised panel, so it stays a soft grey. High contrast raises it past 7:1. ([Primer](research/github-primer.md), [Carbon](research/ibm-carbon.md))
 - **R-FOCUS-3** Where a parent clips or scrolls, draw the ring 2px inside. Example: `outline-offset: -2px` on sidebar rows. ([UI Arc](research/uiarc.md), [AffectUI](research/affectui.md))
 - **R-FOCUS-4** Show the ring on `:focus-visible`. Never remove an outline without a replacement. ([Vercel](research/vercel-web-interface-guidelines.md), [Primer](research/github-primer.md))
 - **R-FOCUS-5** An overlay keeps focus inside while open and returns it to its trigger on close. ([Vercel](research/vercel-web-interface-guidelines.md))

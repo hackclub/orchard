@@ -47,8 +47,8 @@
 	--center-channel-color: var(--text-default);
 	--new-message-separator: #ea485c;
 	--link-color: var(--text-link);
-	--button-bg: var(--accent);
-	--button-hover-bg: var(--accent-hover);
+	--button-bg: var(--accent-solid);
+	--button-hover-bg: var(--accent-solid-hover);
 	--button-color: var(--text-on-accent);
 	--error-text-color: var(--status-error);
 	--text-on-danger: #ffffff;
@@ -248,7 +248,7 @@ html {
 }
 
 .btn-primary {
-	background-color: var(--accent);
+	background-color: var(--accent-solid);
 	color: var(--text-on-accent);
 }
 

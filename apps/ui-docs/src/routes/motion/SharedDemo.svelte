@@ -153,7 +153,7 @@
     corner-shape: var(--corner);
   }
   .app .status {
-    justify-self: end;
+    width: 5.5rem;
   }
   .app :global(.go) {
     color: var(--text-faint);
