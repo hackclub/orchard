@@ -373,7 +373,7 @@
 		opacity: 0;
 	}
 	.np-progress {
-		border-radius: var(--radius-control);
-		corner-shape: var(--corner-capsule);
+		border-radius: calc(var(--radius-data) * var(--corner-scale));
+		corner-shape: var(--corner);
 	}
 </style>

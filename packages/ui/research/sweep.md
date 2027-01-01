@@ -9,8 +9,8 @@ The guard suite named in the request, t36e66, and its allowlist are not in this 
 - Round cuts for labels and interface text: Sidebar group labels, NavItem, Tabs, SegmentedControl, Badge, StatusBadge, Button, table headers, menu group labels, Kbd, MetricPanel titles and stat labels.
 - Plain cut for reading and data: body, CodeBlock, LogView, table values, ids.
 - Sidebar labels such as Platform are round and dimmed again, in orchard and in the docs.
-- Allo loads on the first visit instead of after a theme is saved. Jakarta was never the source of the round text: it came from Allo with the ROND axis.
-- Checks: `packages/ui/test/rules.test.ts`, `packages/ui/test/tokens.test.ts`, `a slow Allo takes over on the page that waited for it` in `apps/frontend/tests/look/look.spec.ts`.
+- Both apps ask for Allo before anything else, so a first visit draws in it. A font that comes too late waits for the next page, so nothing moves. Jakarta was never the source of the round text: it came from Allo with the ROND axis.
+- Checks: `packages/ui/test/rules.test.ts`, `packages/ui/test/tokens.test.ts`, `a slow Allo is used from the next page on` in `apps/frontend/tests/look/look.spec.ts`.
 
 Roundness of each style, from 0 to 100:
 
