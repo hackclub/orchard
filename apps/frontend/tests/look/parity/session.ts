@@ -65,19 +65,18 @@ export async function writeRecorded(area: string, recorded: Recorded) {
 export const key = (width: number, scheme: string) => `${width} ${scheme}`;
 
 export function toLines(regions: Region[]) {
-	const depth = new Map<string, number>();
-	return regions.map((region) => {
-		const level = region.parent === null ? 0 : depth.get(region.parent)! + 1;
-		depth.set(region.name, level);
+	const depth: number[] = [];
+	return regions.map((region, at) => {
+		depth[at] = region.parent === null ? 0 : depth[region.parent] + 1;
 		const { x, y, width, height } = region.box;
-		return `${INDENT.repeat(level)}${region.name}${AT}${x} ${y} ${width} ${height}`;
+		return `${INDENT.repeat(depth[at])}${region.name}${AT}${x} ${y} ${width} ${height}`;
 	});
 }
 
 export function fromLines(lines: string[]): Region[] {
-	const open: string[] = [];
-	const orders = new Map<string | null, number>();
-	return lines.map((line) => {
+	const open: number[] = [];
+	const orders = new Map<number | null, number>();
+	return lines.map((line, at) => {
 		const text = line.trimStart();
 		const level = (line.length - text.length) / INDENT.length;
 		const cut = text.lastIndexOf(AT);
@@ -90,7 +89,7 @@ export function fromLines(lines: string[]): Region[] {
 		const order = orders.get(parent) ?? 0;
 		orders.set(parent, order + 1);
 		open.length = level;
-		open[level] = name;
+		open[level] = at;
 		return { name, role: name.split(' ')[0], box: { x, y, width, height }, parent, order };
 	});
 }

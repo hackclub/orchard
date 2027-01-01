@@ -67,8 +67,11 @@ if (screens.length) {
 for (const problem of problems) say(problem);
 for (const difference of found) say(describe(difference));
 const total = problems.length + found.length;
-const checked = `${screens.length} screens in ${areas.length} areas`;
+const count = (many, one) => `${many} ${one}${many === 1 ? '' : 's'}`;
+const checked = `${count(screens.length, 'screen')} in ${count(areas.length, 'area')}`;
 say(
-	total ? `parity: ${total} differences from main in ${checked}` : `parity: ${checked} match main`
+	total
+		? `parity: ${count(total, 'difference')} from main in ${checked}`
+		: `parity: ${checked}, nothing differs from main`
 );
 process.exit(total ? 1 : 0);

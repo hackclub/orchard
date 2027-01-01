@@ -1,14 +1,17 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { check, type Allowance, type Region } from './compare.ts';
+import { check, settle, type Allowance, type Region } from './compare.ts';
 
 type Shape = [name: string, parent: string | null, x: number, y: number, w: number, h: number];
 
 const page = (...shapes: Shape[]): Region[] => {
-	const seen = new Map<string | null, number>();
-	return shapes.map(([name, parent, x, y, width, height]) => {
+	const seen = new Map<number | null, number>();
+	const names: string[] = [];
+	return shapes.map(([name, holder, x, y, width, height]) => {
+		const parent = holder === null ? null : names.lastIndexOf(holder);
 		const order = seen.get(parent) ?? 0;
 		seen.set(parent, order + 1);
+		names.push(name);
 		return { name, role: name.split(' ')[0], box: { x, y, width, height }, parent, order };
 	});
 };
@@ -40,6 +43,14 @@ const SWAPPED = page(
 	['box Databases', 'main', 264, 24, 560, 300],
 	['box Apps', 'main', 848, 24, 560, 300],
 	['box Web', 'box Apps', 864, 80, 528, 48],
+	['box Activity', 'main', 264, 348, 1144, 200]
+);
+
+const NESTED = page(
+	['main', null, 240, 0, 1200, 900],
+	['box Apps', 'main', 264, 24, 560, 300],
+	['box Databases', 'main', 848, 24, 560, 300],
+	['box Web', 'box Databases', 864, 80, 528, 48],
 	['box Activity', 'main', 264, 348, 1144, 200]
 );
 
@@ -81,7 +92,7 @@ test('a card moved 5px fails, with the edges and the distance', () => {
 		screen: 'dashboard',
 		width: 1440,
 		scheme: 'light',
-		region: 'box Activity',
+		region: 'main > box Activity',
 		kind: 'box',
 		what: 'left +5px, right +5px',
 		by: 5
@@ -95,36 +106,38 @@ test('a card that grows is blamed alone, not the cards after it', () => {
 			: region
 	);
 	const pair = (regions: Region[]) => regions.filter(({ name }) => name !== 'box Databases');
-	assert.deepEqual(kinds(pair(taller), [], 1440, pair(MAIN)), ['box Apps: box']);
+	assert.deepEqual(kinds(pair(taller), [], 1440, pair(MAIN)), ['main > box Apps: box']);
 });
 
 test('two cards swapped fails', () => {
 	const found = kinds(SWAPPED);
 	assert.equal(found.filter((line) => line.endsWith(': order')).length, 1);
-	assert.ok(found.some((line) => /^box (Apps|Databases): order$/.test(line)));
+	assert.ok(found.some((line) => /^main > box (Apps|Databases): order$/.test(line)));
 });
 
 test('a card moved into another group fails', () => {
-	const nested = MAIN.map((region) =>
-		region.name === 'box Web' ? { ...region, parent: 'box Databases', order: 0 } : region
-	);
-	assert.deepEqual(kinds(nested), ['box Web: nesting']);
+	assert.deepEqual(kinds(NESTED), ['main > box Apps > box Web: nesting']);
 });
 
 test('a region missing on this branch fails', () => {
-	assert.deepEqual(kinds(MAIN.filter(({ name }) => name !== 'box Web')), ['box Web: missing']);
+	assert.deepEqual(kinds(MAIN.filter(({ name }) => name !== 'box Web')), [
+		'main > box Apps > box Web: missing'
+	]);
 });
 
 test('a region missing on main fails', () => {
 	const fewer = MAIN.filter(({ name }) => name !== 'box Web');
-	assert.deepEqual(kinds(MAIN, [], 1440, fewer), ['box Web: extra']);
+	assert.deepEqual(kinds(MAIN, [], 1440, fewer), ['main > box Apps > box Web: extra']);
 });
 
 test('a missing group is reported once, and what was in it is still compared', () => {
-	const flat = MAIN.filter(({ name }) => name !== 'box Apps').map((region) =>
-		region.name === 'box Web' ? { ...region, parent: 'main', order: 0 } : region
+	const flat = page(
+		['main', null, 240, 0, 1200, 900],
+		['box Web', 'main', 280, 80, 528, 48],
+		['box Databases', 'main', 848, 24, 560, 300],
+		['box Activity', 'main', 264, 348, 1144, 200]
 	);
-	assert.deepEqual(kinds(flat), ['box Apps: missing']);
+	assert.deepEqual(kinds(flat), ['main > box Apps: missing']);
 });
 
 test('a fix allowance passes within its cap', () => {
@@ -134,7 +147,7 @@ test('a fix allowance passes within its cap', () => {
 
 test('a fix allowance fails beyond what it allows', () => {
 	assert.deepEqual(kinds(moved('box Activity', 13), [allowance('fix', 12)]), [
-		'box Activity: box',
+		'main > box Activity: box',
 		'box Activity: allowance'
 	]);
 });
@@ -145,7 +158,7 @@ test('a fix allowance can never allow more than 16px', () => {
 	assert.match(difference.what, /capped at 16px/);
 	assert.deepEqual(kinds(moved('box Activity', 17), [allowance('fix', 17)]), [
 		'box Activity: allowance',
-		'box Activity: box'
+		'main > box Activity: box'
 	]);
 });
 
@@ -154,18 +167,15 @@ test('a fix cannot excuse a swap, a move into another group or a missing region'
 		allowance('fix', 16, region)
 	);
 	assert.ok(kinds(SWAPPED, fixes).some((line) => line.endsWith(': order')));
-	const nested = MAIN.map((region) =>
-		region.name === 'box Web' ? { ...region, parent: 'box Databases', order: 0 } : region
-	);
-	assert.ok(kinds(nested, fixes).includes('box Web: nesting'));
+	assert.ok(kinds(NESTED, fixes).includes('main > box Apps > box Web: nesting'));
 	const fewer = MAIN.filter(({ name }) => name !== 'box Web');
-	assert.ok(kinds(fewer, fixes).includes('box Web: missing'));
+	assert.ok(kinds(fewer, fixes).includes('main > box Apps > box Web: missing'));
 });
 
 test('a kept tweak excuses a box within its distance, never an order', () => {
 	assert.deepEqual(at(moved('box Activity', 30), [allowance('keep-4', 30)]), []);
 	assert.deepEqual(kinds(moved('box Activity', 31), [allowance('keep-4', 30)]), [
-		'box Activity: box',
+		'main > box Activity: box',
 		'box Activity: allowance'
 	]);
 	const keeps = ['box Apps', 'box Databases'].map((region) => allowance('keep-4', 900, region));
@@ -178,7 +188,7 @@ test('keep-9 excuses a different arrangement at 1024', () => {
 
 test('keep-9 excuses nothing at 1440', () => {
 	const found = kinds(STACKED, [allowance('keep-9', undefined, 'main')], 1440);
-	assert.ok(found.some((line) => line.endsWith(': order')));
+	assert.ok(found.some((line) => line.endsWith(': arrangement')));
 	assert.ok(found.includes('main: box'));
 	assert.ok(found.includes('main: allowance'));
 });
@@ -196,7 +206,7 @@ test('an allowance nothing needs fails', () => {
 test('an allowance for another screen is not used', () => {
 	const other = { ...allowance('fix', 12), screen: 'project' };
 	assert.deepEqual(kinds(moved('box Activity', 12), [other]), [
-		'box Activity: box',
+		'main > box Activity: box',
 		'box Activity: allowance'
 	]);
 });
@@ -212,4 +222,177 @@ test('an allowance needs a reason, a note and a distance', () => {
 		at(MAIN, broken).map(({ kind }) => kind),
 		['allowance', 'allowance', 'allowance', 'allowance']
 	);
+});
+
+const COLUMNS = (dy: number, order: 'first' | 'last') =>
+	page(
+		['main', null, 0, 0, 1000, 900],
+		['box One', 'main', 0, 100, 480, 200],
+		...(order === 'first' ? ([['box Tall', 'main', 520, 100 + dy, 480, 424]] as Shape[]) : []),
+		['box Two', 'main', 0, 324, 480, 200],
+		...(order === 'last' ? ([['box Tall', 'main', 520, 100 + dy, 480, 424]] as Shape[]) : [])
+	);
+
+test('a nudge that changes the reading order is not a change of order', () => {
+	for (const dy of [-3, -1, 1, 3])
+		for (const order of ['first', 'last'] as const)
+			for (const from of ['first', 'last'] as const)
+				assert.deepEqual(at(COLUMNS(dy, order), [], 1440, COLUMNS(0, from)), []);
+});
+
+const ROW = page(
+	['main', null, 0, 0, 1000, 900],
+	['box Left', 'main', 0, 0, 480, 300],
+	['box Right', 'main', 520, 0, 480, 300]
+);
+const COLUMN = page(
+	['main', null, 0, 0, 1000, 900],
+	['box Left', 'main', 0, 0, 1000, 300],
+	['box Right', 'main', 0, 324, 1000, 300]
+);
+
+test('a row turned into a column is an arrangement no kept tweak excuses', () => {
+	const keeps = ['box Left', 'box Right'].map((region) => allowance('keep-4', 900, region));
+	assert.ok(kinds(COLUMN, keeps, 1440, ROW).some((line) => line.endsWith(': arrangement')));
+	assert.ok(kinds(ROW, keeps, 1440, COLUMN).some((line) => line.endsWith(': arrangement')));
+	assert.ok(kinds(COLUMN, keeps, 1024, ROW).some((line) => line.endsWith(': arrangement')));
+});
+
+test('a row turned into a column is excused by keep-9 at 1024 only', () => {
+	const responsive = [allowance('keep-9', undefined, 'main')];
+	assert.deepEqual(at(COLUMN, responsive, 1024, ROW), []);
+	assert.ok(kinds(COLUMN, responsive, 1440, ROW).some((line) => line.endsWith(': arrangement')));
+});
+
+const control = (height: number | null, y = 0) =>
+	page(
+		['main', null, 0, 0, 1000, 900],
+		...(height ? ([['box Deploy', 'main', 0, y, 120, height]] as Shape[]) : [])
+	);
+
+test('a control that crosses the smallest size by polish is not missing or extra', () => {
+	assert.deepEqual(at(control(33), [], 1440, control(31)), []);
+	assert.deepEqual(at(control(31), [], 1440, control(33)), []);
+	assert.deepEqual(at(control(29), [], 1440, control(null)), []);
+	assert.deepEqual(at(control(null), [], 1440, control(31)), []);
+});
+
+test('a control of full size on one side only is missing or extra', () => {
+	assert.deepEqual(kinds(control(33), [], 1440, control(null)), ['main > box Deploy: extra']);
+	assert.deepEqual(kinds(control(null), [], 1440, control(32)), ['main > box Deploy: missing']);
+});
+
+const inset = (by: number) =>
+	page(
+		['main', null, 0, 0, 1000, 900],
+		['box Card', 'main', 100, 100, 400, 300],
+		['box Card', 'box Card', 100 + by, 100 + by, 400 - 2 * by, 300 - 2 * by],
+		['box Row', 'box Card', 120, 140, 300, 40]
+	);
+
+test('a box nested a little deeper on one side is the same box', () => {
+	assert.equal(settle(inset(2)).length, 3);
+	assert.equal(settle(inset(3)).length, 4);
+	assert.deepEqual(at(inset(3), [], 1440, inset(2)), []);
+	assert.deepEqual(at(inset(2), [], 1440, inset(3)), []);
+	assert.deepEqual(at(inset(6), [], 1440, inset(0)), []);
+});
+
+test('a box nested well inside another on one side only is missing or extra', () => {
+	assert.deepEqual(kinds(inset(12), [], 1440, inset(2)), ['main > box Card > box Card: extra']);
+	assert.deepEqual(kinds(inset(2), [], 1440, inset(12)), ['main > box Card > box Card: missing']);
+});
+
+const saves = (extra: boolean, dx = 0) =>
+	page(
+		['main', null, 0, 0, 1000, 900],
+		['box Profile', 'main', 0, 0, 1000, 200],
+		['box Save', 'box Profile', 20 + dx, 100, 120, 40],
+		['box Danger', 'main', 0, 224, 1000, 200],
+		...(extra ? ([['box Save', 'box Danger', 20, 324, 120, 40]] as Shape[]) : [])
+	);
+
+test('one more region with a label already on the page is one difference', () => {
+	assert.deepEqual(kinds(saves(true), [], 1440, saves(false)), [
+		'main > box Danger > box Save: extra'
+	]);
+	assert.deepEqual(kinds(saves(false), [], 1440, saves(true)), [
+		'main > box Danger > box Save: missing'
+	]);
+});
+
+test('an allowance still names a region when its label is repeated', () => {
+	const moved = allowance('fix', 8, 'box Profile > box Save');
+	assert.deepEqual(at(saves(true, 8), [moved], 1440, saves(true)), []);
+	assert.deepEqual(kinds(saves(true, 8), [moved], 1440, saves(false)), [
+		'main > box Danger > box Save: extra'
+	]);
+	const other = allowance('fix', 8, 'box Danger > box Save');
+	assert.deepEqual(kinds(saves(true, 8), [other], 1440, saves(true)), [
+		'main > box Profile > box Save: box',
+		'box Danger > box Save: allowance'
+	]);
+});
+
+test('regions with the same label pair up by parent and position', () => {
+	const rows = (second: number) =>
+		page(
+			['main', null, 0, 0, 1000, 900],
+			['box Running', 'main', 0, 0, 1000, 48],
+			['box Running', 'main', 0, second, 1000, 48]
+		);
+	assert.deepEqual(at(rows(50), [], 1440, rows(48)), []);
+	const [difference, ...rest] = at(rows(60), [], 1440, rows(48));
+	assert.deepEqual(rest, []);
+	assert.equal(difference.what, 'top +12px, bottom +12px');
+});
+
+const stack = (gap: number, count = 6) =>
+	page(
+		['main', null, 0, 0, 1000, 2000],
+		...Array.from(
+			{ length: count },
+			(_, at) => [`box Card ${at}`, 'main', 0, gap + at * (100 + gap), 1000, 100] as Shape
+		)
+	);
+
+test('small shifts that add up down the page fail', () => {
+	const found = at(stack(27), [], 1440, stack(24));
+	assert.deepEqual(
+		found.map(({ region }) => region),
+		['main > box Card 1', 'main > box Card 3', 'main > box Card 5']
+	);
+	assert.equal(
+		found[0].what,
+		"top +6px from its place on main's page, bottom +6px from its place on main's page"
+	);
+	assert.equal(found[0].by, 6);
+});
+
+test('a single small shift down the page passes', () => {
+	const lower = stack(24).map((region) =>
+		region.name === 'main' ? region : { ...region, box: { ...region.box, y: region.box.y + 3 } }
+	);
+	assert.deepEqual(at(lower, [], 1440, stack(24)), []);
+});
+
+const titled = (title: string, x = 264) =>
+	page(
+		['main', null, 240, 0, 1200, 900],
+		[`box ${title}`, 'main', x, 24, 560, 300],
+		['box Activity', 'main', 264, 348, 1144, 200]
+	);
+
+test('a card whose words changed is still compared by its place', () => {
+	assert.deepEqual(at(titled('3 min ago'), [], 1440, titled('3m ago')), []);
+	assert.deepEqual(kinds(titled('3 min ago', 272), [], 1440, titled('3m ago')), [
+		'main > box 3m ago: box'
+	]);
+});
+
+test('a card with other words somewhere else is missing and extra', () => {
+	assert.deepEqual(kinds(titled('Databases', 848), [], 1440, titled('Apps')), [
+		'main > box Apps: missing',
+		'main > box Databases: extra'
+	]);
 });

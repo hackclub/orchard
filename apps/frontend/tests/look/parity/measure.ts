@@ -1,10 +1,11 @@
 import type { Page } from '@playwright/test';
-import type { Region } from './compare.ts';
+import { SMALLEST, TOLERANCE, type Region } from './compare.ts';
 
-export function read(): Region[] {
-	const WIDE = 96;
-	const TALL = 32;
-	const SAME = 2;
+type Limits = { smallest: typeof SMALLEST; slack: number };
+
+export function read({ smallest, slack }: Limits): Region[] {
+	const WIDE = smallest.width - slack;
+	const TALL = smallest.height - slack;
 	const LONGEST = 40;
 	const HIDDEN = 1;
 	const SECTIONS = ['section', 'article', 'form', 'fieldset'];
@@ -15,7 +16,6 @@ export function read(): Region[] {
 		rect: DOMRect;
 		parent: Found | null;
 		children: Found[];
-		plain?: string;
 	};
 
 	const opacity = (color: string) => {
@@ -145,29 +145,6 @@ export function read(): Region[] {
 		(parent ? parent.children : roots).push(region);
 	}
 
-	const same = (a: DOMRect, b: DOMRect) =>
-		(['left', 'top', 'right', 'bottom'] as const).every(
-			(edge) => Math.abs(a[edge] - b[edge]) <= SAME
-		);
-
-	const settle = (list: Found[]): Found[] =>
-		list.flatMap((region) => {
-			region.children = settle(region.children);
-			const twin = region.children.find(
-				(child) => same(child.rect, region.rect) && (child.role === 'box' || region.role === 'box')
-			);
-			if (!twin) return [region];
-			const others = region.children.filter((child) => child !== twin);
-			if (twin.role === 'box') {
-				region.children = region.children.flatMap((child) =>
-					child === twin ? twin.children : [child]
-				);
-				return settle([region]);
-			}
-			twin.children = [...twin.children, ...others];
-			return settle([twin]);
-		});
-
 	const reading = (list: Found[]) => {
 		const left = list.toSorted((a, b) => a.rect.top - b.rect.top || a.rect.left - b.rect.left);
 		const rows: Found[][] = [];
@@ -187,40 +164,25 @@ export function read(): Region[] {
 	};
 
 	const round = (value: number) => Math.round(value * 100) / 100;
-	const plains = new Map<string, number>();
-	const label = (list: Found[]) => {
-		for (const region of list) {
-			const text = labelOf(region.el, region.role);
-			region.plain = text ? `${region.role} ${text}` : region.role;
-			plains.set(region.plain, (plains.get(region.plain) ?? 0) + 1);
-			region.children = reading(region.children);
-			label(region.children);
-		}
-	};
-	const names = new Map<string, number>();
 	const out: Region[] = [];
-	const write = (list: Found[], parent: string | null) => {
-		list.forEach((region, order) => {
-			const plain = region.plain!;
-			const placed = plains.get(plain)! > 1 && parent ? `${plain} in ${parent}` : plain;
-			const count = (names.get(placed) ?? 0) + 1;
-			names.set(placed, count);
-			const name = count > 1 ? `${placed} #${count}` : placed;
+	const write = (list: Found[], parent: number | null) => {
+		reading(list).forEach((region, order) => {
+			const text = labelOf(region.el, region.role);
 			const { left, top, width, height } = region.rect;
+			const at = out.length;
 			out.push({
-				name,
+				name: text ? `${region.role} ${text}` : region.role,
 				role: region.role,
 				box: { x: round(left), y: round(top), width: round(width), height: round(height) },
 				parent,
 				order
 			});
-			write(region.children, name);
+			write(region.children, at);
 		});
 	};
-	const top = reading(settle(roots));
-	label(top);
-	write(top, null);
+	write(roots, null);
 	return out;
 }
 
-export const measure = (page: Page) => page.evaluate(read);
+export const measure = (page: Page) =>
+	page.evaluate(read, { smallest: SMALLEST, slack: TOLERANCE });

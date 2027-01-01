@@ -1,4 +1,4 @@
-import { execFile, spawn } from 'node:child_process';
+import { execFile, spawn, type ExecFileOptions } from 'node:child_process';
 import { once } from 'node:events';
 import { cpSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { createServer } from 'node:net';
@@ -7,7 +7,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 
-const run = promisify(execFile);
+const start = promisify(execFile);
 const HERE = fileURLToPath(new URL('.', import.meta.url));
 const APP = resolve(HERE, '../../..');
 const ROOT = resolve(APP, '../..');
@@ -23,6 +23,25 @@ export const MAIN: string = JSON.parse(readFileSync(join(HERE, 'main.json'), 'ut
 export type Served = { port: number; stop: () => Promise<void> };
 
 const taken = new Set<number>();
+const undo = new Set<() => void>();
+
+process.on('exit', () => {
+	for (const each of [...undo].toReversed()) each();
+});
+for (const signal of ['SIGINT', 'SIGTERM'] as const) process.on(signal, () => process.exit(1));
+
+async function run(command: string, args: string[], options: ExecFileOptions) {
+	const running = start(command, args, options);
+	const kill = () => {
+		running.child.kill('SIGKILL');
+	};
+	undo.add(kill);
+	try {
+		return await running;
+	} finally {
+		undo.delete(kill);
+	}
+}
 
 async function free(port: number) {
 	const server = createServer().listen(port, 'localhost');
@@ -77,9 +96,14 @@ async function serve(app: string): Promise<Served> {
 		}
 	);
 	const exited = once(server, 'exit');
-	const stop = async () => {
+	const kill = () => {
 		server.kill('SIGKILL');
+	};
+	undo.add(kill);
+	const stop = async () => {
+		kill();
 		await exited;
+		undo.delete(kill);
 		taken.delete(port);
 	};
 	const deadline = Date.now() + READY;
@@ -103,11 +127,15 @@ export async function startBranch(): Promise<Served> {
 export async function startMain(): Promise<Served> {
 	const copy = mkdtempSync(join(tmpdir(), 'orchard-parity-'));
 	const app = join(copy, 'apps/frontend');
-	const remove = () => rmSync(copy, { recursive: true, force: true });
+	const remove = () => {
+		rmSync(copy, { recursive: true, force: true });
+		undo.delete(remove);
+	};
+	undo.add(remove);
 	try {
 		const archive = join(copy, 'main.tar');
 		await run('git', ['archive', '--output', archive, MAIN], { cwd: ROOT });
-		await run('tar', ['-xf', archive, '-C', copy]);
+		await run('tar', ['-xf', archive, '-C', copy], {});
 		rmSync(archive);
 		for (const path of SHARED) {
 			rmSync(join(copy, path), { recursive: true, force: true });
