@@ -1186,6 +1186,30 @@ async function tagOpeners(page: Page, within: string, every: boolean, previewed:
   );
 }
 
+const REST = 1000;
+
+export async function rest(page: Page) {
+  return page.evaluate(
+    async ({ overlays, limit }) => {
+      const frame = () => new Promise(requestAnimationFrame);
+      const home = () => {
+        const at = document.activeElement;
+        return !!at && at !== document.body && at.checkVisibility();
+      };
+      const until = performance.now() + limit;
+      let landed = home();
+      while (!landed && !document.querySelector(overlays) && performance.now() < until) {
+        await frame();
+        landed = home();
+      }
+      await frame();
+      await frame();
+      return landed;
+    },
+    { overlays: OVERLAYS, limit: REST }
+  );
+}
+
 export async function openEach(
   page: Page,
   cdp: CDPSession,
@@ -1263,6 +1287,7 @@ export async function openEach(
     for (let press = 0; press < 4 && (await open.count()); press++) {
       await page.keyboard.press('Escape');
       await page.waitForTimeout(60);
+      await rest(page);
     }
     if (!(await open.count())) continue;
     const shut = open.getByRole('button', { name: /^(close|done|cancel|hide)/i }).last();
