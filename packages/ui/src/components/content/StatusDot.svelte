@@ -212,7 +212,7 @@
     animation-delay: calc(var(--i) * 30ms);
   }
   .seg--done {
-    stroke: color-mix(in oklab, var(--neutral-9) 70%, transparent);
+    stroke: color-mix(in oklab, var(--neutral-9) 85%, transparent);
   }
   .seg--pending {
     stroke: color-mix(in oklab, var(--neutral-8) 30%, transparent);

@@ -118,6 +118,12 @@
     white-space: nowrap;
     overflow-x: clip;
   }
+  .ui-arow-title :global(button) {
+    font-weight: inherit;
+  }
+  .ui-arow--selected .ui-arow-title {
+    font-weight: var(--weight-semibold);
+  }
   .ui-arow--muted .ui-arow-title {
     font-weight: var(--weight-regular);
     color: var(--text-muted);
