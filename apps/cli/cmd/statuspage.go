@@ -274,7 +274,7 @@ func statusPageUpdateCmd() *cobra.Command {
 				return err
 			}
 			if fmtFlag() == output.FormatJSON {
-				return output.JSON(raw)
+				return output.JSON(withID(raw, args[0]))
 			}
 			output.Successf("updated status page %s", pick(raw, "id"))
 			return nil
@@ -310,7 +310,7 @@ func statusPageDeleteCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("deleted status page %s", args[0])
-			return nil
+			return emitDeleted(args[0])
 		},
 	}
 }

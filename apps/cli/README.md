@@ -139,10 +139,12 @@ orchard ui                                             interactive dashboard (TU
 
 ```
 orchard org         list | get | update | avatar set | delete |
-                    backup-settings get|set
+                    backup-settings get|set | registry list|set|remove |
+                    app-defaults get|set
 orchard project     list | get | create | update | delete | sync |
                     icon set | background set |
-                    member list|add|remove|set-role | invitation revoke
+                    member list|add|remove|set-role | invitation revoke |
+                    registry list|set|remove
 orchard env         list | get | create | delete | set-default |
                     vars get|set|unset | pull
 orchard deploy      list | get | create | delete | scale | restart | rebuild |
@@ -150,8 +152,9 @@ orchard deploy      list | get | create | delete | scale | restart | rebuild |
                     image set | history | killed list|logs |
                     auto-deploy status|enable|disable |
                     webhook-token list|create|delete | github-deployments |
-                    env get|set|unset | resources get|set | volumes get|set |
-                    strategy set | health-check set | build-root set
+                     env get|set|unset|check|copy | resources get|set | volumes get|set |
+                     strategy set | health-check set | build-root set |
+                     source set | image-update status|check|apply|auto
 orchard db          list | get | create | delete | connection | metrics |
                     logs | psql | extension list|install|uninstall |
                     settings get|set | public enable|disable |
@@ -200,10 +203,15 @@ orchard help        [command]
 ```
 
 Async operations take `--wait/--timeout` (default 10m; exceeding it exits 8).
+With `-o json`, every command that changes something prints one JSON document
+on stdout with the resource `id`, and `status` when the resource has one.
 Destructive ones require `--yes` when piped; the CLI never blocks waiting for
 input in a pipe. Cursor-paginated lists (`audit list`, `job runs`) take
 `--limit/--cursor/--all`. Interactive terminals (`pod exec`, `pod shell`,
 `db psql`) run over a websocket and need an exec-scope token.
+
+`db connection` masks the password. `--reveal` prints it, and
+`--write-url <file>` saves the URL to a mode 600 file without printing it.
 
 The `api` command reaches **any** endpoint, so the CLI has complete coverage
 before a friendly wrapper exists:
@@ -219,9 +227,13 @@ echo '{"replicas":3}' | orchard api POST /deployments/abc/scale --data -
 - `--org / --project / --env`: scope by id or slug; overrides the saved
   context (also via `ORCHARD_ORG/PROJECT/ENV`; precedence is flag, then env
   var, then the directory link written by `orchard link`, then `orchard use`
-  context)
+  context). `db list`, `deploy list` and `job list` with only `--org` list the
+  whole organization, whatever project is saved. Commands that take a
+  deployment, database or domain id use that id's project and organization, and
+  fail when `--project` or `--org` contradicts it
 - `--yes / -y`: skip confirmation prompts (required for destructive commands
-  when stdin is not a TTY)
+  when stdin is not a TTY). `project delete` also takes `--confirm <name>`,
+  which deletes only when the name matches the project
 - `-o, --output json|table`: force the output format (default: auto by TTY)
 - `--version`: print the CLI version (same as `orchard version`)
 

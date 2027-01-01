@@ -205,7 +205,7 @@ The `core` toolset is always included. To include the tools from a [graft](/graf
 - **Pagination:** List tools take `limit` and `cursor`, and return `{ items, total, nextCursor }`.
 - **Structured output:** Core read tools, such as `find` and `get_deployment`, return `structuredContent` with a declared `outputSchema`, and the same JSON as text.
 - **Limits:** The server rejects request bodies over 100 KB. Array inputs on tools accept at most 1,000 items.
-- **Secrets:** Reads return masked secrets. `get_database_connection`, `create_database_user`, `create_deploy_webhook_token`, `create_notification_channel`, `get_ingress_protection`, and `exec_in_pod` can return secrets. They carry `_meta: { "orchard/sensitive": true }` so that a client can keep the output out of logs. These tools state this in their description.
+- **Secrets:** Reads return masked secrets. `get_database_connection`, `create_database_user`, `create_deploy_webhook_token`, `create_notification_channel`, `get_ingress_protection`, and `exec_in_pod` can return secrets. They carry `_meta: { "orchard/sensitive": true }` so that a client can keep the output out of logs. These tools state this in their description. `get_database_connection` masks the password unless the call passes `reveal: true`.
 
 The server also publishes two read-only resources:
 

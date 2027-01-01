@@ -262,6 +262,8 @@ export class OrgQuotasController {
           memoryLimitBytes: true,
           defaultPodCpuMilli: true,
           defaultPodMemoryBytes: true,
+          newAppCpuMilli: true,
+          newAppMemoryBytes: true,
           projects: { select: { namespace: true } }
         }
       })
@@ -328,6 +330,10 @@ export class OrgQuotasController {
       podDefaults: podDefaultsFor({
         defaultPodCpuMilli: org?.defaultPodCpuMilli ?? null,
         defaultPodMemoryBytes: org?.defaultPodMemoryBytes ?? null
+      }),
+      newAppDefaults: podDefaultsFor({
+        defaultPodCpuMilli: org?.newAppCpuMilli ?? org?.defaultPodCpuMilli ?? null,
+        defaultPodMemoryBytes: org?.newAppMemoryBytes ?? org?.defaultPodMemoryBytes ?? null
       })
     };
   }

@@ -636,6 +636,7 @@ function adoptingConsumer(row: Record<string, unknown>) {
         imagePullPolicy: null,
         buildStatus: 'succeeded',
         envObservedHash: null,
+        project: { organization: { defaultPodCpuMilli: null, defaultPodMemoryBytes: null } },
         ...row
       }),
       update: async (args: any) => {

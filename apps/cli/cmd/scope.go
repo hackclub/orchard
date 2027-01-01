@@ -86,6 +86,20 @@ func scopedProject(cfg *config.Config) string {
 	return cfg.Context.ProjectID
 }
 
+func listProject(cfg *config.Config) string {
+	switch {
+	case projectFlag != "":
+		return projectFlag
+	case orgFlag != "":
+		return ""
+	case os.Getenv("ORCHARD_PROJECT") != "":
+		return os.Getenv("ORCHARD_PROJECT")
+	case os.Getenv("ORCHARD_ORG") != "":
+		return ""
+	}
+	return scopedProject(cfg)
+}
+
 func scopedEnv(cfg *config.Config) string {
 	if envFlag != "" {
 		return envFlag

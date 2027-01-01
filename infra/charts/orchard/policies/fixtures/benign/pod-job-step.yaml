@@ -11,6 +11,7 @@ metadata:
 spec:
   restartPolicy: Never
   automountServiceAccountToken: false
+  enableServiceLinks: false
   runtimeClassName: gvisor
   containers:
     - name: step

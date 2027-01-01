@@ -58,11 +58,13 @@ func deployCmd() *cobra.Command {
 		deployHealthCheckCmd(),
 		deployBuildRootCmd(),
 		deployBuildConfigCmd(),
+		deploySourceCmd(),
 		deployKilledCmd(),
 		deployAutoDeployCmd(),
 		deployWebhookTokenCmd(),
 		deployGithubDeploymentsCmd(),
 		deployIconCmd(),
+		notesCmd(notesTarget{noun: "deployment", path: deployPath}),
 	)
 	return c
 }
@@ -97,7 +99,7 @@ func deployListCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:     "list",
 		Aliases: []string{"ls"},
-		Short:   "List deployments (scoped to the current project when one is set)",
+		Short:   "List deployments (in the current project, or the whole organization with only --org)",
 		Args:    cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			cl, cfg, err := client()
@@ -105,12 +107,18 @@ func deployListCmd() *cobra.Command {
 				return err
 			}
 			path := "/deployments"
-			if scope := scopedProject(cfg); scope != "" {
+			if scope := listProject(cfg); scope != "" {
 				proj, rerr := resolveProject(cmd.Context(), cl, scope)
 				if rerr != nil {
 					return rerr
 				}
 				path = "/projects/" + url.PathEscape(str(proj["id"])) + "/deployments"
+			} else if scope := scopedOrg(cfg); scope != "" {
+				org, rerr := resolveOrg(cmd.Context(), cl, scope)
+				if rerr != nil {
+					return rerr
+				}
+				path += "?orgId=" + url.QueryEscape(str(org["id"]))
 			}
 			var raw any
 			if err := cl.GetJSON(cmd.Context(), path, &raw); err != nil {
@@ -209,9 +217,11 @@ func deployRenderKV(raw map[string]any) {
 		{"auto-deploy", pick(raw, "autoDeployEnabled")},
 		{"auto-deploy branch", pick(raw, "autoDeployBranch")},
 		{"auto-deploy paths", joinStrings(raw["autoDeployPaths"])},
-		{"cpu (milli)", pick(raw, "cpuRequestMilli")},
-		{"memory (bytes)", pick(raw, "memoryRequestBytes")},
+		{"cpu (milli)", deploySize(raw, "cpuRequestMilli", "effectiveCpuRequestMilli")},
+		{"memory (bytes)", deploySize(raw, "memoryRequestBytes", "effectiveMemoryRequestBytes")},
 		{"health check", pick(raw, "healthCheckEnabled")},
+		{"health check path", pick(raw, "healthCheckPath")},
+		{"health check port", pick(raw, "healthCheckPort")},
 		{"created", pick(raw, "createdAt")},
 	} {
 		if opt[1] != "" {
@@ -219,6 +229,16 @@ func deployRenderKV(raw map[string]any) {
 		}
 	}
 	output.KV(pairs)
+}
+
+func deploySize(raw map[string]any, set, effective string) string {
+	if v := pick(raw, set); v != "" {
+		return v
+	}
+	if v, ok := raw[effective].(float64); ok {
+		return strconv.FormatFloat(v, 'f', -1, 64) + " (default)"
+	}
+	return ""
 }
 
 func detectImagePort(ctx context.Context, cl *api.Client, projectID, image string) int {
@@ -237,12 +257,15 @@ func detectImagePort(ctx context.Context, cl *api.Client, projectID, image strin
 func deployCreateCmd() *cobra.Command {
 	var (
 		name, image, github, dockerfile, memory, envFile   string
+		secretEnvFile                                      string
 		gitProvider, gitRepo                               string
 		rootDir, installCmd, buildCmd, startCmd, outputDir string
 		target                                             string
 		pullPolicy                                         string
 		railpack, buildRoot, autoURL                       bool
-		port, replicas, cpu                                int
+		port, replicas, cpu, healthPort                    int
+		healthPath                                         string
+		autoDeploy                                         bool
 		envs                                               []string
 		wait                                               *bool
 		timeout                                            *time.Duration
@@ -250,7 +273,27 @@ func deployCreateCmd() *cobra.Command {
 	c := &cobra.Command{
 		Use:   "create",
 		Short: "Create a deployment from a Docker image or a GitHub repo",
-		Args:  cobra.NoArgs,
+		Long: `Create a deployment from a Docker image or a repository, fully set up in one request.
+
+--health-path turns on HTTP readiness and liveness probes: the app gets no
+traffic until the path answers 2xx or 3xx, and restarts if it stops answering.
+The startup probe stays off; add it with "orchard deploy health-check set".
+The path replaces a HEALTHCHECK in the Dockerfile. --health-port defaults to the
+port the app listens on.
+
+--auto-deploy rebuilds on every push to the branch. Without the flag it is
+turned on for GitHub when the Orchard GitHub App covers the repository. Asking
+for it when the App does not cover the repository fails and creates nothing.
+
+Without --memory and --cpu the app gets the organization's defaults for new
+apps (orchard org app-defaults get).
+
+Private images need a registry credential first: "orchard project registry set"
+for one project, or "orchard org registry set" for every project.`,
+		Example: `  orchard deploy create --name web --github owner/repo#main --port 3000 \
+    --memory 1Gi --cpu 500 --health-path /up --auto-deploy --wait
+  orchard deploy create --name web --image ghcr.io/owner/app:1.2 --health-path /healthz`,
+		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			sources := 0
 			for _, v := range []string{image, github, gitRepo} {
@@ -267,6 +310,12 @@ func deployCreateCmd() *cobra.Command {
 			if image != "" && (dockerfile != "" || railpack || buildRoot) {
 				return errors.New("--dockerfile, --railpack and --build-root only apply to repository deployments")
 			}
+			if healthPath == "" && cmd.Flags().Changed("health-port") {
+				return errors.New("--health-port needs --health-path")
+			}
+			if image != "" && cmd.Flags().Changed("auto-deploy") {
+				return errors.New("--auto-deploy only applies to repository deployments; to follow an image tag use: orchard deploy image-update auto <id> on")
+			}
 			// GitHub builds get a unique tag per build, so the policy is
 			// meaningless there and accepting it would just be misleading.
 			if pullPolicy != "" && (github != "" || gitRepo != "") {
@@ -282,7 +331,7 @@ func deployCreateCmd() *cobra.Command {
 			default:
 				return fmt.Errorf("--pull-policy must be always or ifnotpresent, got %q", pullPolicy)
 			}
-			envList, err := deployEnvArgs(envs, envFile)
+			envList, err := deployEnvArgs(envs, envFile, secretEnvFile)
 			if err != nil {
 				return err
 			}
@@ -318,6 +367,15 @@ func deployCreateCmd() *cobra.Command {
 			if cmd.Flags().Changed("auto-url") {
 				body["autoUrl"] = autoURL
 			}
+			if healthPath != "" {
+				body["healthCheckPath"] = healthPath
+			}
+			if cmd.Flags().Changed("health-port") {
+				body["healthCheckPort"] = healthPort
+			}
+			if cmd.Flags().Changed("auto-deploy") {
+				body["autoDeployEnabled"] = autoDeploy
+			}
 
 			path := "/projects/" + url.PathEscape(projectID) + "/deployments"
 			if gitRepo != "" {
@@ -331,7 +389,6 @@ func deployCreateCmd() *cobra.Command {
 				if branch != "" {
 					body["branch"] = branch
 				}
-				path += "/from-github"
 			}
 			if github != "" {
 				repo, branch, _ := strings.Cut(github, "#")
@@ -342,6 +399,8 @@ func deployCreateCmd() *cobra.Command {
 				if branch != "" {
 					body["branch"] = branch
 				}
+			}
+			if image == "" {
 				if railpack {
 					body["buildType"] = "railpack"
 				}
@@ -397,7 +456,7 @@ func deployCreateCmd() *cobra.Command {
 			}
 			r, werr := waitRollout(cmd.Context(), cl, id, api.PinFrom(raw), *timeout, legacy)
 			if fmtFlag() == output.FormatJSON {
-				if err := output.JSON(mergeRollout(raw, r)); err != nil && werr == nil {
+				if err := output.JSON(mergeRollout(cmd.Context(), cl, raw, r)); err != nil && werr == nil {
 					werr = err
 				}
 			}
@@ -428,17 +487,21 @@ func deployCreateCmd() *cobra.Command {
 	c.Flags().IntVar(&replicas, "replicas", 0, "number of replicas (server default 1)")
 	c.Flags().StringArrayVar(&envs, "env", nil, "environment variable KEY=VAL (repeatable)")
 	c.Flags().StringVar(&envFile, "env-file", "", "read environment variables from a dotenv-style file")
+	c.Flags().StringVar(&secretEnvFile, "secret-env-file", "", "read secret environment variables from a dotenv-style file: stored write-only and present in the first pod; wins over --env-file and --env for the same key")
 	c.Flags().IntVar(&cpu, "cpu", 0, "CPU request in millicores (e.g. 500)")
 	c.Flags().StringVar(&memory, "memory", "", `memory request in bytes or with unit (e.g. "512Mi")`)
+	c.Flags().StringVar(&healthPath, "health-path", "", "HTTP path that turns on readiness and liveness probes (e.g. /up)")
+	c.Flags().IntVar(&healthPort, "health-port", 0, "port for --health-path (default: the port the app listens on)")
+	c.Flags().BoolVar(&autoDeploy, "auto-deploy", false, "rebuild on pushes to the branch (GitHub default: on when the GitHub App covers the repo)")
 	_ = c.MarkFlagRequired("name")
 	wait, timeout = addWaitFlags(c)
 	return c
 }
 
-// deployEnvArgs merges --env-file and --env KEY=VAL values into the API env
-// list shape; flag values override file values, keys are sorted for stable
-// request bodies.
-func deployEnvArgs(flags []string, file string) ([]map[string]any, error) {
+// deployEnvArgs merges --env-file, --env KEY=VAL and --secret-env-file values
+// into the API env list shape; flag values override file values, secret values
+// override both, keys are sorted for stable request bodies.
+func deployEnvArgs(flags []string, file, secretFile string) ([]map[string]any, error) {
 	merged := map[string]string{}
 	if file != "" {
 		fromFile, err := parseEnvFile(file)
@@ -452,9 +515,29 @@ func deployEnvArgs(flags []string, file string) ([]map[string]any, error) {
 		return nil, err
 	}
 	maps.Copy(merged, fromFlags)
+	secrets := map[string]string{}
+	if secretFile != "" {
+		if secrets, err = parseEnvFile(secretFile); err != nil {
+			return nil, err
+		}
+	}
+	both := []string{}
+	for _, k := range slices.Sorted(maps.Keys(secrets)) {
+		if _, plain := merged[k]; plain {
+			both = append(both, k)
+		}
+	}
+	if len(both) > 0 {
+		output.Warnf("set as both plain and secret, using the value from --secret-env-file: %s", strings.Join(both, ", "))
+	}
+	maps.Copy(merged, secrets)
 	out := make([]map[string]any, 0, len(merged))
 	for _, k := range slices.Sorted(maps.Keys(merged)) {
-		out = append(out, map[string]any{"key": k, "value": merged[k]})
+		entry := map[string]any{"key": k, "value": merged[k]}
+		if _, secret := secrets[k]; secret {
+			entry["secret"] = true
+		}
+		out = append(out, entry)
 	}
 	return out, nil
 }
@@ -477,7 +560,7 @@ func deployDeleteCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("deleted deployment %s", args[0])
-			return nil
+			return emitDeleted(args[0])
 		},
 	}
 }
@@ -507,7 +590,7 @@ func deployScaleCmd() *cobra.Command {
 			if *wait {
 				return waitAndEmit(cmd, cl, args[0], api.PinFrom(raw), *timeout, deployWaitRunning(args[0]))
 			}
-			return nil
+			return emitDeployment(cmd.Context(), cl, args[0], rolloutFields(raw))
 		},
 	}
 	wait, timeout = addWaitFlags(c)
@@ -528,7 +611,7 @@ func deployStopCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("stopped %s", args[0])
-			return nil
+			return emitDeployment(cmd.Context(), cl, args[0], nil)
 		},
 	}
 }
@@ -564,7 +647,7 @@ func deployStartCmd() *cobra.Command {
 			if *wait {
 				return waitAndEmit(cmd, cl, args[0], api.PinFrom(raw), *timeout, legacy)
 			}
-			return nil
+			return emitDeployment(cmd.Context(), cl, args[0], rolloutFields(raw))
 		},
 	}
 	c.Flags().BoolVar(&build, "build", false, "rebuild from source before starting")
@@ -592,7 +675,7 @@ func deployRestartCmd() *cobra.Command {
 			if *wait {
 				return waitAndEmit(cmd, cl, args[0], api.PinFrom(raw), *timeout, deployWaitRunning(args[0]))
 			}
-			return nil
+			return emitDeployment(cmd.Context(), cl, args[0], rolloutFields(raw))
 		},
 	}
 	wait, timeout = addWaitFlags(c)
@@ -619,7 +702,7 @@ func deployRebuildCmd() *cobra.Command {
 			if *wait {
 				return waitAndEmit(cmd, cl, args[0], api.PinFrom(raw), *timeout, deployWaitBuild(args[0]))
 			}
-			return nil
+			return emitDeployment(cmd.Context(), cl, args[0], rolloutFields(raw))
 		},
 	}
 	wait, timeout = addWaitFlags(c)
@@ -640,7 +723,7 @@ func deployCancelCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("canceled build of %s", args[0])
-			return nil
+			return emitDeployment(cmd.Context(), cl, args[0], nil)
 		},
 	}
 }
@@ -703,7 +786,7 @@ func deployLogsCmd() *cobra.Command {
 			pods := asList(podsRaw)
 			if len(pods) == 0 {
 				output.Warnf("no pods found for deployment %s", args[0])
-				return nil
+				return emitJSON([]any{})
 			}
 			entries := []map[string]any{}
 			for _, p := range pods {
@@ -906,7 +989,7 @@ func deployIconSetCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("app picture updated for %s", args[0])
-			return nil
+			return emitDeployment(cmd.Context(), cl, args[0], nil)
 		},
 	}
 }

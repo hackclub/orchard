@@ -309,6 +309,22 @@ const imageUpdateStatus = z.object({
   updatedAt: z.string().nullable().describe('When the image was last pulled again.')
 });
 
+const healthCheckInput = {
+  healthCheckPath: z
+    .string()
+    .nullish()
+    .describe(
+      "HTTP path to check, such as /healthz. Turns on the readiness and liveness probes and replaces the Dockerfile's HEALTHCHECK."
+    ),
+  healthCheckPort: z
+    .number()
+    .int()
+    .min(1)
+    .max(65535)
+    .nullish()
+    .describe('Port for healthCheckPath. Omit to use the port the app listens on.')
+};
+
 const deploymentBase = z
   .object({
     id: z.string(),
@@ -322,6 +338,20 @@ const deploymentBase = z
     cpuRequestMilli: z.number().nullable().optional(),
     // BigInt column, serializes as a string
     memoryRequestBytes: bigIntString.nullable().optional(),
+    effectiveCpuRequestMilli: z
+      .number()
+      .nullable()
+      .optional()
+      .describe(
+        'What each pod gets when cpuRequestMilli is null. null means no limit. Only on GET /deployments/:id.'
+      ),
+    effectiveMemoryRequestBytes: z
+      .number()
+      .nullable()
+      .optional()
+      .describe(
+        'What each pod gets when memoryRequestBytes is null. null means no limit. Only on GET /deployments/:id.'
+      ),
     status: z.string(),
     buildStatus: z.string(),
     buildStep: z.string().nullable().optional(),
@@ -727,6 +757,7 @@ export const attachments: Record<`${string} /${string}`, RouteAttachment> = {
       volumes: z.array(volumeInput).optional(),
       cpuRequestMilli: z.number().int().nullable().optional(),
       memoryRequestBytes: z.number().int().nullable().optional(),
+      ...healthCheckInput,
       imagePullPolicy: z
         .enum(['Always', 'IfNotPresent'])
         .nullish()
@@ -782,15 +813,76 @@ export const attachments: Record<`${string} /${string}`, RouteAttachment> = {
       exposePublic: z.boolean().optional(),
       volumes: z.array(volumeInput).optional(),
       cpuRequestMilli: z.number().int().nullable().optional(),
-      memoryRequestBytes: z.number().int().nullable().optional()
+      memoryRequestBytes: z.number().int().nullable().optional(),
+      ...healthCheckInput,
+      autoDeployEnabled: z
+        .boolean()
+        .optional()
+        .describe(
+          'Rebuild on every push to the branch. Omit to turn it on when the GitHub App covers the repository. true is refused when it does not.'
+        )
     }),
     response: deploymentWithRelations
+  },
+  'GET /deployments/:id/env/check': {
+    summary: 'Compare configured environment variable names with those in the running pods',
+    scope: 'read',
+    query: z.object({ live: z.string().optional() }),
+    response: z.object({
+      state: z.enum(['match', 'differs', 'not_running']),
+      live: z.boolean(),
+      configured: z.array(z.string()),
+      missing: z.array(z.string()),
+      unexpected: z.array(z.string()),
+      injected: z.array(z.string()),
+      buildOnly: z.array(z.string()),
+      otherSources: z.array(z.string()),
+      pods: z.array(
+        z.object({
+          name: z.string(),
+          revision: z.string().nullable(),
+          missing: z.array(z.string()),
+          unexpected: z.array(z.string())
+        })
+      ),
+      notStarted: z.array(z.object({ name: z.string(), reason: z.string().nullable() }))
+    })
   },
   'PUT /deployments/:id/env': {
     summary: 'Replace the environment variables of a deployment',
     scope: 'deploy',
     request: z.object({ env: z.array(envVarInput) }),
     response: deploymentWithRelations
+  },
+  'POST /deployments/:id/env/copy': {
+    summary: 'Copy environment variables from another deployment on the server, secrets included',
+    scope: 'exec',
+    request: z.object({
+      sourceDeploymentId: z.string().describe('Deployment to copy from.'),
+      overwrite: z
+        .boolean()
+        .optional()
+        .describe('Replace keys the target already has. By default they are left alone.')
+    }),
+    response: z
+      .object({
+        sourceDeploymentId: z.string(),
+        targetDeploymentId: z.string(),
+        added: z.array(z.string()),
+        overwritten: z.array(z.string()),
+        skippedExisting: z
+          .array(z.string())
+          .describe('Keys the target already had, left as they were.'),
+        skippedUnconnected: z
+          .array(z.string())
+          .describe("Keys that reference a resource the target isn't connected to."),
+        missingShared: z
+          .array(z.string())
+          .describe(
+            "Copied keys that reference a shared variable the target's environment doesn't have. They resolve to an empty value."
+          )
+      })
+      .describe('Key names only, never values.')
   },
   'PATCH /deployments/:id/resources': {
     summary: 'Update per-pod CPU and memory requests',
@@ -1215,6 +1307,17 @@ export const attachments: Record<`${string} /${string}`, RouteAttachment> = {
       })
       .passthrough()
   },
+  'DELETE /projects/:id': {
+    summary: 'Delete a project and everything in it',
+    scope: 'deploy',
+    request: z.object({
+      confirmName: z
+        .string()
+        .describe(
+          "The project's exact name. The server answers 400 when it is missing or different."
+        )
+    })
+  },
   'DELETE /projects/:id/ingresses/:ingressId': {
     summary: 'Delete a project-level ingress',
     scope: 'deploy',
@@ -1238,7 +1341,15 @@ export const attachments: Record<`${string} /${string}`, RouteAttachment> = {
     summary: 'Validate that a custom domain points at the ingress CNAME',
     scope: 'deploy',
     request: z.object({ projectId: z.string(), domain: z.string() }),
-    response: z.object({ valid: z.boolean(), message: z.string() }).passthrough()
+    response: z
+      .object({
+        valid: z.boolean(),
+        message: z.string(),
+        records: z
+          .array(z.object({ type: z.string(), name: z.string(), value: z.string() }))
+          .describe('The DNS records this domain needs.')
+      })
+      .passthrough()
   },
   'GET /deployments/:id/auto-deploy': {
     summary: 'Get auto-deploy status',

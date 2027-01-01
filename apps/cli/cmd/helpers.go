@@ -5,13 +5,16 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"net/url"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/hackclub/orchard/cli/internal/api"
+	"github.com/hackclub/orchard/cli/internal/exitcode"
 	"github.com/hackclub/orchard/cli/internal/output"
 	"github.com/spf13/cobra"
 )
@@ -27,6 +30,11 @@ func addWaitFlags(c *cobra.Command) (wait *bool, timeout *time.Duration) {
 // Interactive terminals get an animated spinner; non-TTY runs keep plain
 // one-line-per-transition output.
 func runWait(ctx context.Context, cl *api.Client, spec api.WaitSpec, timeout time.Duration) error {
+	_, err := runWaitStatus(ctx, cl, spec, timeout)
+	return err
+}
+
+func runWaitStatus(ctx context.Context, cl *api.Client, spec api.WaitSpec, timeout time.Duration) (string, error) {
 	spec.Timeout = timeout
 	var sp *output.Spinner
 	if spec.Progress == nil {
@@ -50,10 +58,10 @@ func runWait(ctx context.Context, cl *api.Client, spec api.WaitSpec, timeout tim
 		sp.Stop()
 	}
 	if err != nil {
-		return err
+		return status, err
 	}
 	output.Successf("reached %s", status)
-	return nil
+	return status, nil
 }
 
 // firstIngressHost returns the first ingress host attached to a deployment
@@ -234,6 +242,46 @@ func parseEnvFile(path string) (map[string]string, error) {
 		out[strings.TrimSpace(k)] = v
 	}
 	return out, nil
+}
+
+func checkSecretFile(path string) error {
+	if path == "" {
+		return &exitcode.UsageError{Err: errors.New("the file path is empty")}
+	}
+	info, err := os.Lstat(path)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	if !info.Mode().IsRegular() {
+		return fmt.Errorf("%s isn't a regular file, so secrets can't be written to it safely", path)
+	}
+	return nil
+}
+
+func writeSecretFile(path, content string) error {
+	if err := checkSecretFile(path); err != nil {
+		return err
+	}
+	tmp, err := os.CreateTemp(filepath.Dir(path), ".orchard-*")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(tmp.Name())
+	if err := tmp.Chmod(0o600); err != nil {
+		tmp.Close()
+		return err
+	}
+	if _, err := tmp.WriteString(content); err != nil {
+		tmp.Close()
+		return err
+	}
+	if err := tmp.Close(); err != nil {
+		return err
+	}
+	return os.Rename(tmp.Name(), path)
 }
 
 const maxPages = 100

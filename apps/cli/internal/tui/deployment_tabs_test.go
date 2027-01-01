@@ -66,7 +66,7 @@ func fakeDepAPI(t *testing.T) (*api.Client, *capture) {
 				w.Write([]byte(`{"valid":true,"message":"Covered by the platform wildcard"}`))
 				return
 			}
-			w.Write([]byte(`{"valid":false,"message":"dns not ready"}`))
+			w.Write([]byte(`{"valid":false,"message":"dns not ready","records":[{"type":"CNAME","name":"app","value":"ingress.example.net"}]}`))
 		default:
 			w.Write([]byte(`{}`))
 		}
@@ -288,7 +288,7 @@ func TestDomainFormValidatesDNS(t *testing.T) {
 	f.fields[0].ti.SetValue("shop.example.com")
 	_, cmd := f.doSubmit()
 	res, ok := run(cmd).(formResult)
-	if !ok || res.err == nil || !strings.Contains(res.err.Error(), "dns not ready") {
+	if !ok || res.err == nil || !strings.Contains(res.err.Error(), "dns not ready: point a CNAME at ingress.example.net") {
 		t.Fatalf("custom domain with bad DNS should fail, got %+v", res)
 	}
 	if _, ok := hitBody(cap, "POST /apiv1/deployments/d1/ingresses"); ok {

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import NotesCard from '$lib/components/NotesCard.svelte';
 	import { visitOrder, type VisitOrder } from '$lib/utils/visit-order';
 	import { presence, swap } from '$lib/utils/transitions';
 	import '$lib/components/database/database.css';
@@ -370,6 +371,7 @@
 		'parameters',
 		'extensions',
 		'network',
+		'notes',
 		'danger'
 	] as const;
 
@@ -408,7 +410,8 @@
 				{ id: 'general', label: 'General', href: hrefFor('settings', 'general') },
 				{ id: 'resources', label: 'Resources', href: hrefFor('settings', 'resources') },
 				{ id: 'protection', label: 'Protection', href: hrefFor('settings', 'protection') },
-				{ id: 'network', label: 'Public access', href: hrefFor('settings', 'network') }
+				{ id: 'network', label: 'Public access', href: hrefFor('settings', 'network') },
+				{ id: 'notes', label: 'Notes', href: hrefFor('settings', 'notes') }
 			]
 		},
 		{
@@ -1136,7 +1139,7 @@
 	}
 
 	async function resolvePublicConnection() {
-		const r = await apiFetch(`/apiv1/databases/${dbId}/connection`);
+		const r = await apiFetch(`/apiv1/databases/${dbId}/connection?reveal=true`);
 		if (!r.ok) return null;
 		const data = await r.json().catch(() => null);
 		return data?.publicConnectionString ?? null;
@@ -2316,6 +2319,14 @@
 								/>
 							{:else if settingsSection === 'network'}
 								{@render network(database)}
+							{:else if settingsSection === 'notes'}
+								<NotesCard
+									endpoint={`/apiv1/databases/${database.id}/notes`}
+									notes={database.notes ?? null}
+									onSaved={(updated) => {
+										if (database) database.notes = (updated.notes as string | null) ?? null;
+									}}
+								/>
 							{:else if settingsSection === 'danger'}
 								{@render danger(database)}
 							{/if}

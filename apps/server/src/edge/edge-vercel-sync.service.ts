@@ -79,6 +79,7 @@ const ROW_SELECT = {
   id: true,
   host: true,
   provider: true,
+  moveFrom: true,
   appliedProvider: true,
   vercelDomainOk: true,
   rulesPaused: true,
@@ -194,6 +195,7 @@ export class EdgeVercelSync {
 
   private async fail(rows: Row[], message: string): Promise<void> {
     for (const row of rows) {
+      if (row.provider !== 'vercel') continue;
       await this.prisma.edgeHostname.update({
         where: { id: row.id },
         data: { applyError: message }
@@ -205,7 +207,7 @@ export class EdgeVercelSync {
     if (!this.vercel.isConfigured()) return [];
     const changed: EdgeEventTarget[] = [];
     const rows = await this.prisma.edgeHostname.findMany({
-      where: { provider: 'vercel' },
+      where: { OR: [{ provider: 'vercel' }, { moveFrom: 'vercel' }] },
       select: ROW_SELECT
     });
     const byDeployment = new Map<string, Row[]>();
@@ -304,6 +306,7 @@ export class EdgeVercelSync {
 
     const changed: EdgeEventTarget[] = [];
     for (const domain of domains) {
+      if (domain.provider !== 'vercel') continue;
       const host = normalizeHost(domain.host);
       let info: VercelDomain & { apexName?: string | null } =
         attached.find((d) => normalizeHost(d.name) === host) ??

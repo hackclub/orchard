@@ -15,6 +15,7 @@ export interface DatabasePod {
 export interface DatabaseDetail {
 	id: string;
 	name: string;
+	notes?: string | null;
 	dbName: string;
 	dbUser: string;
 	dbPassword: string | null;

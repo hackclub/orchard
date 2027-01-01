@@ -9,6 +9,7 @@ import {
   DATABASE_PLATFORM_POLICY,
   PROJECT_DATABASES_POLICY,
   TENANT_DENY_POLICY,
+  allowsEveryPort,
   basicAuthEnvoyConfig,
   basicAuthSecretName,
   ciliumDenyPolicy,
@@ -26,9 +27,15 @@ import {
   publicDeploymentPolicy,
   publicDeploymentPolicyName,
   publicDeploymentPorts,
+  tailscaleApiserverPolicy,
   tenantDenyPolicy,
   tenantIngressNamespaces
 } from '../../kubernetes/security-policies';
+import {
+  isTailscaleOwned,
+  tailscaleNameSets,
+  type TailscaleNames
+} from '../../kubernetes/tailscale-names';
 import { GuardKind, GuardManifest } from './compare';
 import { GuardCluster, GuardKey } from './cluster';
 import { HOME_CLUSTER } from '../../kubernetes/cluster-registry.service';
@@ -144,6 +151,13 @@ export class PrismaGuardDesired implements GuardDesired {
     }
 
     if (!(await this.ciliumAvailable())) return [];
+    const exposed = await this.prisma.deployment.findMany({
+      where: { tailscaleExposed: true },
+      select: { name: true, namespace: true }
+    });
+    for (const app of exposed) {
+      for (const names of tailscaleNameSets(app.name)) add(app.namespace, names.ciliumPolicy);
+    }
     for (const ns of owned) {
       add(ns, CILIUM_INGRESS_POLICY);
       add(ns, CILIUM_DENY_POLICY);
@@ -243,7 +257,9 @@ export class PrismaGuardDesired implements GuardDesired {
   private async ciliumPolicy(key: GuardKey): Promise<GuardManifest | null> {
     if (key.name === CILIUM_INGRESS_POLICY) return ciliumIngressPolicy(key.namespace);
     if (key.name === CILIUM_DENY_POLICY) {
-      const deny = ciliumDenyPolicy(key.namespace);
+      const deny = ciliumDenyPolicy(key.namespace, {
+        includeProxies: await this.hasUnlimitedProxy(key.namespace)
+      });
       return deny.spec.egressDeny.length > 0 ? deny : null;
     }
     if (key.name === CNPG_APISERVER_POLICY) return cnpgApiserverPolicy(key.namespace);
@@ -253,7 +269,41 @@ export class PrismaGuardDesired implements GuardDesired {
       });
       return count > 0 ? cnpgOperatorPolicy(key.namespace, this.operatorNamespace()) : null;
     }
-    return null;
+    const [proxy] = await this.tailscaleProxies(key.namespace, key.name);
+    if (!proxy) return null;
+    const ports = (await this.apiserver())?.backendPorts ?? [];
+    return tailscaleApiserverPolicy(key.namespace, proxy.app, ports, proxy.names);
+  }
+
+  private async tailscaleProxies(
+    namespace: string,
+    policyName?: string
+  ): Promise<{ app: string; names: TailscaleNames }[]> {
+    const exposed = await this.prisma.deployment.findMany({
+      where: { namespace, tailscaleExposed: true },
+      select: { name: true }
+    });
+    const proxies: { app: string; names: TailscaleNames }[] = [];
+    for (const { name: app } of exposed) {
+      for (const names of tailscaleNameSets(app)) {
+        if (policyName && names.ciliumPolicy !== policyName) continue;
+        const labels = await this.cluster.deploymentLabels(namespace, names.proxy);
+        if (labels && isTailscaleOwned({ labels }, app)) proxies.push({ app, names });
+      }
+    }
+    return proxies;
+  }
+
+  private async hasUnlimitedProxy(namespace: string): Promise<boolean> {
+    for (const { names } of await this.tailscaleProxies(namespace)) {
+      const live = await this.cluster.read({
+        kind: 'CiliumNetworkPolicy',
+        namespace,
+        name: names.ciliumPolicy
+      });
+      if (live.state === 'present' && allowsEveryPort(live.obj)) return true;
+    }
+    return false;
   }
 
   private async envoyConfig(

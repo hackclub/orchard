@@ -8,6 +8,7 @@ import { CloudflareEdge } from './cloudflare-edge';
 import { EdgeAdminController } from './edge-admin.controller';
 import { EdgeController } from './edge.controller';
 import { EdgeProbeService } from './edge-probe.service';
+import { EdgeMoveService } from './edge-move.service';
 import { EdgeRefreshService } from './edge-refresh.service';
 import { EdgeService } from './edge.service';
 import { EdgeSyncService } from './edge-sync.service';
@@ -27,7 +28,8 @@ import { EdgeVercelSync } from './edge-vercel-sync.service';
     EdgeSyncService,
     EdgeProbeService,
     EdgeService,
-    EdgeRefreshService
+    EdgeRefreshService,
+    EdgeMoveService
   ],
   exports: [EdgeService]
 })

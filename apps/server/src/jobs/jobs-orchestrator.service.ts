@@ -347,6 +347,7 @@ export class JobsOrchestratorService {
           spec: {
             restartPolicy: 'Never',
             automountServiceAccountToken: false,
+            enableServiceLinks: false,
             runtimeClassName: opts.runtimeClass,
             affinity: pinToBuildArch(ctx.placement?.affinity, step.image, ctx.registryProject),
             tolerations: ctx.placement?.tolerations,

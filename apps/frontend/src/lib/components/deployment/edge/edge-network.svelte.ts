@@ -15,7 +15,7 @@ import {
 	type EdgeProvider,
 	type LockMode
 } from './edge-api';
-import { PROVIDER_NAMES, providerStep, recordAfterSwitch, usesProvider } from './edge-health';
+import { PROVIDER_NAMES, blockedReason, usesProvider } from './edge-health';
 
 function message(err: unknown) {
 	return err instanceof Error ? err.message : undefined;
@@ -35,14 +35,10 @@ export class EdgeNetwork {
 
 	recordOpen = $state(false);
 	recordId = $state<string | null>(null);
-	recordMode = $state<'cloudflare' | 'direct'>('cloudflare');
 
-	cloudflareOpen = $state(false);
-	cloudflareId = $state<string | null>(null);
-	cloudflareRisk = $state<string | null>(null);
-
-	directOpen = $state(false);
-	directId = $state<string | null>(null);
+	switchOpen = $state(false);
+	switchId = $state<string | null>(null);
+	switchTo = $state<EdgeProvider>('direct');
 
 	vercelOpen = $state(false);
 	vercelId = $state<string | null>(null);
@@ -92,9 +88,8 @@ export class EdgeNetwork {
 		queryClient.setQueryData(edgeKey(this.#deploymentId()), next);
 	}
 
-	showRecord(d: EdgeDomain, mode: 'cloudflare' | 'direct') {
+	showRecord(d: EdgeDomain) {
 		this.recordId = d.ingressId;
-		this.recordMode = mode;
 		this.recordOpen = true;
 	}
 
@@ -122,13 +117,7 @@ export class EdgeNetwork {
 			return true;
 		} catch (err) {
 			const code = edgeErrorCode(err);
-			if (code === 'edge_risk_unconfirmed') {
-				this.cloudflareId = d.ingressId;
-				this.cloudflareRisk = message(err) ?? null;
-				this.cloudflareOpen = true;
-			} else {
-				fail("Couldn't update the domain", err);
-			}
+			fail("Couldn't update the domain", err);
 			if (code) void this.#query.refetch();
 			return false;
 		} finally {
@@ -144,57 +133,51 @@ export class EdgeNetwork {
 		void this.patch(d, { rulesPaused });
 	}
 
-	async #switch(d: EdgeDomain, provider: EdgeProvider, acceptRisk = false) {
-		this.pending = { ingressId: d.ingressId, provider };
-		const ok = await this.patch(d, acceptRisk ? { provider, acceptRisk } : { provider });
-		this.pending = null;
-		return ok;
+	#showSwitch(d: EdgeDomain, to: EdgeProvider) {
+		this.switchId = d.ingressId;
+		this.switchTo = to;
+		this.switchOpen = true;
 	}
 
-	#followUp(d: EdgeDomain, provider: EdgeProvider) {
-		const record = recordAfterSwitch(d, provider);
-		if (record) this.showRecord(d, record.mode);
-		else if (provider === 'vercel') this.showVercel(d);
+	showSwitch(d: EdgeDomain) {
+		this.#showSwitch(d, d.provider);
 	}
 
 	choose(d: EdgeDomain, next: EdgeProvider) {
-		const step = providerStep(d, next);
-		if (step.kind === 'same') return;
-		if (step.kind === 'blocked') {
+		if (next === d.provider) return;
+		const reason = blockedReason(d, next);
+		if (reason) {
 			toasts.add({
 				title: `Can't use ${PROVIDER_NAMES[next]}`,
-				description: step.reason,
+				description: reason,
 				color: 'error'
 			});
 			return;
 		}
-		if (step.kind === 'cloudflare') {
-			this.cloudflareId = d.ingressId;
-			this.cloudflareRisk = step.risk;
-			this.cloudflareOpen = true;
-			return;
-		}
-		if (step.kind === 'direct') {
-			this.directId = d.ingressId;
-			this.directOpen = true;
-			return;
-		}
-		void this.#switch(d, 'vercel').then((ok) => ok && this.#followUp(d, 'vercel'));
+		this.#showSwitch(d, next);
 	}
 
-	async confirmCloudflare() {
-		const d = this.domain(this.cloudflareId);
+	async startSwitch() {
+		const d = this.domain(this.switchId);
 		if (!d) return;
-		const before = this.cloudflareRisk;
-		const ok = await this.#switch(d, 'cloudflare', !!before);
-		if (!ok && this.cloudflareRisk !== before) return;
-		this.cloudflareOpen = false;
-		if (ok) this.#followUp(d, 'cloudflare');
+		this.pending = { ingressId: d.ingressId, provider: this.switchTo };
+		const ok = await this.patch(d, { provider: this.switchTo });
+		this.pending = null;
+		if (ok && !this.domain(d.ingressId)?.move) this.switchOpen = false;
 	}
 
-	async confirmDirect() {
-		const d = this.domain(this.directId);
-		if (d && (await this.#switch(d, 'direct'))) this.#followUp(d, 'direct');
+	async cancelSwitch() {
+		const d = this.domain(this.switchId);
+		if (!d?.move) return;
+		const back = d.move.from;
+		if (!(await this.patch(d, { provider: back }))) return;
+		if (this.domain(d.ingressId)?.move) this.switchTo = back;
+		else this.switchOpen = false;
+	}
+
+	async skipCheck() {
+		const d = this.domain(this.switchId);
+		if (d?.move) await this.patch(d, { skipChecks: true });
 	}
 
 	async saveRules(patch: Partial<EdgePresets>): Promise<boolean> {

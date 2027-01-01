@@ -326,7 +326,8 @@ function hostAccess(found: { ingress?: boolean; org?: boolean; page?: boolean })
       }
     },
     organization: { findUnique: async () => (found.org ? { id: 'o' } : null) },
-    statusPage: { findUnique: async () => (found.page ? { id: 's' } : null) }
+    statusPage: { findUnique: async () => (found.page ? { id: 's' } : null) },
+    k8sObject: { findMany: async () => [] }
   };
   return { service, calls };
 }
@@ -366,6 +367,7 @@ function proofAccess(opts: { on?: boolean; txt?: string[]; held?: boolean; orgDo
     },
     organization: { findUnique: async () => null },
     statusPage: { findUnique: async () => null },
+    k8sObject: { findMany: async () => [] },
     project: { findUnique: async () => ({ organizationId: 'org' }) },
     orgDomain: {
       findFirst: async ({ where }: any) => {

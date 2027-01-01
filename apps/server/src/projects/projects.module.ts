@@ -45,6 +45,8 @@ import { RegistryCredentialsController } from './registry-credentials.controller
 import { ImagePortsController } from './image-ports.controller';
 import { ImageUpdatesController } from './image-updates.controller';
 import { ImageUpdatesService } from './image-updates.service';
+import { EnvTransferController } from './env-transfer.controller';
+import { EnvTransferService } from './env-transfer.service';
 import { NamespaceTeardownService } from './namespace-teardown.service';
 import { RolloutStatusService } from './rollout-status.service';
 import { RolloutController, RolloutPinInterceptor } from './rollout.controller';
@@ -109,7 +111,8 @@ import { DatabaseAdminController } from './database-admin.controller';
     NamespaceTeardownService,
     RolloutStatusService,
     RolloutPinInterceptor,
-    ImageUpdatesService
+    ImageUpdatesService,
+    EnvTransferService
   ],
   controllers: [
     ProjectsController,
@@ -126,6 +129,7 @@ import { DatabaseAdminController } from './database-admin.controller';
     RegistryCredentialsController,
     ImagePortsController,
     ImageUpdatesController,
+    EnvTransferController,
     RolloutController
   ],
   exports: [

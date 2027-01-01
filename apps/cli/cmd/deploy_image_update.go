@@ -28,6 +28,7 @@ major tag like :2, with the pull policy Always) and reports when the tag points
 at a newer image. Apply the update yourself, or turn on auto-update to restart
 the app onto it as soon as it is found. Auto-update waits for you on apps that
 stop their pod before starting a new one (apps with a volume or a device).`,
+		Example: "  orchard deploy image-update auto <id> on",
 	}
 	c.AddCommand(
 		deployImageUpdateStatusCmd(),
@@ -133,6 +134,9 @@ func deployImageUpdateCheckCmd() *cobra.Command {
 			if err := cl.Send(cmd.Context(), http.MethodPost, deployPath(args[0], "image-update", "check"), nil, &raw); err != nil {
 				return err
 			}
+			if fmtFlag() == output.FormatJSON {
+				return emitDeployment(cmd.Context(), cl, args[0], raw)
+			}
 			return imageUpdateRender(raw)
 		},
 	}
@@ -154,6 +158,9 @@ func deployImageUpdateApplyCmd() *cobra.Command {
 			}
 			if fmtFlag() != output.FormatJSON {
 				output.Successf("restarting %s onto the newest image", args[0])
+			}
+			if fmtFlag() == output.FormatJSON {
+				return emitDeployment(cmd.Context(), cl, args[0], raw)
 			}
 			return imageUpdateRender(raw)
 		},
@@ -190,6 +197,9 @@ func deployImageUpdateAutoCmd() *cobra.Command {
 				} else {
 					output.Successf("auto-update off for %s", args[0])
 				}
+			}
+			if fmtFlag() == output.FormatJSON {
+				return emitDeployment(cmd.Context(), cl, args[0], raw)
 			}
 			return imageUpdateRender(raw)
 		},

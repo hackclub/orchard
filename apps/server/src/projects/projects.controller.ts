@@ -781,6 +781,8 @@ export class ProjectsController {
       }[];
       cpuRequestMilli?: number | null;
       memoryRequestBytes?: number | null;
+      healthCheckPath?: string | null;
+      healthCheckPort?: number | null;
       autoUrl?: boolean;
       nodePoolId?: string | null;
       placementOverride?: unknown;
@@ -802,6 +804,8 @@ export class ProjectsController {
       volumes,
       cpuRequestMilli,
       memoryRequestBytes,
+      healthCheckPath,
+      healthCheckPort,
       nodePoolId,
       placementOverride,
       imagePullPolicy,
@@ -822,6 +826,8 @@ export class ProjectsController {
         volumes,
         cpuRequestMilli,
         memoryRequestBytes,
+        healthCheckPath,
+        healthCheckPort,
         nodePoolId,
         placementOverride,
         imagePullPolicy,
@@ -966,6 +972,9 @@ export class ProjectsController {
       }[];
       cpuRequestMilli?: number | null;
       memoryRequestBytes?: number | null;
+      healthCheckPath?: string | null;
+      healthCheckPort?: number | null;
+      autoDeployEnabled?: boolean;
       autoUrl?: boolean;
       environmentId?: string;
     },
@@ -1751,6 +1760,18 @@ export class DeploymentsController {
     return databaseRestores ? { ...result, databaseRestores } : result;
   }
 
+  @Get(':id/env/check')
+  async checkDeploymentEnv(@Param('id') id: string, @Request() req, @Query('live') live?: string) {
+    const { user } = await this.projectAccess.assertDeploymentView(id, req.user.sub, {
+      email: req.user.email,
+      username: req.user.username,
+      firstName: req.user.firstName,
+      lastName: req.user.lastName,
+      imageUrl: req.user.imageUrl
+    });
+    return this.deployments.checkDeploymentEnv(id, user.id, live === '1' || live === 'true');
+  }
+
   @Put(':id/env')
   async updateDeploymentEnvVars(
     @Param('id') id: string,
@@ -1808,6 +1829,27 @@ export class DeploymentsController {
       lastName: req.user.lastName,
       imageUrl: req.user.imageUrl
     });
+  }
+
+  @Patch(':id/notes')
+  async updateDeploymentNotes(
+    @Param('id') id: string,
+    @Body() body: { notes?: string | null; previous?: string | null },
+    @Request() req
+  ) {
+    return this.deployments.updateDeploymentNotes(
+      id,
+      body?.notes,
+      req.user.sub,
+      {
+        email: req.user.email,
+        username: req.user.username,
+        firstName: req.user.firstName,
+        lastName: req.user.lastName,
+        imageUrl: req.user.imageUrl
+      },
+      body?.previous
+    );
   }
 
   @Put(':id/github-repo')
@@ -2382,14 +2424,19 @@ export class DatabasesController {
 
   @Get(':id/connection')
   @RequireScope('deploy')
-  async getConnection(@Param('id') id: string, @Request() req) {
-    return this.databases.revealDatabaseConnection(id, req.user.sub, {
-      email: req.user.email,
-      username: req.user.username,
-      firstName: req.user.firstName,
-      lastName: req.user.lastName,
-      imageUrl: req.user.imageUrl
-    });
+  async getConnection(@Param('id') id: string, @Request() req, @Query('reveal') reveal?: string) {
+    return this.databases.getDatabaseConnection(
+      id,
+      req.user.sub,
+      {
+        email: req.user.email,
+        username: req.user.username,
+        firstName: req.user.firstName,
+        lastName: req.user.lastName,
+        imageUrl: req.user.imageUrl
+      },
+      { reveal: reveal === 'true' || reveal === '1' }
+    );
   }
 
   // The post-mortem safety net app deployments already had. A crashing Postgres
@@ -2606,6 +2653,27 @@ export class DatabasesController {
       lastName: req.user.lastName,
       imageUrl: req.user.imageUrl
     });
+  }
+
+  @Patch(':id/notes')
+  async updateDatabaseNotes(
+    @Param('id') id: string,
+    @Body() body: { notes?: string | null; previous?: string | null },
+    @Request() req
+  ) {
+    return this.databases.updateDatabaseNotes(
+      id,
+      body?.notes,
+      req.user.sub,
+      {
+        email: req.user.email,
+        username: req.user.username,
+        firstName: req.user.firstName,
+        lastName: req.user.lastName,
+        imageUrl: req.user.imageUrl
+      },
+      body?.previous
+    );
   }
 
   @Patch(':id/name')

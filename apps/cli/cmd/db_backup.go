@@ -88,15 +88,17 @@ func dbBackupCreateCmd() *cobra.Command {
 			}
 			id := str(raw["id"])
 			output.Successf("backup %s started", id)
-			if fmtFlag() == output.FormatJSON {
-				if err := output.JSON(raw); err != nil {
-					return err
-				}
+			if !*wait || id == "" {
+				return emitJSON(raw)
 			}
-			if *wait && id != "" {
-				return dbWaitBackup(cmd.Context(), cl, args[0], id, *timeout)
+			final, werr := dbWaitBackup(cmd.Context(), cl, args[0], id, *timeout)
+			if final == nil {
+				final = raw
 			}
-			return nil
+			if jerr := emitJSON(final); jerr != nil && werr == nil {
+				werr = jerr
+			}
+			return werr
 		},
 	}
 	c.Flags().StringVar(&label, "label", "", "human-readable label for the backup")
@@ -250,7 +252,7 @@ func dbBackupScheduleSetCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("backup schedule set to %q (UTC)", expr)
-			return nil
+			return emitDatabase(cmd.Context(), cl, args[0], map[string]any{"cron": expr})
 		},
 	}
 	c.Flags().StringVar(&cron, "cron", "", "5-field cron expression in UTC")
@@ -275,25 +277,26 @@ func dbBackupScheduleClearCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("backup schedule cleared")
-			return nil
+			return emitDatabase(cmd.Context(), cl, args[0], map[string]any{"cron": nil})
 		},
 	}
 }
 
 // dbWaitBackup polls the backups list until the given backup terminates; there
 // is no single-backup GET endpoint, so WaitSpec can't be used here.
-func dbWaitBackup(ctx context.Context, cl *api.Client, dbID, backupID string, timeout time.Duration) error {
+func dbWaitBackup(ctx context.Context, cl *api.Client, dbID, backupID string, timeout time.Duration) (map[string]any, error) {
+	var current map[string]any
 	deadline := time.Now().Add(timeout)
 	last := ""
 	for {
 		var raw any
 		if err := cl.GetJSON(ctx, "/databases/"+url.PathEscape(dbID)+"/backups", &raw); err != nil {
-			return err
+			return current, err
 		}
 		status := ""
 		for _, b := range asList(raw) {
 			if str(b["id"]) == backupID {
-				status = pick(b, "status")
+				status, current = pick(b, "status"), b
 				break
 			}
 		}
@@ -304,17 +307,17 @@ func dbWaitBackup(ctx context.Context, cl *api.Client, dbID, backupID string, ti
 		switch strings.ToLower(status) {
 		case "completed":
 			output.Successf("reached completed")
-			return nil
+			return current, nil
 		case "failed":
-			return fmt.Errorf("backup reached %q", status)
+			return current, fmt.Errorf("backup reached %q", status)
 		}
 		if time.Now().After(deadline) {
-			return fmt.Errorf("backup %s: %w", backupID, api.ErrWaitTimeout)
+			return current, fmt.Errorf("backup %s: %w", backupID, api.ErrWaitTimeout)
 		}
 		select {
 		case <-time.After(3 * time.Second):
 		case <-ctx.Done():
-			return ctx.Err()
+			return current, ctx.Err()
 		}
 	}
 }

@@ -35,6 +35,7 @@ import {
   PROJECT_DATABASES_POLICY,
   TENANT_DENY_POLICY,
   TENANT_NAMESPACE_LABEL_SELECTORS,
+  allowsEveryPort,
   ciliumDenyPolicy,
   ciliumIngressPolicy,
   clusterIngressNamespaces,
@@ -42,8 +43,11 @@ import {
   namespaceHasProtectedIngress,
   projectDatabasePolicy,
   projectNamespaces,
+  tailscaleApiserverPolicy,
   tenantDenyPolicy
 } from './security-policies';
+import { applyCiliumPolicy, readCiliumPolicy } from './cilium-policies';
+import { isTailscaleOwned, tailscaleNameSets, type TailscaleNames } from './tailscale-names';
 
 export const NAMESPACE_ENVIRONMENT_ANNOTATION = 'orchard.my/environment-id';
 
@@ -859,6 +863,46 @@ export class K8sNamespaceService implements OnModuleInit {
     }
   }
 
+  private async limitTailscaleProxies(
+    kc: k8s.KubeConfig,
+    namespace: string,
+    clusterId: string
+  ): Promise<{ unlimited: boolean; error?: Error }> {
+    const appsApi = kc.makeApiClient(k8s.AppsV1Api);
+    const customApi = kc.makeApiClient(k8s.CustomObjectsApi);
+    const exposed = await this.prisma.deployment.findMany({
+      where: { namespace, tailscaleExposed: true },
+      select: { name: true }
+    });
+    const proxies: { app: string; names: TailscaleNames }[] = [];
+    for (const { name: app } of exposed) {
+      for (const names of tailscaleNameSets(app)) {
+        try {
+          const { body } = await appsApi.readNamespacedDeployment(names.proxy, namespace);
+          if (isTailscaleOwned(body.metadata, app)) proxies.push({ app, names });
+        } catch (e: any) {
+          if (e?.response?.statusCode !== 404) throw e;
+        }
+      }
+    }
+    if (!proxies.length) return { unlimited: false };
+
+    try {
+      const ports = (await this.kubernetes.apiserverEndpoints(clusterId))?.backendPorts ?? [];
+      for (const { app, names } of proxies) {
+        await applyCiliumPolicy(customApi, tailscaleApiserverPolicy(namespace, app, ports, names));
+      }
+      return { unlimited: false };
+    } catch (error: any) {
+      let unlimited = false;
+      for (const { names } of proxies) {
+        const live = await readCiliumPolicy(customApi, namespace, names.ciliumPolicy);
+        if (live && allowsEveryPort(live)) unlimited = true;
+      }
+      return { unlimited, error };
+    }
+  }
+
   async createNetworkPolicy(namespace: string, clusterId?: string) {
     const cleanNamespace = String(namespace || '').trim();
 
@@ -905,46 +949,14 @@ export class K8sNamespaceService implements OnModuleInit {
 
       const customApi = kc.makeApiClient(k8s.CustomObjectsApi);
 
-      const allowCiliumIngress = ciliumIngressPolicy(cleanNamespace);
-      try {
-        await customApi.createNamespacedCustomObject(
-          'cilium.io',
-          'v2',
-          cleanNamespace,
-          'ciliumnetworkpolicies',
-          allowCiliumIngress
-        );
-      } catch (e: any) {
-        if (e.response?.statusCode !== 409) throw e;
-      }
+      await applyCiliumPolicy(customApi, ciliumIngressPolicy(cleanNamespace));
 
-      const denyPolicy = ciliumDenyPolicy(cleanNamespace);
-      if (denyPolicy.spec.egressDeny.length > 0) {
-        try {
-          await customApi.createNamespacedCustomObject(
-            'cilium.io',
-            'v2',
-            cleanNamespace,
-            'ciliumnetworkpolicies',
-            denyPolicy
-          );
-        } catch (e: any) {
-          if (e.response?.statusCode !== 409) throw e;
-        }
-      }
+      const proxies = await this.limitTailscaleProxies(kc, cleanNamespace, cluster);
+      const denyPolicy = ciliumDenyPolicy(cleanNamespace, { includeProxies: proxies.unlimited });
+      if (denyPolicy.spec.egressDeny.length > 0) await applyCiliumPolicy(customApi, denyPolicy);
 
-      const cnpgApiServerPolicy = cnpgApiserverPolicy(cleanNamespace);
-      try {
-        await customApi.createNamespacedCustomObject(
-          'cilium.io',
-          'v2',
-          cleanNamespace,
-          'ciliumnetworkpolicies',
-          cnpgApiServerPolicy
-        );
-      } catch (e: any) {
-        if (e.response?.statusCode !== 409) throw e;
-      }
+      await applyCiliumPolicy(customApi, cnpgApiserverPolicy(cleanNamespace));
+      if (proxies.error) throw proxies.error;
 
       return {
         success: true,
@@ -952,14 +964,6 @@ export class K8sNamespaceService implements OnModuleInit {
         created: true
       };
     } catch (error) {
-      if (error.response?.statusCode === 409) {
-        return {
-          success: true,
-          namespace: cleanNamespace,
-          created: false
-        };
-      }
-
       if (error.response) {
         throw new BadRequestException({
           error: 'Failed to create network policy in Kubernetes',

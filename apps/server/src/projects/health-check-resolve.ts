@@ -1,3 +1,4 @@
+import { BadRequestException } from '@nestjs/common';
 import type { DockerfileHealthCheck } from '../github/dockerfile-healthcheck';
 
 /**
@@ -111,6 +112,40 @@ export function loopbackHttpProbe(
   const literal = URL_LITERAL.exec(script);
   if (!literal) return null;
   return { path: literal[2] || '/', port: literal[1] ? Number(literal[1]) : 80 };
+}
+
+export function healthCheckForCreate(
+  input: { healthCheckPath?: unknown; healthCheckPort?: unknown },
+  appPort: number | null | undefined
+): Omit<StoredHealthCheck, 'dockerfileHealthCheck'> | null {
+  const path = input.healthCheckPath ?? null;
+  const port = input.healthCheckPort ?? null;
+  if (path === null) {
+    if (port !== null) throw new BadRequestException('healthCheckPort needs a healthCheckPath');
+    return null;
+  }
+  if (typeof path !== 'string' || path.length > 500 || !/^\/[\x21-\x7e]*$/.test(path)) {
+    throw new BadRequestException(
+      'healthCheckPath must start with / and be at most 500 characters without spaces'
+    );
+  }
+  if (port !== null && !(Number.isInteger(port) && Number(port) >= 1 && Number(port) <= 65535)) {
+    throw new BadRequestException('healthCheckPort must be a port between 1 and 65535');
+  }
+  return {
+    healthCheckEnabled: true,
+    healthCheckType: 'http',
+    healthCheckPath: path,
+    healthCheckPort: port === null ? (appPort ?? null) : Number(port),
+    livenessEnabled: true,
+    readinessEnabled: true,
+    startupEnabled: false,
+    healthCheckInterval: 30,
+    healthCheckTimeout: 5,
+    healthCheckRetries: 3,
+    startupFailureThreshold: 30,
+    healthCheckOverride: true
+  };
 }
 
 export function resolveHealthCheck(

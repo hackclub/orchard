@@ -73,7 +73,7 @@ Only the fields you pass are changed. Leave the rest undefined to keep them as-i
     'create_database',
     {
       description: `Create a new Postgres database in a project. Returns the database record with the password masked.
-To wire it into an app, call get_database_connection and pass its connectionString to add_env_vars as DATABASE_URL with secret: true, so the credential never sits in a readable env var.
+To wire it into an app, call get_database_connection with reveal: true and pass its connectionString to add_env_vars as DATABASE_URL with secret: true, so the credential never sits in a readable env var.
 
 Optionally, pass restoreFromUrl to seed the new database from an existing one. The
 cluster will run pg_dump/pg_restore from the source URL during initdb. The URL must
@@ -162,15 +162,21 @@ Pass environmentId to put the database in that environment, which gives it that 
   server.registerTool(
     'get_database_connection',
     {
-      description: `Reveal a database's credentials: host, port, user, password, database name, the in-cluster connectionString and, when public access is on, publicConnectionString.
+      description: `Read how to connect to a database: host, port, user, database name, the in-cluster connectionString and, when public access is on, publicConnectionString. The password is null and masked as **** in both URLs unless you pass reveal: true.
 
-This is the only tool that returns the password, and every call is recorded in the audit log as database.credentials.revealed. Prefer piping connectionString straight into add_env_vars (secret: true) over echoing it back to the user. Requires edit access on the project.`,
+This is the only tool that returns the password, and every call with reveal: true is recorded in the audit log as database.credentials.revealed. Reveal only when you need a working URL, and prefer piping connectionString straight into add_env_vars (secret: true) over echoing it back to the user. Requires edit access on the project.`,
       inputSchema: {
-        databaseId: z.guid().describe('The database UUID')
+        databaseId: z.guid().describe('The database UUID'),
+        reveal: z
+          .boolean()
+          .optional()
+          .describe('Return the real password instead of masking it. Defaults to false.')
       }
     },
-    async ({ databaseId }) => {
-      const connection = await client.get(path`/databases/${databaseId}/connection`);
+    async ({ databaseId, reveal }) => {
+      const connection = await client.get(
+        path`/databases/${databaseId}/connection` + query({ reveal: reveal || undefined })
+      );
       return json(connection);
     }
   );
@@ -353,6 +359,21 @@ Use it to park a database you are not using without losing it. \`delete_database
     },
     async ({ databaseId, name }) => {
       const result = await client.patch(path`/databases/${databaseId}/name`, { name });
+      return json(result);
+    }
+  );
+
+  server.registerTool(
+    'set_database_notes',
+    {
+      description: `Replace the free-text notes on a database: how it is deployed, who owns it, quirks, runbooks, anything people or agents working on it should know. Read the current notes from \`get_database\` (the \`notes\` field) and send the full new text; an empty string clears them. Up to 20000 characters.`,
+      inputSchema: {
+        databaseId: z.guid().describe('The database UUID'),
+        notes: z.string().max(20000).describe('The full notes text, or an empty string to clear')
+      }
+    },
+    async ({ databaseId, notes }) => {
+      const result = await client.patch(path`/databases/${databaseId}/notes`, { notes });
       return json(result);
     }
   );

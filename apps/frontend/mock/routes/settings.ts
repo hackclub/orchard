@@ -463,6 +463,10 @@ export function settingsRoutes(r: Router, { store }: MockContext) {
 			podDefaults: {
 				app: { cpuMilli: 500, memoryBytes: 512 * MIB },
 				database: { cpuMilli: 500, memoryBytes: 512 * MIB }
+			},
+			newAppDefaults: {
+				app: { cpuMilli: 1000, memoryBytes: 1024 * MIB },
+				database: { cpuMilli: 1000, memoryBytes: 1024 * MIB }
 			}
 		};
 	});

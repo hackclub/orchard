@@ -3,6 +3,12 @@ import * as crypto from 'crypto';
 import { truncateK8sName } from '../projects/projects.utils';
 import { localObjectStore, objectStorage } from '../instance-config/object-storage';
 import { HOME_CLUSTER, resolveClusterSetting } from './cluster-settings';
+import {
+  TAILSCALE_OWNER_LABEL,
+  TAILSCALE_TARGET_LABEL,
+  tailscaleNames,
+  type TailscaleNames
+} from './tailscale-names';
 
 /**
  * Namespaces a tenant pod may be reached from, and reach.
@@ -143,6 +149,7 @@ export function r2ProxyNamespace(): string {
 export interface ApiserverEndpoints {
   ips: string[];
   ports: number[];
+  backendPorts: number[];
 }
 
 export function apiserverEndpointsFrom(
@@ -157,7 +164,11 @@ export function apiserverEndpointsFrom(
     (ip): ip is string => Boolean(ip) && ip !== 'None'
   );
   const ports = [...(service.spec?.ports ?? []).map((p) => p.port), ...backendPorts];
-  return { ips: [...new Set(ips)], ports: [...new Set(ports)] };
+  return {
+    ips: [...new Set(ips)],
+    ports: [...new Set(ports)],
+    backendPorts: [...new Set(backendPorts)]
+  };
 }
 
 export interface StorageEgress {
@@ -220,8 +231,14 @@ export async function namespaceHasProtectedIngress(
 export interface CiliumPolicy {
   apiVersion: 'cilium.io/v2';
   kind: 'CiliumNetworkPolicy' | 'CiliumEnvoyConfig';
-  metadata: { name: string; namespace: string; labels: Record<string, string> };
+  metadata: {
+    name: string;
+    namespace: string;
+    labels: Record<string, string>;
+    resourceVersion?: string;
+  };
   spec: Record<string, any>;
+  specs?: Record<string, any>[];
 }
 
 export function tenantDenyPolicy(
@@ -482,10 +499,21 @@ export function ciliumIngressPolicy(namespace: string): CiliumPolicy {
 
 export function ciliumDenyPolicy(
   namespace: string,
-  opts: { entities?: string[]; blockedPorts?: number[] } = {}
+  opts: { entities?: string[]; blockedPorts?: number[]; includeProxies?: boolean } = {}
 ): CiliumPolicy {
   const entities = opts.entities ?? tenantDenyEntities();
   const blocked = opts.blockedPorts ?? tenantBlockedEgressPorts();
+  const portDeny = blocked.length
+    ? [
+        {
+          toPorts: [
+            {
+              ports: blocked.map((port) => ({ port: String(port), protocol: 'TCP' }))
+            }
+          ]
+        }
+      ]
+    : [];
   return {
     apiVersion: 'cilium.io/v2',
     kind: 'CiliumNetworkPolicy',
@@ -496,23 +524,25 @@ export function ciliumDenyPolicy(
     },
     spec: {
       endpointSelector: {
-        matchExpressions: [{ key: 'cnpg.io/cluster', operator: 'DoesNotExist' }]
+        matchExpressions: [
+          { key: 'cnpg.io/cluster', operator: 'DoesNotExist' },
+          ...(opts.includeProxies
+            ? []
+            : [{ key: TAILSCALE_OWNER_LABEL, operator: 'NotIn', values: ['true'] }])
+        ]
       },
-      egressDeny: [
-        ...(entities.length ? [{ toEntities: entities }] : []),
-        ...(blocked.length
-          ? [
-              {
-                toPorts: [
-                  {
-                    ports: blocked.map((port) => ({ port: String(port), protocol: 'TCP' }))
-                  }
-                ]
-              }
-            ]
-          : [])
-      ]
-    }
+      egressDeny: [...(entities.length ? [{ toEntities: entities }] : []), ...portDeny]
+    },
+    ...(portDeny.length && !opts.includeProxies
+      ? {
+          specs: [
+            {
+              endpointSelector: { matchLabels: { [TAILSCALE_OWNER_LABEL]: 'true' } },
+              egressDeny: portDeny
+            }
+          ]
+        }
+      : {})
   };
 }
 
@@ -532,6 +562,45 @@ export function cnpgApiserverPolicy(namespace: string): CiliumPolicy {
       egress: [{ toEntities: ['kube-apiserver'] }]
     }
   };
+}
+
+export function tailscaleApiserverPolicy(
+  namespace: string,
+  app: string,
+  ports: number[],
+  names: TailscaleNames = tailscaleNames(app)
+): CiliumPolicy {
+  if (!ports.length) throw new Error(`no API server ports to allow ${namespace}/${names.proxy}`);
+  return {
+    apiVersion: 'cilium.io/v2',
+    kind: 'CiliumNetworkPolicy',
+    metadata: {
+      name: names.ciliumPolicy,
+      namespace,
+      labels: {
+        ...GUARDED_POLICY_LABELS,
+        [TAILSCALE_OWNER_LABEL]: 'true',
+        [TAILSCALE_TARGET_LABEL]: app
+      }
+    },
+    spec: {
+      endpointSelector: {
+        matchLabels: { 'app.kubernetes.io/name': names.proxy, [TAILSCALE_OWNER_LABEL]: 'true' }
+      },
+      egress: [
+        {
+          toEntities: ['kube-apiserver'],
+          toPorts: [{ ports: ports.map((port) => ({ port: String(port), protocol: 'TCP' })) }]
+        }
+      ]
+    }
+  };
+}
+
+export function allowsEveryPort(policy: { spec?: any; specs?: any[] }): boolean {
+  return [policy.spec, ...(policy.specs ?? [])]
+    .flatMap((spec) => spec?.egress ?? [])
+    .some((rule) => !rule.toPorts?.length || rule.toPorts.some((to: any) => !to.ports?.length));
 }
 
 export function cnpgOperatorNamespace(): string {

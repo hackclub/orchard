@@ -16,6 +16,7 @@ import {
   type DnsLookup,
   type HttpProbe
 } from './detect';
+import { challengeIssue } from './move';
 import { probeMatches } from './policy';
 import type { EdgeProvider, LockMode } from './edge.types';
 import { EdgeEvents, type EdgeEventTarget } from './edge-events';
@@ -53,13 +54,17 @@ export async function probeTarget(
   if (through.error && !through.status) {
     return { ok: false, via: null, ms: through.ms, error: through.error };
   }
+  const name = target.provider === 'vercel' ? 'Vercel' : 'Cloudflare';
+  if (through.challenged) {
+    return { ok: false, via: null, ms: through.ms, error: challengeIssue(name) };
+  }
   if (!probeMatches(target.provider, through.via)) {
     const seen = through.via ? `arrived ${through.via}` : `answered ${through.status ?? 'nothing'}`;
     return {
       ok: false,
       via: through.via,
       ms: through.ms,
-      error: `Traffic through ${target.provider === 'vercel' ? 'Vercel' : 'Cloudflare'} ${seen}.`
+      error: `Traffic through ${name} ${seen}.`
     };
   }
   if (target.lockMode === 'enforce') {
@@ -132,6 +137,7 @@ export class EdgeProbeService {
     const rows = await this.prisma.edgeHostname.findMany({
       where: {
         provider: { not: 'direct' },
+        OR: [{ movePhase: null }, { movePhase: 'draining' }],
         ...(ingressIds ? { ingressId: { in: ingressIds } } : {})
       },
       select: {

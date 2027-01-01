@@ -22,6 +22,8 @@ type WaitSpec struct {
 	Interval time.Duration
 	Timeout  time.Duration
 	Progress func(status string)
+	FailWhen func(raw map[string]any) string
+	Describe func(raw map[string]any) string
 }
 
 // WaitFor polls until a terminal status, ErrWaitTimeout, or ctx cancellation.
@@ -50,7 +52,17 @@ func (c *Client) WaitFor(ctx context.Context, spec WaitSpec) (string, error) {
 			return status, nil
 		}
 		if containsFold(spec.Failure, lower) {
+			if spec.Describe != nil {
+				if detail := spec.Describe(raw); detail != "" {
+					return status, fmt.Errorf("reached %q: %s", status, detail)
+				}
+			}
 			return status, fmt.Errorf("reached %q", status)
+		}
+		if spec.FailWhen != nil {
+			if reason := spec.FailWhen(raw); reason != "" {
+				return status, errors.New(reason)
+			}
 		}
 		if time.Now().After(deadline) {
 			return last, ErrWaitTimeout

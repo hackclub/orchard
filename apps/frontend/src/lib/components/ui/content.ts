@@ -7,6 +7,7 @@ export {
 	previewStatus,
 	edgePathStatus,
 	edgeHealthStatus,
+	edgeSwitchStatus,
 	edgeRulesStatus,
 	clusterStatus,
 	statusMeta,

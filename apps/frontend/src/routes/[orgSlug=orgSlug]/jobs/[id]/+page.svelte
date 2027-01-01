@@ -1,4 +1,5 @@
 <script lang="ts">
+	import NotesCard from '$lib/components/NotesCard.svelte';
 	import Reveal from '$lib/components/Reveal.svelte';
 	import { swap } from '$lib/utils/transitions';
 	import { onDestroy } from 'svelte';
@@ -721,6 +722,12 @@
 							<Button variant="primary" loading={saving} onclick={saveSettings}>Save changes</Button
 							>
 						</div>
+
+						<NotesCard
+							endpoint={`/apiv1/jobs/${jobId}/notes`}
+							notes={job?.notes ?? null}
+							onSaved={(updated) => queryClient.setQueryData(['job', jobId], updated)}
+						/>
 
 						<Card
 							title="Move this job"

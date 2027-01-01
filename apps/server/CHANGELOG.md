@@ -1,5 +1,50 @@
 # Changelog
 
+## [2.107.2](https://github.com/hackclub/orchard/compare/server/v2.107.1...server/v2.107.2) (2026-12-28)
+
+
+### Bug Fixes
+
+* **server:** let Tailscale proxies reach Kubernetes API ([#124](https://github.com/hackclub/orchard/issues/124)) ([fb6279f](https://github.com/hackclub/orchard/commit/fb6279f9033be85083b5034e2e2de0da68d4ca20))
+
+## [2.107.1](https://github.com/hackclub/orchard/compare/server/v2.107.0...server/v2.107.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* **server:** name bot challenges during edge switches ([aefec16](https://github.com/hackclub/orchard/commit/aefec16fb1654a1b26c5b6124a754d75ed2a99de))
+
+## [2.107.0](https://github.com/hackclub/orchard/compare/server/v2.106.1...server/v2.107.0) (2026-12-27)
+
+
+### Features
+
+* **server:** switch edge providers without downtime ([e50467d](https://github.com/hackclub/orchard/commit/e50467dd5b409443ebda19a8ed6bd0ba385eb2bb))
+
+
+### Bug Fixes
+
+* **server:** reserve hosts served outside orchard ([641076c](https://github.com/hackclub/orchard/commit/641076cabb8882dfce2f509ce8c48dc2dcd8cc98))
+
+## [2.106.1](https://github.com/hackclub/orchard/compare/server/v2.106.0...server/v2.106.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **server:** collapse queued engine updates ([f859248](https://github.com/hackclub/orchard/commit/f859248dc1c18dc124df81ce512caa33c3d492d9))
+
+## [2.106.0](https://github.com/hackclub/orchard/compare/server/v2.105.0...server/v2.106.0) (2026-12-26)
+
+
+### Features
+
+* editable notes on deployments, databases and jobs ([#80](https://github.com/hackclub/orchard/issues/80)) ([58bccb9](https://github.com/hackclub/orchard/commit/58bccb95b266726a16bb4573c1ff019eeab521dd))
+
+
+### Bug Fixes
+
+* **server:** reserve the configured registry hosts ([#118](https://github.com/hackclub/orchard/issues/118)) ([8f87e0c](https://github.com/hackclub/orchard/commit/8f87e0cefd7a4ca806195db88a5cdb9b7d121a9d))
+
 ## [2.105.0](https://github.com/hackclub/orchard/compare/server/v2.104.0...server/v2.105.0) (2026-12-22)
 
 

@@ -20,7 +20,7 @@ func deployEnvCmd() *cobra.Command {
 		Use:   "env",
 		Short: "Manage a deployment's environment variables",
 	}
-	c.AddCommand(deployEnvGetCmd(), deployEnvSetCmd(), deployEnvUnsetCmd())
+	c.AddCommand(deployEnvGetCmd(), deployEnvSetCmd(), deployEnvUnsetCmd(), deployEnvCheckCmd(), deployEnvCopyCmd())
 	return c
 }
 
@@ -124,7 +124,7 @@ func deployEnvSetCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("set %d env var(s) on %s (pods restart)", len(updates), args[0])
-			return nil
+			return emitDeployment(cmd.Context(), cl, args[0], nil)
 		},
 	}
 	c.Flags().StringVar(&file, "file", "", "read KEY=VAL pairs from a dotenv-style file")
@@ -167,7 +167,7 @@ func deployEnvUnsetCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("removed %d env var(s) from %s (pods restart)", removed, args[0])
-			return nil
+			return emitDeployment(cmd.Context(), cl, args[0], nil)
 		},
 	}
 }
@@ -197,15 +197,17 @@ func deployResourcesGetCmd() *cobra.Command {
 			}
 			if fmtFlag() == output.FormatJSON {
 				return output.JSON(map[string]any{
-					"cpuRequestMilli":    dep["cpuRequestMilli"],
-					"memoryRequestBytes": dep["memoryRequestBytes"],
+					"cpuRequestMilli":             dep["cpuRequestMilli"],
+					"memoryRequestBytes":          dep["memoryRequestBytes"],
+					"effectiveCpuRequestMilli":    dep["effectiveCpuRequestMilli"],
+					"effectiveMemoryRequestBytes": dep["effectiveMemoryRequestBytes"],
 				})
 			}
-			cpu := pick(dep, "cpuRequestMilli")
+			cpu := deploySize(dep, "cpuRequestMilli", "effectiveCpuRequestMilli")
 			if cpu == "" {
 				cpu = "(organization default)"
 			}
-			mem := pick(dep, "memoryRequestBytes")
+			mem := deploySize(dep, "memoryRequestBytes", "effectiveMemoryRequestBytes")
 			if mem == "" {
 				mem = "(organization default)"
 			}
@@ -266,7 +268,7 @@ func deployResourcesSetCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("updated resources on %s (pods restart)", args[0])
-			return nil
+			return emitDeployment(cmd.Context(), cl, args[0], nil)
 		},
 	}
 	c.Flags().IntVar(&cpu, "cpu", 0, "CPU request in millicores (0 clears to the default)")
@@ -382,7 +384,7 @@ func deployVolumesSetCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("set %d volume(s) on %s", len(vols), args[0])
-			return nil
+			return emitDeployment(cmd.Context(), cl, args[0], nil)
 		},
 	}
 	c.Flags().StringArrayVar(&volFlags, "volume", nil, "volume as mountPath=size (repeatable); omit to remove all volumes")
@@ -453,7 +455,7 @@ func deployStrategySetCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("set strategy of %s to %s", args[0], strategy)
-			return nil
+			return emitDeployment(cmd.Context(), cl, args[0], nil)
 		},
 	}
 	c.Flags().StringVar(&typ, "type", "", "update strategy: rollingupdate|recreate|bluegreen (required)")
@@ -509,7 +511,7 @@ back to following the tag. A pinned value survives an image change.`,
 			} else {
 				output.Successf("pinned pull policy of %s to %s", args[0], normalized)
 			}
-			return nil
+			return emitDeployment(cmd.Context(), cl, args[0], nil)
 		},
 	}
 	c.Flags().StringVar(&policy, "policy", "", "pull policy: auto|always|ifnotpresent (required)")
@@ -592,10 +594,10 @@ Pods restart to pick up the change.`,
 			}
 			if len(parts) == 0 {
 				output.Successf("detached every device from %s", args[0])
-				return nil
+				return emitDeployment(cmd.Context(), cl, args[0], nil)
 			}
 			output.Successf("%s now has %s", args[0], strings.Join(parts, ", "))
-			return nil
+			return emitDeployment(cmd.Context(), cl, args[0], nil)
 		},
 	}
 	c.Flags().StringArrayVar(&devices, "device", nil, "device to attach, as resource=count (repeatable)")
@@ -694,7 +696,7 @@ func deployHealthCheckSetCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("updated health check on %s", args[0])
-			return nil
+			return emitDeployment(cmd.Context(), cl, args[0], nil)
 		},
 	}
 	c.Flags().BoolVar(&enabled, "enabled", false, "enable or disable health checks (--enabled=false to disable)")
@@ -769,7 +771,7 @@ func deployBuildRootSetCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("set build-from-root of %s to %v", args[0], val)
-			return nil
+			return emitDeployment(cmd.Context(), cl, args[0], nil)
 		},
 	}
 	c.Flags().BoolVar(&depot, "depot", false, "build with Depot")
@@ -859,7 +861,7 @@ so follow up with "orchard deploy rebuild <id>" to make it live.`,
 				return err
 			}
 			output.Successf("updated build settings of %s", args[0])
-			return nil
+			return emitDeployment(cmd.Context(), cl, args[0], nil)
 		},
 	}
 	c.Flags().StringVar(&buildType, "build-type", "", "dockerfile|railpack")
@@ -871,6 +873,57 @@ so follow up with "orchard deploy rebuild <id>" to make it live.`,
 	c.Flags().StringVar(&buildCmd, "build-cmd", "", "railpack: override the detected build command")
 	c.Flags().StringVar(&outputDir, "output-dir", "", "railpack: directory of built static files")
 	c.Flags().StringVar(&builder, "builder", "", "auto|fast|standard, force or block the fast VM builder")
+	return c
+}
+
+func deploySourceCmd() *cobra.Command {
+	c := &cobra.Command{
+		Use:   "source",
+		Short: "Manage the repository and branch a deployment builds from",
+	}
+	c.AddCommand(deploySourceSetCmd())
+	return c
+}
+
+func deploySourceSetCmd() *cobra.Command {
+	var branch, repo string
+	c := &cobra.Command{
+		Use:   "set <id>",
+		Short: "Change the branch a deployment builds, or move it to another repository",
+		Long: `Change the branch a deployment builds, or move it to another repository.
+
+With only --branch, the repository, build settings and auto-deploy stay as they
+are. With --repo, auto-deploy stays on only if the Orchard GitHub App covers the
+new repository.
+
+The change applies to the next build, so follow up with
+"orchard deploy rebuild <id>" to make it live.`,
+		Example: `  orchard deploy source set <id> --branch production
+  orchard deploy source set <id> --repo owner/new-repo --branch main`,
+		Args: cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			cl, _, err := client()
+			if err != nil {
+				return err
+			}
+			body := map[string]any{"branch": branch}
+			if repo != "" {
+				body["repoUrl"] = repo
+			}
+			var raw map[string]any
+			if err := cl.Send(cmd.Context(), http.MethodPut, deployPath(args[0], "github-repo"), body, &raw); err != nil {
+				return err
+			}
+			output.Successf("%s now builds %s from the next build", args[0], branch)
+			if watched := pick(raw, "autoDeployBranch"); raw["autoDeployEnabled"] == true && watched != "" && watched != branch {
+				output.Warnf("auto-deploy still builds pushes to %s; to follow %s run: orchard deploy auto-deploy enable %s --branch %s", watched, branch, args[0], branch)
+			}
+			return emitDeployment(cmd.Context(), cl, args[0], raw)
+		},
+	}
+	c.Flags().StringVar(&branch, "branch", "", "branch to build from (required)")
+	c.Flags().StringVar(&repo, "repo", "", "repository as owner/repo or an https URL (default: keep the current one)")
+	_ = c.MarkFlagRequired("branch")
 	return c
 }
 

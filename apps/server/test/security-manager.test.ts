@@ -38,6 +38,7 @@ const PROJECT_ALLOWED = [
 const PROJECT_DENIED = [
   'project.app.open',
   'project.edit',
+  'project.env.reveal',
   'project.members.manage',
   'project.delete'
 ];

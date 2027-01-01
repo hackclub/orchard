@@ -27,7 +27,7 @@ Tokens carry scopes, and each higher scope includes the lower ones (read is a su
 | ------ | ----------------------------------------------------------------------- |
 | read   | most GET / HEAD / OPTIONS; `orchard api describe <op>` shows exceptions |
 | deploy | read, plus every mutation (create, update, delete, scale, restart)      |
-| exec   | deploy, plus interactive terminals: `pod exec`, `pod shell`, `db psql`, and creating or editing sandboxes, sandbox credentials, SSH identities and `claude import` |
+| exec   | deploy, plus interactive terminals: `pod exec`, `pod shell`, `db psql`, plus `deploy env copy`, and creating or editing sandboxes, sandbox credentials, SSH identities and `claude import` |
 
 Mint a token from an already-authenticated CLI (the secret prints once, default scope read, lifetime capped at 90 days):
 
@@ -52,14 +52,19 @@ Other env vars:
 | `ORCHARD_IDEMPOTENCY_KEY` | `Idempotency-Key` to send instead of a fresh one per mutation (see Retrying mutations safely)       |
 | `ORCHARD_TS_AUTHKEY`      | Tailscale auth key for `orchard tailscale link`, instead of `--auth-key` or stdin                   |
 | `ORCHARD_TS_LOGIN_SERVER` | self-hosted control server URL for `orchard tailscale link`, instead of `--login-server`            |
-| `ORCHARD_INGRESS_CNAME`   | CNAME target the CLI and TUI show for custom domains                                                |
+| `ORCHARD_INGRESS_CNAME`   | overrides the CNAME target the server returns for custom domains in CLI and TUI messages            |
 | `ORCHARD_SPEC_CACHE_DIR`  | directory for the cached `agent-spec.json` (default `~/.orchard`)                                   |
 
 ## Output contract
 
 Format resolution, in order: explicit `-o json|table` flag, then `ORCHARD_JSON=1`, then TTY detection (TTY gets tables, a pipe gets JSON).
 
-- Data goes to stdout. Status, progress, and warnings go to stderr. Parse stdout only.
+- Data goes to stdout. Status, progress, and warnings go to stderr. Parse stdout only, and never merge stderr into it (`2>&1`).
+- Every command that changes something prints exactly one JSON document in JSON mode, including with `--wait` and when the wait fails. It carries the resource `id`, and `status` when the resource has one (deployments, databases, compose stacks, job runs, operations, sandboxes). Projects, environments, domains and jobs have no status, so none is printed. Account-wide commands such as `github unlink` have no `id`.
+- `status` is `null` when the change succeeded but reading the status back did not. Most deletes add `"deleted": true`.
+- `deploy move` and `compose move` add `"pending": true` when the move is still in progress. `status` there is the status of the app or stack, not of the move.
+- A deployment that is `failed` or `unhealthy` has a `statusMessage` that names the reason. A failed build has a `buildError`, which only project editors can read.
+- List commands print a JSON array. These print an object, because they carry more than the list: `audit list` and `job runs` (`nextCursor`), `auth session list`, `db extension list`, `db versions`, `db activity`, `ssh-identity list`, `deploy pods --live`, `observe activity`, and the `sandbox` lists.
 - `orchard events tail` emits NDJSON when piped: one JSON object per line, shaped `{"eventId","type","organizationId","id","projectId","ts","payload"}`.
 - `--follow` log commands (`deploy logs -f`, `pod logs -f`, `job-run logs -f`) stream plain log lines to stdout, one per line, until interrupted (or, for job runs, until the run finishes). `observe logs --follow` does the same on a TTY; piped, it emits one JSON log entry per line. `deploy logs --build -f` ends when the build ends, and exits 9 if it failed.
 - One-shot log fetches in JSON mode return structured arrays (e.g. `deploy logs` returns `[{"pod","container","logs"}]`).
@@ -86,7 +91,7 @@ Format resolution, in order: explicit `-o json|table` flag, then `ORCHARD_JSON=1
 | 8    | `--wait` gave up after `--timeout`                                                                       |
 | 9    | `deploy-failed`: the build failed during a wait                                                          |
 | 10   | `deploy-crashing`: pods crash-loop or the rollout is unhealthy, or `db diagnose` found the database down |
-| 11   | `checks-failed`: `orchard doctor` found at least one failing check                                       |
+| 11   | `checks-failed`: `orchard doctor` found a failing check, or `deploy env check` a difference or no pod    |
 | 130  | interrupted (Ctrl-C / SIGTERM)                                                                           |
 
 ## Scoping
@@ -96,6 +101,10 @@ Most commands need an org, project, or environment scope. Precedence, highest fi
 1. flags: `--org`, `--project`, `--env`
 2. env vars: `ORCHARD_ORG`, `ORCHARD_PROJECT`, `ORCHARD_ENV`
 3. saved context: `orchard use org|project|env <id-or-slug>` (written to `~/.orchard/config.json`)
+
+For `db list`, `deploy list` and `job list`, an organization given with `--org` or `ORCHARD_ORG` and no project given the same way lists the whole organization. The saved or linked project does not narrow it.
+
+Commands that take a deployment, database or domain id take the project and organization from that id, so env vars and the saved context can't point them elsewhere. An explicit `--project` or `--org` that doesn't contain the id exits 2 before anything changes, and an id you can't see exits 4. On `move` commands both flags describe where the resource is now; `--to-project` is the destination.
 
 Values may be ids or slugs (environments: id or name); the CLI resolves them. Inspect or reset the saved context with `orchard context show` / `orchard context clear`. Prefer flags or env vars over `orchard use` when you might share the machine with other sessions: the saved context is global mutable state.
 
@@ -111,7 +120,9 @@ JSON output includes a `nextCursor` field when more pages remain; pass it back v
 
 ## --wait / --timeout
 
-Commands that start async work accept `--wait` (block until a terminal state) and `--timeout` (default 10m; hitting it exits 8): `deploy create|scale|start|restart|rebuild|rollback`, `deploy image set`, `up`, `import`, `db create`, `db backup create|restore`, `db fork`, `db checkpoint restore|restore-group`, `db ops get|undo`, `db test-backup run`, `db trash restore`, `db upgrade`, `job run`. Without `--wait` they return as soon as the API accepts the request. Progress while waiting goes to stderr; stdout still carries only the data payload.
+Commands that start async work accept `--wait` (block until a terminal state) and `--timeout` (default 10m; hitting it exits 8): `deploy create|scale|start|restart|rebuild|rollback`, `deploy image set`, `up`, `import`, `db create`, `db backup create|restore`, `db fork`, `db checkpoint restore|restore-group`, `db ops get|undo`, `db test-backup run`, `db trash restore`, `db upgrade`, `db move`, `job run`. Without `--wait` they return as soon as the API accepts the request. Progress while waiting goes to stderr; stdout still carries only the data payload, printed once after the wait with the final status.
+
+`db create --wait` blocks until the database is `ready`. It exits 1 with the failing step when provisioning or the data import fails, and 8 on timeout.
 
 ## Rollout flow: is it live, and if not, why
 
@@ -127,7 +138,7 @@ Every deployment `--wait` (and `up`, `import`) waits on `GET /deployments/:id/ro
 
 - Phases: `queued`, `building`, `deploying` (keep waiting), then one terminal phase: `live` or `stopped` (success), `build_failed` (exit 9), `crashing` or `unhealthy` (exit 10). `unhealthy` means new pods fail while old ones keep serving; it is a failure, not a timeout.
 - On failure the CLI prints `build.error` or each failing pod's reason, then the log tail, to stderr.
-- With `--wait` in JSON mode, stdout carries the rollout result (`deploymentId`, `releaseId`, `phase`, `url`, `build`, `pods`, `hint`), including on exit 9/10, so an agent can read the diagnosis without a second call. `deploy create --wait` and `import --wait` merge it into their create payload under `rollout` and set `url`.
+- With `--wait` in JSON mode, stdout carries the rollout result (`id`, `status`, `deploymentId`, `releaseId`, `phase`, `url`, `build`, `pods`, `hint`), including on exit 9/10, so an agent can read the diagnosis without a second call. `deploy create --wait` and `import --wait` merge it into their create payload under `rollout` and set `url`.
 - Mutating deployment endpoints (rebuild, scale, start, restart, rollback, image set, build-context upload) return `rolloutSince` (and `releaseId` when the call recorded a release). Pass them back as `?since=` / `?release=` so a wait right after a restart can't read `live` off the old pods. The CLI does this for you.
 - One-off check: `orchard deploy status <id>` (add `--wait` to block). Raw: `orchard api GET '/deployments/<id>/rollout?wait=1&timeout=60'` long-polls server-side for up to 120s.
 - `orchard up` waits until the deploy is live by default. `--wait=false` returns when the build finishes. In JSON mode the build log streams to stderr and stdout gets one object: `{deploymentId, releaseId, phase, url, ...}`.
@@ -178,6 +189,8 @@ Generate a new key for each intended action. Reusing one for a deliberate second
 
 Delete/revoke/restore style commands ask for confirmation. With stdin or stdout not a TTY the CLI never prompts: it fails immediately with exit 2 unless you pass `--yes` (`-y`). Always pass `--yes` explicitly when you intend a destructive operation.
 
+For `project delete`, prefer `--confirm "<project name>"`: it needs no `--yes`, and it exits 2 without deleting anything when the name isn't exactly the project's name. `--yes` alone accepts whichever project the argument resolves to. The raw API needs the name in the body: `orchard api DELETE /projects/<id> --data '{"confirmName":"<name>"}'`; without it the server answers 400.
+
 ## Rate limits
 
 Requests authenticated with an `orch_` token get 600 requests per 60 seconds per token; everything else gets 200 per 60 seconds per IP. Exceeding it returns HTTP 429 (exit 6) with a `Retry-After` header in seconds; read-only CLI calls retry on their own after that delay. A long-polling `rollout?wait=1` call counts once however long it waits. Do not poll in a tight loop; long-poll or subscribe instead:
@@ -214,6 +227,22 @@ Deploy from GitHub and wait for it to come up (exit 9 if the build fails, 10 if 
 export ORCHARD_PROJECT=my-app
 orchard deploy create --name web --github owner/repo#main --port 3000 --wait --timeout 15m
 ```
+
+Create an app fully set up. Everything goes in one request, so a rejected setting creates nothing:
+
+```sh
+orchard deploy create --name web --github owner/repo#main --port 3000 \
+  --memory 1Gi --cpu 500 --health-path /up --auto-deploy --wait
+```
+
+`--health-path` turns on readiness and liveness probes (not startup). Related settings:
+
+- `orchard org app-defaults set --memory 1Gi --cpu 500` sets the size of new apps that do not pass their own.
+- `orchard org registry set <registry>` shares a private registry login with every project; `orchard project registry set` covers one.
+- `orchard deploy source set <id> --branch <branch>` changes the build branch.
+- `orchard deploy image-update auto <id> on` follows an image tag.
+
+In `deploy get`, `cpuRequestMilli` and `memoryRequestBytes` are what was chosen (null when nothing was), and `effectiveCpuRequestMilli` and `effectiveMemoryRequestBytes` are what each pod gets (null when it has no limit).
 
 Ship a fix and branch on the result:
 
@@ -268,6 +297,31 @@ orchard env vars set STRIPE_KEY=sk_x --secret    # write-only, encrypted at rest
 orchard deploy env set <deploymentId> --file .env  # per-deployment vars (pods restart)
 ```
 
+Create an app with its secrets already in the first pod, then confirm the pods have every configured name:
+
+```sh
+orchard deploy create --name web --github owner/repo --env-file .env --secret-env-file .env.secrets --wait
+orchard deploy env check <deploymentId> -o json    # exit 11 when state is not "match"
+```
+
+- A key in both files, or in `--env` and the secret file, takes the secret file's value and is stored as a secret. A warning on stderr names those keys.
+- `deploy env check` compares names only, so it can't tell that a value is out of date. `state` is `match`, `differs` or `not_running`; `missing` and `unexpected` hold the differences, per pod under `pods`. `injected` lists variables Orchard adds itself and never counts as a difference.
+- It reads Orchard's copy of the cluster state. Pass `--live` to ask the cluster.
+- `deploy restart` also hands the pods any saved variable they are missing. With no release running yet it exits 5: deploy again instead.
+
+Copy one deployment's variables to another, secrets included. The server does the copy and returns key names only: `{added, overwritten, skippedExisting, skippedUnconnected, missingShared}`. Existing keys are left alone without `--overwrite`. The caller must be an organization owner or admin with edit access to the target, and a token needs the exec scope:
+
+```sh
+orchard deploy env copy <fromId> <toId>
+```
+
+Use a database's credentials without printing them. `db connection` masks the password (`password` is `null` and the URLs contain `****`). `--write-url` replaces the file and sets mode 600; `--public` picks the URL that works from outside the cluster. Avoid `--reveal`: it puts the password in your transcript.
+
+```sh
+orchard db connection <dbId> --write-url db.url --public
+psql "$(cat db.url)" -c 'select 1'
+```
+
 Run a job and follow it:
 
 ```sh
@@ -305,7 +359,7 @@ orchard api deployments_env_set -p id=<uuid> -d @env.json --yes
 ```
 
 - `-p name=value` fills path params, `-q name=value` adds query params (both repeatable), `-d` takes JSON, `@file` or `-` for stdin.
-- Operations flagged destructive (deletes, whole-list replaces like `deployments_env_set`, stops) need `--yes` off a TTY. Sensitive ones (`databases_connection_get`, webhook token creation) return secrets: keep them out of logs.
+- Operations flagged destructive (deletes, whole-list replaces like `deployments_env_set`, stops) need `--yes` off a TTY. Sensitive ones (`databases_connection_get` with `-q reveal=true`, webhook token creation) return secrets: keep them out of logs.
 - `orchard api METHOD /path` still works and skips the spec.
 
 Deploy and wait for it to be live:

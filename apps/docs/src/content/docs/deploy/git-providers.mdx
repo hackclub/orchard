@@ -111,8 +111,10 @@ Orchard detects Dockerfiles, frameworks, ports, and a [`score.yaml`](/deploy/sco
 <TabItem label="CLI">
 
 ```sh
-orchard deploy create --git work --repo https://gitlab.com/group/app#main --name web
+orchard deploy create --git work --repo https://gitlab.com/group/app#main --name web --dockerfile Dockerfile
 ```
+
+Pass `--railpack` instead of `--dockerfile` to build without a Dockerfile.
 
 </TabItem>
 </Tabs>

@@ -1784,6 +1784,15 @@
     "bodyIds": [],
     "unseeded": []
   },
+  "GET /deployments/:id/env/check": {
+    "class": "resource-scoped",
+    "auth": "authenticated",
+    "handler": "DeploymentsController.checkDeploymentEnv",
+    "params": ["id:deployment"],
+    "queryIds": [],
+    "bodyIds": [],
+    "unseeded": []
+  },
   "GET /deployments/:id/github-deployments": {
     "class": "resource-scoped",
     "auth": "authenticated",
@@ -4207,6 +4216,15 @@
     "bodyIds": [],
     "unseeded": []
   },
+  "PATCH /databases/:id/notes": {
+    "class": "resource-scoped",
+    "auth": "authenticated",
+    "handler": "DatabasesController.updateDatabaseNotes",
+    "params": ["id:database"],
+    "queryIds": [],
+    "bodyIds": [],
+    "unseeded": []
+  },
   "PATCH /databases/:id/protection": {
     "class": "resource-scoped",
     "auth": "authenticated",
@@ -4310,6 +4328,15 @@
     "class": "resource-scoped",
     "auth": "authenticated",
     "handler": "DeploymentsController.renameDeployment",
+    "params": ["id:deployment"],
+    "queryIds": [],
+    "bodyIds": [],
+    "unseeded": []
+  },
+  "PATCH /deployments/:id/notes": {
+    "class": "resource-scoped",
+    "auth": "authenticated",
+    "handler": "DeploymentsController.updateDeploymentNotes",
     "params": ["id:deployment"],
     "queryIds": [],
     "bodyIds": [],
@@ -4467,6 +4494,15 @@
     "params": ["id:job"],
     "queryIds": [],
     "bodyIds": ["nodePoolId"],
+    "unseeded": []
+  },
+  "PATCH /jobs/:id/notes": {
+    "class": "resource-scoped",
+    "auth": "authenticated",
+    "handler": "JobsController.updateJobNotes",
+    "params": ["id:job"],
+    "queryIds": [],
+    "bodyIds": [],
     "unseeded": []
   },
   "PATCH /observe/deployments/:id/errors/:fingerprint": {
@@ -5359,6 +5395,15 @@
     "params": ["id:deployment"],
     "queryIds": [],
     "bodyIds": [],
+    "unseeded": []
+  },
+  "POST /deployments/:id/env/copy": {
+    "class": "resource-scoped",
+    "auth": "authenticated",
+    "handler": "EnvTransferController.copy",
+    "params": ["id:deployment"],
+    "queryIds": [],
+    "bodyIds": ["sourceDeploymentId"],
     "unseeded": []
   },
   "POST /deployments/:id/icon": {
