@@ -139,7 +139,7 @@ describe('corner radii', () => {
       'border-radius: var(--radius-pill);'
     );
     const field = '--ctl-radius: var(--radius-field);';
-    expect(rule('forms/SelectTrigger.svelte', '.wrap--block')).toContain(field);
+    expect(rule('forms/SelectTrigger.svelte', '.wrap--block > .trigger')).toContain(field);
     expect(rule('forms/SelectTrigger.svelte', '.trigger')).not.toContain('--ctl-radius');
     expect(rule('forms/internal/NativeSelect.svelte', '.select')).toContain(field);
   });
