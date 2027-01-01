@@ -427,8 +427,8 @@ test('a nested corner follows its parent with no gap, no unit or no radius', asy
     gap: 12,
     zero: 18,
     unset: 18,
-    noRadius: 22,
-    neither: 28,
+    noRadius: 6,
+    neither: 12,
     square: 0,
     nested: 12
   });

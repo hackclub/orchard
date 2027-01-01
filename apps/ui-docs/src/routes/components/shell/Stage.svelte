@@ -40,6 +40,8 @@
     height: var(--stage-h);
     overflow: hidden;
     transform: scale(var(--zoom));
+    --focus-ring-width: calc(2px / var(--zoom));
+    --focus-ring-offset: calc(2px / var(--zoom));
     transform-origin: 0 0;
   }
   @media (width < 40rem) {

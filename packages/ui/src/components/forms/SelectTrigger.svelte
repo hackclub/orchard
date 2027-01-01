@@ -149,12 +149,14 @@
     max-width: 100%;
   }
   .wrap--block {
-    --ctl-radius: var(--radius-field);
     display: flex;
     width: 100%;
   }
   .wrap > .trigger {
     flex: 1 1 auto;
+  }
+  .wrap--block > .trigger {
+    --ctl-radius: var(--radius-field);
   }
   .trigger {
     --motion-also:
