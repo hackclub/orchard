@@ -207,7 +207,7 @@ test.describe('slow connections', () => {
 		return drawn;
 	};
 
-	test('a slow Allo is used from the next page on', async ({ page }) => {
+	test('a slow Allo takes over on the page that waited for it', async ({ page }) => {
 		await signIn();
 		await prepare(page, 'light', 1440);
 		await asShipped(page);
@@ -223,21 +223,20 @@ test.describe('slow connections', () => {
 			}
 		}, SAMPLES);
 		await page.waitForTimeout(500);
-		release();
-		await page.waitForLoadState('load');
-		await page.waitForTimeout(500);
 		expect(await drawnIn(page, 'Allo')).toBe(false);
 		expect(await fontsDrawn(page)).toEqual({
 			accented: ['fallback'],
 			oblique: ['fallback'],
 			code: ['fallback']
 		});
+		release();
+		const arrived = { accented: ['Allo Variable'], oblique: ['Allo'], code: ['JetBrains Mono'] };
+		await expect.poll(() => drawnIn(page, 'Allo')).toBe(true);
+		await expect.poll(() => fontsDrawn(page)).toEqual(arrived);
 		await page.getByRole('link', { name: 'Jobs' }).click();
 		await expect(page).toHaveURL(/\/jobs/);
-		await expect.poll(() => drawnIn(page, 'Allo')).toBe(true);
-		await expect
-			.poll(() => fontsDrawn(page))
-			.toEqual({ accented: ['Allo Variable'], oblique: ['Allo'], code: ['JetBrains Mono'] });
+		expect(await drawnIn(page, 'Allo')).toBe(true);
+		expect(await fontsDrawn(page)).toEqual(arrived);
 	});
 
 	test('another page fetches no Allo file that no page asked for', async ({ page }) => {

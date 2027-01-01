@@ -10,7 +10,7 @@ Read on 2026-12-31. F is read from our font file, M is measured in Chromium or w
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
 | Optical size | Leave it automatic. It already tightens big text, so tracking on titles is about half of what a font without it needs                   |
 | Weight       | Three weights, 450, 550 and 650, and 20 less in dark. Order comes from weight before size                                               |
-| Roundness    | Says what a thing is: nearly sharp for ids and numbers, friendly for text, round for controls                                           |
+| Roundness    | Says what a thing is: nearly sharp for ids, friendly for text and numbers, round for labels and controls                                |
 | Figures      | Tabular wherever numbers stack, change or are compared. Proportional in sentences                                                       |
 | Identifiers  | Allo with clear letter shapes and a slashed zero                                                                                        |
 | Code         | JetBrains Mono, only where text has to line up character by character                                                                   |
@@ -82,28 +82,28 @@ SF gives each size its own tracking and Inter tightens with size too. Allo does 
 
 Sizes are px, shown as size/line.
 
-| Role          | Regular | Compact | Weight   | Tracking | Roundness        | Features                        | Why                                                                                                |
-| ------------- | ------- | ------- | -------- | -------- | ---------------- | ------------------------------- | -------------------------------------------------------------------------------------------------- |
-| Large title   | 32/40   | 24/32   | Semibold | -0.014em | 70               | None                            | Once on a page. The Display drawing is at its full size here                                       |
-| Title 1       | 24/32   | 20/28   | Semibold | -0.011em | 70               | None                            | A resource name. Tight enough to read as one word shape                                            |
-| Title 2       | 20/28   | 17/24   | Semibold | -0.008em | 70               | None                            | A dialog or section                                                                                |
-| Title 3       | 17/24   | 15/20   | Semibold | -0.005em | 70               | None                            | 3 px over body is the least that reads as a title                                                  |
-| Headline      | 15/20   | 14/20   | Semibold | -0.003em | 70               | None                            | A card title. Same line as body, so a row keeps its rhythm                                         |
-| Body          | 14/20   | 13/20   | Regular  | 0        | 50               | None                            | The size the Text drawing is made for, so it needs nothing                                         |
-| Callout       | 13/20   | 12/16   | Regular  | 0        | 50               | None                            | Second lines. Same line as body, so they mix in one row                                            |
-| Subhead       | 13/20   | 12/16   | Medium   | 0        | 50               | None                            | Heads a small group. Weight sets it apart, not size                                                |
-| Footnote      | 12/16   | 11/16   | Regular  | 0        | 50               | None                            | Hints. Optical size already opens the spacing                                                      |
-| Caption       | 12/16   | 11/16   | Regular  | 0        | 50               | None                            | Chart and image labels                                                                             |
-| Button        | 15/20   | 14/20   | Semibold | -0.003em | 85               | None                            | Semibold holds on a filled ground. Small is 13/20, large 17/24                                     |
-| Label         | 13/20   | 12/16   | Medium   | 0        | 50               | None                            | Above a field. Lighter than a title, stronger than its hint                                        |
-| Sidebar item  | 14/20   | 13/20   | Medium   | 0        | 85, 100 selected | None                            | One weight in both states, so selecting moves nothing. Roundness and ground show the choice        |
-| Table heading | 12/16   | 11/16   | Medium   | 0        | 50               | None                            | Under the cells in size, over them in weight                                                       |
-| Table cell    | 13/20   | 12/16   | Regular  | 0        | 30               | `tnum`                          | Digits line up down a column                                                                       |
-| Metric        | 20/28   | 17/24   | Semibold | -0.008em | 30               | `tnum`                          | A live number keeps its width as it counts                                                         |
-| Identifier    | 13/20   | 12/16   | Regular  | 0        | 10               | `ss02` `zero` `tnum`, no `clig` | I, l, 1, O and 0 are read out and typed. Allo is narrower than mono and matches the text beside it |
-| Badge         | 11/16   | 11/16   | Medium   | +0.01em  | 30               | `tnum`                          | The floor. Medium and a little air keep it legible on a tint                                       |
-| Key cap       | 11/16   | 11/16   | Medium   | +0.01em  | 85               | `case`                          | ⌘, ⌥ and ⇧ are drawn in Allo, so they match the letters                                            |
-| Code          | 13/20   | 12/16   | Regular  | 0        | None             | None                            | JetBrains Mono. Logs, terminals, editors, diffs                                                    |
+| Role          | Regular | Compact | Weight   | Tracking | Roundness | Features                        | Why                                                                                                |
+| ------------- | ------- | ------- | -------- | -------- | --------- | ------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Large title   | 32/40   | 24/32   | Semibold | -0.014em | 85        | None                            | Once on a page. The Display drawing is at its full size here                                       |
+| Title 1       | 24/32   | 20/28   | Semibold | -0.011em | 85        | None                            | A resource name. Tight enough to read as one word shape                                            |
+| Title 2       | 20/28   | 17/24   | Semibold | -0.008em | 85        | None                            | A dialog or section                                                                                |
+| Title 3       | 17/24   | 15/20   | Semibold | -0.005em | 85        | None                            | 3 px over body is the least that reads as a title                                                  |
+| Headline      | 15/20   | 14/20   | Semibold | -0.003em | 85        | None                            | A card title. Same line as body, so a row keeps its rhythm                                         |
+| Body          | 14/20   | 13/20   | Regular  | 0        | 60        | None                            | The size the Text drawing is made for, so it needs nothing                                         |
+| Callout       | 13/20   | 12/16   | Regular  | 0        | 60        | None                            | Second lines. Same line as body, so they mix in one row                                            |
+| Subhead       | 13/20   | 12/16   | Medium   | 0        | 100       | None                            | Heads a small group. Weight sets it apart, not size                                                |
+| Footnote      | 12/16   | 11/16   | Regular  | 0        | 60        | None                            | Hints. Optical size already opens the spacing                                                      |
+| Caption       | 12/16   | 11/16   | Regular  | 0        | 60        | None                            | Chart and image labels                                                                             |
+| Button        | 15/20   | 14/20   | Semibold | -0.003em | 100       | None                            | Semibold holds on a filled ground. Small is 13/20, large 17/24                                     |
+| Label         | 13/20   | 12/16   | Medium   | 0        | 100       | None                            | Above a field. Lighter than a title, stronger than its hint                                        |
+| Sidebar item  | 14/20   | 13/20   | Medium   | 0        | 100       | None                            | One weight in both states, so selecting moves nothing. The ground shows the choice                 |
+| Table heading | 12/16   | 11/16   | Medium   | 0        | 100       | None                            | Under the cells in size, over them in weight                                                       |
+| Table cell    | 13/20   | 12/16   | Regular  | 0        | 60        | `tnum`                          | Digits line up down a column                                                                       |
+| Metric        | 20/28   | 17/24   | Semibold | -0.008em | 60        | `tnum`                          | A live number keeps its width as it counts                                                         |
+| Identifier    | 13/20   | 12/16   | Regular  | 0        | 10        | `ss02` `zero` `tnum`, no `clig` | I, l, 1, O and 0 are read out and typed. Allo is narrower than mono and matches the text beside it |
+| Badge         | 11/16   | 11/16   | Medium   | +0.01em  | 100       | `tnum`                          | The floor. Medium and a little air keep it legible on a tint                                       |
+| Key cap       | 11/16   | 11/16   | Medium   | +0.01em  | 100       | `case`                          | ⌘, ⌥ and ⇧ are drawn in Allo, so they match the letters                                            |
+| Code          | 13/20   | 12/16   | Regular  | 0        | None      | None                            | JetBrains Mono. Logs, terminals, editors, diffs                                                    |
 
 Dark takes 20 off each weight, because light text on a dark ground spreads. A panel with `data-scheme="dark"` does the same inside a light page.
 

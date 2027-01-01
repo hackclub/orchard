@@ -53,20 +53,20 @@ Two of these are off the 4px grid: `--gap-control-sm` and `--float-pad` are 6, a
 
 ## Corners
 
-| Token                               | Before                  | Now                                                                                                                                       | Rule                                           |
-| ----------------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| `--radius-*`                        | 5 to 28                 | Capsules: mark 8 and 12, control 14, 20 and 22, switch 14, 18 and 22, strip 23. Surfaces: panel 24, card 28, sheet 36. Tiles 7, 10 and 16 | R-CURVE-1 to R-CURVE-9, R-CURVE-19, R-CURVE-20 |
-| `--radius-check`                    | None                    | 5, for the checkbox alone, up to 5.6 at any `radiusScale`                                                                                 | R-CURVE-21                                     |
-| `--corner`                          | `superellipse(2)` x 1.6 | `superellipse(1.25)` x 1.16, for surfaces                                                                                                 | R-CURVE-12                                     |
-| `--corner-capsule`                  | None                    | `round`, for controls, thumbs and dots. No corner scale                                                                                   | R-CURVE-15                                     |
-| `rounded-*`                         | Squircle for 8 tokens   | One for every radius token, capsule or surface                                                                                            | R-CURVE-12, R-CURVE-15                         |
-| `--corner` in a `data-scheme` frame | Round                   | As on the page                                                                                                                            | R-CURVE-12                                     |
-| `--radius-inner`, `rounded-inner`   | None                    | max(6, outer - gap), set by `.concentric`                                                                                                 | R-CURVE-10                                     |
-| `--control-edge`                    | 3:1 outline             | A hairline of ink at 11%. The 3:1 is in `--control-well` and `--mark-ring`                                                                | R-TONE-5                                       |
-| `--depth-*`                         | None                    | Raised, recessed, well, knob and sheen, for the small controls in the list                                                                | R-DEPTH-1 to R-DEPTH-5                         |
-| `--inset-*`                         | None                    | strip 16, panel 16, card 20, sheet 24, from the radius                                                                                    | R-INSET-1 to R-INSET-4                         |
+| Token                               | Before                  | Now                                                                                                                   | Rule                                           |
+| ----------------------------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `--radius-*`                        | 5 to 28                 | By role: control pill, card 12, data 10, field 10, row 6, float and panel 14, sheet 20. Tiles are 0.225 of their size | R-CURVE-1 to R-CURVE-9, R-CURVE-19, R-CURVE-20 |
+| `--radius-check`                    | None                    | 5, for the checkbox alone, up to 5.6 at any `radiusScale`                                                             | R-CURVE-21                                     |
+| `--corner`                          | `superellipse(2)` x 1.6 | `superellipse(1.8)` x 1.58, for surfaces. Icon tiles use the `--squircle` mask in every browser                       | R-CURVE-12                                     |
+| `--corner-capsule`                  | None                    | `round`, for controls, thumbs and dots. No corner scale                                                               | R-CURVE-15                                     |
+| `rounded-*`                         | Squircle for 8 tokens   | One for every radius token, capsule or surface                                                                        | R-CURVE-12, R-CURVE-15                         |
+| `--corner` in a `data-scheme` frame | Round                   | As on the page                                                                                                        | R-CURVE-12                                     |
+| `--radius-inner`, `rounded-inner`   | None                    | max(6, outer - gap), set by `.concentric`                                                                             | R-CURVE-10                                     |
+| `--control-edge`                    | 3:1 outline             | A hairline of ink at 11%. The 3:1 is in `--control-well` and `--mark-ring`                                            | R-TONE-5                                       |
+| `--depth-*`                         | None                    | Raised, recessed, well, knob and sheen, for the small controls in the list                                            | R-DEPTH-1 to R-DEPTH-5                         |
+| `--inset-*`                         | None                    | strip 16, panel 16, card 20, sheet 24, from the radius                                                                | R-INSET-1 to R-INSET-4                         |
 
-`--radius-floor` stops at 8 at any `radiusScale`, so it stays the smallest radius of a surface.
+`--radius-floor` stops at 6 at any `radiusScale`, so it stays the smallest radius of a surface.
 
 A parent has the class `concentric` and sets `--concentric-radius` and `--concentric-gap`. A child draws `calc(var(--radius-inner) * var(--corner-scale))`. The subtraction comes first and the scale last, R-CURVE-14. A surface that is both a child and a parent sets its own `--concentric-radius` from a token, not from `--radius-inner`. Neither property inherits. A gap of 0 or none gives the outer radius, and no radius means `--radius-card`.
 
