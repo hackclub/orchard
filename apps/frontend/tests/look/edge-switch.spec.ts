@@ -143,3 +143,24 @@ test('the dialog closes when its domain goes away', async ({ page }) => {
 	);
 	expect(focused).toBe(true);
 });
+
+test('a switch that fails to start keeps the keyboard in the dialog', async ({ page }) => {
+	await signIn();
+	await prepare(page, 'light', 1440);
+	await page.route('**/apiv1/deployments/*/edge/domains/*', (route) =>
+		route.fulfill({ status: 500, json: { statusCode: 500, message: 'The edge is unavailable' } })
+	);
+	await visit(page, await network());
+	await page.getByLabel(`Provider for ${HOST}: Cloudflare`).click();
+	await page.getByRole('menu').getByText('Direct', { exact: true }).click();
+	const dialog = page.locator('dialog[open]');
+	const start = dialog.getByRole('button', { name: 'Start switch' });
+	const failed = page.waitForResponse(
+		(response) => /\/edge\/domains\//.test(response.url()) && response.status() === 500
+	);
+	await start.click();
+	await failed;
+	await expect(dialog).toHaveCount(1);
+	await expect(start).toBeEnabled();
+	await expect(start).toBeFocused();
+});

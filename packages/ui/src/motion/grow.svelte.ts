@@ -88,8 +88,8 @@ export function grow(options: GrowOptions) {
     let unseen = false;
     let run = 0;
 
-    const LOOSE = /(?:^|;)\s*(?:--[\w-]+|transform-origin):[^;]*/g;
-    const given = () => `${el.className}|${el.style.cssText.replace(LOOSE, '')}`;
+    const OWN = /(?:^|;)\s*(?:--grow-side|--melt-[\w-]+|transform-origin):[^;]*/g;
+    const given = () => `${el.className}|${el.style.cssText.replace(OWN, '')}`;
     let measured: { given: string; above: string; next: string } | undefined;
     let facing: string | undefined;
 

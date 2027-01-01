@@ -58,6 +58,24 @@
 		root?.querySelector<HTMLElement>('.notes-open button')?.focus({ preventScroll: true });
 	}
 
+	const adrift = () => {
+		const active = document.activeElement;
+		return !active || active === document.body || active.matches(':disabled');
+	};
+
+	async function regain(prefer: 'area' | 'save', always = false) {
+		await tick();
+		if (!editing || (!always && !adrift())) return;
+		const area = root?.querySelector<HTMLElement>('textarea');
+		const again = root?.querySelector<HTMLElement>('.notes-save button:not(:disabled)');
+		((prefer === 'save' && again) || area)?.focus({ preventScroll: true });
+	}
+
+	function settle(next: typeof draft) {
+		draft = next;
+		void regain('area', true);
+	}
+
 	function cancel() {
 		if (saving) return;
 		draft = newDraft(draft.remote);
@@ -68,6 +86,7 @@
 	async function save() {
 		if (saving || !dirty || draft.changed) return;
 		saving = true;
+		let lands: 'area' | 'save' | null = 'save';
 		const sent = draft.value;
 		try {
 			const res = await apiFetch(endpoint, {
@@ -78,6 +97,7 @@
 			if (res.status === 409) {
 				const body = await res.json().catch(() => ({}));
 				draft = conflicted(draft, typeof body.notes === 'string' ? body.notes : null);
+				lands = 'area';
 				return;
 			}
 			if (!res.ok) {
@@ -91,6 +111,7 @@
 				updated && typeof updated.notes === 'string' ? updated.notes : null
 			);
 			editing = false;
+			lands = null;
 			void handBack();
 			if (updated) onSaved?.(updated);
 			toasts.add({ title: 'Notes saved', color: 'success' });
@@ -98,6 +119,7 @@
 			toasts.add({ title: e instanceof Error ? e.message : 'Request failed', color: 'error' });
 		} finally {
 			saving = false;
+			if (lands) void regain(lands);
 		}
 	}
 
@@ -144,12 +166,10 @@
 								<Alert tone="warning" title="Notes changed since you opened them">
 									Someone saved a newer version. The box below is your draft.
 									<div class="notes-actions">
-										<Button
-											variant="secondary"
-											size="sm"
-											onclick={() => (draft = loadLatest(draft))}>Load latest</Button
+										<Button variant="secondary" size="sm" onclick={() => settle(loadLatest(draft))}
+											>Load latest</Button
 										>
-										<Button variant="secondary" size="sm" onclick={() => (draft = keepMine(draft))}
+										<Button variant="secondary" size="sm" onclick={() => settle(keepMine(draft))}
 											>Keep mine</Button
 										>
 									</div>
@@ -172,15 +192,17 @@
 					/>
 					<FormActions hint={nearLimit ? `${draft.value.length}/${MAX}` : undefined}>
 						<Button variant="secondary" size="sm" disabled={saving} onclick={cancel}>Cancel</Button>
-						<Tooltip text="Save notes" shortcut="⌘↵">
-							<Button
-								variant="primary"
-								size="sm"
-								disabled={!dirty || draft.changed}
-								loading={saving}
-								onclick={save}>Save</Button
-							>
-						</Tooltip>
+						<span class="notes-save">
+							<Tooltip text="Save notes" shortcut="⌘↵">
+								<Button
+									variant="primary"
+									size="sm"
+									disabled={!dirty || draft.changed}
+									loading={saving}
+									onclick={save}>Save</Button
+								>
+							</Tooltip>
+						</span>
 					</FormActions>
 				</div>
 			{:else if view === 'text'}
@@ -211,7 +233,8 @@
 		gap: var(--space-2);
 		margin-top: var(--space-2);
 	}
-	.notes-open {
+	.notes-open,
+	.notes-save {
 		display: contents;
 	}
 	.notes-label {

@@ -70,6 +70,35 @@
 		});
 	});
 
+	let pressed: Element | null = null;
+	let wasSaving = untrack(() => saving);
+	$effect.pre(() => {
+		const now = saving;
+		if (now === wasSaving) return;
+		wasSaving = now;
+		if (now) {
+			pressed = document.activeElement;
+			return;
+		}
+		const from = pressed;
+		pressed = null;
+		if (!untrack(() => open)) return;
+		void tick().then(() => {
+			const dialog = content?.closest('dialog');
+			if (!dialog?.open) return;
+			const active = document.activeElement;
+			if (!lost(dialog) && !active?.matches(':disabled')) return;
+			const buttons = dialog.querySelectorAll<HTMLElement>(
+				'.ui-modal-footer button:not(:disabled)'
+			);
+			const back =
+				from instanceof HTMLElement && dialog.contains(from) && !from.matches(':disabled')
+					? from
+					: (buttons[buttons.length - 1] ?? dialog);
+			back.focus({ preventScroll: true });
+		});
+	});
+
 	let wasOpen = untrack(() => open);
 	$effect(() => {
 		const now = open;
