@@ -19,6 +19,10 @@ const FLAGS = [
 	'--disable-partial-raster'
 ];
 const WORKERS = Number(process.env.PARITY_WORKERS ?? Math.min(availableParallelism(), 8));
+if (!Number.isInteger(WORKERS) || WORKERS < 1)
+	throw new Error(
+		`PARITY_WORKERS must be a whole number from 1, not ${process.env.PARITY_WORKERS}`
+	);
 const INDENT = '  ';
 const AT = ' @ ';
 
@@ -156,5 +160,8 @@ export async function capture<T>(
 	} finally {
 		await browser.close();
 	}
+	const expected = screens.length * WIDTHS.length * SCHEMES.length;
+	if (taken.length !== expected)
+		throw new Error(`measured ${taken.length} of ${expected} pages on port ${port}`);
 	return taken;
 }

@@ -65,10 +65,11 @@ export async function claimPort() {
 		: [0];
 	for (const port of wanted.toReversed()) {
 		if (taken.has(port)) continue;
+		if (port) taken.add(port);
 		const bound = await free(port);
-		if (!bound) continue;
-		taken.add(bound);
-		return bound;
+		if (bound) taken.add(bound);
+		else taken.delete(port);
+		if (bound) return bound;
 	}
 	throw new Error(`no free port from ${first} to ${first + SPAN - 1}`);
 }
@@ -92,7 +93,7 @@ async function serve(app: string): Promise<Served> {
 		{
 			cwd: app,
 			env: MOCK,
-			stdio: ['ignore', 'ignore', 'inherit']
+			stdio: ['ignore', 'pipe', 'inherit']
 		}
 	);
 	const exited = once(server, 'exit');
@@ -106,15 +107,27 @@ async function serve(app: string): Promise<Served> {
 		undo.delete(kill);
 		taken.delete(port);
 	};
+	let said = '';
+	server.stdout.on('data', (chunk) => {
+		said += chunk;
+	});
 	const deadline = Date.now() + READY;
-	while (!(await answers(port))) {
+	for (;;) {
 		const stopped = server.exitCode ?? server.signalCode;
-		if (stopped !== null) throw new Error(`the server on ${port} stopped (${stopped})`);
+		if (stopped !== null) {
+			await stop();
+			throw new Error(`the server on ${port} stopped (${stopped})`);
+		}
+		if (said.includes(`:${port}`) && (await answers(port))) break;
 		if (Date.now() > deadline) {
 			await stop();
 			throw new Error(`the server on ${port} did not answer in ${READY / 1000} seconds`);
 		}
 		await new Promise((again) => setTimeout(again, 100));
+	}
+	if ((server.exitCode ?? server.signalCode) !== null) {
+		await stop();
+		throw new Error(`the server on ${port} stopped after it answered`);
 	}
 	return { port, stop };
 }

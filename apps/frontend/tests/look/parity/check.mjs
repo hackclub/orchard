@@ -32,7 +32,12 @@ for (const { area, screens, allow, recorded } of loaded) {
 	const names = screens.map(({ name }) => name);
 	for (const name of new Set(names.filter((name, at) => names.indexOf(name) !== at)))
 		problems.push(`${area}: two screens are called ${name}`);
-	ready.push({ area, allow, recorded, screens: screens.filter((one) => !missing.includes(one)) });
+	ready.push({
+		area,
+		recorded,
+		allow: allow.filter((one) => !missing.some((screen) => screen.name === one.screen)),
+		screens: screens.filter((one) => !missing.includes(one))
+	});
 }
 
 const screens = ready.flatMap(({ area, screens }) =>

@@ -56,6 +56,7 @@ const PAGE = -1;
 const SEPARATOR = ' > ';
 const NAMED = 3;
 const SAME_PLACE = 0.5;
+const CLEAR = TOLERANCE * 3;
 
 const edgesOf = ({ x, y, width, height }: Box): Edges => ({
 	left: x,
@@ -151,13 +152,33 @@ function pairs(there: Tree, here: Tree) {
 		walk(under);
 		return ids;
 	};
-	const match = (mine: number[], theirs: number[]) => {
+	const placed = (from: Tree, id: number, under: number) => {
+		const { x, y, width, height } = from.regions[id].box;
+		const origin = under === PAGE ? { x: 0, y: 0 } : from.regions[under].box;
+		return { x: x - origin.x, y: y - origin.y, width, height };
+	};
+	const away = (a: Box, b: Box) => {
+		const one = edgesOf(a);
+		const other = edgesOf(b);
+		return EDGES.reduce((sum, edge) => sum + Math.abs(one[edge] - other[edge]), 0);
+	};
+	const match = (mine: number[], theirs: number[], a = PAGE, b = PAGE) => {
 		const names = byName(here, theirs);
 		let made = 0;
 		for (const [name, ids] of byName(there, mine)) {
 			const others = names.get(name) ?? [];
-			for (let at = 0; at < Math.min(ids.length, others.length); at++) {
-				pair(ids[at], others[at]);
+			const close = ids
+				.flatMap((id) =>
+					others.map((other) => ({
+						id,
+						other,
+						far: away(placed(there, id, a), placed(here, other, b))
+					}))
+				)
+				.sort((one, two) => one.far - two.far || one.id - two.id || one.other - two.other);
+			for (const { id, other } of close) {
+				if (twin.has(id) || back.has(other)) continue;
+				pair(id, other);
 				made++;
 			}
 		}
@@ -176,7 +197,7 @@ function pairs(there: Tree, here: Tree) {
 				for (let again = 1; again;) {
 					again = 0;
 					for (const [a, b] of [[PAGE, PAGE], ...twin])
-						again += match(loose(there, twin, a, deep), loose(here, back, b, deep));
+						again += match(loose(there, twin, a, deep), loose(here, back, b, deep), a, b);
 					made += again;
 				}
 			made += match(
@@ -184,11 +205,6 @@ function pairs(there: Tree, here: Tree) {
 				all(here).filter((id) => !back.has(id))
 			);
 		}
-	};
-	const placed = (from: Tree, id: number, under: number) => {
-		const { x, y, width, height } = from.regions[id].box;
-		const origin = under === PAGE ? { x: 0, y: 0 } : from.regions[under].box;
-		return { x: x - origin.x, y: y - origin.y, width, height };
 	};
 	const inPlace = () => {
 		const close: { a: number; b: number; share: number }[] = [];
@@ -276,14 +292,32 @@ function differences(mainRegions: Region[], branchRegions: Region[]) {
 
 	const boxOf = (id: number) => there.regions[id].box;
 	const twinBox = (id: number) => here.regions[twin.get(id)!].box;
-	const apart = (a: Box, b: Box, start: 'x' | 'y', size: 'width' | 'height') => {
-		if (a[start] + a[size] <= b[start] + TOLERANCE) return 1;
-		return b[start] + b[size] <= a[start] + TOLERANCE ? -1 : 0;
+	type Side = 1 | -1 | 0 | null;
+	type Relation = { x: Side; y: Side };
+	const apart = (a: Box, b: Box, start: 'x' | 'y', size: 'width' | 'height'): Side => {
+		const ahead = b[start] - (a[start] + a[size]);
+		const behind = a[start] - (b[start] + b[size]);
+		const gap = Math.max(ahead, behind);
+		if (gap >= -TOLERANCE) return ahead >= behind ? 1 : -1;
+		return gap < -CLEAR ? 0 : null;
 	};
-	const relation = (a: Box, b: Box) => ({
+	const relation = (a: Box, b: Box): Relation => ({
 		x: apart(a, b, 'x', 'width'),
 		y: apart(a, b, 'y', 'height')
 	});
+	const shape = ({ x, y }: Relation) => {
+		if (x === null || y === null || (!x && !y)) return null;
+		if (x && y) return 'diagonal';
+		return x ? 'beside' : 'stacked';
+	};
+	const words = ({ x, y }: Relation, turn: number) => {
+		const down = y ? (y * turn > 0 ? 'above' : 'below') : '';
+		const across = x ? (x * turn > 0 ? 'left of' : 'right of') : '';
+		if (down && across) return `${down} and ${across}`;
+		return down || 'beside';
+	};
+	const sideways = ({ x, y }: Relation, turn: number) =>
+		x && !y ? (x * turn > 0 ? 'left of' : 'right of') : words({ x, y }, turn);
 
 	const accounted = new Map<number, Edges>();
 	const shift = (id: number): Edges => {
@@ -298,45 +332,23 @@ function differences(mainRegions: Region[], branchRegions: Region[]) {
 	};
 
 	for (const [parent, ids] of [...groups].toSorted(([one], [other]) => one - other)) {
-		type Flip = { a: number; b: number; kind: 'order' | 'arrangement'; was: string; is: string };
+		type Flip = {
+			a: number;
+			b: number;
+			kind: 'order' | 'arrangement';
+			was: Relation;
+			is: Relation;
+		};
 		let flips: Flip[] = [];
 		for (let i = 0; i < ids.length; i++)
 			for (let j = i + 1; j < ids.length; j++) {
 				const [a, b] = [ids[i], ids[j]];
 				const was = relation(boxOf(a), boxOf(b));
 				const is = relation(twinBox(a), twinBox(b));
-				if (was.x && !was.y && is.y && !is.x)
-					flips.push({
-						a,
-						b,
-						kind: 'arrangement',
-						was: 'beside',
-						is: is.y > 0 ? 'above' : 'below'
-					});
-				else if (was.y && !was.x && is.x && !is.y)
-					flips.push({
-						a,
-						b,
-						kind: 'arrangement',
-						was: was.y > 0 ? 'above' : 'below',
-						is: 'beside'
-					});
-				else if (was.x && is.x && was.x !== is.x)
-					flips.push({
-						a,
-						b,
-						kind: 'order',
-						was: was.x > 0 ? 'left of' : 'right of',
-						is: is.x > 0 ? 'left of' : 'right of'
-					});
-				else if (was.y && is.y && was.y !== is.y)
-					flips.push({
-						a,
-						b,
-						kind: 'order',
-						was: was.y > 0 ? 'above' : 'below',
-						is: is.y > 0 ? 'above' : 'below'
-					});
+				const [before, after] = [shape(was), shape(is)];
+				if (before && after && before !== after) flips.push({ a, b, kind: 'arrangement', was, is });
+				else if ((was.x && is.x && was.x !== is.x) || (was.y && is.y && was.y !== is.y))
+					flips.push({ a, b, kind: 'order', was, is });
 			}
 		const moved = new Set<number>();
 		while (flips.length) {
@@ -349,16 +361,10 @@ function differences(mainRegions: Region[], branchRegions: Region[]) {
 			flips = flips.filter((flip) => !mine.includes(flip));
 			moved.add(id);
 			const [first] = mine;
-			const opposite: Record<string, string> = {
-				above: 'below',
-				below: 'above',
-				'left of': 'right of',
-				'right of': 'left of',
-				beside: 'beside'
-			};
-			const flipSide = first.b === id;
-			const was = flipSide ? opposite[first.was] : first.was;
-			const is = flipSide ? opposite[first.is] : first.is;
+			const turn = first.b === id ? -1 : 1;
+			const tell = first.kind === 'order' ? sideways : words;
+			const was = tell(first.was, turn);
+			const is = tell(first.is, turn);
 			const others = mine.map(({ a, b }) => there.regions[a === id ? b : a].name);
 			const more = others.length > NAMED ? ` and ${others.length - NAMED} more` : '';
 			found.push({
@@ -371,18 +377,37 @@ function differences(mainRegions: Region[], branchRegions: Region[]) {
 
 		const steady = ids.filter((id) => !moved.has(id));
 		const known = (id: number) => accounted.get(id) ?? shift(id);
-		steady.forEach((id, at) => {
-			const before = steady[at - 1];
+		const done: number[] = [];
+		const end = (box: Box, along: 'x' | 'y') =>
+			box[along] + (along === 'x' ? box.width : box.height);
+		steady.forEach((id) => {
 			const box = boxOf(id);
-			const beside = before !== undefined && boxOf(before).x + boxOf(before).width <= box.x + TOUCH;
-			const below = before !== undefined && boxOf(before).y + boxOf(before).height <= box.y + TOUCH;
-			const from = (axis: boolean, near: 'right' | 'bottom', far: 'left' | 'top') => {
-				if (axis) return { moved: shift(before)[near], explained: known(before)[near] };
-				if (parent === PAGE) return { moved: 0, explained: 0 };
-				return { moved: shift(parent)[far], explained: known(parent)[far] };
+			const from = (along: 'x' | 'y', near: 'right' | 'bottom', far: 'left' | 'top') => {
+				const cross = along === 'x' ? 'y' : 'x';
+				const before = done.filter((other) => {
+					const one = boxOf(other);
+					const shared =
+						Math.min(end(one, cross), end(box, cross)) - Math.max(one[cross], box[cross]);
+					return end(one, along) <= box[along] + TOUCH && shared > TOUCH;
+				});
+				const nearest = Math.max(...before.map((other) => end(boxOf(other), along)));
+				const held = before
+					.filter((other) => end(boxOf(other), along) >= nearest - TOUCH)
+					.map((other) => ({ moved: shift(other)[near], explained: known(other)[near] }));
+				if (!held.length)
+					held.push(
+						parent === PAGE
+							? { moved: 0, explained: 0 }
+							: { moved: shift(parent)[far], explained: known(parent)[far] }
+					);
+				const mine = shift(id)[far];
+				return held.reduce((best, next) =>
+					Math.abs(mine - next.moved) < Math.abs(mine - best.moved) ? next : best
+				);
 			};
-			const across = from(beside, 'right', 'left');
-			const down = from(below, 'bottom', 'top');
+			const across = from('x', 'right', 'left');
+			const down = from('y', 'bottom', 'top');
+			done.push(id);
 			const moves = shift(id);
 			const explained = { ...moves };
 			const parts: string[] = [];

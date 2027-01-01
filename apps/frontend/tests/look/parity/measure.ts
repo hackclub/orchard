@@ -60,29 +60,38 @@ export function read({ smallest, slack }: Limits): Region[] {
 	type Edges = { left: number; top: number; right: number; bottom: number };
 	const EVERYWHERE = { left: -Infinity, top: -Infinity, right: Infinity, bottom: Infinity };
 	const clips = new Map<Element, Edges>();
+	const inside = (el: Element, around: Edges): Edges => {
+		let clip = around;
+		const style = getComputedStyle(el);
+		const rect = el.getBoundingClientRect();
+		const cut = (value: string) => value === 'hidden' || value === 'clip';
+		if (cut(style.overflowX))
+			clip = {
+				...clip,
+				left: Math.max(clip.left, rect.left),
+				right: Math.min(clip.right, rect.right)
+			};
+		if (cut(style.overflowY))
+			clip = {
+				...clip,
+				top: Math.max(clip.top, rect.top),
+				bottom: Math.min(clip.bottom, rect.bottom)
+			};
+		return clip;
+	};
+	const holds = (el: Element) => {
+		const style = getComputedStyle(el);
+		return style.position !== 'static' || style.transform !== 'none';
+	};
 	const clipOf = (el: Element): Edges => {
 		const known = clips.get(el);
 		if (known) return known;
-		const holder = el.parentElement;
-		let clip: Edges = EVERYWHERE;
-		if (holder && holder !== document.documentElement) {
-			clip = clipOf(holder);
-			const style = getComputedStyle(holder);
-			const rect = holder.getBoundingClientRect();
-			const cut = (value: string) => value === 'hidden' || value === 'clip';
-			if (cut(style.overflowX))
-				clip = {
-					...clip,
-					left: Math.max(clip.left, rect.left),
-					right: Math.min(clip.right, rect.right)
-				};
-			if (cut(style.overflowY))
-				clip = {
-					...clip,
-					top: Math.max(clip.top, rect.top),
-					bottom: Math.min(clip.bottom, rect.bottom)
-				};
-		}
+		const { position } = getComputedStyle(el);
+		let holder = el.parentElement;
+		if (position === 'fixed') holder = null;
+		if (position === 'absolute') while (holder && !holds(holder)) holder = holder.parentElement;
+		const clip =
+			holder && holder !== document.documentElement ? inside(holder, clipOf(holder)) : EVERYWHERE;
 		clips.set(el, clip);
 		return clip;
 	};

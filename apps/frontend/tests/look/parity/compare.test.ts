@@ -396,3 +396,66 @@ test('a card with other words somewhere else is missing and extra', () => {
 		'main > box Databases: extra'
 	]);
 });
+
+test('same-named cards pair by place, whatever order they were read in', () => {
+	const cards = (tall: number, first: 'low' | 'tall') => {
+		const low: Shape = ['box Running', 'main', 0, 100, 480, 100];
+		const high: Shape = ['box Running', 'main', 520, tall, 480, 400];
+		return page(['main', null, 0, 0, 1000, 900], ...(first === 'low' ? [low, high] : [high, low]));
+	};
+	for (const first of ['low', 'tall'] as const)
+		for (const tall of [97, 99, 101, 103])
+			assert.deepEqual(at(cards(tall, first), [], 1440, cards(100, 'low')), []);
+});
+
+const wrapped = (under: boolean) =>
+	page(
+		['main', null, 0, 0, 1000, 900],
+		['box Filters', 'main', 0, 0, 400, 100],
+		['box Actions', 'main', 700, under ? 124 : 0, 300, 100]
+	);
+
+test('beside turned into diagonally below is an arrangement, and the reverse', () => {
+	const keeps = ['box Filters', 'box Actions'].map((region) => allowance('keep-4', 900, region));
+	const found = at(wrapped(true), keeps, 1440, wrapped(false));
+	assert.ok(found.some(({ kind }) => kind === 'arrangement'));
+	assert.match(
+		found.find(({ kind }) => kind === 'arrangement')!.what,
+		/beside box Actions on main, above and left of here/
+	);
+	assert.ok(
+		kinds(wrapped(false), keeps, 1440, wrapped(true)).some((line) => line.endsWith(': arrangement'))
+	);
+});
+
+test('cards that nearly touch are not rearranged by a nudge', () => {
+	const pair = (overlap: number) =>
+		page(
+			['main', null, 0, 0, 1000, 900],
+			['box Left', 'main', 0, 0, 480, 100],
+			['box Right', 'main', 520, 100 - overlap, 480, 100]
+		);
+	for (const [was, is] of [
+		[5, 2],
+		[2, 5],
+		[5, 4],
+		[3, 6],
+		[12, 8],
+		[13, 9],
+		[8, 12],
+		[-4, 0],
+		[0, -4]
+	])
+		assert.deepEqual(at(pair(is), [], 1440, pair(was)), [], `${was} to ${is}`);
+});
+
+test('in columns a growing card is blamed alone, not the card it pushes down', () => {
+	const columns = (grow: number) =>
+		page(
+			['main', null, 0, 0, 1000, 900],
+			['box One', 'main', 0, 100, 480, 200 + grow],
+			['box Tall', 'main', 520, 100, 480, 424],
+			['box Two', 'main', 0, 324 + grow, 480, 200]
+		);
+	assert.deepEqual(kinds(columns(10), [], 1440, columns(0)), ['main > box One: box']);
+});
