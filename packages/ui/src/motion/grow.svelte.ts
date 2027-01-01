@@ -91,7 +91,6 @@ export function grow(options: GrowOptions) {
     const OWN = /(?:^|;)\s*(?:--grow-side|--melt-[\w-]+|transform-origin):[^;]*/g;
     const given = () => `${el.className}|${el.style.cssText.replace(OWN, '')}`;
     let measured: { given: string; above: string; next: string } | undefined;
-    let facing: string | undefined;
 
     const place = (again = false) => {
       if (el.dataset.growEdge) return;
@@ -113,10 +112,8 @@ export function grow(options: GrowOptions) {
         };
       }
       const { above, next } = measured;
-      const turned = facing !== above;
-      facing = above;
-      if (el.style.getPropertyValue('--grow-side') !== above)
-        el.style.setProperty('--grow-side', above);
+      const turned = el.style.getPropertyValue('--grow-side') !== above;
+      if (turned) el.style.setProperty('--grow-side', above);
       if (el.style.transformOrigin !== next) el.style.transformOrigin = next;
       return turned;
     };
