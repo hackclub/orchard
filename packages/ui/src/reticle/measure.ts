@@ -5,6 +5,7 @@ export type Issue = { rule: string; at: string; detail: string };
 
 export const STEP = 4;
 export const FLOOR = 6;
+const MARK = 8;
 export const NESTED = 10;
 export const FAR = 0.85;
 export const TILE_RATIO = 0.225;
@@ -284,9 +285,10 @@ function fitsRole(el: Element, radius: number) {
   const scale = el instanceof HTMLElement ? el.getBoundingClientRect().width / el.offsetWidth : 1;
   const near = (value: number) => Math.abs(radius - value) <= EASE;
   if ([FLOOR, ...SURFACES].some((value) => near(value * scale))) return true;
+  const box = el.getBoundingClientRect();
+  if (Math.abs(box.width - box.height) < 1 && near(MARK * scale)) return true;
   const parent = roundedParent(el);
   if (!parent) return false;
-  const box = el.getBoundingClientRect();
   const outer = parent.getBoundingClientRect();
   return near(radiusOf(parent) - Math.min(box.left - outer.left, outer.right - box.right));
 }

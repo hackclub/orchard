@@ -1068,7 +1068,7 @@ const drawn = (el: Element) => {
 
 const RAISED = '0px 0px 0px 1px, 0px 1px 2px 0px';
 const KNOB = '0px 1px 2px 0px, 0px 2px 6px 0px';
-const MARK = '0px 0px 0px 1px inset, 0px 1px 0px 0px inset';
+const MARK = '0px 0px 0px 1.5px inset, 0px 1px 0px 0px inset';
 
 const MAIN: [string, string | null, string, Partial<ReturnType<typeof drawn>>][] = [
   [
@@ -1124,6 +1124,21 @@ test("Every control has main's size, padding, weight and depth", async ({ warmPa
     const root = label ? state(page, label).first() : page.locator('main');
     const found = await root.locator(selector).first().evaluate(drawn);
     expect(found, `${slug}: ${label ?? ''} ${selector}`).toMatchObject(expected);
+  }
+});
+
+test('A keycap inside a button is a flat tint, so a focused button shows one edge', async ({
+  warmPage: page
+}) => {
+  await gotoDocs(page, '/components/forms/button');
+  const keys = page.locator('main button.button .kbd');
+  expect(await keys.count()).toBeGreaterThan(0);
+  for (const key of await keys.all()) {
+    const { shadow } = await key.evaluate(drawn);
+    expect(shadow).toBe('none');
+    expect(await key.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(
+      'rgba(0, 0, 0, 0)'
+    );
   }
 });
 
