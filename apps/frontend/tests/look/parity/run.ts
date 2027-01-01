@@ -5,7 +5,7 @@ import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { promisify } from 'node:util';
+import { promisify, stripVTControlCharacters } from 'node:util';
 
 const start = promisify(execFile);
 const HERE = fileURLToPath(new URL('.', import.meta.url));
@@ -92,7 +92,7 @@ async function serve(app: string): Promise<Served> {
 		['--import', join(app, 'tests/look/freeze.mjs'), vite, ...args],
 		{
 			cwd: app,
-			env: MOCK,
+			env: { ...MOCK, NO_COLOR: '1', FORCE_COLOR: '0' },
 			stdio: ['ignore', 'pipe', 'inherit']
 		}
 	);
@@ -109,7 +109,7 @@ async function serve(app: string): Promise<Served> {
 	};
 	let said = '';
 	server.stdout.on('data', (chunk) => {
-		said += chunk;
+		said = stripVTControlCharacters(`${said}${chunk}`);
 	});
 	const deadline = Date.now() + READY;
 	for (;;) {
