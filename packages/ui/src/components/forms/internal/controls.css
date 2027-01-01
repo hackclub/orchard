@@ -4,6 +4,9 @@
   --ctl-r: var(--ctl-radius);
   --ctl-pad: var(--control-pad);
   --ctl-pad-icon: var(--control-pad-sm);
+  --ctl-square: var(--radius-field);
+  --ctl-field-h: var(--ctl-h);
+  --ctl-field-pad: calc(var(--space-1) * 2.75);
   --ctl-icon: 1rem;
   --ctl-gap: var(--gap-control);
   --ctl-text: var(--text-body);
@@ -17,6 +20,7 @@
   --ctl-radius: var(--radius-control-sm);
   --ctl-pad: var(--control-pad-sm);
   --ctl-pad-icon: var(--gap-control-sm);
+  --ctl-square: var(--radius-mark-sm);
   --ctl-gap: var(--gap-control-sm);
   --ctl-text: var(--text-callout);
   --ctl-lh: var(--lh-callout);
@@ -27,6 +31,9 @@
   --ctl-radius: var(--radius-control-lg);
   --ctl-pad: var(--control-pad-lg);
   --ctl-pad-icon: var(--control-pad);
+  --ctl-square: var(--radius-mark);
+  --ctl-field-h: calc(var(--space-1) * 9);
+  --ctl-field-pad: var(--space-3);
   --ctl-icon: 1.25rem;
   --ctl-text: var(--text-headline);
   --ctl-lh: var(--lh-headline);
@@ -50,9 +57,7 @@
   border-radius: var(--ctl-r);
   corner-shape: var(--corner-capsule);
   background-color: var(--control-fill);
-  box-shadow:
-    inset 0 0 0 1px var(--ctl-edge),
-    var(--field-depth);
+  box-shadow: var(--field-depth);
   color: var(--text-default);
   transition:
     background-color var(--fade-color) var(--curve-out),
@@ -60,12 +65,23 @@
     opacity var(--fade-color) var(--curve-out);
 }
 
+:where(html.contrast-high) .ui-textbox {
+  box-shadow:
+    inset 0 0 0 1px var(--ctl-edge),
+    var(--field-depth);
+}
+
+@media (prefers-contrast: more) {
+  .ui-textbox {
+    box-shadow:
+      inset 0 0 0 1px var(--ctl-edge),
+      var(--field-depth);
+  }
+}
+
 @media (hover: hover) and (pointer: fine) {
   .ui-textbox:hover:not(:disabled, [data-disabled]) {
-    background-color: var(--control-fill-hover);
-    box-shadow:
-      inset 0 0 0 1px var(--ctl-edge-strong),
-      var(--field-depth);
+    background-color: color-mix(in oklab, var(--ink) 8%, transparent);
   }
 }
 
@@ -77,7 +93,7 @@
 
 .ui-textbox:focus-visible:not(:disabled),
 .ui-textbox:has(> input:focus-visible):not([data-disabled]) {
-  background-color: var(--bg-raised);
+  background-color: var(--bg-surface);
   box-shadow: var(--field-depth);
 }
 
@@ -91,22 +107,18 @@
 @media (hover: hover) and (pointer: fine) {
   .ui-textbox[data-error]:hover:not(:disabled, [data-disabled]) {
     background-color: color-mix(in oklab, var(--red-solid) 7%, transparent);
-    box-shadow:
-      inset 0 0 0 1px var(--status-error),
-      var(--field-depth);
   }
 }
 
 .ui-textbox[data-error]:focus-visible:not(:disabled),
 .ui-textbox[data-error]:has(> input:focus-visible):not([data-disabled]) {
-  background-color: var(--bg-raised);
+  background-color: var(--bg-surface);
   box-shadow: var(--field-depth);
 }
 
 .ui-textbox:disabled,
 .ui-textbox[data-disabled] {
-  background-color: var(--neutral-2);
-  color: var(--text-faint);
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
@@ -115,8 +127,8 @@
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  width: calc(var(--ctl-h) - var(--space-2));
-  height: calc(var(--ctl-h) - var(--space-2));
+  width: calc(var(--ctl-field-h, var(--ctl-h)) - var(--space-2));
+  height: calc(var(--ctl-field-h, var(--ctl-h)) - var(--space-2));
   padding: 0;
   border: none;
   border-radius: 50%;
@@ -171,39 +183,13 @@
 }
 
 .ui-field-hint--text {
-  --field-edge: var(--control-pad);
+  --field-edge: calc(var(--space-1) * 2.75);
 }
 
-.ui-field:has([data-text-edge='sm'])
-  > .ui-field-hint:is(.ui-field-hint--auto, .ui-field-hint--text) {
-  --field-edge: var(--control-pad-sm);
+.ui-field:has([data-text-edge='lg']) > .ui-field-hint--text {
+  --field-edge: var(--space-3);
 }
 
-.ui-field:has([data-text-edge='md'])
-  > .ui-field-hint:is(.ui-field-hint--auto, .ui-field-hint--text) {
-  --field-edge: var(--control-pad);
-}
-
-.ui-field:has([data-text-edge='lg'])
-  > .ui-field-hint:is(.ui-field-hint--auto, .ui-field-hint--text) {
-  --field-edge: var(--control-pad-lg);
-}
-
-.ui-field:has([data-text-edge='sm-lead'])
-  > .ui-field-hint:is(.ui-field-hint--auto, .ui-field-hint--text) {
-  --field-edge: calc(var(--gap-control-sm) * 2 + 1rem);
-}
-
-.ui-field:has([data-text-edge='md-lead'])
-  > .ui-field-hint:is(.ui-field-hint--auto, .ui-field-hint--text) {
-  --field-edge: calc(var(--control-pad-sm) + 1rem + var(--gap-control));
-}
-
-.ui-field:has([data-text-edge='lg-lead'])
-  > .ui-field-hint:is(.ui-field-hint--auto, .ui-field-hint--text) {
-  --field-edge: calc(var(--control-pad) + 1.25rem + var(--gap-control));
-}
-
-.ui-field:has([data-text-edge='check']) > .ui-field-hint--auto {
-  --field-edge: calc(1rem + var(--gap-control));
+.ui-field:has([data-text-edge$='-lead']) > .ui-field-hint--text {
+  --field-edge: calc(var(--space-1) * 8.5);
 }

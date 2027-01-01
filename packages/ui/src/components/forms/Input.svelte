@@ -70,7 +70,7 @@
     aria-invalid={invalid || undefined}
     aria-required={field.required}
     style:padding-right={suffix && suffixWidth
-      ? `calc(${suffixWidth}px + var(--ctl-pad) + var(--ctl-gap))`
+      ? `max(var(--space-12), calc(${suffixWidth}px + var(--space-4)))`
       : undefined}
     bind:value
     bind:this={element}
@@ -88,8 +88,7 @@
       class="wrap ui-control ui-control--{size} {className}"
       class:wrap--short={width === 'short'}
     >
-      {#if Leading}<span class="lead" aria-hidden="true"
-          ><Icon icon={Leading} box={size === 'lg' ? 40 : 32} /></span
+      {#if Leading}<span class="lead" aria-hidden="true"><Icon icon={Leading} size={15} /></span
         >{/if}
       {@render input(tipId, '')}
       {#if suffix}
@@ -127,7 +126,7 @@
   .lead {
     position: absolute;
     top: 50%;
-    left: var(--ctl-pad-icon);
+    left: var(--space-3);
     z-index: 1;
     display: flex;
     color: var(--text-muted);
@@ -138,8 +137,8 @@
     display: block;
     width: 100%;
     min-width: 0;
-    height: var(--ctl-h);
-    padding: 0 var(--ctl-pad);
+    height: var(--ctl-field-h);
+    padding: 0 var(--ctl-field-pad);
     font: inherit;
     font-variation-settings: 'ROND' var(--rond);
     font-size: var(--ctl-text);
@@ -156,7 +155,7 @@
   .suffix {
     position: absolute;
     top: 50%;
-    right: var(--ctl-pad);
+    right: calc(var(--space-1) * 2.5);
     display: flex;
     align-items: center;
     gap: var(--space-1);
@@ -168,7 +167,7 @@
     padding-right: var(--space-12);
   }
   .control--lead {
-    padding-left: calc(var(--ctl-pad-icon) + var(--ctl-icon) + var(--ctl-gap));
+    padding-left: calc(var(--space-1) * 8.5);
   }
   .control[type='number'] {
     appearance: textfield;
@@ -186,7 +185,7 @@
   }
   @media (pointer: fine) {
     .control--trail {
-      padding-right: var(--ctl-h);
+      padding-right: var(--ctl-field-h);
     }
   }
   .control::placeholder {

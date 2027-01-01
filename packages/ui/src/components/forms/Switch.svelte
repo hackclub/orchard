@@ -70,8 +70,7 @@
     padding: 0;
     border: none;
     border-radius: var(--radius-pill);
-    background-color: var(--control-well);
-    box-shadow: var(--depth-well);
+    background-color: var(--neutral-5);
     cursor: pointer;
     vertical-align: middle;
   }
@@ -83,24 +82,15 @@
     background-color: var(--green-7);
   }
   .switch[aria-invalid='true'] {
-    box-shadow:
-      var(--depth-well),
-      0 0 0 1.5px var(--status-error);
+    box-shadow: 0 0 0 1.5px var(--status-error);
   }
   .switch:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
   }
   .switch:disabled {
-    background-color: var(--neutral-3);
-    box-shadow: none;
+    opacity: 0.4;
     cursor: not-allowed;
-  }
-  .switch[aria-checked='true']:disabled {
-    background-color: var(--green-5);
-  }
-  .switch:disabled .thumb {
-    background: var(--neutral-surface);
   }
   .thumb {
     position: absolute;
@@ -109,8 +99,10 @@
     width: var(--thumb);
     height: var(--thumb);
     border-radius: 50%;
-    background: var(--depth-knob-fill);
-    box-shadow: var(--depth-knob);
+    background: var(--on-solid);
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.2),
+      0 2px 6px rgb(0 0 0 / 0.1);
     transform-origin: left center;
     transition: transform calc(var(--spring-glide-duration) * var(--motion-move))
       var(--spring-glide);

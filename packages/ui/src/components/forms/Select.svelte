@@ -44,6 +44,7 @@
       <span class="picker" bind:this={root}>
         <SelectTrigger
           {...withHandlers(attributes, props)}
+          class={['trigger--plain', attributes.class].filter(Boolean).join(' ')}
           block
           {open}
           {placeholder}
