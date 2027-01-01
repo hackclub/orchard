@@ -22,7 +22,10 @@ test.describe('pixel comparison', () => {
 	});
 
 	test('fails on a picture that differs from the recorded one when on', async ({ page }, info) => {
-		test.skip(info.config.updateSnapshots === 'all', 'recording writes the picture instead');
+		if (info.config.updateSnapshots === 'all') {
+			expect(pixelsCompared()).toBe(false);
+			return;
+		}
 		await page.setContent(PAGE);
 		await expect(pictured(page, UNRECORDED, { compare: true })).rejects.toThrow(/snapshot/i);
 	});

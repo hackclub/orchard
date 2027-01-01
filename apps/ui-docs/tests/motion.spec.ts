@@ -1259,7 +1259,8 @@ test('a popover with no room below opens above, inside the window', async ({ war
   expect(last.left).toBeGreaterThanOrEqual(8);
   expect(last.top + last.height).toBeLessThanOrEqual(view.height - 8);
   expect(last.left + last.width).toBeLessThanOrEqual(view.width - 8);
-  expect(Math.round(box.y - (last.top + last.height))).toBe(8);
+  expect(box.y - (last.top + last.height)).toBeGreaterThanOrEqual(8);
+  expect(box.y - (last.top + last.height)).toBeLessThan(9);
   expect(Math.abs(origin.x - at.x)).toBeLessThan(1.5);
   expect(Math.abs(origin.y - at.y)).toBeLessThan(1.5);
   await page.keyboard.press('Escape');

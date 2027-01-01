@@ -75,6 +75,7 @@
   ];
   const capsule = (name: string) => /^(mark|control|strip)/.test(name);
   const elevations = [0, 1, 2, 3, 4];
+  const shadows = ['raised', 'lifted', 'floating', 'overlay'];
   const durations = ['dur-fast', 'dur-base'];
 
   let moved = $state(false);
@@ -240,6 +241,13 @@
           style:box-shadow="var(--elev-{n})"
         ></span>
         <code class="font-mono text-caption text-fg">elev-{n}</code>
+      </li>
+    {/each}
+    {#each shadows as name (name)}
+      <li class="grid gap-3">
+        <span class="block h-20 rounded-card bg-surface" style:box-shadow="var(--shadow-{name})"
+        ></span>
+        <code class="font-mono text-caption text-fg">shadow-{name}</code>
       </li>
     {/each}
   </ul>
