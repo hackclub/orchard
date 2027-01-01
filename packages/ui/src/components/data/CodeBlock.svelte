@@ -216,7 +216,7 @@
   }
   .veil {
     position: absolute;
-    inset: 0 calc(var(--space-2) * -1) 0 calc(var(--space-3) * -1);
+    inset: 0 calc(min(var(--space-2), var(--code-end)) * -1) 0 calc(var(--space-3) * -1);
     z-index: -1;
     background: linear-gradient(to right, transparent, var(--console-bg) var(--space-3));
     pointer-events: none;

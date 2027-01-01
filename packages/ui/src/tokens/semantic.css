@@ -93,7 +93,7 @@
   --nav-width: 16rem;
   --nav-width-collapsed: 3.25rem;
   --nav-pad: var(--space-2);
-  --bar-height: 2.75rem;
+  --bar-height: 3rem;
   --measure: 65ch;
 }
 
@@ -410,7 +410,7 @@
   --toast-loading: color-mix(in oklab, var(--text-default) 10%, transparent);
   --toast-loading-on: var(--text-default);
 
-  --page-narrow: 44rem;
+  --page-narrow: 48rem;
   --page-default: 64rem;
   --page-wide: 84rem;
   --page-w: var(--page-default);
@@ -647,6 +647,8 @@ html.reduce-transparency *::after {
   --status-deploy-bg: oklch(0.3 0.08 293);
   --material-glass-bg: color-mix(in oklab, var(--neutral-raised) 82%, transparent);
   --nav-active-bg: color-mix(in oklab, var(--neutral-10) 12%, transparent);
+  --nav-active-shadow: none;
+  --syntax-comment: var(--console-dim);
   --nav-active-fg: var(--text-default);
   --nav-active-icon: var(--accent-9);
   --scrim: rgb(0 0 0 / 0.6);

@@ -96,7 +96,7 @@ Terms used below:
 - **R-SPACE-3** [tested] A row is 36px high in menus and sidebars, 44 in tables, 52 in lists and 56 with two lines or a control: `--row-menu`, `--row-table`, `--row-list`, `--row-list-lg`. A compact `PageLayout` lowers them to 32, 32, 36 and 48 (R-COMPOSE-27). On touch it's 44 or more. ([R-MEASURE-4](../DESIGN.md))
 - **R-SPACE-4** Separate groups with space first, then a hairline, then a card. Settings and details go straight to a grouped card. ([R-GROUPED-1](../DESIGN.md), [Apple](research/apple-hig.md))
 - **R-SPACE-5** [tested] One relationship has one gap, so name it instead of choosing a number: `--gap-control` 8 from icon to label, `--gap-control-sm` 6 in a small control, `--gap-touch` 12 between controls on touch, `--gap-hint` 4 from field to hint, `--gap-label` 6 from label to field, `--gap-related` 8 between buttons, `--gap-row` 12 from leading icon to text, `--gap-field` 16, `--gap-card` 16, `--gap-group` 24, `--gap-page-title` 32, `--gap-section` 48 and `--gap-page-end` 64. ([R-GAP-3](../DESIGN.md), [R-GAP-6](../DESIGN.md), [R-GAP-14](../DESIGN.md))
-- **R-SPACE-6** [tested] The page is inset by `--page-gutter`: 16px, 24 from 768 and 32 from 1280. The sidebar is `--nav-width` 256, or `--nav-width-collapsed` 52, with `--nav-pad` 8. The top bar is `--bar-height` 44. ([R-MEASURE-5](../DESIGN.md), [R-MEASURE-6](../DESIGN.md), [R-MEASURE-7](../DESIGN.md))
+- **R-SPACE-6** [tested] The page is inset by `--page-gutter`: 16px, 24 from 768 and 32 from 1280. The sidebar is `--nav-width` 256, or `--nav-width-collapsed` 52, with `--nav-pad` 8. The top bar is `--bar-height` 48. ([R-MEASURE-5](../DESIGN.md), [R-MEASURE-6](../DESIGN.md), [R-MEASURE-7](../DESIGN.md))
 
 ## Radius
 

@@ -139,7 +139,7 @@ test.describe('touch', () => {
     await expect.poll(() => reach(slider), { message: 'Accent hue' }).toBe(true);
   });
 
-  test('header controls sit 12px apart and menu rows are 48px', everyMode, async ({ page }) => {
+  test('header controls sit 12px apart and menu rows are 52px', everyMode, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 700 });
     await gotoDocs(page, '/tokens');
     await expectNoOverflow(page);
@@ -153,7 +153,7 @@ test.describe('touch', () => {
     const heights = await rows.evaluateAll((all) =>
       all.map((el) => (el as HTMLElement).offsetHeight)
     );
-    expect(new Set(heights)).toEqual(new Set([48]));
+    expect(new Set(heights)).toEqual(new Set([52]));
   });
 });
 

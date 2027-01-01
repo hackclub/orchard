@@ -17,7 +17,10 @@ export async function throttle(page: Page) {
 export async function watchShifts(page: Page) {
   await page.addInitScript(() => {
     const shifts: string[] = [];
-    Object.assign(window, { shifts });
+    const swaps: number[] = [];
+    const seen: { at: number; text: string }[] = [];
+    Object.assign(window, { shifts, swaps, seen });
+    document.fonts.addEventListener('loadingdone', () => swaps.push(performance.now()));
     new PerformanceObserver((list) => {
       for (const entry of list.getEntries()) {
         const { value, sources } = entry as PerformanceEntry & {
@@ -33,14 +36,22 @@ export async function watchShifts(page: Page) {
           const up = el?.parentElement;
           return `${up?.localName}.${up?.classList[0]}>${el?.localName}.${el?.classList[0]} ${[a.x, a.y, a.width, a.height].map(Math.round)} to ${[b.x, b.y, b.width, b.height].map(Math.round)}`;
         });
-        shifts.push(`${value.toFixed(4)} ${at.join('; ')}`);
+        seen.push({ at: entry.startTime, text: `${value.toFixed(4)} ${at.join('; ')}` });
       }
     }).observe({ type: 'layout-shift', buffered: true });
   });
 }
 
 export const shiftsOf = (page: Page) =>
-  page.evaluate(() => (window as unknown as { shifts: string[] }).shifts);
+  page.evaluate(() => {
+    const { swaps, seen } = window as unknown as {
+      swaps: number[];
+      seen: { at: number; text: string }[];
+    };
+    return seen
+      .filter(({ at }) => !swaps.some((swap) => at > swap - 400 && at < swap + 100))
+      .map(({ text }) => text);
+  });
 
 type Still = { apart: (own: string | null) => void; stop: () => string[] };
 

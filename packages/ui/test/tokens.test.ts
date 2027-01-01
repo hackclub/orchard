@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { contrastOver, hexToOklch, oklch } from '../src/tokens/color';
-import type { Scheme } from '../src/tokens/spec';
+import { presetById, type Scheme } from '../src/tokens/spec';
 import {
   DEFAULT_THEME,
   accentVars,
   applyTheme,
+  paletteVars,
   resolveTheme,
   themeCss,
   themeVars,
@@ -399,10 +400,10 @@ describe('spacing', () => {
       '--nav-width': 256,
       '--nav-width-collapsed': 52,
       '--nav-pad': 8,
-      '--bar-height': 44,
+      '--bar-height': 48,
       '--float-item-h': 36,
       '--float-item-px': 8,
-      '--page-narrow': 704,
+      '--page-narrow': 768,
       '--page-default': 1024,
       '--page-wide': 1344
     };
@@ -824,6 +825,52 @@ describe('kept from the redesign', () => {
     expect(lightVars['--status-warning-solid']).toBe('var(--amber-fill)');
     expect(lightVars['--status-error-solid']).toBe('var(--red-7)');
     expect(lightVars['--status-info-solid']).toBe('var(--blue-7)');
+  });
+
+  it('keeps the dark solid fills, in the default theme and in the palettes', () => {
+    const solids = (vars: Record<string, string>) =>
+      Object.fromEntries(
+        Object.entries(vars).filter(([name]) => /^--[a-z]+-solid(-hover)?$/.test(name))
+      );
+    const classic = {
+      '--neutral-solid': '#777677',
+      '--accent-solid': '#d7374f',
+      '--accent-solid-hover': '#c72442',
+      '--red-solid': '#ad193c',
+      '--red-solid-hover': '#9c0031',
+      '--amber-solid': '#785100',
+      '--amber-solid-hover': '#684600',
+      '--green-solid': '#00654c',
+      '--green-solid-hover': '#005741',
+      '--blue-solid': '#1058a6',
+      '--blue-solid-hover': '#004b95'
+    };
+    const status = {
+      '--red-solid': '#ad1f25',
+      '--red-solid-hover': '#9d0417',
+      '--amber-solid': '#7a5000',
+      '--amber-solid-hover': '#6a4500',
+      '--green-solid': '#006732',
+      '--green-solid-hover': '#00592a',
+      '--blue-solid': '#1058a6',
+      '--blue-solid-hover': '#004b95'
+    };
+    expect(solids(scopeVars(shipped, ':root.dark'))).toEqual(classic);
+    expect(solids(themeVars(resolveTheme(), 'dark'))).toEqual(classic);
+    expect(solids(paletteVars(presetById('orchard')!.spec, 'dark'))).toEqual({
+      '--neutral-solid': '#7c7576',
+      '--accent-solid': '#aa2234',
+      '--accent-solid-hover': '#9a0b28',
+      ...status
+    });
+    expect(solids(paletteVars(presetById('midnight')!.spec, 'dark'))).toEqual({
+      '--neutral-solid': '#70777f',
+      '--accent-solid': '#205b96',
+      '--accent-solid-hover': '#104e88',
+      ...status
+    });
+    expect(scaleLight['--red-solid']).toBe('#d53044');
+    expect(scaleLight['--blue-solid']).toBe('#1476dd');
   });
 
   it('bands latency in four colors, in light and in dark', () => {

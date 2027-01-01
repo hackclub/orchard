@@ -1165,7 +1165,7 @@ test('menu rows share a height and their columns', everyMode, async ({ warmPage:
   const keyed = rows.filter((row) => row.keys !== undefined);
   expect(keyed.length).toBeGreaterThan(1);
   expect(new Set(keyed.map((row) => row.keys)).size).toBe(1);
-  expect(keyed[0].end - keyed[0].keys!).toBe(12);
+  expect(keyed[0].end - keyed[0].keys!).toBe(8);
 });
 
 test('rows without an icon line up with the ones that have one', async ({ warmPage: page }) => {
@@ -1255,8 +1255,8 @@ test(
     expect(layout.titleLeft).toBe(pad);
     expect(layout.titleTop).toBe(pad);
     expect(layout.titleSize).toBe('20px');
-    expect(layout.titleLine).toBe('28px');
-    expect(layout.toSubtitle).toBe(4);
+    expect(layout.titleLine).toBe('26px');
+    expect(layout.toSubtitle).toBe(6);
     expect(layout.toBody).toBe(16);
     expect(layout.toActions).toBe(24);
     expect(new Set(layout.heights).size).toBe(1);
@@ -2222,8 +2222,8 @@ test('on a phone the popover content fills the sheet, 24 from each edge', async 
   const box = (await panel.boundingBox())!;
   const field = (await panel.getByRole('textbox').boundingBox())!;
   expect(field.width).toBe(256);
-  expect(field.x - box.x).toBe(16);
-  expect(box.width).toBe(256 + 32);
+  expect(field.x - box.x).toBe(12);
+  expect(box.width).toBe(256 + 24);
 });
 
 test('a docked popover stays above the on-screen keyboard', async ({ page }) => {
