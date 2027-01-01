@@ -15,6 +15,7 @@ import {
   OVERLAYS,
   paint,
   pale,
+  rest,
   scan,
   scanEach,
   spread,
@@ -215,6 +216,51 @@ test.describe('contrast', () => {
       'rest, vanished field'
     ]);
     expect(found.filter(fails).map(({ state }) => state)).toEqual(['rest, vanished']);
+  });
+
+  test('an opener is closed only once focus is back and what that shows is shut', async ({
+    page
+  }) => {
+    const cdp = await openAudit(page);
+    await page.setViewportSize({ width: WIDTH, height: HEIGHT });
+    await page.setContent(`<html><body style="margin:20px;background:#fff;color:#000;font:16px sans-serif">
+      <main><button id="account" aria-haspopup="menu" aria-expanded="false">Account</button></main>
+      <div id="menu" popover="manual" role="menu" style="inset:60px auto auto 20px;margin:0"><button role="menuitem">Sign out</button></div>
+      <div id="tip" popover="manual" role="tooltip" style="inset:20px auto auto 160px;margin:0">@alfd</div>
+      <script>
+        const shut = () => account.getAttribute('aria-expanded') === 'false';
+        account.onclick = () => {
+          tip.hidePopover();
+          menu.showPopover();
+          account.setAttribute('aria-expanded', 'true');
+          menu.firstElementChild.focus();
+        };
+        menu.onkeydown = (event) => {
+          if (event.key !== 'Escape') return;
+          event.stopPropagation();
+          menu.hidePopover();
+          account.setAttribute('aria-expanded', 'false');
+          setTimeout(() => account.focus(), 400);
+        };
+        account.onfocus = () => requestAnimationFrame(() => shut() && tip.showPopover());
+        account.onblur = () => tip.hidePopover();
+        addEventListener('keydown', (event) => event.key === 'Escape' && tip.hidePopover());
+      </script>
+    </body></html>`);
+    await still(page);
+    const { found, stuck, tried } = await openEach(page, cdp, {
+      component: 'self',
+      dark: false,
+      within: 'main',
+      themes: [THEMES[0]],
+      again: async () => {}
+    });
+    expect(tried).toBe(1);
+    expect(stuck).toEqual([]);
+    expect(found.map(({ what }) => what.split(' ')[0])).toContain('"Sign');
+    await expect(page.locator('#account')).toBeFocused();
+    expect(await rest(page)).toBe(true);
+    await expect(page.locator(OVERLAYS)).toHaveCount(0);
   });
 
   const looks = THEMES.flatMap((theme) => [false, true].map((solid) => ({ ...theme, solid })));
