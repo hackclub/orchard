@@ -410,7 +410,7 @@
   --toast-loading: color-mix(in oklab, var(--text-default) 10%, transparent);
   --toast-loading-on: var(--text-default);
 
-  --page-narrow: 48rem;
+  --page-narrow: 44rem;
   --page-default: 64rem;
   --page-wide: 84rem;
   --page-w: var(--page-default);
@@ -491,7 +491,7 @@
   --ease-out: cubic-bezier(0.32, 0.72, 0, 1);
   --console-bg: color-mix(in srgb, var(--bg-surface) 96%, var(--ink));
   --console-text: var(--text-default);
-  --console-dim: color-mix(in oklab, var(--text-muted) 88%, var(--text-default));
+  --console-dim: color-mix(in oklab, var(--text-muted) 94%, var(--text-default));
   --console-faint: var(--text-faint);
   --console-edge: color-mix(in srgb, var(--ink) 11%, transparent);
   --console-raised: color-mix(in srgb, var(--bg-raised) 90%, var(--ink));
@@ -504,15 +504,15 @@
   --weight-code: 400;
 
   --syntax-mix: 62%;
-  --syntax-keyword: color-mix(in oklab, var(--status-info) 80%, var(--console-text));
-  --syntax-string: color-mix(in oklab, var(--status-success) 80%, var(--console-text));
-  --syntax-number: color-mix(in oklab, var(--status-success) 80%, var(--console-text));
-  --syntax-literal: color-mix(in oklab, var(--status-success) 80%, var(--console-text));
-  --syntax-key: color-mix(in oklab, var(--status-info) 80%, var(--console-text));
-  --syntax-tag: color-mix(in oklab, var(--status-info) 80%, var(--console-text));
+  --syntax-keyword: color-mix(in oklab, var(--hue-violet) var(--syntax-mix), var(--console-text));
+  --syntax-string: color-mix(in oklab, var(--hue-green) 53%, var(--console-text));
+  --syntax-number: color-mix(in oklab, var(--hue-amber) 48%, var(--console-text));
+  --syntax-literal: color-mix(in oklab, var(--hue-pink) var(--syntax-mix), var(--console-text));
+  --syntax-key: color-mix(in oklab, var(--hue-blue) var(--syntax-mix), var(--console-text));
+  --syntax-tag: color-mix(in oklab, var(--hue-blue) var(--syntax-mix), var(--console-text));
   --syntax-heading: var(--console-text);
   --syntax-comment: var(--console-faint);
-  --syntax-punct: var(--console-dim);
+  --syntax-punct: var(--text-muted);
 
   --tint-marked: color-mix(in oklab, var(--status-info) 9%, transparent);
   --tint-added: color-mix(in oklab, var(--green-7) 10%, transparent);
@@ -648,7 +648,15 @@ html.reduce-transparency *::after {
   --material-glass-bg: color-mix(in oklab, var(--neutral-raised) 82%, transparent);
   --nav-active-bg: color-mix(in oklab, var(--neutral-10) 12%, transparent);
   --nav-active-shadow: none;
+  --syntax-keyword: color-mix(in oklab, var(--status-info) 80%, var(--console-text));
+  --syntax-string: color-mix(in oklab, var(--status-success) 80%, var(--console-text));
+  --syntax-number: color-mix(in oklab, var(--status-success) 80%, var(--console-text));
+  --syntax-literal: color-mix(in oklab, var(--status-success) 80%, var(--console-text));
+  --syntax-key: color-mix(in oklab, var(--status-info) 80%, var(--console-text));
+  --syntax-tag: color-mix(in oklab, var(--status-info) 80%, var(--console-text));
+  --console-dim: color-mix(in oklab, var(--text-muted) 88%, var(--text-default));
   --syntax-comment: var(--console-dim);
+  --syntax-punct: var(--console-dim);
   --nav-active-fg: var(--text-default);
   --nav-active-icon: var(--accent-9);
   --scrim: rgb(0 0 0 / 0.6);

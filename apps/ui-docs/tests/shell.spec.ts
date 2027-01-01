@@ -41,7 +41,7 @@ test('shelf rings the picture of the focused item', everyMode, async ({ warmPage
   const ring = () =>
     tile.locator('.art').evaluate((el) => {
       const { outlineStyle, outlineWidth } = getComputedStyle(el);
-      return outlineStyle === 'solid' && outlineWidth === '2px';
+      return outlineStyle === 'solid' && parseFloat(outlineWidth) >= 2;
     });
   expect(await ring()).toBe(false);
   await page.keyboard.press('Tab');

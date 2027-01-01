@@ -2,20 +2,23 @@
 
 Main is Orchard's look at commit 627b43560, the default token set. Each line is one token whose value isn't main's: the token, main's value, the value now, and why. Values are resolved against today's color scales, so a token that only follows a scale isn't listed again. A long value is cut at 90 characters.
 
-`keep N` is a point of the redesign that stays:
+`keep N` is a point of the redesign that stays, numbered as in the task:
 
 1. Squircle corners, rounded by role and nested concentrically
-2. No off-color outlines, and a neutral focus ring
+2. No off-color outlines or double borders, and a neutral focus ring
 3. Vivid status colors and the latency bands
-4. Motion, with no menu over 200ms
-5. One shimmer for every skeleton
-6. Dark mode in every theme
-7. Layouts from 768 to 1180 and on a phone
-8. Classic Light as the default theme, where main's default was Orchard
+4. Charts that fill their card
+5. Motion, with no menu over 200ms
+6. Metric panels
+7. One shimmer and shape-exact skeletons
+8. Dark mode in every theme
+9. Layouts from 768 to 1180 and on a phone
 
-`fix: reason` is main's value changed by the least that passes a check.
+`keep default` is Classic Light as the default theme, where main's default was Orchard: the neutral and accent scales are Classic's.
 
-Type, depth and spacing have no line here except `--page-narrow`: they are main's. The light solid fills (`--accent-solid`, `--red-solid` and the rest) are fitted to 4.5:1 under white as on main, and dark keeps 7:1.
+`fix: reason` is main's value changed by the least that passes a check, with the ratio main's value measured and the ground it was on.
+
+Type, depth and spacing have no line here: they are main's. The light solid fills (`--accent-solid`, `--red-solid` and the rest) are fitted to 4.5:1 under white as on main, and dark keeps 7:1. In light, code keeps main's five hues; in dark it keeps the redesign's two.
 
 - `--focus-ring`: main `color-mix(in oklab, #d53044 24%, transparent)`, now `color-mix(in oklab, #241d1e 56%, #ffffff)`, keep 2
 - `--focus-ring-color`: main `#d53044`, now `color-mix(in oklab, #241d1e 56%, #ffffff)`, keep 2
@@ -38,9 +41,8 @@ Type, depth and spacing have no line here except `--page-narrow`: they are main'
 - `--on-media-fill`: main `oklch(1 0 0 / 0.16)`, now `oklch(0 0 0 / 0.42)`, fix: main's value is under 4.5:1 over a picture
 - `--on-media-fill-hover`: main `oklch(1 0 0 / 0.26)`, now `oklch(0 0 0 / 0.54)`, fix: main's value is under 4.5:1 over a picture
 - `--media-veil`: main `linear-gradient(90deg, oklch(0 0 0 / 0.58) 0%, oklch(0 0 0 / 0.34) 46%, oklch(0 0 0 / 0...`, now `linear-gradient(90deg, oklch(0 0 0 / 0.66) 0%, oklch(0 0 0 / 0.52) 46%, oklch(0 0 0 / 0...`, fix: main's value is under 4.5:1 over a picture
-- `--page-narrow`: main `44rem`, now `48rem`, fix: the docs gallery tiles clip their previews in a 704 column
-- `--setup-ink-soft`: main `#8a7f76`, now `#6b6159`, fix: main's value is under 4.5:1 over a picture
-- `--setup-ink-faint`: main `#b5aba2`, now `#756a62`, fix: main's value is under 4.5:1 over a picture
+- `--setup-ink-soft`: main `#8a7f76`, now `#6b6159`, fix: main's value is 3.78:1 on the setup paper (`--setup-paper`) and 3.50:1 on `--setup-paper-deep`; it stays a step darker than `--setup-ink-faint`
+- `--setup-ink-faint`: main `#b5aba2`, now `#756a62`, fix: main's value is 2.18:1 on the setup paper and 2.02:1 on `--setup-paper-deep`; now 4.72:1 there
 - `--skeleton-base`: main `color-mix(in srgb, #241d1e 9%, transparent)`, now `color-mix(in oklab, #241d1e 9%, transparent)`, keep 7
 - `--skeleton-sheen`: main `color-mix(in srgb, #241d1e 4%, transparent)`, now `color-mix(in oklab, #ffffff 55%, transparent)`, keep 7
 - `--skullet-base`: main `color-mix(in srgb, #241d1e 9%, transparent)`, now `color-mix(in oklab, #241d1e 9%, transparent)`, keep 7
@@ -51,37 +53,32 @@ Type, depth and spacing have no line here except `--page-narrow`: they are main'
 - `--radius-lg`: main `0.875rem`, now `0.625rem`, keep 1
 - `--radius-xl`: main `1.125rem`, now `0.75rem`, keep 1
 - `--radius-2xl`: main `1.375rem`, now `1.25rem`, keep 1
-- `--console-dim`: main `#6a5f60`, now `color-mix(in oklab, #6a5f60 88%, #241d1e)`, fix: main's value is under 4.5:1 on the code ground
-- `--syntax-keyword`: main `color-mix(in oklab, #8b5cf6 62%, #241d1e)`, now `color-mix(in oklab, #1e62b0 80%, #241d1e)`, fix: main's value is under 4.5:1 on the code ground
-- `--syntax-string`: main `color-mix(in oklab, #10b981 62%, #241d1e)`, now `color-mix(in oklab, #0d6f51 80%, #241d1e)`, fix: main's value is under 4.5:1 on the code ground
-- `--syntax-number`: main `color-mix(in oklab, #f59e0b 62%, #241d1e)`, now `color-mix(in oklab, #0d6f51 80%, #241d1e)`, fix: main's value is under 4.5:1 on the code ground
-- `--syntax-literal`: main `color-mix(in oklab, #ec4899 62%, #241d1e)`, now `color-mix(in oklab, #0d6f51 80%, #241d1e)`, fix: main's value is under 4.5:1 on the code ground
-- `--syntax-key`: main `color-mix(in oklab, #3b82f6 62%, #241d1e)`, now `color-mix(in oklab, #1e62b0 80%, #241d1e)`, fix: main's value is under 4.5:1 on the code ground
-- `--syntax-tag`: main `color-mix(in oklab, #3b82f6 62%, #241d1e)`, now `color-mix(in oklab, #1e62b0 80%, #241d1e)`, fix: main's value is under 4.5:1 on the code ground
-- `--syntax-punct`: main `#6a5f60`, now `color-mix(in oklab, #6a5f60 88%, #241d1e)`, fix: main's value is under 4.5:1 on the code ground
+- `--console-dim`: main `#6a5f60`, now `color-mix(in oklab, #6a5f60 94%, #241d1e)`, fix: main's muted text passes on the code ground but is 4.32:1 on a selected log row (`--tint-selected`, #6a5f60 on #d9d8d8)
+- `--syntax-string`: main `color-mix(in oklab, #10b981 62%, #241d1e)`, now `color-mix(in oklab, #10b981 53%, #241d1e)`, fix: main's 62% green is 3.78:1 on `--tint-marked` and 4.32:1 on the code ground; 53% is the most that reaches 4.5:1 on every line tint
+- `--syntax-number`: main `color-mix(in oklab, #f59e0b 62%, #241d1e)`, now `color-mix(in oklab, #f59e0b 48%, #241d1e)`, fix: main's 62% amber is 3.33:1 on `--tint-marked` and 3.81:1 on the code ground; 48% is the most that reaches 4.5:1 on every line tint
 - `--radius-control-sm`: main `0.5rem`, now `0.875rem`, keep 1
 - `--radius-control-lg`: main `0.75rem`, now `1.375rem`, keep 1
-- `--neutral-1`: main `#f7eded`, now `#f4f3f2`, keep 10
-- `--neutral-2`: main `#f2e6e6`, now `#ededeb`, keep 10
-- `--neutral-3`: main `#eddfdf`, now `#e7e6e4`, keep 10
-- `--neutral-4`: main `#e6d8d8`, now `#e0dfde`, keep 10
-- `--neutral-5`: main `#d8cbcb`, now `#d2d2d0`, keep 10
-- `--neutral-6`: main `#beb1b1`, now `#b9b8b6`, keep 10
-- `--neutral-7`: main `#9c9191`, now `#8f8e8d`, keep 10
-- `--neutral-8`: main `#877c7c`, now `#636261`, keep 10
-- `--neutral-9`: main `#594f50`, now `#6a5f60`, keep 10
-- `--neutral-10`: main `#221e1e`, now `#241d1e`, keep 10
-- `--neutral-app`: main `#f7eeee`, now `#f6f5f6`, keep 10
-- `--neutral-surface`: main `#fffafa`, now `#ffffff`, keep 10
-- `--neutral-raised`: main `#fffbfb`, now `#ffffff`, keep 10
+- `--neutral-1`: main `#f7eded`, now `#f4f3f2`, keep default
+- `--neutral-2`: main `#f2e6e6`, now `#ededeb`, keep default
+- `--neutral-3`: main `#eddfdf`, now `#e7e6e4`, keep default
+- `--neutral-4`: main `#e6d8d8`, now `#e0dfde`, keep default
+- `--neutral-5`: main `#d8cbcb`, now `#d2d2d0`, keep default
+- `--neutral-6`: main `#beb1b1`, now `#b9b8b6`, keep default
+- `--neutral-7`: main `#9c9191`, now `#8f8e8d`, keep default
+- `--neutral-8`: main `#877c7c`, now `#636261`, keep default
+- `--neutral-9`: main `#594f50`, now `#6a5f60`, keep default
+- `--neutral-10`: main `#221e1e`, now `#241d1e`, keep default
+- `--neutral-app`: main `#f7eeee`, now `#f6f5f6`, keep default
+- `--neutral-surface`: main `#fffafa`, now `#ffffff`, keep default
+- `--neutral-raised`: main `#fffbfb`, now `#ffffff`, keep default
 - `--neutral-border`: main `#eddedd`, now `#e6e2e3`, keep 2
-- `--neutral-chrome`: main `#fffafa`, now `#f6f5f6`, keep 10
-- `--neutral-chrome-mix`: main `84%`, now `100%`, keep 10
-- `--accent-4`: main `#f3d2d1`, now `#f3d2d0`, keep 10
-- `--accent-7`: main `#df3047`, now `#d53044`, keep 10
-- `--accent-9`: main `#ad2c3a`, now `#ad2c39`, keep 10
-- `--accent-solid`: main `#df3047`, now `#d53044`, keep 10
-- `--accent-solid-hover`: main `#cf193a`, now `#c51b37`, keep 10
+- `--neutral-chrome`: main `#fffafa`, now `#f6f5f6`, keep default
+- `--neutral-chrome-mix`: main `84%`, now `100%`, keep default
+- `--accent-4`: main `#f3d2d1`, now `#f3d2d0`, keep default
+- `--accent-7`: main `#df3047`, now `#d53044`, keep default
+- `--accent-9`: main `#ad2c3a`, now `#ad2c39`, keep default
+- `--accent-solid`: main `#df3047`, now `#d53044`, keep default
+- `--accent-solid-hover`: main `#cf193a`, now `#c51b37`, keep default
 - `--red-1`: main `#faf5f5`, now `#faf6f5`, keep 3
 - `--red-2`: main `#f8edec`, now `#f8eded`, keep 3
 - `--red-3`: main `#f7e3e0`, now `#f6e3e2`, keep 3
@@ -171,6 +168,7 @@ Type, depth and spacing have no line here except `--page-narrow`: they are main'
 - `--nav-active-bg` (dark): main `#2a2a2b`, now `color-mix(in oklab, #ededef 12%, transparent)`, keep 8
 - `--nav-active-shadow` (dark): main `inset 0 0 0 0.5px #242427`, now `none`, keep 8
 - `--border-strong` (dark): main `#313133`, now `#404041`, keep 8
+- `--shadow-raised` (dark): main `0 0 0 1px #242427, 0 1px 2px rgb(0 0 0 / 0.3)`, now `0 0 0 1px color-mix(in oklab, #9e9e9f 50%, #7b7b7c), 0 1px 2px rgb(0 0 0 / 0.3)`, keep 8
 - `--console-bg` (dark): main `color-mix(in srgb, #121214 93%, #ededef)`, now `#0a0a0b`, keep 8
 - `--neutral-1` (dark): main `#231819`, now `#0e0e0f`, keep 8
 - `--neutral-2` (dark): main `#2a1d1e`, now `#242425`, keep 8

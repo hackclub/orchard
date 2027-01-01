@@ -324,7 +324,7 @@ Worked examples for R-CURVE-10 and R-CURVE-11:
 | R-MEASURE-5  | Sidebar                      | 256 wide, 8 padding, so rows are 240. Collapsed 52, which is a 36 row plus 8 on each side                                                                                                                                                                                                                                                               |
 | R-MEASURE-6  | Top bar                      | 48 high, 32 px controls, 8 between them                                                                                                                                                                                                                                                                                                                 |
 | R-MEASURE-7  | Page gutter                  | 16 from 390, 24 from 768, 32 from 1280                                                                                                                                                                                                                                                                                                                  |
-| R-MEASURE-8  | Content width                | App screens use one grid up to 1344 (R-COMPOSE-1), and 768 for a form on its own (R-COMPOSE-4). Docs and reading pages keep 768 (`--page-narrow`), 1024 (`--page-default`) and 1344 (`--page-wide`) from `Page`                                                                                                                                         |
+| R-MEASURE-8  | Content width                | App screens use one grid up to 1344 (R-COMPOSE-1), and 704 for a form on its own (R-COMPOSE-4). Reading pages keep 704 (`--page-narrow`, 768 in the docs app's own column), 1024 (`--page-default`) and 1344 (`--page-wide`) from `Page`                                                                                                                |
 | R-MEASURE-9  | Line length                  | At most 65ch for running text                                                                                                                                                                                                                                                                                                                           |
 | R-MEASURE-10 | Card grid                    | Columns of at least 240 with 16 between, filling the row, only for up to 8 units with a picture or a chart, such as the Cards view of Your apps. Every other row of cards uses a split from R-COMPOSE-2                                                                                                                                                 |
 | R-MEASURE-11 | Icon                         | 1.15 times the text beside it, to the nearest even pixel: 12 with micro, 14 with footnote and callout, 16 with body, 18 with headline, 20, 24 and 28 with the titles. Alone in a box, 12 in 20, 16 in 28 and in controls, 20 in 40 and 44, 24 in 48, at stroke 2. Stroke 2 beside 450, 2.25 beside 550, 2.5 beside 650, on the 24 grid. Drawn by `Icon` |
@@ -343,9 +343,9 @@ A rounder corner needs a deeper inset, or the content sits on the curve. The ins
 
 | Id        | Surface                                | Radius x 0.6 | Inset | Token           |
 | --------- | -------------------------------------- | ------------ | ----- | --------------- |
-| R-INSET-1 | Strip, toast, 12                       | 7.2          | 16    | `--inset-strip` |
-| R-INSET-2 | Panel, popover, menu text, 14          | 8.4          | 16    | `--inset-panel` |
-| R-INSET-3 | Card, metric, widget, list, island, 12 | 7.2          | 20    | `--inset-card`  |
+| R-INSET-1 | Strip, toast, 12                       | 7.2          | 14    | `--inset-strip` |
+| R-INSET-2 | Panel, popover, menu text, 14          | 8.4          | 12    | `--inset-panel` |
+| R-INSET-3 | Card, metric, widget, list, island, 12 | 7.2          | 16    | `--inset-card`  |
 | R-INSET-4 | Dialog, sheet, 20                      | 12           | 24    | `--inset-sheet` |
 
 | Id        | Rule                                   | Number or example                                                                                                                     |
@@ -363,7 +363,7 @@ To check these, turn on the reticle with ⌥⇧G or the button in the docs top b
 | R-OPTICAL-1  | An icon lines up with the capitals, not the line box          | Center a 16 px icon on the cap height of a 14 px label. Correct by up to 1 px, measured on a screenshot at 200%                      |
 | R-OPTICAL-2  | An icon-only button hangs so its glyph meets the text edge    | Margin of (button - icon) / 2: -8 for 16 in 32, -6 for 16 in 28, -10 for 20 in 40. Only without a resting fill                       |
 | R-OPTICAL-3  | A borderless text button hangs by its padding                 | -12 at 32 px, so "Back" starts where the title starts                                                                                |
-| R-OPTICAL-4  | Title, text and list text share one left edge                 | In a card the header, every row's text and the footer start at 20. A status line starts where its title starts, dot included         |
+| R-OPTICAL-4  | Title, text and list text share one left edge                 | In a card the header, every row's text and the footer start at 16. A status line starts where its title starts, dot included         |
 | R-OPTICAL-5  | Numbers that change or are compared are tabular               | `tabular-nums` and right-aligned: 9.80, 12.40, 108.00                                                                                |
 | R-OPTICAL-6  | The side with an icon gets less padding                       | A 32 px button with a leading icon: 8 left, 12 right                                                                                 |
 | R-OPTICAL-7  | Lopsided glyphs move toward their weight                      | A play triangle of 16 px sits 1 px to the right in a circle                                                                          |
@@ -408,7 +408,7 @@ At 1440 with the sidebar open the content is 1120 wide and a column is 79. An 8+
 | ------------ | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | R-COMPOSE-13 | Distance groups        | 8 inside a group, 12 from a section title to its content, 16 between cards and from the title row to the content, 24 between groups (R-GAP-8 to R-GAP-11) |
 | R-COMPOSE-14 | Peers share a baseline | Cards in one row have one header height, 28, so their charts start at the same y. A header never wraps                                                    |
-| R-COMPOSE-15 | Rows of one height     | A list uses one row height from top to bottom: 36 for a one-line resource row (`ItemLine`, `--row-menu`), 40 in a table, 48 in a list, 56 with two lines  |
+| R-COMPOSE-15 | Rows of one height     | A list uses one row height from top to bottom: 36 for a one-line resource row (`ItemLine`, `--row-menu`), 44 in a table, 52 in a list, 56 with two lines  |
 
 ### Card or open section
 
@@ -439,17 +439,17 @@ A value that isn't there never looks like a calm zero. `StatGroup` has the state
 
 | Part                 | Comfortable, default | Compact |
 | -------------------- | -------------------- | ------- |
-| Table row and header | 40                   | 32      |
-| List row             | 48                   | 36      |
+| Table row and header | 44                   | 32      |
+| List row             | 52                   | 36      |
 | Two-line row         | 56                   | 48      |
 | Menu and sidebar row | 36                   | 32      |
-| Card padding         | 20                   | 20      |
+| Card padding         | 16                   | 16      |
 | Log line             | 18                   | 18      |
 
 | Id           | Rule                           | Number or example                                                                                                                                                                                                                                            |
 | ------------ | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | R-COMPOSE-27 | One setting                    | One choice for the whole app: `data-layout-density="compact"` on `<html>`, set from the person's remembered preference. Comfortable is the default. `PageLayout density` overrides it for one screen. About 18 table rows fit in 900 px, and 23 when compact |
-| R-COMPOSE-28 | Compact keeps type and padding | Row heights change. Text keeps its size, and card padding stays 20 because it comes from the corner (R-INSET-3). Use R-TEXT-18 only for a view that also needs smaller type                                                                                  |
+| R-COMPOSE-28 | Compact keeps type and padding | Row heights change. Text keeps its size, and card padding stays 16 because it comes from the corner (R-INSET-3). Use R-TEXT-18 only for a view that also needs smaller type                                                                                  |
 | R-COMPOSE-29 | Touch ignores it               | With a coarse pointer every row stays 44 or more                                                                                                                                                                                                             |
 | R-COMPOSE-30 | Denser never means smaller     | To show more, lower the row or turn numbers into shapes. Never go under 12 for text people read                                                                                                                                                              |
 
@@ -520,7 +520,7 @@ The shadows are the ones on Orchard's main. A resting surface is ringed by one 1
 
 ### Depth
 
-Depth is main's. A card sits on `--shadow-raised` and lifts to `--shadow-floating`, glass has `--shadow-glass`, `--bevel-glass` and `--rim-glass`, a filled control may carry `--solid-sheen` and `--solid-edge`, and the chosen sidebar row has `--nav-active-bg` and `--nav-active-shadow`. A unit test checks that every depth, shadow and elevation token a component reads exists.
+Depth is main's. A card sits on `--shadow-raised` and lifts to `--shadow-lifted` (R-ELEV-3; main's card went to `--shadow-floating`, and the card itself is restored in a later task), glass has `--shadow-glass`, `--bevel-glass` and `--rim-glass`, a filled control may carry `--solid-sheen` and `--solid-edge`, and the chosen sidebar row has `--nav-active-bg` and `--nav-active-shadow`. A unit test checks that every depth, shadow and elevation token a component reads exists.
 
 The small physical controls also have `--depth-*`:
 
@@ -532,13 +532,13 @@ The small physical controls also have `--depth-*`:
 | R-DEPTH-4 | `Stepper`, the reference for a small physical control           | `--depth-recessed`, `--depth-raised`, `--depth-sheen`   |
 | R-DEPTH-5 | `ParamField`, for the fields and selects inside it              | `--depth-recessed`, `--depth-raised`, `--depth-sheen`   |
 
-| Token                                   | Light                                                           | Dark                               |
-| --------------------------------------- | --------------------------------------------------------------- | ---------------------------------- |
-| `--depth-raised`                        | Hairline, lit top line, 0 1px 1px at 5%, 0 1px 3px at 6%        | Lit line at 10%, 0 1px 2px at 20%  |
-| `--depth-knob` with `--depth-knob-fill` | White to `rgb(241 241 243)`, 0 1px 1px at 12%, 0 2px 5px at 20% | White to `rgb(228 228 231)`        |
-| `--depth-recessed`                      | Inset 0 1px 2px at 8%, hairline at 4%                           | Inset at 22%, white hairline at 5% |
-| `--depth-well`                          | Inset 0 1px 2px at 14%                                          | The same                           |
-| `--depth-sheen`                         | White at 50% to 0, over the ground                              | White at 4.5% to 0                 |
+| Token                                   | Light                                                           | Dark                              |
+| --------------------------------------- | --------------------------------------------------------------- | --------------------------------- |
+| `--depth-raised`                        | Hairline, lit top line, 0 1px 1px at 5%, 0 1px 3px at 6%        | Lit line at 10%, 0 1px 2px at 20% |
+| `--depth-knob` with `--depth-knob-fill` | White to `rgb(241 241 243)`, 0 1px 1px at 12%, 0 2px 5px at 20% | White to `rgb(228 228 231)`       |
+| `--depth-recessed`                      | Inset 0 1px 2px at 8%                                           | Inset 0 1px 2px at 22%            |
+| `--depth-well`                          | Inset 0 1px 2px at 14%                                          | The same                          |
+| `--depth-sheen`                         | White at 50% to 0, over the ground                              | White at 4.5% to 0                |
 
 | Id        | Rule                           | Number or example                                                                          |
 | --------- | ------------------------------ | ------------------------------------------------------------------------------------------ |
@@ -722,25 +722,25 @@ The aura behind a project is the one gradient behind content. The wheel and chip
 
 ## Code and logs
 
-| Id       | Rule                                              | Number or example                                                                                                                                                                         |
-| -------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| R-CODE-1 | Two hues, and the rest is text color              | Blue for keywords, keys and tags, green for strings, numbers and literals. Each is 80% status color and 20% `--console-text`                                                              |
-| R-CODE-2 | Every syntax color is readable on every line tint | 4.5:1 at least, on the code background and on all 5 tints, in light, dark and high contrast. Tested in `contrast.test.ts`                                                                 |
-| R-CODE-3 | Code is one size everywhere                       | 13/20 in JetBrains Mono, `--code-size` and `--code-line`, in code blocks and in logs                                                                                                      |
-| R-CODE-4 | The header is a tint with no divider              | 36 high: a 28 px button with 4 px around it. Background `--console-quiet`, ink at 4%                                                                                                      |
-| R-CODE-5 | The title and the code start on one line          | The ink of the file icon is within 1 px of the first character                                                                                                                            |
-| R-CODE-6 | An edge fades only when there is more past it     | 32 px on the sides, 16 px at the top and bottom. Code that fits has no fade                                                                                                               |
-| R-CODE-7 | A marked line is blue, never the accent           | Marked `--status-info` at 9%, added green at 10%, removed red at 9%, each with a 2 px edge. Added and removed also have a + or a −                                                        |
-| R-CODE-8 | Copy always shows                                 | With no title, the buttons sit on the code background at the top right, 8 px in, centered on a block of one line                                                                          |
-| R-LOG-1  | Console, log viewer and step logs are one design  | One bar, one row and one background. A test compares their sizes on the Logs page                                                                                                         |
-| R-LOG-2  | One bar with controls of one height               | 44 high: 28 px controls, 8 px inset, 4 px between buttons. The frame is a card, 28. Its controls are capsules of 14                                                                       |
-| R-LOG-3  | What does not fit goes in the More menu           | At 390 wide: the field, filters, More and expand stay                                                                                                                                     |
-| R-LOG-4  | Lines scroll under the bar                        | The bar is the regular material, R-MATERIAL-2. Its 1 px edge fades in over 110 ms after 1 px of scroll                                                                                    |
-| R-LOG-5  | A log rests on a whole line                       | While it follows the end, no line crosses the bottom edge of the bar. The rest of the height, 0 to 19 px, goes below the last line                                                        |
-| R-LOG-6  | Columns keep their order and width                | Number, time, level, source, text, 12 px apart. The time is 8 characters and the level badge 32 px, also when a line has no level                                                         |
-| R-LOG-7  | A long line wraps under its own text              | It breaks at a space or after / , ; and a value keeps its unit: `30 s` never splits                                                                                                       |
-| R-LOG-8  | Pills over the lines share one stack              | Selected lines above, the notice below, 8 px apart and 12 px from the bottom                                                                                                              |
-| R-LOG-9  | Terminal colors keep their hue and stay readable  | 256 and full colors get lighter or darker per theme to reach 4.5:1 on every row, also a selected one. A fill is a 25% tint and its text is `--console-text`. Tested in `contrast.test.ts` |
+| Id       | Rule                                              | Number or example                                                                                                                                                                                                                                                           |
+| -------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| R-CODE-1 | Main's hues in light, and the rest is text color  | Light: violet keywords, green strings, amber numbers, pink literals, blue keys and tags, each `--syntax-mix` (62%) hue and the rest `--console-text`; green is 53% and amber 48% to reach 4.5:1 on every line tint. Dark keeps two hues: blue and green at 80% status color |
+| R-CODE-2 | Every syntax color is readable on every line tint | 4.5:1 at least, on the code background and on all 5 tints, in light, dark and high contrast. Tested in `contrast.test.ts`                                                                                                                                                   |
+| R-CODE-3 | Code is one size everywhere                       | 13/20 in JetBrains Mono, `--code-size` and `--code-line`, in code blocks and in logs                                                                                                                                                                                        |
+| R-CODE-4 | The header is a tint with no divider              | 36 high: a 28 px button with 4 px around it. Background `--console-quiet`, ink at 4%                                                                                                                                                                                        |
+| R-CODE-5 | The title and the code start on one line          | The ink of the file icon is within 1 px of the first character                                                                                                                                                                                                              |
+| R-CODE-6 | An edge fades only when there is more past it     | 32 px on the sides, 16 px at the top and bottom. Code that fits has no fade                                                                                                                                                                                                 |
+| R-CODE-7 | A marked line is blue, never the accent           | Marked `--status-info` at 9%, added green at 10%, removed red at 9%, each with a 2 px edge. Added and removed also have a + or a −                                                                                                                                          |
+| R-CODE-8 | Copy always shows                                 | With no title, the buttons sit on the code background at the top right, 8 px in, centered on a block of one line                                                                                                                                                            |
+| R-LOG-1  | Console, log viewer and step logs are one design  | One bar, one row and one background. A test compares their sizes on the Logs page                                                                                                                                                                                           |
+| R-LOG-2  | One bar with controls of one height               | 44 high: 28 px controls, 8 px inset, 4 px between buttons. The frame is a card, 28. Its controls are capsules of 14                                                                                                                                                         |
+| R-LOG-3  | What does not fit goes in the More menu           | At 390 wide: the field, filters, More and expand stay                                                                                                                                                                                                                       |
+| R-LOG-4  | Lines scroll under the bar                        | The bar is the regular material, R-MATERIAL-2. Its 1 px edge fades in over 110 ms after 1 px of scroll                                                                                                                                                                      |
+| R-LOG-5  | A log rests on a whole line                       | While it follows the end, no line crosses the bottom edge of the bar. The rest of the height, 0 to 19 px, goes below the last line                                                                                                                                          |
+| R-LOG-6  | Columns keep their order and width                | Number, time, level, source, text, 12 px apart. The time is 8 characters and the level badge 32 px, also when a line has no level                                                                                                                                           |
+| R-LOG-7  | A long line wraps under its own text              | It breaks at a space or after / , ; and a value keeps its unit: `30 s` never splits                                                                                                                                                                                         |
+| R-LOG-8  | Pills over the lines share one stack              | Selected lines above, the notice below, 8 px apart and 12 px from the bottom                                                                                                                                                                                                |
+| R-LOG-9  | Terminal colors keep their hue and stay readable  | 256 and full colors get lighter or darker per theme to reach 4.5:1 on every row, also a selected one. A fill is a 25% tint and its text is `--console-text`. Tested in `contrast.test.ts`                                                                                   |
 
 ## Charts
 
@@ -837,7 +837,7 @@ Read: [Typography](https://developer.apple.com/design/human-interface-guidelines
 | Rule taken                               | Number or example                                                                                                   | Became               |
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | -------------------- |
 | Named styles from large title to caption | 11 styles on iOS, 34/41 to 11/13. We keep 9, sized near macOS, 32/40 to 11/16                                       | R-TEXT-1 to R-TEXT-9 |
-| Tracking depends on size                 | SF is tighter as it grows to 17 pt, then changes face. Allo has one face, so it keeps tightening, to -0.014em at 32 | R-TEXT-1             |
+| Tracking depends on size                 | SF is tighter as it grows to 17 pt, then changes face. Allo has one face, so it keeps tightening, to -0.012em at 32 | R-TEXT-1             |
 | Smallest sizes                           | 11 pt on iOS, 10 on macOS. Ours is 11                                                                               | R-TEXT-9             |
 | Text enlarges to 200%                    | A 14 px row label at 28 px is not cut off                                                                           | R-TEXT-14            |
 
@@ -1237,7 +1237,7 @@ Read: [ui-cheatsheet.md](https://github.com/emilkowalski/skills/blob/main/ui-che
 | -------------------- | ------------------------------------------------------------------ | ----------- |
 | Dates after a week   | "20 Dec 2026"                                                      | R-COPY-11   |
 | Tabular numbers      | 9.80 over 12.40                                                    | R-OPTICAL-5 |
-| Tight large headings | Theirs is -0.02em, ours -0.014em at 32, on top of the optical size | R-TEXT-1    |
+| Tight large headings | Theirs is -0.02em, ours -0.012em at 32, on top of the optical size | R-TEXT-1    |
 | Line length          | 65ch                                                               | R-MEASURE-9 |
 | Real plurals         | "1 member"                                                         | R-COPY-10   |
 

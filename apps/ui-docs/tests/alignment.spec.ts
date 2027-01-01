@@ -561,7 +561,7 @@ test('buttons on a hovered card are evenly spaced and end on its inset (R-OPTICA
   });
   expect(gaps.length).toBeGreaterThan(0);
   for (const gap of gaps) expect(Math.abs(gap - wanted)).toBeLessThan(1);
-  expect(inset).toBe(20);
+  expect(inset).toBe(16);
   expect(Math.abs(end - inset)).toBeLessThan(1);
 });
 

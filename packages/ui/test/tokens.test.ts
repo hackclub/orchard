@@ -403,7 +403,7 @@ describe('spacing', () => {
       '--bar-height': 48,
       '--float-item-h': 36,
       '--float-item-px': 8,
-      '--page-narrow': 768,
+      '--page-narrow': 704,
       '--page-default': 1024,
       '--page-wide': 1344
     };
