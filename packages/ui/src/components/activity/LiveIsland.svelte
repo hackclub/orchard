@@ -944,6 +944,7 @@
     font-weight: var(--weight-medium);
   }
   .face-app--long {
+    flex-shrink: 1000;
     min-width: 5.5rem;
   }
   .face-app--success {
