@@ -179,19 +179,27 @@
     --rond: var(--rond-selected);
     z-index: 1;
     place-content: center;
+    margin: 2px 0 2px 2px;
     padding: 0 var(--space-3);
     border: 0;
-    border-radius: inherit;
+    border-radius: calc(var(--radius-switch) - 2px);
     corner-shape: inherit;
     background: none;
     color: var(--text-muted);
     font-size: var(--text-callout);
     font-weight: var(--weight-medium);
     cursor: pointer;
+    transition: box-shadow var(--spring-lift-duration) var(--spring-lift);
+  }
+  .switch button:last-of-type {
+    margin: 2px 2px 2px 0;
   }
   .switch button[aria-pressed='true'] {
     font-weight: var(--weight-semibold);
     color: var(--text-default);
+  }
+  .switch button[aria-pressed='true']:focus-visible {
+    box-shadow: var(--elev-2);
   }
   @media (hover: hover) and (pointer: fine) {
     .switch button:hover {
