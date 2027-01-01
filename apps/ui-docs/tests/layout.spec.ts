@@ -1,8 +1,13 @@
+import { resolve } from 'node:path';
 import { expect, type Page } from '@playwright/test';
 import { test } from '../e2e/helpers';
 import { COMPONENTS, PAGES, SCREENS, open, shards } from './pages';
 import { apart, placesMoved, shiftsOf, throttle, watchPlaces, watchShifts } from './shifts';
 
+const WORDMARK = resolve(
+  import.meta.dirname,
+  '../../../packages/ui/src/tokens/fonts/Plus_Jakarta_Sans/PlusJakartaSans-VariableFont_wght.woff2'
+);
 const WIDTHS = [1440, 1024, 768, 390];
 const BETWEEN = [1180, 1024, 900, 768, 375, 320];
 
@@ -477,3 +482,122 @@ for (const width of [1440, 390])
       );
     expect(await shiftsOf(page)).toEqual([]);
   });
+
+async function lateWordmark(page: Page) {
+  let release = () => {};
+  const held = new Promise<void>((done) => (release = done));
+  await page.route('**/late-wordmark.woff2', async (route) => {
+    await held;
+    await route.fulfill({ path: WORDMARK, contentType: 'font/woff2' });
+  });
+  await page.addInitScript(() => {
+    const fades: string[] = [];
+    Object.assign(window, { fades });
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (frames, timing) {
+      const list = Array.isArray(frames) ? frames : [frames ?? {}];
+      if (this.classList.contains('setup-lockup') && list.some((frame) => 'opacity' in frame))
+        fades.push(this.className);
+      return animate.call(this, frames, timing);
+    };
+    const style = document.createElement('style');
+    style.textContent = `@font-face { font-family: 'Late Wordmark'; src: url('/late-wordmark.woff2') format('woff2'); font-weight: 200 800; font-display: swap } :root { --font-setup: 'Late Wordmark' }`;
+    new MutationObserver((_, watch) => {
+      if (!document.head) return;
+      document.head.append(style);
+      watch.disconnect();
+    }).observe(document, { childList: true, subtree: true });
+  });
+  await page.clock.install();
+  await page.clock.pauseAt(Date.now() + 1000);
+  await watchShifts(page);
+  await page.goto('/components/shell/setup-scene', { waitUntil: 'commit' });
+  await expect(page.locator('html[data-ready]')).toBeAttached();
+  await page.getByRole('button', { name: 'Play again' }).scrollIntoViewIfNeeded();
+  const lockups = page.locator('main .setup-lockup');
+  const widths = () =>
+    page
+      .locator('main .setup-word')
+      .evaluateAll((all: HTMLElement[]) => all.map((el) => el.offsetWidth));
+  const fades = () => page.evaluate(() => (window as unknown as { fades: string[] }).fades);
+  const shown = async () => {
+    for (const lockup of await lockups.all()) await expect(lockup).toBeVisible();
+  };
+  const deliver = async () => {
+    release();
+    await page.evaluate(() =>
+      document.fonts.load("600 96px 'Late Wordmark'").then(() => undefined)
+    );
+    expect(await page.evaluate(() => document.fonts.check("600 96px 'Late Wordmark'"))).toBe(true);
+  };
+  const land = async () => {
+    expect(await lockups.count()).toBeGreaterThan(0);
+    for (const lockup of await lockups.all()) await expect(lockup).toBeHidden();
+    await deliver();
+    await shown();
+  };
+  return { lockups, widths, fades, land, deliver, shown };
+}
+
+test('a wordmark font that lands mid-opening never moves the page (R-LAYOUT-11)', async ({
+  page
+}) => {
+  const { widths, fades, land } = await lateWordmark(page);
+  const early = await widths();
+  await land();
+  expect((await fades()).length).toBeGreaterThan(0);
+  await page.clock.resume();
+  await expect(page.getByText('Add a passkey')).toBeVisible();
+  await page
+    .locator('main .setup-scene')
+    .evaluateAll((scenes) =>
+      Promise.all(scenes.flatMap((el) => el.getAnimations().map((animation) => animation.finished)))
+    );
+  const late = await widths();
+  expect(late.length).toBeGreaterThan(0);
+  for (const [i, width] of late.entries()) expect(width).not.toBe(early[i]);
+  expect(await shiftsOf(page)).toEqual([]);
+});
+
+test('a late wordmark font shows the lockup at once with reduced motion (R-LAYOUT-11)', async ({
+  page
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const { lockups, widths, fades, land } = await lateWordmark(page);
+  const early = await widths();
+  await land();
+  expect(await fades()).toEqual([]);
+  expect(
+    await lockups.evaluateAll(
+      (all) =>
+        all.flatMap((el) => el.getAnimations()).filter(({ playState }) => playState === 'running')
+          .length
+    )
+  ).toBe(0);
+  await page.clock.resume();
+  await expect(page.getByText('Add a passkey')).toBeVisible();
+  const late = await widths();
+  for (const [i, width] of late.entries()) expect(width).not.toBe(early[i]);
+  expect(await shiftsOf(page)).toEqual([]);
+});
+
+test('a wordmark font slower than the wait never moves the page (R-LAYOUT-11)', async ({
+  page
+}) => {
+  const { lockups, widths, deliver, shown } = await lateWordmark(page);
+  for (const lockup of await lockups.all()) await expect(lockup).toBeHidden();
+  await page.clock.runFor(3000);
+  await shown();
+  const early = await widths();
+  expect(early.length).toBeGreaterThan(0);
+  await deliver();
+  await page.clock.resume();
+  await expect(page.getByText('Add a passkey')).toBeVisible();
+  await page
+    .locator('main .setup-scene')
+    .evaluateAll((scenes) =>
+      Promise.all(scenes.flatMap((el) => el.getAnimations().map((animation) => animation.finished)))
+    );
+  expect(await widths()).toEqual(early);
+  expect(await shiftsOf(page)).toEqual([]);
+});

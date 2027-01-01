@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { motionLevel, springTiming } from '../overlays/motion.svelte';
+  import { EASE, FADE, tempo } from '../../tokens/springs';
   import type { SetupSceneProps } from './types';
 
   let { onSettled = undefined, instant = false, word = 'orchard' }: SetupSceneProps = $props();
@@ -10,6 +11,7 @@
   let crest = $state<SVGSVGElement>();
   let crestPath = $state('');
   let crestWidth = $state(0);
+  let lettered = $state(false);
   let done = false;
 
   const letters = $derived([...word]);
@@ -19,6 +21,7 @@
   const LOCKUP_CLEARANCE = 88;
   const LOCKUP_TOP = 52;
   const EASE_BAND = 'cubic-bezier(0.5, 0, 0.25, 1)';
+  const WORDMARK_WAIT = 3000;
 
   const playing = new Set<Animation>();
   let drift: Animation | undefined;
@@ -253,6 +256,44 @@
     settle();
   }
 
+  function wordmark() {
+    const [spelled] = all('.setup-word');
+    if (!spelled || !document.fonts) return;
+    const { fontStyle, fontWeight, fontSize, fontFamily } = getComputedStyle(spelled);
+    const face = (family: string) => `${fontStyle} ${fontWeight} ${fontSize} ${family}`;
+    if (document.fonts.check(face(fontFamily), word)) return;
+    let landed = false;
+    const settle = () => {
+      landed = true;
+    };
+    const load = document.fonts.load(face(fontFamily), word).then(settle, settle);
+    return Promise.race([load, pause(WORDMARK_WAIT)]).then(() => {
+      if (landed) return;
+      const here = fontFamily
+        .split(',')
+        .filter((family) => document.fonts.check(face(family), word));
+      for (const el of all('.setup-word')) el.style.fontFamily = here.join(',') || 'sans-serif';
+    });
+  }
+
+  function begin() {
+    lettered = true;
+    if (done) return;
+    overture().catch((error) => {
+      console.error('[setup] overture failed, showing the resting frame', error);
+      rest();
+      settle();
+    });
+  }
+
+  function appear() {
+    const resting = done;
+    begin();
+    if (!resting || motionLevel() !== 'full') return;
+    for (const el of all('.setup-lockup'))
+      el.animate({ opacity: [0, 1] }, { duration: FADE.in * tempo(), easing: EASE.out });
+  }
+
   export function raiseBand(fraction: number) {
     moveBand(restingBand(fraction), springTiming('smooth'));
   }
@@ -273,11 +314,11 @@
     watch.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     for (const grain of all('.setup-grain'))
       grain.animate([{ opacity: 0 }, { opacity: 0.62 }], { duration: 1200 });
-    overture().catch((error) => {
-      console.error('[setup] overture failed, showing the resting frame', error);
-      rest();
-      settle();
-    });
+    const landing = wordmark();
+    if (landing) {
+      if (instant || motionLevel() !== 'full') skip();
+      landing.then(appear);
+    } else begin();
     return () => {
       done = true;
       window.removeEventListener('resize', onResize);
@@ -291,7 +332,7 @@
 <svelte:window onpointerdown={skip} onkeydown={skip} />
 
 {#snippet lockup()}
-  <div class="setup-lockup">
+  <div class="setup-lockup" class:lettered>
     <div class="setup-mark">
       <svg viewBox="0 0 56 56">
         <path
@@ -435,6 +476,11 @@
     display: flex;
     align-items: center;
     gap: var(--space-3);
+    visibility: hidden;
+  }
+
+  .setup-lockup.lettered {
+    visibility: visible;
   }
 
   .setup-mark {
