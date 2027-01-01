@@ -143,7 +143,7 @@
   .native--mixed {
     background: var(--accent-solid);
     box-shadow:
-      inset 0 0 0 1px var(--control-edge-strong),
+      var(--ring-open),
       inset 0 1px 0 color-mix(in oklab, var(--accent-contrast) 18%, transparent);
   }
   .choice .native[aria-invalid='true']:not(:checked, .native--mixed) {

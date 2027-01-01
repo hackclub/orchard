@@ -35,4 +35,9 @@
     font-feature-settings: var(--font-features-caps);
     line-height: 1;
   }
+  :global(.ui-control) .kbd {
+    background: color-mix(in oklab, currentColor 12%, transparent);
+    box-shadow: none;
+    color: inherit;
+  }
 </style>
