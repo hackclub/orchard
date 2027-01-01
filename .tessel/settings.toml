@@ -23,6 +23,8 @@ verify = [
   "UI_DOCS_PORT=${TESSEL_PORT:-5180} PW_CHROMIUM_PATH=${PW_CHROMIUM_PATH:-$(command -v chromium || true)} pnpm --filter ui-docs test:contrast --shard=2/2",
   "pnpm --filter frontend check:types",
   "pnpm --filter frontend test",
-  "LOOK_PORT=${TESSEL_PORT:-3100} PW_CHROMIUM_PATH=${PW_CHROMIUM_PATH:-$(command -v chromium || true)} pnpm --filter frontend test:look"
+  "LOOK_PORT=${TESSEL_PORT:-3100} PW_CHROMIUM_PATH=${PW_CHROMIUM_PATH:-$(command -v chromium || true)} pnpm --filter frontend test:look",
+  "node --test apps/frontend/tests/look/parity/compare.test.ts",
+  "PW_CHROMIUM_PATH=${PW_CHROMIUM_PATH:-$(command -v chromium || true)} node apps/frontend/tests/look/parity/check.mjs"
 ]
 look = "node scripts/look/index.mjs"
