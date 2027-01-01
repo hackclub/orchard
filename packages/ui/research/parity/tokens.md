@@ -18,7 +18,7 @@ Main is Orchard's look at commit 627b43560, the default token set. Each line is 
 
 `fix: reason` is main's value changed by the least that passes a check, with the ratio main's value measured and the ground it was on.
 
-Type, depth and spacing have no line here: they are main's. The light solid fills (`--accent-solid`, `--red-solid` and the rest) are fitted to 4.5:1 under white as on main, and dark keeps 7:1. In light, code keeps main's five hues; in dark it keeps the redesign's two.
+Type, depth and spacing have no line here: they are main's. The light solid fills (`--accent-solid`, `--red-solid` and the rest) are fitted to 4.5:1 under white as on main. In dark the four status solids (`--red-solid`, `--amber-solid`, `--green-solid`, `--blue-solid`) keep the redesign's 7:1 under white; `--neutral-solid` is 4.5:1 and `--accent-solid` keeps its theme's value (Classic `#d7374f`, 4.6:1). In light, code keeps main's five hues; in dark it keeps the redesign's two, one line each below. A dark line is resolved from `:root` and `:root.dark` only, not the high-contrast rules.
 
 - `--focus-ring`: main `color-mix(in oklab, #d53044 24%, transparent)`, now `color-mix(in oklab, #241d1e 56%, #ffffff)`, keep 2
 - `--focus-ring-color`: main `#d53044`, now `color-mix(in oklab, #241d1e 56%, #ffffff)`, keep 2
@@ -168,7 +168,6 @@ Type, depth and spacing have no line here: they are main's. The light solid fill
 - `--nav-active-bg` (dark): main `#2a2a2b`, now `color-mix(in oklab, #ededef 12%, transparent)`, keep 8
 - `--nav-active-shadow` (dark): main `inset 0 0 0 0.5px #242427`, now `none`, keep 8
 - `--border-strong` (dark): main `#313133`, now `#404041`, keep 8
-- `--shadow-raised` (dark): main `0 0 0 1px #242427, 0 1px 2px rgb(0 0 0 / 0.3)`, now `0 0 0 1px color-mix(in oklab, #9e9e9f 50%, #7b7b7c), 0 1px 2px rgb(0 0 0 / 0.3)`, keep 8
 - `--console-bg` (dark): main `color-mix(in srgb, #121214 93%, #ededef)`, now `#0a0a0b`, keep 8
 - `--neutral-1` (dark): main `#231819`, now `#0e0e0f`, keep 8
 - `--neutral-2` (dark): main `#2a1d1e`, now `#242425`, keep 8
@@ -249,3 +248,17 @@ Type, depth and spacing have no line here: they are main's. The light solid fill
 - `--blue-10` (dark): main `#e7ecf2`, now `#e7ecf1`, keep 8
 - `--blue-solid` (dark): main `#2576d4`, now `#1058a6`, keep 8
 - `--blue-solid-hover` (dark): main `#1268c5`, now `#004b95`, keep 8
+- `--focus-ring` (dark): main `color-mix(in oklab, #e5455a 24%, transparent)`, now `color-mix(in oklab, #ededef 52%, #121214)`, keep 8
+- `--material-glass-bg` (dark): main `color-mix(in oklab, #1d1d1f 78%, transparent)`, now `color-mix(in oklab, #1d1d1f 82%, transparent)`, keep 8
+- `--syntax-keyword` (dark): main `color-mix(in oklab, #a78bfa 78%, #ededef)`, now `color-mix(in oklab, #a3c0e6 80%, #ededef)`, keep 8
+- `--syntax-string` (dark): main `color-mix(in oklab, #34d399 78%, #ededef)`, now `color-mix(in oklab, #76d3b1 80%, #ededef)`, keep 8
+- `--syntax-number` (dark): main `color-mix(in oklab, #fbbf24 78%, #ededef)`, now `color-mix(in oklab, #76d3b1 80%, #ededef)`, keep 8
+- `--syntax-literal` (dark): main `color-mix(in oklab, #f472b6 78%, #ededef)`, now `color-mix(in oklab, #76d3b1 80%, #ededef)`, keep 8
+- `--syntax-key` (dark): main `color-mix(in oklab, #60a5fa 78%, #ededef)`, now `color-mix(in oklab, #a3c0e6 80%, #ededef)`, keep 8
+- `--syntax-tag` (dark): main `color-mix(in oklab, #60a5fa 78%, #ededef)`, now `color-mix(in oklab, #a3c0e6 80%, #ededef)`, keep 8
+- `--console-dim` (dark): main `#b8b9c0`, now `color-mix(in oklab, #b8b9c0 88%, #ededef)`, keep 8
+- `--syntax-comment` (dark): main `#9e9e9f`, now `color-mix(in oklab, #b8b9c0 88%, #ededef)`, keep 8
+- `--syntax-punct` (dark): main `#b8b9c0`, now `color-mix(in oklab, #b8b9c0 88%, #ededef)`, keep 8
+- `--skullet-base` (dark): main `color-mix(in srgb, #ededef 9%, transparent)`, now `color-mix(in oklab, #ededef 9%, transparent)`, keep 8
+- `--skullet-highlight` (dark): main `color-mix(in srgb, #ededef 4%, transparent)`, now `color-mix(in oklab, #ededef 6%, transparent)`, keep 8
+- `--color-edge-strong` (dark): main `#313133`, now `#404041`, keep 8

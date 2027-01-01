@@ -324,7 +324,7 @@ Worked examples for R-CURVE-10 and R-CURVE-11:
 | R-MEASURE-5  | Sidebar                      | 256 wide, 8 padding, so rows are 240. Collapsed 52, which is a 36 row plus 8 on each side                                                                                                                                                                                                                                                               |
 | R-MEASURE-6  | Top bar                      | 48 high, 32 px controls, 8 between them                                                                                                                                                                                                                                                                                                                 |
 | R-MEASURE-7  | Page gutter                  | 16 from 390, 24 from 768, 32 from 1280                                                                                                                                                                                                                                                                                                                  |
-| R-MEASURE-8  | Content width                | App screens use one grid up to 1344 (R-COMPOSE-1), and 704 for a form on its own (R-COMPOSE-4). Reading pages keep 704 (`--page-narrow`, 768 in the docs app's own column), 1024 (`--page-default`) and 1344 (`--page-wide`) from `Page`                                                                                                                |
+| R-MEASURE-8  | Content width                | App screens use one grid up to 1344 (R-COMPOSE-1), and 768 for a form on its own (R-COMPOSE-4). Reading pages keep 704 (`--page-narrow`, 768 in the docs app's own column), 1024 (`--page-default`) and 1344 (`--page-wide`) from `Page`                                                                                                                |
 | R-MEASURE-9  | Line length                  | At most 65ch for running text                                                                                                                                                                                                                                                                                                                           |
 | R-MEASURE-10 | Card grid                    | Columns of at least 240 with 16 between, filling the row, only for up to 8 units with a picture or a chart, such as the Cards view of Your apps. Every other row of cards uses a split from R-COMPOSE-2                                                                                                                                                 |
 | R-MEASURE-11 | Icon                         | 1.15 times the text beside it, to the nearest even pixel: 12 with micro, 14 with footnote and callout, 16 with body, 18 with headline, 20, 24 and 28 with the titles. Alone in a box, 12 in 20, 16 in 28 and in controls, 20 in 40 and 44, 24 in 48, at stroke 2. Stroke 2 beside 450, 2.25 beside 550, 2.5 beside 650, on the 24 grid. Drawn by `Icon` |
@@ -362,14 +362,14 @@ To check these, turn on the reticle with ⌥⇧G or the button in the docs top b
 | ------------ | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | R-OPTICAL-1  | An icon lines up with the capitals, not the line box          | Center a 16 px icon on the cap height of a 14 px label. Correct by up to 1 px, measured on a screenshot at 200%                      |
 | R-OPTICAL-2  | An icon-only button hangs so its glyph meets the text edge    | Margin of (button - icon) / 2: -8 for 16 in 32, -6 for 16 in 28, -10 for 20 in 40. Only without a resting fill                       |
-| R-OPTICAL-3  | A borderless text button hangs by its padding                 | -12 at 32 px, so "Back" starts where the title starts                                                                                |
+| R-OPTICAL-3  | A borderless text button hangs by its padding                 | -13 at 32 px, so "Back" starts where the title starts                                                                                |
 | R-OPTICAL-4  | Title, text and list text share one left edge                 | In a card the header, every row's text and the footer start at 16. A status line starts where its title starts, dot included         |
 | R-OPTICAL-5  | Numbers that change or are compared are tabular               | `tabular-nums` and right-aligned: 9.80, 12.40, 108.00                                                                                |
-| R-OPTICAL-6  | The side with an icon gets less padding                       | A 32 px button with a leading icon: 8 left, 12 right                                                                                 |
+| R-OPTICAL-6  | The side with an icon gets less padding                       | A 32 px button with a leading icon: 10 left, 13 right                                                                                |
 | R-OPTICAL-7  | Lopsided glyphs move toward their weight                      | A play triangle of 16 px sits 1 px to the right in a circle                                                                          |
 | R-OPTICAL-8  | With two lines, the icon belongs to the first                 | A 16 px icon beside 14/20 text starts 2 px down, not at the middle of the block                                                      |
 | R-OPTICAL-9  | A dot beside text is centered on the x-height                 | 8 px in a 12 px box, 4 px from the label. The live ring fills the same 12 px box, so nothing moves or hangs out when a deploy starts |
-| R-OPTICAL-10 | A title and its status are one block                          | 17/24 over 13/20 is 44, the height of the tile, so the block and the tile share a center line                                        |
+| R-OPTICAL-10 | A title and its status are one block                          | 17/22 over 13/18 is 40, 4 under the 44 px tile, so the block is centered on the tile and they share a center line                    |
 | R-OPTICAL-11 | Everything in one row shares a control size and a center line | Chevron, buttons and menu are 32 px boxes. The first starts and the last ends 12 px from the edge                                    |
 
 # Part 2. The rest
@@ -387,7 +387,7 @@ How a screen is put together. Tokens and components make the parts; these rules 
 | R-COMPOSE-3 | The grid follows its own box | `Grid` reads its width, not the window's. From 960: the spans as written. 720 to 959: 12 columns, `md` may change a span. 480 to 719: 6 columns, a span of 3, 4 or 6 takes half and the rest a full row. Under 480: one column |
 | R-COMPOSE-4 | Forms keep a measure         | `PageLayout width="form"`: 768 for a form or running text on its own                                                                                                                                                           |
 | R-COMPOSE-5 | Data first                   | The first row, chart or value starts at most 160 from the top of the app, or 200 with a second row of tabs. Title and actions share one row of 32, then tabs. No card around a title                                           |
-| R-COMPOSE-6 | One title size               | 24/32 on every app screen, from `PageHeader`. 32 is kept for the hero value                                                                                                                                                    |
+| R-COMPOSE-6 | One title size               | 24/30 on every app screen, from `PageHeader`. 32 is kept for the hero value                                                                                                                                                    |
 
 At 1440 with the sidebar open the content is 1120 wide and a column is 79. An 8+4 split is 741 and 363.
 
@@ -395,10 +395,10 @@ At 1440 with the sidebar open the content is 1120 wide and a column is 79. An 8+
 
 | Id           | Rule                       | Number or example                                                                                                                                                                                                                                                |
 | ------------ | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| R-COMPOSE-7  | One hero                   | Exactly one per screen: a 32/40 value with its chart (`StatGroup size="hero"`), the main list, or the chosen item beside its list. It takes 7 or more columns and comes first in reading order. Settings and forms have none                                     |
+| R-COMPOSE-7  | One hero                   | Exactly one per screen: a 32/38 value with its chart (`StatGroup size="hero"`), the main list, or the chosen item beside its list. It takes 7 or more columns and comes first in reading order. Settings and forms have none                                     |
 | R-COMPOSE-8  | A failure comes first      | When something is failing, its alert or its log takes the first row, above the hero                                                                                                                                                                              |
 | R-COMPOSE-9  | A value outranks its label | The value is larger or heavier than its label. The unit is 13 or smaller and muted: "214" at 20 semibold, "/s" at 13 muted                                                                                                                                       |
-| R-COMPOSE-10 | One lead per group         | In a card with several values one leads at 20/28 and at most two support it at 13/20, muted, each with its meter or line: three values in all. A fourth value becomes a table or one chart with a legend. The lead is never repeated among the supporting values |
+| R-COMPOSE-10 | One lead per group         | In a card with several values one leads at 20/26 and at most two support it at 13/18, muted, each with its meter or line: three values in all. A fourth value becomes a table or one chart with a legend. The lead is never repeated among the supporting values |
 | R-COMPOSE-11 | Secondary data is muted    | Ages, ids, units, counts and healthy states use `--text-muted` at regular weight. Names are medium. Only what is wrong takes a status hue                                                                                                                        |
 | R-COMPOSE-12 | A fact appears once        | One place, one unit. "52% of 4 GB", never "2.1 GB, 52%, 4 GB". A count that repeats the length of the list under it goes                                                                                                                                         |
 
@@ -726,7 +726,7 @@ The aura behind a project is the one gradient behind content. The wheel and chip
 | -------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | R-CODE-1 | Main's hues in light, and the rest is text color  | Light: violet keywords, green strings, amber numbers, pink literals, blue keys and tags, each `--syntax-mix` (62%) hue and the rest `--console-text`; green is 53% and amber 48% to reach 4.5:1 on every line tint. Dark keeps two hues: blue and green at 80% status color |
 | R-CODE-2 | Every syntax color is readable on every line tint | 4.5:1 at least, on the code background and on all 5 tints, in light, dark and high contrast. Tested in `contrast.test.ts`                                                                                                                                                   |
-| R-CODE-3 | Code is one size everywhere                       | 13/20 in JetBrains Mono, `--code-size` and `--code-line`, in code blocks and in logs                                                                                                                                                                                        |
+| R-CODE-3 | Code is one size everywhere                       | 12/20 in JetBrains Mono, `--code-size` and `--code-line`, in code blocks and in logs                                                                                                                                                                                        |
 | R-CODE-4 | The header is a tint with no divider              | 36 high: a 28 px button with 4 px around it. Background `--console-quiet`, ink at 4%                                                                                                                                                                                        |
 | R-CODE-5 | The title and the code start on one line          | The ink of the file icon is within 1 px of the first character                                                                                                                                                                                                              |
 | R-CODE-6 | An edge fades only when there is more past it     | 32 px on the sides, 16 px at the top and bottom. Code that fits has no fade                                                                                                                                                                                                 |
@@ -836,7 +836,7 @@ Read: [Typography](https://developer.apple.com/design/human-interface-guidelines
 
 | Rule taken                               | Number or example                                                                                                   | Became               |
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | -------------------- |
-| Named styles from large title to caption | 11 styles on iOS, 34/41 to 11/13. We keep 9, sized near macOS, 32/40 to 11/16                                       | R-TEXT-1 to R-TEXT-9 |
+| Named styles from large title to caption | 11 styles on iOS, 34/41 to 11/13. We keep 9, sized near macOS, 32/38 to 11/14                                       | R-TEXT-1 to R-TEXT-9 |
 | Tracking depends on size                 | SF is tighter as it grows to 17 pt, then changes face. Allo has one face, so it keeps tightening, to -0.012em at 32 | R-TEXT-1             |
 | Smallest sizes                           | 11 pt on iOS, 10 on macOS. Ours is 11                                                                               | R-TEXT-9             |
 | Text enlarges to 200%                    | A 14 px row label at 28 px is not cut off                                                                           | R-TEXT-14            |
@@ -1035,12 +1035,12 @@ Read: [beUI](https://beui.dev), [our note](docs/research/beui.md).
 
 Read: [Board UI](https://www.boardui.com), [our note](docs/research/boardui.md).
 
-| Rule taken                                   | Number or example                    | Became               |
-| -------------------------------------------- | ------------------------------------ | -------------------- |
-| One text style, one token                    | Size, line, tracking, weight         | R-TEXT-1 to R-TEXT-9 |
-| Icon size follows control size               | 16 in 32, 20 in 40                   | R-MEASURE-11         |
-| Smallest text gets a little tracking         | Theirs is 0.2 px at 11, ours +0.01em | R-TEXT-9             |
-| Token pages show light and dark side by side | 2 columns of values                  | R-DOCS-4             |
+| Rule taken                                   | Number or example                          | Became               |
+| -------------------------------------------- | ------------------------------------------ | -------------------- |
+| One text style, one token                    | Size, line, tracking, weight               | R-TEXT-1 to R-TEXT-9 |
+| Icon size follows control size               | 16 in 32, 20 in 40                         | R-MEASURE-11         |
+| Smallest text gets a little tracking         | Theirs is 0.2 px at 11, ours 0, as on main | R-TEXT-9             |
+| Token pages show light and dark side by side | 2 columns of values                        | R-DOCS-4             |
 
 ### bencho.dev
 
