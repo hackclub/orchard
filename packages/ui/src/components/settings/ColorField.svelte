@@ -179,8 +179,10 @@
     background-color: var(--bg-surface);
     color: var(--text-default);
   }
-  .hex--invalid {
+  .hex--invalid:not(:focus-visible) {
     border-color: var(--status-error);
+  }
+  .hex--invalid {
     color: var(--status-error);
   }
   .root--disabled :is(.label, .desc, .hex) {

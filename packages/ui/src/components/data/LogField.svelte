@@ -29,9 +29,9 @@
     }}
   />
   <span class="count" class:count--hidden={tight && !active} role="status"
-    >{#if active}{panel.shown.toLocaleString()} of {total}{:else}{total}{' '}{panel.total === 1
-        ? 'line'
-        : 'lines'}{/if}</span
+    >{#if active}{panel.shown.toLocaleString()}<span class:sr-only={tight}>
+        of {total}</span
+      >{:else}{total}{' '}{panel.total === 1 ? 'line' : 'lines'}{/if}</span
   >
 </div>
 
@@ -82,8 +82,9 @@
     }
   }
   .count {
+    position: relative;
     flex-shrink: 0;
-    padding: 0 var(--space-1);
+    padding: 0 0.375rem;
     border-radius: var(--radius-pill);
     corner-shape: var(--corner-capsule);
     background: color-mix(in oklab, var(--ink) 5%, transparent);
@@ -91,6 +92,14 @@
     line-height: var(--space-5);
     font-variant-numeric: tabular-nums;
     --rond: var(--rond-data);
+    white-space: nowrap;
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
     white-space: nowrap;
   }
   .count--hidden {

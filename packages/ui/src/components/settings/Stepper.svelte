@@ -260,7 +260,7 @@
   .stepper:has(:global([aria-invalid='true'])) {
     box-shadow: inset 0 0 0 1px var(--status-error);
   }
-  .stepper:has(:global([aria-invalid='true']:focus-visible)) {
+  .stepper:has(:global([aria-invalid='true'])):has(:focus-visible) {
     box-shadow: none;
   }
   .suffix {

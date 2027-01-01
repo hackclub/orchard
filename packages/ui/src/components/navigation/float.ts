@@ -112,12 +112,22 @@ export function flyout(getAnchor: () => HTMLElement | null | undefined, options:
       if (el.matches(':popover-open')) el.hidePopover();
     };
 
+    const onPress = (event: MouseEvent) => {
+      if (event.defaultPrevented) return;
+      event.preventDefault();
+      el.togglePopover();
+      if (el.matches(':popover-open')) follow();
+    };
+    const opener = getAnchor();
+
+    opener?.addEventListener('click', onPress as EventListener);
     el.addEventListener('toggle', onToggle);
     el.addEventListener('keydown', onKeydown);
     el.addEventListener('click', onClick);
     el.addEventListener('focusout', onFocusout);
     return () => {
       stop?.();
+      opener?.removeEventListener('click', onPress as EventListener);
       el.removeEventListener('toggle', onToggle);
       el.removeEventListener('keydown', onKeydown);
       el.removeEventListener('click', onClick);

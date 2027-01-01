@@ -174,6 +174,7 @@
   .poster-tile {
     display: grid;
     width: calc(var(--col) * 0.618);
+    grid-template-rows: minmax(0, 1fr);
     aspect-ratio: 1;
     place-items: center;
     overflow: hidden;

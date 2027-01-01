@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { Breadcrumbs, Button, NavItem, TopBar } from '@orchardlabs/ui';
+  import { Breadcrumbs, IconButton, NavItem, TopBar } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
-  import { LayoutGrid } from 'lucide-svelte';
+  import { LayoutGrid, Share2 } from 'lucide-svelte';
 
   const props = [
     { name: 'org', type: '{ name, avatar? }', description: 'The organization people are in.' },
@@ -69,7 +69,7 @@
         ><Breadcrumbs
           label="Top bar example"
           crumbs={[{ label: 'North Pier', href: '#pier' }, { label: 'storefront' }]}
-        />{#snippet actions()}<Button variant="ghost">Share</Button>{/snippet}</TopBar
+        />{#snippet actions()}<IconButton icon={Share2} label="Share" />{/snippet}</TopBar
       >
     </State>
     <State label="Attached to the window" align="fill">

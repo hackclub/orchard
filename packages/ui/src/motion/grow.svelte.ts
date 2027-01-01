@@ -46,7 +46,7 @@ export function growOrigin(
 ): Point {
   const own = { x: panel.width / 2, y: panel.height / 2 };
   if (!trigger || !(trigger.width > 0) || !(trigger.height > 0)) return own;
-  if (screen && !onScreen(trigger, screen)) return own;
+  if (screen && !NEAREST[kind] && !onScreen(trigger, screen)) return own;
   const from = centre(trigger);
   let x = from.x - panel.left;
   let y = from.y - panel.top;
@@ -85,6 +85,7 @@ export function grow(options: GrowOptions) {
     const side = untrack(() => options.edge?.());
     if (side) el.dataset.growEdge = side;
     let shown = false;
+    let unseen = false;
     let run = 0;
 
     const place = () => {
@@ -99,15 +100,25 @@ export function grow(options: GrowOptions) {
         viewport()
       );
       const above = origin.y > panel.height / 2 ? '1' : '-1';
-      if (el.style.getPropertyValue('--grow-side') !== above)
-        el.style.setProperty('--grow-side', above);
+      const turned = el.style.getPropertyValue('--grow-side') !== above;
+      if (turned) el.style.setProperty('--grow-side', above);
       const next = `${origin.x.toFixed(1)}px ${origin.y.toFixed(1)}px`;
       if (el.style.transformOrigin !== next) el.style.transformOrigin = next;
+      return turned;
+    };
+
+    const restart = () => {
+      const { transition } = el.style;
+      el.style.transition = 'none';
+      delete el.dataset.open;
+      void el.offsetWidth;
+      el.style.transition = transition;
+      el.dataset.open = '';
     };
 
     const moved = new MutationObserver(() => {
       if (!shown) return;
-      place();
+      if (place() && unseen) untrack(restart);
       moved.takeRecords();
     });
     moved.observe(el, { attributes: true, attributeFilter: ['style', 'class'] });
@@ -138,6 +149,8 @@ export function grow(options: GrowOptions) {
           el.dataset.open = '';
           place();
           carryOn(el, speeds, spring);
+          unseen = !speeds.size;
+          requestAnimationFrame(() => requestAnimationFrame(() => (unseen = false)));
           return;
         }
         place();

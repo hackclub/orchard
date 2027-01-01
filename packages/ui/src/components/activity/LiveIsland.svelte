@@ -444,8 +444,10 @@
 {/snippet}
 
 {#snippet saying(a: LiveActivity)}
-  <span class="face-app face-app--{a.status}" {@attach tip(() => headline(a, labels))}
-    >{headline(a, labels)}</span
+  <span
+    class="face-app face-app--{a.status}"
+    class:face-app--long={headline(a, labels).length > 14}
+    {@attach tip(() => headline(a, labels))}>{headline(a, labels)}</span
   >
   {#if a.status === 'running' && a.phase}
     <span class="cell face-step"
@@ -936,9 +938,13 @@
     margin-block: -0.3em;
   }
   .face-app {
+    flex-shrink: 3;
     min-width: 0;
     font-size: var(--text-callout);
     font-weight: var(--weight-medium);
+  }
+  .face-app--long {
+    min-width: 5.5rem;
   }
   .face-app--success {
     color: var(--island-ok);
@@ -948,7 +954,6 @@
     font-weight: var(--weight-semibold);
   }
   .face-step {
-    flex-shrink: 0;
     max-width: min(9rem, calc(100% - 0.375rem));
   }
   .face-phase {
@@ -967,6 +972,7 @@
     pointer-events: none;
   }
   .sheet {
+    container: island-sheet / inline-size;
     position: absolute;
     top: 0;
     left: 0;
@@ -1031,6 +1037,22 @@
   }
   .sheet-state > .cell--end {
     flex: 1;
+  }
+  @container island-sheet (max-width: 20rem) {
+    .sheet-head {
+      flex-wrap: wrap;
+      row-gap: var(--space-3);
+    }
+    .sheet-names {
+      flex: 1 1 8rem;
+    }
+    .sheet-state {
+      flex-basis: 100%;
+      max-width: none;
+    }
+    .sheet-state > .cell--end {
+      justify-items: start;
+    }
   }
   .sheet-word--success {
     color: var(--island-ok);
@@ -1108,9 +1130,9 @@
   }
   .bud-more {
     position: absolute;
-    right: -0.625rem;
+    right: -0.75rem;
     bottom: -0.5rem;
-    width: 1.25rem;
+    min-width: 1.5rem;
     height: 1.25rem;
     border-radius: var(--radius-pill);
     background: var(--island-fg);

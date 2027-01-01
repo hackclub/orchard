@@ -397,4 +397,9 @@
       height: var(--lh-callout);
     }
   }
+  @container (width < 17rem) {
+    .tile {
+      display: none;
+    }
+  }
 </style>

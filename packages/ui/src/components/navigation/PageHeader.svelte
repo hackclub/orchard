@@ -103,15 +103,12 @@
 
 <style>
   .ph {
+    container: page-header / inline-size;
     display: flex;
     flex-direction: column;
     gap: var(--gap-hint);
     width: 100%;
     min-width: 0;
-  }
-  .ph--collapse,
-  .ph--wrap {
-    container: page-header / inline-size;
   }
   .ph--wrap {
     display: grid;
@@ -199,6 +196,17 @@
     line-height: var(--lh-title-1);
     white-space: nowrap;
   }
+  @container page-header (max-width: 22rem) {
+    .row {
+      flex-wrap: wrap;
+    }
+    .title {
+      flex: 1 1 6rem;
+    }
+    .spacer {
+      display: none;
+    }
+  }
   .title--mono {
     font-feature-settings: var(--font-features-ident);
     --rond: var(--rond-ident);
@@ -272,10 +280,13 @@
       color: var(--material-text);
       opacity: 0;
       scale: calc(1 - 0.1 * var(--motion-move));
+      translate: 0 calc(-1 * var(--grow-drop) * var(--motion-move));
       transform-origin: top right;
       transition:
         opacity var(--fade-out) var(--curve-in),
         scale calc(var(--spring-snap-exit-duration) * var(--motion-move)) var(--spring-snap-exit),
+        translate calc(var(--spring-snap-exit-duration) * var(--motion-move))
+          var(--spring-snap-exit),
         display var(--spring-snap-exit-duration) allow-discrete,
         overlay var(--spring-snap-exit-duration) allow-discrete;
     }
@@ -283,9 +294,11 @@
       display: flex;
       opacity: 1;
       scale: 1;
+      translate: 0 0;
       transition:
         opacity var(--fade-in) var(--curve-out),
-        scale calc(var(--spring-snap-duration) * var(--motion-move)) var(--spring-snap);
+        scale calc(var(--spring-snap-duration) * var(--motion-move)) var(--spring-snap),
+        translate calc(var(--spring-snap-duration) * var(--motion-move)) var(--spring-snap);
     }
     .actions[popover][data-side='top'] {
       transform-origin: bottom right;
@@ -295,6 +308,7 @@
     .actions[popover]:popover-open {
       opacity: 0;
       scale: calc(1 - 0.1 * var(--motion-move));
+      translate: 0 calc(-1 * var(--grow-drop) * var(--motion-move));
     }
   }
   .description {

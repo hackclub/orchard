@@ -4,7 +4,7 @@ const PSEUDO: [RegExp, string][] = [
   [/:focus-visible/g, '.show-focus'],
   [/:focus-within/g, '.show-focus-within'],
   [/:focus(?![\w-])/g, '.show-focus'],
-  [/:hover/g, '.show-hover']
+  [/:hover/g, '.show-hover:not(:focus-visible, :has(:focus-visible))']
 ];
 
 let sheet: CSSStyleSheet | undefined;

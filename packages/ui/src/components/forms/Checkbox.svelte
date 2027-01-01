@@ -149,6 +149,12 @@
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
   }
+  .choice .native:focus-visible {
+    box-shadow: none;
+  }
+  .choice .native:focus-visible:not(:checked, .native--mixed) {
+    outline-offset: 0;
+  }
   .native:disabled {
     opacity: var(--opacity-disabled);
   }

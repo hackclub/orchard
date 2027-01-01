@@ -27,6 +27,7 @@
 </script>
 
 <div
+  data-stage
   class="w-full overflow-clip rounded-card shadow-(--elev-1) max-sm:[--page-gutter:var(--space-6)]"
 >
   <SettingsShell {groups} activeId="general" label="Settings">

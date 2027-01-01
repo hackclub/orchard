@@ -130,17 +130,10 @@
     content: '';
     position: absolute;
     top: 0;
-    right: 0;
+    right: var(--space-5);
     left: 3.75rem;
     height: 1px;
     background: var(--border-default);
-    transition: opacity var(--fade-out) var(--curve-out);
-  }
-  @media (hover: hover) and (pointer: fine) {
-    li:hover::before,
-    li:hover + li::before {
-      opacity: 0;
-    }
   }
   .app {
     display: grid;

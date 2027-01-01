@@ -191,7 +191,7 @@
           bind:value={port}
           aria-invalid={portInvalid || undefined}
           inputmode="numeric"
-          class="w-full rounded-control-lg border border-edge bg-(--control-fill) px-4 py-2 text-fg aria-invalid:border-error"
+          class="w-full rounded-control-lg border border-edge bg-(--control-fill) px-4 py-2 text-fg aria-invalid:border-error focus-visible:border-transparent!"
         />
       </Field>
     </State>

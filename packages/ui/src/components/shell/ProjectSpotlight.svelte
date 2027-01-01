@@ -825,7 +825,7 @@
   .shelf--banner .dots {
     grid-column: 1 / -1;
     grid-row: 3;
-    margin-block: var(--space-2) calc(var(--space-2) * -1);
+    margin-block: var(--space-2) 0;
   }
   .pip {
     flex-shrink: 0;
@@ -952,6 +952,9 @@
     }
     .copy--banner {
       grid-column: 1 / -1;
+    }
+    .tools {
+      margin-inline-start: var(--space-1);
     }
     .side {
       grid-column: 1 / -1;

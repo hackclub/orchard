@@ -392,9 +392,7 @@
     <span class="flex shrink-0"><Avatar user={{ name: title, imageUrl: image }} size={32} /></span>
     <span class="flex min-w-0 flex-col">
       <span class="truncate text-body font-medium text-fg" {@attach tip(() => title)}>{title}</span>
-      <span class="truncate text-callout text-muted" data-truncates {@attach tip(() => detail)}
-        >{detail}</span
-      >
+      <span class="text-callout text-muted wrap-anywhere">{detail}</span>
       {#if more}<span class="flex min-w-0 @[30rem]:hidden">{@render more()}</span>{/if}
     </span>
   </span>

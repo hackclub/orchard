@@ -408,7 +408,7 @@
     border-radius: calc(var(--radius-inner, var(--radius-data)) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-raised);
-    padding-block: var(--space-1);
+    padding-top: var(--space-1);
   }
   .sheet--stack {
     container-type: inline-size;
@@ -582,7 +582,7 @@
     display: flex;
     align-items: center;
     gap: var(--gap-hint);
-    padding: var(--space-2);
+    padding: var(--space-2) var(--space-2) var(--space-1);
   }
   .confirm {
     display: flex;

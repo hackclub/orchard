@@ -273,6 +273,9 @@
     text-align: center;
     overflow-wrap: anywhere;
   }
+  .command {
+    container-type: inline-size;
+  }
   .foot {
     display: flex;
     align-items: center;
@@ -288,6 +291,12 @@
   }
   .hint--end {
     margin-left: auto;
+  }
+  @container (width < 20rem) {
+    .hint--end,
+    .item-hint {
+      display: none;
+    }
   }
   .hint-text {
     color: var(--material-text-muted, var(--text-muted));

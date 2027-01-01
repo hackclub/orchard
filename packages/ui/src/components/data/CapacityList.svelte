@@ -111,11 +111,12 @@
     position: relative;
     display: flex;
     align-items: baseline;
-    gap: var(--gap-row);
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--gap-row);
     min-width: 0;
   }
   .name {
-    flex: 1;
+    flex: 1 1 8rem;
     min-width: 0;
     overflow-x: clip;
     color: var(--text-default);

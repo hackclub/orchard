@@ -163,7 +163,7 @@
     position: relative;
     height: 8rem;
     margin-bottom: var(--gap-group);
-    border-bottom: 1px solid var(--border-strong);
+    border-bottom: 1px solid var(--border-default);
   }
   svg {
     position: absolute;

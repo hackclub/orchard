@@ -115,6 +115,9 @@
     gap: var(--gap-control);
     min-width: 0;
   }
+  .cell > :global(.anchor) {
+    flex-shrink: 0;
+  }
   .cell :global(button) {
     margin-inline-end: calc((1rem - var(--control-sm)) / 2);
   }

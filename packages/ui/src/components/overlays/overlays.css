@@ -658,7 +658,7 @@ html.reduce-transparency:not(.contrast-high) :is(.ui-grow, .ui-list, .ui-plate)[
   justify-content: center;
   min-width: 1rem;
   height: 1rem;
-  padding: 0 var(--space-1);
+  padding: 0 calc(var(--space-1) * 1.5);
   border-radius: var(--radius-mark-sm);
   corner-shape: var(--corner-capsule);
   background: color-mix(in oklab, var(--ink) calc(var(--wash-hover) * 100%), transparent);

@@ -811,6 +811,7 @@
   style:left={inline ? undefined : `calc(50% + ${offsetLeft / 2}px)`}
   style:height={inline ? `${open ? sheetH : PILL}px` : undefined}
   style:--card-w="{cardW}px"
+  class:tight={headMax < 168}
   style:--head-max="{headMax}px"
   style:--sheet-max={inline ? undefined : `${sheetMax}px`}
 >
@@ -1175,9 +1176,13 @@
   .head-text {
     display: flex;
     flex: 1;
+    flex-wrap: wrap;
     align-items: baseline;
-    gap: 0.375rem;
+    gap: var(--space-4) 0.375rem;
     min-width: 0;
+    height: 1cap;
+    overflow: clip;
+    overflow-clip-margin: 0.3em;
     padding-inline-end: 0.125rem;
   }
   .head-title {
@@ -1192,16 +1197,22 @@
     font-weight: var(--weight-regular);
   }
   .head-sub {
+    flex: 1 1 7rem;
+    max-width: max-content;
     min-width: 0;
     color: var(--text-muted);
   }
   .head-title:has(~ .head-sub--phase) {
-    flex-shrink: 1;
+    flex: 1 1 6rem;
+    max-width: max-content;
     min-width: 0;
   }
   .head-sub--phase {
-    flex-shrink: 0;
+    flex: 0 0 auto;
     max-width: min(9rem, calc(100% - 0.375rem));
+  }
+  .tight .head-clock {
+    display: none;
   }
   .head-clock {
     flex-shrink: 0;
@@ -1299,9 +1310,13 @@
   .who {
     display: flex;
     flex: 1;
+    flex-wrap: wrap;
     align-items: baseline;
-    gap: 0.375rem;
+    gap: var(--space-4) 0.375rem;
     min-width: 0;
+    height: 1cap;
+    overflow: clip;
+    overflow-clip-margin: 0.3em;
   }
   .live-title {
     flex: 0 1 auto;
@@ -1310,7 +1325,8 @@
     font-weight: var(--weight-medium);
   }
   .context {
-    flex: 0 1000 auto;
+    flex: 1 1 4rem;
+    max-width: max-content;
     min-width: 0;
     color: var(--text-faint);
     font-size: var(--text-caption);

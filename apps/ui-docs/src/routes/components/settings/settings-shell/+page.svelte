@@ -52,6 +52,7 @@
   <StateGrid columns={1}>
     <State align="fill" label="Default"
       ><div
+        data-stage
         class="overflow-clip rounded-card shadow-(--elev-1) max-sm:[--page-gutter:var(--space-6)]"
       >
         <SettingsShell {groups} activeId="general" label="Organization settings"
@@ -70,6 +71,7 @@
     >
     <State align="fill" label="Long page, with trail and footer"
       ><div
+        data-stage
         class="overflow-clip rounded-card shadow-(--elev-1) max-sm:[--page-gutter:var(--space-6)]"
       >
         <SettingsShell {groups} activeId="members" label="Member settings"
@@ -88,6 +90,7 @@
   </StateGrid>
 
   {#snippet good()}<div
+      data-stage
       class="w-full overflow-clip rounded-card shadow-(--elev-1) [--page-gutter:var(--space-5)]"
     >
       <SettingsShell groups={groups.slice(0, 1)} activeId="general" label="One rail"
@@ -97,6 +100,7 @@
       >
     </div>{/snippet}
   {#snippet bad()}<div
+      data-stage
       class="w-full overflow-clip rounded-card shadow-(--elev-1) [--page-gutter:var(--space-5)]"
     >
       <SettingsShell groups={groups.slice(0, 1)} activeId="general" label="Outer rail"

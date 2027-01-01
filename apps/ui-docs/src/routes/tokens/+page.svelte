@@ -95,6 +95,7 @@
   <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
     {#each schemes as scheme (scheme)}
       <div
+        data-specimen
         data-scheme={scheme}
         style={varsOf(scheme)}
         class="grid min-w-0 content-start gap-(--gap-field) overflow-clip rounded-card bg-app p-5 text-fg shadow-[var(--elev-1)]"

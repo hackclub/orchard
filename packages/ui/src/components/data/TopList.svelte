@@ -43,6 +43,7 @@
       {#if item.value !== null}
         <span
           class="fill"
+          data-bar
           aria-hidden="true"
           style:--share="{Math.max(0, item.value / peak) * 100}%"
           style:--bar={item.color ?? 'var(--neutral-8)'}

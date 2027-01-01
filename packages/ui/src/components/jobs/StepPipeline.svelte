@@ -225,4 +225,15 @@
   .step:has(.detail) .wire {
     margin-top: var(--gap-related);
   }
+  .step {
+    container-type: inline-size;
+  }
+  @container (width < 26rem) {
+    .summary {
+      display: none;
+    }
+    .end {
+      margin-left: auto;
+    }
+  }
 </style>

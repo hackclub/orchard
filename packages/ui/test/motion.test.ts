@@ -283,7 +283,7 @@ describe('grow', () => {
       dialog: 'expand',
       sheet: 'expand'
     });
-    expect(GROW).toEqual({ start: 0.92, popover: 0.92, dialog: 0.94, drop: 6 });
+    expect(GROW).toEqual({ start: 0.92, popover: 0.92, dialog: 0.94, drop: 8 });
   });
 });
 

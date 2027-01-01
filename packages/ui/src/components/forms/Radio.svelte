@@ -242,6 +242,12 @@
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
   }
+  .choices--list .native:focus-visible ~ .dot {
+    box-shadow: none;
+  }
+  .choices--list .opt:not(.opt--on) .native:focus-visible ~ .dot {
+    outline-offset: 0;
+  }
   .choices--list .native:focus-visible ~ .dot::before {
     opacity: 1;
   }

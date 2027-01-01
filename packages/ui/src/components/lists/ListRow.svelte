@@ -137,6 +137,9 @@
     padding-inline: 0;
     margin-inline: var(--row-inset);
   }
+  .row--flush:last-child {
+    margin-bottom: calc(var(--space-1) * -1);
+  }
   .face {
     position: relative;
     isolation: isolate;
@@ -245,8 +248,11 @@
   .title-line {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: var(--gap-related);
     min-width: 0;
+    max-height: var(--lh-body);
+    overflow-y: clip;
   }
   .title,
   .subtitle-text {
@@ -256,6 +262,8 @@
     white-space: nowrap;
   }
   .title {
+    flex: 1 1 6rem;
+    max-width: max-content;
     color: var(--text-default);
     font-size: var(--text-body);
     line-height: var(--lh-body);

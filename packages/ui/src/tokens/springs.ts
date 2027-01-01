@@ -109,7 +109,7 @@ export const NEIGHBOR = {
 
 export const STAGGER = { step: 30, cap: 5, rise: 4 } as const;
 
-export const GROW = { start: 0.92, popover: 0.92, dialog: 0.94, drop: 6 } as const;
+export const GROW = { start: 0.92, popover: 0.92, dialog: 0.94, drop: 8 } as const;
 
 export const ARRIVE = { start: 0.94, from: 12, lag: 50 } as const;
 

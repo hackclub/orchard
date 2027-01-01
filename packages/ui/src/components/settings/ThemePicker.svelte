@@ -163,6 +163,7 @@
         {#each nodes as entry, index (index)}
           <span
             class="node"
+            data-handle
             class:node--lead={index === 0}
             style="--x: {entry.node.x}; --y: {entry.node.y}; --node-color: {entry.color};"
           ></span>

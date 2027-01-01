@@ -299,4 +299,21 @@
       gap: var(--space-4);
     }
   }
+  .head {
+    container-type: inline-size;
+  }
+  @container (width < 42rem) {
+    .summary {
+      display: none;
+    }
+  }
+  @container (width < 18rem) {
+    .toggle {
+      gap: var(--space-1);
+      padding-inline: var(--space-1);
+    }
+    .toggle :is(.index, .type, code) {
+      display: none;
+    }
+  }
 </style>

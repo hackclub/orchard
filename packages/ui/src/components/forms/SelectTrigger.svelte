@@ -193,6 +193,9 @@
   .trigger--error {
     box-shadow: inset 0 0 0 1px var(--status-error);
   }
+  .trigger--error:focus-visible {
+    box-shadow: none;
+  }
   .trigger:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);

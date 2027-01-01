@@ -13,7 +13,7 @@
   import { browser } from '$app/environment';
   import { page } from '$app/state';
   import { ComponentDoc, State, StateGrid } from '$lib';
-  import { Clock, LayoutGrid, Settings } from 'lucide-svelte';
+  import { Clock, LayoutGrid, Settings, Share } from 'lucide-svelte';
   import { cover } from '../../lists/art';
   import Stage from '../Stage.svelte';
 
@@ -130,7 +130,11 @@
               ><Breadcrumbs
                 label="Bar example"
                 crumbs={[{ label: 'North Pier', href: '#pier' }, { label: 'Projects' }]}
-              />{#snippet actions()}<Button variant="ghost">Share</Button>{/snippet}</TopBar
+              />{#snippet actions()}<Button
+                  variant="ghost"
+                  icon={Share}
+                  label="Share"
+                />{/snippet}</TopBar
             >{/snippet}{@render body()}</AppFrame
         ></Stage
       >

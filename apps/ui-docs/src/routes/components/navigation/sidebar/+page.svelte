@@ -160,7 +160,7 @@
 </script>
 
 {#snippet frame(name: string, open: string)}
-  <div class="@container min-w-0 flex-1 bg-surface p-4">
+  <div class="@container min-w-0 flex-1 rounded-floor bg-surface p-4">
     <div class="hidden gap-4 @min-[6rem]:grid">
       <p class="truncate text-headline" data-allow-clip data-testid="{name}-open">{open}</p>
       <ul class="hidden @min-[9rem]:grid">

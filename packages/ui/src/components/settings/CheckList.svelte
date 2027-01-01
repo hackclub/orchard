@@ -98,9 +98,12 @@
   }
   .text {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
     gap: var(--gap-control);
     min-width: 0;
+    max-height: var(--lh-body);
+    overflow-y: clip;
   }
   .label {
     flex-shrink: 0;
@@ -111,7 +114,8 @@
     text-overflow: ellipsis;
   }
   .detail {
-    flex-shrink: 100;
+    flex: 1 1 6rem;
+    max-width: max-content;
     min-width: 0;
     overflow-x: clip;
     white-space: nowrap;

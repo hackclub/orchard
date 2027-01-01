@@ -41,7 +41,7 @@
       aria-disabled={busy !== null && busy !== item.id ? 'true' : undefined}
       onclick={(e: MouseEvent) => choose(e, item)}
     >
-      <span class="art">
+      <span class="art" data-asymmetric>
         <span data-tile class="glyph glyph--{item.tone ?? 'paper'}">
           {#if busy === item.id}
             <span class="shown" in:appear out:vanish><Spinner size={22} /></span>
@@ -169,6 +169,10 @@
     width: 2.25rem;
     height: 2.25rem;
     object-fit: contain;
+  }
+  .glyph--paper img {
+    border-radius: calc(var(--radius-floor) * var(--corner-scale));
+    corner-shape: var(--corner);
   }
   .glyph--ink {
     background: var(--neutral-10);

@@ -74,7 +74,7 @@
 
 <svelte:window onresize={wake} />
 
-<div class="frame-box">
+<div class="frame-box" data-stage>
   {#if code}
     <div class="bar touch-hit">
       <div
@@ -116,6 +116,7 @@
   {/if}
   <div
     class="view"
+    data-stage
     class:view--ground={centred}
     class:view--switching={switching}
     bind:this={view}

@@ -434,6 +434,9 @@
     box-shadow: inset 0 0 0 1px var(--status-error);
     color: var(--status-error);
   }
+  .value--over:focus-visible {
+    box-shadow: none;
+  }
   .track {
     position: relative;
     height: 1.5rem;

@@ -15,6 +15,7 @@
 </script>
 
 <figure
+  data-specimen
   data-surface="card"
   data-long={/^long/i.test(label) || undefined}
   data-ground={align === 'fill' ? 'app' : ground}

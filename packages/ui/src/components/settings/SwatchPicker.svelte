@@ -41,7 +41,7 @@
 
 <div class="swatches" role="radiogroup" aria-label={label} style:--swatch={`${size}px`}>
   <span
-    class="ring"
+    class="halo"
     data-swatch-ring
     aria-hidden="true"
     {@attach indicator(picked, { stretch: 0, exact: true })}
@@ -101,7 +101,7 @@
   .swatches .swatch[aria-checked='true'] {
     --size: calc(1 + 0.08 * var(--motion-move));
   }
-  .ring {
+  .halo {
     position: absolute;
     top: 0;
     left: 0;
@@ -111,18 +111,18 @@
     pointer-events: none;
     transition: opacity var(--fade-out) var(--curve-in);
   }
-  .ring::after {
+  .halo::after {
     content: '';
     position: absolute;
     inset: calc(var(--space-1) * -1);
     border-radius: 50%;
     background: color-mix(in oklab, var(--ink) 16%, transparent);
   }
-  .ring:global([data-on]) {
+  .halo:global([data-on]) {
     opacity: 1;
     transition: opacity var(--fade-in) var(--curve-out);
   }
-  .swatches:has(.swatch:disabled) .ring {
+  .swatches:has(.swatch:disabled) .halo {
     opacity: var(--opacity-disabled);
   }
   .swatch[aria-checked='true']:focus-visible {
