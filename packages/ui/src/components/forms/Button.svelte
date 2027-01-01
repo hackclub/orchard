@@ -168,10 +168,6 @@
   }
   .button:disabled {
     cursor: default;
-    opacity: var(--opacity-disabled);
-  }
-  .button--loading:disabled {
-    opacity: 0.75;
   }
   .button--icon {
     flex: none;
@@ -244,6 +240,14 @@
     outline-color: var(--on-media);
     box-shadow: 0 0 0 var(--focus-ring-offset) oklch(from var(--on-media-pill) l c h / 0.8);
   }
+  .button:disabled:not(.button--loading) {
+    background: var(--neutral-2);
+    color: var(--text-faint);
+    box-shadow: none;
+  }
+  .button--ghost:disabled:not(.button--loading) {
+    background-color: transparent;
+  }
   .button[aria-pressed='true'] {
     background: var(--neutral-solid);
     color: var(--on-solid);
@@ -274,7 +278,11 @@
       background-color: var(--on-media-fill-hover);
     }
   }
-  :is(.button--tinted, .button--danger):active:not(:disabled) {
+  .button--ghost:active:not(:disabled) {
+    background-color: transparent;
+  }
+  :is(.button--tinted, .button--danger, .button--ghost):active:not(:disabled),
+  .button:not(.button--primary):active:not(:disabled) :global(:is(.kbd, .text-muted)) {
     color: var(--text-default);
   }
   .hit {

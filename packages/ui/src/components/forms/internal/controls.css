@@ -112,7 +112,8 @@
 
 .ui-textbox:disabled,
 .ui-textbox[data-disabled] {
-  opacity: 0.5;
+  background-color: var(--neutral-2);
+  color: var(--text-faint);
   cursor: not-allowed;
 }
 

@@ -178,8 +178,12 @@
   .seg--grow.seg .opt {
     width: 100%;
   }
-  .seg--disabled {
-    opacity: var(--opacity-disabled);
+  .seg--disabled .opt {
+    color: var(--text-faint);
+  }
+  .seg--disabled .thumb {
+    background: transparent;
+    box-shadow: none;
   }
   .thumb {
     position: absolute;
@@ -194,7 +198,7 @@
     pointer-events: none;
     will-change: transform;
   }
-  .seg--icons .thumb {
+  .seg--icons:not(.seg--disabled) .thumb {
     background: var(--neutral-solid);
   }
   .opt {
@@ -251,11 +255,8 @@
   }
   .opt:disabled,
   .opt[aria-disabled='true'] {
+    color: var(--text-faint);
     cursor: not-allowed;
-  }
-  .seg:not(.seg--disabled) .opt:disabled,
-  .opt[aria-disabled='true'] {
-    opacity: var(--opacity-disabled);
   }
   .opt--active,
   .opt:active:not(:disabled, [aria-disabled='true']) {
@@ -264,7 +265,7 @@
   .opt--active {
     font-weight: var(--weight-semibold);
   }
-  .seg--icons .opt--active {
+  .seg--icons:not(.seg--disabled) .opt--active {
     color: var(--on-solid);
   }
   .opt:focus-visible {
