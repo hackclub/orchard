@@ -88,21 +88,35 @@ export function grow(options: GrowOptions) {
     let unseen = false;
     let run = 0;
 
-    const place = () => {
+    const LOOSE = /(?:^|;)\s*(?:--[\w-]+|transform-origin):[^;]*/g;
+    const given = () => `${el.className}|${el.style.cssText.replace(LOOSE, '')}`;
+    let measured: { given: string; above: string; next: string } | undefined;
+    let facing: string | undefined;
+
+    const place = (again = false) => {
       if (el.dataset.growEdge) return;
-      const panel = grownBox(el);
-      if (!panel.width || !panel.height) return;
-      const from = options.trigger?.();
-      const origin = growOrigin(
-        panel,
-        from?.isConnected ? from.getBoundingClientRect() : null,
-        kind,
-        viewport()
-      );
-      const above = origin.y > panel.height / 2 ? '1' : '-1';
-      const turned = el.style.getPropertyValue('--grow-side') !== above;
-      if (turned) el.style.setProperty('--grow-side', above);
-      const next = `${origin.x.toFixed(1)}px ${origin.y.toFixed(1)}px`;
+      const now = given();
+      if (!again || measured?.given !== now) {
+        const panel = grownBox(el);
+        if (!panel.width || !panel.height) return;
+        const from = options.trigger?.();
+        const origin = growOrigin(
+          panel,
+          from?.isConnected ? from.getBoundingClientRect() : null,
+          kind,
+          viewport()
+        );
+        measured = {
+          given: now,
+          above: origin.y > panel.height / 2 ? '1' : '-1',
+          next: `${origin.x.toFixed(1)}px ${origin.y.toFixed(1)}px`
+        };
+      }
+      const { above, next } = measured;
+      const turned = facing !== above;
+      facing = above;
+      if (el.style.getPropertyValue('--grow-side') !== above)
+        el.style.setProperty('--grow-side', above);
       if (el.style.transformOrigin !== next) el.style.transformOrigin = next;
       return turned;
     };
@@ -122,19 +136,10 @@ export function grow(options: GrowOptions) {
       }
     };
 
-    let due = 0;
-    let fresh = false;
     const moved = new MutationObserver(() => {
       if (!shown) return;
-      fresh ||= unseen;
-      due ||= requestAnimationFrame(() => {
-        due = 0;
-        const early = fresh;
-        fresh = false;
-        if (!shown) return;
-        if (place() && early) turn();
-        moved.takeRecords();
-      });
+      if (place(true) && unseen) turn();
+      moved.takeRecords();
     });
     moved.observe(el, { attributes: true, attributeFilter: ['style', 'class'] });
 
@@ -177,7 +182,6 @@ export function grow(options: GrowOptions) {
     });
 
     return () => {
-      cancelAnimationFrame(due);
       moved.disconnect();
       delete el.dataset.grow;
       delete el.dataset.growEdge;
