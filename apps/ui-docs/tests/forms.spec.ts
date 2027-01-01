@@ -1068,7 +1068,7 @@ const drawn = (el: Element) => {
 
 const RAISED = '0px 0px 0px 1px, 0px 1px 2px 0px';
 const KNOB = '0px 1px 2px 0px, 0px 2px 6px 0px';
-const MARK = '0px 1px 0px 0px inset, 0px 1px 2px 0px';
+const MARK = '0px 0px 0px 1px inset, 0px 1px 0px 0px inset';
 
 const MAIN: [string, string | null, string, Partial<ReturnType<typeof drawn>>][] = [
   [

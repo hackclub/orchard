@@ -214,8 +214,10 @@
     outline-offset: var(--focus-ring-offset);
     box-shadow: none;
   }
-  .trigger:disabled {
-    opacity: 0.5;
+  .trigger:disabled,
+  .trigger:disabled :is(.value, .prefix, .chev) {
+    background: var(--neutral-2);
+    color: var(--text-faint);
     cursor: not-allowed;
   }
   .leading {
