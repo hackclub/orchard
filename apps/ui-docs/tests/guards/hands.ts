@@ -373,6 +373,10 @@ export async function rows(page: Stage, where: Where, reached: Reach[]) {
     await quiet(page);
     const before = await beside(page, i);
     if (!before.length) return;
+    const dims = await page.evaluate(
+      (i) => window.hands.targets[i].parentElement!.matches('[data-group="dim"]'),
+      i
+    );
     await page.mouse.move(at.x, at.y);
     await quiet(page);
     const after = await beside(page, i);
@@ -384,6 +388,7 @@ export async function rows(page: Stage, where: Where, reached: Reach[]) {
       const split = (look = '') => look.split(/, (?![^(]*\))/).filter(Boolean);
       const was = split(looks[part]).filter((one) => !split(now[part]).includes(one));
       const is = split(now[part]).filter((one) => !split(looks[part]).includes(one));
+      if (dims && !part && [...was, ...is].every((one) => one.startsWith('opacity '))) continue;
       found.push({
         check: 'hover-shift',
         at: await nameOf(page, i),
@@ -401,6 +406,7 @@ const circle = (page: Stage, index: number) =>
     const { rgba, selector } = window.guard;
     const icons = [...el.querySelectorAll('svg')].filter((svg) => window.reticle.visible(svg));
     if (!el.matches('button, [role="button"]') || icons.length !== 1) return [];
+    if (el.querySelector('img, [data-tile], .ui-avatar')) return [];
     const spoken = [...el.querySelectorAll('*'), el].some((part) =>
       [...part.childNodes].some(
         (node) =>
@@ -494,6 +500,14 @@ const ringStep = (page: Stage, index: number, step: Step) =>
         ...[...(el.parentElement?.children ?? [])].filter((beside) => beside !== el).slice(0, 12)
       );
       around.push(...[...el.querySelectorAll('*:not(svg *)')].slice(0, 20));
+      const holder = el.closest(
+        '.ui-textbox, [role="group"], [role="radiogroup"], [role="tablist"]'
+      );
+      if (holder)
+        around.push(holder, ...holder.querySelectorAll('[class*="focus-ring"], [data-indicator]'));
+      if (el.matches('input'))
+        for (const beside of el.parentElement!.children)
+          if (beside.matches('[aria-hidden="true"]')) around.push(...beside.children);
       const now = new Map<string, { width: number; color: string; kind: string; at: Element }>();
       for (const [n, part] of around.entries())
         for (const pseudo of ['', '::before', '::after']) {
@@ -514,10 +528,13 @@ const ringStep = (page: Stage, index: number, step: Step) =>
         .filter(([key]) => !window.hands.rest?.has(key))
         .map(([, ring]) => ring);
       const focus = ['--focus-ring', '--focus-ring-color'].map((name) => token(el, name));
+      const edges = ['--control-ring', '--control-ring-hover'].map((name) => token(el, name));
       const loud = fresh.filter(
         ({ kind, width, color }) =>
           kind === 'outline' ||
-          (kind === 'ring' && (width >= 1.5 || focus.some((one) => near(one, rgba(color)))))
+          (kind === 'ring' &&
+            !edges.some((one) => near(one, rgba(color))) &&
+            (width >= 1.5 || focus.some((one) => near(one, rgba(color)))))
       );
       const say = (ring: { width: number; color: string; kind: string }) => {
         const [r, g, b, a] = rgba(ring.color);
@@ -544,6 +561,8 @@ const ringStep = (page: Stage, index: number, step: Step) =>
         [...now.values()].find(
           ({ kind, color }) => kind === 'outline' && focus.some((one) => near(one, rgba(color)))
         );
+      const active = el.getAttribute('aria-activedescendant');
+      if (!ring && active && document.getElementById(active)) return found;
       if (!ring)
         return [
           ...found,

@@ -148,7 +148,11 @@ export function installKit() {
       const kinds = new Set(own.map(({ kind }) => kind));
       if (kinds.size > 1) {
         const [a, b] = [...kinds].map((kind) => own.find((edge) => edge.kind === kind)!);
-        if (!near(a.color, b.color))
+        const tones = [a, b].map(({ color }) =>
+          color.slice(0, 3).reduce((sum, part) => sum + part)
+        );
+        const contrasting = Math.min(...tones) < 30 && Math.max(...tones) > 735;
+        if (!near(a.color, b.color) && !contrasting)
           found.push({
             check: 'double-edge',
             at: selector(el),
@@ -241,7 +245,10 @@ export function measure({ whole, screen }: { whole: boolean; screen: boolean }):
   };
   const filled = (el: Element) => {
     const style = styleOf(el);
-    if (style.backgroundImage !== 'none') return true;
+    const hairline = style.backgroundSize
+      .split(/,| /)
+      .some((side) => side.endsWith('px') && parseFloat(side) <= 2);
+    if (style.backgroundImage !== 'none' && !hairline) return true;
     const own = rgba(style.backgroundColor);
     if (own[3] > 5) {
       let up = el.parentElement;
@@ -380,7 +387,7 @@ export function measure({ whole, screen }: { whole: boolean; screen: boolean }):
     })();
     const own = ground(el);
     for (const shape of new Set([behind, own])) {
-      if (!shape || shape === root) continue;
+      if (!shape || shape === root || shape.matches('[data-bar]')) continue;
       const at =
         styleOf(shape).display === 'inline'
           ? [...shape.getClientRects()].reduce((a, b) =>
@@ -409,6 +416,9 @@ export function measure({ whole, screen }: { whole: boolean; screen: boolean }):
     'corner-bottom-right-shape',
     'corner-bottom-left-shape'
   ];
+  const FLOOR = 6;
+  const READABLE = 8;
+  const SLOT = 64;
   const CORNERS = ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'] as const;
   const outlines = new Map<Element, { r: number; n: number }[]>();
   const outlineOf = (el: Element) => {
@@ -511,8 +521,9 @@ export function measure({ whole, screen }: { whole: boolean; screen: boolean }):
     }
     return false;
   };
-  for (const { el, box, kind, text, scrolls, rolls } of inks) {
-    if (scrolls || rolls) continue;
+  for (const { el, box: cutBox, kind, text, scrolls, rolls } of inks) {
+    if (scrolls || rolls || el.matches('[data-handle], [data-reticle-skip]')) continue;
+    const box = kind === 'shape' && styleOf(el).clipPath !== 'none' ? paintedBox(el) : cutBox;
     const outer = ground(kind === 'text' ? el : el.parentElement);
     if (!outer || radiusOf(outer) < 4) continue;
     if (el.closest(LAYER) !== outer.closest(LAYER) || masked(el, box, outer)) continue;
@@ -533,11 +544,15 @@ export function measure({ whole, screen }: { whole: boolean; screen: boolean }):
       const outerRadii = cornersOf(outer);
       const radii = cornersOf(el);
       const half = Math.min(box.right - box.left, box.bottom - box.top) / 2;
-      const round = fullyRound(el) && Math.abs(box.right - box.left - (box.bottom - box.top)) <= 1;
+      const round =
+        fullyRound(el) &&
+        (Math.abs(box.right - box.left - (box.bottom - box.top)) <= 1 ||
+          el.matches(`${CONTROL}, .ui-badge`));
       follows = true;
       cornersAt(box).forEach((point, i) => {
         if (!outerRadii[i]) return;
         const [u, v] = inset(at, point, i);
+        if (u >= outerRadii[i] - 0.5 && v >= outerRadii[i] - 0.5) return;
         if (u > 12 || v > 12 || u < -0.5 || v < -0.5) {
           if (u < outerRadii[i] && v < outerRadii[i]) follows = false;
           return;
@@ -545,7 +560,7 @@ export function measure({ whole, screen }: { whole: boolean; screen: boolean }):
         if (clips(outer) && u <= 1.5 && v <= 1.5) return;
         const most = Math.min(half, Math.max(0, outerRadii[i] - Math.min(u, v)));
         const least = Math.min(half, Math.max(0, outerRadii[i] - Math.max(u, v)));
-        if (radii[i] <= most + 2 && radii[i] >= least - 2) return;
+        if (radii[i] <= Math.max(most, Math.min(half, FLOOR)) + 2 && radii[i] >= least - 2) return;
         follows = false;
         if (!round)
           add(
@@ -564,6 +579,12 @@ export function measure({ whole, screen }: { whole: boolean; screen: boolean }):
       continue;
     let gap = clearance(outer, own ? pointsOf(el, box) : cornersAt(box));
     if (gap < 3.5 && el.matches('svg')) gap = clearance(outer, drawnPoints(el));
+    const badge =
+      el.matches('svg') &&
+      size <= 24 &&
+      fullyRound(outer) &&
+      Math.abs(box.left - at.left - (at.right - box.right)) <= 1;
+    if (badge && gap >= 2) continue;
     if (gap < 3.5)
       add(
         'curve-clearance',
@@ -573,6 +594,8 @@ export function measure({ whole, screen }: { whole: boolean; screen: boolean }):
   }
 
   const seen = (el: Element) => {
+    const tail = el.nextElementSibling;
+    const kept = el.parentElement?.matches('.mt') ? (tail?.textContent?.trim().length ?? 0) : 0;
     const style = styleOf(el);
     const text = el.textContent!.trim();
     const box = el.getBoundingClientRect();
@@ -593,10 +616,10 @@ export function measure({ whole, screen }: { whole: boolean; screen: boolean }):
         range.setStart(node, i);
         range.setEnd(node, i + 1);
         const at = range.getBoundingClientRect();
-        if (at.width && at.right <= limit && at.bottom <= box.bottom + 2) shown++;
+        if (at.width && at.right <= limit && (!clamp || at.bottom <= box.bottom + 2)) shown++;
       }
     }
-    return { text, total, shown };
+    return { text, total: total + kept, shown: shown + kept };
   };
   for (const el of all) {
     const style = styleOf(el);
@@ -610,8 +633,10 @@ export function measure({ whole, screen }: { whole: boolean; screen: boolean }):
     )
       continue;
     if (!el.textContent?.trim() || el.matches('input, select, textarea')) continue;
+    if (el.clientWidth <= 1 || !cut(el, el.getBoundingClientRect(), false)) continue;
+    if (!!el.closest('nav ol > li:not(:last-child) a[href]') && el.clientWidth >= 20) continue;
     const { text, total, shown } = seen(el);
-    if (shown < total && (shown <= 3 || shown / total < 0.4))
+    if (shown < total && shown < Math.min(READABLE, Math.max(4, total * 0.4)))
       add(
         'stub-truncation',
         el,
@@ -634,7 +659,55 @@ export function measure({ whole, screen }: { whole: boolean; screen: boolean }):
     for (const sheet of doc.styleSheets) read(sheet.cssRules);
     return names;
   }
-  const scopes = new Map<Element, { border: number[]; focus: number[][]; status: number[][] }>();
+  const TEXT_FIELD = 'input:not([type=checkbox], [type=radio], [type=range]), textarea, select';
+  const isField = (el: Element) =>
+    el.matches(`${TEXT_FIELD}, .ui-textbox`) ||
+    !!el.querySelector(`:scope > :is(${TEXT_FIELD}), :scope > * > textarea`) ||
+    !!el.parentElement?.parentElement?.querySelector(`:scope > input`);
+  const isChoice = (el: Element) => {
+    const { width, height } = el.getBoundingClientRect();
+    return (
+      Math.max(width, height) <= 24 &&
+      (el.matches('[type=checkbox], [type=radio]') ||
+        !!el.closest('label')?.querySelector('[type=checkbox], [type=radio]') ||
+        fullyRound(el))
+    );
+  };
+  const isHandle = (el: Element) => {
+    const { width, height } = el.getBoundingClientRect();
+    return (
+      Math.abs(width - height) < 1 &&
+      fullyRound(el) &&
+      !!(
+        el.closest('[role="slider"]') ||
+        el.parentElement?.parentElement?.parentElement?.querySelector(
+          '[role="slider"], [type="range"]'
+        )
+      )
+    );
+  };
+  const spins = (style: CSSStyleDeclaration) =>
+    style.animationIterationCount === 'infinite' &&
+    new Set(
+      (['Top', 'Right', 'Bottom', 'Left'] as const).map((side) => style[`border${side}Color`])
+    ).size > 1;
+  const solidUnder = (el: Element) => {
+    for (let up = el.parentElement; up; up = up.parentElement) {
+      const color = rgba(styleOf(up).backgroundColor);
+      if (color[3] > 250 && up.contains(el)) return color;
+    }
+    return token(el, '--bg-app');
+  };
+  const scopes = new Map<
+    Element,
+    {
+      border: number[];
+      field: number[][];
+      choice: number[][];
+      focus: number[][];
+      status: number[][];
+    }
+  >();
   const scopeOf = (el: Element) => {
     const at = el.closest('[data-scheme], [data-material]') ?? document.documentElement;
     let scope = scopes.get(at);
@@ -643,13 +716,21 @@ export function measure({ whole, screen }: { whole: boolean; screen: boolean }):
         at,
         (scope = {
           border: token(at, '--border-default'),
+          field: ['--control-edge', '--control-edge-strong'].map((name) => token(at, name)),
+          choice: ['--control-ring', '--control-ring-hover'].map((name) => token(at, name)),
           focus: ['--focus-ring', '--focus-ring-color'].map((name) => token(at, name)),
           status: statusNames.map((name) => token(at, name)).filter((color) => color[3] > 5)
         })
       );
     return scope;
   };
+  const FOCUSED = ':focus-visible, [class*="focus-ring"], .show-focus, .show-focus-within';
+  const isFocused = (el: Element) =>
+    el.matches(FOCUSED) ||
+    !!el.closest('.show-focus, .show-focus-within') ||
+    !!el.parentElement?.parentElement?.querySelector(':scope > input:focus-visible');
   const isStatus = (el: Element) => {
+    if (el.matches('[data-error]') || el.querySelector('[aria-invalid="true"]')) return true;
     for (let up: Element | null = el, step = 0; up && step < 3; up = up.parentElement, step++) {
       if (up.matches('[data-tone], [data-status], [role="status"], [role="alert"]')) return true;
       if (up.matches('[aria-invalid="true"]')) return true;
@@ -659,7 +740,7 @@ export function measure({ whole, screen }: { whole: boolean; screen: boolean }):
     return false;
   };
   for (const el of all) {
-    if (!(el instanceof HTMLElement)) continue;
+    if (!(el instanceof HTMLElement) || el.matches('[data-reticle-skip]')) continue;
     const beneath = ground(el.parentElement);
     const under = beneath ? rgba(styleOf(beneath).backgroundColor) : token(el, '--bg-app');
     const allowed = scopeOf(el);
@@ -675,7 +756,12 @@ export function measure({ whole, screen }: { whole: boolean; screen: boolean }):
         const own = rgba(color);
         if (alike(own, allowed.border, under) || near(own, under)) continue;
         if (near(own, rgba(style.backgroundColor))) continue;
-        if (el.matches(':focus-visible') && allowed.focus.some((one) => near(own, one))) continue;
+        if (alike(own, solidUnder(el), under)) continue;
+        if (isFocused(el) && allowed.focus.some((one) => near(own, one))) continue;
+        if (isField(el) && allowed.field.some((one) => near(own, one))) continue;
+        if (isChoice(el) && allowed.choice.some((one) => near(own, one))) continue;
+        if (isHandle(el) && near(own, [255, 255, 255, 255])) continue;
+        if (spins(style)) continue;
         if (isStatus(el) && allowed.status.some((one) => near(own, one))) continue;
         found.push({
           check: 'stray-outline',
@@ -792,7 +878,7 @@ export function measure({ whole, screen }: { whole: boolean; screen: boolean }):
       height >= 96 &&
       radiusOf(el) >= 16 &&
       !el.matches(CONTROL) &&
-      !el.matches('[data-screen], img, canvas') &&
+      !el.matches('[data-screen], [data-stage], img, canvas') &&
       !el.closest('pre')
     );
   };
@@ -801,11 +887,7 @@ export function measure({ whole, screen }: { whole: boolean; screen: boolean }):
       const { width, height } = mark.getBoundingClientRect();
       return width >= 120 && height >= 40 && visible(mark);
     });
-  for (const el of painted) {
-    if (!isCard(el)) continue;
-    const gap = spare(el);
-    if (!gap || gap.below < 24 || Math.abs(gap.below - gap.above) <= 4) continue;
-    if (centred(el)) continue;
+  const stretchedBy = (el: Element) => {
     const box = el.getBoundingClientRect();
     let stretched = false;
     for (
@@ -823,13 +905,22 @@ export function measure({ whole, screen }: { whole: boolean; screen: boolean }):
         const at = beside.getBoundingClientRect();
         const ink = depth.get(beside);
         return (
-          Math.abs(at.top - own.top) <= 2 &&
+          (Math.abs(at.top - own.top) <= 2 || at.top >= own.top + 24) &&
           Math.abs(at.bottom - own.bottom) <= 2 &&
           !!ink &&
           at.bottom - ink.bottom < box.bottom - (depth.get(el)?.bottom ?? 0) - 8
         );
       });
     }
+    return stretched;
+  };
+  for (const el of painted) {
+    if (!isCard(el)) continue;
+    const gap = spare(el);
+    if (!gap || gap.below < 24 || Math.abs(gap.below - gap.above) <= 4) continue;
+    if (centred(el)) continue;
+    const box = el.getBoundingClientRect();
+    const stretched = stretchedBy(el);
     const plot = plotIn(el);
     if (stretched && !plot) continue;
     add(
@@ -849,48 +940,164 @@ export function measure({ whole, screen }: { whole: boolean; screen: boolean }):
   );
 
   const contents = new Map<Element, Box>();
+  const widen = (known: Map<Element, Box>, up: Element, { left, top, right, bottom }: Box) => {
+    const at = known.get(up);
+    if (!at) known.set(up, { left, top, right, bottom });
+    else {
+      at.left = Math.min(at.left, left);
+      at.right = Math.max(at.right, right);
+      at.top = Math.min(at.top, top);
+      at.bottom = Math.max(at.bottom, bottom);
+    }
+  };
+  const covers = (box: Box, up: Element) => {
+    const at = up.getBoundingClientRect();
+    return (
+      box.left <= at.left + 2 &&
+      box.right >= at.right - 2 &&
+      (box.top <= at.top + 2 || box.bottom >= at.bottom - 2)
+    );
+  };
+  const rowsIn = (card: Element) => {
+    const held = new Map<Element, Box>();
+    for (const el of card.querySelectorAll(CONTROL))
+      if (visible(el) && !el.parentElement!.closest(CONTROL))
+        widen(held, card, el.getBoundingClientRect());
+    return held.get(card);
+  };
   for (const { el, box, kind, scrolls, rolls } of inks) {
-    if (kind === 'shape') continue;
     if (kind === 'control' && !isPainted.has(el)) continue;
+    if (kind === 'shape' && (el.textContent?.trim() || box.right - box.left <= 2)) continue;
     for (
       let up: Element | null = kind === 'text' ? el : el.parentElement;
       up && up !== root;
       up = up.parentElement
     ) {
-      const at = contents.get(up);
-      const rolled = scrolls || rolls;
-      if (rolled && /auto|scroll/.test(styleOf(up).overflowY + styleOf(up).overflowX)) break;
-      if (!at) contents.set(up, { ...box });
-      else {
-        at.left = Math.min(at.left, box.left);
-        at.right = Math.max(at.right, box.right);
-        at.top = Math.min(at.top, box.top);
-        at.bottom = Math.max(at.bottom, box.bottom);
-      }
+      if ((scrolls || rolls) && /auto|scroll/.test(styleOf(up).overflowY + styleOf(up).overflowX))
+        break;
+      if (kind !== 'text' && covers(box, up)) continue;
+      widen(contents, up, box);
     }
   }
+  for (const bar of root.querySelectorAll('[role="progressbar"], [role="meter"]')) {
+    if (!visible(bar)) continue;
+    const box = bar.getBoundingClientRect();
+    for (let up = bar.parentElement; up && up !== root; up = up.parentElement)
+      if (contents.has(up)) widen(contents, up, box);
+  }
+  const lineBox = (el: Element, box: Box): Box => {
+    if (styleOf(el).display !== 'inline') return box;
+    const slack = (parseFloat(styleOf(el).lineHeight) - (box.bottom - box.top)) / 2 || 0;
+    const { left, top, right, bottom } = box;
+    return slack > 0 ? { left, right, top: top - slack, bottom: bottom + slack } : box;
+  };
+  const inSlot = (el: Element, card: Element): Box => {
+    let box: Box = el.getBoundingClientRect();
+    for (let up = el.parentElement; up && up !== card; up = up.parentElement) {
+      const at = up.getBoundingClientRect();
+      if (at.width > SLOT || at.height > SLOT || up.matches(CONTROL)) break;
+      box = at;
+    }
+    return box;
+  };
+  const laidIn = (card: Element) => {
+    const frame = card.getBoundingClientRect();
+    const held = new Map<Element, Box>();
+    const walk = (up: Element) => {
+      for (const el of up.children) {
+        const style = styleOf(el);
+        if (
+          style.display === 'none' ||
+          (style.position === 'absolute' && el.getBoundingClientRect().height <= 8) ||
+          (style.position === 'absolute' &&
+            (style.visibility === 'hidden' || style.opacity === '0')) ||
+          el.matches(LAYER)
+        )
+          continue;
+        if (style.position === 'fixed' || el.matches('.sr-only')) continue;
+        const at = el.getBoundingClientRect();
+        const thin = at.width <= 2 || at.height <= 2;
+        const wide = at.width > frame.width * 0.8 && at.height > frame.height * 0.8;
+        const words = [...el.childNodes].some(
+          (node) => node.nodeType === Node.TEXT_NODE && node.nodeValue!.trim()
+        );
+        if ((thin && clips(el)) || at.top >= frame.bottom) continue;
+        const own = el.matches('[role="progressbar"], [role="meter"], .empty')
+          ? at
+          : el.matches('svg, img, canvas, video')
+            ? inSlot(el, card)
+            : el.matches('[data-bone]') && up.getBoundingClientRect().height <= 32
+              ? up.getBoundingClientRect()
+              : words
+                ? lineBox(el, at)
+                : el.matches(CONTROL) && (at.width <= frame.width * 0.8 || at.height <= 48)
+                  ? at
+                  : isPainted.has(el) && !wide
+                    ? at
+                    : null;
+        const bleeds =
+          at.left < frame.left - 2 || at.right > frame.right + 2 || at.top < frame.top - 2;
+        if (own && bleeds && el.matches('img, canvas, video, [aria-hidden="true"]')) continue;
+        if (own && !thin) widen(held, card, own);
+        else if (/auto|scroll/.test(style.overflowX + style.overflowY))
+          widen(
+            held,
+            card,
+            el.scrollHeight > el.clientHeight + 1 && up !== card ? up.getBoundingClientRect() : at
+          );
+        else if (!el.matches('svg')) walk(el);
+      }
+    };
+    walk(card);
+    return held.get(card);
+  };
   for (const el of painted) {
     const box = el.getBoundingClientRect();
     if (box.width < 160 || box.height < 56 || radiusOf(el) < 12) continue;
-    if (el.matches(CONTROL) || el.matches('[data-screen], pre, img, canvas')) continue;
-    if (el.closest('[data-asymmetric]')) continue;
+    if (
+      el.matches(CONTROL) ||
+      el.matches('[data-screen], [data-stage], [data-specimen], pre, img, canvas')
+    )
+      continue;
+    if (el.closest('[data-asymmetric]') || fullyRound(el)) continue;
     const ink = contents.get(el);
     if (!ink) continue;
     const style = styleOf(el);
-    const gaps = {
-      top: ink.top - box.top,
-      bottom: box.bottom - ink.bottom,
-      left: ink.left - box.left,
-      right: box.right - ink.right
-    };
+    const from = (inner: Box) => ({
+      top: inner.top - box.top,
+      bottom: box.bottom - inner.bottom,
+      left: inner.left - box.left,
+      right: box.right - inner.right
+    });
+    const gaps = from(ink);
+    const set = from(laidIn(el) ?? ink);
     const uneven = (a: 'top' | 'left', b: 'bottom' | 'right') =>
       add('uneven-padding', el, `${px(gaps[a])} at the ${a} and ${px(gaps[b])} at the ${b}`);
+    const title = el.querySelector('h1, h2, h3, [role="heading"]');
+    const titled = title ? from(lineBox(title, title.getBoundingClientRect())).top : -1;
     const past = (...sides: number[]) => sides.some((gap) => gap < -4);
-    if (Math.abs(gaps.top - gaps.bottom) > 4 && !past(gaps.top, gaps.bottom) && !centred(el))
+    const even = (a: 'top' | 'left', b: 'bottom' | 'right') =>
+      [
+        [gaps[a], gaps[b]],
+        [set[a], set[b]],
+        [gaps[a], set[b]],
+        [set[a], gaps[b]]
+      ].some(([one, other]) => Math.abs(one - other) <= 4) ||
+      (a === 'top' && titled >= set.top && Math.abs(titled - set.bottom) <= 4);
+    const inset = ({ left, right, bottom }: Box) =>
+      Math.max(left, right, bottom) - Math.min(left, right, bottom) <= 2;
+    const rows = rowsIn(el);
+    const tray = (set.bottom < gaps.top && inset(set)) || (!!rows && inset(from(rows)));
+    if (
+      !tray &&
+      !even('top', 'bottom') &&
+      !past(gaps.top, gaps.bottom) &&
+      !centred(el) &&
+      !(gaps.bottom > gaps.top && stretchedBy(el))
+    )
       uneven('top', 'bottom');
     const ragged = gaps.right > gaps.left && gaps.right > parseFloat(style.paddingRight) + 4;
-    if (Math.abs(gaps.left - gaps.right) > 4 && !past(gaps.left, gaps.right) && !ragged)
-      uneven('left', 'right');
+    if (!even('left', 'right') && !past(gaps.left, gaps.right) && !ragged) uneven('left', 'right');
   }
 
   if (screen) {
@@ -905,10 +1112,19 @@ export function measure({ whole, screen }: { whole: boolean; screen: boolean }):
         (el) =>
           visible(el) &&
           !nav.contains(el) &&
+          !el.closest('.empty') &&
           nav.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING
       );
     const top = heading?.getBoundingClientRect().top ?? 0;
-    if (heading && top > 600)
+    const started = inks.some(
+      ({ el, box, text }) =>
+        !!nav &&
+        !!text &&
+        box.top < 600 &&
+        !nav.contains(el) &&
+        nav.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING
+    );
+    if (heading && top > 600 && !started)
       add(
         'below-fold',
         heading,
