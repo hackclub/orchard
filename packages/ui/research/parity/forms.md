@@ -18,6 +18,7 @@ Reference: `origin/main` and commit `627b43560` (R). Everything not listed here 
 | Textarea                               | Counter is the muted text colour, main faint                                                                           | fix: 4.5:1 for text                                                                |
 | Field                                  | Hints and errors start under the text of a field and of a select, main flush with the label                            | fix: one left edge per field, pinned by the forms spec                             |
 | Kbd                                    | 6px side padding and a `--shadow-raised` edge, main 4px and an inset border with a bottom line                         | fix: the letter touched the curve; keep 2 for the single edge                      |
+| Kbd inside a Button                    | A flat tint of the label colour with no edge, main a bordered keycap                                                   | keep 2: the keycap's ring ran beside the button's focus ring                       |
 | Select, SelectTrigger                  | The library trigger stays where main had a native select, drawn like main at rest                                      | task: the library control stays                                                    |
 | SelectTrigger                          | Small and large pad 6/8 and 10/12, R 7/8 and 9/11                                                                      | fix: paddings sit on the 4px grid (main had one select size)                       |
 | SelectTrigger, NativeSelect            | Keyboard focus drops the raised edge and shows the ring alone, also with an error                                      | keep 2                                                                             |
@@ -29,7 +30,7 @@ Reference: `origin/main` and commit `627b43560` (R). Everything not listed here 
 | ToggleRow                              | A disabled row has faint text, main 60% opacity; its switch dims to 40% as on main                                     | fix: same sweep                                                                    |
 | SegmentedControl                       | Track and thumb are squircles by role                                                                                  | keep 1                                                                             |
 | Checkbox, Radio                        | Resting edge is the 1.5px `--ring-open`, main 1px of `--neutral-6`                                                     | keep 2, and fix: a mark needs a 3:1 edge                                           |
-| Checkbox, Radio                        | Checked fill is `--accent-solid` with a 1px `--control-edge-strong` inner edge, main `--accent` with a 0.5px one       | keep 3, and fix: a checked box needs a 3:1 edge on tinted surfaces                 |
+| Checkbox, Radio                        | Checked fill is `--accent-solid` inside the 1.5px `--ring-open`, main `--accent` with a 0.5px inner edge               | keep 2 and keep 3, and fix: a checked box needs a 3:1 edge on tinted surfaces      |
 | Checkbox, Radio                        | Checked mark keeps main's inner highlight and drops its 1px drop shadow                                                | fix: the shadow lowers the edge of a checked box on a tinted surface               |
 | Radio                                  | Cards show a sliding tinted selection, main an accent ring                                                             | keep 2 and keep 5                                                                  |
 | Switch, ToggleRow                      | Off track is `--control-well` with the `--depth-well` inner shade, main flat `--neutral-5`                             | fix: the track needs a 3:1 edge; the white two-shadow knob is main's               |
@@ -42,7 +43,7 @@ Reference: `origin/main` and commit `627b43560` (R). Everything not listed here 
 - `apps/ui-docs/tests/icon-buttons.spec.ts`, `apps/frontend/tests/look/icon-buttons.spec.ts`: icon buttons are squares with 8, 10 and 12px corners, circles only as capsules (was every icon button a circle). Segment options are not icon buttons.
 - `apps/ui-docs/tests/guards`: `icon-circle` fails a hover fill that is off centre, not square or past its button (was any fill that is not round).
 - `apps/ui-docs/tests/logs.spec.ts`: the log toolbar holds pills and square icon buttons (was one radius).
-- `packages/ui/src/reticle/measure.ts`: 13px is an allowed padding, main's button padding from `--control-pad`.
+- `packages/ui/src/reticle/measure.ts`: 13px and 18px are allowed paddings, main's regular and large button padding; a small square control may carry main's 8px corner (was a circle or a surface radius).
 
 ## Left for their owners
 
