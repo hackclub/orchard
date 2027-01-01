@@ -76,8 +76,8 @@
     display: inline-grid;
     grid-template-columns: var(--space-4) minmax(0, 1fr);
     align-items: start;
-    column-gap: var(--gap-control);
-    row-gap: var(--gap-related);
+    column-gap: var(--space-2);
+    row-gap: calc(var(--space-1) * 1.25);
     min-width: 0;
     cursor: pointer;
     user-select: none;
@@ -129,7 +129,9 @@
     border-radius: var(--box-r);
     corner-shape: var(--corner);
     background-color: var(--bg-raised);
-    box-shadow: var(--ring-open);
+    box-shadow:
+      var(--ring-open),
+      0 1px 1px color-mix(in oklab, var(--neutral-10) 4%, transparent);
     appearance: none;
     cursor: inherit;
     transition:
@@ -139,7 +141,10 @@
   }
   .native:checked,
   .native--mixed {
-    background: var(--accent-solid);
+    background: var(--accent);
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, var(--accent-contrast) 18%, transparent),
+      0 1px 2px color-mix(in oklab, var(--accent-10) 24%, transparent);
   }
   .choice .native[aria-invalid='true']:not(:checked, .native--mixed) {
     background-color: color-mix(in oklab, var(--red-solid) 7%, var(--bg-raised));
@@ -156,7 +161,7 @@
     outline-offset: 0;
   }
   .native:disabled {
-    opacity: var(--opacity-disabled);
+    opacity: 0.4;
   }
   .glyph {
     position: relative;
@@ -164,7 +169,7 @@
     grid-area: 1 / 1;
     width: var(--space-4);
     height: var(--space-4);
-    color: var(--on-solid);
+    color: var(--text-on-accent);
     pointer-events: none;
   }
   .tick,
@@ -189,7 +194,7 @@
       transform calc(var(--spring-pop-duration) * var(--motion-move)) var(--spring-pop);
   }
   .native:disabled + .glyph {
-    opacity: var(--opacity-disabled);
+    opacity: 0.6;
   }
   .label {
     display: block;
@@ -231,11 +236,11 @@
       box-shadow: var(--ring-open-hover);
     }
     .choice:hover:not(.choice--disabled) .native:is(:checked, .native--mixed) {
-      background-color: var(--accent-solid-hover);
+      background-color: var(--accent-hover);
     }
   }
   .choice:active:not(.choice--disabled) .control {
-    transform: scale(calc(1 - (1 - var(--press-scale-control)) * var(--motion-move)));
+    transform: scale(calc(1 - 0.1 * var(--motion-move)));
     transition: transform calc(var(--spring-press-duration) * var(--motion-move))
       var(--spring-press);
   }

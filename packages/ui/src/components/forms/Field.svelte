@@ -130,7 +130,7 @@
   .row-text {
     display: flex;
     flex-direction: column;
-    gap: var(--gap-hint);
+    gap: calc(var(--space-1) / 2);
     min-width: 0;
   }
   .row-control {
@@ -154,9 +154,6 @@
   }
   .lines:has(> :global([data-leaving])) {
     position: relative;
-  }
-  .field:not(.field--row) > .slot {
-    margin-top: calc(var(--gap-hint) - var(--gap-label));
   }
   .msg {
     font-size: var(--text-caption);

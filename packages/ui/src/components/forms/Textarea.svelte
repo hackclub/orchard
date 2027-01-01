@@ -103,15 +103,21 @@
     display: block;
     width: 100%;
     min-width: 0;
-    min-height: var(--ctl-h);
+    min-height: var(--ctl-field-h);
     border-radius: calc(var(--radius-field) * var(--corner-scale));
     corner-shape: var(--corner);
-    padding: calc((var(--ctl-h) - var(--ctl-lh)) / 2) var(--ctl-pad);
+    padding: calc((var(--control-md) - var(--lh-body)) / 2) var(--ctl-field-pad);
     font: inherit;
     font-variation-settings: 'ROND' var(--rond);
     font-size: var(--ctl-text);
     line-height: var(--ctl-lh);
     resize: vertical;
+  }
+  .area--sm {
+    padding-block: calc((var(--ctl-field-h) - var(--ctl-lh)) / 2);
+  }
+  .area--lg {
+    padding-block: calc(var(--space-1) * 1.75);
   }
   .area--grow {
     resize: none;
@@ -133,7 +139,7 @@
   }
   .count {
     position: absolute;
-    right: var(--ctl-pad);
+    right: calc(var(--space-1) * 2.5);
     bottom: var(--space-2);
     font-size: var(--text-caption);
     line-height: 1;

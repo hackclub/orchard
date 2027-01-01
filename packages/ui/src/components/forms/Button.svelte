@@ -13,7 +13,7 @@
   let {
     variant = 'secondary',
     size = 'md',
-    shape: _shape = 'rounded',
+    shape = 'rounded',
     href = undefined,
     type = 'button',
     loading = false,
@@ -30,7 +30,7 @@
   }: ButtonProps = $props();
 
   const iconOnly = $derived(!children && !!icon);
-  const iconSize = $derived(size === 'lg' ? 20 : 16);
+  const iconSize = $derived(size === 'sm' ? 14 : size === 'lg' ? 18 : 16);
   const opens = $derived(!!rest['aria-haspopup']);
   const name = $derived(rest['aria-label'] ?? label);
 </script>
@@ -46,11 +46,7 @@
 {#snippet mark(Mark: NonNullable<ButtonProps['icon']>)}
   {#key Mark}
     <span class="glyph" in:arrive={{ change: 'content' }} out:depart={{ change: 'content' }}
-      ><Icon
-        icon={Mark}
-        text={size === 'lg' ? 'title-3' : size === 'sm' && iconOnly ? 'footnote' : 'body'}
-        weight="medium"
-      /></span
+      ><Icon icon={Mark} size={iconSize} /></span
     >
   {/key}
 {/snippet}
@@ -88,8 +84,7 @@
       {href}
       class="button ui-control ui-control--{size} button--{variant} button--{size} {className}"
       class:button--icon={iconOnly}
-      class:button--lead={!!(icon || leading)}
-      class:button--trail={!!iconRight || (!!shortcut && !tooltip)}
+      class:button--capsule={shape === 'capsule'}
       data-lift="control"
       {@attach lift('control')}
       {@attach opens ? press('tint') : undefined}
@@ -102,8 +97,7 @@
       {type}
       class="button ui-control ui-control--{size} button--{variant} button--{size} {className}"
       class:button--icon={iconOnly}
-      class:button--lead={!!(icon || leading)}
-      class:button--trail={!!iconRight || (!!shortcut && !tooltip)}
+      class:button--capsule={shape === 'capsule'}
       data-lift="control"
       {@attach lift('control')}
       {@attach opens ? press('tint') : undefined}
@@ -125,7 +119,7 @@
 
 <style>
   .button {
-    --rond: var(--rond-control);
+    --button-gap: var(--gap-control-sm);
     --motion-also:
       background-color var(--fade-color) var(--curve-out), color var(--fade-color) var(--curve-out),
       opacity var(--fade-color) var(--curve-out), box-shadow var(--fade-color) var(--curve-out);
@@ -133,7 +127,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: var(--ctl-gap);
+    gap: var(--button-gap);
     flex-shrink: 0;
     max-width: 100%;
     height: var(--ctl-h);
@@ -154,18 +148,16 @@
     isolation: isolate;
   }
   .button--sm {
+    --button-gap: calc(var(--space-1) * 1.25);
     font-size: var(--text-button-sm);
+    font-weight: var(--wt-button-sm);
     letter-spacing: var(--track-button-sm);
   }
   .button--lg {
+    --button-gap: var(--gap-control);
     font-size: var(--text-button-lg);
+    font-weight: var(--wt-button-lg);
     letter-spacing: var(--track-button-lg);
-  }
-  .button--lead {
-    padding-inline-start: var(--ctl-pad-icon);
-  }
-  .button--trail {
-    padding-inline-end: var(--ctl-pad-icon);
   }
   .button:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
@@ -173,50 +165,26 @@
   }
   .button:active:not(:disabled) {
     --rond: var(--rond-press);
-    opacity: var(--press-dim);
-  }
-  .button--primary:active:not(:disabled) {
-    opacity: 0.93;
-  }
-  .button:active:not(:disabled):has(:global([role='meter'], [role='progressbar'])) {
-    opacity: 1;
   }
   .button:disabled {
     cursor: default;
+    opacity: 0.4;
+  }
+  .button--loading:disabled {
+    opacity: 0.75;
   }
   .button--icon {
     flex: none;
-    align-self: center;
-    justify-self: center;
     width: var(--ctl-h);
     min-width: var(--ctl-h);
     max-width: none;
-    aspect-ratio: 1;
     padding: 0;
-    border-radius: 50%;
+    border-radius: calc(var(--ctl-square) * var(--corner-scale));
+    corner-shape: var(--corner);
   }
-  .button--icon.button--ghost {
-    --hang: calc((var(--ctl-icon) - var(--ctl-h)) / 2);
-  }
-  .button--icon.button--ghost:first-child:not(:only-child):not(
-      :global(.toolbar *, [role='toolbar'] *, [data-hover-actions] *)
-    ),
-  :global(
-    .anchor:first-child:not(:has(+ .tip:last-child))
-      > .button--icon.button--ghost:not(.toolbar *, [role='toolbar'] *, [data-hover-actions] *)
-  ) {
-    max-width: none;
-    margin-inline-start: var(--hang);
-  }
-  .button--icon.button--ghost:last-child:not(:only-child):not(
-      :global(.toolbar *, [role='toolbar'] *, [data-hover-actions] *)
-    ),
-  :global(
-    .anchor:not(:first-child):has(+ .tip:last-child)
-      > .button--icon.button--ghost:not(.toolbar *, [role='toolbar'] *, [data-hover-actions] *)
-  ) {
-    max-width: none;
-    margin-inline-end: var(--hang);
+  .button--capsule {
+    border-radius: var(--radius-pill);
+    corner-shape: var(--corner-capsule);
   }
   .glyph,
   .leading {
@@ -248,15 +216,16 @@
   }
 
   .button--primary {
-    background: var(--accent-solid);
+    background-color: var(--accent-solid);
     color: var(--on-solid);
+    box-shadow: 0 1px 2px color-mix(in oklab, var(--neutral-10) 14%, transparent);
   }
   .button--secondary {
-    background-color: color-mix(in oklab, var(--neutral-10) 8%, transparent);
+    background-color: color-mix(in oklab, var(--neutral-10) 7%, transparent);
     color: var(--text-default);
   }
   .button--tinted {
-    background-color: color-mix(in oklab, var(--accent-solid) 14%, transparent);
+    background-color: color-mix(in oklab, var(--accent-solid) 13%, transparent);
     color: var(--tinted-text);
   }
   .button--ghost {
@@ -268,28 +237,17 @@
     color: var(--danger-text);
   }
   .button--media {
-    background-color: var(--on-media-solid);
+    background-color: var(--on-media-fill);
     color: var(--on-media);
   }
   .button--media:focus-visible {
     outline-color: var(--on-media);
     box-shadow: 0 0 0 var(--focus-ring-offset) oklch(from var(--on-media-pill) l c h / 0.8);
   }
-  .button:disabled:not(.button--loading) {
-    background: var(--neutral-2);
-    color: var(--text-faint);
-    box-shadow: none;
-  }
-  .button--ghost:disabled:not(.button--loading) {
-    background-color: transparent;
-  }
   .button[aria-pressed='true'] {
     background: var(--neutral-solid);
     color: var(--on-solid);
     box-shadow: none;
-  }
-  .button[aria-pressed='true']:active:not(:disabled) {
-    opacity: 1;
   }
   @media (hover: hover) and (pointer: fine) {
     .button.button[aria-pressed='true']:hover:not(:disabled) {
@@ -300,24 +258,20 @@
       background-color: var(--accent-solid-hover);
     }
     .button--secondary:hover:not(:disabled) {
-      background-color: color-mix(in oklab, var(--neutral-10) 12%, transparent);
+      background-color: color-mix(in oklab, var(--neutral-10) 11%, transparent);
     }
     .button--tinted:hover:not(:disabled) {
       background-color: color-mix(in oklab, var(--accent-solid) 19%, transparent);
-      color: color-mix(in oklab, var(--tinted-text), var(--accent-10) 60%);
     }
     .button--ghost:hover:not(:disabled) {
-      color: var(--text-default);
-    }
-    .button--icon.button--ghost:hover:not(:disabled) {
       background-color: color-mix(in oklab, var(--neutral-10) 7%, transparent);
+      color: var(--text-default);
     }
     .button--danger:hover:not(:disabled) {
       background-color: color-mix(in oklab, var(--red-solid) 18%, transparent);
-      color: color-mix(in oklab, var(--danger-text), var(--red-10) 60%);
     }
     .button--media:hover:not(:disabled) {
-      background-color: var(--on-media-solid-hover);
+      background-color: var(--on-media-fill-hover);
     }
   }
   .hit {
@@ -333,9 +287,5 @@
       height: 2.75rem;
       translate: -50% -50%;
     }
-  }
-  :is(.button--tinted, .button--danger, .button--ghost):active:not(:disabled),
-  .button:not(.button--primary):active:not(:disabled) :global(:is(.kbd, .text-muted)) {
-    color: var(--text-default);
   }
 </style>

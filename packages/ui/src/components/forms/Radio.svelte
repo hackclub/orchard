@@ -137,9 +137,6 @@
   .choices--list {
     display: flex;
     flex-direction: column;
-    gap: var(--gap-row);
-  }
-  .choices--list:has(.desc) {
     gap: var(--space-4);
   }
   .choices--cards {
@@ -179,8 +176,8 @@
     display: grid;
     grid-template-columns: var(--space-4) minmax(0, 1fr) auto;
     align-items: start;
-    column-gap: var(--gap-control);
-    row-gap: var(--gap-related);
+    column-gap: var(--space-2);
+    row-gap: calc(var(--space-1) * 1.25);
   }
   .choices--list .desc {
     grid-column: 2 / -1;
@@ -188,7 +185,7 @@
   .choices--list .opt::before {
     content: '';
     position: absolute;
-    inset: calc(var(--gap-row) / -2) 0;
+    inset: calc(var(--space-4) / -2) 0;
   }
 
   .dot {
@@ -200,7 +197,9 @@
     height: var(--space-4);
     border-radius: 50%;
     background-color: var(--bg-raised);
-    box-shadow: var(--ring-open);
+    box-shadow:
+      var(--ring-open),
+      0 1px 1px color-mix(in oklab, var(--neutral-10) 4%, transparent);
     transition:
       background-color var(--fade-color) var(--curve-out),
       box-shadow var(--fade-color) var(--curve-out),
@@ -221,15 +220,18 @@
     width: calc(var(--space-1) * 1.5);
     height: calc(var(--space-1) * 1.5);
     border-radius: 50%;
-    background: var(--on-solid);
+    background: var(--text-on-accent);
     opacity: 0;
-    transform: scale(calc(1 - 0.6 * var(--motion-move)));
+    transform: scale(calc(1 - 0.8 * var(--motion-move)));
     transition:
       opacity var(--fade-out) var(--curve-in),
       transform calc(var(--spring-pop-exit-duration) * var(--motion-move)) var(--spring-pop-exit);
   }
   .opt--on .dot {
-    background: var(--accent-solid);
+    background: var(--accent);
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, var(--accent-contrast) 18%, transparent),
+      0 1px 2px color-mix(in oklab, var(--accent-10) 24%, transparent);
   }
   .opt--on .dot::after {
     opacity: 1;
@@ -252,7 +254,7 @@
     opacity: 1;
   }
   .opt--off .dot {
-    opacity: var(--opacity-disabled);
+    opacity: 0.4;
   }
   @media (hover: hover) and (pointer: fine) {
     .opt:hover:not(.opt--off, .opt--on) .dot {
@@ -263,7 +265,7 @@
     }
   }
   .choices--list .opt:active:not(.opt--off) .dot {
-    transform: scale(calc(1 - (1 - var(--press-scale-control)) * var(--motion-move)));
+    transform: scale(calc(1 - 0.1 * var(--motion-move)));
     transition: transform calc(var(--spring-press-duration) * var(--motion-move))
       var(--spring-press);
   }
@@ -327,8 +329,8 @@
     --motion-also: background-color var(--fade-color) var(--curve-out);
     display: flex;
     flex-direction: column;
-    gap: var(--gap-related);
-    padding: var(--space-4);
+    gap: var(--space-2);
+    padding: calc(var(--space-1) * 3.5) var(--space-4) var(--space-4);
     border-radius: var(--card-r);
     corner-shape: var(--corner);
     background: var(--bg-raised);
@@ -369,8 +371,8 @@
     width: calc(var(--space-1) * 7);
     height: calc(var(--space-1) * 7);
     margin-bottom: var(--space-1);
-    border-radius: var(--radius-control-sm);
-    corner-shape: var(--corner-capsule);
+    border-radius: calc(var(--radius-tile-md) * var(--corner-scale));
+    corner-shape: var(--corner);
     overflow: hidden;
     background: var(--fill-quiet);
     color: var(--text-muted);
@@ -431,7 +433,7 @@
   .extra {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--gap-related);
+    gap: calc(var(--space-1) * 1.5);
     margin-top: var(--space-1);
   }
   .choices--error .opt:not(.opt--on) .dot {

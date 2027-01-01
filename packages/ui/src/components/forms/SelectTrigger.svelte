@@ -8,7 +8,7 @@
   import './internal/controls.css';
   import type { Snippet } from 'svelte';
   import type { SelectTriggerProps } from '../../contracts';
-  import { arrive, depart, lift, morph, morphing, press, resize } from '../../motion/index';
+  import { arrive, depart, lift, morph, morphing, resize } from '../../motion/index';
   import { fullText } from './internal/clipped';
   import { ids, useField } from './internal/field.svelte';
   import Spinner from './internal/Spinner.svelte';
@@ -64,7 +64,6 @@
       bind:this={trigger}
       type="button"
       class="trigger ui-control ui-control--{size} trigger--{size} {className}"
-      class:trigger--leading={!!leading}
       class:trigger--open={open}
       class:trigger--clearable={clearable}
       class:trigger--error={field.invalid}
@@ -81,8 +80,6 @@
       aria-describedby={ids(rest['aria-describedby'], field.describedby, tipId)}
       data-lift="control"
       {@attach lift('control')}
-      data-press="tint"
-      {@attach press('tint')}
     >
       {#if leading}<span class="leading" {@attach morph(() => value)}>{@render leading()}</span
         >{/if}
@@ -111,11 +108,11 @@
       <span class="chev ui-swap">
         {#if loading}
           <span in:arrive={{ change: 'content' }} out:depart={{ change: 'content' }}
-            ><Spinner size={16} /></span
+            ><Spinner size={13} /></span
           >
         {:else}
           <span in:arrive={{ change: 'content' }} out:depart={{ change: 'content' }}
-            ><Icon icon={ChevronsUpDown} text="body" /></span
+            ><Icon icon={ChevronsUpDown} size={14} /></span
           >
         {/if}
       </span>
@@ -124,11 +121,11 @@
       <span class="end" in:arrive out:depart>
         <button
           type="button"
-          class="ui-inset"
+          class="clear"
           aria-label="Clear"
           onclick={clear}
           data-lift="control"
-          {@attach lift('control')}><Icon icon={X} text="micro" /></button
+          {@attach lift('control')}><Icon icon={X} size={13} /></button
         >
       </span>
     {/if}
@@ -162,20 +159,21 @@
     --motion-also:
       background-color var(--fade-color) var(--curve-out),
       opacity var(--fade-color) var(--curve-out);
-    --lift-wash: var(--wash-hover);
+    --lift-wash: 0;
     --lift-shadow: none;
+    --press-scale: 1;
     display: inline-flex;
     align-items: center;
-    gap: var(--ctl-gap);
+    gap: var(--space-2);
     min-width: 0;
     max-width: 100%;
-    height: var(--ctl-h);
-    padding: 0 var(--ctl-pad-icon) 0 var(--ctl-pad);
+    height: var(--ctl-field-h);
+    padding: 0 var(--space-2) 0 calc(var(--space-1) * 2.5);
     border: none;
     border-radius: var(--ctl-r);
     corner-shape: var(--corner-capsule);
-    background: var(--select-sheen), var(--select-fill);
-    box-shadow: var(--select-depth);
+    background-color: var(--bg-raised);
+    box-shadow: var(--shadow-raised);
     color: var(--text-default);
     font: inherit;
     font-variation-settings: 'ROND' var(--rond);
@@ -184,26 +182,35 @@
     text-align: left;
     cursor: pointer;
   }
-  .trigger--clearable {
-    padding-right: var(--ctl-h);
+  .trigger--sm {
+    padding: 0 calc(var(--space-1) * 1.75) 0 var(--space-2);
   }
-  .trigger--leading {
-    padding-left: var(--ctl-pad-icon);
+  .trigger--lg {
+    padding: 0 calc(var(--space-1) * 2.25) 0 calc(var(--space-1) * 2.75);
+  }
+  .trigger.trigger--clearable {
+    padding-right: calc(var(--space-1) * 7);
+  }
+  .trigger--open:not(:disabled) {
+    background-color: var(--bg-hover);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .trigger:hover:not(:disabled) {
+      background-color: var(--bg-hover);
+    }
+  }
+  .trigger:active:not(:disabled) {
+    background-color: var(--bg-active);
   }
   .trigger--error {
     box-shadow: inset 0 0 0 1px var(--status-error);
-  }
-  .trigger--error:focus-visible {
-    box-shadow: none;
   }
   .trigger:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
   }
-  .trigger:disabled,
-  .trigger:disabled :is(.value, .prefix, .chev) {
-    background: var(--neutral-2);
-    color: var(--text-faint);
+  .trigger:disabled {
+    opacity: 0.5;
     cursor: not-allowed;
   }
   .leading {
@@ -220,9 +227,6 @@
   .prefix {
     flex-shrink: 0;
     color: var(--text-muted);
-  }
-  .trigger:active:not(:disabled) :is(.prefix, .word) {
-    color: var(--text-default);
   }
   .value {
     display: grid;
@@ -243,8 +247,11 @@
     --rond: var(--rond-ident);
     font-weight: var(--weight-regular);
   }
-  .value--empty {
+  .value--empty,
+  .trigger:global(.trigger--plain) .value {
     font-weight: var(--weight-regular);
+  }
+  .value--empty {
     color: var(--text-muted);
   }
   .chev {
@@ -253,16 +260,42 @@
   }
   .end {
     position: absolute;
-    top: var(--space-1);
+    top: 50%;
     right: var(--space-1);
     z-index: 1;
     display: flex;
+    translate: 0 -50%;
+  }
+  .clear {
+    --motion-also: color var(--fade-color) var(--curve-out);
+    --lift-shadow: none;
+    --lift-wash: var(--wash-hover);
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: var(--space-5);
+    height: var(--space-5);
+    padding: 0;
+    border: none;
+    border-radius: var(--radius-pill);
+    background: none;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+  .clear:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: calc(var(--focus-ring-width) * -1);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .clear:hover {
+      color: var(--text-default);
+    }
   }
   @media (pointer: coarse) {
     .end::before {
       content: '';
       position: absolute;
-      inset: calc(var(--space-1) * -2) calc(var(--space-1) * -1);
+      inset: calc(var(--space-1) * -3) calc(var(--space-1) * -2);
     }
   }
 </style>
