@@ -996,7 +996,7 @@
   --grow-start: 0.92;
   --grow-start-popover: 0.92;
   --grow-start-dialog: 0.94;
-  --grow-drop: 8px;
+  --grow-drop: 7.5px;
   --arrive-start: 0.94;
   --arrive-lag: calc(50ms * var(--tempo));
 }
