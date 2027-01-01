@@ -74,7 +74,23 @@ const SWAPPED: Record<string, Screen> = {
 };
 
 const SCREENS: Record<string, Screen> = {
-	'sidebar collapsed': { widths: [1440], storage: PLAIN_RAIL },
+	'sidebar collapsed': {
+		widths: [1440],
+		storage: PLAIN_RAIL,
+		open: async (page) => {
+			const nav = page.locator('.deck-host nav').first();
+			await expect(nav).toBeVisible();
+			const cut = await nav.evaluate((bar) => {
+				const { left, right } = bar.getBoundingClientRect();
+				return [...bar.querySelectorAll('a, button')]
+					.filter((el) => el.checkVisibility({ visibilityProperty: true, opacityProperty: true }))
+					.map((el) => [el, el.getBoundingClientRect()] as const)
+					.filter(([, box]) => box.left < left - 0.5 || box.right > right + 0.5)
+					.map(([el]) => el.getAttribute('aria-label') ?? el.textContent?.trim());
+			});
+			expect(cut).toEqual([]);
+		}
+	},
 	'sidebar collapsed account menu': { widths: [1440], storage: RAIL, open: openAccount },
 	'organization menu': {
 		widths: [1440],
