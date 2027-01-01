@@ -49,13 +49,14 @@
     width: 100%;
   }
   .row--disabled {
+    opacity: var(--opacity-disabled);
     cursor: not-allowed;
   }
   .info {
     user-select: none;
     display: flex;
     flex-direction: column;
-    gap: var(--gap-hint);
+    gap: calc(var(--space-1) / 2);
     min-width: 0;
     cursor: pointer;
   }
@@ -77,8 +78,5 @@
   }
   .row--disabled .info {
     cursor: not-allowed;
-  }
-  .row--disabled :is(.label, .hint) {
-    color: var(--text-faint);
   }
 </style>

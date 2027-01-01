@@ -12,7 +12,7 @@
 <style>
   .kbds {
     display: inline-flex;
-    gap: var(--space-1);
+    gap: calc(var(--space-1) / 2);
     flex-shrink: 0;
     white-space: nowrap;
   }
@@ -22,7 +22,7 @@
     justify-content: center;
     min-width: var(--space-5);
     height: var(--space-5);
-    padding: 0 calc(var(--space-1) * 1.5);
+    padding: 0 var(--space-1);
     border-radius: var(--radius-mark);
     corner-shape: var(--corner-capsule);
     background: var(--bg-raised);

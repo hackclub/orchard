@@ -66,8 +66,6 @@
     e.preventDefault();
     buttons[reachable[to].value]?.focus();
   }
-
-  const GLYPH = { sm: 'micro', md: 'footnote', lg: 'title-3' } as const;
 </script>
 
 {#snippet option(opt: SegmentedOption, tipId?: string)}
@@ -90,7 +88,7 @@
   >
     {#if opt.icon}
       {@const Glyph = opt.icon}
-      <Icon icon={Glyph} text={iconOnly ? GLYPH[size] : size === 'lg' ? 'title-3' : 'body'} />
+      <Icon icon={Glyph} size={size === 'sm' ? 14 : size === 'lg' ? 18 : 16} />
     {/if}
     {#if !iconOnly}<span class="ui-held" data-label={opt.label}
         ><span class="text" {@attach opt.tip ? undefined : fullText}>{opt.label}</span></span
@@ -159,7 +157,6 @@
     border-radius: var(--seg-radius);
     corner-shape: var(--corner-capsule);
     background: var(--bg-active);
-    box-shadow: var(--depth-recessed);
     isolation: isolate;
     transition: opacity var(--fade-color) var(--curve-out);
   }
@@ -181,12 +178,8 @@
   .seg--grow.seg .opt {
     width: 100%;
   }
-  .seg--disabled .opt {
-    color: var(--text-faint);
-  }
-  .seg--disabled .thumb {
-    background: transparent;
-    box-shadow: none;
+  .seg--disabled {
+    opacity: 0.5;
   }
   .thumb {
     position: absolute;
@@ -194,38 +187,23 @@
     left: 0;
     border-radius: var(--seg-inner);
     corner-shape: var(--corner-capsule);
-    background: var(--depth-sheen), color-mix(in oklab, var(--bg-raised), var(--on-solid) 16%);
-    box-shadow: var(--depth-raised);
-    transition: box-shadow var(--fade-color) var(--curve-out);
+    background: var(--bg-raised);
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.1),
+      0 2px 6px rgb(0 0 0 / 0.04);
     pointer-events: none;
     will-change: transform;
   }
-  .seg--icons:not(.seg--disabled) .thumb {
-    background: var(--neutral-solid);
-  }
-  .thumb::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    corner-shape: inherit;
-    box-shadow: var(--elev-2);
-    opacity: 0;
-    transition: opacity var(--spring-lift-duration) var(--spring-lift);
-  }
-  .seg:has(.opt--active:focus-visible) .thumb::after {
-    opacity: 1;
-  }
   .opt {
     --opt-gap: var(--gap-control-sm);
-    --opt-pad: var(--ctl-pad);
+    --opt-pad: var(--space-3);
     position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: var(--opt-gap);
     height: calc(var(--ctl-h) - var(--seg-pad) * 2);
-    min-width: var(--ctl-h);
+    min-width: var(--space-8);
     padding: 0;
     border: none;
     border-radius: var(--seg-inner);
@@ -242,9 +220,14 @@
     transition:
       color var(--fade-color) var(--curve-out),
       background-color var(--fade-color) var(--curve-out),
-      opacity var(--fade-color) var(--curve-out);
+      opacity var(--fade-color) var(--curve-out),
+      scale calc(var(--spring-press-duration) * var(--motion-move)) var(--spring-press);
+  }
+  .opt:active:not(:disabled, [aria-disabled='true']) {
+    scale: calc(1 - (1 - var(--press-scale-control)) * var(--motion-move));
   }
   .seg--sm .opt {
+    --opt-pad: var(--space-2);
     font-size: var(--text-caption);
     line-height: var(--lh-caption);
   }
@@ -260,23 +243,20 @@
   }
   .seg--icons .opt {
     flex-shrink: 0;
-    width: calc(var(--ctl-h) - var(--seg-pad) * 2);
+    width: var(--ctl-h);
     min-width: 0;
   }
   .opt:disabled,
   .opt[aria-disabled='true'] {
-    color: var(--text-faint);
     cursor: not-allowed;
+  }
+  .seg:not(.seg--disabled) .opt:disabled,
+  .opt[aria-disabled='true'] {
+    opacity: 0.4;
   }
   .opt--active,
   .opt:active:not(:disabled, [aria-disabled='true']) {
     color: var(--text-default);
-  }
-  .opt--active {
-    font-weight: var(--weight-semibold);
-  }
-  .seg--icons:not(.seg--disabled) .opt--active {
-    color: var(--on-solid);
   }
   .opt:focus-visible {
     outline: var(--focus-ring-width) solid transparent;
