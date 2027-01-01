@@ -176,11 +176,9 @@ test('step output nests its corners in its frame', async ({ page }) => {
   const inset = (await box(inner)).top - (await box(outer)).top;
   expect(inset).toBe(12);
   const frame = await radius(outer);
-  expect(frame).toBeCloseTo(28, 1);
-  expect(await radius(inner)).toBeCloseTo(
-    Math.min((await box(inner)).height / 2, frame - inset),
-    1
-  );
+  expect(frame).toBeCloseTo(12, 1);
+  await expect(inner).toHaveCSS('border-top-left-radius', '50%');
+  expect((await box(inner)).width).toBe((await box(inner)).height);
 });
 
 test('with reduced motion steps change without travelling', async ({ page }) => {

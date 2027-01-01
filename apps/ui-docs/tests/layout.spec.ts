@@ -1,9 +1,10 @@
 import { expect, type Page } from '@playwright/test';
 import { test } from '../e2e/helpers';
-import { COMPONENTS, PAGES, open, shards } from './pages';
+import { COMPONENTS, PAGES, SCREENS, open, shards } from './pages';
 import { apart, placesMoved, shiftsOf, throttle, watchPlaces, watchShifts } from './shifts';
 
 const WIDTHS = [1440, 1024, 768, 390];
+const BETWEEN = [1180, 1024, 900, 768, 375, 320];
 
 async function settled(page: Page) {
   await page.evaluate(async () => {
@@ -203,6 +204,57 @@ function collisions(page: Page) {
   });
 }
 
+const CARDS = [
+  'activity/live-island',
+  'activity/island-pill',
+  'activity/needs-attention',
+  'activity/recent-builds',
+  'activity/activity-row',
+  'activity/feature-hero',
+  'content/card',
+  'content/alert',
+  'content/empty-state',
+  'content/badge',
+  'layout/stat-group',
+  'metrics/capacity-list',
+  'metrics/metric-group',
+  'metrics/overview',
+  'metrics/progress',
+  'metrics/range-picker',
+  'metrics/sparkline',
+  'metrics/stat',
+  'metrics/metric-panel',
+  'metrics/top-list',
+  'metrics/latency-bars',
+  'jobs/job-card',
+  'jobs/step-pipeline',
+  'lists/item-card',
+  'lists/item-group',
+  'lists/list',
+  'lists/widget',
+  'settings/dns-record',
+  'settings/settings-list',
+  'shell/setup-card',
+  'shell/project-spotlight',
+  'shell/resource-header',
+  'navigation/tabs'
+];
+
+const clipped = () =>
+  [...document.querySelectorAll('body *')]
+    .filter((el) => getComputedStyle(el).maskImage.includes('svg'))
+    .flatMap((el) => {
+      const box = el.getBoundingClientRect();
+      return [...el.querySelectorAll('*')]
+        .filter((child) => {
+          const at = child.getBoundingClientRect();
+          if (!at.width || child.closest('svg')) return false;
+          const past = [box.left - at.left, box.top - at.top, at.right - box.right];
+          return Math.max(...past, at.bottom - box.bottom) > 1;
+        })
+        .map((child) => `${child.localName}.${child.className} is cut by ${el.className}`);
+    });
+
 for (const [i, paths] of shards(COMPONENTS, 8).entries())
   test(`nothing meets or is cut on a component page, ${i + 1} of 8 (R-LAYOUT-10)`, async ({
     page
@@ -213,9 +265,84 @@ for (const [i, paths] of shards(COMPONENTS, 8).entries())
     for (const path of paths) {
       await page.setViewportSize({ width: WIDTHS[0], height: 900 });
       await open(page, path);
+      found.push(...(await page.evaluate(clipped)).map((one) => `${path}: ${one}`));
       for (const width of WIDTHS) {
         await page.setViewportSize({ width, height: 900 });
         await settled(page);
+        found.push(...(await collisions(page)).map((one) => `${width} ${path}: ${one}`));
+      }
+    }
+    expect(found).toEqual([]);
+  });
+
+const past = (width: number) =>
+  [...document.querySelectorAll<HTMLElement>('main .sample')].flatMap((sample) => {
+    const limit = sample.getBoundingClientRect().left + 24 + width;
+    const held = (el: Element) => {
+      for (let up = el.parentElement; up && up !== sample.parentElement; up = up.parentElement)
+        if (/hidden|clip|auto|scroll/.test(getComputedStyle(up).overflowX)) return true;
+      return false;
+    };
+    return [...sample.querySelectorAll<HTMLElement>('*')]
+      .filter((el) => {
+        const box = el.getBoundingClientRect();
+        const bleed = Math.min(0, parseFloat(getComputedStyle(el).marginRight));
+        const [wide, right] = [box.width, box.right + bleed];
+        if (!wide || right <= limit + 8 || el.closest('svg')) return false;
+        return el.checkVisibility({ opacityProperty: true }) && el.textContent && !held(el);
+      })
+      .map(
+        (el) =>
+          `${el.localName}.${el.classList[0]} +${Math.round(el.getBoundingClientRect().right - limit)}`
+      );
+  });
+
+test('every card walked at narrow widths is a page', () => {
+  expect(CARDS.filter((path) => !COMPONENTS.includes(`/components/${path}`))).toEqual([]);
+});
+
+for (const [i, paths] of shards(CARDS, 4).entries())
+  test(`a card holds its content at 240, 320 and 375, ${i + 1} of 4 (R-LAYOUT-10)`, async ({
+    page
+  }) => {
+    test.setTimeout(120_000);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 1000, height: 900 });
+    const found: string[] = [];
+    for (const path of paths) {
+      await open(page, `/components/${path}`);
+      const style = await page.addStyleTag({ content: '.sample {}' });
+      for (const width of [240, 320, 375]) {
+        await style.evaluate((el: HTMLElement, room) => {
+          el.textContent = `main .sample { width: ${room}px !important; max-width: none !important; box-sizing: border-box; padding: 24px !important } main .sample > * { max-width: 100% }`;
+        }, width + 48);
+        await settled(page);
+        const over = await page.evaluate(past, width);
+        found.push(...over.map((one) => `${width} ${path}: ${one}`));
+      }
+    }
+    expect(found).toEqual([]);
+  });
+
+for (const [i, paths] of shards(SCREENS, 7).entries())
+  test(`nothing meets or is cut on a full screen, ${i + 1} of 7 (R-LAYOUT-10)`, async ({
+    page
+  }) => {
+    test.setTimeout(120_000);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const found: string[] = [];
+    for (const path of paths) {
+      await page.setViewportSize({ width: BETWEEN[0], height: 900 });
+      await open(page, path);
+      await page.getByRole('button', { name: 'Full screen' }).click();
+      found.push(...(await page.evaluate(clipped)).map((one) => `${path}: ${one}`));
+      for (const width of BETWEEN) {
+        await page.setViewportSize({ width, height: 900 });
+        await settled(page);
+        const over = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+        );
+        if (over > 0) found.push(`${width} ${path}: the page is ${over} too wide`);
         found.push(...(await collisions(page)).map((one) => `${width} ${path}: ${one}`));
       }
     }

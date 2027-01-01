@@ -268,7 +268,7 @@
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--surface-bg);
-		border: 1px solid var(--surface-border);
+		border: 0;
 		color: var(--text-default);
 		margin-bottom: var(--space-5);
 	}

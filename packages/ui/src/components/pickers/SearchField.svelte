@@ -72,7 +72,7 @@
         data-lift="control"
         {@attach lift('control')}
       >
-        <Icon icon={X} text="body" />
+        <Icon icon={X} text="micro" />
       </button>
     </span>
   {:else if shortcut}
@@ -84,6 +84,7 @@
 
 <style>
   .search {
+    --ctl-radius: var(--radius-pill);
     position: relative;
     display: flex;
     align-items: center;

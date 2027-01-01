@@ -428,19 +428,19 @@
     min-width: 0;
   }
   :where(.spark) {
-    --spark: var(--accent-7);
+    --spark: var(--accent-fill);
   }
   :where(.spark--neutral) {
     --spark: var(--neutral-8);
   }
   :where(.spark--success) {
-    --spark: var(--green-7);
+    --spark: var(--status-success-solid);
   }
   :where(.spark--warning) {
     --spark: var(--status-warning-solid);
   }
   :where(.spark--error) {
-    --spark: var(--red-7);
+    --spark: var(--status-error-solid);
   }
   .art {
     position: relative;
@@ -511,8 +511,7 @@
   }
   .mark--min,
   .mark--max {
-    background: var(--ground);
-    box-shadow: inset 0 0 0 1.5px var(--spark);
+    background: var(--spark);
   }
   .mark--live::after {
     content: '';

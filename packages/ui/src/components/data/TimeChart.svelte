@@ -1,5 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte';
+  import Skeleton from '../content/Skeleton.svelte';
   import ChartBar from './ChartBar.svelte';
   import ChartCanvas from './ChartCanvas.svelte';
   import ChartNotice from './ChartNotice.svelte';
@@ -1414,7 +1415,7 @@
   <p class="summary" id="{uid}-summary">{summary}</p>
   <div class="names">
     {#if waiting}
-      <div class="legend"><span class="key"></span></div>
+      <div class="legend"><span class="key"><Skeleton width="4rem" height="0.5rem" /></span></div>
     {/if}
     {#if named}
       <ul class="legend" in:appear out:vanish {@attach reflow()}>

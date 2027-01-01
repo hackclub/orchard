@@ -18,6 +18,7 @@ export { default as FormActions } from './FormActions.svelte';
 export { default as SettingRow } from './SettingRow.svelte';
 export { default as SettingsList } from './SettingsList.svelte';
 export { default as SettingsRail } from './SettingsRail.svelte';
+export { default as SettingsColumns } from './SettingsColumns.svelte';
 export { default as SettingsShell } from './SettingsShell.svelte';
 export { default as CheckList } from './CheckList.svelte';
 export { default as StepRail } from './StepRail.svelte';

@@ -33,7 +33,6 @@ const groundOf = (material: Material, scheme: Scheme) =>
   scheme === 'dark' && (material === 'thick' || material === 'chrome')
     ? '--bg-surface'
     : '--bg-raised';
-const EDGE: Record<Material, number> = { thin: 0.1, regular: 0.1, thick: 0.1, chrome: 0.09 };
 const PRESS = 0.11;
 const RINGS = ['--focus-ring', '--focus-ring-color'];
 
@@ -204,16 +203,22 @@ function textTones(material: Material, pressed: boolean): Record<string, string>
   };
 }
 
+const glassRule = scopeVars(materials, "[data-material='chrome']");
 const thinRule = scopeVars(materials, "[data-material='thin']");
 
 function iconTones(material: Material): Record<string, string> {
-  const own = { default: `var(--material-${material}-text)` };
+  const own: Record<string, string> = { default: `var(--material-${material}-text)` };
   if (material === 'thin')
     return {
       ...own,
       ...Object.fromEntries(RINGS.map((name) => [name, thinRule[name] ?? `var(${name})`]))
     };
-  const marks = ['--focus-ring-color', ...STATUSES.map((kind) => `--status-${kind}`)];
+  const ring = glassRule['--focus-ring'];
+  if (material !== 'thick') own.ring = ring;
+  const marks = [
+    ...(material === 'thick' ? ['--focus-ring-color'] : []),
+    ...STATUSES.map((kind) => `--status-${kind}`)
+  ];
   return { ...own, ...Object.fromEntries(marks.map((name) => [name, `var(${name})`])) };
 }
 
@@ -287,9 +292,9 @@ describe('materials', () => {
         const tint = token(`--material-${material}-tint`, vars);
         expect(tint.hex, name).toBe(token(groundOf(material, scheme), vars).hex);
         expect(tint.alpha, name).toBeCloseTo(TINTS[scheme][material] / 100);
-        const edge = token(`--material-${material}-border`, vars);
-        expect(edge.hex, name).toBe(token('--ink', vars).hex);
-        expect(edge.alpha, name).toBeCloseTo(EDGE[material]);
+        expect(resolve(`var(--material-${material}-border)`, vars), name).toBe(
+          material === 'chrome' ? resolve('var(--border-default)', vars) : 'transparent'
+        );
       }
     }
   });
@@ -565,16 +570,17 @@ function ratioOf(a: string, b: string): number {
 function progressFailures(label: string, vars: Vars): string[] {
   return GROUNDS.flatMap((name) => {
     const ground = token(name, vars).hex;
-    const track = over(token('--progress-track', vars), ground);
+    const well = (hex: string) =>
+      over({ ...parseColor(hex), alpha: Number.parseFloat(vars['--progress-tint']) / 100 }, ground);
+    const mark = token('--progress-mark', vars).hex;
     const pairs: [string, string, string][] = [
-      ['edge on the page', over(token('--progress-edge', vars), ground), ground],
-      ['threshold on the page', token('--progress-mark', vars).hex, ground],
-      ['threshold on the track', token('--progress-mark', vars).hex, track],
+      ['threshold on the page', mark, ground],
       ...FILLS.flatMap((tone): [string, string, string][] => {
         const fill = token(`--progress-${tone}`, vars).hex;
         return [
           [`${tone} on the page`, fill, ground],
-          [`${tone} on the track`, fill, track]
+          [`${tone} on its track`, fill, well(fill)],
+          [`threshold on the ${tone} track`, mark, well(fill)]
         ];
       })
     ];
@@ -589,10 +595,13 @@ const islandCss = readFileSync(
   new URL('../src/components/activity/LiveIsland.svelte', import.meta.url),
   'utf8'
 );
-const islandEdge = islandCss.match(/--progress-edge: ([^;]+);/)![1];
+const islandWell = islandCss.match(/--progress-well: ([^;]+);/)![1];
+const islandTones = [
+  ...islandCss.matchAll(/--(progress-(?!well|ground|mark)[\w-]+|island-ok|island-bad): ([^;]+);/g)
+];
 
 describe('progress', () => {
-  it('keeps every state and the dial track at 3:1 on each material', () => {
+  it('keeps every state at 3:1 on each material', () => {
     const low = cases.flatMap(([theme, scheme]) =>
       MATERIALS.flatMap((material) => {
         const outer = baseVars(scheme, theme);
@@ -602,32 +611,24 @@ describe('progress', () => {
         const vars = { ...base, ...scopeVars(materials, `[data-material='${material}']`) };
         const tones = Object.fromEntries(FILLS.map((tone) => [tone, `var(--progress-${tone})`]));
         const label = `${theme.name}, ${scheme}`;
-        const edge = token('--progress-edge', vars);
-        const tint = token(`--material-${material}-tint`, base);
-        const faint = backdrops(base).flatMap(([name, under]) => {
-          const ground = over(tint, under);
-          const ratio = ratioOf(over(edge, ground), ground);
-          return ratio < 3 ? [`${label}, ${material}, track, ${ratio.toFixed(2)} on ${name}`] : [];
-        });
-        return [...faint, ...failures(label, material, vars, tones, 3)];
+        return failures(label, material, vars, tones, 3);
       })
     );
     expect(low).toEqual([]);
   });
 
-  it('keeps the dial track at 3:1 on the notifier and the island', () => {
+  it('keeps every fill on the island at 3:1 on its track', () => {
+    expect(islandTones.length).toBeGreaterThan(8);
     for (const [theme, scheme] of cases) {
-      const vars = baseVars(scheme, theme);
-      const fills = [
-        ['--nf-fill', 'var(--progress-edge)'],
-        ['--island-fill', islandEdge]
-      ];
-      for (const [fill, edge] of fills) {
-        const ground = token(fill, vars).hex;
-        const track = over(parseColor(resolve(edge, vars)), ground);
-        expect(ratioOf(track, ground), `${theme.name}, ${scheme}, ${fill}`).toBeGreaterThanOrEqual(
-          3
-        );
+      const vars = {
+        ...baseVars(scheme, theme),
+        ...Object.fromEntries(islandTones.map(([, name, value]) => [`--${name}`, value]))
+      };
+      const ground = token('--island-fill', vars).hex;
+      const track = over(parseColor(resolve(islandWell, vars)), ground);
+      for (const [, name] of islandTones) {
+        const ratio = ratioOf(token(`--${name}`, vars).hex, track);
+        expect(ratio, `${theme.name}, ${scheme}, ${name}`).toBeGreaterThanOrEqual(3);
       }
     }
   });
@@ -638,11 +639,8 @@ describe('progress', () => {
       const vars = baseVars(scheme, DEFAULT);
       for (const picture of CUBE) {
         const track = over(token('--on-media-track', vars), picture);
-        const edge = over(token('--on-media-track-edge', vars), track);
         const fill = token('--on-media', vars).hex;
-        const shape = Math.max(contrastRatio(track, picture), contrastRatio(edge, picture));
         if (contrastRatio(fill, track) < 3) low.push(`${scheme}, fill over ${picture}`);
-        if (shape < 3) low.push(`${scheme}, track over ${picture}: ${shape.toFixed(2)}`);
       }
     }
     expect(low).toEqual([]);

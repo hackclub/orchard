@@ -1655,7 +1655,7 @@
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: rgba(120, 120, 128, 0.06);
-		border: 1px solid rgba(120, 120, 128, 0.12);
+		border: 0;
 	}
 	.metrics-custompanel-actions {
 		display: inline-flex;
@@ -1689,7 +1689,7 @@
 		border-radius: calc(var(--radius-panel) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--surface, white);
-		border: 1px solid rgba(120, 120, 128, 0.25);
+		border: 0;
 		box-shadow: var(--elev-3);
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
@@ -1795,7 +1795,7 @@
 		padding: var(--space-3) 0;
 	}
 	.mtx-band + .mtx-band {
-		border-top: 1px solid rgba(120, 120, 128, 0.14);
+		border-top: 1px solid var(--border-default);
 	}
 	.mtx-band-gutter {
 		display: flex;
@@ -1860,7 +1860,7 @@
 		flex-direction: column;
 		gap: var(--gap-related);
 		padding-top: var(--space-3);
-		border-top: 1px solid var(--border-subtle, var(--border-default));
+		border-top: 1px solid var(--border-default);
 	}
 	.mtx-brush-head {
 		display: flex;
@@ -1911,9 +1911,10 @@
 		position: absolute;
 		top: 0;
 		bottom: 0;
-		border-left: 1px solid var(--accent);
-		border-right: 1px solid var(--accent);
-		background-color: color-mix(in srgb, var(--accent) 10%, transparent);
+		background:
+			linear-gradient(var(--accent), var(--accent)) left / 1px 100% no-repeat,
+			linear-gradient(var(--accent), var(--accent)) right / 1px 100% no-repeat,
+			color-mix(in srgb, var(--accent) 10%, transparent);
 		cursor: grab;
 		touch-action: none;
 	}

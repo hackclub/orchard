@@ -97,12 +97,8 @@ const icon = (style: string) => `
 const words = (text: string, rest = '') =>
   `<span style="white-space:nowrap;${rest}">${text}</span>`;
 
-const cases: {
-  check: Check;
-  bad: string;
-  good: string;
-  run: (page: Stage) => Promise<Finding[]>;
-}[] = [
+type Run = (page: Stage) => Promise<Finding[]>;
+const cases: { check: Check; bad: string; good: string; run: Run }[] = [
   {
     check: 'painted-overflow',
     bad: `<div class="bar" style="width:40px; background:#abc">${words('/checkout/payment')}</div>`,
@@ -231,8 +227,209 @@ const cases: {
   }
 ];
 
-for (const { check: name, bad, good, run } of cases)
-  test(`${name} catches the bug and passes the fix`, async ({ on }) => {
+const dimmed = (moves: boolean) => `
+  <style>.rows:has(:hover) li:not(:hover) { opacity: 0.6; ${moves ? 'border-bottom: 1px solid #00f' : ''} }</style>
+  <ul class="rows" data-group="dim">${['One', 'Two', 'Three'].map((name) => `<li style="height:24px">${name}</li>`).join('')}</ul>`;
+const swept = (time: number, pace: string) =>
+  `<style>@keyframes go { to { opacity: 0.5 } }</style><div style="width:100px; height:40px; background:#abc; animation: go ${time}ms ${pace}">Left</div>`;
+const listbox = (names: string) => `
+  <style>input { outline: none; border: 0 } </style>
+  <input aria-label="Find" ${names} /><div id="first">First</div>`;
+const edged = (attribute: string) =>
+  grows(200, 150, 200).replace('id="menu"', `id="menu" ${attribute}`);
+
+const modal = `
+  <button id="open" aria-haspopup="dialog">Open</button>
+  <dialog id="box" style="width:400px; height:200px">A dialog</dialog>
+  <script>
+    const box = document.getElementById('box');
+    document.getElementById('open').addEventListener('click', () => {
+      box.showModal();
+      box.animate([{ opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1 }], 200);
+    });
+    box.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      box.animate([{ opacity: 1 }, { opacity: 0 }], 150).finished.then(() => box.close());
+    });
+  </script>`;
+const headed = `<div style="display:flex; justify-content:space-between; height:24px"><h2 style="margin:0; font-size:16px; line-height:24px">A title</h2><button style="height:40px; margin-top:-8px; background:#999">Add</button></div><p style="margin:16px 0 0; height:40px; background:#999">A line</p>`;
+
+const narrow: { what: string; check: Check; bad: string; good: string; run: Run }[] = [
+  {
+    what: 'a small corner at the floor',
+    check: 'concentric-corner',
+    bad: '<div class="card" style="border-radius:12px; padding:10px"><div style="height:100px; border-radius:16px; background:#456"></div></div>',
+    good: '<div class="card" style="border-radius:12px; padding:10px"><div style="height:100px; border-radius:6px; background:#456"></div></div>',
+    run: still
+  },
+  {
+    what: 'a capsule button in a card',
+    check: 'concentric-corner',
+    bad: '<div class="card" style="padding:8px"><div style="height:40px; border-radius:4px; background:#456"></div></div>',
+    good: '<div class="card" style="padding:8px"><button style="display:block; width:120px; height:40px; border-radius:20px; background:#456">Save</button></div>',
+    run: still
+  },
+  {
+    what: 'a handle on a wheel',
+    check: 'curve-clearance',
+    bad: '<div style="position:relative; width:100px; height:100px; border-radius:50%; background:#abc"><span style="position:absolute; left:2px; top:10px; width:20px; height:20px; background:#456"></span></div>',
+    good: '<div style="position:relative; width:100px; height:100px; border-radius:50%; background:#abc"><span data-handle style="position:absolute; left:2px; top:10px; width:20px; height:20px; background:#456"></span></div>',
+    run: still
+  },
+  {
+    what: 'an icon in the middle of a small badge',
+    check: 'curve-clearance',
+    bad: '<div style="display:grid; place-items:center; width:20px; height:20px; border-radius:50%; background:#abc"><svg viewBox="0 0 16 16" width="16" height="16" style="display:block"><path d="M0 0h16v16H0z"/></svg></div>',
+    good: '<div style="display:grid; place-items:center; width:20px; height:20px; border-radius:50%; background:#abc"><svg viewBox="0 0 16 16" width="11" height="11" style="display:block"><path d="M0 0h16v16H0z"/></svg></div>',
+    run: still
+  },
+  {
+    what: 'a name over its data bar',
+    check: 'painted-overflow',
+    bad: `<div style="position:relative; height:24px"><span style="position:absolute; inset:0 auto 0 0; width:30px; background:#abc"></span>${words('/checkout/payment', 'position:relative')}</div>`,
+    good: `<div style="position:relative; height:24px"><span data-bar style="position:absolute; inset:0 auto 0 0; width:30px; background:#abc"></span>${words('/checkout/payment', 'position:relative')}</div>`,
+    run: still
+  },
+  {
+    what: 'a long name that stays readable',
+    check: 'stub-truncation',
+    bad: `<div style="width:40px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap">storefront-production-eu-west-1-checkout-7f9c</div>`,
+    good: `<div style="width:110px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap">storefront-production-eu-west-1-checkout-7f9c</div>`,
+    run: still
+  },
+  {
+    what: 'the parents of a folded breadcrumb',
+    check: 'stub-truncation',
+    bad: '<nav><ol><li><a href="#a">Home</a></li><li><span style="display:block; width:24px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap">Storefront</span></li></ol></nav>',
+    good: '<nav><ol><li><a href="#a" style="display:block; width:24px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap">Northwind</a></li><li>Storefront</li></ol></nav>',
+    run: still
+  },
+  {
+    what: 'a checkbox edge',
+    check: 'stray-outline',
+    bad: '<span style="display:block; width:200px; height:60px; box-shadow:inset 0 0 0 1px #669"></span>',
+    good: '<style>:root { --control-ring: #669 }</style><input type="checkbox" style="appearance:none; width:16px; height:16px; box-shadow:inset 0 0 0 1px #669" />',
+    run: still
+  },
+  {
+    what: 'a field edge',
+    check: 'stray-outline',
+    bad: '<style>:root { --control-edge: #669 }</style><div style="width:200px; height:40px; border:1px solid #669"></div>',
+    good: '<style>:root { --control-edge: #669 }</style><input aria-label="Name" style="width:200px; height:40px; border:1px solid #669" />',
+    run: still
+  },
+  {
+    what: 'the gap round an avatar in a stack',
+    check: 'stray-outline',
+    bad: '<div style="width:32px; height:32px; border-radius:50%; background:#456; box-shadow:0 0 0 2px #00f"></div>',
+    good: '<div style="width:32px; height:32px; border-radius:50%; background:#456; box-shadow:0 0 0 2px #fff"></div>',
+    run: still
+  },
+  {
+    what: 'a white ring edged in black',
+    check: 'double-edge',
+    bad: '<div style="width:200px; height:60px; border:1px solid #669; box-shadow:0 0 0 3px #06c"></div>',
+    good: '<div style="width:24px; height:24px; border-radius:50%; box-shadow:0 0 0 2px #fff, 0 0 0 3px rgb(0 0 0 / 0.5)"></div>',
+    run: still
+  },
+  {
+    what: 'a card stretched by its neighbour',
+    check: 'dead-space',
+    bad: '<div style="display:grid; grid-template-columns:300px 300px; gap:16px"><div class="card" style="height:300px">Short</div><div class="card" style="height:80px; align-self:start">Short</div></div>',
+    good: `<div style="display:grid; grid-template-columns:300px 300px; gap:16px"><div class="card">Short</div><div class="card">${'A line<br />'.repeat(12)}A line</div></div>`,
+    run: still
+  },
+  {
+    what: 'rows inset alike on three sides',
+    check: 'uneven-padding',
+    bad: '<div class="card" style="padding:24px 24px 4px">A title<br />A line<br />A line</div>',
+    good: '<div class="card" style="padding:24px 8px 8px"><div style="padding:0 16px 12px">A title</div><div style="height:60px; border-radius:16px; background:#999"></div></div>',
+    run: still
+  },
+  {
+    what: 'a tile beside text',
+    check: 'uneven-padding',
+    bad: '<div class="card" style="padding:16px 16px 40px"><div style="width:32px; height:32px; background:#999"></div><p style="margin:0">A line</p></div>',
+    good: '<div class="card" style="padding:16px"><div style="width:32px; height:32px; background:#999"></div><p style="margin:0">A line</p></div>',
+    run: still
+  },
+  {
+    what: 'a list that scrolls in a card',
+    check: 'uneven-padding',
+    bad: `<div class="card" style="padding:20px 20px 60px"><p style="margin:0">A title</p><div style="height:120px; overflow:auto">${'A line<br />'.repeat(12)}</div></div>`,
+    good: `<div class="card" style="padding:20px"><p style="margin:0">A title</p><div style="height:120px; overflow:auto">${'A line<br />'.repeat(12)}</div></div>`,
+    run: still
+  },
+  {
+    what: 'a button taller than the title beside it',
+    check: 'uneven-padding',
+    bad: `<div class="card" style="padding:24px 24px 48px">${headed}</div>`,
+    good: `<div class="card" style="padding:24px">${headed}</div>`,
+    run: still
+  },
+  {
+    what: 'a layer that is not shown',
+    check: 'uneven-padding',
+    bad: '<div class="card" style="position:relative; padding:24px 24px 64px"><p style="margin:0; height:40px; background:#999">A line</p><div style="position:absolute; bottom:0; right:0; width:80px; height:24px; background:#456"></div></div>',
+    good: '<div class="card" style="position:relative; padding:24px"><p style="margin:0; height:40px; background:#999">A line</p><div style="position:absolute; opacity:0; bottom:0; right:0; width:80px; height:24px; background:#456"></div></div>',
+    run: still
+  },
+  {
+    what: 'a page that starts with text before its first heading',
+    check: 'below-fold',
+    bad: '<div data-screen><nav><a href="#a">One</a> <a href="#b">Two</a></nav><p style="margin-top:620px">A line</p><h1>Title</h1></div>',
+    good: '<div data-screen><nav><a href="#a">One</a> <a href="#b">Two</a></nav><p>A line</p><h1 style="margin-top:620px">Title</h1></div>',
+    run: layered
+  },
+  {
+    what: 'a clock that runs down',
+    check: 'long-motion',
+    bad: swept(4000, 'ease'),
+    good: swept(4000, 'linear'),
+    run: longMotion
+  },
+  {
+    what: 'a sheet from the edge of the window',
+    check: 'motion-origin',
+    bad: grows(200, 150, 200),
+    good: edged('data-grow-edge="right"'),
+    run: (page) => layerMotion(page, where(page), [])
+  },
+  {
+    what: 'a dialog in the middle of the window',
+    check: 'motion-origin',
+    bad: grows(200, 150, 200),
+    good: modal,
+    run: (page) => layerMotion(page, where(page), [])
+  },
+  {
+    what: 'rows that dim beside the hovered one',
+    check: 'hover-shift',
+    bad: dimmed(true),
+    good: dimmed(false),
+    run: (page) => rows(page, where(page), [])
+  },
+  {
+    what: 'a field that marks the active option instead',
+    check: 'keyboard-ring',
+    bad: listbox(''),
+    good: listbox('aria-activedescendant="first"'),
+    run: (page) => presses(page, where(page), [])
+  },
+  {
+    what: 'a picture with an edit mark',
+    check: 'icon-circle',
+    bad: icon('border-radius:8px'),
+    good: icon('border-radius:8px').replace('<svg', '<span data-tile></span><svg'),
+    run: (page) => presses(page, where(page), [])
+  }
+];
+
+for (const { what, check: name, bad, good, run } of [
+  ...cases.map((one) => ({ ...one, what: '' })),
+  ...narrow
+])
+  test(`${name} catches the bug and passes ${what || 'the fix'}`, async ({ on }) => {
     for (const [body, caught] of [
       [bad, true],
       [good, false]

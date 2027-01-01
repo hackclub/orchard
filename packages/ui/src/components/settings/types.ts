@@ -264,6 +264,12 @@ export interface SettingsRailProps {
   onselect?: (id: string) => boolean | void;
 }
 
+export interface SettingsColumnsProps {
+  rail: Snippet;
+  wide?: boolean;
+  children: Snippet;
+}
+
 export interface SettingsShellProps extends SettingsRailProps {
   label: string;
   trail?: Snippet;

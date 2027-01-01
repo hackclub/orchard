@@ -1090,8 +1090,8 @@ resources:
 		display: flex;
 		gap: 0;
 		margin-bottom: var(--space-6);
-		border: 1px solid var(--surface-border);
 		border-radius: var(--radius-control);
+		background: var(--control-fill);
 		corner-shape: var(--corner-capsule);
 		overflow: hidden;
 		width: fit-content;
@@ -1116,7 +1116,7 @@ resources:
 			opacity var(--fade-color) var(--curve-out);
 	}
 	.nt-mode-btn:not(:last-child) {
-		border-right: 1px solid var(--surface-border);
+		border-right: 1px solid var(--border-default);
 	}
 	.nt-mode-active {
 		background-color: var(--sidebar-text-active-border);
@@ -1131,7 +1131,6 @@ resources:
 		line-height: var(--lh-callout);
 		background-color: color-mix(in srgb, var(--error-text-color) 10%, transparent);
 		color: var(--error-text-color);
-		border: 1px solid color-mix(in srgb, var(--error-text-color) 25%, transparent);
 		margin-bottom: var(--space-6);
 	}
 
@@ -1159,9 +1158,9 @@ resources:
 		width: 100%;
 		min-height: 500px;
 		padding: var(--card-pad);
-		border-radius: calc(var(--radius-card) * var(--corner-scale));
+		border-radius: calc(var(--radius-field) * var(--corner-scale));
 		corner-shape: var(--corner);
-		border: 1px solid var(--surface-border);
+		border: 1px solid var(--control-edge);
 		background-color: var(--bg-app);
 		color: var(--center-channel-color);
 		font-family: var(--font-mono);
@@ -1170,9 +1169,10 @@ resources:
 		resize: vertical;
 		tab-size: 2;
 	}
-	.nt-yaml-editor:focus {
-		outline: none;
-		border-color: var(--sidebar-text-active-border);
+	.nt-yaml-editor:focus-visible {
+		outline: var(--focus-ring-width) solid var(--focus-ring-color);
+		outline-offset: 0;
+		border-color: transparent;
 	}
 
 	.nt-visual {
@@ -1250,17 +1250,19 @@ resources:
 		min-width: 0;
 		height: var(--control-md);
 		padding: 0 var(--space-3);
-		border-radius: var(--radius-control);
+		border-radius: calc(var(--radius-field) * var(--corner-scale));
+		corner-shape: var(--corner);
 		corner-shape: var(--corner-capsule);
-		border: 1px solid var(--surface-border);
+		border: 1px solid var(--control-edge);
 		background-color: var(--bg-app);
 		color: var(--center-channel-color);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 	}
-	.nt-input:focus {
-		outline: none;
-		border-color: var(--sidebar-text-active-border);
+	.nt-input:focus-visible {
+		outline: var(--focus-ring-width) solid var(--focus-ring-color);
+		outline-offset: 0;
+		border-color: transparent;
 	}
 	.nt-input-mono {
 		font-family: var(--font-mono);
@@ -1361,7 +1363,7 @@ resources:
 		display: flex;
 		flex-direction: column;
 		gap: var(--gap-row);
-		border-top: 1px solid var(--surface-border);
+		border-top: 1px solid var(--border-default);
 	}
 	.nt-res-context {
 		display: flex;
@@ -1461,7 +1463,7 @@ resources:
 	.nt-actions {
 		margin-top: var(--space-6);
 		padding-top: var(--space-5);
-		border-top: 1px solid var(--surface-border);
+		border-top: 1px solid var(--border-default);
 	}
 
 	@media (max-width: 640px) {

@@ -48,8 +48,8 @@ async function emulate(page: Page, name: string, value: string) {
 
 const solid = (dark: boolean) =>
   names.map((name) => {
-    const card = dark && (name === 'thick' || name === 'chrome');
-    return { name, filter: 'none', alpha: 1, raised: !card, card, strong: true };
+    const card = !dark || name === 'thick' || name === 'chrome';
+    return { name, filter: 'none', alpha: 1, raised: !dark || !card, card, strong: true };
   });
 
 test('each material blurs what is under it', bothThemes, async ({ page, colorScheme }) => {

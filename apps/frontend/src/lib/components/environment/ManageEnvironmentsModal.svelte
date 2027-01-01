@@ -271,7 +271,6 @@
 		padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
 		border-radius: var(--radius-control);
 		corner-shape: var(--corner-capsule);
-		box-shadow: inset 0 0 0 1px var(--rule);
 	}
 	.env-dot {
 		width: 0.5rem;

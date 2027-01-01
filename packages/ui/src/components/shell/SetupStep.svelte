@@ -75,8 +75,8 @@
     --bg-active: color-mix(in oklab, var(--setup-ink) 8%, transparent);
     --border-default: var(--setup-line);
     --border-strong: color-mix(in oklab, var(--setup-ink) 22%, transparent);
-    --focus-ring: color-mix(in oklab, var(--setup-crimson) 80%, transparent);
-    --focus-ring-color: var(--setup-crimson);
+    --focus-ring: color-mix(in oklab, var(--setup-ink) 56%, transparent);
+    --focus-ring-color: color-mix(in oklab, var(--setup-ink) 56%, transparent);
     --neutral-raised: var(--setup-paper);
     --ink: var(--setup-ink);
     --console-bg: var(--setup-paper);
@@ -140,8 +140,8 @@
   .address {
     padding: var(--space-3) var(--control-pad-lg);
     overflow: hidden;
-    border: 1px solid var(--setup-line);
-    border-radius: var(--radius-control-lg);
+    border: 0;
+    border-radius: var(--radius-field);
     corner-shape: var(--corner-capsule);
     background: rgba(255, 255, 255, 0.55);
     color: var(--setup-ink);

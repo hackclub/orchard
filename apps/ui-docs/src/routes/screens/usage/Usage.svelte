@@ -13,7 +13,7 @@
     Grid,
     GridCell,
     Input,
-    PageHeader,
+    ResourceHeader,
     PageLayout,
     Progress,
     SearchField,
@@ -302,8 +302,6 @@
     ),
     capped('Services', 22, cap.services, pods)
   ];
-  const orgLead = orgTiles.reduce((first, tile) => (tile.ratio! > first.ratio! ? tile : first));
-  const orgRest = orgTiles.filter((tile) => tile !== orgLead);
 
   const mineTiles: Tile[] = [
     {
@@ -854,37 +852,22 @@
     {@render nothing()}
   {:else if tab === 'organization'}
     <Grid>
-      <GridCell span={8} md={7} sm={6} fill>
-        <Card>
-          <StatGroup
-            size="hero"
-            label={orgLead.label}
-            value={orgLead.value}
-            unit={orgLead.unit}
-            detail="{orgLead.detail}, the closest to its limit"
-            chartHeight={8}
-            {status}
-          >
-            {#snippet chart()}{@render bar(orgLead)}{/snippet}
-          </StatGroup>
-        </Card>
-      </GridCell>
-      <GridCell span={4} md={5} sm={6} fill>
-        <Card>
-          <StatGroup
-            label={orgRest[0].label}
-            value={orgRest[0].value}
-            unit={orgRest[0].unit}
-            items={orgRest.slice(1).map(meter)}
-            chartHeight={8}
-            warnAt={0.75}
-            errorAt={0.9}
-            {status}
-          >
-            {#snippet chart()}{@render bar(orgRest[0])}{/snippet}
-          </StatGroup>
-        </Card>
-      </GridCell>
+      {#each orgTiles as tile (tile.label)}
+        <GridCell span={3} md={3} sm={3} fill>
+          <Card>
+            <StatGroup
+              label={tile.label}
+              value={tile.value}
+              unit={tile.unit}
+              detail={tile.detail}
+              chartHeight={8}
+              {status}
+            >
+              {#snippet chart()}{@render bar(tile)}{/snippet}
+            </StatGroup>
+          </Card>
+        </GridCell>
+      {/each}
       <GridCell span={8} md={7} sm={6} fill>
         {@render soft(byProject)}
       </GridCell>
@@ -894,35 +877,22 @@
     </Grid>
   {:else if tab === 'yours'}
     <Grid>
-      <GridCell span={8} md={7} sm={6} fill>
-        <Card>
-          <StatGroup
-            size="hero"
-            label={mineTiles[0].label}
-            value={mineTiles[0].value}
-            unit={mineTiles[0].unit}
-            detail={mineTiles[0].detail}
-            chartHeight={8}
-            {status}
-          >
-            {#snippet chart()}{@render bar(mineTiles[0])}{/snippet}
-          </StatGroup>
-        </Card>
-      </GridCell>
-      <GridCell span={4} md={5} sm={6} fill>
-        <Card>
-          <StatGroup
-            label={mineTiles[1].label}
-            value={mineTiles[1].value}
-            unit={mineTiles[1].unit}
-            detail={mineTiles[1].detail}
-            chartHeight={8}
-            {status}
-          >
-            {#snippet chart()}{@render bar(mineTiles[1])}{/snippet}
-          </StatGroup>
-        </Card>
-      </GridCell>
+      {#each mineTiles as tile (tile.label)}
+        <GridCell span={6} md={6} sm={3} fill>
+          <Card>
+            <StatGroup
+              label={tile.label}
+              value={tile.value}
+              unit={tile.unit}
+              detail={tile.detail}
+              chartHeight={8}
+              {status}
+            >
+              {#snippet chart()}{@render bar(tile)}{/snippet}
+            </StatGroup>
+          </Card>
+        </GridCell>
+      {/each}
       <GridCell>
         {@render soft(byWorkload)}
       </GridCell>
@@ -986,24 +956,22 @@
   <PageLayout>
     {#snippet header()}
       <Breadcrumbs crumbs={[{ label: 'Home', href: '/screens/your-apps' }, { label: 'Usage' }]} />
-      <PageHeader title="Usage">
-        {#snippet badge()}
-          <span class="flex min-w-0 flex-[100_1_0%] flex-wrap gap-x-3 text-callout text-muted">
-            {#if view === 'loading'}
-              <Skeleton><span>{projects.length} projects</span></Skeleton>
-              <Skeleton><span>{members.length} members</span></Skeleton>
-              <Skeleton><span>{workloads.length} workloads measured</span></Skeleton>
-            {:else if view === 'empty'}
-              <span>0 projects</span>
-              <span>{members.length} members</span>
-            {:else if view === 'filled'}
-              <span>{projects.length} projects</span>
-              <span>{members.length} members</span>
-              <span>{workloads.length} workloads measured</span>
-            {/if}
-          </span>
+      <ResourceHeader title="Usage">
+        {#snippet facts()}
+          {#if view === 'loading'}
+            <Skeleton><span>{projects.length} projects</span></Skeleton>
+            <Skeleton><span>{members.length} members</span></Skeleton>
+            <Skeleton><span>{workloads.length} workloads measured</span></Skeleton>
+          {:else if view === 'empty'}
+            <span>0 projects</span>
+            <span>{members.length} members</span>
+          {:else if view === 'filled'}
+            <span>{projects.length} projects</span>
+            <span>{members.length} members</span>
+            <span>{workloads.length} workloads measured</span>
+          {/if}
         {/snippet}
-      </PageHeader>
+      </ResourceHeader>
       {#if view !== 'error'}
         <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <Tabs label="Usage sections" {tabs} bind:value={tab} />

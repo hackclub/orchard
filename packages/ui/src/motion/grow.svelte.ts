@@ -1,14 +1,7 @@
 import { untrack } from 'svelte';
 import type { SpringName } from '../tokens/springs';
-import {
-  centre,
-  onScreen,
-  unscale,
-  viewport,
-  type Box,
-  type Point,
-  type Viewport
-} from './geometry';
+import { centre, onScreen, viewport, type Box, type Point, type Viewport } from './geometry';
+import { watchKeys } from './keys';
 import { carryOn, peek } from './momentum';
 
 export type GrowKind = 'menu' | 'popover' | 'palette' | 'tooltip' | 'dialog' | 'sheet';
@@ -53,7 +46,7 @@ export function growOrigin(
 ): Point {
   const own = { x: panel.width / 2, y: panel.height / 2 };
   if (!trigger || !(trigger.width > 0) || !(trigger.height > 0)) return own;
-  if (screen && !onScreen(trigger, screen)) return own;
+  if (screen && !NEAREST[kind] && !onScreen(trigger, screen)) return own;
   const from = centre(trigger);
   let x = from.x - panel.left;
   let y = from.y - panel.top;
@@ -71,17 +64,28 @@ function px(value: string): Point {
 
 export function grownBox(el: HTMLElement): Box {
   const style = getComputedStyle(el);
-  const scale = style.scale === 'none' ? 1 : parseFloat(style.scale) || 1;
-  return unscale(el.getBoundingClientRect(), scale, px(style.transformOrigin));
+  const [wide = 1, tall = wide] =
+    style.scale === 'none' ? [] : style.scale.split(' ').map((part) => parseFloat(part) || 1);
+  const moved = style.translate === 'none' ? { x: 0, y: 0 } : px(style.translate);
+  const origin = px(style.transformOrigin);
+  const box = el.getBoundingClientRect();
+  return {
+    left: box.left - moved.x - origin.x * (1 - wide),
+    top: box.top - moved.y - origin.y * (1 - tall),
+    width: box.width / wide,
+    height: box.height / tall
+  };
 }
 
 export function grow(options: GrowOptions) {
   return (el: HTMLElement) => {
+    watchKeys();
     const kind = options.kind ?? 'popover';
     el.dataset.grow = kind;
     const side = untrack(() => options.edge?.());
     if (side) el.dataset.growEdge = side;
     let shown = false;
+    let unseen = false;
     let run = 0;
 
     const place = () => {
@@ -95,13 +99,32 @@ export function grow(options: GrowOptions) {
         kind,
         viewport()
       );
+      const above = origin.y > panel.height / 2 ? '1' : '-1';
+      const turned = el.style.getPropertyValue('--grow-side') !== above;
+      if (turned) el.style.setProperty('--grow-side', above);
       const next = `${origin.x.toFixed(1)}px ${origin.y.toFixed(1)}px`;
       if (el.style.transformOrigin !== next) el.style.transformOrigin = next;
+      return turned;
+    };
+
+    const turn = () => {
+      for (const animation of el.getAnimations()) {
+        if ((animation as CSSTransition).transitionProperty !== 'translate') continue;
+        const effect = animation.effect as KeyframeEffect;
+        const [first, ...rest] = effect.getKeyframes();
+        const { x, y } = px(String(first.translate));
+        const side = Number(el.style.getPropertyValue('--grow-side'));
+        if (Math.sign(y) === side) continue;
+        effect.setKeyframes([
+          { translate: `${x}px ${-y}px` },
+          { translate: rest.at(-1)!.translate }
+        ]);
+      }
     };
 
     const moved = new MutationObserver(() => {
       if (!shown) return;
-      place();
+      if (place() && unseen) turn();
       moved.takeRecords();
     });
     moved.observe(el, { attributes: true, attributeFilter: ['style', 'class'] });
@@ -132,6 +155,8 @@ export function grow(options: GrowOptions) {
           el.dataset.open = '';
           place();
           carryOn(el, speeds, spring);
+          unseen = !speeds.size;
+          requestAnimationFrame(() => requestAnimationFrame(() => (unseen = false)));
           return;
         }
         place();

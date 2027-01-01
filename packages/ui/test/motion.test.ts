@@ -67,18 +67,18 @@ function run(from: number, velocity: number, target: number, spec: SpringSpec, m
 describe('springs', () => {
   it('match the table in DESIGN.md', () => {
     const table: [keyof typeof CURVES, number, number, number, number][] = [
-      ['press', 0.12, 1, 91, 0],
-      ['settle', 0.2, 1, 152, 0],
-      ['track', 0.18, 1, 136, 0],
-      ['snap', 0.24, 0.85, 141, 0.006],
-      ['pop', 0.26, 0.75, 130, 0.028],
-      ['glide', 0.3, 0.82, 168, 0.011],
-      ['lift', 0.3, 0.78, 157, 0.02],
-      ['morph', 0.3, 1, 227, 0],
-      ['bounce', 0.34, 0.75, 170, 0.028],
-      ['sheet', 0.38, 0.9, 243, 0.001],
-      ['bouncy', 0.34, 0.7, 157, 0.046],
-      ['cinematic', 0.7, 0.84, 402, 0.008]
+      ['press', 0.08, 1, 61, 0],
+      ['settle', 0.18, 1, 137, 0],
+      ['track', 0.16, 1, 122, 0],
+      ['snap', 0.2, 0.88, 124, 0.002],
+      ['pop', 0.22, 0.82, 123, 0.011],
+      ['glide', 0.24, 0.84, 139, 0.008],
+      ['lift', 0.22, 0.86, 132, 0.004],
+      ['morph', 0.24, 1, 182, 0],
+      ['bounce', 0.2, 0.86, 120, 0.005],
+      ['sheet', 0.32, 0.92, 212, 0],
+      ['bouncy', 0.24, 0.8, 130, 0.015],
+      ['cinematic', 0.34, 0.88, 210, 0]
     ];
     expect(Object.keys(CURVES).sort()).toEqual(table.map(([name]) => name).sort());
     for (const [name, response, damping, visible, over] of table) {
@@ -98,8 +98,8 @@ describe('springs', () => {
       for (const suffix of ['', '-duration', '-exit', '-exit-duration'])
         expect(css[`--spring-${name}${suffix}`], `--spring-${name}${suffix}`).toBeTruthy();
     }
-    expect(exitSpec(SPRINGS.snap).response).toBeCloseTo(0.144, 3);
-    expect(exitSpec(SPRINGS.sheet).response).toBeCloseTo(0.228, 3);
+    expect(exitSpec(SPRINGS.snap).response).toBeCloseTo(0.12, 3);
+    expect(exitSpec(SPRINGS.sheet).response).toBeCloseTo(0.192, 3);
   });
 
   it('pace a long move a little slower, never more than 1.25', () => {
@@ -109,7 +109,7 @@ describe('springs', () => {
     expect(pace(480)).toBeCloseTo(1.125, 5);
     expect(pace(720)).toBe(1.25);
     expect(pace(4000)).toBe(1.25);
-    expect(SPRINGS.glide.response * pace(4000)).toBeCloseTo(0.375, 5);
+    expect(SPRINGS.glide.response * pace(4000)).toBeCloseTo(0.3, 5);
   });
 
   it('time a spring for each tier', () => {
@@ -122,7 +122,7 @@ describe('springs', () => {
     expect(springTiming('glide', { level: 'full', distance: 720 }).duration).toBeGreaterThan(
       full.duration
     );
-    expect(springTiming('glide', { level: 'reduced' }).duration).toBe(150);
+    expect(springTiming('glide', { level: 'reduced' }).duration).toBe(120);
     expect(springTiming('glide', { level: 'off' })).toEqual({ duration: 0 });
   });
 });
@@ -142,7 +142,7 @@ describe('spring maths', () => {
     const spring = physics(SPRINGS.lift, 1);
     for (let frame = 1; frame < 20; frame++) {
       state = stepSpring(state, 1, spring, 1 / 60);
-      expect(Math.abs(state.value - points[frame])).toBeLessThan(0.02);
+      expect(Math.abs(state.value - (points[frame] ?? 1))).toBeLessThan(0.02);
     }
   });
 
@@ -213,7 +213,7 @@ describe('lift', () => {
 describe('group', () => {
   it('dims groups of 2 to 12 only', () => {
     expect([1, 2, 12, 13].map(dims)).toEqual([false, true, true, false]);
-    expect(NEIGHBOR).toMatchObject({ dim: 0.92, dimMedia: 0.85, scale: 0.99, grace: 80 });
+    expect(NEIGHBOR).toMatchObject({ dim: 0.92, dimMedia: 0.85, scale: 0.99, grace: 40 });
   });
 
   it('maps one box onto another', () => {
@@ -283,7 +283,7 @@ describe('grow', () => {
       dialog: 'expand',
       sheet: 'expand'
     });
-    expect(GROW).toEqual({ start: 0.9, popover: 0.72, dialog: 0.84 });
+    expect(GROW).toEqual({ start: 0.92, popover: 0.92, dialog: 0.94, drop: 7.5 });
   });
 });
 
@@ -387,10 +387,10 @@ describe('lists', () => {
 
 describe('physics', () => {
   it('names four springs by response and bounce, the way SwiftUI does', () => {
-    expect(SPRINGS.smooth).toEqual(fromBounce(0.3, 0));
-    expect(SPRINGS.snappy).toEqual(fromBounce(0.24, 0.15));
-    expect(SPRINGS.bouncy).toEqual(fromBounce(0.34, 0.3));
-    expect(SPRINGS.expand).toEqual(fromBounce(0.42, 0.25));
+    expect(SPRINGS.smooth).toEqual(fromBounce(0.24, 0));
+    expect(SPRINGS.snappy).toEqual(fromBounce(0.2, 0.12));
+    expect(SPRINGS.bouncy).toEqual(fromBounce(0.24, 0.2));
+    expect(SPRINGS.expand).toEqual(fromBounce(0.32, 0.12));
     expect(fromBounce(0.4, 0.25)).toEqual({ response: 0.4, damping: 0.75 });
     expect(fromBounce(0.4, -0.2).damping).toBe(1.25);
   });
@@ -407,10 +407,10 @@ describe('physics', () => {
   });
 
   it('starts a flight at the speed it is given and lands on its target', () => {
-    const still = flight({ y: { from: 0, to: 100 } }, 'expand');
+    const still = flight({ y: { from: 0, to: 100 } }, 'bouncy');
     expect(still.at(0).y).toEqual({ value: 0, velocity: 0 });
     expect(still.frames.y.at(-1)).toBe(100);
-    expect(Math.max(...still.frames.y)).toBeGreaterThan(102);
+    expect(Math.max(...still.frames.y)).toBeGreaterThan(101);
     expect(Math.max(...still.frames.y)).toBeLessThan(104);
     const turned = still.at(80).y;
     const back = flight({ y: { from: turned.value, to: 0, velocity: turned.velocity } }, 'glide');
@@ -564,10 +564,10 @@ describe('reduced motion', () => {
     expect(vars['--neighbor-dim']).toBe('0.92');
     expect(vars['--neighbor-scale']).toBe('0.99');
     expect(vars['--neighbor-shift']).toBe('4px');
-    expect(vars['--neighbor-grace']).toBe('80ms');
+    expect(vars['--neighbor-grace']).toBe('40ms');
     expect(vars['--stagger-step']).toBe('calc(30ms * var(--tempo))');
     expect(vars['--stagger-cap']).toBe('5');
-    expect(vars['--grow-start']).toBe('0.9');
+    expect(vars['--grow-start']).toBe('0.92');
   });
 });
 

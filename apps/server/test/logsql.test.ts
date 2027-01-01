@@ -219,7 +219,8 @@ test('buildRouteStats groups access logs by host and ingest-normalised route', (
   assert.equal(
     buildRouteStats(span),
     `${access} ${range} | stats by (host, route) count() requests, count() if (status:>=500) errors, ` +
-      'quantile(0.5, duration_ms) p50, quantile(0.95, duration_ms) p95, quantile(0.99, duration_ms) p99' +
+      'quantile(0.5, duration_ms) p50, quantile(0.9, duration_ms) p90, quantile(0.95, duration_ms) p95, ' +
+      'quantile(0.99, duration_ms) p99, max(duration_ms) slowest' +
       ' | sort by (requests desc)'
   );
   assert.ok(

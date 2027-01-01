@@ -138,7 +138,7 @@
     <AccessMenu items={projects} label="Projects" summary="3 projects" />
   {/snippet}
   {#snippet bad()}
-    <div class="w-full max-w-72 rounded-panel border border-edge bg-raised p-3">
+    <div class="w-full max-w-72 rounded-panel shadow-(--elev-1) bg-raised p-3">
       <List inset={false}>
         {#each projects.slice(0, 2) as project (project.id)}
           {#snippet revoke()}<Button variant="ghost" size="sm">Revoke</Button>{/snippet}

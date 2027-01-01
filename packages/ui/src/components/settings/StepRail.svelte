@@ -79,7 +79,7 @@
   .trail {
     position: absolute;
     inset: var(--space-1) calc(var(--space-2) * -1);
-    border-radius: var(--radius-control);
+    border-radius: var(--radius-row);
     corner-shape: var(--corner-capsule);
     background: var(--bg-hover);
     opacity: 0;
@@ -96,7 +96,7 @@
     inset: var(--space-1) calc(var(--space-2) * -1);
     padding: 0;
     border: none;
-    border-radius: var(--radius-control);
+    border-radius: var(--radius-row);
     corner-shape: var(--corner-capsule);
     background: color-mix(in oklab, var(--neutral-10) 7%, transparent);
     opacity: 0;

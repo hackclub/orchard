@@ -36,6 +36,7 @@
     width: var(--_size);
     height: var(--_size);
     border-radius: calc(var(--tile-r, var(--_r)) * var(--corner-scale));
+    mask: var(--squircle);
     corner-shape: var(--corner);
     background: var(--fill-quiet);
     color: var(--text-muted);

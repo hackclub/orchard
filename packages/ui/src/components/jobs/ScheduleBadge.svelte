@@ -33,7 +33,6 @@
     border-radius: var(--radius-control);
     corner-shape: var(--corner-capsule);
     background: color-mix(in srgb, var(--job-live) 9%, var(--bg-surface));
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--job-live) 22%, var(--border-default));
     color: var(--text-default);
     font-size: var(--text-footnote);
     line-height: var(--lh-footnote);
@@ -53,7 +52,6 @@
   }
   .schedule--paused {
     background: var(--bg-sunken);
-    box-shadow: inset 0 0 0 1px var(--border-default);
     color: var(--text-muted);
   }
 </style>

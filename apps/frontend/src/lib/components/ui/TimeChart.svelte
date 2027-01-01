@@ -889,8 +889,7 @@
 		background: var(--status-warning-solid);
 	}
 	.tip-swatch--finding {
-		border-radius: 50%;
-		box-shadow: inset 0 0 0 1.5px var(--status-warning-solid);
+		background: radial-gradient(closest-side, transparent 55%, var(--status-warning-solid) 62%);
 	}
 	.tip-name {
 		overflow: hidden;

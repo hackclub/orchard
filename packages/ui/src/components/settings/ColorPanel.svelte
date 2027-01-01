@@ -325,10 +325,9 @@
     flex-shrink: 0;
     width: var(--control-md);
     height: var(--control-md);
-    border-radius: var(--radius-control);
+    border-radius: var(--radius-field);
     corner-shape: var(--corner-capsule);
     background: linear-gradient(var(--picked), var(--picked)), var(--checker);
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--neutral-10) 14%, transparent);
   }
   .dropper {
     display: flex;
@@ -386,9 +385,8 @@
     place-items: center;
     width: var(--control-lg);
     height: var(--control-sm);
-    border-radius: var(--radius-control-sm);
+    border-radius: var(--radius-field);
     corner-shape: var(--corner-capsule);
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--neutral-10) 14%, transparent);
     font-weight: var(--weight-medium);
   }
   .sample--waiting {

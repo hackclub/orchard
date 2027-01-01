@@ -274,7 +274,7 @@ describe('color rules', () => {
     ).toEqual([]);
   });
 
-  it('R-COLOR-12: an unchecked control and a selected ring have 3:1 on every ground', () => {
+  it('R-COLOR-12: an unchecked control and the focus ring have 3:1 on every ground', () => {
     expect(
       SCHEMES.flatMap((scheme) =>
         [undefined, ...HUES].flatMap((hue) =>
@@ -284,7 +284,7 @@ describe('color rules', () => {
               '--control-well-hover',
               '--control-ring',
               '--control-ring-hover',
-              '--mark-ring'
+              '--focus-ring'
             ],
             GROUNDS,
             3,
@@ -294,7 +294,11 @@ describe('color rules', () => {
         )
       )
     ).toEqual([]);
-    expect(root['--mark-edge']).toBe('inset 0 0 0 1px var(--mark-ring)');
+    expect(root['--mark-edge']).toBe('0 0 #0000');
+    for (const scheme of SCHEMES)
+      expect(vars(scheme, { highContrast: true })['--mark-edge']).toBe(
+        'inset 0 0 0 1px var(--border-strong)'
+      );
     expect(vars('light', { highContrast: true })['--nav-active-shadow']).toBe('var(--mark-edge)');
     expect(vars('dark', { highContrast: true })['--nav-active-shadow']).toBe('var(--mark-edge)');
     expect(root['--ring-open']).toContain('inset 0 0 0 1.5px var(--control-ring)');
@@ -350,6 +354,12 @@ describe('focus rules', () => {
         )
       )
     ).toEqual([]);
+    for (const scheme of SCHEMES) {
+      const set = vars(scheme);
+      const strong = vars(scheme, { highContrast: true });
+      expect(RESTING.filter((ground) => !low(names, [ground], 5, set, scheme).length)).toEqual([]);
+      expect(low(names, RESTING, 7, strong, scheme)).toEqual([]);
+    }
   });
 });
 
@@ -364,23 +374,27 @@ describe('size rules', () => {
     expect(sizes.map(([height]) => px(height))).toEqual([28, 32, 40]);
   });
 
-  it('R-RADIUS-1: radius strictly grows with size', () => {
-    const ladder = [
-      '--radius-floor',
-      '--radius-mark-sm',
-      '--radius-mark',
-      '--radius-control-sm',
-      '--radius-control',
-      '--radius-control-lg',
-      '--radius-strip',
-      '--radius-panel',
-      '--radius-card',
-      '--radius-sheet'
-    ].map((name) => px(name));
-    expect(ladder).toEqual([...new Set(ladder)].sort((a, b) => a - b));
-    const [, mark, small, sm, md, lg, strip, panel, card, sheet] = ladder;
-    expect(rule('R-RADIUS-1')).toContain(
-      `mark ${mark} and ${small}, control ${sm}, ${md} and ${lg}, strip ${strip}, panel ${panel}, card ${card}, sheet ${sheet}px`
+  it('R-RADIUS-1: the role gives the radius', () => {
+    const grows = (names: string[]) => {
+      const values = names.map((name) => px(`--radius-${name}`));
+      expect(values).toEqual([...new Set(values)].sort((a, b) => a - b));
+      return values;
+    };
+    const [markSm, mark, sm, md, lg] = grows([
+      'mark-sm',
+      'mark',
+      'control-sm',
+      'control',
+      'control-lg'
+    ]);
+    const [row, data, card, panel, sheet] = grows(['row', 'data', 'card', 'panel', 'sheet']);
+    expect(px('--radius-field')).toBe(data);
+    expect(px('--radius-strip')).toBe(card);
+    expect(px('--radius-floor')).toBe(row);
+    const text = rule('R-RADIUS-1');
+    expect(text).toContain(`mark ${markSm} and ${mark}, control ${sm}, ${md} and ${lg}`);
+    expect(text).toContain(
+      `row ${row}, field and data ${data}, card and strip ${card}, panel ${panel}, sheet ${sheet}px`
     );
   });
 
@@ -394,7 +408,9 @@ describe('size rules', () => {
     expect(root['--radius-tile']).toBe(`${TILE_RATIO * 100}%`);
     for (const size of ['sm', 'md', 'lg'])
       expect(px(`--radius-tile-${size}`), size).toBe(tileRadius(px(`--tile-${size}`)));
-    expect(px('--radius-card')).toBe(cornerRadius(400));
+    expect(px('--radius-card')).toBe(CORNER.card);
+    expect(px('--radius-data')).toBe(CORNER.data);
+    expect(px('--radius-row')).toBe(CORNER.row);
   });
 
   it('R-RADIUS-4: surfaces are nearly round squircles, and capsules are round', () => {

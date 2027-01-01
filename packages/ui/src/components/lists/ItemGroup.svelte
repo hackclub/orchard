@@ -151,7 +151,15 @@
     --hover-action-bg: var(--on-media-fill);
     --hover-action-bg-hover: var(--on-media-fill-hover);
     --hover-action-fg: var(--on-media);
+  }
+  .group--media > .head {
     --dot-ground: oklch(from var(--on-media-pill) l c h / 1);
+    --status-success-solid: var(--on-media-success);
+    --status-warning-solid: var(--on-media-warning);
+    --status-progress-solid: var(--on-media-warning);
+    --status-error-solid: var(--on-media-error);
+    --status-info-solid: var(--on-media-info);
+    --status-neutral-dot: var(--on-media-muted);
   }
   .head {
     position: relative;
@@ -340,7 +348,7 @@
     overflow: clip;
   }
   .items {
-    --item-r: calc(var(--group-r) - var(--tray-pad));
+    --item-r: max(var(--radius-floor), var(--group-r) - var(--tray-pad));
     --card-pad: calc(var(--inset-card) - var(--tray-pad));
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
@@ -387,6 +395,11 @@
       justify-content: flex-start;
       min-width: 0;
       height: var(--lh-callout);
+    }
+  }
+  @container (width < 17rem) {
+    .tile {
+      display: none;
     }
   }
 </style>

@@ -64,7 +64,7 @@ function show(source: Source) {
       props: {
         shown: () =>
           shownSource && {
-            anchor: shownSource.el,
+            anchor: shownSource.options.visible?.() ?? shownSource.el,
             text: shownText,
             placement: shownSource.options.placement ?? 'top'
           }

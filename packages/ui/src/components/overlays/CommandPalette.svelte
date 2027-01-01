@@ -592,8 +592,10 @@
 <style>
   .palette {
     --top: clamp(var(--space-4), 14vh, 9rem);
-    --inset: var(--float-pad);
-    --inner: calc(var(--radius-panel) - var(--inset));
+    --inset: calc(0.375rem + max(0px, (var(--radius-palette) - 0.875rem) / 4));
+    --inner: max(var(--radius-floor), var(--radius-palette) - var(--inset));
+    --edge: calc(var(--inset) + 0.625rem);
+    --float-item-r: var(--inner);
     position: fixed;
     inset: calc(var(--vv-top, 0px) + var(--top)) var(--space-4) auto;
     width: auto;
@@ -602,7 +604,7 @@
     margin: 0 auto;
     padding: 0;
     overflow: hidden;
-    border-radius: calc(var(--radius-panel) * var(--corner-scale));
+    border-radius: calc(var(--radius-palette) * var(--corner-scale));
     corner-shape: var(--corner);
     box-shadow: var(--shadow-overlay);
   }
@@ -626,8 +628,8 @@
     display: flex;
     align-items: center;
     gap: var(--gap-row);
-    height: var(--space-12);
-    padding: 0 var(--space-4);
+    height: calc(var(--space-12) + (var(--inset) - 0.375rem) * 2);
+    padding: 0 var(--edge);
     color: var(--material-text-muted);
   }
   .field {
@@ -672,7 +674,7 @@
   }
   .body {
     display: flow-root;
-    border-top: 1px solid color-mix(in oklab, var(--ink) 10%, transparent);
+    border-top: 1px solid var(--border-default);
   }
   .well {
     position: relative;
@@ -804,7 +806,7 @@
     justify-content: space-between;
     gap: var(--gap-row);
     padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
-    border-top: 1px solid color-mix(in oklab, var(--ink) 10%, transparent);
+    border-top: 1px solid var(--border-default);
     font-size: var(--text-callout);
     line-height: var(--lh-callout);
   }
@@ -824,9 +826,9 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--space-4);
-    height: var(--space-10);
-    padding: 0 var(--space-4);
-    border-top: 1px solid color-mix(in oklab, var(--ink) 10%, transparent);
+    height: calc(var(--space-10) + (var(--inset) - 0.375rem) * 2);
+    padding: 0 var(--edge);
+    border-top: 1px solid var(--border-default);
     color: var(--material-text-muted);
     font-size: var(--text-caption);
   }

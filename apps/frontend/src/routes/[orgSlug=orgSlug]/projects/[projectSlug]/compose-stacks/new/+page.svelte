@@ -517,7 +517,7 @@
 		align-items: center;
 		gap: var(--gap-related);
 		padding: var(--space-3) var(--space-6);
-		border-bottom: 1px solid var(--surface-border);
+		border-bottom: 1px solid var(--border-default);
 	}
 
 	.cs-source-label {
@@ -536,7 +536,7 @@
 		align-items: center;
 		gap: var(--gap-related);
 		padding: var(--space-5) var(--space-6);
-		border-bottom: 1px solid var(--surface-border);
+		border-bottom: 1px solid var(--border-default);
 	}
 
 	.cs-slash {
@@ -551,9 +551,10 @@
 		flex: 1 1 9rem;
 		min-width: 0;
 		padding: var(--space-2) var(--space-3);
-		border-radius: var(--radius-control);
+		border-radius: calc(var(--radius-field) * var(--corner-scale));
+		corner-shape: var(--corner);
 		corner-shape: var(--corner-capsule);
-		border: 1px solid var(--surface-border);
+		border: 1px solid var(--control-edge);
 		background-color: var(--bg-app);
 		color: var(--center-channel-color);
 		font-size: var(--text-body);
@@ -562,10 +563,10 @@
 		letter-spacing: var(--track-body);
 	}
 
-	.cs-name-input:focus {
-		outline: none;
-		border-color: var(--sidebar-text-active-border);
-		box-shadow: 0 0 0 2px color-mix(in srgb, var(--sidebar-text-active-border) 15%, transparent);
+	.cs-name-input:focus-visible {
+		outline: var(--focus-ring-width) solid var(--focus-ring-color);
+		outline-offset: 0;
+		border-color: transparent;
 	}
 
 	.cs-card-body {

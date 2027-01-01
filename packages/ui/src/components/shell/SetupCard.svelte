@@ -81,13 +81,11 @@
     color: var(--text-default);
     overflow: hidden;
     text-align: center;
-    padding: var(--space-10) var(--space-8) var(--space-8);
+    padding: calc(var(--space-8) + var(--space-1)) var(--space-8) var(--space-8);
     border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
     background: linear-gradient(168deg, var(--setup-paper) 0%, var(--setup-paper-deep) 100%);
-    box-shadow:
-      0 0 0 1px rgba(42, 35, 32, 0.045),
-      0 24px 56px -30px rgba(84, 30, 38, 0.26);
+    box-shadow: 0 24px 56px -30px rgba(84, 30, 38, 0.26);
   }
 
   .setup-card::after {

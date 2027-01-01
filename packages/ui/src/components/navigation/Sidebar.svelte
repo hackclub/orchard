@@ -284,7 +284,7 @@
           onclick={toggle}
           {@attach hint(() => foldLabel, 'right')}
         >
-          <Icon icon={PanelLeft} text="body" />
+          <Icon icon={PanelLeft} text="headline" weight="regular" />
         </button>
       {/if}
     </div>{/if}
@@ -295,7 +295,10 @@
     --cell: calc(var(--nav-width-collapsed) - var(--nav-pad) * 2);
     --row: var(--nav-row-h, var(--row-menu));
     --glide: calc(var(--spring-glide-duration) * var(--motion-move)) var(--spring-glide);
-    --nav-radius: var(--radius-control-lg);
+    --nav-radius: var(--radius-row);
+    --shell-r: var(--radius-panel);
+    --head-inset: var(--space-1);
+    --head-r: calc(var(--shell-r) - var(--head-inset));
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
@@ -308,13 +311,16 @@
     border: 0;
     border-radius: var(--sidebar-radius, calc(var(--radius-panel) * var(--corner-scale)));
     corner-shape: var(--corner);
-    box-shadow: inset var(--sidebar-edge, 0 0 0 1px) var(--material-border);
+    box-shadow:
+      inset var(--sidebar-edge, 0 0 0 0) var(--material-border),
+      var(--sidebar-shadow, var(--elev-2));
     font-variation-settings: 'ROND' var(--rond);
     overflow: hidden;
     transition: width var(--glide);
   }
   .bar--drawer {
-    --nav-radius: var(--radius-control-lg);
+    --nav-radius: var(--radius-row);
+    --sidebar-shadow: 0 0 #0000;
     border-radius: var(--sidebar-radius, calc(var(--radius-sheet) * var(--corner-scale)));
   }
   .bar--collapsed {
@@ -339,6 +345,10 @@
     height: calc(var(--bar-height) + var(--sidebar-top, 0px));
     margin-inline: calc(var(--nav-pad) * -1);
     padding: var(--sidebar-top, 0px) var(--nav-pad) 0;
+  }
+  :global(dialog) .bar--drawer .top {
+    height: calc(var(--bar-height) + max(var(--sidebar-top, 0px), var(--nav-pad)));
+    padding-top: max(var(--sidebar-top, 0px), var(--nav-pad));
   }
   .top::after {
     content: '';
@@ -373,12 +383,17 @@
   }
   .head {
     gap: var(--gap-label);
+    width: calc(100% + (var(--nav-pad) - var(--head-inset)) * 2);
     height: var(--space-10);
-    padding: 0 var(--space-2) 0 calc((var(--cell) - 1.75rem) / 2);
+    margin-inline: calc(var(--head-inset) - var(--nav-pad));
+    padding: 0 var(--space-2);
+    border-radius: calc(var(--head-r) * var(--corner-scale));
+    corner-shape: var(--corner);
   }
   .search {
     gap: var(--gap-label);
     height: var(--row);
+    border-radius: var(--radius-pill);
     padding: 0 var(--space-2) 0 calc((var(--cell) - 1.5rem) / 2);
     background: var(--float-hover);
     color: var(--material-text-muted);
@@ -413,6 +428,9 @@
     button.head:hover {
       background: var(--float-hover);
     }
+    button.head:hover .plan {
+      color: var(--material-text);
+    }
     button.search:hover {
       background: var(--float-press);
       color: var(--material-text);
@@ -426,7 +444,13 @@
       background: var(--float-press);
     }
   }
-  button.head:focus-visible,
+  button.head:active {
+    background: var(--float-press);
+  }
+  button.head:active .plan {
+    color: var(--material-text);
+  }
+  button.head[aria-expanded='true'],
   button.me[aria-expanded='true'] {
     background: var(--float-hover);
   }
@@ -454,6 +478,7 @@
     width: 1.75rem;
     height: 1.75rem;
     border-radius: calc(var(--radius-tile) * var(--corner-scale));
+    mask: var(--squircle);
     corner-shape: var(--corner);
     background: var(--accent-solid);
     color: var(--on-solid);
@@ -581,10 +606,11 @@
     height: var(--space-12);
     margin: 0;
     padding: var(--space-6) var(--space-2) var(--space-2);
-    color: var(--material-text-muted);
-    font-size: var(--text-caption);
-    font-weight: var(--weight-medium);
-    line-height: var(--lh-caption);
+    color: var(--nav-label);
+    font-size: var(--text-section);
+    font-weight: var(--wt-section);
+    line-height: var(--lh-section);
+    --rond: var(--rond-label);
   }
   .heading--first {
     height: var(--space-6);
@@ -672,23 +698,29 @@
     min-width: 0;
   }
   .fold {
+    --fold: min(var(--cell), var(--row));
+    --fold-y: calc((var(--row) - var(--fold)) / 2);
     position: absolute;
-    right: 0;
-    bottom: 0;
+    right: calc((var(--cell) - var(--fold)) / 2);
+    bottom: var(--fold-y);
     display: grid;
     place-items: center;
-    width: var(--cell);
-    height: var(--row);
+    width: var(--fold);
+    height: var(--fold);
     padding: 0;
     border: none;
-    border-radius: var(--nav-radius);
-    corner-shape: var(--corner-capsule);
+    border-radius: 50%;
     background: none;
     color: var(--material-text-muted);
     transition:
       bottom var(--glide),
       background-color var(--fade-color) var(--curve-out),
       color var(--fade-color) var(--curve-out);
+  }
+  .fold::before {
+    content: '';
+    position: absolute;
+    inset: calc(var(--fold-y) * -1);
   }
 
   :is(.words, .chev, .caps, .word, .trail, .heading span) {
@@ -722,6 +754,6 @@
     padding-right: 0;
   }
   .bar--collapsed .foot:not(.foot--alone) .fold {
-    bottom: calc(var(--row) + var(--space-1));
+    bottom: calc(var(--row) + var(--space-1) + var(--fold-y));
   }
 </style>

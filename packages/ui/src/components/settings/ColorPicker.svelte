@@ -156,9 +156,7 @@
     background:
       linear-gradient(var(--color), var(--color)),
       repeating-conic-gradient(#b5b5b5 0 25%, #fff 0 50%) 0 0 / 0.5rem 0.5rem;
-    box-shadow:
-      inset 0 0 0 1px var(--rule-strong),
-      var(--elev-1);
+    box-shadow: var(--elev-1);
     cursor: pointer;
   }
   .well:disabled {

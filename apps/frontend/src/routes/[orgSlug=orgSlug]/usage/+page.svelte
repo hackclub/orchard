@@ -15,6 +15,7 @@
 	import { formatCpuMilli, formatMemoryBytes } from '$lib/quantity';
 	import { Activity, BarChart3, Gauge, Pencil, Puzzle, Users } from '@lucide/svelte';
 	import GraftMount from '$lib/grafts/GraftMount.svelte';
+	import { limitTone } from '$lib/utils/limit-tone';
 	import { graftHost } from '$lib/grafts/host.svelte';
 	import {
 		CellFacts,
@@ -28,7 +29,7 @@
 		Grid,
 		GridCell,
 		Input,
-		PageHeader,
+		ResourceHeader,
 		PageLayout,
 		Progress,
 		Section,
@@ -484,11 +485,6 @@
 		return i > 0 ? { value: s.slice(0, i), unit: s.slice(i + 1) } : { value: s };
 	}
 
-	function toneFor(ratio: number | null): Tone {
-		if (ratio == null) return 'neutral';
-		return ratio >= 0.9 ? 'error' : ratio >= 0.75 ? 'warning' : 'neutral';
-	}
-
 	function capTile(
 		label: string,
 		used: number,
@@ -513,18 +509,10 @@
 			value: same ? amount.value : fmt(used),
 			unit: `of ${fmt(cap)}`,
 			detail: `${Math.round(ratio * 100)}% used`,
-			tone: toneFor(ratio),
+			tone: limitTone(ratio),
 			ratio
 		};
 	}
-
-	const meterOf = (t: Tile) => ({
-		label: t.label.split(' ')[0],
-		value: t.value,
-		unit: t.unit,
-		tone: t.tone,
-		meter: t.ratio
-	});
 
 	const orgTiles = $derived.by((): Tile[] => {
 		if (!orgQuota) return [];
@@ -536,14 +524,6 @@
 			capTile('Services', usage.services, org.maxServices, formatPods)
 		];
 	});
-	const orgLead = $derived(
-		orgTiles.reduce<Tile | null>(
-			(first, t) => (first && (first.ratio ?? -1) >= (t.ratio ?? -1) ? first : t),
-			null
-		)
-	);
-	const orgRest = $derived(orgTiles.filter((t) => t !== orgLead));
-
 	const myTiles = $derived.by((): Tile[] => {
 		if (!myUsage) return [];
 		const make = (
@@ -569,7 +549,7 @@
 				detail: total
 					? `${fmt(used)} used by you · ${fmt(total)} in total`
 					: `${fmt(used)} used by you`,
-				tone: toneFor(ratio),
+				tone: limitTone(ratio),
 				ratio
 			};
 		};
@@ -690,11 +670,6 @@
 			default:
 				return statusMeta('neutral', 'No data yet');
 		}
-	}
-
-	function utilTone(u: number | null): 'neutral' | 'warning' | 'error' {
-		if (u == null) return 'neutral';
-		return u >= 0.9 ? 'error' : u >= 0.75 ? 'warning' : 'neutral';
 	}
 
 	function tabHref(t: Tab) {
@@ -894,19 +869,16 @@
 	{/if}
 {/snippet}
 
-{#snippet stat(t: Tile, hero: boolean, items: Tile[])}
+{#snippet stat(t: Tile)}
 	<Card>
 		<StatGroup
-			size={hero ? 'hero' : 'lead'}
+			size="lead"
 			label={t.label}
 			value={t.value}
 			unit={t.unit}
 			detail={t.detail}
 			tone={t.tone}
-			items={items.map(meterOf)}
 			chartHeight={8}
-			warnAt={0.75}
-			errorAt={0.9}
 		>
 			{#snippet chart()}{@render bar(t)}{/snippet}
 		</StatGroup>
@@ -924,19 +896,17 @@
 <PageLayout>
 	{#snippet header()}
 		<Breadcrumbs crumbs={[{ label: 'Home', href: `/${orgSlug}` }, { label: 'Usage' }]} />
-		<PageHeader title="Usage">
-			{#snippet badge()}
-				<span class="facts">
-					{#if loading}
-						<Skeleton width="4rem" height="1lh" />
-						<Skeleton width="4.5rem" height="1lh" />
-						<Skeleton width="8.5rem" height="1lh" />
-					{:else}
-						{#each headerFacts as fact (fact)}<span>{fact}</span>{/each}
-					{/if}
-				</span>
+		<ResourceHeader title="Usage">
+			{#snippet facts()}
+				{#if loading}
+					<Skeleton width="4rem" height="1lh" />
+					<Skeleton width="4.5rem" height="1lh" />
+					<Skeleton width="8.5rem" height="1lh" />
+				{:else}
+					{#each headerFacts as fact (fact)}<span>{fact}</span>{/each}
+				{/if}
 			{/snippet}
-		</PageHeader>
+		</ResourceHeader>
 		{#if availableTabs.length > 1 || showRange}
 			<div class="usage-bar">
 				{#if availableTabs.length > 1}
@@ -986,21 +956,11 @@
 			description={loadError}
 			onretry={() => invalidate(`org:${orgSlug}:usage`)}
 		/>
-	{:else if activeTab === 'overview' && orgQuota && orgLead}
+	{:else if activeTab === 'overview' && orgQuota}
 		<Grid>
-			<GridCell span={8} sm={6} fill>
-				{@render stat(
-					{
-						...orgLead,
-						detail: orgLead.detail && `${orgLead.detail}, the closest to its limit`
-					},
-					true,
-					[]
-				)}
-			</GridCell>
-			<GridCell span={4} sm={6} fill>
-				{@render stat({ ...orgRest[0], detail: undefined }, false, orgRest.slice(1))}
-			</GridCell>
+			{#each orgTiles as tile (tile.label)}
+				<GridCell span={3} md={3} sm={3} fill>{@render stat(tile)}</GridCell>
+			{/each}
 			<GridCell span={8} sm={6} fill>
 				<Card title="By project">
 					{#snippet actions()}
@@ -1041,8 +1001,9 @@
 		</Grid>
 	{:else if activeTab === 'me' && myUsage}
 		<Grid>
-			<GridCell span={8} sm={6} fill>{@render stat(myTiles[0], true, [])}</GridCell>
-			<GridCell span={4} sm={6} fill>{@render stat(myTiles[1], false, [])}</GridCell>
+			{#each myTiles as tile (tile.label)}
+				<GridCell span={6} sm={6} fill>{@render stat(tile)}</GridCell>
+			{/each}
 			<GridCell>
 				<Card title="By workload">
 					{#snippet actions()}
@@ -1066,6 +1027,9 @@
 		</Grid>
 	{:else if activeTab === 'members' && membersData}
 		<Grid align="start">
+			{#each commitTiles as tile (tile.label)}
+				<GridCell span={6} sm={6} fill>{@render stat(tile)}</GridCell>
+			{/each}
 			<GridCell span={8} md={12}>
 				<Section title="Members">
 					{#snippet actions()}
@@ -1150,23 +1114,16 @@
 				</Section>
 			</GridCell>
 			<GridCell span={4} md={12}>
-				<Grid>
-					<GridCell span={6} md={6} fill>
-						{@render stat(commitTiles[0], false, commitTiles.slice(1))}
-					</GridCell>
-					<GridCell span={6} md={6} fill>
-						<Card title="Default allowance">
-							<SettingsList>
-								<ActionRow
-									label={`${allowanceText(membersData.org.defaultMemberCpuMilli, formatCpuMilli)} CPU · ${allowanceText(membersData.org.defaultMemberMemoryBytes, formatMemoryBytes)} memory`}
-									hint="Members without their own allowance get this"
-								>
-									<Button size="sm" icon={Pencil} onclick={startEditDefault}>Edit</Button>
-								</ActionRow>
-							</SettingsList>
-						</Card>
-					</GridCell>
-				</Grid>
+				<Card title="Default allowance">
+					<SettingsList>
+						<ActionRow
+							label={`${allowanceText(membersData.org.defaultMemberCpuMilli, formatCpuMilli)} CPU · ${allowanceText(membersData.org.defaultMemberMemoryBytes, formatMemoryBytes)} memory`}
+							hint="Members without their own allowance get this"
+						>
+							<Button size="sm" icon={Pencil} onclick={startEditDefault}>Edit</Button>
+						</ActionRow>
+					</SettingsList>
+				</Card>
 			</GridCell>
 		</Grid>
 	{:else if activeTab === 'provisioning'}
@@ -1248,7 +1205,7 @@
 										value={Math.min(100, (r.cpuUtilization ?? 0) * 100)}
 										max={100}
 										size="sm"
-										tone={utilTone(r.cpuUtilization)}
+										tone={limitTone(r.cpuUtilization)}
 										label="CPU used"
 										labelHidden
 									/>
@@ -1267,7 +1224,7 @@
 										value={Math.min(100, (r.memoryUtilization ?? 0) * 100)}
 										max={100}
 										size="sm"
-										tone={utilTone(r.memoryUtilization)}
+										tone={limitTone(r.memoryUtilization)}
 										label="Memory used"
 										labelHidden
 									/>
@@ -1500,19 +1457,6 @@
 		.tight {
 			display: flex;
 		}
-	}
-	.facts {
-		display: flex;
-		flex: 100 1 0%;
-		flex-wrap: wrap;
-		gap: 0 var(--gap-row);
-		min-width: 0;
-		color: var(--text-muted);
-		font-size: var(--text-callout);
-		line-height: var(--lh-callout);
-	}
-	.facts > * {
-		white-space: nowrap;
 	}
 	.stack,
 	.form {

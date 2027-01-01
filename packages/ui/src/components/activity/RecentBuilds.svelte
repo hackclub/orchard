@@ -250,10 +250,13 @@
   }
   .live-state {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 0.375rem;
+    gap: var(--space-4) 0.375rem;
     min-width: 0;
-    overflow-x: clip;
+    height: 1cap;
+    overflow: clip;
+    overflow-clip-margin: 0.3em;
     white-space: nowrap;
     color: var(--text-muted);
     font-size: var(--text-callout);
@@ -268,6 +271,7 @@
     color: var(--text-muted);
   }
   .project {
+    flex: 1 1 5rem;
     min-width: 0;
     overflow-x: clip;
     text-overflow: ellipsis;

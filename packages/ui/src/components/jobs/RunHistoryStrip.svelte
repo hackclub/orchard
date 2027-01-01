@@ -8,7 +8,6 @@
 
   const ordered = $derived(runs.slice(0, slots).reverse());
   const latest = $derived(ordered.at(-1)?.id);
-  const empty = $derived(Math.max(0, slots - ordered.length));
 
   function toneOf({ status }: JobRunMark) {
     if (status === 'succeeded') return 'ok';
@@ -18,7 +17,21 @@
   }
   function newest(strip: HTMLElement) {
     void latest;
-    strip.scrollLeft = strip.scrollWidth;
+    let end = true;
+    const pin = () => {
+      if (end) strip.scrollLeft = strip.scrollWidth;
+    };
+    const moved = () => {
+      end = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 2;
+    };
+    pin();
+    const sized = new ResizeObserver(pin);
+    sized.observe(strip);
+    strip.addEventListener('scroll', moved, { passive: true });
+    return () => {
+      sized.disconnect();
+      strip.removeEventListener('scroll', moved);
+    };
   }
   const name = (run: JobRunMark) => `Run #${run.number}, ${runStatus(run.status).label}`;
 </script>
@@ -26,13 +39,11 @@
 <ul
   class="strip"
   class:strip--linked={!!href}
+  class:strip--brief={slots <= 10}
   aria-label="Recent runs"
   {@attach reflow()}
   {@attach newest}
 >
-  {#each { length: empty } as _, i (i)}
-    <li class="bar bar--empty" aria-hidden="true" out:depart></li>
-  {/each}
   {#each ordered as run (run.id)}
     <li in:arrive out:depart>
       {#if href}
@@ -58,6 +69,8 @@
   .strip {
     display: flex;
     align-items: center;
+    justify-content: safe flex-end;
+    min-width: 0;
     gap: var(--space-1);
     margin: 0;
     padding: 0;
@@ -82,12 +95,22 @@
     display: block;
     flex-shrink: 0;
   }
+  @container (width < 60rem) {
+    .strip--brief li:nth-last-child(n + 6) {
+      display: none;
+    }
+  }
+  @container (width < 44rem) {
+    .strip--brief li:nth-last-child(n + 4) {
+      display: none;
+    }
+  }
   .bar {
     position: relative;
     display: block;
     width: 6px;
     height: 20px;
-    border-radius: calc(var(--radius-floor) / 3 * var(--corner-scale));
+    border-radius: calc(var(--radius-floor) / 4 * var(--corner-scale));
     corner-shape: var(--corner);
     transition:
       background-color var(--fade-color) var(--curve-out),
@@ -108,14 +131,11 @@
     outline-offset: var(--focus-ring-offset);
     transform: scaleY(calc(1 + 0.2 * var(--motion-move)));
   }
-  .bar--empty {
-    background: var(--fill-soft);
-  }
   .bar--ok {
-    background: color-mix(in srgb, var(--job-done) 75%, var(--bg-surface));
+    background: var(--green-fill);
   }
   .bar--fail {
-    background: color-mix(in srgb, var(--status-error) 80%, var(--bg-surface));
+    background: var(--status-error-solid);
   }
   .bar--live {
     background: var(--job-live);

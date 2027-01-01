@@ -10,6 +10,7 @@
 		Icon
 	} from '@orchardlabs/ui';
 	import { CircleAlert, TriangleAlert } from '@lucide/svelte';
+	import { limitTone } from '$lib/utils/limit-tone';
 	import { formatCpu, formatMemory } from '$lib/utils/format';
 
 	const MIB = 1024 * 1024;
@@ -35,16 +36,7 @@
 		onopen: () => void;
 	} = $props();
 
-	type Tone = 'neutral' | 'warning' | 'error';
-
 	let scrub = $state<{ id: string; index: number } | null>(null);
-
-	function pressure(ratio: number | null): Tone {
-		if (ratio == null) return 'neutral';
-		if (ratio >= 0.95) return 'error';
-		if (ratio >= 0.85) return 'warning';
-		return 'neutral';
-	}
 
 	const rows = $derived([
 		{
@@ -56,7 +48,7 @@
 			scale: 1,
 			limit: cpuLimit != null ? formatCpu(cpuLimit) : null,
 			ratio: cpuRatio,
-			tone: pressure(cpuRatio),
+			tone: limitTone(cpuRatio),
 			values: history.cpu
 		},
 		{
@@ -68,7 +60,7 @@
 			scale: MIB,
 			limit: memLimit != null ? formatMemory(memLimit) : null,
 			ratio: memRatio,
-			tone: pressure(memRatio),
+			tone: limitTone(memRatio),
 			values: history.mem
 		}
 	]);
@@ -152,8 +144,6 @@
 			'meter meter';
 		align-items: center;
 		gap: var(--gap-hint) var(--gap-card);
-		margin-inline: calc(var(--card-pad) * -1);
-		padding: 0 var(--card-pad);
 	}
 	.row + .row {
 		margin-top: var(--card-pad);

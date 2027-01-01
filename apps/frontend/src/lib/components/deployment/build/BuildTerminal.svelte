@@ -374,7 +374,7 @@
 		flex-direction: column;
 	}
 	.section:not(:first-child) {
-		border-top: 1px solid var(--console-edge);
+		border-top: 1px solid var(--border-default);
 	}
 	.section-head {
 		position: sticky;
@@ -400,7 +400,7 @@
 		}
 	}
 	.section-head:focus-visible {
-		outline: 2px solid var(--accent);
+		outline: var(--focus-ring-width) solid var(--focus-ring-color);
 		outline-offset: -2px;
 	}
 	.chev {
@@ -475,7 +475,7 @@
 		}
 	}
 	.stage-head:focus-visible {
-		outline: 2px solid var(--accent);
+		outline: var(--focus-ring-width) solid var(--focus-ring-color);
 		outline-offset: -2px;
 	}
 	.stage-chev {
@@ -537,7 +537,7 @@
 		cursor: default;
 	}
 	.step-head:focus-visible {
-		outline: 2px solid var(--accent);
+		outline: var(--focus-ring-width) solid var(--focus-ring-color);
 		outline-offset: -2px;
 	}
 	.arrow {

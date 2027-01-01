@@ -19,15 +19,17 @@
 <div class="shell">
   {@render trail?.()}
   {@render header()}
-  <div class="grid">
-    <div class="aside" {@attach scrollFade()}>
-      <SettingsRail {groups} {activeId} {label} {onselect} />
-    </div>
-    <div class="stack" {@attach scrollFade()}>
-      <div class="sections" {@attach swap(() => activeId)}>
-        {@render children()}
+  <div class="frame">
+    <div class="grid">
+      <div class="aside" {@attach scrollFade()}>
+        <SettingsRail {groups} {activeId} {label} {onselect} />
       </div>
-      {#if footer}<div class="foot">{@render footer()}</div>{/if}
+      <div class="stack" {@attach scrollFade()}>
+        <div class="sections" {@attach swap(() => activeId)}>
+          {@render children()}
+        </div>
+        {#if footer}<div class="foot">{@render footer()}</div>{/if}
+      </div>
     </div>
   </div>
 </div>
@@ -37,14 +39,18 @@
     --section-r: var(--radius-card);
     display: flex;
     flex-direction: column;
-    gap: var(--gap-page-title);
+    gap: var(--space-4);
     max-width: 100rem;
     margin: 0 auto;
-    padding: var(--page-gutter);
+    padding: var(--space-4) var(--page-gutter) var(--page-gutter);
+  }
+  .frame {
+    container: settings / inline-size;
+    min-width: 0;
   }
   .grid {
     display: grid;
-    grid-template-columns: 12rem minmax(0, 1fr);
+    grid-template-columns: 13rem minmax(0, 1fr);
     gap: var(--gap-group);
     align-items: start;
   }
@@ -77,10 +83,13 @@
       height: 100%;
       min-height: 0;
     }
-    .grid {
+    .frame {
       flex: 1 1 auto;
-      align-items: stretch;
       min-height: 0;
+    }
+    .grid {
+      height: 100%;
+      align-items: stretch;
     }
     .aside,
     .stack {
@@ -112,10 +121,7 @@
       flex-shrink: 0;
     }
   }
-  @media (max-width: 64rem) {
-    .shell {
-      gap: var(--gap-group);
-    }
+  @container settings (width < 44rem) {
     .grid {
       grid-template-columns: minmax(0, 1fr);
       gap: var(--gap-field);

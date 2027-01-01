@@ -19,7 +19,7 @@
 </script>
 
 <div
-  class="grid w-full gap-3 rounded-panel border border-edge bg-raised text-left shadow-[var(--shadow-floating)] {pad
+  class="grid w-full gap-3 rounded-panel bg-raised text-left shadow-[var(--shadow-floating)] {pad
     ? 'p-4'
     : 'p-2'}"
   style:max-width={width}

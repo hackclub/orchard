@@ -16,9 +16,11 @@
     Menu,
     MenuItem,
     MenuSeparator,
-    PageHeader,
     PageLayout,
+    lift,
     Popover,
+    RelativeTime,
+    ResourceHeader,
     Ring,
     SelectTrigger,
     Skeleton,
@@ -42,6 +44,8 @@
     Ellipsis,
     Eye,
     FolderOpen,
+    GitCommitHorizontal,
+    Github,
     Globe,
     HeartPulse,
     History,
@@ -67,6 +71,7 @@
 
   const MINUTE = 60_000;
   const now = Date.now();
+  const deployedAt = now - 37 * MINUTE;
   const sections = [
     { id: 'overview', label: 'Overview', icon: ServerCog, href: '/screens/app?tab=overview' },
     { id: 'variables', label: 'Variables', icon: Braces, href: '/screens/app?tab=variables' },
@@ -438,6 +443,32 @@
   {/if}
 {/snippet}
 
+{#snippet deployFacts()}
+  <span class="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 text-callout text-muted">
+    <a
+      {@attach lift('text')}
+      class="flex min-h-6 min-w-0 items-center gap-1.5 rounded-control font-medium text-fg hover:underline"
+      href="https://something.hackclub.com"
+    >
+      <Globe size={14} class="shrink-0 text-faint" aria-hidden="true" />
+      <span class="truncate">something.hackclub.com</span>
+    </a>
+    <span class="flex min-h-6 items-center gap-1.5">
+      <Github size={14} class="text-faint" aria-hidden="true" />main
+      <GitCommitHorizontal size={14} class="ml-1.5 text-faint" aria-hidden="true" />65d1b34
+    </span>
+    <span>Deployed <RelativeTime date={deployedAt} /></span>
+  </span>
+{/snippet}
+
+{#snippet facts()}
+  {#if view === 'loading'}
+    <Skeleton class="min-w-0">{@render deployFacts()}</Skeleton>
+  {:else}
+    {@render deployFacts()}
+  {/if}
+{/snippet}
+
 {#snippet actions()}
   {#if setup.length}
     <div class="@max-[30rem]:order-1 @max-[30rem]:-ml-2 @max-[30rem]:basis-full">
@@ -604,7 +635,12 @@
             { label: name }
           ]}
         />
-        <PageHeader title={name} badge={badges} {actions} collapse="wrap" />
+        <ResourceHeader
+          title={name}
+          {badges}
+          {actions}
+          facts={view === 'error' ? undefined : facts}
+        />
         <Tabs class="max-w-full self-start" label="App sections" tabs={sections} value="observe" />
       {/snippet}
       <div class="flex min-h-0 min-w-0 flex-1 flex-col gap-2">

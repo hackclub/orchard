@@ -160,7 +160,6 @@
 			<button
 				type="button"
 				class="np-banner"
-				class:np-banner--set={bannerPreview}
 				style={bannerPreview ? `background-image: url(${bannerPreview})` : ''}
 				disabled={!$uploadsEnabled}
 				onclick={() => bannerInput?.click()}
@@ -406,22 +405,19 @@
 		font-weight: var(--weight-semibold);
 		cursor: pointer;
 		transition:
-			border-color var(--fade-color) var(--curve-out),
+			background-color var(--fade-color) var(--curve-out),
 			color var(--fade-color) var(--curve-out);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
-		border: 1px dashed var(--border-strong);
+		border: 0;
+		background: color-mix(in oklab, var(--ink) 5%, transparent);
 	}
 
 	@media (hover: hover) and (pointer: fine) {
 		.np-banner:hover {
-			border-color: var(--sidebar-text-active-border);
+			background: color-mix(in oklab, var(--ink) 8%, transparent);
 			color: var(--center-channel-color);
 		}
-	}
-
-	.np-banner--set {
-		border-style: solid;
 	}
 
 	.np-id {
@@ -466,7 +462,7 @@
 		min-width: 0;
 		align-self: flex-end;
 		border: none;
-		border-bottom: 2px solid var(--surface-border);
+		border-bottom: 1px solid var(--border-default);
 		background: transparent;
 		color: var(--center-channel-color);
 		font-size: var(--text-title-2);
@@ -482,9 +478,10 @@
 		opacity: 0.55;
 	}
 
-	.np-name:focus {
-		outline: none;
-		border-bottom-color: var(--color-primary-600);
+	.np-name:focus-visible {
+		outline: var(--focus-ring-width) solid var(--focus-ring-color);
+		outline-offset: 0;
+		border-bottom-color: transparent;
 	}
 
 	.np-starter {
@@ -523,12 +520,12 @@
 	}
 
 	.np-card--on {
-		box-shadow: 0 0 0 2px var(--accent);
+		background: color-mix(in oklab, var(--accent-solid) 12%, var(--bg-surface));
 	}
 
 	@media (hover: hover) and (pointer: fine) {
 		.np-card--on:hover {
-			box-shadow: 0 0 0 2px var(--accent);
+			background: color-mix(in oklab, var(--accent-solid) 16%, var(--bg-surface));
 		}
 	}
 

@@ -54,6 +54,9 @@
     { by: 'value', name: valueLabel },
     ...(shares ? [{ by: 'share' as const, name: 'Share' }] : [])
   ]);
+  const long = $derived(
+    rows.some((row) => columns.some(({ by }) => by !== 'label' && cellOf(row, by).length > 9))
+  );
   const switches = $derived(hideable && rows.length > 1);
   const front = $derived(rows.some((row) => row.id === emphasis) ? emphasis : null);
   const back = () => (emphasis = shown.some((row) => row.id === isolated) ? isolated : null);
@@ -126,7 +129,7 @@
   </th>
 {/snippet}
 
-<div class="series {className}">
+<div class="series {className}" class:series--long={long}>
   {#if filters}
     <div in:appear out:vanish>
       <Input
@@ -192,10 +195,10 @@
                       onclick={() => show(row.id)}
                       {@attach tip(() => (hidden.includes(row.id) ? 'Show' : 'Hide'))}
                     >
-                      {#if hidden.includes(row.id)}<Icon
-                          icon={EyeOff}
-                          text="footnote"
-                        />{:else}<Icon icon={Eye} text="footnote" />{/if}
+                      {#if hidden.includes(row.id)}<Icon icon={EyeOff} text="micro" />{:else}<Icon
+                          icon={Eye}
+                          text="micro"
+                        />{/if}
                     </button>
                   {/if}
                 </span>
@@ -285,7 +288,7 @@
     height: 1.5rem;
     padding: 0;
     border: 0;
-    border-radius: var(--radius-mark);
+    border-radius: var(--radius-row);
     corner-shape: var(--corner-capsule);
     background: none;
     color: inherit;
@@ -316,8 +319,7 @@
     height: 1.5rem;
     padding: 0;
     border: 0;
-    border-radius: var(--radius-mark);
-    corner-shape: var(--corner-capsule);
+    border-radius: 50%;
     background: none;
     color: var(--text-faint);
     cursor: pointer;
@@ -350,7 +352,7 @@
     margin-left: -0.375rem;
     padding: 0 0.375rem;
     border: 0;
-    border-radius: var(--radius-mark);
+    border-radius: var(--radius-row);
     corner-shape: var(--corner-capsule);
     background: none;
     color: var(--text-default);
@@ -398,8 +400,13 @@
     color: var(--text-default);
     font-weight: var(--weight-medium);
   }
-  @container series (width < 18rem) {
+  @container series (width < 24rem) {
     .num--avg {
+      display: none;
+    }
+  }
+  @container series (width < 40rem) {
+    .series--long :is(.num--avg, .num--min, .num--max) {
       display: none;
     }
   }
@@ -410,6 +417,23 @@
     .num {
       min-width: 0;
       padding-left: var(--space-3);
+    }
+  }
+  @container series (width < 24rem) {
+    .lead {
+      min-width: 8rem;
+    }
+    .num--max {
+      display: none;
+    }
+    .series--long .num {
+      padding-left: var(--space-1);
+    }
+    .series--long .lead {
+      min-width: 7.5rem;
+    }
+    .series--long .num--share {
+      display: none;
     }
   }
 </style>

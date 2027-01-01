@@ -63,6 +63,7 @@
 	width: 2.25rem;
 	height: 2.25rem;
 	border-radius: calc(var(--radius-tile) * var(--corner-scale));
+	mask: var(--squircle);
 	corner-shape: var(--corner);
 	flex-shrink: 0;
 }
@@ -130,7 +131,7 @@
 	padding: 0 var(--control-pad);
 	border-radius: var(--radius-control);
 	corner-shape: var(--corner-capsule);
-	border: 1px solid var(--border-default);
+	border: 1px solid var(--control-edge);
 	background: var(--control-bg);
 	transition:
 		border-color var(--fade-color) var(--curve-out),
@@ -138,7 +139,6 @@
 }
 .hp-search-wrap:focus-within {
 	border-color: var(--color-primary-500);
-	box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary-500) 10%, transparent);
 }
 .hp-search {
 	flex: 1;
@@ -198,6 +198,7 @@
 	width: 2.25rem;
 	height: 2.25rem;
 	border-radius: calc(var(--radius-tile) * var(--corner-scale));
+	mask: var(--squircle);
 	corner-shape: var(--corner);
 	background: color-mix(in srgb, var(--color-primary-500) 10%, transparent);
 	color: var(--color-primary-500);
@@ -247,7 +248,7 @@
 	align-items: center;
 	gap: var(--gap-card);
 	padding-top: var(--space-3);
-	border-top: 1px solid color-mix(in srgb, var(--border-default) 50%, transparent);
+	border-top: 1px solid var(--border-default);
 }
 .hp-card-count {
 	display: inline-flex;

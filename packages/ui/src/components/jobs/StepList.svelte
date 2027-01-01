@@ -155,7 +155,6 @@
     border-radius: var(--step-r);
     corner-shape: var(--corner-capsule);
     background: var(--fill-quiet);
-    box-shadow: inset 0 0 0 1px var(--rule);
     transition: background-color var(--fade-color) var(--curve-out);
   }
   .card--open {
@@ -240,6 +239,15 @@
     font-size: var(--text-footnote);
     line-height: var(--lh-footnote);
   }
+  .toggle:active code,
+  .kind:active code {
+    color: var(--text-default);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .toggle:hover code {
+      color: var(--text-default);
+    }
+  }
   .kinds {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -262,7 +270,7 @@
     gap: var(--gap-control);
     padding: var(--card-pad-sm);
     border: none;
-    border-radius: calc(var(--radius-panel) * var(--corner-scale));
+    border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-surface);
     box-shadow: var(--shadow-raised);
@@ -289,6 +297,23 @@
     }
     .actions {
       gap: var(--space-4);
+    }
+  }
+  .head {
+    container-type: inline-size;
+  }
+  @container (width < 42rem) {
+    .summary {
+      display: none;
+    }
+  }
+  @container (width < 18rem) {
+    .toggle {
+      gap: var(--space-1);
+      padding-inline: var(--space-1);
+    }
+    .toggle :is(.index, .type, code) {
+      display: none;
     }
   }
 </style>

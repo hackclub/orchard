@@ -79,7 +79,7 @@
     min-height: calc(var(--row-list) - var(--space-1) * 2);
     margin: var(--space-1) calc(var(--space-2) * -1);
     padding-inline: var(--space-2);
-    border-radius: var(--radius-control);
+    border-radius: var(--radius-row);
     corner-shape: var(--corner-capsule);
     color: var(--text-default);
     font-size: var(--text-body);
@@ -98,9 +98,12 @@
   }
   .text {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
     gap: var(--gap-control);
     min-width: 0;
+    max-height: var(--lh-body);
+    overflow-y: clip;
   }
   .label {
     flex-shrink: 0;
@@ -111,7 +114,8 @@
     text-overflow: ellipsis;
   }
   .detail {
-    flex-shrink: 100;
+    flex: 1 1 6rem;
+    max-width: max-content;
     min-width: 0;
     overflow-x: clip;
     white-space: nowrap;

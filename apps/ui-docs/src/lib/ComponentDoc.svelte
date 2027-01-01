@@ -175,8 +175,8 @@
     box-shadow: var(--elev-1);
   }
   .card:has(.keys):not(:has(tbody tr:nth-child(2))) {
-    border-radius: var(--radius-strip);
-    corner-shape: var(--corner-capsule);
+    border-radius: calc(var(--radius-strip) * var(--corner-scale));
+    corner-shape: var(--corner);
   }
   table {
     width: 100%;

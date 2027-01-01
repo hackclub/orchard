@@ -160,7 +160,7 @@
 </script>
 
 {#snippet frame(name: string, open: string)}
-  <div class="@container min-w-0 flex-1 bg-surface p-4">
+  <div class="@container min-w-0 flex-1 rounded-floor bg-surface p-4">
     <div class="hidden gap-4 @min-[6rem]:grid">
       <p class="truncate text-headline" data-allow-clip data-testid="{name}-open">{open}</p>
       <ul class="hidden @min-[9rem]:grid">
@@ -291,14 +291,14 @@
   </StateGrid>
 
   {#snippet good()}
-    <div class="grid w-full max-w-52 rounded-card border border-edge bg-app p-2">
+    <div class="grid w-full max-w-52 rounded-card shadow-(--elev-1) bg-app p-2">
       <NavItem label="Projects" icon={LayoutGrid} active />
       <NavItem label="Jobs" icon={Clock} />
       <NavItem label="Settings" icon={Settings} />
     </div>
   {/snippet}
   {#snippet bad()}
-    <div class="grid w-full max-w-52 rounded-card border border-edge bg-app p-2">
+    <div class="grid w-full max-w-52 rounded-card shadow-(--elev-1) bg-app p-2">
       {#each ['Projects', 'Jobs', 'Job history', 'Job settings', 'Usage', 'Usage by day'] as label (label)}
         <NavItem {label} icon={LayoutGrid} />
       {/each}

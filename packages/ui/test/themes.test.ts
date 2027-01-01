@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { contrastRatio, hexToOklch, hexToRgb, mixHex, oklch, rgbToHex } from '../src/tokens/color';
 import { DARK, darkBase, darkLevels } from '../src/tokens/dark';
 import { composePalette, type SimpleThemeColors } from '../src/tokens/generate';
-import { LEGACY_THEMES } from '../src/tokens/legacy';
+import { LEGACY_THEMES, classicColours } from '../src/tokens/legacy';
 import { HUE_SCALES } from '../src/tokens/scales';
 import {
   DEFAULT_PRESET_ID,
@@ -84,8 +84,8 @@ const combinations = [...generated, ...classic];
 
 const LIGHT_PINS = ['--text-muted', 'success', 'warning', 'error', 'neutral', 'progress'];
 const EXACT_PINS: Record<string, string[]> = {
-  'Classic Light': LIGHT_PINS,
   'Classic Cream': LIGHT_PINS,
+  'Classic, dark': ['the accent'],
   'Classic Dark': ['the accent'],
   'Classic Midnight': ['the accent']
 };
@@ -107,7 +107,11 @@ describe('every theme in every mode', () => {
     const drawn = combinations.map(([, scheme, mode, spec, pins]) =>
       JSON.stringify(painted(spec, scheme, mode, pins))
     );
-    expect(new Set(drawn).size).toBe((PALETTE_PRESETS.length * 2 + LEGACY_THEMES.length) * 2);
+    const shared = LEGACY_THEMES.filter(({ id }) => SCHEMES.some((scheme) => scheme === id));
+    expect(shared).toHaveLength(2);
+    expect(new Set(drawn).size).toBe(
+      (PALETTE_PRESETS.length * 2 + LEGACY_THEMES.length - shared.length) * 2
+    );
   });
 
   it.each(combinations)(
@@ -115,7 +119,8 @@ describe('every theme in every mode', () => {
     (name, scheme, mode, spec, pins) => {
       const vars = painted(spec, scheme, mode, pins);
       const low: string[] = [];
-      const exact = (mode === 'default' && EXACT_PINS[name]) || [];
+      const exact =
+        (mode === 'default' && (EXACT_PINS[`${name}, ${scheme}`] ?? EXACT_PINS[name])) || [];
       const used = new Set<string>();
       const check = (fg: string, bg: string, need: number, label: string, tone = '') => {
         const ratio = contrastRatio(fg, bg);
@@ -176,7 +181,8 @@ const anywhere = [0, 45, 90, 135, 180, 225, 270, 315].flatMap((angle) =>
 const lightness = (hex: string) => hexToOklch(hex).l;
 
 describe('dark mode', () => {
-  const specs = [...PALETTE_PRESETS.map(({ spec }) => spec), ...anywhere];
+  const derived = PALETTE_PRESETS.filter(({ id }) => id !== DEFAULT_PRESET_ID);
+  const specs = [...derived.map(({ spec }) => spec), ...anywhere];
 
   it('lifts the page, a card and a popover by one even step in every theme', () => {
     for (const spec of specs) {
@@ -330,11 +336,33 @@ describe('text over an aura in dark', () => {
 });
 
 describe('the default theme', () => {
-  it('is Orchard, with one color and the least tint of the colored palettes', () => {
-    expect(DEFAULT_PRESET_ID).toBe('orchard');
+  it.each(SCHEMES)('is the Classic theme in %s, color for color', (scheme) => {
+    expect(DEFAULT_PRESET_ID).toBe('classic');
     const { spec } = presetById(DEFAULT_PRESET_ID)!;
+    const colours = classicColours(scheme);
+    expect(composePalette(spec, scheme).simple).toEqual(colours);
+    const shipped = scopeVars(
+      parseRules(readToken('scales.css')),
+      scheme === 'dark' ? ':root.dark' : ':root'
+    );
+    expect(shipped).toMatchObject({
+      '--accent-7': colours.accent,
+      '--neutral-app': colours.background,
+      '--neutral-surface': colours.card,
+      '--neutral-border': colours.border,
+      '--neutral-10': colours.foreground,
+      '--red-6': colours.error,
+      '--green-6': colours.success,
+      '--amber-6': colours.warning
+    });
+  });
+
+  it('keeps Orchard one color with the least tint of the colored palettes', () => {
+    const { spec } = presetById('orchard')!;
     expect(spec).toMatchObject({ count: 1, grain: 0 });
-    const colored = PALETTE_PRESETS.filter((preset) => preset.spec.radius > 0);
+    const colored = PALETTE_PRESETS.filter(
+      ({ id, spec }) => id !== DEFAULT_PRESET_ID && spec.radius > 0
+    );
     expect(Math.min(...colored.map((preset) => preset.spec.blend))).toBe(spec.blend);
   });
 });

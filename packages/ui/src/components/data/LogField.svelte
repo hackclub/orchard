@@ -29,9 +29,9 @@
     }}
   />
   <span class="count" class:count--hidden={tight && !active} role="status"
-    >{#if active}{panel.shown.toLocaleString()} of {total}{:else}{total}{' '}{panel.total === 1
-        ? 'line'
-        : 'lines'}{/if}</span
+    >{#if active}{panel.shown.toLocaleString()}<span class:sr-only={tight}>
+        of {total}</span
+      >{:else}{total}{' '}{panel.total === 1 ? 'line' : 'lines'}{/if}</span
   >
 </div>
 
@@ -45,15 +45,15 @@
     min-width: 0;
     max-width: 28rem;
     height: var(--control-sm);
-    padding: 0 var(--space-1) 0 var(--space-2);
-    border-radius: var(--radius-control-sm);
+    padding: 0 var(--space-1) 0 var(--space-3);
+    border-radius: var(--radius-pill);
     corner-shape: var(--corner-capsule);
     background: color-mix(in oklab, var(--ink) 6%, transparent);
     color: var(--text-muted);
     font-size: var(--text-callout);
     line-height: var(--lh-callout);
   }
-  .field:has(.query:focus) {
+  .field:has(.query:focus-visible) {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: calc(var(--focus-ring-width) * -1);
   }
@@ -82,15 +82,24 @@
     }
   }
   .count {
+    position: relative;
     flex-shrink: 0;
-    padding: 0 var(--space-1);
-    border-radius: calc(max(var(--radius-floor), var(--radius-control-sm) - var(--space-1)));
+    padding: 0 0.375rem;
+    border-radius: var(--radius-pill);
     corner-shape: var(--corner-capsule);
     background: color-mix(in oklab, var(--ink) 5%, transparent);
     font-size: var(--text-micro);
     line-height: var(--space-5);
     font-variant-numeric: tabular-nums;
     --rond: var(--rond-data);
+    white-space: nowrap;
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
     white-space: nowrap;
   }
   .count--hidden {

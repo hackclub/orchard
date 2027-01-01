@@ -91,7 +91,7 @@
   {#snippet good()}
     <nav
       aria-label="Places"
-      class="grid w-full max-w-56 rounded-card border border-edge bg-app p-2"
+      class="grid w-full max-w-56 rounded-card shadow-(--elev-1) bg-app p-2"
       {@attach group('plate')}
     >
       <NavItem label="Projects" icon={LayoutGrid} active />
@@ -101,7 +101,7 @@
   {#snippet bad()}
     <nav
       aria-label="Places"
-      class="grid w-full max-w-56 rounded-card border border-edge bg-app p-2"
+      class="grid w-full max-w-56 rounded-card shadow-(--elev-1) bg-app p-2"
       {@attach group('plate')}
     >
       <NavItem label="View your projects" icon={LayoutGrid} active />

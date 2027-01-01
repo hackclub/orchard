@@ -7,7 +7,7 @@
 		instanceChecklist,
 		instanceChecklistOutstanding
 	} from '$lib/stores';
-	import { Badge, Breadcrumbs, PageHeader, SettingsShell } from '@orchardlabs/ui';
+	import { Badge, Breadcrumbs, ResourceHeader, SettingsShell } from '@orchardlabs/ui';
 	import { graftHost } from '$lib/grafts/host.svelte';
 
 	let { children } = $props();
@@ -93,13 +93,13 @@
 			/>
 		{/snippet}
 		{#snippet header()}
-			<PageHeader title="Instance admin">
-				{#snippet badge()}
+			<ResourceHeader title="Instance admin">
+				{#snippet badges()}
 					{#if $instanceChecklistOutstanding.length > 0}
 						<Badge tone="warning">{$instanceChecklistOutstanding.length} to set up</Badge>
 					{/if}
 				{/snippet}
-			</PageHeader>
+			</ResourceHeader>
 		{/snippet}
 		{@render children()}
 	</SettingsShell>

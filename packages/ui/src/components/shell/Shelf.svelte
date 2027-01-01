@@ -400,9 +400,7 @@
     border-radius: inherit;
     corner-shape: inherit;
     background: var(--tint);
-    box-shadow:
-      inset 0 0 0 0.5px color-mix(in oklab, var(--neutral-10) 12%, transparent),
-      0 1px 2px color-mix(in oklab, var(--on-media-pill) 19%, transparent);
+    box-shadow: 0 1px 2px color-mix(in oklab, var(--on-media-pill) 19%, transparent);
   }
   .art-mesh {
     position: absolute;
@@ -442,8 +440,7 @@
     left: var(--space-3);
   }
   .art--media .bar {
-    --progress-track: var(--on-media-track);
-    --progress-edge: var(--on-media-track-edge);
+    --progress-well: var(--on-media-track);
     --progress-neutral: var(--on-media);
     --track-height: var(--space-1);
     --progress-ground: var(--on-media-track-edge);

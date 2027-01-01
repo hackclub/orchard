@@ -23,6 +23,8 @@ export const longMotion = (page: Stage, scope = '[data-page] *, [popover], dialo
       const slow = new RegExp(exempt as string, 'i');
       const ms = (value: string) =>
         value.split(', ').map((one) => parseFloat(one) * (one.endsWith('ms') ? 1 : 1000));
+      const clock = (style: CSSStyleDeclaration, time: number) =>
+        time >= 2000 && style.animationTimingFunction === 'linear';
       const own = (el: Element) => {
         for (let up: Element | null = el; up; up = up.parentElement)
           if (slow.test([...up.classList].join(' ')) && !up.matches('.layer')) return true;
@@ -44,7 +46,10 @@ export const longMotion = (page: Stage, scope = '[data-page] *, [popover], dialo
           const animated = style.animationName
             .split(', ')
             .map((name, i) => [name, runs[i % runs.length], turns[i % turns.length]] as const)
-            .filter(([name, , count]) => name !== 'none' && count !== 'infinite')
+            .filter(
+              ([name, time, count]) =>
+                name !== 'none' && count !== 'infinite' && !clock(style, time)
+            )
             .sort((a, b) => b[1] - a[1])[0];
           for (const [kind, one] of [
             ['transition of', worst],
@@ -119,7 +124,8 @@ const watchLayer = (page: Stage, index: number, closing: boolean) =>
         window.hands.layer = layer;
         const what = `${window.guard.selector(layer)} ${closing ? 'closes' : 'opens'}`;
         if (!moving.length) {
-          if (layer.isConnected || closing)
+          const stays = closing && layer.matches(':popover-open, [open]');
+          if (!stays && (layer.isConnected || closing))
             found.push({ check: 'motion-speed', at, detail: `${what} at once, with no movement` });
           return found;
         }
@@ -157,8 +163,15 @@ const watchLayer = (page: Stage, index: number, closing: boolean) =>
             at,
             detail: `${what} in ${Math.round(end)}ms`
           });
-        if (!closing) {
-          const from = trigger.getBoundingClientRect();
+        const middle = (last.box.left + last.box.right) / 2;
+        const wide = document.documentElement.clientWidth;
+        const modal =
+          layer.matches('dialog:modal') &&
+          (Math.abs(middle - wide / 2) <= 2 ||
+            Math.min(last.box.left, wide - last.box.right) <= 16);
+        if (!closing && !layer.dataset.growEdge && !modal) {
+          const field = trigger.matches('input') && trigger.closest('.ui-control');
+          const from = (field || trigger).getBoundingClientRect();
           const gap = Math.hypot(
             Math.max(0, first.box.left - from.right, from.left - first.box.right),
             Math.max(0, first.box.top - from.bottom, from.top - first.box.bottom)
@@ -284,6 +297,7 @@ export function installSelection() {
       const box = part.getBoundingClientRect();
       const holder = items.findIndex((item) => item === part || item.contains(part));
       if (holder < 0 && items.some((item) => part.contains(item))) continue;
+      if (holder < 0 && part.closest('a[href], button')) continue;
       for (const pseudo of holder >= 0 && items[holder] === part
         ? ['', '::before', '::after']
         : ['']) {

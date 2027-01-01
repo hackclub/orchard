@@ -118,7 +118,6 @@
 		border-radius: var(--radius-control);
 		corner-shape: var(--corner-capsule);
 		background: color-mix(in oklab, var(--neutral-10) 6%, transparent);
-		box-shadow: inset 0 0 0 0.5px color-mix(in oklab, var(--neutral-10) 6%, transparent);
 	}
 	.bar--editing {
 		padding: 0;
@@ -170,7 +169,7 @@
 		}
 	}
 	.edit:focus-visible {
-		outline: 2px solid var(--focus-ring-color);
+		outline: var(--focus-ring-width) solid var(--focus-ring-color);
 		outline-offset: -2px;
 	}
 </style>

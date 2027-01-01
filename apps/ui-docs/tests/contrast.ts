@@ -74,6 +74,19 @@ export async function lowContrast(page: Page): Promise<Low[]> {
         }
         return false;
       };
+      const covered = (el: Element, box: DOMRect) => {
+        const [x, y] = [(box.left + box.right) / 2, (box.top + box.bottom) / 2];
+        const pinned = (top: Element) => {
+          for (let up: Element | null = top; up && !up.contains(el); up = up.parentElement)
+            if (/^(sticky|fixed|absolute)$/.test(getComputedStyle(up).position)) return true;
+          return false;
+        };
+        const over = document.elementsFromPoint(x, y);
+        const at = over.indexOf(el);
+        return over
+          .slice(0, Math.max(at, 0))
+          .some((one) => !el.contains(one) && one.closest('.toolbar') && pinned(one));
+      };
       document.querySelectorAll('svg').forEach((svg) => {
         if (svg.getBoundingClientRect().width > 32) svg.setAttribute('data-large', '');
       });
@@ -94,7 +107,8 @@ export async function lowContrast(page: Page): Promise<Low[]> {
         return false;
       };
       const add = (el: Element, color: string, box: DOMRect, need: number) => {
-        if (box.width < 2 || box.height < 2 || cut(el, box) || fading(el, box)) return;
+        if (box.width < 2 || box.height < 2 || cut(el, box) || fading(el, box) || covered(el, box))
+          return;
         const [r, g, b, a] = read(color);
         marks.push({
           at: nameOf(el),

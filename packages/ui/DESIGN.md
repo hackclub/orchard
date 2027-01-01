@@ -18,26 +18,26 @@ Response is in seconds. Damping 1 has no overshoot. "Seen" is the time until the
 
 | Id          | Spring      | Response | Damping | Seen   | Overshoot | Use for                                                                                    |
 | ----------- | ----------- | -------- | ------- | ------ | --------- | ------------------------------------------------------------------------------------------ |
-| R-SPRING-1  | `press`     | 0.12     | 1       | 91 ms  | 0%        | Press down and release                                                                     |
-| R-SPRING-2  | `settle`    | 0.2      | 1       | 152 ms | 0%        | Collapsing, removing, closing a gap                                                        |
-| R-SPRING-3  | `track`     | 0.18     | 1       | 137 ms | 0%        | A slider thumb under a held key. Never hover                                               |
-| R-SPRING-4  | `snap`      | 0.24     | 0.85    | 141 ms | 0.6%      | Menus, selects, tooltips, the command palette                                              |
-| R-SPRING-5  | `pop`       | 0.26     | 0.75    | 130 ms | 2.8%      | Small things that appear: rows, badges, check marks                                        |
-| R-SPRING-6  | `glide`     | 0.3      | 0.82    | 168 ms | 1.1%      | Position and size: indicators, reorder, height                                             |
-| R-SPRING-7  | `lift`      | 0.3      | 0.78    | 157 ms | 2%        | Keyboard focus lift, and the neighbors' answer to it. Never hover                          |
-| R-SPRING-8  | `bounce`    | 0.34     | 0.75    | 170 ms | 2.8%      | Layout that changes: toasts, popovers, a button into a field                               |
-| R-SPRING-9  | `sheet`     | 0.38     | 0.9     | 243 ms | 0.1%      | A sheet that comes from an edge of the window. An overshoot would open a gap there         |
-| R-SPRING-10 | `bouncy`    | 0.34     | 0.7     | 157 ms | 4.6%      | A one-off celebration, never state. At most one on a screen                                |
-| R-SPRING-11 | `cinematic` | 0.7      | 0.84    | 402 ms | 0.8%      | A full-screen move seen once, such as sign in to first app                                 |
-| R-SPRING-17 | `morph`     | 0.3      | 1       | 227 ms | 0%        | A box that fits new content while the layout stays. New                                    |
+| R-SPRING-1  | `press`     | 0.08     | 1       | 61 ms  | 0%        | Press down and release                                                                     |
+| R-SPRING-2  | `settle`    | 0.18     | 1       | 137 ms | 0%        | Collapsing, removing, closing a gap                                                        |
+| R-SPRING-3  | `track`     | 0.16     | 1       | 122 ms | 0%        | A slider thumb under a held key. Never hover                                               |
+| R-SPRING-4  | `snap`      | 0.2      | 0.88    | 124 ms | 0.2%      | Menus, selects, tooltips, the command palette                                              |
+| R-SPRING-5  | `pop`       | 0.22     | 0.82    | 123 ms | 1.1%      | Small things that appear: rows, badges, check marks                                        |
+| R-SPRING-6  | `glide`     | 0.24     | 0.84    | 139 ms | 0.8%      | Position and size: indicators, reorder, height                                             |
+| R-SPRING-7  | `lift`      | 0.22     | 0.86    | 132 ms | 0.4%      | Keyboard focus lift, and the neighbors' answer to it. Never hover                          |
+| R-SPRING-8  | `bounce`    | 0.2      | 0.86    | 120 ms | 0.5%      | Layout that changes: toasts, popovers, a button into a field                               |
+| R-SPRING-9  | `sheet`     | 0.32     | 0.92    | 212 ms | 0%        | A sheet that comes from an edge of the window. An overshoot would open a gap there         |
+| R-SPRING-10 | `bouncy`    | 0.24     | 0.8     | 130 ms | 1.5%      | A one-off celebration, never state. At most one on a screen                                |
+| R-SPRING-11 | `cinematic` | 0.34     | 0.88    | 210 ms | 0%        | A full-screen move seen once, such as sign in to first app                                 |
+| R-SPRING-17 | `morph`     | 0.24     | 1       | 182 ms | 0%        | A box that fits new content while the layout stays. New                                    |
 | R-SPRING-18 | `expand`    | 0.42     | 0.75    | 209 ms | 2.8%      | A large surface that grows out of what opened it: dialogs, the notifier card, shared cards |
 
 | Id          | Rule                                                | Number or example                                                                                                                                                                                                  |
 | ----------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| R-SPRING-12 | An exit is its entrance made faster, with no bounce | Response x 0.6, damping 1. `snap` leaves on 0.144, `sheet` on 0.228. Something that travels away keeps the whole response of `settle` or `smooth`, so the path is seen                                             |
-| R-SPRING-13 | A long move gets a slower spring, but only a little | Response x 1 up to 240 px, x 1.25 from 720 px, linear between. `glide` ends at 0.375. `cinematic` stays at 0.7                                                                                                     |
-| R-SPRING-14 | Opacity and color use fades, not springs            | In 110 ms, out 90 ms, long 260 ms for a scrim. Color on hover 140 ms                                                                                                                                               |
-| R-SPRING-15 | Nothing a person sees takes more than 500 ms        | The longest is `cinematic` at 402 ms. Spinners and live progress are the exception, since they show work                                                                                                           |
+| R-SPRING-12 | An exit is its entrance made faster, with no bounce | Response x 0.6, damping 1. `snap` leaves on 0.12, `sheet` on 0.192. Something that travels away keeps the whole response of `settle` or `smooth`, so the path is seen                                              |
+| R-SPRING-13 | A long move gets a slower spring, but only a little | Response x 1 up to 240 px, x 1.25 from 720 px, linear between. `glide` ends at 0.3. `cinematic` stays at 0.34                                                                                                      |
+| R-SPRING-14 | Opacity and color use fades, not springs            | In 100 ms, out 80 ms, long 220 ms for a scrim. Color on hover 100 ms                                                                                                                                               |
+| R-SPRING-15 | Nothing a person sees takes more than 320 ms        | The longest are `sheet` and `cinematic`, at rest within 320 ms. A menu opens in about 190 ms and closes in 120 ms. Spinners and live progress are the exception, since they show work                              |
 | R-SPRING-16 | Name the spring, never write its values             | `var(--spring-lift)` with `var(--spring-lift-duration)`, not `cubic-bezier(...)` or `200ms`                                                                                                                        |
 | R-SPRING-19 | Four springs carry the feel                         | `smooth` 0.3 with bounce 0 for what leaves or refits. `snappy` 0.24 with 0.15 for small controls. `bouncy` 0.34 with 0.3 for a celebration. `expand` 0.42 with 0.25 for a large surface. Bounce is 1 minus damping |
 | R-SPRING-20 | The larger the surface, the slower the spring       | A menu is seen in 141 ms and a dialog in 209 ms. Only what grows or lands overshoots, by 3% at most                                                                                                                |
@@ -230,36 +230,50 @@ Hover and keyboard focus answer the same way. Focus adds the ring.
 
 ### Radii
 
-One curve gives every radius: half the height, and never more than 28 (`cornerRadius` in `src/tokens/corner.ts`). So everything up to 56 px high is a capsule, and everything larger is a soft surface. The tokens below cover the tallest control of their row. A surface has one of three fixed radii: panel 24, card 28, sheet 36. The [Corners](/corners) page in the docs draws the curve.
+The role gives the radius. Controls are round, containers are modest.
 
-| Id         | Thing                                                                             | Size          | Radius     | Token                                                         |
-| ---------- | --------------------------------------------------------------------------------- | ------------- | ---------- | ------------------------------------------------------------- |
-| R-CURVE-1  | Mark, key cap                                                                     | 16 px         | 8          | `--radius-mark-sm`                                            |
-| R-CURVE-2  | Mark, badge, tag, chip                                                            | 20 to 24 px   | 12         | `--radius-mark`                                               |
-| R-CURVE-3  | Small control                                                                     | 28 px         | 14         | `--radius-control-sm`                                         |
-| R-CURVE-4  | Control, nav row                                                                  | 32 to 40 px   | 20         | `--radius-control`                                            |
-| R-CURVE-5  | Large control, any control on touch                                               | 42 to 44 px   | 22         | `--radius-control-lg`                                         |
-| R-CURVE-6  | Every card: grouped list, table, chart, alert with a title and text, code, widget | Any           | 28         | `--radius-card`                                               |
-| R-CURVE-7  | Menu, popover, palette, choice card                                               | Any           | 24         | `--radius-panel`                                              |
-| R-CURVE-8  | Icon tile, 0.36 x its size                                                        | 20, 28, 44 px | 7, 10, 16  | `--radius-tile`, a percentage                                 |
-| R-CURVE-9  | Dialog, sheet                                                                     | Any           | 36         | `--radius-sheet`                                              |
-| R-CURVE-19 | Switcher: segmented control, tabs, their thumb                                    | 28, 32, 40 px | 14, 18, 22 | `--radius-switch-sm`, `--radius-switch`, `--radius-switch-lg` |
-| R-CURVE-20 | Strip: closed live island, one-line alert or command, shelf                       | 44 to 46 px   | 23         | `--radius-strip`                                              |
-| R-CURVE-17 | Tooltip, one line high                                                            | 28 px         | 14         | `--radius-control-sm`                                         |
-| R-CURVE-21 | Checkbox. The one square mark, so it never reads as a radio                       | 16 px         | 5          | `--radius-check`                                              |
+| Role                                                                            | Radius           | Token                                                  |
+| ------------------------------------------------------------------------------- | ---------------- | ------------------------------------------------------ |
+| Pill: button, segmented control, tabs, search, chip, badge, switch, live island | Half the height  | `--radius-control`, `--radius-switch`, `--radius-mark` |
+| Circle: icon button, dot, radio, person                                         | 50%              | None                                                   |
+| Floating: menu, popover, palette                                                | 14               | `--radius-float`, `--radius-palette`                   |
+| Modal: dialog, sheet                                                            | 20               | `--radius-sheet`                                       |
+| Container: card, strip                                                          | 12               | `--radius-card`, `--radius-strip`                      |
+| Data: table, list, code, log, form field                                        | 10               | `--radius-data`, `--radius-field`                      |
+| Highlight: hovered or selected row, nav row                                     | 6                | `--radius-row`                                         |
+| None: full-width region, divider, chart plot                                    | 0                | None                                                   |
+| Squircle: app, project and organization icon                                    | Follows the size | `--squircle`                                           |
+
+The [Corners](/corners) page in the docs draws the curve.
+
+| Id         | Thing                                                       | Size          | Radius     | Token                                                         |
+| ---------- | ----------------------------------------------------------- | ------------- | ---------- | ------------------------------------------------------------- |
+| R-CURVE-1  | Mark, key cap                                               | 16 px         | 8          | `--radius-mark-sm`                                            |
+| R-CURVE-2  | Mark, badge, tag, chip                                      | 20 to 24 px   | 12         | `--radius-mark`                                               |
+| R-CURVE-3  | Small control                                               | 28 px         | 14         | `--radius-control-sm`                                         |
+| R-CURVE-4  | Control                                                     | 32 to 40 px   | 20         | `--radius-control`                                            |
+| R-CURVE-5  | Large control, any control on touch                         | 42 to 44 px   | 22         | `--radius-control-lg`                                         |
+| R-CURVE-6  | Card, chart card, alert with a title and text, widget       | Any           | 12         | `--radius-card`                                               |
+| R-CURVE-7  | Menu, popover, palette, choice card                         | Any           | 14         | `--radius-panel`, `--radius-float`, `--radius-palette`        |
+| R-CURVE-8  | Icon tile, 0.225 x its size, the ratio of an app icon       | 20, 28, 44 px | 5, 6, 10   | `--radius-tile` with `--squircle`                             |
+| R-CURVE-9  | Dialog, sheet                                               | Any           | 20         | `--radius-sheet`                                              |
+| R-CURVE-19 | Switcher: segmented control, tabs, their thumb              | 28, 32, 40 px | 14, 18, 22 | `--radius-switch-sm`, `--radius-switch`, `--radius-switch-lg` |
+| R-CURVE-20 | Strip: one-line alert or command, shelf                     | 44 to 46 px   | 12         | `--radius-strip`                                              |
+| R-CURVE-17 | Tooltip, one line high                                      | 28 px         | 14         | `--radius-control-sm`                                         |
+| R-CURVE-21 | Checkbox. The one square mark, so it never reads as a radio | 16 px         | 5          | `--radius-check`                                              |
 
 ### Concentric corners
 
-| Id         | Rule                                                                                 | Number or example                                                                                                                                                                                                                                                                                                                                     |
-| ---------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| R-CURVE-10 | Closer to its parent's corner than the parent's radius, a surface follows the parent | inner = max(6, outer - inset). The inset is the smaller of the two distances to the corner. `--radius-inner` carries it to whatever sits inside. This wins over the size table, except for a control up to 56 px high: it stays a capsule, and an icon tile keeps R-CURVE-8                                                                           |
-| R-CURVE-11 | Further in, it keeps the radius of its own size                                      | Never rounder than its parent                                                                                                                                                                                                                                                                                                                         |
-| R-CURVE-12 | A surface has a nearly round squircle                                                | `corner-shape: superellipse(1.25)` with the radius x 1.16, from `--corner` and `--corner-scale`. At 2 a card of 28 still looks boxy, at 1 the curve starts with a visible kink. Borders, rings, outlines and shadows follow it, checked in Chromium                                                                                                   |
-| R-CURVE-13 | Without `corner-shape` the corner is plain and round                                 | `--corner: round`, `--corner-scale: 1`. The two cut a corner by the same amount at 45 degrees, so both browsers show the same shape. No SVG masks on large surfaces either, since a mask cuts off the shadow, the ring and the focus outline                                                                                                          |
-| R-CURVE-14 | Subtract first, scale last                                                           | Card in a tray: calc((28px - 8px) * 1.16) = 23.2 px, not 28 x 1.16 - 8 = 24.5                                                                                                                                                                                                                                                                         |
-| R-CURVE-15 | A control is a capsule, a thumb or a dot is a circle                                 | The radius is at least half the height, with `corner-shape: var(--corner-capsule)`, which is `round`: any squircle flattens the ends. Never square, never half round. Exempt: icon tile, checkbox, a field of several lines, which takes `--radius-panel` as a surface, code and pictures. The reticle reports the rest as `square`, up to 44 px high |
-| R-CURVE-16 | The ring, the wash and the shadow follow the corner                                  | A ring 2 px out from a radius of 20 has 22                                                                                                                                                                                                                                                                                                            |
-| R-CURVE-18 | No component sets a radius of its own                                                | `border-radius` takes a token, `inherit`, 0 or 50%. A test fails on any other value in `packages/ui` and `apps/ui-docs`. `check:design` also fails when a capsule token has the surface corner, or a surface token the capsule one                                                                                                                    |
+| Id         | Rule                                                                                 | Number or example                                                                                                                                                                                                                                                                                                            |
+| ---------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| R-CURVE-10 | Closer to its parent's corner than the parent's radius, a surface follows the parent | inner = max(6, outer - inset). The inset is the smaller of the two distances to the corner. `--radius-inner` carries it to whatever sits inside. This wins over the size table, except for a control up to 56 px high: it stays a capsule, and an icon tile keeps R-CURVE-8                                                  |
+| R-CURVE-11 | Further in, it keeps the radius of its own size                                      | Never rounder than its parent                                                                                                                                                                                                                                                                                                |
+| R-CURVE-12 | A surface has the continuous corner of an app icon                                   | `corner-shape: superellipse(1.8)` with the radius x 1.58, from `--corner` and `--corner-scale`. It stays within 0.015 of the radius of the app icon outline. In CSS `superellipse(1)` is a plain round corner. Borders, rings, outlines and shadows follow it                                                                |
+| R-CURVE-13 | Every browser draws the same size of corner                                          | Without `corner-shape`: `--corner: round`, `--corner-scale: 1`. Both cut the corner by the same amount at 45 degrees. An icon tile takes `mask: var(--squircle)`, which every browser draws. No mask on a surface, since it cuts off the shadow and the focus ring                                                           |
+| R-CURVE-14 | Subtract first, scale last                                                           | Row in a menu: calc((14px - 6px) * 1.58) = 12.6 px, not 14 x 1.58 - 6 = 16.1                                                                                                                                                                                                                                                 |
+| R-CURVE-15 | A control is a capsule, a thumb or a dot is a circle                                 | The radius is at least half the height, with `corner-shape: var(--corner-capsule)`, which is `round`: any squircle flattens the ends. Never square, never half round. Exempt: icon tile, checkbox, a form field, which takes `--radius-field`, code and pictures. The reticle reports the rest as `square`, up to 44 px high |
+| R-CURVE-16 | The ring, the wash and the shadow follow the corner                                  | A ring 2 px out from a radius of 20 has 22                                                                                                                                                                                                                                                                                   |
+| R-CURVE-18 | No component sets a radius of its own                                                | `border-radius` takes a token, `inherit`, 0 or 50%. A test fails on any other value in `packages/ui` and `apps/ui-docs`. `check:design` also fails when a capsule token has the surface corner, or a surface token the capsule one                                                                                           |
 
 Worked examples for R-CURVE-10 and R-CURVE-11:
 
@@ -329,15 +343,15 @@ A rounder corner needs a deeper inset, or the content sits on the curve. The ins
 
 | Id        | Surface                                | Radius x 0.6 | Inset | Token           |
 | --------- | -------------------------------------- | ------------ | ----- | --------------- |
-| R-INSET-1 | Strip, toast, 23                       | 13.8         | 16    | `--inset-strip` |
-| R-INSET-2 | Panel, popover, menu text, 24          | 14.4         | 16    | `--inset-panel` |
-| R-INSET-3 | Card, metric, widget, list, island, 28 | 16.8         | 20    | `--inset-card`  |
-| R-INSET-4 | Dialog, sheet, 36                      | 21.6         | 24    | `--inset-sheet` |
+| R-INSET-1 | Strip, toast, 12                       | 7.2          | 16    | `--inset-strip` |
+| R-INSET-2 | Panel, popover, menu text, 14          | 8.4          | 16    | `--inset-panel` |
+| R-INSET-3 | Card, metric, widget, list, island, 12 | 7.2          | 20    | `--inset-card`  |
+| R-INSET-4 | Dialog, sheet, 20                      | 12           | 24    | `--inset-sheet` |
 
 | Id        | Rule                                   | Number or example                                                                                                                     |
 | --------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | R-INSET-5 | What sits in a corner clears the curve | At least 4 px between the corner of the content and the arc. An e2e test measures it on every component, for each radius of 12 and up |
-| R-INSET-6 | What is inside stays concentric        | Its radius is the outer radius minus the inset: 28 - 20 = 8, 36 - 24 = 12                                                             |
+| R-INSET-6 | What is inside stays concentric        | Its radius is the outer radius minus the inset, at least 6: 14 - 6 = 8, 20 - 8 = 12                                                   |
 | R-INSET-7 | A capsule is a control, not a surface  | Its text starts at `--control-pad`                                                                                                    |
 
 ### Optical alignment
@@ -492,17 +506,17 @@ An edge is one hairline, never a glow: 1 px, or 0.5 px on a 2x screen, black at 
 | Id       | Level       | Shadow under the edge                                                            | Ground                             | Used by                              |
 | -------- | ----------- | -------------------------------------------------------------------------------- | ---------------------------------- | ------------------------------------ |
 | R-ELEV-1 | 0, page     | None, and no edge                                                                | `--bg-app`                         | Page, sunken trays                   |
-| R-ELEV-2 | 1, resting  | 0 1px 2px at 3% (none)                                                           | `--elev-bg-1`                      | Cards, grouped lists, sidebar        |
+| R-ELEV-2 | 1, resting  | 0 1px 2px at 5% (none)                                                           | `--elev-bg-1`                      | Cards, grouped lists, sidebar        |
 | R-ELEV-3 | 2, lifted   | 0 0 4px at 4%, 0 0 20px at 9% (only 0 0 16px at 18%), the same on every side     | `--elev-bg-2`                      | Hovered or focused card, dragged row |
 | R-ELEV-4 | 3, floating | 0 2px 4px at 4%, 0 8px 16px at 6%, 0 16px 40px at 8% (only 0 8px 24px at 24%)    | `--elev-bg-3`, or regular material | Menus, popovers, tooltips, toasts    |
 | R-ELEV-5 | 4, modal    | 0 4px 8px at 4%, 0 16px 32px at 8%, 0 32px 72px at 14% (only 0 24px 56px at 32%) | `--elev-bg-4`, or thick material   | Dialogs, sheets, command palette     |
 
-| Id       | Rule                            | Number or example                                                                                                                          |
-| -------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| R-ELEV-6 | In dark, higher is also lighter | Page `#120d0d`, card `#1e1818`, popover `#2a2424`: about 5% lightness each                                                                 |
-| R-ELEV-7 | One step at a time              | A hovered card goes from 1 to 2, never to 3. No card inside a card                                                                         |
-| R-ELEV-8 | One edge, nothing lit           | Every level has a 1 px hairline and no highlight. The ring and the shadow follow the radius of the element                                 |
-| R-ELEV-9 | A press lowers it               | Hover goes from level 1 to 2, press back to 1 with the scale of its kind: a card 0.98, a row 0.98 (R-LIFT-1, R-LIFT-4). Neither adds light |
+| Id       | Rule                            | Number or example                                                                                                                                       |
+| -------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| R-ELEV-6 | In dark, higher is also lighter | Page `#120d0d`, card `#1e1818`, popover `#2a2424`: about 5% lightness each                                                                              |
+| R-ELEV-7 | One step at a time              | A hovered card goes from 1 to 2, never to 3. No card inside a card                                                                                      |
+| R-ELEV-8 | No drawn edge, nothing lit      | A resting surface has only its fill and shadow. A floating one adds a soft 1 px contact shadow, never a line. High contrast draws a 1 px border instead |
+| R-ELEV-9 | A press lowers it               | Hover goes from level 1 to 2, press back to 1 with the scale of its kind: a card 0.98, a row 0.98 (R-LIFT-1, R-LIFT-4). Neither adds light              |
 
 ### Depth
 
@@ -529,7 +543,7 @@ These may use `--depth-*`, and a unit test fails on any other file:
 | Id        | Rule                           | Number or example                                                                          |
 | --------- | ------------------------------ | ------------------------------------------------------------------------------------------ |
 | R-DEPTH-6 | An unchecked box is a ring     | `--ring-open`, 1.5 px in `--control-ring`, 2 px on hover. Checked it is a flat accent fill |
-| R-DEPTH-7 | Pressing dims, it doesn't sink | A button goes to 80% opacity (`--press-dim`) and scale 0.96 (R-BUTTON-6)                   |
+| R-DEPTH-7 | Pressing dims, it doesn't sink | A button goes to 90% opacity (`--press-dim`) and scale 0.96 (R-BUTTON-6)                   |
 | R-DEPTH-8 | Nothing depends on depth alone | High contrast adds `--border-strong` edges                                                 |
 
 ### Buttons
@@ -555,9 +569,9 @@ The tint is `--neutral-raised`, and in dark thick and chrome take `--neutral-sur
 
 | Id           | Material | Blur  | Saturation | Tint light | Tint dark | Edge                                | Goes on                                         |
 | ------------ | -------- | ----- | ---------- | ---------- | --------- | ----------------------------------- | ----------------------------------------------- |
-| R-MATERIAL-1 | Thin     | 12 px | 180%       | 60%        | 76%       | 1 px, ink at 10%                    | A label or control over one picture shown large |
-| R-MATERIAL-2 | Regular  | 20 px | 180%       | 78%        | 88%       | 1 px, ink at 10%                    | Menus, popovers, tooltips, palette, toasts      |
-| R-MATERIAL-3 | Thick    | 32 px | 180%       | 92%        | 92%       | 1 px, ink at 10%                    | Dialogs, sheets                                 |
+| R-MATERIAL-1 | Thin     | 12 px | 180%       | 60%        | 76%       | None                                | A label or control over one picture shown large |
+| R-MATERIAL-2 | Regular  | 20 px | 180%       | 78%        | 88%       | None                                | Menus, popovers, tooltips, palette, toasts      |
+| R-MATERIAL-3 | Thick    | 32 px | 180%       | 92%        | 92%       | None                                | Dialogs, sheets                                 |
 | R-MATERIAL-4 | Chrome   | 24 px | 180%       | 78%        | 84%       | 1 px on the content side, ink at 9% | Sidebar, top bar                                |
 
 | Id            | Rule                                                                | Number or example                                                                                                                                                                                                                                                                  |
@@ -1076,7 +1090,7 @@ Read: [Kobra](https://kobra.systems), [our note](docs/research/kobra-systems.md)
 
 | Rule taken                             | Number or example             | Became             |
 | -------------------------------------- | ----------------------------- | ------------------ |
-| The edge is a hairline at about 10%    | 1 px, ink at 10%              | R-MATERIAL-2       |
+| The edge is a hairline at about 10%    | None                          | R-MATERIAL-2       |
 | A large surface presses less           | 0.98                          | R-LIFT-1           |
 | Small text, few sizes                  | 14 and 13 do most of the work | R-TEXT-6, R-TEXT-7 |
 | A busy button keeps its word and focus | "Save" with a spinner         | R-LOAD-5           |

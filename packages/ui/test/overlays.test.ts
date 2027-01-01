@@ -461,12 +461,18 @@ describe('overlay styles', () => {
     expect(block('.ui-grow[data-open]')).toContain('opacity var(--fade-in)');
   });
 
-  it('rounds a row into a capsule inside the menu corner', () => {
+  it('keeps a row concentric with the menu corner', () => {
     const tokens = scopeVars(parseRules(readToken('semantic.css')), ':root');
-    expect(px(tokens['--radius-panel'])).toBe(24);
-    expect(px(tokens['--float-pad'])).toBe(6);
-    expect(tokens['--float-r']).toBe('calc(var(--radius-panel) * var(--corner-scale))');
-    expect(tokens['--float-item-r']).toBe('max(var(--radius-control), var(--float-item-h) / 2)');
+    expect(px(tokens['--radius-panel'])).toBe(14);
+    expect(tokens['--radius-float']).toBe('var(--radius-panel)');
+    expect(tokens['--radius-palette']).toBe('var(--radius-panel)');
+    expect(tokens['--float-pad']).toBe(
+      'calc(0.375rem + max(0px, (var(--radius-float) - 0.875rem) / 4))'
+    );
+    expect(tokens['--float-r']).toBe('calc(var(--radius-float) * var(--corner-scale))');
+    expect(tokens['--float-item-r']).toBe(
+      'max(var(--radius-floor), var(--radius-float) - var(--float-pad))'
+    );
     for (const selector of ['.ui-menu-item', '.ui-dropdown-option:focus-visible'])
       expect(block(selector)).toContain('border-radius: var(--float-item-r);');
     const panel = sheet.slice(sheet.indexOf('.ui-menu,\n.ui-popover {'));

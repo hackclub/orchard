@@ -91,7 +91,7 @@
 <style>
 	.anom {
 		--anom-tone: var(--status-warning);
-		border: 1px solid color-mix(in srgb, var(--anom-tone) 28%, var(--border-default));
+		border: 0;
 		background: color-mix(in srgb, var(--anom-tone) 6%, var(--bg-raised));
 		margin-bottom: var(--space-5);
 		overflow: hidden;
@@ -119,7 +119,7 @@
 		--row-tone: var(--status-error);
 	}
 	.anom-row + .anom-row {
-		border-top: 1px solid color-mix(in srgb, var(--anom-tone) 14%, var(--border-default));
+		border-top: 1px solid var(--border-default);
 	}
 	.anom-icon {
 		display: grid;
@@ -127,6 +127,7 @@
 		width: 1.75rem;
 		height: 1.75rem;
 		border-radius: calc(var(--radius-tile) * var(--corner-scale));
+		mask: var(--squircle);
 		corner-shape: var(--corner);
 		flex-shrink: 0;
 		color: var(--row-tone);
@@ -175,7 +176,7 @@
 		padding: var(--space-1) var(--space-3);
 		border-radius: var(--radius-control);
 		corner-shape: var(--corner-capsule);
-		border: 1px solid color-mix(in srgb, var(--row-tone) 30%, var(--border-default));
+		border: 0;
 		color: var(--row-tone);
 		text-decoration: none;
 		background: transparent;

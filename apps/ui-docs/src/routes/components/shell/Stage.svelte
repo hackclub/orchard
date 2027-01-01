@@ -10,7 +10,7 @@
 </script>
 
 <div class="room" style:--w="{width}px" style:--wide-h="{height}px" style:--tall-h="{tall}px">
-  <div class="stage rounded-card border border-edge" data-allow-clip>
+  <div class="stage rounded-card shadow-(--elev-1)" data-stage data-allow-clip>
     <div class="screen bg-app">
       {@render children()}
     </div>
@@ -40,6 +40,8 @@
     height: var(--stage-h);
     overflow: hidden;
     transform: scale(var(--zoom));
+    --focus-ring-width: calc(2px / var(--zoom));
+    --focus-ring-offset: calc(2px / var(--zoom));
     transform-origin: 0 0;
   }
   @media (width < 40rem) {

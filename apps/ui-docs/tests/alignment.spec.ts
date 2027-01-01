@@ -177,7 +177,7 @@ test('icons, names and values share columns down a list', bothWidths, async ({ p
 });
 
 test(
-  'lines inside a card reach both edges, rows start where the title does',
+  'lines inside a card start under the title and end as far from the other edge',
   bothWidths,
   async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -192,8 +192,8 @@ test(
             const at = row.getBoundingClientRect();
             const lines = window.reticle.textNodes(row).flatMap(window.reticle.linesOf);
             return {
-              left: at.left - box.left,
-              right: box.right - at.right,
+              left: at.left - title.left,
+              right: box.right - at.right - (title.left - box.left),
               start: Math.min(...lines.map((line) => line.left)) - title.left
             };
           });
@@ -335,6 +335,8 @@ test('a group header has the same space at both ends', bothWidths, async ({ page
   expect(odd).toEqual([]);
 });
 
+const CARD_RADIUS = 12;
+const DATA_RADIUS = 10;
 const CARDS = [
   '/',
   '/components',
@@ -365,20 +367,23 @@ for (const [i, paths] of shards(PAGES, 6).entries())
         [...document.querySelectorAll('[data-surface="card"]')]
           .filter((el) => window.reticle.visible(el) && window.reticle.painted(el))
           .map((el) => {
-            const { width, height } = el.getBoundingClientRect();
+            const { width } = el.getBoundingClientRect();
             const scale = el instanceof HTMLElement ? width / el.offsetWidth : 1;
             return {
               name: `${el.localName}.${el.classList[0]}`,
               radius: window.reticle.radiusOf(el) / scale,
-              want: height / scale <= 56 ? 23 : 28,
+              data: el.tagName === 'TABLE' || !!el.querySelector(':scope table'),
               tray: window.reticle.trayRadius(el)
             };
           })
       );
       if (CARDS.includes(path) && !cards.length) odd.push(`${path}: no cards`);
-      for (const { name, radius, want, tray } of cards)
+      for (const { name, radius, data, tray } of cards) {
+        const want =
+          name.endsWith('.code') || (data && name === 'div.frame') ? DATA_RADIUS : CARD_RADIUS;
         if (Math.abs(radius - want) > 0.75 && !(tray && Math.abs(radius - tray) <= 0.75))
           odd.push(`${path}: ${name} ${radius}, not ${want}`);
+      }
     }
     expect(odd).toEqual([]);
   });

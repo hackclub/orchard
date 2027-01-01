@@ -74,6 +74,34 @@ describe('corner radii', () => {
     expect(found).toEqual([]);
   });
 
+  it('and every other variable the library reads is set somewhere', () => {
+    const sources = (readdirSync(resolve(root, 'packages/ui/src'), { recursive: true }) as string[])
+      .filter((name) => /\.(svelte|css|ts)$/.test(name))
+      .map((name) => [name, readFileSync(resolve(root, 'packages/ui/src', name), 'utf8')]);
+    const set = new Set(
+      sources.flatMap(([, source]) =>
+        [...source.matchAll(/(--[a-z][\w-]*)['"`\]]*\s*(?::|=|,|\))|@property (--[\w-]+)/g)]
+          .filter(
+            ({ 0: whole, index }) =>
+              !source.slice(index - 5, index + 1).includes('var(') || whole.includes(':')
+          )
+          .map(([, name, property]) => name ?? property)
+      )
+    );
+    const families = sources.flatMap(([, source]) =>
+      [...source.matchAll(/(--[a-z][\w-]*-)\$\{/g)].map(([, stem]) => stem)
+    );
+    const gone = sources.flatMap(([name, source]) =>
+      [...source.matchAll(/var\(\s*(--[a-z][\w-]*)\s*\)/g)]
+        .filter(
+          ([, variable]) =>
+            !set.has(variable) && !families.some((stem) => variable.startsWith(stem))
+        )
+        .map(([, variable]) => `${name}: ${variable}`)
+    );
+    expect(gone).toEqual([]);
+  });
+
   it('are caught when their token is gone, unless there is a fallback', () => {
     expect(missing('a { border-radius: calc(var(--radius-widget) * 1.6); }')).toEqual([
       '--radius-widget'
@@ -100,18 +128,35 @@ describe('corner radii', () => {
     );
   });
 
+  it('make the sidebar search a pill and a full-width select a field', () => {
+    const rule = (file: string, selector: string) =>
+      readFileSync(resolve(root, 'packages/ui/src/components', file), 'utf8')
+        .split(`\n  ${selector} {`)
+        .slice(1)
+        .map((after) => after.split('\n  }')[0])
+        .join('\n');
+    expect(rule('navigation/Sidebar.svelte', '.search')).toContain(
+      'border-radius: var(--radius-pill);'
+    );
+    const field = '--ctl-radius: var(--radius-field);';
+    expect(rule('forms/SelectTrigger.svelte', '.wrap--block > .trigger')).toContain(field);
+    expect(rule('forms/SelectTrigger.svelte', '.trigger')).not.toContain('--ctl-radius');
+    expect(rule('forms/internal/NativeSelect.svelte', '.select')).toContain(field);
+  });
+
   it('grow with the element, then stop', () => {
     expect([20, 28, 32, 40, 80, 400].map((size) => cornerRadius(size))).toEqual([
       10, 14, 16, 20, 28, 28
     ]);
-    expect(Object.values(TILE).map((size) => tileRadius(size))).toEqual([7, 10, 16]);
+    expect(Object.values(TILE).map((size) => tileRadius(size))).toEqual([5, 6, 10]);
     expect([28, 32, 40].map(switcherRadius)).toEqual([14, 16, 20]);
   });
 
   it('shrink by the inset when nested', () => {
-    expect(innerRadius(CORNER.card, 12, 200)).toBe(16);
-    expect(innerRadius(CORNER.panel, 4, 200)).toBe(20);
-    expect(innerRadius(10, 8, 20)).toBe(10);
-    expect(innerRadius(CORNER.panel, 24, 200)).toBe(24);
+    expect(innerRadius(CORNER.card, 4, 200)).toBe(8);
+    expect(innerRadius(CORNER.panel, 4, 200)).toBe(10);
+    expect(innerRadius(CORNER.sheet, 8, 200)).toBe(12);
+    expect(innerRadius(10, 8, 20)).toBe(6);
+    expect(innerRadius(CORNER.panel, 24, 200)).toBe(14);
   });
 });

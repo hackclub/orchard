@@ -31,6 +31,6 @@
 	}
 
 	.how {
-		color: var(--change-ink-strong, var(--text-fg));
+		color: var(--change-ink-strong, var(--text-default));
 	}
 </style>

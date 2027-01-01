@@ -8,7 +8,7 @@
     >{#snippet actions()}<Button variant="primary">New project</Button>{/snippet}
     <div class="grid grid-cols-2 gap-4">
       {#each [1, 2] as n (n)}<div
-          class="h-32 rounded-card border border-edge bg-surface"
+          class="h-32 rounded-card shadow-(--elev-1) bg-surface"
         ></div>{/each}
     </div></Page
   ></Stage

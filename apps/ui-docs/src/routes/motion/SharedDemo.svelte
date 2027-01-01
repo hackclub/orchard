@@ -130,17 +130,10 @@
     content: '';
     position: absolute;
     top: 0;
-    right: 0;
+    right: var(--space-5);
     left: 3.75rem;
     height: 1px;
     background: var(--border-default);
-    transition: opacity var(--fade-out) var(--curve-out);
-  }
-  @media (hover: hover) and (pointer: fine) {
-    li:hover::before,
-    li:hover + li::before {
-      opacity: 0;
-    }
   }
   .app {
     display: grid;
@@ -153,7 +146,10 @@
     corner-shape: var(--corner);
   }
   .app .status {
-    justify-self: end;
+    width: 5.5rem;
+  }
+  .app .status :global(.sb-label) {
+    width: 4rem;
   }
   .app :global(.go) {
     color: var(--text-faint);
@@ -164,6 +160,7 @@
     width: 1.75rem;
     height: 1.75rem;
     border-radius: calc(var(--radius-tile) * var(--corner-scale));
+    mask: var(--squircle);
     corner-shape: var(--corner);
   }
   .icon--lg {

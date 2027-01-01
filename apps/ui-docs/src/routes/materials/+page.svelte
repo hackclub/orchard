@@ -77,7 +77,6 @@
     height: 20rem;
     margin-top: var(--gap-row);
     overflow-y: auto;
-    border: 1px solid var(--border-default);
     border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-surface);

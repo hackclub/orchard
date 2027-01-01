@@ -43,7 +43,7 @@
     </Block>
   {/each}
 
-  <Block title="Classic" id="classic">
+  <Block title="Earlier themes" id="earlier-themes">
     <div class="pair">
       {#each LEGACY_THEMES as old (old.id)}
         <div class="old">

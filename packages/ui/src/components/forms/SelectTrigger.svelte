@@ -128,7 +128,7 @@
           aria-label="Clear"
           onclick={clear}
           data-lift="control"
-          {@attach lift('control')}><Icon icon={X} text="body" /></button
+          {@attach lift('control')}><Icon icon={X} text="micro" /></button
         >
       </span>
     {/if}
@@ -154,6 +154,9 @@
   }
   .wrap > .trigger {
     flex: 1 1 auto;
+  }
+  .wrap--block > .trigger {
+    --ctl-radius: var(--radius-field);
   }
   .trigger {
     --motion-also:
@@ -188,7 +191,10 @@
     padding-left: var(--ctl-pad-icon);
   }
   .trigger--error {
-    box-shadow: 0 0 0 1px var(--status-error);
+    box-shadow: inset 0 0 0 1px var(--status-error);
+  }
+  .trigger--error:focus-visible {
+    box-shadow: none;
   }
   .trigger:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
@@ -214,6 +220,9 @@
   .prefix {
     flex-shrink: 0;
     color: var(--text-muted);
+  }
+  .trigger:active:not(:disabled) :is(.prefix, .word) {
+    color: var(--text-default);
   }
   .value {
     display: grid;

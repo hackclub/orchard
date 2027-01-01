@@ -13,6 +13,7 @@
 		Table,
 		Tooltip,
 		Widget,
+		LatencyBars,
 		TopList,
 		Disclosure,
 		CapacityList,
@@ -35,6 +36,7 @@
 	} from '$lib/components/ui/time-chart';
 	import { provideChartAxis } from '$lib/components/ui/chart-axis.svelte';
 	import { selectedOrganization, subscribeOrgEvents } from '$lib/stores';
+	import { limitTone } from '$lib/utils/limit-tone';
 	import { podLabel } from '$lib/utils/format';
 	import { anomalies } from './findings';
 	import { levelOf } from './log-levels';
@@ -194,8 +196,7 @@
 		const ratio = v / limit;
 		return {
 			value: `${format(v)} · ${Math.round(ratio * 100)}% of limit`,
-			tone:
-				ratio >= 1 ? ('error' as const) : ratio >= 0.8 ? ('warning' as const) : ('neutral' as const)
+			tone: limitTone(ratio)
 		};
 	}
 
@@ -597,6 +598,13 @@
 
 	const busiest = $derived(routeRank((r) => r.requestRate));
 	const slowest = $derived(routeRank((r) => r.latencyMs));
+	const timed = $derived(
+		metrics.http.routes.flatMap(({ id, label, p50, p90, p95, max }) =>
+			p50 == null || p90 == null || p95 == null || max == null
+				? []
+				: [{ id, label, p50, p90, p95, max }]
+		)
+	);
 	const failing = $derived(
 		routeRank(
 			(r) => ((r.errorRate ?? 0) > 0 || (r.errorPercent ?? 0) > 0 ? (r.errorPercent ?? 0) : null),
@@ -1007,13 +1015,22 @@
 					/>
 				</div>
 				<div class="grid grid--lists">
-					{@render rank(
-						'Slowest routes',
-						'Average response time of each domain and path over this range.',
-						slowest,
-						ms,
-						unrecorded ?? 'No requests to time in this range'
-					)}
+					{#if timed.length}
+						{#snippet spreadInfo()}{@render infoTip(
+								'How long requests to each domain and path took, from typical to slowest.'
+							)}{/snippet}
+						<Widget title="Slowest routes" meta={spreadInfo} class="metric-panel">
+							<div class="routes"><LatencyBars label="Slowest routes" items={timed} /></div>
+						</Widget>
+					{:else}
+						{@render rank(
+							'Slowest routes',
+							'Average response time of each domain and path over this range.',
+							slowest,
+							ms,
+							unrecorded ?? 'No requests to time in this range'
+						)}
+					{/if}
 					{@render rank(
 						'Busiest routes',
 						'Requests per second to each domain and path over this range.',
@@ -1385,6 +1402,11 @@
 	}
 	.rank {
 		max-height: 11rem;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+	}
+	.routes {
+		max-height: 24rem;
 		overflow-y: auto;
 		overscroll-behavior: contain;
 	}

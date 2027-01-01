@@ -135,8 +135,8 @@
     </State>
     <State label="More than three" align="fill">
       <div class="relative">
-        {@render host('nightly-sync')}
-        <HoverActions actions={many} label="Actions for nightly-sync" pinned />
+        {@render host('mailer')}
+        <HoverActions actions={many} label="Actions for mailer" pinned />
       </div>
     </State>
     <State label="Disabled action" align="fill">

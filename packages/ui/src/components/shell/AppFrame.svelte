@@ -129,6 +129,7 @@
     --sidebar-rail-w: 100%;
     --sidebar-radius: 0;
     --sidebar-edge: -1px 0 0 0;
+    --sidebar-shadow: 0 0 #0000;
     --bar-menu: none;
     --bar-inset: var(--page-gutter);
     --bar-top: var(--space-2);

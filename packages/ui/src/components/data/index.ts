@@ -7,6 +7,7 @@ export { default as Sparkline } from './Sparkline.svelte';
 export { default as TimeChart } from './TimeChart.svelte';
 export { default as Ring } from './Ring.svelte';
 export { default as CapacityList } from './CapacityList.svelte';
+export { default as LatencyBars } from './LatencyBars.svelte';
 export { default as TopList } from './TopList.svelte';
 export { default as SeverityMeter } from './SeverityMeter.svelte';
 export { default as MetricPanel } from './MetricPanel.svelte';

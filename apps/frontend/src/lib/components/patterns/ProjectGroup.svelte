@@ -116,9 +116,7 @@
 				<span class="name" {@attach tip(() => name)} {@attach sharedPart('name', href)}>{name}</span
 				>
 				<span class="meta" bind:this={metaEl} {@attach tip(droppedFacts)}>
-					{#if owner}<span class="fact owner" style:min-width="min(3rem, {owner.length * 0.3}em)"
-							>{owner}</span
-						>{/if}
+					{#if owner}<span class="fact owner">{owner}</span>{/if}
 					<span class="rest">
 						{#each counts as c, i (i)}
 							<span class="fact">{c}</span>
@@ -486,7 +484,8 @@
 		background: var(--h-muted);
 	}
 	.owner {
-		flex: 0 1000 auto;
+		flex: none;
+		max-width: min(8rem, 50%);
 		color: var(--h-fg);
 	}
 	.actions {

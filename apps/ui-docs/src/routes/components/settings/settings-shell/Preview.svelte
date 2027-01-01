@@ -27,7 +27,8 @@
 </script>
 
 <div
-  class="w-full overflow-clip rounded-card border border-edge max-sm:[--page-gutter:var(--space-6)]"
+  data-stage
+  class="w-full overflow-clip rounded-card shadow-(--elev-1) max-sm:[--page-gutter:var(--space-6)]"
 >
   <SettingsShell {groups} activeId="general" label="Settings">
     {#snippet header()}<PageHeader title="Storefront" description="4 members" />{/snippet}

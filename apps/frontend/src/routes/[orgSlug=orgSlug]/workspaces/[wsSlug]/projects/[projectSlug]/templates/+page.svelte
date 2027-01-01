@@ -546,9 +546,9 @@
 	.tpl-search {
 		width: 100%;
 		padding: var(--space-2) var(--space-3) var(--space-2) var(--space-10);
-		border-radius: var(--radius-control);
+		border-radius: var(--radius-pill);
 		corner-shape: var(--corner-capsule);
-		border: 1px solid var(--surface-border);
+		border: 1px solid var(--control-edge);
 		background-color: var(--bg-app);
 		color: var(--center-channel-color);
 		font-size: var(--text-footnote);
@@ -559,9 +559,10 @@
 		color: var(--surface-muted);
 	}
 
-	.tpl-search:focus {
-		outline: none;
-		border-color: var(--sidebar-text-active-border);
+	.tpl-search:focus-visible {
+		outline: var(--focus-ring-width) solid var(--focus-ring-color);
+		outline-offset: 0;
+		border-color: transparent;
 	}
 
 	.tpl-categories {
@@ -577,7 +578,7 @@
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
 		font-weight: var(--weight-semibold);
-		border: 1px solid var(--surface-border);
+		border: 0;
 		background: transparent;
 		color: var(--surface-muted);
 		cursor: pointer;
@@ -643,6 +644,7 @@
 		width: 2.75rem;
 		height: 2.75rem;
 		border-radius: calc(var(--radius-tile) * var(--corner-scale));
+		mask: var(--squircle);
 		corner-shape: var(--corner);
 		flex-shrink: 0;
 	}

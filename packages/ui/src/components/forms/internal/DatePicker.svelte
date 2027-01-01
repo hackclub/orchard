@@ -40,7 +40,7 @@
         aria-label="Open calendar"
         {disabled}
         onfocus={returned}
-        {@attach lift('control')}><Icon icon={Calendar} text="body" /></button
+        {@attach lift('control')}><Icon icon={Calendar} text="micro" /></button
       >
     {/snippet}
     {#snippet children({ close })}

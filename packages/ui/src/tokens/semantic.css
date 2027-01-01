@@ -61,19 +61,19 @@
 
   --inset-ratio: 0.6;
   --inset-strip: max(
-    var(--space-3),
+    var(--space-4),
     round(up, calc(var(--radius-strip) * var(--inset-ratio)), var(--space-1))
   );
   --inset-panel: max(
-    var(--space-3),
+    var(--space-4),
     round(up, calc(var(--radius-panel) * var(--inset-ratio)), var(--space-1))
   );
   --inset-card: max(
-    var(--space-3),
+    var(--space-5),
     round(up, calc(var(--radius-card) * var(--inset-ratio)), var(--space-1))
   );
   --inset-sheet: max(
-    var(--space-4),
+    var(--space-6),
     round(up, calc(var(--radius-sheet) * var(--inset-ratio)), var(--space-1))
   );
 
@@ -150,15 +150,14 @@
 
   --border-default: var(--neutral-border);
   --border-strong: var(--neutral-5);
-  --control-edge: color-mix(in oklab, var(--ink) 11%, transparent);
-  --control-edge-strong: color-mix(in oklab, var(--ink) 18%, transparent);
+  --control-edge: color-mix(in oklab, var(--ink) 17%, transparent);
+  --control-edge-strong: color-mix(in oklab, var(--ink) 32%, transparent);
   --control-fill: color-mix(in oklab, var(--ink) 6%, transparent);
   --control-fill-hover: color-mix(in oklab, var(--ink) 9%, transparent);
   --control-well: color-mix(in oklab, var(--ink) 56%, var(--bg-surface));
   --control-well-hover: color-mix(in oklab, var(--ink) 66%, var(--bg-surface));
   --control-ring: color-mix(in oklab, var(--ink) 65%, var(--bg-surface));
   --control-ring-hover: color-mix(in oklab, var(--ink) 74%, var(--bg-surface));
-  --mark-ring: color-mix(in oklab, var(--accent-9) 84%, transparent);
   --shimmer-sheen: color-mix(in oklab, var(--bg-surface) 55%, transparent);
   --island-fill: var(--neutral-10);
   --island-fg: var(--neutral-app);
@@ -173,22 +172,22 @@
   --status-deploy-fill: color-mix(in oklab, var(--status-deploy-solid) 76%, black);
   --backdrop-veil: linear-gradient(
     to bottom,
-    color-mix(in oklab, var(--bg-app) 60%, transparent) 0%,
-    color-mix(in oklab, var(--bg-app) 78%, transparent) 22%,
+    color-mix(in oklab, var(--bg-app) 80%, transparent) 0%,
+    color-mix(in oklab, var(--bg-app) 86%, transparent) 22%,
     color-mix(in oklab, var(--bg-app) 92%, transparent) 42%,
     var(--bg-app) 70%
   );
   --aura-shade: transparent;
   --line-strength: 100%;
-  --mark-edge: inset 0 0 0 1px var(--mark-ring);
+  --mark-edge: 0 0 #0000;
   --scrim: rgb(0 0 0 / 0.4);
   --opacity-disabled: 0.6;
 
   --accent: var(--accent-7);
   --accent-hover: var(--accent-8);
   --accent-subtle: var(--accent-2);
-  --focus-ring: color-mix(in oklab, var(--accent-9) 80%, transparent);
-  --focus-ring-color: var(--accent-9);
+  --focus-ring: color-mix(in oklab, var(--ink) 56%, var(--bg-surface));
+  --focus-ring-color: var(--focus-ring);
   --focus-ring-width: 2px;
   --focus-ring-offset: 2px;
 
@@ -209,8 +208,8 @@
   --status-neutral-mark: var(--status-neutral);
   --status-progress-mark: var(--status-progress);
 
-  --status-success-solid: var(--green-7);
-  --status-warning-solid: color-mix(in oklab, var(--amber-9) 74%, var(--amber-7));
+  --status-success-solid: var(--green-fill);
+  --status-warning-solid: var(--amber-fill);
   --status-error-solid: var(--red-7);
   --status-info-solid: var(--blue-7);
   --status-neutral-solid: var(--neutral-solid);
@@ -219,17 +218,20 @@
   --status-deploy-solid: oklch(0.62 0.19 293);
 
   --progress-height: 0.375rem;
-  --progress-track: color-mix(in oklab, var(--ink) 8%, transparent);
-  --progress-edge: color-mix(in oklab, var(--ink) 52%, transparent);
+  --progress-tint: 10%;
   --progress-mark: var(--text-default);
-  --progress-neutral: var(--neutral-10);
+  --progress-neutral: var(--blue-fill);
   --progress-idle: var(--neutral-8);
-  --progress-info: color-mix(in oklab, var(--blue-solid) 95%, var(--ink));
+  --latency-1: #c76800;
+  --latency-2: #b54812;
+  --latency-3: #982b16;
+  --latency-4: #691712;
+  --progress-info: var(--blue-fill);
   --progress-violet: color-mix(in oklab, var(--hue-violet) 92%, var(--ink));
-  --progress-accent: color-mix(in oklab, var(--accent-solid) 95%, var(--ink));
-  --progress-success: color-mix(in oklab, var(--green-solid) 95%, var(--ink));
-  --progress-warning: color-mix(in oklab, var(--amber-solid) 95%, var(--ink));
-  --progress-error: color-mix(in oklab, var(--red-solid) 95%, var(--ink));
+  --progress-accent: var(--accent-fill);
+  --progress-success: var(--green-fill);
+  --progress-warning: var(--amber-fill);
+  --progress-error: var(--red-fill);
   --progress-success-soft: color-mix(in oklab, var(--progress-success) 68%, var(--ink));
   --progress-warning-soft: color-mix(in oklab, var(--progress-warning) 68%, var(--ink));
   --status-deploy: oklch(0.5 0.19 293);
@@ -277,32 +279,40 @@
   --radius-control-sm: 0.875rem;
   --radius-control: 1.25rem;
   --radius-control-lg: 1.375rem;
-  --radius-tile: 36%;
-  --radius-tile-sm: 0.4375rem;
-  --radius-tile-md: 0.625rem;
-  --radius-tile-lg: 1rem;
-  --radius-strip: 1.4375rem;
+  --radius-tile: 22.5%;
+  --radius-tile-sm: 0.3125rem;
+  --radius-tile-md: 0.375rem;
+  --radius-tile-lg: 0.625rem;
+  --radius-strip: 0.75rem;
+  --radius-data: 0.625rem;
+  --radius-field: 0.625rem;
+  --radius-row: 0.375rem;
   --radius-switch-sm: 0.875rem;
   --radius-switch: 1.125rem;
   --radius-switch-lg: 1.375rem;
-  --radius-card: 1.75rem;
-  --radius-panel: 1.5rem;
-  --radius-sheet: 2.25rem;
-  --float-pad: 0.375rem;
-  --float-r: calc(var(--radius-panel) * var(--corner-scale));
-  --float-item-r: max(var(--radius-control), var(--float-item-h) / 2);
+  --radius-card: 0.75rem;
+  --radius-panel: 0.875rem;
+  --radius-sheet: 1.25rem;
+  --radius-float: var(--radius-panel);
+  --radius-palette: var(--radius-panel);
+  --float-pad: calc(0.375rem + max(0px, (var(--radius-float) - 0.875rem) / 4));
+  --float-r: calc(var(--radius-float) * var(--corner-scale));
+  --float-item-r: max(var(--radius-floor), var(--radius-float) - var(--float-pad));
   --float-item-h: var(--row-menu);
   --float-item-px: 0.75rem;
   --float-item-gap: var(--gap-control);
   --float-hover: color-mix(in oklab, var(--neutral-10) 7%, transparent);
   --float-press: color-mix(in oklab, var(--neutral-10) 11%, transparent);
   --radius-floor: 0.375rem;
+  --squircle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M100 50C100 53.49 100 56.97 100 60.46C99.99 64.97 99.99 69.48 99.74 73.98C99.53 77.99 99.14 82.01 97.95 85.84C97.05 88.7 95.65 91.41 93.53 93.53C91.41 95.65 88.7 97.05 85.84 97.95C82.01 99.14 77.99 99.53 73.98 99.74C69.48 99.99 64.97 99.99 60.46 100C56.97 100 53.49 100 50 100C46.51 100 43.03 100 39.54 100C35.03 99.99 30.52 99.99 26.02 99.74C22.01 99.53 17.99 99.14 14.16 97.95C11.3 97.05 8.59 95.65 6.47 93.53C4.35 91.41 2.95 88.7 2.05 85.84C0.86 82.01 0.47 77.99 0.26 73.98C0.01 69.48 0.01 64.97 0 60.46C0 56.97 0 53.49 0 50C0 46.51 0 43.03 0 39.54C0.01 35.03 0.01 30.52 0.26 26.02C0.47 22.01 0.86 17.99 2.05 14.16C2.95 11.3 4.35 8.59 6.47 6.47C8.59 4.35 11.3 2.95 14.16 2.05C17.99 0.86 22.01 0.47 26.02 0.26C30.52 0.01 35.03 0.01 39.54 0C43.03 0 46.51 0 50 0C53.49 0 56.97 0 60.46 0C64.97 0.01 69.48 0.01 73.98 0.26C77.99 0.47 82.01 0.86 85.84 2.05C88.7 2.95 91.41 4.35 93.53 6.47C95.65 8.59 97.05 11.3 97.95 14.16C99.14 17.99 99.53 22.01 99.74 26.02C99.99 30.52 99.99 35.03 100 39.54C100 43.03 100 46.51 100 50Z'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
   --corner: round;
   --corner-capsule: round;
   --corner-switch: var(--corner-capsule);
   --corner-scale: 1;
 
   --weight-regular: 450;
+  --weight-small: 500;
   --weight-medium: 550;
   --weight-semibold: 650;
   --weight-display: 800;
@@ -329,6 +339,9 @@
   --on-media: oklch(1 0 0);
   --on-media-muted: oklch(1 0 0 / 0.88);
   --on-media-warning: color-mix(in oklab, var(--amber-7) 70%, var(--on-media));
+  --on-media-success: color-mix(in oklab, var(--green-7) 70%, var(--on-media));
+  --on-media-error: color-mix(in oklab, var(--red-7) 70%, var(--on-media));
+  --on-media-info: color-mix(in oklab, var(--blue-7) 70%, var(--on-media));
   --on-media-fill: oklch(0 0 0 / 0.42);
   --on-media-fill-hover: oklch(0 0 0 / 0.54);
   --on-media-solid: oklch(0.26 0 0 / 0.84);
@@ -410,12 +423,12 @@
   --skeleton-base: var(--shimmer-base);
   --skeleton-sheen: var(--shimmer-sheen);
 
-  --radius-xs: 0.5rem;
-  --radius-sm: 0.75rem;
-  --radius-md: 1.125rem;
-  --radius-lg: 1.375rem;
-  --radius-xl: 1.5rem;
-  --radius-2xl: 1.75rem;
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1.25rem;
   --radius-pill: 999px;
 
   --rule: color-mix(in srgb, var(--ink) 10%, transparent);
@@ -425,7 +438,7 @@
   --fill-medium: color-mix(in srgb, var(--ink) 10%, transparent);
 
   --elev-edge: rgb(0 0 0 / var(--edge-light));
-  --elev-ring: 0 0 0 var(--hairline) var(--elev-edge);
+  --elev-ring: 0 0 1px rgb(0 0 0 / 0.24);
   --elev-bg-1: var(--bg-surface);
   --elev-bg-2: var(--bg-surface);
   --elev-bg-3: var(--bg-raised);
@@ -433,10 +446,9 @@
   --elev-0: 0 0 #0000;
   --depth-sheen: linear-gradient(rgb(255 255 255 / 0.5), rgb(255 255 255 / 0));
   --depth-raised:
-    0 0 0 var(--hairline) var(--elev-edge), inset 0 1px 0 rgb(255 255 255 / 0.9),
-    0 1px 1px rgb(0 0 0 / 0.05), 0 1px 3px rgb(0 0 0 / 0.06);
-  --depth-recessed:
-    inset 0 1px 2px rgb(0 0 0 / 0.08), inset 0 0 0 var(--hairline) rgb(0 0 0 / 0.04);
+    0 0 1px rgb(0 0 0 / 0.2), inset 0 1px 0 rgb(255 255 255 / 0.9), 0 1px 1px rgb(0 0 0 / 0.05),
+    0 1px 3px rgb(0 0 0 / 0.06);
+  --depth-recessed: inset 0 1px 2px rgb(0 0 0 / 0.08);
   --depth-well: inset 0 1px 2px rgb(0 0 0 / 0.14);
   --depth-knob: 0 1px 1px rgb(0 0 0 / 0.12), 0 2px 5px rgb(0 0 0 / 0.2);
   --depth-knob-fill: linear-gradient(rgb(255 255 255), rgb(241 241 243));
@@ -446,7 +458,7 @@
   --select-fill: color-mix(in oklab, var(--ink) 8%, transparent);
   --ring-open: inset 0 0 0 1.5px var(--control-ring);
   --ring-open-hover: inset 0 0 0 2px var(--control-ring-hover);
-  --elev-1: var(--elev-ring), 0 1px 2px rgb(0 0 0 / 0.03);
+  --elev-1: 0 1px 2px rgb(0 0 0 / 0.05);
   --elev-2: var(--elev-ring), 0 0 4px rgb(0 0 0 / 0.04), 0 0 20px rgb(0 0 0 / 0.09);
   --elev-3:
     var(--elev-ring), 0 2px 4px rgb(0 0 0 / 0.04), 0 8px 16px rgb(0 0 0 / 0.06),
@@ -458,7 +470,7 @@
   --ease-out: cubic-bezier(0.32, 0.72, 0, 1);
   --console-bg: color-mix(in srgb, var(--bg-surface) 96%, var(--ink));
   --console-text: var(--text-default);
-  --console-dim: var(--text-muted);
+  --console-dim: color-mix(in oklab, var(--text-muted) 88%, var(--text-default));
   --console-faint: var(--text-faint);
   --console-edge: color-mix(in srgb, var(--ink) 11%, transparent);
   --console-raised: color-mix(in srgb, var(--bg-raised) 90%, var(--ink));
@@ -517,9 +529,12 @@ html.contrast-high [data-scheme] {
   --border-default: color-mix(in oklab, var(--neutral-8) 50%, var(--neutral-7));
   --border-strong: var(--neutral-8);
   --elev-edge: var(--border-strong);
+  --elev-ring: 0 0 0 1px var(--border-strong);
+  --elev-1: var(--elev-ring);
   --control-edge: var(--border-strong);
   --control-edge-strong: var(--text-default);
-  --mark-ring: var(--border-strong);
+  --mark-edge: inset 0 0 0 1px var(--border-strong);
+  --focus-ring: color-mix(in oklab, var(--ink) 80%, var(--bg-surface));
   --nav-active-shadow: var(--mark-edge);
 }
 
@@ -528,9 +543,12 @@ html.contrast-high [data-scheme='dark'] {
   --border-default: color-mix(in oklab, var(--neutral-8) 50%, var(--neutral-7));
   --border-strong: var(--neutral-8);
   --elev-edge: var(--border-strong);
+  --elev-ring: 0 0 0 1px var(--border-strong);
+  --elev-1: var(--elev-ring);
   --control-edge: var(--border-strong);
   --control-edge-strong: var(--text-default);
-  --mark-ring: var(--border-strong);
+  --mark-edge: inset 0 0 0 1px var(--border-strong);
+  --focus-ring: color-mix(in oklab, var(--ink) 80%, var(--bg-surface));
   --nav-active-shadow: var(--mark-edge);
 }
 
@@ -542,9 +560,12 @@ html.contrast-high [data-scheme='dark'] {
     --border-default: color-mix(in oklab, var(--neutral-8) 50%, var(--neutral-7));
     --border-strong: var(--neutral-8);
     --elev-edge: var(--border-strong);
+    --elev-ring: 0 0 0 1px var(--border-strong);
+    --elev-1: var(--elev-ring);
     --control-edge: var(--border-strong);
     --control-edge-strong: var(--text-default);
-    --mark-ring: var(--border-strong);
+    --mark-edge: inset 0 0 0 1px var(--border-strong);
+    --focus-ring: color-mix(in oklab, var(--ink) 80%, var(--bg-surface));
     --nav-active-shadow: var(--mark-edge);
   }
 
@@ -553,9 +574,12 @@ html.contrast-high [data-scheme='dark'] {
     --border-default: color-mix(in oklab, var(--neutral-8) 50%, var(--neutral-7));
     --border-strong: var(--neutral-8);
     --elev-edge: var(--border-strong);
+    --elev-ring: 0 0 0 1px var(--border-strong);
+    --elev-1: var(--elev-ring);
     --control-edge: var(--border-strong);
     --control-edge-strong: var(--text-default);
-    --mark-ring: var(--border-strong);
+    --mark-edge: inset 0 0 0 1px var(--border-strong);
+    --focus-ring: color-mix(in oklab, var(--ink) 80%, var(--bg-surface));
     --nav-active-shadow: var(--mark-edge);
   }
 }
@@ -590,13 +614,13 @@ html.reduce-transparency *::after {
 
 :root.dark,
 [data-scheme='dark'] {
+  --latency-1: #a3661c;
+  --latency-2: #d2701f;
+  --latency-3: #ff8450;
+  --latency-4: #ffb59c;
   --status-deploy-solid: oklch(0.68 0.17 293);
+  --focus-ring: color-mix(in oklab, var(--ink) 52%, var(--bg-surface));
 
-  --progress-accent: color-mix(in oklab, var(--accent-solid) 66%, var(--ink));
-  --progress-info: color-mix(in oklab, var(--blue-7) 80%, var(--ink));
-  --progress-success: color-mix(in oklab, var(--green-7) 97%, var(--ink));
-  --progress-warning: color-mix(in oklab, var(--amber-7) 97%, var(--ink));
-  --progress-error: color-mix(in oklab, var(--red-7) 94%, var(--ink));
   --status-deploy: oklch(0.78 0.13 293);
   --status-deploy-bg: oklch(0.3 0.08 293);
   --material-glass-bg: color-mix(in oklab, var(--neutral-raised) 82%, transparent);
@@ -616,6 +640,7 @@ html.reduce-transparency *::after {
   --nf-wash: color-mix(in oklab, var(--neutral-10) 8%, transparent);
   --nf-wash-strong: color-mix(in oklab, var(--neutral-10) 14%, transparent);
   --status-warning-solid: var(--amber-7);
+  --status-success-solid: var(--green-7);
   --status-neutral-dot: var(--neutral-7);
   --job-live: #c084fc;
   --job-done-ink: #4ade80;
@@ -633,17 +658,15 @@ html.reduce-transparency *::after {
   --elev-edge: rgb(255 255 255 / var(--edge-dark));
   --depth-sheen: linear-gradient(rgb(255 255 255 / 0.045), rgb(255 255 255 / 0));
   --depth-raised:
-    0 0 0 var(--hairline) var(--elev-edge), inset 0 1px 0 rgb(255 255 255 / 0.1),
-    0 1px 2px rgb(0 0 0 / 0.2);
+    0 0 1px rgb(0 0 0 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.1), 0 1px 2px rgb(0 0 0 / 0.2);
   --depth-knob-fill: linear-gradient(rgb(255 255 255), rgb(228 228 231));
-  --depth-recessed:
-    inset 0 1px 2px rgb(0 0 0 / 0.22), inset 0 0 0 var(--hairline) rgb(255 255 255 / 0.05);
-  --elev-ring: 0 0 0 var(--hairline) var(--elev-edge);
+  --depth-recessed: inset 0 1px 2px rgb(0 0 0 / 0.22);
+  --elev-ring: 0 0 1px rgb(0 0 0 / 0.6);
   --elev-bg-1: var(--bg-surface);
   --elev-bg-2: color-mix(in oklab, var(--bg-surface) 96%, var(--neutral-10));
   --elev-bg-3: var(--bg-raised);
   --elev-bg-4: color-mix(in oklab, var(--bg-raised) 96%, var(--neutral-10));
-  --elev-1: var(--elev-ring);
+  --elev-1: 0 0 #0000;
   --elev-2: var(--elev-ring), 0 0 16px rgb(0 0 0 / 0.18);
   --elev-3: var(--elev-ring), 0 8px 24px rgb(0 0 0 / 0.24);
   --elev-4: var(--elev-ring), 0 24px 56px rgb(0 0 0 / 0.32);
@@ -674,7 +697,7 @@ html.reduce-transparency *::after {
   --wt-body: var(--weight-regular);
   --wt-callout: var(--weight-regular);
   --wt-subhead: var(--weight-medium);
-  --wt-footnote: var(--weight-regular);
+  --wt-footnote: var(--weight-small);
   --wt-caption: var(--wt-footnote);
   --wt-micro: var(--weight-medium);
 
@@ -684,10 +707,11 @@ html.reduce-transparency *::after {
   --wt-label: var(--weight-medium);
   --wt-nav: var(--weight-medium);
   --wt-table: var(--weight-regular);
-  --wt-table-head: var(--weight-medium);
+  --wt-table-head: var(--weight-semibold);
+  --wt-section: var(--weight-semibold);
   --wt-metric: var(--weight-semibold);
-  --wt-ident: var(--weight-regular);
-  --wt-badge: var(--weight-medium);
+  --wt-ident: var(--weight-small);
+  --wt-badge: var(--weight-semibold);
   --wt-kbd: var(--weight-medium);
 }
 
@@ -750,6 +774,7 @@ html.reduce-transparency *::after {
   --text-button-lg: var(--text-title-3);
   --text-label: var(--text-callout);
   --text-nav: var(--text-body);
+  --text-section: var(--text-footnote);
   --text-table: var(--text-callout);
   --text-table-head: var(--text-footnote);
   --text-metric: var(--text-title-2);
@@ -762,6 +787,7 @@ html.reduce-transparency *::after {
   --lh-button-lg: var(--lh-title-3);
   --lh-label: var(--lh-callout);
   --lh-nav: var(--lh-body);
+  --lh-section: var(--lh-footnote);
   --lh-table: var(--lh-callout);
   --lh-table-head: var(--lh-footnote);
   --lh-metric: var(--lh-title-2);
@@ -774,6 +800,7 @@ html.reduce-transparency *::after {
   --track-button-lg: var(--track-title-3);
   --track-label: var(--track-callout);
   --track-nav: var(--track-body);
+  --track-section: var(--track-footnote);
   --track-table: var(--track-callout);
   --track-table-head: var(--track-footnote);
   --track-metric: var(--track-title-2);
@@ -827,14 +854,15 @@ html.reduce-transparency *::after {
   --font-rond-sharp: 0;
   --font-rond-friendly: 50;
   --font-rond-round: 100;
-  --rond-body: 50;
-  --rond-heading: 70;
-  --rond-control: 85;
+  --rond-body: 60;
+  --rond-heading: 85;
+  --rond-label: 100;
+  --rond-control: 100;
   --rond-press: 100;
   --rond-selected: 100;
   --rond-hero: 100;
-  --rond-data: 30;
-  --rond-caps: 40;
+  --rond-data: 60;
+  --rond-caps: 60;
   --rond-ident: 10;
   --font-opsz-display: 32;
 }
@@ -848,6 +876,7 @@ html.reduce-transparency *::after {
 :root.dark,
 [data-scheme='dark'] {
   --weight-regular: 430;
+  --weight-small: 480;
   --weight-medium: 530;
   --weight-semibold: 630;
   --weight-display: 780;
@@ -968,8 +997,8 @@ html.motion-reduce .lds-ellipsis div {
 @supports (corner-shape: superellipse(2)) {
   :root,
   [data-scheme] {
-    --corner: superellipse(1.25);
-    --corner-scale: 1.16;
+    --corner: superellipse(1.8);
+    --corner-scale: 1.58;
   }
 }
 
@@ -998,8 +1027,7 @@ html.motion-reduce .lds-ellipsis div {
     --status-neutral: CanvasText;
     --status-progress: CanvasText;
     --status-deploy: CanvasText;
-    --progress-track: Canvas;
-    --progress-edge: CanvasText;
+    --progress-well: Canvas;
     --progress-mark: CanvasText;
     --progress-neutral: Highlight;
     --progress-accent: Highlight;
@@ -1008,6 +1036,10 @@ html.motion-reduce .lds-ellipsis div {
     --progress-idle: CanvasText;
     --progress-success-soft: Highlight;
     --progress-warning-soft: CanvasText;
+    --latency-1: Highlight;
+    --latency-2: LinkText;
+    --latency-3: CanvasText;
+    --latency-4: Highlight;
     --progress-success: Highlight;
     --progress-warning: CanvasText;
     --progress-error: CanvasText;

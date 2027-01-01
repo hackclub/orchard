@@ -596,7 +596,7 @@
 	.pod-terminal-error {
 		background: color-mix(in srgb, var(--status-error) 14%, transparent);
 		color: var(--status-error);
-		border: 1px solid color-mix(in srgb, var(--status-error) 26%, transparent);
+		border: 0;
 		display: flex;
 		align-items: center;
 		gap: var(--gap-related);

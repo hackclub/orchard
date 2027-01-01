@@ -31,6 +31,12 @@ function shape(el: Element) {
 }
 
 const measure = (target: Locator) => target.evaluate(shape);
+const circles = (target: Locator) =>
+  target.evaluate((el) => {
+    const { borderTopLeftRadius: radius } = getComputedStyle(el);
+    const half = (el as HTMLElement).offsetWidth / 2;
+    return radius.endsWith('%') ? parseFloat(radius) === 50 : parseFloat(radius) >= half;
+  });
 const preview = (page: Page) => page.locator('main .frame-box').first();
 
 test(
@@ -48,7 +54,9 @@ test(
       expect(part.width).toBeCloseTo(32, 1);
       expect(part.height).toBeCloseTo(32, 1);
       expect(Math.abs(part.middle - outer.middle)).toBeLessThanOrEqual(0.5);
-      expect(part.radius).toBeCloseTo(outer.radius - outer.pad, 1);
+      if (await target.evaluate((el) => el.localName === 'button'))
+        expect(await circles(target)).toBe(true);
+      else expect(part.radius).toBeCloseTo(outer.radius - outer.pad, 1);
     }
   }
 );
@@ -108,7 +116,12 @@ for (const path of framed) {
     expect(Math.abs(copy.middle - control.middle)).toBeLessThanOrEqual(0.5);
     expect(frame.right - copy.right).toBeCloseTo(control.left - frame.left, 1);
     expect(panel.radius).toBeCloseTo(frame.radius - frame.pad, 1);
-    if (!isNarrow(page)) expect(control.radius).toBeLessThanOrEqual(frame.radius - frame.pad);
+    if (!isNarrow(page)) {
+      const reach = control.radius * (1 - Math.SQRT1_2);
+      const [x, y] = [control.left - frame.left + reach, control.top - frame.top + reach];
+      const out = Math.hypot(Math.max(0, frame.radius - x), Math.max(0, frame.radius - y));
+      expect(frame.radius - out).toBeGreaterThanOrEqual(4);
+    }
   });
 }
 
@@ -214,7 +227,7 @@ test('a tab bar fades where it goes on and shows the picked tab', async ({ page 
   const last = list.getByRole('tab').last();
   await last.evaluate((el: HTMLElement) => el.click());
   await expect.poll(async () => (await read()).after).toBe(false);
-  await expect.poll(async () => (await read()).gap).toBe(2);
+  await expect.poll(async () => (await read()).gap).toBe(4);
   const end = await read();
   expect(end.inside).toBe(true);
   expect(end.before).toBe(true);

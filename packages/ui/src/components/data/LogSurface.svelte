@@ -253,7 +253,6 @@
     z-index: 3;
     border-radius: inherit;
     corner-shape: inherit;
-    box-shadow: inset 0 0 0 1px var(--console-edge);
     content: '';
     pointer-events: none;
   }

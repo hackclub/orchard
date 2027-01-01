@@ -132,7 +132,7 @@
 	.ts-label {
 		font-size: var(--text-body);
 		line-height: var(--lh-body);
-		color: var(--text-fg);
+		color: var(--text-default);
 	}
 
 	.ts-stepper {
@@ -149,7 +149,7 @@
 		height: 1.5rem;
 		border-radius: var(--radius-mark);
 		corner-shape: var(--corner-capsule);
-		border: 1px solid var(--border-edge);
+		border: 0;
 		background: var(--bg-raised);
 		color: var(--text-muted);
 		cursor: pointer;
@@ -157,7 +157,7 @@
 
 	@media (hover: hover) and (pointer: fine) {
 		.ts-step:hover:not(:disabled) {
-			color: var(--text-fg);
+			color: var(--text-default);
 			border-color: var(--border-strong);
 		}
 	}
@@ -173,7 +173,7 @@
 		font-family: var(--font-mono-terminal);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
-		color: var(--text-fg);
+		color: var(--text-default);
 	}
 
 	.ts-hints {
@@ -181,7 +181,7 @@
 		flex-wrap: wrap;
 		gap: var(--space-1) var(--gap-row);
 		padding-top: var(--space-2);
-		border-top: 1px solid var(--border-edge);
+		border-top: 1px solid var(--border-default);
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
 		color: var(--text-faint);
@@ -200,7 +200,7 @@
 
 	@media (hover: hover) and (pointer: fine) {
 		.ts-reset:hover {
-			color: var(--text-fg);
+			color: var(--text-default);
 			text-decoration: underline;
 		}
 	}

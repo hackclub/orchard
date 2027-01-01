@@ -11,7 +11,7 @@
     var(--neutral-raised) var(--material-thin-strength, 60%),
     transparent
   );
-  --material-thin-border: color-mix(in oklab, var(--ink) 10%, transparent);
+  --material-thin-border: transparent;
   --material-thin-text: var(--text-default);
   --material-thin-text-muted: var(--text-default);
 
@@ -24,7 +24,7 @@
     var(--neutral-raised) var(--material-regular-strength, 78%),
     transparent
   );
-  --material-regular-border: color-mix(in oklab, var(--ink) 10%, transparent);
+  --material-regular-border: transparent;
   --material-regular-text: var(--text-default);
   --material-regular-text-muted: color-mix(in oklab, var(--text-muted) 50%, var(--text-default));
 
@@ -37,7 +37,7 @@
     var(--material-thick-ground) var(--material-thick-strength, 92%),
     transparent
   );
-  --material-thick-border: color-mix(in oklab, var(--ink) 10%, transparent);
+  --material-thick-border: transparent;
   --material-thick-text: var(--text-default);
   --material-thick-text-muted: var(--text-muted);
 
@@ -50,9 +50,11 @@
     var(--material-chrome-ground) var(--material-chrome-strength, 78%),
     transparent
   );
-  --material-chrome-border: color-mix(in oklab, var(--ink) 9%, transparent);
+  --material-chrome-border: var(--border-default);
   --material-chrome-text: var(--text-default);
   --material-chrome-text-muted: color-mix(in oklab, var(--text-muted) 50%, var(--text-default));
+
+  --nav-label: var(--text-muted);
 
   --material-soft-link: color-mix(in oklab, var(--text-link) 50%, var(--text-default));
   --material-soft-success: color-mix(in oklab, var(--status-success) 50%, var(--text-default));
@@ -229,11 +231,11 @@ html:root.contrast-high [data-scheme] {
   [data-material='thin'],
   [data-material='regular'],
   [data-material='chrome'] {
-    --progress-edge: color-mix(in oklab, var(--ink) 64%, transparent);
     --progress-success: var(--status-success-mark);
     --progress-warning: var(--status-warning-mark);
     --progress-error: var(--status-error-mark);
     --progress-info: var(--status-info-mark);
+    --progress-neutral: var(--progress-info);
     --progress-idle: var(--status-neutral-mark);
     --progress-accent: var(--accent-9);
     --progress-violet: color-mix(in oklab, var(--hue-violet) 70%, var(--text-default));
@@ -242,7 +244,7 @@ html:root.contrast-high [data-scheme] {
   }
 
   [data-material='thin'] {
-    --progress-edge: color-mix(in oklab, var(--ink) 80%, transparent);
+    --progress-neutral: var(--text-default);
     --progress-accent: var(--material-soft-link);
     --progress-violet: color-mix(in oklab, var(--hue-violet) 42%, var(--text-default));
   }
@@ -258,6 +260,12 @@ html:root.contrast-high [data-scheme] {
 [data-material='thin'] {
   --focus-ring: var(--text-default);
   --focus-ring-color: var(--text-default);
+}
+
+[data-material='regular'],
+[data-material='chrome'] {
+  --focus-ring: color-mix(in oklab, var(--ink) 64%, var(--bg-surface));
+  --focus-ring-color: var(--focus-ring);
 }
 
 [data-material='chrome'] {

@@ -115,7 +115,7 @@
 		margin-bottom: var(--space-2);
 	}
 	.cli-block {
-		border: 1px solid var(--border-edge);
+		border: 0;
 		border-radius: calc((var(--radius-card) - var(--card-pad)) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background-color: var(--bg-raised);
@@ -135,7 +135,7 @@
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
 		font-weight: var(--weight-semibold);
-		color: var(--text-fg);
+		color: var(--text-default);
 	}
 	.cli-copy {
 		display: inline-flex;
@@ -151,7 +151,7 @@
 	}
 	@media (hover: hover) and (pointer: fine) {
 		.cli-copy:hover {
-			color: var(--text-fg);
+			color: var(--text-default);
 		}
 	}
 	.cli-command {
@@ -159,7 +159,7 @@
 		font-family: var(--font-mono);
 		font-size: var(--text-micro);
 		line-height: var(--lh-caption);
-		color: var(--text-fg);
+		color: var(--text-default);
 		word-break: break-all;
 	}
 	.cli-note {
@@ -183,7 +183,7 @@
 		font-family: var(--font-mono);
 		font-size: var(--text-micro);
 		line-height: var(--lh-caption);
-		color: var(--text-fg);
+		color: var(--text-default);
 	}
 	.cli-usage-note {
 		font-size: var(--text-micro);

@@ -91,10 +91,10 @@
     height: var(--control-md);
     padding: 0 var(--control-pad);
     border: none;
-    border-radius: var(--radius-control);
+    border-radius: var(--radius-field);
     corner-shape: var(--corner-capsule);
     background: var(--fill-soft);
-    box-shadow: inset 0 0 0 1px var(--rule);
+    box-shadow: inset 0 0 0 1px var(--control-edge);
     color: var(--text-default);
     font-family: var(--font-mono);
     font-size: var(--text-callout);
@@ -108,8 +108,9 @@
   }
   input:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
+    outline-offset: 0;
     background: var(--bg-surface);
+    box-shadow: none;
   }
   input::placeholder {
     color: var(--text-faint);

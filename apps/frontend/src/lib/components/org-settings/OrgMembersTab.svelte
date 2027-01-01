@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import {
 		Ban,
 		ChevronsUpDown,
@@ -230,26 +231,25 @@
 			sortable: true,
 			sortValue: (m) => (memberName(m) || m.user.email).toLowerCase()
 		},
-		{ id: 'access', label: 'Access', width: ACCESS_WIDTH, from: 'md' },
+		{ id: 'access', label: 'Access', width: ACCESS_WIDTH, from: 'lg' },
 		{
 			id: 'role',
 			label: 'Role',
-			width: stepAt('40rem', 'clamp(6.25rem, 32cqi, 10rem)', '10rem'),
+			width: stepAt('40rem', 'clamp(6rem, 30cqi, 10rem)', '10rem'),
 			sortable: true,
 			sortValue: (m) => ROLE_ORDER[memberRole(m)]
 		},
 		{
 			id: 'actions',
-			width: stepAt('40rem', canUnlink ? '6rem' : '3.75rem', '11rem'),
+			width: stepAt('60rem', canUnlink ? '5.25rem' : '3.25rem', '11rem'),
 			align: 'end'
 		}
 	]);
 
 	const inviteColumns: TableColumn<Invitation>[] = [
 		{ id: 'member', width: 'minmax(0, 1fr)' },
-		{ id: 'access', width: ACCESS_WIDTH, from: 'sm' },
-		{ id: 'role', width: 'clamp(5rem, 20cqi, 10rem)' },
-		{ id: 'actions', width: 'clamp(5.5rem, 22cqi, 11rem)', align: 'end' }
+		{ id: 'role', width: stepAt('40rem', '6rem', '10rem'), from: 'sm' },
+		{ id: 'actions', width: '5.25rem', align: 'end' }
 	];
 
 	let search = $state('');
@@ -442,7 +442,7 @@
 		{/snippet}
 		{#snippet cell(member, col)}
 			{#if col.id === 'member'}
-				<CellFacts indent
+				<CellFacts indent until="lg"
 					><ItemLabel title={memberName(member) || member.user.email} detail={memberDetail(member)}>
 						{#snippet leading()}
 							<Avatar
@@ -487,6 +487,8 @@
 					<span class="quiet">{formatRole(memberRole(member))}</span>
 				{/if}
 			{:else if canDisable && mayDisable(member)}
+				{@const off = member.status === 'disabled'}
+				{@const act = off ? 'Turn on access' : 'Turn off access'}
 				{#if canInvite && member.user.homeOrganizationId && member.user.linkedAccount}
 					<Button
 						variant="ghost"
@@ -497,21 +499,21 @@
 						onclick={() => unlink(member)}
 					/>
 				{/if}
-				<Button
-					variant="ghost"
-					size="sm"
-					icon={member.status === 'disabled' ? UserCheck : Ban}
-					label="{member.status === 'disabled' ? 'Turn on' : 'Turn off'} access for {memberName(
-						member
-					) || member.user.email}"
-					loading={removingMemberId === member.id}
-					disabled={removingMemberId !== null}
-					onclick={() => onRemoveMember(member.id)}
-				>
-					<span class="word"
-						>{member.status === 'disabled' ? 'Turn on access' : 'Turn off access'}</span
-					>
-				</Button>
+				{#snippet words()}{act}{/snippet}
+				{#snippet toggle(children?: Snippet)}
+					<Button
+						variant="ghost"
+						size="sm"
+						icon={off ? UserCheck : Ban}
+						label="{act} for {memberName(member) || member.user.email}"
+						loading={removingMemberId === member.id}
+						disabled={removingMemberId !== null}
+						onclick={() => onRemoveMember(member.id)}
+						{children}
+					/>
+				{/snippet}
+				<span class="worded">{@render toggle(words)}</span>
+				<span class="bare">{@render toggle()}</span>
 			{/if}
 		{/snippet}
 	</Table>
@@ -529,14 +531,20 @@
 		>
 			{#snippet cell(invitation, col)}
 				{#if col.id === 'member'}
-					<ItemLabel
-						title={invitation.email}
-						detail="Invited {shortDate(invitation.createdAt)} · expires {shortDate(
-							invitation.expiresAt
-						)}"
+					<CellFacts indent until="sm" facts={[formatRole(invitation.role)]}
+						><ItemLabel
+							title={invitation.email}
+							detail="Invited {shortDate(invitation.createdAt)} · expires {shortDate(
+								invitation.expiresAt
+							)}"
+						>
+							{#snippet leading()}<Avatar
+									seed={invitation.email}
+									mood="sleepy"
+									size={32}
+								/>{/snippet}
+						</ItemLabel></CellFacts
 					>
-						{#snippet leading()}<Avatar seed={invitation.email} mood="sleepy" size={32} />{/snippet}
-					</ItemLabel>
 				{:else if col.id === 'role'}
 					<span class="quiet">{formatRole(invitation.role)}</span>
 				{:else if col.id === 'actions'}
@@ -608,9 +616,16 @@
 		display: flex;
 		margin-inline-start: calc(var(--space-2) * -1);
 	}
-	@container (width < 40rem) {
-		.word {
+	.bare {
+		display: none;
+		margin-inline-end: calc((var(--space-4) - var(--control-sm)) / 2);
+	}
+	@container (width < 60rem) {
+		.worded {
 			display: none;
+		}
+		.bare {
+			display: flex;
 		}
 	}
 	.icons {

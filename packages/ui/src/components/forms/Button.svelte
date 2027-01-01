@@ -46,7 +46,11 @@
 {#snippet mark(Mark: NonNullable<ButtonProps['icon']>)}
   {#key Mark}
     <span class="glyph" in:arrive={{ change: 'content' }} out:depart={{ change: 'content' }}
-      ><Icon icon={Mark} text={size === 'lg' ? 'title-3' : 'body'} weight="medium" /></span
+      ><Icon
+        icon={Mark}
+        text={size === 'lg' ? 'title-3' : size === 'sm' && iconOnly ? 'footnote' : 'body'}
+        weight="medium"
+      /></span
     >
   {/key}
 {/snippet}
@@ -172,14 +176,24 @@
     opacity: var(--press-dim);
   }
   .button--primary:active:not(:disabled) {
-    opacity: 0.85;
+    opacity: 0.93;
+  }
+  .button:active:not(:disabled):has(:global([role='meter'], [role='progressbar'])) {
+    opacity: 1;
   }
   .button:disabled {
     cursor: default;
   }
   .button--icon {
+    flex: none;
+    align-self: center;
+    justify-self: center;
     width: var(--ctl-h);
+    min-width: var(--ctl-h);
+    max-width: none;
+    aspect-ratio: 1;
     padding: 0;
+    border-radius: 50%;
   }
   .button--icon.button--ghost {
     --hang: calc((var(--ctl-icon) - var(--ctl-h)) / 2);
@@ -256,13 +270,10 @@
   .button--media {
     background-color: var(--on-media-solid);
     color: var(--on-media);
-    box-shadow: inset 0 0 0 var(--hairline) var(--on-media-edge);
   }
   .button--media:focus-visible {
     outline-color: var(--on-media);
-    box-shadow:
-      inset 0 0 0 var(--hairline) var(--on-media-edge),
-      0 0 0 var(--focus-ring-offset) oklch(from var(--on-media-pill) l c h / 0.8);
+    box-shadow: 0 0 0 var(--focus-ring-offset) oklch(from var(--on-media-pill) l c h / 0.8);
   }
   .button:disabled:not(.button--loading) {
     background: var(--neutral-2);
@@ -273,14 +284,18 @@
     background-color: transparent;
   }
   .button[aria-pressed='true'] {
-    background: var(--float-press);
-    color: var(--text-default);
-    box-shadow: var(--mark-edge);
+    background: var(--neutral-solid);
+    color: var(--on-solid);
+    box-shadow: none;
   }
   .button[aria-pressed='true']:active:not(:disabled) {
-    opacity: 0.95;
+    opacity: 1;
   }
   @media (hover: hover) and (pointer: fine) {
+    .button.button[aria-pressed='true']:hover:not(:disabled) {
+      background: color-mix(in oklab, var(--neutral-solid) 92%, var(--ink));
+      color: var(--on-solid);
+    }
     .button--primary:hover:not(:disabled) {
       background-color: var(--accent-solid-hover);
     }

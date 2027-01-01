@@ -717,8 +717,8 @@ test.describe('content components', () => {
     expect(new Set(await radii('Image at'))).toEqual(new Set(['50%']));
     for (const label of ['Organization logo at', 'Organization initials at'])
       expect(
-        (await radii(label)).map((at) => Math.round(Number(at))),
+        (await radii(label)).map((at) => Number(Number(at).toFixed(1))),
         label
-      ).toEqual([36, 36, 36, 36, 36]);
+      ).toEqual([22.5, 22.5, 22.5, 22.5, 22.5]);
   });
 });

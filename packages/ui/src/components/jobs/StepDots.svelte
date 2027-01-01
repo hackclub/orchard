@@ -47,14 +47,14 @@
     background: color-mix(in srgb, var(--job-done) 75%, var(--bg-surface));
   }
   .dot--failed {
-    background: color-mix(in srgb, var(--status-error) 80%, var(--bg-surface));
+    background: var(--status-error-solid);
   }
   .dot--running {
     background: var(--job-live);
     scale: calc(1 + 0.25 * var(--motion-move));
   }
   .dot--pending {
-    box-shadow: inset 0 0 0 1.5px var(--border-strong);
+    background: var(--border-strong);
   }
   .dot--skipped {
     background: var(--border-default);

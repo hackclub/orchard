@@ -47,8 +47,8 @@
 	--center-channel-color: var(--text-default);
 	--new-message-separator: #ea485c;
 	--link-color: var(--text-link);
-	--button-bg: var(--accent);
-	--button-hover-bg: var(--accent-hover);
+	--button-bg: var(--accent-solid);
+	--button-hover-bg: var(--accent-solid-hover);
 	--button-color: var(--text-on-accent);
 	--error-text-color: var(--status-error);
 	--text-on-danger: #ffffff;
@@ -248,7 +248,7 @@ html {
 }
 
 .btn-primary {
-	background-color: var(--accent);
+	background-color: var(--accent-solid);
 	color: var(--text-on-accent);
 }
 
@@ -412,7 +412,7 @@ html {
 }
 
 .ui-select {
-	@apply w-full rounded-control border text-body focus:outline-none;
+	@apply w-full rounded-control border text-body;
 	appearance: none;
 	padding: var(--space-3) var(--space-10) var(--space-3) var(--space-4);
 	border-color: var(--surface-border);
@@ -426,7 +426,6 @@ html {
 
 .ui-select:focus-visible {
 	border-color: var(--button-bg);
-	box-shadow: 0 0 0 3px color-mix(in srgb, var(--button-bg) 18%, transparent);
 }
 
 .ui-select-wrap .ui-select-chevron {
@@ -469,9 +468,7 @@ html {
 
 .ui-dropdown-trigger:focus-visible {
 	outline: none;
-	box-shadow:
-		inset 0 0 0 1px var(--accent),
-		0 0 0 3px var(--focus-ring);
+	box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .ui-dropdown-trigger:disabled {
@@ -576,9 +573,11 @@ html {
 }
 
 .input {
-	@apply w-full rounded-control border px-3 py-1 text-body focus:outline-none;
+	@apply w-full border px-3 py-1 text-body focus:outline-none;
 	min-height: var(--control-md);
-	border-color: var(--surface-border);
+	border-color: var(--control-edge);
+	border-radius: calc(var(--radius-field) * var(--corner-scale));
+	corner-shape: var(--corner);
 	background-color: var(--surface-bg);
 	color: var(--center-channel-color);
 	transition:
@@ -587,9 +586,10 @@ html {
 	line-height: 1.5;
 }
 
-.input:focus {
-	border-color: var(--sidebar-text-active-border);
-	box-shadow: 0 0 0 3px color-mix(in srgb, var(--sidebar-text-active-border) 12%, transparent);
+.input:focus-visible {
+	outline: var(--focus-ring-width) solid var(--focus-ring-color);
+	outline-offset: 0;
+	border-color: transparent;
 }
 
 .input::placeholder {
@@ -605,12 +605,8 @@ select.input {
 	padding-right: var(--space-10);
 }
 
-select.input:focus {
-	background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23f54775' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
-}
-
 .input-error {
-	@apply border-red-500 focus:border-red-500 focus:ring-red-500;
+	border-color: var(--status-error);
 }
 
 :where([data-graft]) .card {
@@ -671,7 +667,7 @@ select.input:focus {
 	padding: var(--space-3) var(--space-4);
 	border-radius: calc(var(--radius-card) * var(--corner-scale));
 	corner-shape: var(--corner);
-	border: 1px solid color-mix(in srgb, var(--alert-tone) 25%, var(--surface-border));
+	border: 0;
 	background-color: color-mix(in srgb, var(--alert-tone) 7%, var(--surface-bg));
 	color: var(--center-channel-color);
 	font-size: var(--text-footnote);
@@ -917,9 +913,7 @@ select.input:focus {
 	corner-shape: inherit;
 	pointer-events: none;
 	opacity: clamp(0, var(--echo, 0), 1);
-	box-shadow:
-		0 0 0 1.5px var(--echo-color, var(--accent)),
-		0 0 12px -2px var(--echo-color, var(--accent));
+	box-shadow: 0 0 12px -2px var(--echo-color, var(--accent));
 }
 
 .echo--success {

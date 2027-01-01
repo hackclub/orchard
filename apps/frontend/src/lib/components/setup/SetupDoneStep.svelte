@@ -160,7 +160,7 @@
 
 	li {
 		padding: var(--space-1) 0;
-		border-top: 1px solid var(--setup-line);
+		border-top: 1px solid var(--border-default);
 	}
 
 	.row {

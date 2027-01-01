@@ -116,7 +116,9 @@
     height: var(--control-lg);
     flex-shrink: 0;
     --motion-also: background-color var(--fade-color) var(--curve-out);
-    border-radius: calc((var(--radius-card) - var(--space-2)) * var(--corner-scale));
+    border-radius: calc(
+      max(var(--radius-floor), var(--radius-card) - var(--space-2)) * var(--corner-scale)
+    );
     corner-shape: var(--corner);
     border: none;
     padding: 0;
@@ -171,14 +173,16 @@
       border-color: var(--border-default);
     }
   }
-  .hex:focus {
+  .hex:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
     background-color: var(--bg-surface);
     color: var(--text-default);
   }
-  .hex--invalid {
+  .hex--invalid:not(:focus-visible) {
     border-color: var(--status-error);
+  }
+  .hex--invalid {
     color: var(--status-error);
   }
   .root--disabled :is(.label, .desc, .hex) {

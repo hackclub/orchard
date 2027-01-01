@@ -222,7 +222,7 @@
 		line-height: var(--lh-callout);
 		background-color: color-mix(in srgb, var(--error-text-color) 10%, transparent);
 		color: var(--error-text-color);
-		border: 1px solid color-mix(in srgb, var(--error-text-color) 25%, transparent);
+		border: 0;
 		margin-bottom: var(--space-4);
 	}
 
@@ -267,9 +267,10 @@
 	.nw-input {
 		width: 100%;
 		padding: var(--space-2) var(--space-3);
-		border-radius: var(--radius-control);
+		border-radius: calc(var(--radius-field) * var(--corner-scale));
+		corner-shape: var(--corner);
 		corner-shape: var(--corner-capsule);
-		border: 1px solid var(--surface-border);
+		border: 1px solid var(--control-edge);
 		background-color: var(--bg-app);
 		color: var(--center-channel-color);
 		font-size: var(--text-footnote);
@@ -282,9 +283,10 @@
 		color: var(--surface-muted);
 	}
 
-	.nw-input:focus {
-		outline: none;
-		border-color: var(--sidebar-text-active-border);
+	.nw-input:focus-visible {
+		outline: var(--focus-ring-width) solid var(--focus-ring-color);
+		outline-offset: 0;
+		border-color: transparent;
 	}
 
 	.nw-input-mono {
@@ -338,6 +340,6 @@
 		gap: var(--gap-row);
 		margin-top: var(--space-6);
 		padding-top: var(--space-6);
-		border-top: 1px solid color-mix(in srgb, var(--surface-border) 60%, transparent);
+		border-top: 1px solid var(--border-default);
 	}
 </style>

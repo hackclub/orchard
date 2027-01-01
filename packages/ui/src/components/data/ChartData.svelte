@@ -19,10 +19,12 @@
   const rows = $derived(rowsOf(series, from, to).reverse());
   const shown = $derived(rows.slice(0, most));
   const daily = $derived(isDaily(series));
+  const space = $derived(height - 16);
+  const tall = $derived(space / Math.max(2, Math.floor(space / 33)));
   const left = $derived(rows.length - shown.length);
 </script>
 
-<div class="data {className}" style:--most="{height}px">
+<div class="data {className}" style:--most="{height}px" style:--tall="{tall}px">
   <div class="scroll" role="region" aria-label="{label}, numbers" {@attach scrollStop}>
     <table aria-label="{label}, numbers">
       <thead>
@@ -56,11 +58,11 @@
 
 <style>
   .data {
-    --row: calc(1.5rem + var(--space-1) * 2 + 1px);
+    --row: max(1.5rem + var(--space-1) * 2 + 1px, var(--tall));
     box-sizing: border-box;
     min-width: 0;
     padding: var(--space-2) var(--data-pad, var(--space-4));
-    border-radius: calc(var(--data-corner, var(--radius-panel)) * var(--corner-scale));
+    border-radius: calc(var(--data-corner, var(--radius-data)) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--data-fill, var(--data-ground, var(--bg-surface)));
     color: var(--text-muted);
@@ -72,9 +74,10 @@
   .scroll {
     margin-inline: calc(var(--space-2) * -1);
     padding-inline: var(--space-2);
-    border-radius: calc(var(--radius-floor) * var(--corner-scale));
+    --scroll-r: min(var(--radius-floor), var(--space-2) / var(--corner-scale));
+    border-radius: calc(var(--scroll-r) * var(--corner-scale));
     corner-shape: var(--corner);
-    max-height: max(var(--row) * 2, round(down, var(--most) - var(--space-2) * 2, var(--row)));
+    max-height: max(var(--row) * 2, round(var(--most) - var(--space-2) * 2, var(--row)));
     overflow: auto;
     overscroll-behavior: contain;
     scroll-padding-top: var(--row);
@@ -90,6 +93,8 @@
   }
   th,
   td {
+    box-sizing: border-box;
+    height: var(--row);
     padding: var(--space-1) 0 var(--space-1) var(--space-4);
     border-bottom: 1px solid var(--border-default);
     font-weight: var(--weight-regular);

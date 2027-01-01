@@ -66,6 +66,8 @@
     e.preventDefault();
     buttons[reachable[to].value]?.focus();
   }
+
+  const GLYPH = { sm: 'micro', md: 'footnote', lg: 'title-3' } as const;
 </script>
 
 {#snippet option(opt: SegmentedOption, tipId?: string)}
@@ -88,7 +90,7 @@
   >
     {#if opt.icon}
       {@const Glyph = opt.icon}
-      <Icon icon={Glyph} box={size === 'lg' ? 40 : 32} />
+      <Icon icon={Glyph} text={iconOnly ? GLYPH[size] : size === 'lg' ? 'title-3' : 'body'} />
     {/if}
     {#if !iconOnly}<span class="ui-held" data-label={opt.label}
         ><span class="text" {@attach opt.tip ? undefined : fullText}>{opt.label}</span></span
@@ -198,8 +200,8 @@
     pointer-events: none;
     will-change: transform;
   }
-  .seg--icons .thumb {
-    box-shadow: var(--mark-edge), var(--depth-raised);
+  .seg--icons:not(.seg--disabled) .thumb {
+    background: var(--neutral-solid);
   }
   .thumb::after {
     content: '';
@@ -258,7 +260,7 @@
   }
   .seg--icons .opt {
     flex-shrink: 0;
-    width: var(--ctl-h);
+    width: calc(var(--ctl-h) - var(--seg-pad) * 2);
     min-width: 0;
   }
   .opt:disabled,
@@ -272,6 +274,9 @@
   }
   .opt--active {
     font-weight: var(--weight-semibold);
+  }
+  .seg--icons:not(.seg--disabled) .opt--active {
+    color: var(--on-solid);
   }
   .opt:focus-visible {
     outline: var(--focus-ring-width) solid transparent;

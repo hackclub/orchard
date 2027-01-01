@@ -12,6 +12,7 @@ export type TypeStep =
   | 'button'
   | 'label'
   | 'nav'
+  | 'section'
   | 'table'
   | 'table-head'
   | 'metric'
@@ -20,7 +21,7 @@ export type TypeStep =
   | 'kbd';
 
 export type TypeFeature = 'figures' | 'ident' | 'caps';
-export type TypeRond = 'heading' | 'body' | 'control' | 'data' | 'ident';
+export type TypeRond = 'heading' | 'label' | 'body' | 'control' | 'data' | 'ident';
 
 export type TypeRole = {
   step: TypeStep;
@@ -43,13 +44,14 @@ export const TYPE_ROLES: readonly TypeRole[] = [
     rond: 'body'
   },
   { step: 'callout', name: 'Callout', sample: 'Deployed 4 minutes ago by Sam', rond: 'body' },
-  { step: 'subhead', name: 'Subhead', sample: 'Environment variables', rond: 'body' },
+  { step: 'subhead', name: 'Subhead', sample: 'Environment variables', rond: 'label' },
   { step: 'footnote', name: 'Footnote', sample: 'Kept for 30 days', rond: 'body' },
   { step: 'caption', name: 'Caption', sample: 'Last 24 hours', rond: 'body' },
   { step: 'button', name: 'Button', sample: 'Redeploy', rond: 'control' },
-  { step: 'label', name: 'Label', sample: 'Region', rond: 'body' },
+  { step: 'label', name: 'Label', sample: 'Region', rond: 'label' },
   { step: 'nav', name: 'Sidebar item', sample: 'Databases', rond: 'control' },
-  { step: 'table-head', name: 'Table heading', sample: 'Last seen', rond: 'body' },
+  { step: 'section', name: 'Section label', sample: 'Platform', rond: 'label' },
+  { step: 'table-head', name: 'Table heading', sample: 'Last seen', rond: 'label' },
   {
     step: 'table',
     name: 'Table cell',
@@ -59,7 +61,7 @@ export const TYPE_ROLES: readonly TypeRole[] = [
   },
   { step: 'metric', name: 'Metric', sample: '129.4 ms', rond: 'data', features: 'figures' },
   { step: 'ident', name: 'Identifier', sample: 'web-7f10lI-c91', rond: 'ident', features: 'ident' },
-  { step: 'badge', name: 'Badge', sample: 'Running', rond: 'data', features: 'figures' },
+  { step: 'badge', name: 'Badge', sample: 'Running', rond: 'control', features: 'figures' },
   { step: 'kbd', name: 'Key', sample: '⌘K', rond: 'control', features: 'caps' }
 ];
 

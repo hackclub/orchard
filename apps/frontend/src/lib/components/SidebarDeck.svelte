@@ -174,10 +174,14 @@
 	const RAIL_SWAP_T = 0.45;
 	const COLLAPSE_KEY = 'sidebar-collapsed';
 
-	let collapsed = $state(browser && localStorage.getItem(COLLAPSE_KEY) === '1');
+	const MID_QUERY = '(min-width: 900px) and (max-width: 1099px)';
+	let folded = $state(browser && localStorage.getItem(COLLAPSE_KEY) === '1');
+	let mid = $state(browser && window.matchMedia(MID_QUERY).matches);
+	let foldedAtMid = $state(true);
+	const collapsed = $derived(mid ? foldedAtMid : folded);
 	let asideEl: HTMLElement | undefined = $state();
 	let isMobile = $state(false);
-	let railed = $state(browser && localStorage.getItem(COLLAPSE_KEY) === '1');
+	let railed = $state(untrack(() => collapsed));
 	let cliOpen = $state(false);
 	const cliModal = new Lazy(() => import('./CliModal.svelte'));
 	const CliModal = $derived(cliModal.current);
@@ -204,6 +208,14 @@
 	});
 
 	$effect(() => {
+		const query = window.matchMedia(MID_QUERY);
+		const sync = () => (mid = query.matches);
+		sync();
+		query.addEventListener('change', sync);
+		return () => query.removeEventListener('change', sync);
+	});
+
+	$effect(() => {
 		if (!browser) return;
 		const locked = isMobile && $mobileNavOpen;
 		document.body.style.overflow = locked ? 'hidden' : '';
@@ -213,8 +225,12 @@
 	});
 
 	function toggleCollapsed() {
-		collapsed = !collapsed;
-		if (browser) localStorage.setItem(COLLAPSE_KEY, collapsed ? '1' : '0');
+		if (mid) {
+			foldedAtMid = !foldedAtMid;
+			return;
+		}
+		folded = !folded;
+		if (browser) localStorage.setItem(COLLAPSE_KEY, folded ? '1' : '0');
 	}
 
 	function publishWidth(px: number) {

@@ -9,6 +9,7 @@ import {
 } from './color';
 import { DARK, darkLevels } from './dark';
 import { composePalette, type ComposedPalette, type SimpleThemeColors } from './generate';
+import { isClassic } from './legacy';
 import { maxChroma, specNodes, type Scheme, type ThemeSpec } from './spec';
 
 export const STEPS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
@@ -23,6 +24,8 @@ export const TEXT_TARGET = 4.5;
 export const EDGE_TARGET = 3;
 export const SOLID_TARGET = 7;
 export const PRESS_WASH = 0.11;
+export const WELL_TINT = 0.1;
+const ROW_REST: Record<Scheme, string> = { light: '#e7e6e4', dark: '#2a2a2b' };
 
 type Tone = { l: number; c: number };
 type NeutralLadder = { steps: Tone[]; app: Tone; surface: Tone; raised: Tone };
@@ -146,6 +149,23 @@ function readableOn(fill: string): string {
   return contrastOver(white, fill) >= contrastOver(ink, fill) ? white : ink;
 }
 
+function fitFill(vivid: string, grounds: string[], scheme: Scheme): string {
+  const { l, c, h } = hexToOklch(vivid);
+  const step = scheme === 'dark' ? 1 : -1;
+  let out = vivid;
+  for (let i = 0; i < 60; i++) {
+    const at = (Math.round(l * 100) + i * step) / 100;
+    out = i ? oklch(at, Math.min(c, maxChroma(h, at)), h) : vivid;
+    const fits = grounds.every(
+      (ground) =>
+        contrastOver(out, ground) >= EDGE_TARGET &&
+        contrastOver(out, mixHex(out, ground, WELL_TINT)) >= EDGE_TARGET
+    );
+    if (fits) break;
+  }
+  return out;
+}
+
 const reachable = (grounds: string[]) =>
   grounds.filter((ground) => contrastOver('#ffffff', ground) >= TEXT_TARGET);
 
@@ -190,6 +210,7 @@ export function generateScales(
   const { accent, vividness } = paletteHues(spec);
   const composed = palette ?? composePalette(spec, scheme);
   const { simple, colors, pinned } = composed;
+  const classic = isClassic(simple, scheme);
 
   const neutrals: Record<NeutralScale, Record<string, string>> = {
     neutral: scheme === 'dark' ? darkNeutrals(composed) : lightNeutrals(composed)
@@ -206,7 +227,7 @@ export function generateScales(
     const raised =
       scheme === 'dark' ? reachable([mixHex(scale['10'], scale['3'], PRESS_WASH * 1.5)]) : [];
     const fitted = { ...scale };
-    if (!pinned.has('muted')) {
+    if (!pinned.has('muted') || classic) {
       fitted['9'] = ensureContrastAll(
         scale['9'],
         [...grounds, ...pressed, ...raised, scale['1'], scale['2'], scale['3']],
@@ -260,7 +281,14 @@ export function generateScales(
       scheme
     );
     if (pinnedHex && name === 'accent') scale['7'] = pinnedHex;
-    if (pinnedHex && name !== 'accent') scale['9'] = pinnedHex;
+    if (pinnedHex && name !== 'accent' && classic) {
+      scale['6'] = pinnedHex;
+      scale['7'] = fitBackground(
+        ensureContrastAll(pinnedHex, grounds, EDGE_TARGET),
+        [{ hex: '#ffffff' }],
+        EDGE_TARGET
+      );
+    } else if (pinnedHex && name !== 'accent') scale['9'] = pinnedHex;
     const contrast =
       name === 'accent' && pinned.has('accentForeground')
         ? simple.accentForeground
@@ -271,8 +299,17 @@ export function generateScales(
     scale['8'] = fitBackground(scale['8'], [{ hex: contrast }], TEXT_TARGET);
     for (const [step, value] of Object.entries(scale)) vars[`--${name}-${step}`] = value;
     vars[`--${name}-contrast`] = contrast;
-    const solid = fitBackground(scale['7'], [{ hex: '#ffffff' }], SOLID_TARGET);
+    const solid = fitBackground(
+      scale['7'],
+      [{ hex: '#ffffff' }],
+      classic && name === 'accent' ? TEXT_TARGET + 0.1 : SOLID_TARGET
+    );
     const { l, c, h } = hexToOklch(solid);
+    vars[`--${name}-fill`] = fitFill(
+      pinnedHex ?? scale['7'],
+      [...grounds, vars['--neutral-1'], ROW_REST[scheme]],
+      scheme
+    );
     vars[`--${name}-solid`] = solid;
     vars[`--${name}-solid-hover`] = oklch(Math.max(0.05, l - 0.045), c, h);
   }

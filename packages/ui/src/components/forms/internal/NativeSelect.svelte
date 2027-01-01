@@ -184,6 +184,7 @@
     min-width: 0;
   }
   .select {
+    --ctl-radius: var(--radius-field);
     display: block;
     width: 100%;
     height: var(--ctl-h);
@@ -219,7 +220,7 @@
     background-color: color-mix(in oklab, var(--neutral-10) 11%, var(--select-fill));
   }
   .select.select--error {
-    box-shadow: 0 0 0 1px var(--status-error);
+    box-shadow: inset 0 0 0 1px var(--status-error);
   }
   .select:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);

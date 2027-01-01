@@ -13,8 +13,7 @@
 	const inner = $derived(Math.max(FLOOR, raw));
 	const floored = $derived(raw < FLOOR);
 
-	const supported =
-		typeof CSS !== 'undefined' && CSS.supports('corner-shape', 'superellipse(1.25)');
+	const supported = typeof CSS !== 'undefined' && CSS.supports('corner-shape', 'superellipse(1.8)');
 </script>
 
 {#snippet arcs(r1: number, c1: number, r2: number, c2: number)}
@@ -91,7 +90,7 @@
 <div class="grid grid-cols-2 gap-6">
 	<Card
 		title="Continuous, not circular"
-		description="Every rounded rectangle uses the superellipse at 1.16x its nominal radius. There is no visible point where the straight edge turns."
+		description="Every rounded rectangle uses the superellipse at 1.58x its nominal radius. There is no visible point where the straight edge turns."
 	>
 		<div class="grid grid-cols-3 gap-4">
 			<figure class="corner-spec">
@@ -111,7 +110,7 @@
 		</div>
 		<p class="mt-4 text-caption text-faint">
 			{supported
-				? 'This browser draws corner-shape, so --corner is superellipse(1.25) and --corner-scale is 1.16.'
+				? 'This browser draws corner-shape, so --corner is superellipse(1.8) and --corner-scale is 1.58.'
 				: 'This browser has no corner-shape, so corners fall back to round at scale 1.'}
 		</p>
 	</Card>

@@ -44,9 +44,9 @@
     height: var(--_size);
     overflow: hidden;
     border-radius: calc(min(var(--_r), var(--tile-r-max, var(--_r))) * var(--corner-scale));
+    mask: var(--squircle);
     corner-shape: var(--corner);
     background: var(--bg-surface);
-    box-shadow: inset 0 0 0 0.5px color-mix(in oklab, var(--neutral-10) 12%, transparent);
   }
   .icon--xs,
   .icon--sm {

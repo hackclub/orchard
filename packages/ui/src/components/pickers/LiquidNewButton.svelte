@@ -95,7 +95,7 @@
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
     const scale = parseFloat(cs.getPropertyValue('--corner-scale')) || 1;
     box = {
-      bw: trigger.offsetWidth,
+      bw: parseFloat(getComputedStyle(trigger).width) || trigger.offsetWidth,
       bh: trigger.offsetHeight,
       w: matter.offsetWidth,
       h: sheet.offsetHeight,
@@ -471,8 +471,8 @@
 <style>
   .new-menu {
     --float-pad: var(--space-1);
-    --float-r: calc((var(--ctl-radius) + var(--float-pad)) * var(--corner-scale));
-    --float-item-r: var(--ctl-radius);
+    --float-r: calc(var(--radius-float) * var(--corner-scale));
+    --float-item-r: max(var(--radius-floor), var(--radius-float) - var(--float-pad));
     position: relative;
     display: inline-flex;
     flex-shrink: 0;

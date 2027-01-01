@@ -1119,7 +1119,6 @@
 		justify-content: center;
 		gap: var(--gap-related);
 		background: color-mix(in oklab, var(--accent-7) 10%, var(--bg-surface));
-		box-shadow: inset 0 0 0 1.5px var(--accent-7);
 		color: var(--text-default);
 		font-size: var(--text-callout);
 		font-weight: var(--weight-medium);
@@ -1127,7 +1126,6 @@
 	}
 	.drop-cue--blocked {
 		background: color-mix(in oklab, var(--neutral-10) 6%, var(--bg-surface));
-		box-shadow: inset 0 0 0 1px var(--border-strong);
 		color: var(--text-muted);
 	}
 	.mono {

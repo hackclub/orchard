@@ -27,7 +27,7 @@ describe('morph', () => {
 
   it('never goes past its end, unlike bounce', () => {
     expect(Math.max(...sampleSpring(SPRINGS.morph, 1000 / 60, 1).points)).toBeLessThanOrEqual(1);
-    expect(Math.max(...sampleSpring(SPRINGS.bounce, 1000 / 60, 1).points)).toBeGreaterThan(1.005);
+    expect(Math.max(...sampleSpring(SPRINGS.bounce, 1, 1).points)).toBeGreaterThan(1.004);
   });
 });
 

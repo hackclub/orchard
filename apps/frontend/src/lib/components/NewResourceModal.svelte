@@ -418,9 +418,9 @@
 	.nr-search {
 		width: 100%;
 		padding: var(--space-2) var(--space-3) var(--space-2) var(--space-10);
-		border-radius: var(--radius-control);
+		border-radius: var(--radius-pill);
 		corner-shape: var(--corner-capsule);
-		border: 1px solid var(--border-default);
+		border: 1px solid var(--control-edge);
 		background-color: var(--bg-app);
 		color: var(--text-default);
 		font-size: var(--text-footnote);
@@ -431,9 +431,10 @@
 		color: var(--text-muted);
 	}
 
-	.nr-search:focus {
-		outline: none;
-		border-color: var(--color-primary-500);
+	.nr-search:focus-visible {
+		outline: var(--focus-ring-width) solid var(--focus-ring-color);
+		outline-offset: 0;
+		border-color: transparent;
 	}
 
 	.nr-body {
@@ -509,6 +510,7 @@
 		width: 2.5rem;
 		height: 2.5rem;
 		border-radius: calc(var(--radius-tile) * var(--corner-scale));
+		mask: var(--squircle);
 		corner-shape: var(--corner);
 		flex-shrink: 0;
 	}
@@ -569,6 +571,7 @@
 		width: 2.25rem;
 		height: 2.25rem;
 		border-radius: calc(var(--radius-tile) * var(--corner-scale));
+		mask: var(--squircle);
 		corner-shape: var(--corner);
 		flex-shrink: 0;
 	}

@@ -35,7 +35,7 @@
 {#snippet rows()}
   <div class="grid grid-cols-2 gap-4">
     {#each ['web', 'api'] as name (name)}
-      <div class="h-40 rounded-card border border-edge bg-surface p-4 text-body">{name}</div>
+      <div class="h-40 rounded-card shadow-(--elev-1) bg-surface p-4 text-body">{name}</div>
     {/each}
   </div>
 {/snippet}
@@ -65,7 +65,7 @@
               label="Page example"
             />{/snippet}{#snippet meta()}<Badge>v2.4.1</Badge><Badge>eu-west</Badge
             >{/snippet}{#snippet aside()}<div
-              class="h-40 rounded-card border border-edge bg-surface p-4 text-body"
+              class="h-40 rounded-card shadow-(--elev-1) bg-surface p-4 text-body"
             >
               Last deployed 4 minutes ago
             </div>{/snippet}{@render rows()}</Page

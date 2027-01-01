@@ -128,7 +128,10 @@ test('the island is a capsule closed and a card open', async ({ page }) => {
   await island.locator('.hit--main').click();
   const card = await island.locator('.ruler').evaluate((el) => (el as HTMLElement).offsetWidth / 2);
   await expect.poll(corner).toBeCloseTo(card, 0);
-  expect(card).toBeGreaterThanOrEqual(28);
+  const scale = await island
+    .locator('.ruler')
+    .evaluate((el) => parseFloat(getComputedStyle(el).getPropertyValue('--corner-scale')));
+  expect(Math.abs(card - 12 * scale)).toBeLessThanOrEqual(0.5);
 });
 
 test('a long phase is cut short before it pushes the name out', async ({ page }) => {

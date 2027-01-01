@@ -63,16 +63,20 @@ test.describe('list components', () => {
     );
   }
 
-  test('separators run edge to edge', everyMode, async ({ warmPage: page }) => {
+  test('separators start with the text and stay put', everyMode, async ({ warmPage: page }) => {
     await gotoDocs(page, route('list'));
     for (const name of ['App', 'Domains by use']) {
       const lines = await page.getByRole('list', { name, exact: true }).evaluate((list) =>
         [...list.querySelectorAll('.row')].map((row) => {
-          const line = getComputedStyle(row, '::before');
-          const box = row.getBoundingClientRect();
-          const edge = list.getBoundingClientRect();
+          const content = row.querySelector('.content')!;
+          const line = getComputedStyle(content, '::before');
+          const box = content.getBoundingClientRect();
+          const edge = {
+            left: row.querySelector('.text')!.getBoundingClientRect().left,
+            right: box.right
+          };
           return {
-            shown: line.opacity,
+            shown: line.content === 'none' ? '0' : line.opacity,
             height: line.height,
             left: box.left + parseFloat(line.left),
             right: box.right - parseFloat(line.right),
@@ -84,6 +88,7 @@ test.describe('list components', () => {
       expect(lines.length).toBeGreaterThan(1);
       lines.forEach(({ shown, height, left, right, start, end }, index) => {
         expect(shown, name).toBe(index ? '1' : '0');
+        if (!index) return;
         expect(height, name).toBe('1px');
         expect(left, name).toBeCloseTo(start, 1);
         expect(right, name).toBeCloseTo(end, 1);

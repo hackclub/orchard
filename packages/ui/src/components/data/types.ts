@@ -408,6 +408,22 @@ export interface CapacityListProps {
   class?: string;
 }
 
+export interface LatencyRow {
+  id: string;
+  label: string;
+  p50: number;
+  p90: number;
+  p95: number;
+  max: number;
+}
+
+export interface LatencyBarsProps {
+  items: readonly LatencyRow[];
+  label: string;
+  format?: (ms: number) => string;
+  class?: string;
+}
+
 export interface TopListItem {
   id: string;
   label: string;

@@ -34,7 +34,7 @@
 <style>
   .rh {
     --rh-inset: var(--inset-card);
-    padding: var(--space-5) var(--space-6);
+    padding: var(--space-4) var(--rh-inset);
     border-radius: calc(var(--section-r, var(--radius-card)) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-surface);
@@ -60,9 +60,6 @@
     flex: 1 1 auto;
     min-width: 0;
   }
-  .rh--lead .rh-facts {
-    padding-top: var(--space-1);
-  }
   .rh-top {
     display: flex;
     align-items: center;
@@ -76,7 +73,7 @@
     align-items: center;
     gap: var(--space-3);
     flex-wrap: wrap;
-    flex: 1 1 16rem;
+    flex: 1 1 auto;
     min-width: 0;
   }
   .rh-name {
@@ -93,16 +90,18 @@
   .rh-actions {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: var(--space-2);
-    flex-shrink: 0;
+    min-width: 0;
+    max-width: 100%;
   }
   .rh-facts {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: var(--space-2) var(--space-6);
+    gap: var(--space-1) var(--space-5);
     min-width: 0;
-    padding-top: var(--space-3);
+    padding-top: var(--space-2);
     font-size: var(--text-callout);
     line-height: var(--lh-callout);
     color: var(--text-muted);
@@ -111,22 +110,8 @@
     max-width: 100%;
   }
   @media (max-width: 640px) {
-    .rh {
-      padding: var(--inset-card);
-    }
-    .rh-actions {
-      flex-wrap: wrap;
-      width: 100%;
-      justify-content: flex-start;
-    }
     .rh--lead {
       align-items: flex-start;
-    }
-    .rh--lead .rh-identity {
-      flex-basis: auto;
-    }
-    .rh--lead .rh-actions {
-      width: auto;
     }
   }
 </style>

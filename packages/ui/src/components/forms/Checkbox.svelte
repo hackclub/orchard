@@ -140,7 +140,6 @@
   .native:checked,
   .native--mixed {
     background: var(--accent-solid);
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent-solid), var(--accent-10) 35%);
   }
   .choice .native[aria-invalid='true']:not(:checked, .native--mixed) {
     background-color: color-mix(in oklab, var(--red-solid) 7%, var(--bg-raised));
@@ -149,6 +148,12 @@
   .native:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
+  }
+  .choice .native:focus-visible {
+    box-shadow: none;
+  }
+  .choice .native:focus-visible:not(:checked, .native--mixed) {
+    outline-offset: 0;
   }
   .native:disabled {
     opacity: var(--opacity-disabled);

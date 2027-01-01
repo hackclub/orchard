@@ -16,13 +16,12 @@
 		List,
 		SearchField,
 		Breadcrumbs,
-		AppIcon,
 		Grid,
 		GridCell,
 		PageHeader,
 		PageLayout,
-		statusMeta,
 		Swap,
+		ProjectSpotlight,
 		type ProjectSpotlightItem,
 		ProjectBackdrop,
 		RecentBuilds,
@@ -1072,16 +1071,12 @@
 		{#snippet header()}
 			<span class="sr-only" role="status">Loading project</span>
 			<Skeleton>
-				<PageHeader
-					title={SAMPLE_SPOTLIGHT[0].name}
-					description={SAMPLE_SPOTLIGHT[0].owner}
-					status={statusMeta('success', 'All running')}
-				>
-					{#snippet icon()}<AppIcon name="Project" kind="project" size="md" />{/snippet}
-					{#snippet actions()}
-						<Button variant="primary" icon={Plus} href="/{orgSlug}/new">New app</Button>
-					{/snippet}
-				</PageHeader>
+				<ProjectSpotlight
+					items={SAMPLE_SPOTLIGHT}
+					variant={activeTab === 'resources' ? 'spotlight' : 'banner'}
+					size="md"
+					label="Project"
+				/>
 			</Skeleton>
 			{@render sections(tabs.map(({ id, label }) => ({ id, label })))}
 		{/snippet}
@@ -1174,39 +1169,33 @@
 			<div
 				class="title"
 				{@attach carries(`/${orgSlug}/projects/${projectSlug}`, {
-					icon: '.icon > *',
-					name: 'h1'
+					icon: '.byline-icon > *',
+					name: '.name'
 				})}
 			>
-				<PageHeader
-					title={shown.name}
-					description={[shown.organization?.name, shown.description].filter(Boolean).join(' · ') ||
-						undefined}
-					status={failed && heroStatus.tone === 'error'
-						? undefined
-						: statusMeta(heroStatus.tone, heroStatus.label, heroStatus.tone === 'progress')}
-					collapse="wrap"
+				<h1 class="sr-only">{shown.name}</h1>
+				<ProjectSpotlight
+					items={spotlight}
+					variant={activeTab === 'resources' ? 'spotlight' : 'banner'}
+					size="md"
+					label="Project"
+					primary={{
+						label: 'New app',
+						href: `/${orgSlug}/new?projectSlug=${projectSlug}`,
+						icon: Plus
+					}}
 				>
-					{#snippet icon()}
-						<AppIcon name={shown.name} kind="project" icon={shown.icon ?? null} size="md" />
-					{/snippet}
-					{#snippet actions()}
+					{#snippet tools()}
 						{#if canEdit}
 							<Button
-								variant="ghost"
+								variant="media"
 								icon={Palette}
 								label="Customize"
 								onclick={() => (showCustomize = true)}
 							/>
 						{/if}
-						{#if visitUrl}
-							<Button icon={ExternalLink} href={visitUrl} target="_blank">Visit</Button>
-						{/if}
-						<Button variant="primary" icon={Plus} href="/{orgSlug}/new?projectSlug={projectSlug}">
-							New app
-						</Button>
 					{/snippet}
-				</PageHeader>
+				</ProjectSpotlight>
 			</div>
 			{@render sections(tabs)}
 		{/snippet}
@@ -1485,7 +1474,10 @@
 			var(--bg-app) 70%
 		);
 	}
-	.title,
+	.title {
+		position: relative;
+		min-width: 0;
+	}
 	.bar {
 		position: relative;
 		display: flex;

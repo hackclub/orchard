@@ -41,8 +41,10 @@ export interface RouteStat {
   errorPercent: number;
   latencyMs: number | null;
   p50: number | null;
+  p90: number | null;
   p95: number | null;
   p99: number | null;
+  max: number | null;
   requests: number;
 }
 
@@ -89,8 +91,10 @@ export function toRouteStats(rows: LogRow[], service: string, seconds: number): 
         errorPercent: (errors / requests) * 100,
         latencyMs: num(r.p95),
         p50: num(r.p50),
+        p90: num(r.p90),
         p95: num(r.p95),
         p99: num(r.p99),
+        max: num(r.slowest),
         requests
       }
     ];

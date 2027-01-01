@@ -405,10 +405,10 @@
   }
   .frame--grid {
     overflow: clip;
-    border-radius: calc(var(--radius-inner, var(--radius-panel)) * var(--corner-scale));
+    border-radius: calc(var(--radius-inner, var(--radius-data)) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-raised);
-    padding-block: var(--space-1);
+    padding-top: var(--space-1);
   }
   .sheet--stack {
     container-type: inline-size;
@@ -438,7 +438,7 @@
   .key:has(.cell--key:focus-visible) {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: calc(var(--space-1) * -1);
-    border-radius: var(--radius-control-lg);
+    border-radius: var(--radius-field);
     corner-shape: var(--corner-capsule);
   }
   .key .cell--key:focus-visible {
@@ -582,7 +582,7 @@
     display: flex;
     align-items: center;
     gap: var(--gap-hint);
-    padding: var(--space-2);
+    padding: var(--space-2) var(--space-2) var(--space-1);
   }
   .confirm {
     display: flex;

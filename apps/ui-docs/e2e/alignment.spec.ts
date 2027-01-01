@@ -164,12 +164,15 @@ test('gallery tiles are even, centred and whole', everyMode, async ({ warmPage: 
   if (!isNarrow(page)) expect(new Set(tiles.map((tile) => tile.height)).size).toBe(1);
 });
 
-test('controls of one height share one round corner', async ({ warmPage: page }) => {
+test('controls of one height share one round corner, and fields one field corner', async ({
+  warmPage: page
+}) => {
   await gotoDocs(page, '/components?view=all');
-  const corners = await page
+  const { found: corners, fields } = await page
     .locator('main :is(.button, .control, .trigger, .select)')
     .evaluateAll((all) => {
       const found: Record<string, string[]> = {};
+      const fields: string[] = [];
       for (const el of all) {
         if (
           el.closest(
@@ -188,11 +191,16 @@ test('controls of one height share one round corner', async ({ warmPage: page })
         if (borderTopLeftRadius === '0px' && backgroundColor === 'rgba(0, 0, 0, 0)') continue;
         const drawn = Math.min(height / 2, parseFloat(borderTopLeftRadius));
         const corner = `${drawn} ${cornerShape ?? ''}`;
+        if (el.closest('.wrap--block') || el.matches('.select, .control')) {
+          if (!fields.includes(corner)) fields.push(corner);
+          continue;
+        }
         found[height] ??= [];
         if (!found[height].includes(corner)) found[height].push(corner);
       }
-      return found;
+      return { found, fields };
     });
+  expect(fields).toEqual([expect.stringMatching(/^10 /)]);
   expect(Object.keys(corners)).toEqual(['28', '32', '40']);
   for (const [height, found] of Object.entries(corners))
     expect(found, `${height}px`).toEqual([expect.stringMatching(`^${Number(height) / 2} `)]);

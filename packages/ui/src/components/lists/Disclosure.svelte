@@ -54,7 +54,7 @@
     margin: 0 calc(var(--space-2) * -1);
     padding: var(--space-1) var(--space-2);
     border: none;
-    border-radius: var(--radius-control);
+    border-radius: var(--radius-row);
     corner-shape: var(--corner-capsule);
     background: none;
     color: var(--text-default);
@@ -109,7 +109,7 @@
   }
   .disclosure--lg .summary {
     min-height: var(--control-lg);
-    border-radius: var(--radius-control-lg);
+    border-radius: var(--radius-row);
     font-size: var(--text-headline);
     line-height: var(--lh-headline);
   }

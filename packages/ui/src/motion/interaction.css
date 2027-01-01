@@ -376,6 +376,10 @@
   transition: opacity var(--fade-in) var(--curve-out);
 }
 
+:where([data-group-plate][data-on][data-quiet]) {
+  opacity: 0.5;
+}
+
 :where([data-group='plate']:has(> :active:not([data-group-plate]), > * :active))
   > :where([data-group-plate][data-on]) {
   opacity: 1;
@@ -394,8 +398,12 @@
   --_grow-time: var(--spring-snap-exit-duration);
   --_grow-curve: var(--spring-snap-exit);
   --_grow-start: var(--grow-start);
+  --_grow-wide: 0.25;
+  --_grow-side: var(--grow-side, -1);
   opacity: 0;
-  scale: calc(1 - (1 - var(--_grow-start)) * var(--motion-move));
+  scale: calc(1 - (1 - var(--_grow-start)) * var(--_grow-wide) * var(--motion-move))
+    calc(1 - (1 - var(--_grow-start)) * var(--motion-move));
+  translate: 0 calc(var(--grow-drop) * var(--_grow-side) * var(--motion-move));
   pointer-events: none;
   transition:
     opacity var(--fade-out) var(--curve-in),
@@ -409,7 +417,13 @@
   --_grow-curve: var(--spring-bounce-exit);
 }
 
+:where([data-grow='tooltip'], [data-grow='palette']) {
+  --_grow-wide: 1;
+}
+
 :where([data-grow='dialog'], [data-grow='sheet']) {
+  --_grow-wide: 1;
+  --_grow-side: 0;
   --_grow-start: var(--grow-start-dialog);
   --_grow-time: var(--spring-expand-exit-duration);
   --_grow-curve: var(--spring-expand-exit);
@@ -469,7 +483,9 @@
 @starting-style {
   :where([data-grow][data-open]) {
     opacity: 0;
-    scale: calc(1 - (1 - var(--_grow-start)) * var(--motion-move));
+    scale: calc(1 - (1 - var(--_grow-start)) * var(--_grow-wide) * var(--motion-move))
+      calc(1 - (1 - var(--_grow-start)) * var(--motion-move));
+    translate: 0 calc(var(--grow-drop) * var(--_grow-side) * var(--motion-move));
   }
 
   :where([data-grow][data-grow-edge][data-open]) {

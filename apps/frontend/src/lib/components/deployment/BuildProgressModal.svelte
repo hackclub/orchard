@@ -288,7 +288,7 @@
 					</button>
 				</div>
 			</div>
-			<div {@attach springCollapse(() => collapsed)}>
+			<div inert={collapsed} {@attach springCollapse(() => collapsed)}>
 				<div class="build-widget-body">
 					<div class="px-4 pb-3">
 						<Progress

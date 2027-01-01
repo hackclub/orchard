@@ -100,7 +100,7 @@ describe('layout', () => {
 
   it('lets a long title give way before its count and its actions', () => {
     const css = style('Section');
-    expect(css).toMatch(/\.title \{[^}]*flex: 0 1 auto;[^}]*min-width: 0/);
+    expect(css).toMatch(/\.title \{[^}]*flex: 1 1 6rem;[^}]*min-width: 0/);
     expect(css).toMatch(/\.name \{[^}]*text-overflow: ellipsis/);
     expect(css).toMatch(/\.count \{[^}]*flex-shrink: 0/);
     expect(css).toMatch(/\.actions \{[^}]*flex-shrink: 0/);

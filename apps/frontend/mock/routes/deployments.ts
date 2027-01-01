@@ -1181,7 +1181,11 @@ export function deploymentRoutes(r: Router, { store }: MockContext) {
 						requestRate: 12.4,
 						errorRate: 0.05,
 						errorPercent: 0.4,
-						latencyMs: 36
+						latencyMs: 36,
+						p50: 12,
+						p90: 24,
+						p95: 36,
+						max: 88
 					},
 					{
 						id: `${_d.name}-api`,
@@ -1190,7 +1194,11 @@ export function deploymentRoutes(r: Router, { store }: MockContext) {
 						requestRate: 3.1,
 						errorRate: 0.21,
 						errorPercent: 6.8,
-						latencyMs: 182
+						latencyMs: 340,
+						p50: 96,
+						p90: 240,
+						p95: 340,
+						max: 612
 					},
 					{
 						id: 'orchard-protection-proxy',
@@ -1199,7 +1207,11 @@ export function deploymentRoutes(r: Router, { store }: MockContext) {
 						requestRate: 0.4,
 						errorRate: 0,
 						errorPercent: 0,
-						latencyMs: 61
+						latencyMs: 61,
+						p50: 28,
+						p90: 49,
+						p95: 61,
+						max: 1840
 					}
 				]
 			};

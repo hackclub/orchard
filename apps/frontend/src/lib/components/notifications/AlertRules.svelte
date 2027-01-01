@@ -374,6 +374,7 @@
 	.tile {
 		display: inline-flex;
 		border-radius: calc(var(--radius-tile-md) * var(--corner-scale));
+		mask: var(--squircle);
 		corner-shape: var(--corner);
 	}
 	.sep {

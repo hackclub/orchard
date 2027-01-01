@@ -17,7 +17,7 @@
 		Menu,
 		MenuItem,
 		MenuSeparator,
-		PageHeader,
+		ResourceHeader,
 		StatusBadge,
 		resourceStatus
 	} from '@orchardlabs/ui';
@@ -79,7 +79,6 @@
 
 {#snippet identity()}
 	<StatusBadge meta={status} />
-	<span class="facts facts--row">{factList.join(' · ')}</span>
 {/snippet}
 
 {#snippet tools()}
@@ -118,35 +117,12 @@
 {/snippet}
 
 <div {@attach placeholder ? undefined : carries($page.url.pathname, { name: 'h1' })}>
-	<PageHeader title={database.name} badge={identity} actions={tools} collapse="wrap">
-		{#snippet icon()}
+	<ResourceHeader title={database.name} badges={identity} actions={tools}>
+		{#snippet leading()}
 			<ResourceTile kind="database" href={placeholder ? undefined : $page.url.pathname} />
 		{/snippet}
-		{#snippet meta()}
-			<span class="facts facts--below">{factList.join(' · ')}</span>
+		{#snippet facts()}
+			{#each factList as fact (fact)}<span>{fact}</span>{/each}
 		{/snippet}
-	</PageHeader>
+	</ResourceHeader>
 </div>
-
-<style>
-	.facts {
-		min-width: 0;
-		overflow: hidden;
-		color: var(--text-muted);
-		font-size: var(--text-callout);
-		line-height: var(--lh-callout);
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-	.facts--below {
-		display: none;
-	}
-	@container page-header (max-width: 36rem) {
-		.facts--row {
-			display: none;
-		}
-		.facts--below {
-			display: block;
-		}
-	}
-</style>

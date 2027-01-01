@@ -521,7 +521,7 @@ const pose = (panel: Locator) =>
       top: rect.top,
       width: rect.width,
       height: rect.height,
-      scale: style.scale === 'none' ? 1 : parseFloat(style.scale),
+      scale: style.scale === 'none' ? 1 : parseFloat(style.scale.split(' ').at(-1)!),
       opacity: Number(style.opacity),
       shift: parseFloat(y) || 0
     };
@@ -608,10 +608,11 @@ const caught = async (page: Page, panel: Locator) => {
 const release = (page: Page) => page.evaluate(() => (window as Held).e2eRelease?.());
 
 const originOf = (small: Pose, full: Pose) => {
-  const k = small.width / full.width;
+  const wide = small.width / full.width;
+  const tall = small.height / full.height;
   return {
-    x: (small.left - k * full.left) / (1 - k),
-    y: (small.top - k * full.top) / (1 - k)
+    x: (small.left - wide * full.left) / (1 - wide),
+    y: (small.top - small.shift - tall * full.top) / (1 - tall)
   };
 };
 
@@ -705,10 +706,9 @@ const GROWN: Grown[] = [
 ];
 
 const SMALL: Record<string, number> = {
-  dialog: 0.84,
-  'confirm dialog': 0.84,
-  sheet: 0.84,
-  popover: 0.72
+  dialog: 0.94,
+  'confirm dialog': 0.94,
+  sheet: 0.94
 };
 
 for (const grown of GROWN) {
@@ -740,7 +740,7 @@ for (const grown of GROWN) {
           };
 
     expect(first.opacity).toBe(0);
-    expect(first.scale).toBeCloseTo(SMALL[grown.name] ?? 0.9, 2);
+    expect(first.scale).toBeCloseTo(SMALL[grown.name] ?? 0.92, 2);
     expect(full.scale).toBe(1);
     expect(full.opacity).toBe(1);
     const start = originOf(first, full);
@@ -756,7 +756,7 @@ for (const grown of GROWN) {
     expect(entrance).toBeGreaterThan(150);
     expect(exit).toBeGreaterThan(100);
     expect(exit).toBeLessThan(entrance);
-    expect(last.scale).toBeCloseTo(SMALL[grown.name] ?? 0.9, 2);
+    expect(last.scale).toBeCloseTo(SMALL[grown.name] ?? 0.92, 2);
     expect(last.opacity).toBeLessThan(0.05);
     const end = originOf(last, full);
     expect(Math.abs(end.x - expected.x)).toBeLessThan(2);
@@ -780,7 +780,7 @@ test('a palette opened by its shortcut grows from its own centre', async ({ warm
   await expect.poll(() => moving(panel)).toBe(0);
   const full = await pose(panel);
   const start = originOf(first, full);
-  expect(first.scale).toBeCloseTo(0.9, 2);
+  expect(first.scale).toBeCloseTo(0.92, 2);
   expect(Math.abs(start.x - (full.left + full.width / 2))).toBeLessThan(2);
   expect(Math.abs(start.y - (full.top + full.height / 2))).toBeLessThan(2);
 });
@@ -850,7 +850,7 @@ for (const [name, path, opener, selector, closes] of TOGGLED) {
             const style = getComputedStyle(el);
             if (style.display === 'none') return null;
             return {
-              scale: style.scale === 'none' ? 1 : parseFloat(style.scale),
+              scale: style.scale === 'none' ? 1 : parseFloat(style.scale.split(' ').at(-1)!),
               opacity: Number(style.opacity)
             };
           };
@@ -879,8 +879,8 @@ for (const [name, path, opener, selector, closes] of TOGGLED) {
         ({ selector, opening, from }) => {
           const el = document.querySelector(selector);
           if (!el || getComputedStyle(el).display === 'none') return true;
-          const scale = parseFloat(getComputedStyle(el).scale) || 1;
-          return opening ? scale > 0.91 : scale < from - 0.004;
+          const scale = parseFloat(getComputedStyle(el).scale.split(' ').at(-1)!) || 1;
+          return opening ? scale > 0.95 : scale < from - 0.004;
         },
         { selector, opening, from: after?.scale ?? 1 },
         { polling: 'raf' }
@@ -891,10 +891,10 @@ for (const [name, path, opener, selector, closes] of TOGGLED) {
       expect(after, `toggle ${i + 1} left it on screen`).not.toBeNull();
       if (!before) {
         expect(after!.opacity, `toggle ${i + 1} started faded`).toBe(0);
-        expect(after!.scale, `toggle ${i + 1} started small`).toBeCloseTo(SMALL[name] ?? 0.9, 2);
+        expect(after!.scale, `toggle ${i + 1} started small`).toBeCloseTo(SMALL[name] ?? 0.92, 2);
         continue;
       }
-      if (before.scale > (SMALL[name] ?? 0.9) && before.scale < 1) midway += 1;
+      if (before.scale > (SMALL[name] ?? 0.92) && before.scale < 1) midway += 1;
       expect(Math.abs(after!.scale - before.scale), `toggle ${i + 1} jumped`).toBeLessThan(0.005);
       expect(Math.abs(after!.opacity - before.opacity), `toggle ${i + 1} flashed`).toBeLessThan(
         0.02
@@ -1069,7 +1069,7 @@ test(
     await expect(menu).toBeVisible();
     const outer = await radius(menu);
     const inner = await radius(menu.getByRole('menuitem').first());
-    expect(outer.radius).toBeCloseTo(24, 1);
+    expect(outer.radius).toBeCloseTo(14, 1);
     expect(outer.pad).toBe(6);
     expect(inner.radius).toBeCloseTo(outer.radius - outer.pad, 1);
     expect(await radius(menu.locator('.ui-kbd').first())).toMatchObject({ radius: 8 });
@@ -1092,7 +1092,7 @@ test(
     const panel = await radius(palette);
     const scroller = await radius(palette.getByRole('listbox'));
     const option = await radius(palette.getByRole('option').first());
-    expect(panel.radius).toBeCloseTo(24, 1);
+    expect(panel.radius).toBeCloseTo(14, 1);
     expect(scroller.pad).toBe(6);
     expect(option.radius).toBeCloseTo(panel.radius - scroller.pad, 1);
   }
@@ -1105,13 +1105,13 @@ test('dialogs and sheets have the sheet radius, a tooltip the small control one'
   await button(page, 'Rename project').click();
   const dialog = page.locator('dialog.ui-modal');
   await expect(dialog).toBeVisible();
-  expect((await radius(dialog)).radius).toBeCloseTo(36, 1);
+  expect((await radius(dialog)).radius).toBeCloseTo(20, 1);
   expect((await radius(dialog.getByRole('button', { name: 'Close' }))).radius).toBeCloseTo(16, 1);
 
   await gotoDocs(page, at('sheet'));
   await button(page, 'Open details').click();
   await expect(page.locator('dialog.sheet')).toBeVisible();
-  expect((await radius(page.locator('dialog.sheet'))).radius).toBeCloseTo(36, 1);
+  expect((await radius(page.locator('dialog.sheet'))).radius).toBeCloseTo(20, 1);
 
   await gotoDocs(page, at('tooltip'));
   await button(page, 'Restart').hover();
@@ -1325,7 +1325,7 @@ test('a dialog resizes smoothly between steps and still returns to its trigger',
   await expect.poll(() => caught(page, dialog)).toBeGreaterThan(0);
   const last = await pose(dialog);
   const end = originOf(last, full);
-  expect(last.scale).toBeCloseTo(0.84, 2);
+  expect(last.scale).toBeCloseTo(0.94, 2);
   expect(Math.abs(end.x - centre.x)).toBeLessThan(2);
   expect(Math.abs(end.y - centre.y)).toBeLessThan(2);
   await release(page);
@@ -1421,7 +1421,7 @@ test('a toast arrives from its screen edge on a spring and leaves quicker', asyn
   await release(page);
   await expect.poll(() => still(toastsOf(page))).toBe(true);
   const full = await pose(toast);
-  expect(first.scale).toBeCloseTo(0.9, 2);
+  expect(first.scale).toBeCloseTo(0.92, 2);
   expect(first.opacity).toBe(0);
   expect(Math.abs(first.shift - full.shift)).toBe(60);
   expect(first.top).toBeGreaterThanOrEqual(page.viewportSize()!.height);
@@ -1438,7 +1438,7 @@ test('a toast arrives from its screen edge on a spring and leaves quicker', asyn
   const exit = await lasts(leaving, 'scale');
   const last = await pose(leaving);
   expect(exit).toBeLessThan(entrance);
-  expect(last.scale).toBeCloseTo(0.9, 2);
+  expect(last.scale).toBeCloseTo(0.92, 2);
   expect(last.opacity).toBeLessThan(0.05);
   await release(page);
   await expect(page.getByRole('region', { name: 'Notifications' }).locator('.toast')).toHaveCount(
@@ -2075,7 +2075,7 @@ test('a sheet grabbed while it opens stays under the finger', async ({ page }) =
           .find((each) => each instanceof CSSTransition && each.transitionProperty === 'translate');
         if (!slide) return false;
         slide.pause();
-        slide.currentTime = Number(slide.effect?.getComputedTiming().endTime) * 0.4;
+        slide.currentTime = Number(slide.effect?.getComputedTiming().endTime) * 0.45;
         return true;
       })
     )

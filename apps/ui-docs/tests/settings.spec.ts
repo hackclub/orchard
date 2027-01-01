@@ -500,7 +500,9 @@ test('Rows in a settings card share columns and nest their corners', async ({ pa
   const [outer, inner] = await Promise.all([box(card), box(rows.first())]);
   const inset = Math.round(inner.left - outer.left);
   expect(inset).toBeGreaterThan(0);
-  expect(await radius(rows.first())).toBeCloseTo((await radius(card)) - inset, 0);
+  const corner = await radius(rows.first());
+  expect(corner).toBe(6);
+  expect(Math.abs((await radius(card)) - inset - corner)).toBeLessThanOrEqual(2);
 });
 
 test('Settings rail highlight glides to the section and can turn back', async ({ page }) => {
@@ -838,7 +840,7 @@ test('A variable warning fades out and comes back when retyped', async ({ page }
   await expect(editor.locator('.flag').first()).toHaveCSS('opacity', '1');
 });
 
-test('Lines in a settings card run from edge to edge', async ({ page }) => {
+test('Lines in a settings card start with the text and stay on hover', async ({ page }) => {
   await open(page, 'settings-list');
   const list = state(page, 'Long labels').locator('[data-settings-list]');
   const row = list.locator(':scope > :not([data-group-plate])').nth(1);
@@ -856,11 +858,13 @@ test('Lines in a settings card run from edge to edge', async ({ page }) => {
     });
   const drawn = await line();
   const card = await box(list.locator('xpath=ancestor::section[1]'));
-  expect(drawn.left).toBeCloseTo(card.left, 0);
-  expect(drawn.right).toBeCloseTo(card.right, 0);
+  const words = await box(row.getByText('Comment with the address').first());
+  expect(drawn.left).toBeCloseTo(words.left, 0);
+  expect(card.right - drawn.right).toBeCloseTo(drawn.left - card.left, 0);
   expect(drawn).toMatchObject({ height: '1px', radius: '0px', opacity: '1' });
   await row.hover();
-  await expect.poll(async () => (await line()).opacity).toBe('0');
+  await page.waitForTimeout(300);
+  expect(await line()).toEqual(drawn);
 });
 
 for (const width of [390, 1280, 1440])

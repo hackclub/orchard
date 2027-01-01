@@ -151,3 +151,43 @@ test('revoking keeps the search and what it found while members reload', async (
 	await expect(revoke).toHaveCount(7);
 	await expect(search).toHaveCount(0);
 });
+
+for (const width of [768, 900, 1024, 1180])
+	test(`member names and invitation emails show in full at ${width}`, async ({ page }) => {
+		await signIn();
+		await prepare(page, 'light', width);
+		await visit(page, '/ysws/settings?tab=members');
+		await expect(page.getByText('new-hire@example.test', { exact: true })).toBeVisible();
+		const tables = page.locator('[role="table"], table');
+		await expect(tables).toHaveCount(2);
+		const labels = await tables.evaluateAll((all) =>
+			all.flatMap((table) =>
+				[...table.querySelectorAll('*')]
+					.filter(
+						(el) => getComputedStyle(el).textOverflow === 'ellipsis' && el.textContent?.trim()
+					)
+					.map((el) => ({ text: el.textContent!.trim(), cut: el.scrollWidth - el.clientWidth }))
+			)
+		);
+		const texts = labels.map(({ text }) => text);
+		for (const shown of ['Kai Nakamura', 'kai@example.test', 'new-hire@example.test'])
+			expect(texts).toContain(shown);
+		expect(labels.filter(({ cut }) => cut > 0)).toEqual([]);
+		expect(
+			await tables.locator('.td:last-child button').filter({ visible: true }).count()
+		).toBeGreaterThan(2);
+		const spilled = await tables.evaluateAll((all) =>
+			all.flatMap((table) =>
+				[...table.querySelectorAll<HTMLElement>('.td:last-child')]
+					.filter((cell) => cell.checkVisibility())
+					.flatMap((cell) => {
+						const edge = cell.getBoundingClientRect().left;
+						return [...cell.querySelectorAll('button')]
+							.map((button) => ({ button, box: button.getBoundingClientRect() }))
+							.filter(({ box }) => box.width > 0 && (box.left < edge || box.width < box.height))
+							.map(({ button, box }) => `${button.ariaLabel} ${edge - box.left} ${box.width}`);
+					})
+			)
+		);
+		expect(spilled).toEqual([]);
+	});

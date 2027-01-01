@@ -415,7 +415,11 @@ test('corners in the console bar follow the console', async ({ page }) => {
       return {
         outer: radius(box),
         gap: parseFloat(getComputedStyle(bar).paddingTop),
-        buttons: [...bar.querySelectorAll('.tools :is(.button, .trigger)')].map(radius),
+        buttons: [...bar.querySelectorAll('.tools :is(.button, .trigger)')].map((el) => ({
+          icon: !el.textContent!.trim(),
+          corner: getComputedStyle(el).borderTopLeftRadius,
+          at: radius(el)
+        })),
         tabs: [...bar.querySelectorAll('.session')].map(radius),
         close: [...bar.querySelectorAll('.close')].map(radius)
       };
@@ -424,13 +428,16 @@ test('corners in the console bar follow the console', async ({ page }) => {
   expect(corners.gap).toBe(12);
   expect(corners.buttons.length).toBeGreaterThan(1);
   expect(corners.tabs).toHaveLength(2);
-  expect(corners.outer).toBeCloseTo(28, 1);
-  const most = corners.outer - corners.gap;
-  for (const inner of [...corners.buttons, ...corners.tabs]) expect(inner).toBeCloseTo(most, 1);
-  for (const inner of corners.close) expect(inner).toBeCloseTo(most - 4, 1);
+  expect(corners.outer).toBeCloseTo(12, 1);
+  const most = Math.max(6, corners.outer - corners.gap);
+  const wordy = (found: typeof corners) =>
+    found.buttons.filter(({ icon }) => !icon).map(({ at }) => at);
+  for (const { icon, corner } of corners.buttons) if (icon) expect(corner).toBe('50%');
+  for (const inner of [...wordy(corners), ...corners.tabs]) expect(inner).toBeCloseTo(most, 1);
+  for (const inner of corners.close) expect(inner).toBeCloseTo(Math.max(6, most - 4), 1);
   await live(page).evaluate((el) => el.style.setProperty('--radius-card', '10px'));
   const small = await read();
-  for (const inner of [...small.buttons, ...small.tabs, ...small.close])
+  for (const inner of [...wordy(small), ...small.tabs, ...small.close])
     expect(inner).toBeCloseTo(6, 1);
 });
 

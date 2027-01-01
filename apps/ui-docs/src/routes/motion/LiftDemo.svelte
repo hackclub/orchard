@@ -134,6 +134,7 @@
   }
   .tile {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2);
     width: 100%;
     padding: var(--space-1);
@@ -181,7 +182,7 @@
     justify-content: space-between;
     gap: var(--space-2);
     min-height: 2.5rem;
-    padding: 0 var(--space-4) var(--space-3);
+    padding: 0 var(--space-3) var(--space-3);
   }
   .name,
   .note {
@@ -200,6 +201,9 @@
     color: var(--text-muted);
     font-size: var(--text-footnote);
     line-height: var(--lh-footnote);
+  }
+  button:active .note {
+    color: var(--text-default);
   }
   :global(.chosen-mark) {
     flex: none;
@@ -266,7 +270,7 @@
     border-radius: var(--radius-control);
     corner-shape: var(--corner-capsule);
     background: var(--bg-surface);
-    box-shadow: inset 0 0 0 1px var(--border-default);
+    box-shadow: var(--elev-1);
     color: var(--text-default);
     font-size: var(--text-callout);
     font-weight: var(--weight-medium);

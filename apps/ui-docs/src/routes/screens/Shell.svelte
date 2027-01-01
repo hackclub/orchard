@@ -31,7 +31,9 @@
     children
   }: { active?: 'apps' | 'jobs' | 'usage'; backdrop?: Snippet; children: Snippet } = $props();
 
-  let collapsed = $state(false);
+  let width = $state(0);
+  let choice = $state<boolean>();
+  const collapsed = $derived(choice ?? (width > 0 && width < 1100));
   let menuOpen = $state(false);
   let searchOpen = $state(false);
 
@@ -82,47 +84,49 @@
 
 {#snippet face()}<Avatar {user} />{/snippet}
 
-<AppFrame {collapsed} {backdrop} bind:open={menuOpen}>
-  {#snippet sidebar()}
-    <Sidebar
-      label="Orchard"
-      {org}
-      user={{ handle: 'alfd' }}
-      {sections}
-      onSearch={() => {
-        menuOpen = false;
-        searchOpen = true;
-      }}
-      userAvatar={face}
-      bind:collapsed
-    >
-      {#snippet orgMenu()}
-        <MenuHeader title={org.name} subtitle={org.plan}>
-          {#snippet media()}<IconTile src={org.avatar} />{/snippet}
-        </MenuHeader>
-        <MenuItem icon={Settings} href="/screens/org-settings">Organization settings</MenuItem>
-        <MenuItem icon={Users} href="/screens/members">Members</MenuItem>
-      {/snippet}
-      {#snippet userMenu()}
-        <MenuHeader title={user.name} subtitle={user.email}>
-          {#snippet media()}<Avatar {user} size={32} />{/snippet}
-        </MenuHeader>
-        <MenuItem icon={Settings} href="/screens/user-settings">Account settings</MenuItem>
-        <MenuSeparator />
-        <MenuItem icon={LogOut} danger href="/screens/sign-in">Sign out</MenuItem>
-      {/snippet}
-    </Sidebar>
-  {/snippet}
-  {#snippet topbar(scrolled)}
-    <TopBar
-      {org}
-      {scrolled}
-      onMenu={() => (menuOpen = true)}
-      onSearch={() => (searchOpen = true)}
-    />
-  {/snippet}
-  {@render children()}
-</AppFrame>
+<div class="h-full" bind:clientWidth={width}>
+  <AppFrame {collapsed} {backdrop} bind:open={menuOpen}>
+    {#snippet sidebar()}
+      <Sidebar
+        label="Orchard"
+        {org}
+        user={{ handle: 'alfd' }}
+        {sections}
+        onSearch={() => {
+          menuOpen = false;
+          searchOpen = true;
+        }}
+        userAvatar={face}
+        bind:collapsed={() => collapsed, (next) => (choice = next)}
+      >
+        {#snippet orgMenu()}
+          <MenuHeader title={org.name} subtitle={org.plan}>
+            {#snippet media()}<IconTile src={org.avatar} />{/snippet}
+          </MenuHeader>
+          <MenuItem icon={Settings} href="/screens/org-settings">Organization settings</MenuItem>
+          <MenuItem icon={Users} href="/screens/members">Members</MenuItem>
+        {/snippet}
+        {#snippet userMenu()}
+          <MenuHeader title={user.name} subtitle={user.email}>
+            {#snippet media()}<Avatar {user} size={32} />{/snippet}
+          </MenuHeader>
+          <MenuItem icon={Settings} href="/screens/user-settings">Account settings</MenuItem>
+          <MenuSeparator />
+          <MenuItem icon={LogOut} danger href="/screens/sign-in">Sign out</MenuItem>
+        {/snippet}
+      </Sidebar>
+    {/snippet}
+    {#snippet topbar(scrolled)}
+      <TopBar
+        {org}
+        {scrolled}
+        onMenu={() => (menuOpen = true)}
+        onSearch={() => (searchOpen = true)}
+      />
+    {/snippet}
+    {@render children()}
+  </AppFrame>
+</div>
 
 <CommandPalette
   bind:open={searchOpen}

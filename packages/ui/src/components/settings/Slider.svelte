@@ -300,7 +300,6 @@
     height: 0.75rem;
     margin-top: -0.375rem;
     background: var(--track);
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--neutral-10) 14%, transparent);
   }
   .hit--track .fill {
     display: none;
@@ -331,7 +330,7 @@
     position: absolute;
     inset: -3px;
     border-radius: 50%;
-    box-shadow: 0 0 0 var(--focus-ring-width) var(--focus-ring-color);
+    box-shadow: 0 0 0 calc(var(--focus-ring-width) + 1px) var(--focus-ring-color);
     opacity: 0;
     transition: none;
   }

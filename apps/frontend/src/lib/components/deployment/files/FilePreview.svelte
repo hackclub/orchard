@@ -370,7 +370,7 @@
 		}
 	}
 	.close:focus-visible {
-		outline: 2px solid var(--focus-ring-color);
+		outline: var(--focus-ring-width) solid var(--focus-ring-color);
 		outline-offset: -2px;
 	}
 	.facts {

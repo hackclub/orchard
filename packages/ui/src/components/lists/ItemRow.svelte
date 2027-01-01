@@ -138,4 +138,9 @@
   .tag > :global(svg) {
     flex-shrink: 0;
   }
+  @container (max-width: 18rem) {
+    .tags {
+      display: none;
+    }
+  }
 </style>

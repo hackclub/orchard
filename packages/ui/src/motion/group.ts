@@ -10,6 +10,16 @@ export type GroupOptions = { media?: boolean; rows?: string };
 const SKIP =
   '[data-group-plate], [aria-hidden="true"], [aria-disabled="true"], :disabled, hr, [role="separator"], [role="presentation"], [role="none"]';
 
+const PICKED =
+  '[aria-current]:not([aria-current="false"]), [aria-pressed="true"], :is([role="tab"], [role="row"], [role="treeitem"])[aria-selected="true"], [role="radio"][aria-checked="true"]';
+
+function picked(item: HTMLElement, el: HTMLElement) {
+  if (item.matches(PICKED)) return true;
+  const parent = item.parentElement;
+  if (parent && parent !== el && parent.matches(PICKED)) return true;
+  return [...item.children].some((child) => child.matches(PICKED));
+}
+
 export function dims(siblings: number) {
   return siblings >= NEIGHBOR.min && siblings <= NEIGHBOR.max;
 }
@@ -26,6 +36,9 @@ function plate(el: HTMLElement, options: GroupOptions) {
   let target: Box | null = null;
   let hovered: HTMLElement | null = null;
   let focused: HTMLElement | null = null;
+  let clicked: HTMLElement | null = null;
+
+  const marks = () => !!el.querySelector('[data-indicator], [data-selection]');
 
   const place = (to: Box) => {
     target = to;
@@ -46,11 +59,16 @@ function plate(el: HTMLElement, options: GroupOptions) {
     return found.matches(SKIP) ? null : found;
   };
 
-  const boxOf = (item: HTMLElement): Box =>
-    localBox(el.getBoundingClientRect(), item.getBoundingClientRect(), layoutSize(el), {
+  const boxOf = (item: HTMLElement): Box => {
+    const box = localBox(el.getBoundingClientRect(), item.getBoundingClientRect(), layoutSize(el), {
       x: el.clientLeft - el.scrollLeft,
       y: el.clientTop - el.scrollTop
     });
+    const { translate } = getComputedStyle(item);
+    if (translate === 'none') return box;
+    const [x, y = 0] = translate.split(' ').map((part) => parseFloat(part) || 0);
+    return { ...box, left: box.left - x, top: box.top - y };
+  };
 
   const show = (item: HTMLElement) => {
     if (item === row && 'on' in mark.dataset) return;
@@ -63,8 +81,10 @@ function plate(el: HTMLElement, options: GroupOptions) {
   };
 
   const settle = () => {
+    const nav = marks();
+    mark.toggleAttribute('data-quiet', nav);
     const next = hovered ?? focused;
-    if (next?.isConnected) return show(next);
+    if (next?.isConnected && next !== clicked && !picked(next, el)) return show(next);
     row = null;
     delete mark.dataset.on;
   };
@@ -72,10 +92,17 @@ function plate(el: HTMLElement, options: GroupOptions) {
   const over = (event: PointerEvent) => {
     if (event.pointerType === 'touch' || !matchMedia(FINE).matches) return;
     hovered = rowOf(event.target);
+    if (hovered !== clicked) clicked = null;
+    settle();
+  };
+  const click = () => {
+    if (!hovered || !marks()) return;
+    clicked = hovered;
     settle();
   };
   const out = () => {
     hovered = null;
+    clicked = null;
     settle();
   };
   const focusin = (event: FocusEvent) => {
@@ -100,6 +127,7 @@ function plate(el: HTMLElement, options: GroupOptions) {
     if (records.every((record) => record.target === el && record.addedNodes[0] === mark)) return;
     if (hovered && !hovered.isConnected) hovered = null;
     if (focused && !focused.isConnected) focused = null;
+    if (records.some((record) => record.type === 'attributes')) settle();
     if (row?.isConnected) {
       const to = boxOf(row);
       const still =
@@ -115,15 +143,22 @@ function plate(el: HTMLElement, options: GroupOptions) {
     delete mark.dataset.on;
     settle();
   });
-  changed.observe(el, { childList: true, subtree: true });
+  changed.observe(el, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['aria-current', 'aria-selected', 'aria-checked', 'aria-pressed']
+  });
 
   el.addEventListener('pointerover', over);
   el.addEventListener('pointerleave', out);
+  el.addEventListener('click', click);
   el.addEventListener('focusin', focusin);
   el.addEventListener('focusout', focusout);
   return () => {
     el.removeEventListener('pointerover', over);
     el.removeEventListener('pointerleave', out);
+    el.removeEventListener('click', click);
     el.removeEventListener('focusin', focusin);
     el.removeEventListener('focusout', focusout);
     placed.disconnect();

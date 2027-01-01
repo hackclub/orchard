@@ -275,9 +275,7 @@
     border-radius: calc(var(--radius-strip) * var(--corner-scale));
     corner-shape: var(--corner);
     background: linear-gradient(var(--tint), var(--tint)), var(--bg-surface);
-    box-shadow:
-      0 0 0 var(--hairline) color-mix(in oklab, var(--tone) 28%, var(--border-default)),
-      0 1px 2px rgb(0 0 0 / 0.05);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
     transform-origin: 50% 0;
     touch-action: pan-y;
     transition:
@@ -303,18 +301,14 @@
     --tint: var(--status-info-bg);
   }
   .alerts--open .note {
-    box-shadow:
-      0 0 0 var(--hairline) color-mix(in oklab, var(--tone) 28%, var(--border-default)),
-      var(--shadow-floating);
+    box-shadow: var(--shadow-floating);
   }
   .note--back > * {
     opacity: 0;
   }
   .note--back {
     background: linear-gradient(var(--tint), var(--tint)), var(--bg-sunken);
-    box-shadow:
-      0 0 0 var(--hairline) color-mix(in oklab, var(--tone) 22%, var(--border-default)),
-      0 1px 2px rgb(0 0 0 / 0.05);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
   }
   .note--gone {
     opacity: 0;
@@ -329,8 +323,11 @@
   }
   .text {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
     gap: var(--gap-related);
+    max-height: var(--lh-callout);
+    overflow-y: clip;
     flex: 1 1 auto;
     min-width: 0;
     margin: 0;
@@ -338,7 +335,9 @@
     line-height: var(--lh-callout);
   }
   .title {
+    flex: 1 1 9rem;
     min-width: 0;
+    max-width: max-content;
     overflow-x: clip;
     font-weight: var(--weight-semibold);
     color: var(--text-default);
@@ -346,7 +345,7 @@
     white-space: nowrap;
   }
   .hint {
-    flex: 1 1 0;
+    flex: 1 1 6rem;
     min-width: 0;
     overflow-x: clip;
     color: var(--text-muted);
@@ -388,6 +387,19 @@
     .alerts--tall .acts {
       grid-row: 2;
       grid-column: 2 / -1;
+      min-width: 0;
+    }
+    .acts :global(.button) {
+      flex: 0 1 auto;
+      min-width: 0;
+    }
+  }
+  @container (width < 16rem) {
+    .count + .count {
+      display: none;
+    }
+    .alerts--tall .acts {
+      grid-column: 1 / -1;
     }
   }
   .counts {

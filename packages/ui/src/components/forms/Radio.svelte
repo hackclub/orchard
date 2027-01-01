@@ -230,7 +230,6 @@
   }
   .opt--on .dot {
     background: var(--accent-solid);
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent-solid), var(--accent-10) 35%);
   }
   .opt--on .dot::after {
     opacity: 1;
@@ -242,6 +241,12 @@
   .choices--list .native:focus-visible ~ .dot {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
+  }
+  .choices--list .native:focus-visible ~ .dot {
+    box-shadow: none;
+  }
+  .choices--list .opt:not(.opt--on) .native:focus-visible ~ .dot {
+    outline-offset: 0;
   }
   .choices--list .native:focus-visible ~ .dot::before {
     opacity: 1;
@@ -314,7 +319,7 @@
 
   .choices--cards {
     --card-r: calc(
-      max(var(--radius-tile-lg), var(--radius-inner, var(--radius-panel))) * var(--corner-scale)
+      max(var(--radius-tile-lg), var(--radius-inner, var(--radius-card))) * var(--corner-scale)
     );
   }
   .choices--cards .opt {
@@ -349,7 +354,7 @@
     transition: translate calc(var(--hover-out) * var(--motion-move)) var(--curve-out);
   }
   .picked {
-    box-shadow: inset 0 0 0 2px var(--accent);
+    background: color-mix(in oklab, var(--accent-solid) 10%, transparent);
   }
   .choices:has(.native:focus-visible) .focus-frame {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);

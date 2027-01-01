@@ -100,12 +100,11 @@
     container-type: size;
     width: 100%;
     height: 9rem;
-    border-radius: calc(var(--area-r, var(--radius-panel)) * var(--corner-scale));
+    border-radius: calc(var(--area-r, var(--radius-data)) * var(--corner-scale));
     corner-shape: var(--corner);
     background:
       linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent),
       hsl(var(--hue) 100% 50%);
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--neutral-10) 14%, transparent);
     cursor: crosshair;
     touch-action: none;
     user-select: none;
@@ -135,9 +134,7 @@
     border: 3px solid white;
     border-radius: 50%;
     background: var(--color) padding-box;
-    box-shadow:
-      0 0 0 0.5px color-mix(in oklab, black 20%, transparent),
-      0 2px 6px color-mix(in oklab, black 28%, transparent);
+    box-shadow: 0 2px 6px color-mix(in oklab, black 28%, transparent);
     transition: transform var(--spring-lift-duration) var(--spring-lift);
   }
   .area--pressed .thumb {

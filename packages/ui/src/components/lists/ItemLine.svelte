@@ -72,7 +72,7 @@
     min-height: var(--row-menu);
     padding: var(--space-1) calc(var(--inset-card) - var(--group-pad, var(--space-2)));
     border: none;
-    border-radius: calc(var(--line-r, var(--radius-control)));
+    border-radius: calc(var(--line-r, var(--radius-row)));
     corner-shape: var(--corner-capsule);
     background: none;
     color: var(--text-default);
@@ -161,6 +161,12 @@
     .words--split .name {
       flex-basis: 100%;
     }
+    .words--split .detail {
+      flex: 1 1 8rem;
+    }
+    .words--split .detail:empty {
+      display: none;
+    }
     .chart {
       display: none;
     }
@@ -168,6 +174,9 @@
   @container (max-width: 22rem) {
     .reading {
       display: none;
+    }
+    .meta {
+      min-width: 0;
     }
   }
 </style>

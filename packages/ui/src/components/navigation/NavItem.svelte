@@ -75,7 +75,7 @@
     margin: 0;
     padding: 0 var(--space-2) 0 0.375rem;
     border: none;
-    border-radius: var(--nav-radius, var(--radius-control));
+    border-radius: var(--nav-radius, var(--radius-row));
     corner-shape: var(--corner-capsule);
     background: none;
     color: var(--material-text, var(--text-default));
@@ -200,6 +200,14 @@
     font-weight: var(--weight-semibold);
     font-variant-numeric: tabular-nums;
     --rond: var(--rond-data);
+  }
+  .item:active .count:not(.count--danger) {
+    color: var(--material-text, var(--text-default));
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .item:hover .count:not(.count--danger) {
+      color: var(--material-text, var(--text-default));
+    }
   }
   .count--danger {
     background: var(--red-solid);

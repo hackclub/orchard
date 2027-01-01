@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { createRawSnippet, type Component } from 'svelte';
 import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
+import { parseRules } from './css';
 import {
   Disclosure,
   HoverActions,
@@ -57,10 +58,13 @@ describe('lists', () => {
     expect(out).not.toMatch(/\stitle=/);
   });
 
-  it('runs the separator edge to edge', () => {
+  it('starts the separator at the text and never hides it', () => {
     const css = style('ListRow');
-    expect(css).toMatch(/\.row::before \{[^}]*inset-inline: var\(--row-line, 0px\)/);
-    expect(css).toMatch(/\.row::before \{[^}]*height: 1px;/);
+    expect(css).toMatch(/\.content::before \{[^}]*inset-inline: 0;/);
+    expect(css).toMatch(/\.content::before \{[^}]*height: 1px;/);
+    const lines = parseRules(css).filter(({ selector }) => selector.includes('::before'));
+    expect(lines.length).toBeGreaterThan(0);
+    for (const { selector } of lines) expect(selector).not.toMatch(/hover|selected|focus/);
   });
 
   it('keeps names, headings and actions readable', () => {

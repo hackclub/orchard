@@ -226,10 +226,25 @@
     display: inline-flex;
     align-items: center;
     gap: var(--gap-related);
+    min-width: 0;
+  }
+  .reading > span:not(.chart) {
+    min-width: 0;
+    overflow-x: clip;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-box: trim-both cap alphabetic;
+    padding-block: 0.3em;
+    margin-block: -0.3em;
+  }
+  .reading:has(> span:not(.chart)) + .meta {
+    flex-shrink: 0;
   }
   .chart {
     display: block;
+    flex: 0 1 3.5rem;
     width: 3.5rem;
+    min-width: 1.5rem;
     cursor: pointer;
     pointer-events: auto;
   }
@@ -238,7 +253,7 @@
     inset: 0;
     border-radius: inherit;
     corner-shape: inherit;
-    box-shadow: 0 0 0 1.5px currentColor;
+    background: color-mix(in oklab, currentColor 10%, transparent);
     opacity: 0;
     pointer-events: none;
   }

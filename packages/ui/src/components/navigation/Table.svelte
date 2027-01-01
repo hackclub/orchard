@@ -507,7 +507,7 @@
     --cell-x: 0.375rem;
   }
   .frame--inset {
-    border-radius: calc(var(--section-r, var(--radius-card)) * var(--corner-scale));
+    border-radius: calc(var(--section-r, var(--radius-data)) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-surface);
     box-shadow: var(--shadow-raised);
@@ -529,10 +529,7 @@
     letter-spacing: var(--track-table);
   }
   .tbl > :global([data-group-plate]) {
-    clip-path: inset(
-      0.125rem var(--hover-inset) round
-        calc((var(--section-r, var(--radius-card)) - var(--hover-inset)) * var(--corner-scale))
-    );
+    clip-path: inset(0.125rem var(--hover-inset) round var(--radius-row));
   }
   .space {
     display: block;
@@ -590,11 +587,10 @@
     content: '';
     position: absolute;
     top: 0;
-    left: 0;
-    right: 0;
+    left: var(--pad-x);
+    right: var(--pad-x);
     height: 1px;
     background: var(--border-default);
-    transition: opacity var(--fade-color) var(--curve-out);
     pointer-events: none;
   }
   .tbody--stale .td {
@@ -606,9 +602,7 @@
     position: absolute;
     inset: 0.125rem var(--hover-inset);
     z-index: -1;
-    border-radius: calc(
-      (var(--section-r, var(--radius-card)) - var(--hover-inset)) * var(--corner-scale)
-    );
+    border-radius: var(--radius-row);
     corner-shape: var(--corner);
     background: var(--nav-active-bg);
     opacity: 0;
@@ -624,7 +618,7 @@
     opacity: 1;
   }
   .frame--inset.frame--scroll .tr--head {
-    --_r: calc(var(--section-r, var(--radius-card)) * var(--corner-scale));
+    --_r: calc(var(--section-r, var(--radius-data)) * var(--corner-scale));
     border-radius: var(--_r) var(--_r) 0 0;
     corner-shape: var(--corner);
   }
@@ -632,19 +626,8 @@
     box-shadow: var(--mark-edge);
     opacity: 1;
   }
-  .tr--selected::before,
-  .tr--selected + .tr::before {
-    opacity: 0;
-  }
-  .tr--interactive:has(.hit:focus-visible)::before,
-  .tr--interactive:has(.hit:focus-visible) + .tr::before {
-    opacity: 0;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .tr--interactive:hover::before,
-    .tr--interactive:hover + .tr::before {
-      opacity: 0;
-    }
+  .tr--selected > .td:first-child {
+    font-weight: var(--weight-semibold);
   }
   .th,
   .td {
@@ -724,7 +707,7 @@
     margin: 0 -0.5rem;
     padding: 0 0.5rem;
     border: none;
-    border-radius: var(--radius-mark);
+    border-radius: var(--radius-row);
     corner-shape: var(--corner-capsule);
     background: none;
     color: inherit;
@@ -797,9 +780,7 @@
     z-index: 0;
     padding: 0;
     border: none;
-    border-radius: calc(
-      (var(--section-r, var(--radius-card)) - var(--hover-inset)) * var(--corner-scale)
-    );
+    border-radius: var(--radius-row);
     corner-shape: var(--corner);
     background: none;
     cursor: pointer;

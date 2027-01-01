@@ -17,12 +17,9 @@
     class: className = ''
   }: ProgressTrackProps = $props();
 
-  const HAIRLINE_FROM = 4;
-
   const clamp = (n: number) => (Number.isNaN(n) ? 0 : Math.min(1, Math.max(0, n)));
   const ratio = $derived(value == null ? null : clamp(value));
   const radius = $derived((size - thickness) / 2);
-  const outlined = $derived(thickness >= HAIRLINE_FROM);
   const marked = $derived(marker === undefined ? null : clamp(marker));
 
   let flash = $state<HTMLElement>();
@@ -56,13 +53,7 @@
     aria-hidden="true"
     data-motion={ratio === null ? 'progress' : undefined}
   >
-    {#if outlined}
-      <circle class="groove" cx={size / 2} cy={size / 2} r={radius} stroke-width={thickness} />
-      <circle class="edge" cx={size / 2} cy={size / 2} r={radius + thickness / 2 - 0.5} />
-      <circle class="edge" cx={size / 2} cy={size / 2} r={radius - thickness / 2 + 0.5} />
-    {:else}
-      <circle class="rail" cx={size / 2} cy={size / 2} r={radius} stroke-width={thickness} />
-    {/if}
+    <circle class="groove" cx={size / 2} cy={size / 2} r={radius} stroke-width={thickness} />
     <circle
       class="arc"
       class:arc--none={ratio === 0}
@@ -115,9 +106,16 @@
     inset: 0;
     overflow: hidden;
     border-radius: var(--radius-pill);
-    background: var(--progress-track);
-    box-shadow: inset 0 0 0 1px var(--progress-edge);
+    background: var(
+      --progress-well,
+      color-mix(in oklab, var(--tone) var(--progress-tint), transparent)
+    );
     isolation: isolate;
+  }
+  @media (forced-colors: active) {
+    .well {
+      border: 1px solid CanvasText;
+    }
   }
   .fill {
     position: absolute;
@@ -192,14 +190,10 @@
     fill: none;
   }
   .groove {
-    stroke: var(--progress-track);
-  }
-  .edge {
-    stroke: var(--progress-edge);
-    stroke-width: 1;
-  }
-  .rail {
-    stroke: var(--progress-edge);
+    stroke: var(
+      --progress-well,
+      color-mix(in oklab, var(--tone) var(--progress-tint), transparent)
+    );
   }
   .arc {
     stroke: var(--tone);

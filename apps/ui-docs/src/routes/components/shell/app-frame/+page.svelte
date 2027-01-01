@@ -13,7 +13,7 @@
   import { browser } from '$app/environment';
   import { page } from '$app/state';
   import { ComponentDoc, State, StateGrid } from '$lib';
-  import { Clock, LayoutGrid, Settings } from 'lucide-svelte';
+  import { Clock, LayoutGrid, Settings, Share } from 'lucide-svelte';
   import { cover } from '../../lists/art';
   import Stage from '../Stage.svelte';
 
@@ -81,7 +81,7 @@
     {#snippet actions()}<Button variant="primary">New project</Button>{/snippet}
     <div class="grid grid-cols-2 gap-4">
       {#each ['web', 'api', 'mail-worker', 'orders-primary', 'docs', 'nightly-report'] as name (name)}
-        <div class="h-32 rounded-card border border-edge bg-surface p-4 text-body">{name}</div>
+        <div class="h-32 rounded-card shadow-(--elev-1) bg-surface p-4 text-body">{name}</div>
       {/each}
     </div>
   </Page>
@@ -130,7 +130,11 @@
               ><Breadcrumbs
                 label="Bar example"
                 crumbs={[{ label: 'North Pier', href: '#pier' }, { label: 'Projects' }]}
-              />{#snippet actions()}<Button variant="ghost">Share</Button>{/snippet}</TopBar
+              />{#snippet actions()}<Button
+                  variant="ghost"
+                  icon={Share}
+                  label="Share"
+                />{/snippet}</TopBar
             >{/snippet}{@render body()}</AppFrame
         ></Stage
       >
@@ -152,10 +156,10 @@
     </State>
   </StateGrid>
 
-  {#snippet good()}<div class="w-full max-w-52 rounded-card border border-edge bg-app p-2">
+  {#snippet good()}<div class="w-full max-w-52 rounded-card shadow-(--elev-1) bg-app p-2">
       <NavItem label="Projects" icon={LayoutGrid} active />
     </div>{/snippet}
-  {#snippet bad()}<div class="w-full max-w-52 rounded-card border border-edge bg-app p-2">
+  {#snippet bad()}<div class="w-full max-w-52 rounded-card shadow-(--elev-1) bg-app p-2">
       <NavItem label="Projects" icon={LayoutGrid} active /><NavItem
         label="Projects in another window"
         icon={LayoutGrid}

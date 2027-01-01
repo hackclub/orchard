@@ -163,7 +163,7 @@
     position: relative;
     height: 8rem;
     margin-bottom: var(--gap-group);
-    border-bottom: 1px solid var(--border-strong);
+    border-bottom: 1px solid var(--border-default);
   }
   svg {
     position: absolute;
@@ -216,8 +216,7 @@
   .shape {
     display: block;
     corner-shape: var(--corner);
-    background: var(--bg-surface);
-    box-shadow: inset 0 0 0 1px var(--border-strong);
+    background: var(--neutral-solid);
   }
   .plain {
     corner-shape: round;

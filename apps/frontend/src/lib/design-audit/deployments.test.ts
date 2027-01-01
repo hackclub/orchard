@@ -69,7 +69,7 @@ const KEPT_RAW: Kept = {
 const KEPT: Record<string, Kept> = {
 	hexColors: {
 		'deployments/[id]/deployment-page.css': {
-			count: 7,
+			count: 6,
 			reason:
 				'the live deploy green (#22c55e, #15803d), which no library token matches, and a mixed white border that --on-solid renders one shade off'
 		}
@@ -80,7 +80,7 @@ const KEPT: Record<string, Kept> = {
 			reason: 'old names, most of which app.css now points at library tokens'
 		},
 		'deployments/[id]/deployment-page.css': {
-			count: 62,
+			count: 48,
 			reason: 'old names, most of which app.css now points at library tokens'
 		}
 	},

@@ -81,7 +81,11 @@
     box-shadow: 0 0 0 var(--gap) var(--bg-surface);
   }
   .more {
-    border-radius: 50%;
+    box-sizing: border-box;
+    width: auto;
+    min-width: var(--size);
+    padding-inline: var(--space-2);
+    border-radius: var(--radius-pill);
     background: var(--bg-active);
     color: var(--text-muted);
     font-size: max(var(--text-micro), calc(var(--size) * 0.4));

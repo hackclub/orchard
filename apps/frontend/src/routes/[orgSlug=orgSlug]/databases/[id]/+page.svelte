@@ -28,6 +28,7 @@
 		Switch,
 		Tabs,
 		SecretString,
+		SettingsColumns,
 		SettingsRail,
 		SettingsList,
 		Breadcrumbs,
@@ -1979,18 +1980,14 @@
 			</div>
 		{:else if activeTab === 'settings'}
 			<section class="db-panel">
-				<Grid align="start">
-					<GridCell span={3} md={12} sm={6}>
-						<SettingsRail
+				<SettingsColumns
+					>{#snippet rail()}<SettingsRail
 							groups={SETTINGS_RAIL}
 							activeId={settingsSection}
 							label="Database settings"
-						/>
-					</GridCell>
-					<GridCell span={7} md={12} sm={6}>
-						<div class="db-stack" inert>{@render settingsWaiting()}</div>
-					</GridCell>
-				</Grid>
+						/>{/snippet}
+					<div class="db-stack" inert>{@render settingsWaiting()}</div>
+				</SettingsColumns>
 			</section>
 		{:else if activeTab === 'backups'}
 			<section class="db-panel" inert>
@@ -2197,137 +2194,133 @@
 				</section>
 			{:else if activeTab === 'settings'}
 				<section in:swap class="db-panel">
-					<Grid align="start">
-						<GridCell span={3} md={12} sm={6}>
-							<SettingsRail
+					<SettingsColumns
+						>{#snippet rail()}<SettingsRail
 								groups={SETTINGS_RAIL}
 								activeId={settingsSection}
 								label="Database settings"
-							/>
-						</GridCell>
-						<GridCell span={7} md={12} sm={6}>
-							<div class="db-stack">
-								{#if settingsSection === 'general'}
-									{@render facts(database)}
-								{:else if settingsSection === 'resources'}
-									{#if database.mode === 'shared'}
-										<EmptyState
-											title="Resources need a dedicated database"
-											description="A shared database runs on capacity Orchard manages."
-										>
-											{#snippet icon()}<Icon icon={Cpu} />{/snippet}
-										</EmptyState>
-									{:else}
-										<ResourceLimits
-											entity={database}
-											bind:resourceCpuMilli
-											bind:resourceMemoryBytes
-											{orgDefaultCpuMilli}
-											{orgDefaultMemoryBytes}
-											{effectiveCpuLimit}
-											{effectiveMemLimit}
-											bind:resourcesDirty
-											{savingResources}
-											onSaveResources={saveResources}
-										/>
-										{#if database.mode === 'cnpg'}
-											<StorageCard
-												{database}
-												bind:value={storageSizeDraft}
-												bind:dirty={storageDirty}
-												saving={expandingStorage}
-												warning={storageWarning}
-												onExpand={expandStorage}
-											/>
-											<ReplicasCard
-												{database}
-												bind:replicas={scaleReplicas}
-												bind:replicasDirty
-												saving={savingReplicas}
-												onScale={scaleDatabase}
-											/>
-										{/if}
-									{/if}
-								{:else if settingsSection === 'protection'}
-									<ProtectionCard
-										{database}
-										onchanged={(next) => {
-											if (!database) return;
-											database.deletionProtection = next.deletionProtection;
-											database.ddlCheckpoints = next.ddlCheckpoints;
-											database.restoreTests = next.restoreTests;
-										}}
+							/>{/snippet}
+						<div class="db-stack">
+							{#if settingsSection === 'general'}
+								{@render facts(database)}
+							{:else if settingsSection === 'resources'}
+								{#if database.mode === 'shared'}
+									<EmptyState
+										title="Resources need a dedicated database"
+										description="A shared database runs on capacity Orchard manages."
+									>
+										{#snippet icon()}<Icon icon={Cpu} />{/snippet}
+									</EmptyState>
+								{:else}
+									<ResourceLimits
+										entity={database}
+										bind:resourceCpuMilli
+										bind:resourceMemoryBytes
+										{orgDefaultCpuMilli}
+										{orgDefaultMemoryBytes}
+										{effectiveCpuLimit}
+										{effectiveMemLimit}
+										bind:resourcesDirty
+										{savingResources}
+										onSaveResources={saveResources}
 									/>
-								{:else if settingsSection === 'availability'}
 									{#if database.mode === 'cnpg'}
-										<ReplicationCard {database} resourcesHref={hrefFor('settings', 'resources')} />
-									{:else}
-										<EmptyState title="High availability needs a dedicated database">
-											{#snippet icon()}<Icon icon={Copy} />{/snippet}
-										</EmptyState>
-									{/if}
-								{:else if settingsSection === 'pooler'}
-									{#if database.mode === 'cnpg'}
-										<PoolerCard
+										<StorageCard
 											{database}
-											onchanged={(p) => {
-												if (database) database.poolerEnabled = p.enabled;
-											}}
+											bind:value={storageSizeDraft}
+											bind:dirty={storageDirty}
+											saving={expandingStorage}
+											warning={storageWarning}
+											onExpand={expandStorage}
 										/>
-									{:else}
-										<EmptyState title="The pooler needs a dedicated database">
-											{#snippet icon()}<Icon icon={Waypoints} />{/snippet}
-										</EmptyState>
+										<ReplicasCard
+											{database}
+											bind:replicas={scaleReplicas}
+											bind:replicasDirty
+											saving={savingReplicas}
+											onScale={scaleDatabase}
+										/>
 									{/if}
-								{:else if settingsSection === 'users'}
-									{#if database.mode === 'cnpg'}
-										<UsersCard {database} />
-									{:else}
-										<EmptyState title="Users need a dedicated database">
-											{#snippet icon()}<Icon icon={UserRound} />{/snippet}
-										</EmptyState>
-									{/if}
-								{:else if settingsSection === 'parameters'}
-									<SettingsTab
-										{database}
-										paramSchema={PARAM_SCHEMA}
-										{settingsError}
-										{settingsLoaded}
-										{settingsSaving}
-										{settingsDirty}
-										{settingsAdvisories}
-										{settingsDrift}
-										onFetchSettings={() => {
-											settingsLoaded = false;
-											fetchSettings();
-										}}
-										onSaveSettings={saveSettings}
-										savedValues={settingsLoadedValues}
-										onDiscardSettings={fetchSettings}
-										{paramValue}
-										{setParam}
-									/>
-								{:else if settingsSection === 'extensions'}
-									<ExtensionsTab
-										{database}
-										{filteredExtensions}
-										{preloadedExts}
-										extensionsLoading={!extensionsLoaded && !extensionsError}
-										{extensionsError}
-										bind:extensionSearch
-										{busyExtension}
-										onFetchExtensions={fetchExtensions}
-										onInstallExtension={installExtension}
-										onUninstallExtension={uninstallExtension}
-									/>
-								{:else if settingsSection === 'network'}
-									{@render network(database)}
-								{:else if settingsSection === 'danger'}
-									{@render danger(database)}
 								{/if}
-							</div>
-						</GridCell>
-					</Grid>
+							{:else if settingsSection === 'protection'}
+								<ProtectionCard
+									{database}
+									onchanged={(next) => {
+										if (!database) return;
+										database.deletionProtection = next.deletionProtection;
+										database.ddlCheckpoints = next.ddlCheckpoints;
+										database.restoreTests = next.restoreTests;
+									}}
+								/>
+							{:else if settingsSection === 'availability'}
+								{#if database.mode === 'cnpg'}
+									<ReplicationCard {database} resourcesHref={hrefFor('settings', 'resources')} />
+								{:else}
+									<EmptyState title="High availability needs a dedicated database">
+										{#snippet icon()}<Icon icon={Copy} />{/snippet}
+									</EmptyState>
+								{/if}
+							{:else if settingsSection === 'pooler'}
+								{#if database.mode === 'cnpg'}
+									<PoolerCard
+										{database}
+										onchanged={(p) => {
+											if (database) database.poolerEnabled = p.enabled;
+										}}
+									/>
+								{:else}
+									<EmptyState title="The pooler needs a dedicated database">
+										{#snippet icon()}<Icon icon={Waypoints} />{/snippet}
+									</EmptyState>
+								{/if}
+							{:else if settingsSection === 'users'}
+								{#if database.mode === 'cnpg'}
+									<UsersCard {database} />
+								{:else}
+									<EmptyState title="Users need a dedicated database">
+										{#snippet icon()}<Icon icon={UserRound} />{/snippet}
+									</EmptyState>
+								{/if}
+							{:else if settingsSection === 'parameters'}
+								<SettingsTab
+									{database}
+									paramSchema={PARAM_SCHEMA}
+									{settingsError}
+									{settingsLoaded}
+									{settingsSaving}
+									{settingsDirty}
+									{settingsAdvisories}
+									{settingsDrift}
+									onFetchSettings={() => {
+										settingsLoaded = false;
+										fetchSettings();
+									}}
+									onSaveSettings={saveSettings}
+									savedValues={settingsLoadedValues}
+									onDiscardSettings={fetchSettings}
+									{paramValue}
+									{setParam}
+								/>
+							{:else if settingsSection === 'extensions'}
+								<ExtensionsTab
+									{database}
+									{filteredExtensions}
+									{preloadedExts}
+									extensionsLoading={!extensionsLoaded && !extensionsError}
+									{extensionsError}
+									bind:extensionSearch
+									{busyExtension}
+									onFetchExtensions={fetchExtensions}
+									onInstallExtension={installExtension}
+									onUninstallExtension={uninstallExtension}
+								/>
+							{:else if settingsSection === 'network'}
+								{@render network(database)}
+							{:else if settingsSection === 'danger'}
+								{@render danger(database)}
+							{/if}
+						</div>
+					</SettingsColumns>
 				</section>
 			{/if}
 		{/if}

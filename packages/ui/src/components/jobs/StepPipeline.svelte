@@ -127,7 +127,7 @@
     min-height: var(--row-list-lg);
     padding: var(--space-2) var(--card-pad);
     border: none;
-    border-radius: calc((var(--radius-card) - var(--inset-card)) * var(--corner-scale));
+    border-radius: calc(var(--radius-inner, var(--radius-card)) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-surface);
     box-shadow: var(--shadow-raised);
@@ -139,9 +139,11 @@
   button.card {
     cursor: pointer;
   }
+  button.card:active :is(.name, .summary, .type) {
+    color: var(--text-default);
+  }
   .step:is([data-phase='pending'], [data-phase='skipped']) .card {
     background: var(--bg-sunken);
-    box-shadow: inset 0 0 0 1px var(--border-default);
   }
   .step[data-phase='running'] .card {
     background: color-mix(in srgb, var(--job-live) 4%, var(--bg-surface));
@@ -222,5 +224,16 @@
   }
   .step:has(.detail) .wire {
     margin-top: var(--gap-related);
+  }
+  .step {
+    container-type: inline-size;
+  }
+  @container (width < 26rem) {
+    .summary {
+      display: none;
+    }
+    .end {
+      margin-left: auto;
+    }
   }
 </style>

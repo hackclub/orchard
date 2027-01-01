@@ -53,7 +53,15 @@ function anatomy(log: Locator) {
       material: [style(bar).backgroundColor, style(bar).backdropFilter],
       heights: [...new Set(controls.map((el) => el.getBoundingClientRect().height))],
       tops: [...new Set(controls.map((el) => at(el).y))],
-      radii: [...new Set(controls.map((el) => style(el).borderTopLeftRadius))],
+      radii: [
+        ...new Set(
+          controls.map((el) => {
+            const half = el.getBoundingClientRect().height / 2;
+            const corner = style(el).borderTopLeftRadius;
+            return Math.min(half, parseFloat(corner) * (corner.endsWith('%') ? half / 50 : 1));
+          })
+        )
+      ],
       right,
       time: at(row.querySelector('.time')!).x,
       level: [at(row.querySelector('.level')!).x, at(row.querySelector('.badge')!).width],
@@ -76,7 +84,7 @@ test(
     );
     expect(first.heights).toEqual([28]);
     expect(first.tops).toEqual([12]);
-    expect(first.radii).toHaveLength(1);
+    expect(first.radii).toEqual([14]);
     expect(first.bar.height).toBe(52);
     for (const [i, other] of others.entries()) expect(other, FAMILY[i + 1]).toEqual(first);
     await info.attach('logs', {

@@ -96,6 +96,7 @@
     position: fixed;
     inset: auto;
     z-index: var(--z-tooltip);
+    width: max-content;
     max-width: min(18rem, calc(100vw - var(--space-4)));
     margin: 0;
     padding: var(--space-1) var(--space-2);

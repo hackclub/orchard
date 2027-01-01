@@ -103,27 +103,23 @@
     display: flex;
     min-width: 0;
     overflow: clip;
-    border-radius: var(--radius-control-lg);
+    border-radius: var(--radius-field);
     corner-shape: var(--corner-capsule);
     background: var(--console-bg);
-    box-shadow: inset 0 0 0 1px var(--console-edge);
+    box-shadow: inset 0 0 0 1px var(--control-edge);
     font-family: var(--font-mono);
     font-size: var(--text-footnote);
     line-height: var(--lh-body);
     transition: box-shadow var(--fade-color) var(--curve-out);
   }
-  .editor:has(.input:focus-visible) {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
-    box-shadow: inset 0 0 0 1px var(--border-strong);
-  }
   .editor--error,
   .editor:has(.input[aria-invalid='true']) {
     box-shadow: inset 0 0 0 1px var(--status-error);
   }
-  .editor--error:has(.input:focus-visible),
-  .editor:has(.input[aria-invalid='true']:focus-visible) {
-    box-shadow: inset 0 0 0 2px var(--status-error);
+  .editor:has(.input:focus-visible):is(.editor, .editor--error) {
+    box-shadow: none;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: 0;
   }
   .numbers {
     flex-shrink: 0;

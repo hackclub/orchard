@@ -23,8 +23,6 @@
     Field,
     FieldGrid,
     GitHostMark,
-    Grid,
-    GridCell,
     IconButton,
     Input,
     Kbd,
@@ -34,11 +32,12 @@
     MenuItem,
     MenuSeparator,
     RelativeTime,
-    PageHeader,
+    ResourceHeader,
     PageLayout,
     SegmentedControl,
     SettingRow,
     SettingsList,
+    SettingsColumns,
     SettingsRail,
     Skeleton,
     Swap,
@@ -1859,22 +1858,22 @@
   <PageLayout>
     {#snippet header()}
       <Breadcrumbs crumbs={[{ label: 'Home', href: '/screens/your-apps' }, { label: 'Account' }]} />
-      <PageHeader title={fullName} collapse={false}>
-        {#snippet icon()}
+      <ResourceHeader title={fullName}>
+        {#snippet leading()}
           <AvatarEdit
             label="Change profile photo"
-            size={32}
+            size={48}
             removable={!!photo}
             onchange={changePhoto}
             onremove={removePhoto}
           >
-            <Avatar user={{ name: fullName, imageUrl: photo }} alt={fullName} size={32} />
+            <Avatar user={{ name: fullName, imageUrl: photo }} alt={fullName} size={48} />
           </AvatarEdit>
         {/snippet}
         {#snippet actions()}
           <Button icon={Pencil} aria-label="Edit profile" onclick={editProfile}>Edit</Button>
         {/snippet}
-        {#snippet meta()}
+        {#snippet facts()}
           <div class="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
             <span>{profile.username}</span>
             <span class="inline-flex max-w-full min-w-0 items-center gap-1">
@@ -1918,31 +1917,32 @@
             {/if}
           </div>
         {/snippet}
-      </PageHeader>
+      </ResourceHeader>
     {/snippet}
 
-    <Grid align="start">
-      <GridCell span={3} sm={6}>
-        <SettingsRail {groups} activeId={tab} label="Account settings sections" onselect={select} />
-      </GridCell>
-      <GridCell span={7} md={9} sm={6}>
-        {#if view === 'error'}
-          <EmptyState
-            kind="error"
-            title={TABS[tab].failed}
-            description="Try again. If it keeps failing, tell whoever runs your Orchard."
-            onretry={retry}
-          />
-        {:else if view === 'loading'}
-          <div role="status" aria-label="Loading {TABS[tab].title}">
-            <Skeleton class="flex flex-col gap-4">{@render section()}</Skeleton>
-          </div>
-        {:else}
-          {@render section()}
-        {/if}
-        <p class="text-center text-footnote text-muted tabular-nums">1.97.0</p>
-      </GridCell>
-    </Grid>
+    <SettingsColumns
+      >{#snippet rail()}<SettingsRail
+          {groups}
+          activeId={tab}
+          label="Account settings sections"
+          onselect={select}
+        />{/snippet}
+      {#if view === 'error'}
+        <EmptyState
+          kind="error"
+          title={TABS[tab].failed}
+          description="Try again. If it keeps failing, tell whoever runs your Orchard."
+          onretry={retry}
+        />
+      {:else if view === 'loading'}
+        <div role="status" aria-label="Loading {TABS[tab].title}">
+          <Skeleton class="flex flex-col gap-4">{@render section()}</Skeleton>
+        </div>
+      {:else}
+        {@render section()}
+      {/if}
+      <p class="text-center text-footnote text-muted tabular-nums">1.97.0</p>
+    </SettingsColumns>
   </PageLayout>
 </Shell>
 

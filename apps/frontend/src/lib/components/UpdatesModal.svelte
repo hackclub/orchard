@@ -81,8 +81,10 @@
 		<div class="sheet">
 			<div class="sheet-hero">
 				<AsciiVine class="sheet-vine" seed={23} band={[0.25, 0.7]} />
-				<img src="/logo/logoiconcolor.svg" alt="" class="sheet-mark logo-light" />
-				<img src="/logo/logoicondm.svg" alt="" class="sheet-mark logo-dark" />
+				<div class="sheet-mark">
+					<img src="/logo/logoiconcolor.svg" alt="" class="logo-light" />
+					<img src="/logo/logoicondm.svg" alt="" class="logo-dark" />
+				</div>
 			</div>
 
 			<div class="sheet-head">
@@ -143,10 +145,15 @@
 		left: 50%;
 		width: 2.75rem;
 		height: 2.75rem;
-		border-radius: calc(var(--radius-tile) * var(--corner-scale));
-		corner-shape: var(--corner);
-		box-shadow: var(--elev-2);
+		filter: drop-shadow(0 1px 6px rgb(0 0 0 / 0.16));
 		transform: translate(-50%, -50%);
+	}
+	.sheet-mark img {
+		width: 100%;
+		height: 100%;
+		border-radius: calc(var(--radius-tile) * var(--corner-scale));
+		mask: var(--squircle);
+		corner-shape: var(--corner);
 	}
 
 	.sheet-head {
@@ -168,7 +175,7 @@
 		padding: 0 var(--control-pad-sm);
 		border-radius: var(--radius-control);
 		corner-shape: var(--corner-capsule);
-		background: var(--accent);
+		background: var(--accent-solid);
 		color: var(--text-on-accent);
 		font-size: var(--text-micro);
 		font-weight: var(--weight-semibold);
@@ -218,6 +225,7 @@
 		width: 1.75rem;
 		height: 1.75rem;
 		border-radius: calc(var(--radius-tile) * var(--corner-scale));
+		mask: var(--squircle);
 		corner-shape: var(--corner);
 		background: var(--accent-subtle);
 		color: var(--accent);

@@ -39,16 +39,18 @@
   }
   .head {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: var(--gap-row);
+    gap: var(--space-2) var(--gap-row);
     min-width: 0;
     min-height: var(--control-sm);
   }
   .title {
     display: flex;
-    flex: 0 1 auto;
+    flex: 1 1 6rem;
     align-items: baseline;
     min-width: 0;
+    max-width: max-content;
     margin: 0;
     white-space: nowrap;
     color: var(--text-default);
@@ -70,7 +72,8 @@
     --rond: var(--rond-data);
   }
   .detail {
-    flex: 0 100 auto;
+    flex: 1 1 6rem;
+    max-width: max-content;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;

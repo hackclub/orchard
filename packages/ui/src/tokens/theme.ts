@@ -5,7 +5,6 @@ import { materialVars } from './materials';
 import { generateScales } from './scales';
 import {
   DEFAULT_ACCENT,
-  DEFAULT_PRESET_ID,
   hueToAngle,
   presetById,
   radiusFor,
@@ -30,11 +29,11 @@ export type UiThemeOverrides = {
   fonts?: Partial<UiTheme['fonts']>;
 };
 
-const base = presetById(DEFAULT_PRESET_ID)!.spec;
+const base = presetById('orchard')!.spec;
 
 export const DEFAULT_THEME: UiTheme = {
   accent: { ...DEFAULT_ACCENT },
-  tint: 1,
+  tint: 0,
   radiusScale: 1,
   fonts: {
     sans: "'Allo', 'Allo Fallback', ui-sans-serif, system-ui, sans-serif",
@@ -54,7 +53,10 @@ const RADII = {
   'tile-sm': tileRadius(TILE.sm) / 16,
   'tile-md': tileRadius(TILE.md) / 16,
   'tile-lg': tileRadius(TILE.lg) / 16,
-  strip: sized(46),
+  strip: CORNER.card / 16,
+  data: CORNER.data / 16,
+  field: CORNER.field / 16,
+  row: CORNER.row / 16,
   'switch-sm': sized(28),
   switch: sized(36),
   'switch-lg': sized(44),
@@ -62,17 +64,18 @@ const RADII = {
   panel: CORNER.panel / 16,
   sheet: CORNER.sheet / 16,
   floor: CORNER.floor / 16,
-  xs: 0.5,
-  sm: 0.75,
-  md: 1.125,
-  lg: 1.375,
-  xl: 1.5,
-  '2xl': 1.75
+  xs: 0.25,
+  sm: 0.375,
+  md: 0.5,
+  lg: 0.625,
+  xl: 0.75,
+  '2xl': 1.25
 };
 
 const RADIUS_CAPS: Record<string, number> = {
   check: 0.35,
-  floor: 0.5
+  floor: 0.5,
+  row: 0.5
 };
 
 const radiusVars = (): Record<string, string> =>
