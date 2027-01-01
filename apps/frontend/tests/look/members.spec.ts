@@ -173,4 +173,21 @@ for (const width of [768, 900, 1024, 1180])
 		for (const shown of ['Kai Nakamura', 'kai@example.test', 'new-hire@example.test'])
 			expect(texts).toContain(shown);
 		expect(labels.filter(({ cut }) => cut > 0)).toEqual([]);
+		expect(
+			await tables.locator('.td:last-child button').filter({ visible: true }).count()
+		).toBeGreaterThan(2);
+		const spilled = await tables.evaluateAll((all) =>
+			all.flatMap((table) =>
+				[...table.querySelectorAll<HTMLElement>('.td:last-child')]
+					.filter((cell) => cell.checkVisibility())
+					.flatMap((cell) => {
+						const edge = cell.getBoundingClientRect().left;
+						return [...cell.querySelectorAll('button')]
+							.map((button) => ({ button, box: button.getBoundingClientRect() }))
+							.filter(({ box }) => box.width > 0 && (box.left < edge || box.width < box.height))
+							.map(({ button, box }) => `${button.ariaLabel} ${edge - box.left} ${box.width}`);
+					})
+			)
+		);
+		expect(spilled).toEqual([]);
 	});

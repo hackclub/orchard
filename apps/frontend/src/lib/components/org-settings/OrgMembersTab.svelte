@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import {
 		Ban,
 		ChevronsUpDown,
@@ -240,7 +241,7 @@
 		},
 		{
 			id: 'actions',
-			width: stepAt('60rem', canUnlink ? '4rem' : '2.25rem', '11rem'),
+			width: stepAt('60rem', canUnlink ? '5.25rem' : '3.25rem', '11rem'),
 			align: 'end'
 		}
 	]);
@@ -248,7 +249,7 @@
 	const inviteColumns: TableColumn<Invitation>[] = [
 		{ id: 'member', width: 'minmax(0, 1fr)' },
 		{ id: 'role', width: stepAt('40rem', '6rem', '10rem'), from: 'sm' },
-		{ id: 'actions', width: '4rem', align: 'end' }
+		{ id: 'actions', width: '5.25rem', align: 'end' }
 	];
 
 	let search = $state('');
@@ -486,6 +487,8 @@
 					<span class="quiet">{formatRole(memberRole(member))}</span>
 				{/if}
 			{:else if canDisable && mayDisable(member)}
+				{@const off = member.status === 'disabled'}
+				{@const act = off ? 'Turn on access' : 'Turn off access'}
 				{#if canInvite && member.user.homeOrganizationId && member.user.linkedAccount}
 					<Button
 						variant="ghost"
@@ -496,21 +499,21 @@
 						onclick={() => unlink(member)}
 					/>
 				{/if}
-				<Button
-					variant="ghost"
-					size="sm"
-					icon={member.status === 'disabled' ? UserCheck : Ban}
-					label="{member.status === 'disabled' ? 'Turn on' : 'Turn off'} access for {memberName(
-						member
-					) || member.user.email}"
-					loading={removingMemberId === member.id}
-					disabled={removingMemberId !== null}
-					onclick={() => onRemoveMember(member.id)}
-				>
-					<span class="word"
-						>{member.status === 'disabled' ? 'Turn on access' : 'Turn off access'}</span
-					>
-				</Button>
+				{#snippet words()}{act}{/snippet}
+				{#snippet toggle(children?: Snippet)}
+					<Button
+						variant="ghost"
+						size="sm"
+						icon={off ? UserCheck : Ban}
+						label="{act} for {memberName(member) || member.user.email}"
+						loading={removingMemberId === member.id}
+						disabled={removingMemberId !== null}
+						onclick={() => onRemoveMember(member.id)}
+						{children}
+					/>
+				{/snippet}
+				<span class="worded">{@render toggle(words)}</span>
+				<span class="bare">{@render toggle()}</span>
 			{/if}
 		{/snippet}
 	</Table>
@@ -613,9 +616,16 @@
 		display: flex;
 		margin-inline-start: calc(var(--space-2) * -1);
 	}
+	.bare {
+		display: none;
+		margin-inline-end: calc((1rem - var(--control-sm)) / 2);
+	}
 	@container (width < 60rem) {
-		.word {
+		.worded {
 			display: none;
+		}
+		.bare {
+			display: flex;
 		}
 	}
 	.icons {
