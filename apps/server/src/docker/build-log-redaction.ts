@@ -66,3 +66,12 @@ export function maskSecretValues(text: string, values: readonly string[] | undef
   }
   return out;
 }
+
+export function buildFailureReason(
+  error: unknown,
+  redact: (message: string) => string = sanitizeBuildLogMessage
+): string {
+  const message = (error as { message?: unknown } | null)?.message ?? error;
+  const text = typeof message === 'string' ? redact(message).trim() : '';
+  return text || 'The build failed without an error message. Check the build log.';
+}

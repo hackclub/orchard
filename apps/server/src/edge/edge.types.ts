@@ -4,6 +4,7 @@ export type LockMode = 'off' | 'observe' | 'enforce';
 export type RateLimitTier = 'off' | 'standard' | 'strict';
 export type GateAdapterId = 'haproxy' | 'traefik' | 'none';
 export type EdgeProvider = 'direct' | 'cloudflare' | 'vercel';
+export type EdgeMovePhase = 'preparing' | 'ready' | 'draining';
 export type EdgeOrigin = 'orchard' | 'vercel' | 'other' | 'unknown';
 
 export const LOCK_MODES: readonly LockMode[] = ['off', 'observe', 'enforce'];
@@ -30,6 +31,25 @@ export interface EdgeProbe {
   via: string | null;
   ms: number | null;
   error: string | null;
+}
+
+export interface EdgeMoveRecord {
+  type: string;
+  name: string;
+  value: string;
+  proxied: boolean | null;
+}
+
+export interface EdgeMove {
+  from: EdgeProvider;
+  phase: EdgeMovePhase;
+  issue: string | null;
+  canSkip: boolean;
+  setupRecords: EdgeMoveRecord[];
+  records: EdgeMoveRecord[];
+  where: EdgeRecordHint['where'];
+  drainUntil: string | null;
+  unlocked: boolean;
 }
 
 export interface EdgeDomain {
@@ -62,6 +82,7 @@ export interface EdgeDomain {
   } | null;
   probe: EdgeProbe | null;
   records: { toCloudflare: EdgeRecordHint | null; toDirect: EdgeRecordHint | null };
+  move: EdgeMove | null;
 }
 
 export interface EdgePresets {

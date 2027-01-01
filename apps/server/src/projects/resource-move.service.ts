@@ -681,11 +681,15 @@ export class ResourceMoveService {
       });
     }
 
-    const sizing = await this.quotas.resolvePodResources(destProject.id, {
-      cpuRequestMilli: deployment.cpuRequestMilli,
-      memoryRequestBytes:
-        deployment.memoryRequestBytes != null ? Number(deployment.memoryRequestBytes) : null
-    });
+    const sizing = await this.quotas.resolvePodResources(
+      destProject.id,
+      {
+        cpuRequestMilli: deployment.cpuRequestMilli,
+        memoryRequestBytes:
+          deployment.memoryRequestBytes != null ? Number(deployment.memoryRequestBytes) : null
+      },
+      deployment.image
+    );
     const replicas = deployment.stopped ? 0 : Math.max(1, deployment.replicas ?? 1);
     const quota = await this.checkDestinationQuota(
       deployment.project,
@@ -973,11 +977,15 @@ export class ResourceMoveService {
       const placementOverride = this.nodes.toPlacementOverride(
         deployment.placementOverride ?? null
       );
-      const podResources = await this.quotas.podSizing(destProject.id, {
-        cpuRequestMilli: deployment.cpuRequestMilli,
-        memoryRequestBytes:
-          deployment.memoryRequestBytes != null ? Number(deployment.memoryRequestBytes) : null
-      });
+      const podResources = await this.quotas.podSizing(
+        destProject.id,
+        {
+          cpuRequestMilli: deployment.cpuRequestMilli,
+          memoryRequestBytes:
+            deployment.memoryRequestBytes != null ? Number(deployment.memoryRequestBytes) : null
+        },
+        deployment.image
+      );
       const healthCheck = await this.deployments.loadHealthCheckOptions(deployment.id);
       const startArgs = await this.deployments.loadStartArgs(deployment.id);
       const imagePullSecrets = await this.registryCredentials.pullSecretsFor(
@@ -1163,9 +1171,10 @@ export class ResourceMoveService {
       );
 
       for (const name of new Set(deployment.ingresses.map((i) => i.name))) {
-        await attempt(`deleting ingress ${srcNs}/${name}`, () =>
-          this.k8sNetwork.deleteIngress(srcNs, name)
-        );
+        await attempt(`deleting ingress ${srcNs}/${name}`, async () => {
+          await this.k8sNetwork.deleteIngress(srcNs, name);
+          await this.ingress.clearFailedSync(srcNs, name);
+        });
       }
       if (ingressPlan.some((row) => row.tlsSecretName)) {
         void attempt('copying wildcard certificates', () =>
@@ -2994,6 +3003,7 @@ export class ResourceMoveService {
       await this.withRetries(async () => {
         if (siblingRows.length === 0) {
           await this.k8sNetwork.deleteIngress(srcNs, ing.name);
+          await this.ingress.clearFailedSync(srcNs, ing.name);
           return;
         }
         await this.ingress.recreateIngressesInNamespace(

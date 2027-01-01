@@ -66,8 +66,15 @@ export interface CustomHostname {
   id: string;
   hostname: string;
   status: string;
-  ssl?: { status?: string };
+  ssl?: { status?: string; validation_records?: { txt_name?: string; txt_value?: string }[] };
+  ownership_verification?: { type?: string; name?: string; value?: string };
   verification_errors?: string[];
+}
+
+export interface CertPack {
+  id: string;
+  status: string;
+  hosts?: string[];
 }
 
 function sleep(ms: number) {
@@ -115,7 +122,8 @@ export class CloudflareEdge {
         return {
           type: String(hit.type),
           content: String(hit.content),
-          proxied: Boolean(hit.proxied)
+          proxied: Boolean(hit.proxied),
+          ttl: Number(hit.ttl) || undefined
         };
       }
     }
@@ -341,10 +349,70 @@ export class CloudflareEdge {
     return (found ?? []).find((h) => normalizeHost(h.hostname) === normalizeHost(host)) ?? null;
   }
 
-  async createCustomHostname(host: string): Promise<CustomHostname> {
+  async customHostname(id: string): Promise<CustomHostname> {
+    return this.client.must<CustomHostname>(
+      'GET',
+      `${this.client.zonePath()}/custom_hostnames/${id}`
+    );
+  }
+
+  async orderCertPack(host: string, zoneName: string): Promise<CertPack> {
+    return this.client.must<CertPack>(
+      'POST',
+      `${this.client.zonePath()}/ssl/certificate_packs/order`,
+      {
+        type: 'advanced',
+        hosts: [normalizeHost(zoneName), normalizeHost(host)],
+        validation_method: 'txt',
+        validity_days: 90,
+        certificate_authority: 'google'
+      }
+    );
+  }
+
+  async certPack(id: string): Promise<CertPack> {
+    return this.client.must<CertPack>(
+      'GET',
+      `${this.client.zonePath()}/ssl/certificate_packs/${id}`
+    );
+  }
+
+  async hasOtherCert(host: string, exceptId: string): Promise<boolean> {
+    const name = normalizeHost(host);
+    for (let page = 1; page <= 20; page++) {
+      const packs =
+        (await this.client.must<CertPack[]>(
+          'GET',
+          `${this.client.zonePath()}/ssl/certificate_packs?status=all&per_page=50&page=${page}`
+        )) ?? [];
+      const hit = packs.some(
+        (p) =>
+          p.id !== exceptId &&
+          p.status === 'active' &&
+          (p.hosts ?? []).some((h) => normalizeHost(h) === name)
+      );
+      if (hit) return true;
+      if (packs.length < 50) return false;
+    }
+    return false;
+  }
+
+  async deleteCertPack(id: string): Promise<void> {
+    const r = await this.client.call(
+      'DELETE',
+      `${this.client.zonePath()}/ssl/certificate_packs/${id}`
+    );
+    if (r.status === 404 || r.ok) return;
+    throw new CloudflareApiError(r.status, r.errors.map((e) => e.message).join('; '));
+  }
+
+  async createCustomHostname(
+    host: string,
+    method: 'http' | 'txt' = 'http'
+  ): Promise<CustomHostname> {
     return this.client.must<CustomHostname>('POST', `${this.client.zonePath()}/custom_hostnames`, {
       hostname: normalizeHost(host),
-      ssl: { method: 'http', type: 'dv', settings: { min_tls_version: '1.2' } }
+      ssl: { method, type: 'dv', settings: { min_tls_version: '1.2' } }
     });
   }
 

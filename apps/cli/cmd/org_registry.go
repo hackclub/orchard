@@ -15,9 +15,9 @@ import (
 func orgRegistryCmd() *cobra.Command {
 	c := &cobra.Command{
 		Use:     "registry",
-		Aliases: []string{"registries", "pull-secret"},
+		Aliases: []string{"registries", "registry-credential", "registry-credentials", "pull-secret"},
 		Short:   "Manage default registry credentials for the scoped organization",
-		Long: "Default Docker logins inherited by every project for builds, apps and jobs. " +
+		Long: "Default Docker logins inherited by every project, including new ones, for builds, apps and jobs. " +
 			"Project credentials override these defaults; build environment credentials override both. " +
 			"Requires organization owner or admin access. Tokens are never returned.",
 	}
@@ -141,7 +141,7 @@ func orgRegistryRemoveCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("removed registry credential %s", args[0])
-			return nil
+			return emitDeleted(args[0])
 		},
 	}
 }

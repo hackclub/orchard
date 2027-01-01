@@ -290,6 +290,7 @@
 		'source',
 		'resources',
 		'storage',
+		'notes',
 		'health',
 		'behavior',
 		'notifications',
@@ -2721,8 +2722,11 @@
 		terminalTabs = storedTabs ? storedTabs.tabs.map((t) => ({ ...t })) : [];
 		activeConsoleTab = storedTabs ? storedTabs.active : 'logs';
 		terminalCounter = storedTabs?.counter ?? 0;
+	});
 
-		if ($tailscaleEnabled) tailscale.checkStatus();
+	$effect(() => {
+		if (!deploymentId || !$tailscaleEnabled) return;
+		void tailscale.checkStatus();
 	});
 
 	$effect(() => {

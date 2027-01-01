@@ -8,7 +8,8 @@ function service() {
   (svc as any).prisma = {
     ingress: { findFirst: async () => null },
     organization: { findUnique: async () => null },
-    statusPage: { findUnique: async () => null }
+    statusPage: { findUnique: async () => null },
+    k8sObject: { findMany: async () => [] }
   };
   (svc as any).instanceSettings = { isCustomDomainVerificationRequired: async () => false };
   return svc;

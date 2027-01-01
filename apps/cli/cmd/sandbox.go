@@ -245,15 +245,10 @@ func sandboxCreateCmd() *cobra.Command {
 				return sandboxIdentityError(err)
 			}
 			output.Successf("created sandbox %s (%s)", pick(raw, "name"), str(raw["id"]))
-			if fmtFlag() == output.FormatJSON {
-				if err := output.JSON(raw); err != nil {
-					return err
-				}
-			}
 			if *wait && str(raw["id"]) != "" {
-				return runWait(cmd.Context(), cl, sandboxWaitSpec(str(raw["id"]), "running"), *timeout)
+				return waitAndEmitStatus(cmd.Context(), cl, raw, sandboxWaitSpec(str(raw["id"]), "running"), *timeout)
 			}
-			return nil
+			return emitJSON(raw)
 		},
 	}
 	c.Flags().StringVar(&repo, "repo", "", "git repository URL to clone into the sandbox")
@@ -411,7 +406,7 @@ func sandboxUpdateCmd() *cobra.Command {
 			}
 			output.Successf("updated sandbox %s", pick(raw, "name"))
 			if fmtFlag() == output.FormatJSON {
-				return output.JSON(raw)
+				return output.JSON(withID(raw, str(sb["id"])))
 			}
 			return nil
 		},
@@ -558,7 +553,7 @@ func sandboxRepoAddCmd() *cobra.Command {
 				return sandboxFeatureError(err)
 			}
 			output.Successf("cloning %s in the background (see ~/.clone.log in the sandbox)", pick(raw, "name"))
-			return nil
+			return emitChange(str(sb["id"]), raw)
 		},
 	}
 }
@@ -596,7 +591,7 @@ func sandboxRepoIconCmd() *cobra.Command {
 				return sandboxFeatureError(err)
 			}
 			if fmtFlag() == output.FormatJSON {
-				return output.JSON(raw)
+				return output.JSON(withID(raw, str(sb["id"])))
 			}
 			if raw["icon"] == nil {
 				output.Successf("cleared the icon of %s", pick(raw, "name"))
@@ -636,7 +631,7 @@ func sandboxConversationsCmd() *cobra.Command {
 					return sandboxFeatureError(err)
 				}
 				output.Successf("created conversation %s (%s)", pick(raw, "title"), str(raw["id"]))
-				return nil
+				return emitJSON(raw)
 			}
 			if rename != "" {
 				parts := strings.SplitN(rename, "=", 2)
@@ -648,7 +643,7 @@ func sandboxConversationsCmd() *cobra.Command {
 					return sandboxFeatureError(err)
 				}
 				output.Successf("renamed conversation to %s", pick(raw, "title"))
-				return nil
+				return emitJSON(withID(raw, parts[0]))
 			}
 			if remove != "" {
 				var raw map[string]any
@@ -656,7 +651,7 @@ func sandboxConversationsCmd() *cobra.Command {
 					return sandboxFeatureError(err)
 				}
 				output.Successf("deleted conversation %s", remove)
-				return nil
+				return emitDeleted(remove)
 			}
 			if history != "" {
 				var raw map[string]any
@@ -713,9 +708,9 @@ func sandboxStartCmd() *cobra.Command {
 			}
 			output.Successf("starting sandbox %s", pick(sb, "name"))
 			if *wait {
-				return runWait(cmd.Context(), cl, sandboxWaitSpec(id, "running"), *timeout)
+				return waitAndEmitStatus(cmd.Context(), cl, map[string]any{"id": id}, sandboxWaitSpec(id, "running"), *timeout)
 			}
-			return nil
+			return emitWithStatus(cmd.Context(), cl, sandboxPath(id), id, nil)
 		},
 	}
 	wait, timeout = addWaitFlags(c)
@@ -744,9 +739,9 @@ func sandboxStopCmd() *cobra.Command {
 			}
 			output.Successf("stopping sandbox %s", pick(sb, "name"))
 			if *wait {
-				return runWait(cmd.Context(), cl, sandboxWaitSpec(id, "stopped"), *timeout)
+				return waitAndEmitStatus(cmd.Context(), cl, map[string]any{"id": id}, sandboxWaitSpec(id, "stopped"), *timeout)
 			}
-			return nil
+			return emitWithStatus(cmd.Context(), cl, sandboxPath(id), id, nil)
 		},
 	}
 	wait, timeout = addWaitFlags(c)
@@ -776,7 +771,7 @@ func sandboxRetryCmd() *cobra.Command {
 				return err
 			}
 			if fmtFlag() == output.FormatJSON {
-				return output.JSON(map[string]any{"retried": res.Retried})
+				return output.JSON(map[string]any{"id": str(sb["id"]), "retried": res.Retried})
 			}
 			if res.Retried == 0 {
 				output.Successf("nothing to retry for sandbox %s", pick(sb, "name"))
@@ -810,7 +805,7 @@ func sandboxDeleteCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("deleted sandbox %s", pick(sb, "name"))
-			return nil
+			return emitDeleted(str(sb["id"]))
 		},
 	}
 }
@@ -1265,7 +1260,7 @@ func sandboxCredentialsSetCmd() *cobra.Command {
 				return sandboxFeatureError(err)
 			}
 			output.Successf("stored sandbox credentials")
-			return nil
+			return emitJSON(map[string]any{"configured": true})
 		},
 	}
 	c.Flags().StringVar(&claude, "claude", "", "claude code oauth token from `claude setup-token` (- reads stdin)")
@@ -1298,7 +1293,7 @@ func sandboxCredentialsClearCmd() *cobra.Command {
 				return sandboxFeatureError(err)
 			}
 			output.Successf("cleared sandbox credentials")
-			return nil
+			return emitJSON(map[string]any{"configured": false})
 		},
 	}
 	c.Flags().BoolVar(&claude, "claude", false, "clear the claude token")

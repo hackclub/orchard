@@ -16,6 +16,7 @@ import {
   lockHostnameClaims,
   normalizeHost
 } from '../instance-network/reserved-hosts';
+import { onHomeCluster, unmanagedHostHolders } from '../instance-network/unmanaged-ingresses';
 import { CERT_CLUSTER_ISSUER } from '../projects/projects.utils';
 import {
   MAX_COMPONENTS,
@@ -652,15 +653,17 @@ export class StatusPagesService {
     return this.prisma.$transaction(async (db) => {
       if (subdomain) {
         await lockHostnameClaims(db);
-        const [org, page, ingress] = await Promise.all([
+        const host = `${subdomain}.${this.baseDomain}`;
+        const [org, page, ingress, unmanaged] = await Promise.all([
           db.organization.findUnique({ where: { subdomain }, select: { id: true } }),
           db.statusPage.findUnique({ where: { subdomain }, select: { id: true } }),
           db.ingress.findFirst({
-            where: { host: { equals: `${subdomain}.${this.baseDomain}`, mode: 'insensitive' } },
+            where: { host: { equals: host, mode: 'insensitive' } },
             select: { id: true }
-          })
+          }),
+          unmanagedHostHolders(db, normalizeHost(host))
         ]);
-        if (org || ingress || (page && page.id !== exceptId)) {
+        if (org || ingress || unmanaged.some(onHomeCluster) || (page && page.id !== exceptId)) {
           throw new ConflictException('That subdomain is already in use');
         }
       }

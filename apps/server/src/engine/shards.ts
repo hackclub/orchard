@@ -24,6 +24,11 @@ import { EventConsumer, sanitizeEvent } from './consumers/event.consumer';
 import { ScanJobConsumer } from './consumers/scan-job.consumer';
 import { SCAN_LABEL } from '../security/trivy-job';
 import { HOME_CLUSTER } from '../kubernetes/cluster-registry.service';
+import {
+  UNMANAGED_INGRESS_KIND,
+  UNMANAGED_INGRESS_SELECTOR,
+  keepIngressHosts
+} from '../instance-network/unmanaged-ingresses';
 import { ClusterBinding, bindResource, namespaceName } from './cluster-binding';
 import { shardLease, shardName } from './clusters';
 
@@ -65,6 +70,7 @@ export const CORE_SHARD_NAMES = [
   'workloads',
   'batch',
   'net',
+  'hosts',
   'tenancy',
   'events',
   'scans',
@@ -401,6 +407,31 @@ export function buildEngineShards(
               } satisfies EngineResource
             ]
           : [])
+      ]
+    },
+    {
+      name: shardName(clusterId, 'hosts'),
+      lease: shardLease(clusterId, 'hosts'),
+      resources: [
+        {
+          kind: UNMANAGED_INGRESS_KIND,
+          apiVersion: 'networking.k8s.io/v1',
+          watchPath: '/apis/networking.k8s.io/v1/ingresses',
+          labelSelector: UNMANAGED_INGRESS_SELECTOR,
+          list: async (kc, opts) =>
+            toListResult(
+              await kc
+                .makeApiClient(k8s.NetworkingV1Api)
+                .listIngressForAllNamespaces(
+                  undefined,
+                  opts.continueToken,
+                  undefined,
+                  UNMANAGED_INGRESS_SELECTOR,
+                  opts.limit
+                )
+            ),
+          sanitize: (obj) => keepIngressHosts(obj)
+        }
       ]
     },
     {

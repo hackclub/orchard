@@ -4,6 +4,7 @@ import { LeaderElectionService } from '../events/leader-election.service';
 import { EdgeService } from './edge.service';
 
 export const EDGE_REFRESH_INTERVAL_MS = 10 * 60 * 1000;
+export const EDGE_SETTLING_INTERVAL_MS = 60 * 1000;
 export const EDGE_REFRESH_ON_LEAD_MS = 15 * 1000;
 
 @Injectable()
@@ -11,6 +12,8 @@ export class EdgeRefreshService implements OnModuleInit {
   private readonly logger = new Logger(EdgeRefreshService.name);
 
   private running = false;
+
+  private settling = false;
 
   constructor(
     private readonly edge: EdgeService,
@@ -36,6 +39,19 @@ export class EdgeRefreshService implements OnModuleInit {
       this.logger.warn(`edge detection failed: ${(e as Error).message}`);
     } finally {
       this.running = false;
+    }
+  }
+
+  @Interval(EDGE_SETTLING_INTERVAL_MS)
+  async settle(): Promise<void> {
+    if (!this.leader.isLeader() || this.settling) return;
+    this.settling = true;
+    try {
+      await this.edge.refreshSettling();
+    } catch (e) {
+      this.logger.warn(`edge settling check failed: ${(e as Error).message}`);
+    } finally {
+      this.settling = false;
     }
   }
 }

@@ -61,15 +61,25 @@ test('cloudflare is a hard no when Vercel is anywhere in the path', () => {
   }
 });
 
-test('vercel is a hard no when Cloudflare is in the path', () => {
+test('vercel is a hard no when Cloudflare fronts anything but Orchard', () => {
   for (const c of [
-    { path: 'cloudflare' as const, origin: 'orchard' as const, seenCloudflare: true },
+    { path: 'cloudflare' as const, origin: 'other' as const, seenCloudflare: true },
+    { path: 'cloudflare' as const, origin: 'unknown' as const, seenCloudflare: true },
+    { path: 'cloudflare' as const, origin: 'vercel' as const, seenCloudflare: true },
     { path: 'direct' as const, origin: 'orchard' as const, seenCloudflare: true }
   ]) {
     const option = providerOptions(facts(c), haproxy, ready).vercel;
     assert.equal(option.allowed, false);
     assert.equal(option.blockedReason, REASONS.vercelOverCloudflare);
   }
+});
+
+test('a domain proxied to Orchard can start a switch to vercel, and a vercel one can leave', () => {
+  const proxied = facts({ path: 'cloudflare', seenCloudflare: true, kind: 'zone' });
+  assert.equal(providerOptions(proxied, haproxy, ready).vercel.allowed, true);
+  const atVercel = facts({ path: 'vercel', origin: 'vercel', seenVercel: true });
+  const leaving = { ...ready, current: 'vercel' as const };
+  assert.equal(providerOptions(atVercel, haproxy, leaving).cloudflare.allowed, true);
 });
 
 test('vercel needs a connection, your own domain and a direct Orchard origin', () => {
@@ -382,7 +392,8 @@ const autoBase = {
   facts: orangeZone,
   definitive: true,
   gate: haproxy,
-  cloudflareReady: true
+  cloudflareReady: true,
+  settled: true
 };
 
 test('auto-protect: a proxied zone host at Orchard moves to Cloudflare', () => {
@@ -425,6 +436,16 @@ test('auto-protect: locks once the provider is applied and a probe arrives via C
       probeVia: 'cloudflare'
     }),
     'lock'
+  );
+  assert.equal(
+    autoProtectStep({
+      ...placed,
+      appliedProvider: 'cloudflare',
+      probeOk: true,
+      probeVia: 'cloudflare',
+      settled: false
+    }),
+    null
   );
 });
 

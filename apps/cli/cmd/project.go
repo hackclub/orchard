@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/hackclub/orchard/cli/internal/exitcode"
 	"github.com/hackclub/orchard/cli/internal/output"
 	"github.com/spf13/cobra"
 )
@@ -84,7 +85,7 @@ func projectTransferRequestCmd() *cobra.Command {
 				return err
 			}
 			if fmtFlag() == output.FormatJSON {
-				return output.JSON(raw)
+				return output.JSON(withID(raw, projectID))
 			}
 			output.Successf("transfer requested, waiting for %s to accept", args[0])
 			return nil
@@ -111,7 +112,7 @@ func projectTransferCancelCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("ownership transfer canceled")
-			return nil
+			return emitChange(projectID, map[string]any{"canceled": true})
 		},
 	}
 }
@@ -170,7 +171,7 @@ func projectTransferAcceptCmd() *cobra.Command {
 				return err
 			}
 			if fmtFlag() == output.FormatJSON {
-				return output.JSON(raw)
+				return output.JSON(withID(raw, args[0]))
 			}
 			output.Successf("you now own this project")
 			if promoted, _ := raw["promotedToAdmin"].(bool); promoted {
@@ -196,7 +197,7 @@ func projectTransferDeclineCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("transfer declined")
-			return nil
+			return emitChange(args[0], map[string]any{"declined": true})
 		},
 	}
 }
@@ -367,7 +368,7 @@ func projectUpdateCmd() *cobra.Command {
 			}
 			output.Successf("updated project %s", pick(p, "slug", "name", "id"))
 			if fmtFlag() == output.FormatJSON {
-				return output.JSON(raw)
+				return output.JSON(withID(raw, str(p["id"])))
 			}
 			return nil
 		},
@@ -381,10 +382,19 @@ func projectUpdateCmd() *cobra.Command {
 }
 
 func projectDeleteCmd() *cobra.Command {
-	return &cobra.Command{
+	var confirm string
+	c := &cobra.Command{
 		Use:     "delete <project>",
 		Aliases: []string{"rm"},
 		Short:   "Delete a project and everything in it",
+		Long: "Delete a project and all of its deployments, databases, domains, jobs and\n" +
+			"environments. A terminal asks you to type the project's name.\n\n" +
+			"In scripts, pass the name with --confirm. The command stops without deleting\n" +
+			"anything when it isn't the project's exact name, even with --yes. --yes alone\n" +
+			"accepts whichever project the argument resolves to.\n\n" +
+			"The API takes the same name in the request body:\n" +
+			"DELETE /projects/<id> with {\"confirmName\": \"<name>\"}.",
+		Example: "  orchard project delete my-app --confirm \"My App\"",
 		Args:    cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			cl, _, err := client()
@@ -397,7 +407,14 @@ func projectDeleteCmd() *cobra.Command {
 			}
 			label := pick(p, "slug", "name", "id")
 			name := str(p["name"])
-			if err := output.ConfirmTyped(fmt.Sprintf("delete project %s and all of its deployments, databases (with their data and backups), domains, jobs and environments", label), name, yesFlag); err != nil {
+			if cmd.Flags().Changed("confirm") {
+				if confirm == "" || strings.TrimSpace(confirm) != strings.TrimSpace(name) {
+					return &exitcode.UsageError{Err: fmt.Errorf("--confirm %q doesn't match the project's name %q, so nothing was deleted", confirm, name)}
+				}
+			} else if err := output.ConfirmTyped(fmt.Sprintf("delete project %s and all of its deployments, databases (with their data and backups), domains, jobs and environments", label), name, yesFlag); err != nil {
+				if errors.Is(err, output.ErrPromptRefused) {
+					return &exitcode.UsageError{Err: fmt.Errorf("pass --confirm %q to delete this project without a prompt", name)}
+				}
 				return err
 			}
 			body := map[string]string{"confirmName": name}
@@ -405,9 +422,11 @@ func projectDeleteCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("deleted project %s", label)
-			return nil
+			return emitDeleted(str(p["id"]))
 		},
 	}
+	c.Flags().StringVar(&confirm, "confirm", "", "the project's exact name, to delete it without a prompt")
+	return c
 }
 
 func projectSyncCmd() *cobra.Command {
@@ -476,7 +495,7 @@ func projectIconSetCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("icon updated for %s", pick(p, "slug", "name", "id"))
-			return nil
+			return emitChange(str(p["id"]), nil)
 		},
 	}
 }
@@ -514,7 +533,7 @@ func projectBackgroundSetCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("background image updated")
-			return nil
+			return emitChange(projectID, nil)
 		},
 	}
 }
@@ -644,7 +663,7 @@ func projectMemberRemoveCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("removed member %s", args[0])
-			return nil
+			return emitDeleted(args[0])
 		},
 	}
 }
@@ -671,7 +690,7 @@ func projectMemberSetRoleCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("member %s is now %s", args[0], args[1])
-			return nil
+			return emitChange(args[0], map[string]any{"role": args[1]})
 		},
 	}
 }
@@ -716,7 +735,7 @@ func projectInvitationRevokeCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("revoked invitation %s", args[0])
-			return nil
+			return emitChange(args[0], map[string]any{"revoked": true})
 		},
 	}
 }

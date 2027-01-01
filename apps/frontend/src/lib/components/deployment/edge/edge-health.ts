@@ -4,7 +4,6 @@ import type {
 	EdgeOrigin,
 	EdgePresets,
 	EdgeProvider,
-	EdgeRecordHint,
 	LockMode
 } from './edge-api';
 
@@ -62,22 +61,9 @@ export function domainHealth(d: EdgeDomain): { state: EdgeHealth; detail: string
 	return { state: 'failing', detail: d.probe.error };
 }
 
-export type ProviderStep =
-	| { kind: 'same' }
-	| { kind: 'blocked'; reason: string }
-	| { kind: 'cloudflare'; risk: string | null }
-	| { kind: 'direct' }
-	| { kind: 'vercel' };
-
-export function providerStep(d: EdgeDomain, next: EdgeProvider): ProviderStep {
-	if (next === d.provider) return { kind: 'same' };
+export function blockedReason(d: EdgeDomain, next: EdgeProvider): string | null {
 	const option = d.options[next];
-	if (!option.allowed) {
-		return { kind: 'blocked', reason: option.blockedReason ?? 'Not available for this domain.' };
-	}
-	if (next === 'cloudflare') return { kind: 'cloudflare', risk: option.riskReason };
-	if (next === 'direct') return { kind: 'direct' };
-	return { kind: 'vercel' };
+	return option.allowed ? null : (option.blockedReason ?? 'Not available for this domain.');
 }
 
 export interface LockChoice {
@@ -103,25 +89,6 @@ export function lockChoices(d: EdgeDomain): LockChoice[] {
 			disabled: !d.enforceAvailable
 		}
 	];
-}
-
-export function recordAfterSwitch(
-	d: EdgeDomain,
-	next: EdgeProvider
-): { mode: 'cloudflare' | 'direct'; hint: EdgeRecordHint } | null {
-	if (next === 'cloudflare' && d.path !== 'cloudflare' && d.records.toCloudflare) {
-		return { mode: 'cloudflare', hint: d.records.toCloudflare };
-	}
-	if (
-		next === 'direct' &&
-		d.provider === 'cloudflare' &&
-		d.path === 'cloudflare' &&
-		!d.riskAccepted &&
-		d.records.toDirect
-	) {
-		return { mode: 'direct', hint: d.records.toDirect };
-	}
-	return null;
 }
 
 export function usesProvider(edge: Pick<DeploymentEdge, 'domains'>): boolean {

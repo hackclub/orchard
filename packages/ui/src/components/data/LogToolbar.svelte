@@ -124,6 +124,7 @@
     );
     --text-default: var(--material-text);
     --text-muted: var(--material-text-muted);
+    --console-dim: var(--material-text-muted);
   }
   .bar--over::after {
     position: absolute;

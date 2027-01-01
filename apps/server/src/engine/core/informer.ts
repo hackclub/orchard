@@ -86,6 +86,11 @@ interface PendingWrite {
   refs: EngineRefs;
 }
 
+interface WaitingEvent {
+  phase: string;
+  obj: any;
+}
+
 class Semaphore {
   private active = 0;
 
@@ -149,6 +154,8 @@ export class EngineInformer {
   // strictly ordered (a DELETE must not overtake the ADD of a same-named
   // replacement), events for different objects run concurrently.
   private readonly chains = new Map<string, Promise<void>>();
+
+  private readonly waiting = new Map<string, WaitingEvent>();
 
   private readonly sem = new Semaphore(EVENT_CONCURRENCY);
 
@@ -610,7 +617,23 @@ export class EngineInformer {
     this.hooks.onWatchEvent();
 
     const key = `${obj.metadata.namespace ?? ''}/${obj.metadata.name}`;
-    this.enqueue(key, () => this.handle(phase, obj));
+    const queued = this.waiting.get(key);
+    if (
+      queued &&
+      phase !== 'DELETED' &&
+      queued.phase !== 'DELETED' &&
+      queued.obj.metadata.uid === obj.metadata.uid
+    ) {
+      queued.obj = obj;
+      return;
+    }
+
+    const event: WaitingEvent = { phase, obj };
+    this.waiting.set(key, event);
+    this.enqueue(key, () => {
+      if (this.waiting.get(key) === event) this.waiting.delete(key);
+      return this.handle(event.phase, event.obj);
+    });
   }
 
   private enqueue(key: string, fn: () => Promise<void>): void {

@@ -338,11 +338,11 @@ export const install = (page: Page) =>
       const pictured = new Set<string>();
       const cut = (el: Element, x: number, y: number) => {
         for (let up: Element | null = el; up && up !== document.body; up = up.parentElement) {
-          const { clipPath, overflowX } = getComputedStyle(up);
+          const { clipPath, overflowX, overflowY } = getComputedStyle(up);
           if (clipPath !== 'none') return true;
-          if (overflowX === 'visible') continue;
           const { left, right, top, bottom } = up.getBoundingClientRect();
-          if (x < left || x > right || y < top || y > bottom) return true;
+          if (overflowX !== 'visible' && (x < left || x > right)) return true;
+          if (overflowY !== 'visible' && (y < top || y > bottom)) return true;
         }
         return false;
       };

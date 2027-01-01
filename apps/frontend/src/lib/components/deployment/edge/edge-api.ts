@@ -38,6 +38,25 @@ export interface VercelRecord {
 	value: string;
 }
 
+export interface EdgeMoveRecord {
+	type: string;
+	name: string;
+	value: string;
+	proxied: boolean | null;
+}
+
+export interface EdgeMove {
+	from: EdgeProvider;
+	phase: 'preparing' | 'ready' | 'draining';
+	issue: string | null;
+	canSkip: boolean;
+	setupRecords: EdgeMoveRecord[];
+	records: EdgeMoveRecord[];
+	where: EdgeRecordHint['where'];
+	drainUntil: string | null;
+	unlocked: boolean;
+}
+
 export interface EdgeDomain {
 	ingressId: string;
 	host: string;
@@ -68,6 +87,7 @@ export interface EdgeDomain {
 	} | null;
 	probe: EdgeProbe | null;
 	records: { toCloudflare: EdgeRecordHint | null; toDirect: EdgeRecordHint | null };
+	move: EdgeMove | null;
 }
 
 export interface EdgePresets {
@@ -115,13 +135,13 @@ export interface EdgeDomainPatch {
 	provider?: EdgeProvider;
 	lock?: LockMode;
 	rulesPaused?: boolean;
-	acceptRisk?: boolean;
+	skipChecks?: boolean;
 }
 
 export type EdgeErrorCode =
 	| 'edge_unavailable'
-	| 'edge_risk_unconfirmed'
 	| 'edge_provider_blocked'
+	| 'edge_move_not_waiting'
 	| 'edge_lock_unavailable';
 
 export class EdgeError extends Error {

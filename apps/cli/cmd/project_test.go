@@ -9,8 +9,11 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"sync"
 	"testing"
+
+	"github.com/hackclub/orchard/cli/internal/exitcode"
 )
 
 // seen records every request the fake API receives, so tests can assert on
@@ -211,6 +214,57 @@ func TestProjectDeleteRefusesWithoutYes(t *testing.T) {
 	}
 	if _, ok := rec.find("DELETE", "/apiv1/projects/p1"); ok {
 		t.Error("DELETE sent despite refused confirmation")
+	}
+}
+
+func TestProjectDeleteConfirmName(t *testing.T) {
+	cases := []struct {
+		name string
+		args []string
+		sent bool
+	}{
+		{"exact name", []string{"--confirm", "My App"}, true},
+		{"slug instead of name", []string{"--confirm", "my-app"}, false},
+		{"wrong name with yes", []string{"--confirm", "Other", "--yes"}, false},
+		{"empty name with yes", []string{"--confirm", "", "--yes"}, false},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			rec := startProjectAPI(t, map[string]string{
+				"GET /apiv1/projects/slug/my-app": `{"id":"p1","slug":"my-app","name":"My App"}`,
+				"DELETE /apiv1/projects/p1":       `{}`,
+			})
+			err := runCLI(t, append([]string{"project", "delete", "my-app"}, tc.args...)...)
+			req, sent := rec.find("DELETE", "/apiv1/projects/p1")
+			if sent != tc.sent {
+				t.Fatalf("DELETE sent = %v, want %v (err %v)", sent, tc.sent, err)
+			}
+			if !tc.sent {
+				if code := exitcode.FromError(err); code != exitcode.Usage {
+					t.Errorf("exit code = %d, want %d (err %v)", code, exitcode.Usage, err)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("project delete: %v", err)
+			}
+			if string(req.Body) != `{"confirmName":"My App"}` {
+				t.Errorf("body = %s", req.Body)
+			}
+		})
+	}
+}
+
+func TestProjectDeleteRefusalNamesTheFlag(t *testing.T) {
+	startProjectAPI(t, map[string]string{
+		"GET /apiv1/projects/p1": `{"id":"p1","name":"My App"}`,
+	})
+	err := runCLI(t, "project", "delete", "p1")
+	if err == nil || !strings.Contains(err.Error(), `--confirm "My App"`) {
+		t.Fatalf("err = %v, want it to name --confirm", err)
+	}
+	if code := exitcode.FromError(err); code != exitcode.Usage {
+		t.Errorf("exit code = %d, want %d", code, exitcode.Usage)
 	}
 }
 

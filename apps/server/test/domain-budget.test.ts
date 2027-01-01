@@ -126,6 +126,7 @@ function access(prisma: FakePrisma, opts: { on: boolean; txt?: string[]; held?: 
     },
     organization: { findUnique: async () => null },
     statusPage: { findUnique: async () => null },
+    k8sObject: { findMany: async () => [] },
     project: { findUnique: async () => ({ organizationId: 'org' }) },
     orgDomain: { findFirst: async () => null }
   };

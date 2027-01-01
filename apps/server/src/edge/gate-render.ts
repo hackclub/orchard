@@ -131,6 +131,7 @@ export interface GateDecisionInput {
   lastAppliedAt: Date | null;
   reloads: Date[];
   now: Date;
+  urgent?: boolean;
 }
 
 export type GateDecision =
@@ -144,6 +145,7 @@ export function decideGate(input: GateDecisionInput): GateDecision {
   if (loosens(input.prev, input.next)) return { apply: true, reason: 'loosen' };
   const recent = input.reloads.filter((t) => input.now.getTime() - t.getTime() < HOUR_MS);
   if (recent.length >= MAX_RELOADS_PER_HOUR) return { apply: false, reason: 'capped' };
+  if (input.urgent) return { apply: true, reason: 'batch' };
   const since = input.lastAppliedAt
     ? input.now.getTime() - input.lastAppliedAt.getTime()
     : Infinity;

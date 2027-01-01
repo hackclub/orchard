@@ -1156,7 +1156,7 @@
 			: describeResources(
 					resourceCpuMilli,
 					resourceMemoryBytes,
-					quotaMe.data?.podDefaults?.[podKind]
+					quotaMe.data?.newAppDefaults?.[podKind]
 				)
 	);
 	$effect(() => {
@@ -1878,6 +1878,7 @@
 										bind:cpuMilli={resourceCpuMilli}
 										bind:memoryBytes={resourceMemoryBytes}
 										kind={podKind}
+										newApp
 									/>
 								</Disclosure>
 

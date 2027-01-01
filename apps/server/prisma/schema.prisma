@@ -319,6 +319,9 @@ model Organization {
   defaultPodCpuMilli    Int?    @map("default_pod_cpu_milli")
   defaultPodMemoryBytes BigInt? @map("default_pod_memory_bytes")
 
+  newAppCpuMilli    Int?    @map("new_app_cpu_milli")
+  newAppMemoryBytes BigInt? @map("new_app_memory_bytes")
+
   // Default per-member resource allowance handed to new members (null = unlimited default).
   defaultMemberCpuMilli    Int?    @map("default_member_cpu_milli")
   defaultMemberMemoryBytes BigInt? @map("default_member_memory_bytes")
@@ -790,6 +793,7 @@ model Deployment {
   // Service, selectors, env Secret). Render displayName ?? name.
   displayName          String?            @map("display_name") @db.VarChar(255)
   icon                 String?            @db.VarChar(500)
+  notes                String?
   namespace            String             @db.VarChar(100)
   image                String?            @db.VarChar(500)
   replicas             Int                @default(1)
@@ -1590,6 +1594,12 @@ enum EdgeOrigin {
   unknown
 }
 
+enum EdgeMovePhase {
+  preparing
+  ready
+  draining
+}
+
 enum EdgeLockMode {
   off
   observe
@@ -1634,6 +1644,16 @@ model EdgeHostname {
   probeVia         String?       @map("probe_via") @db.VarChar(32)
   probeMs          Int?          @map("probe_ms")
   probeError       String?       @map("probe_error") @db.Text
+
+  moveFrom       EdgeProvider?  @map("move_from")
+  movePhase      EdgeMovePhase? @map("move_phase")
+  moveLock       EdgeLockMode   @default(off) @map("move_lock")
+  moveStartedAt  DateTime?      @map("move_started_at") @db.Timestamp(6)
+  moveTtl        Int?           @map("move_ttl")
+  moveDrainUntil DateTime?      @map("move_drain_until") @db.Timestamp(6)
+  moveIssue      String?        @map("move_issue") @db.Text
+  moveRecords    Json?          @map("move_records")
+  moveCertId     String?        @map("move_cert_id") @db.VarChar(64)
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamp(6)
@@ -1795,6 +1815,7 @@ model Database {
   dbName                 String    @map("db_name") @db.VarChar(63)
   dbUser                 String    @map("db_user") @db.VarChar(63)
   dbPassword             String    @map("db_password") @db.Text
+  notes                  String?
   status                 String    @default("pending") @db.VarChar(50)
   host                   String    @default("postgresql-cluster-rw.postgresql.svc.cluster.local") @db.VarChar(255)
   port                   Int       @default(5432)
@@ -2022,6 +2043,7 @@ model Job {
   projectId          String    @map("project_id") @db.Uuid
   name               String    @db.VarChar(255)
   description        String?   @db.Text
+  notes              String?
   // 5-field cron, UTC unless timeZone set. Null = manual-only.
   scheduleCron       String?   @map("schedule_cron") @db.VarChar(100)
   timeZone           String?   @map("time_zone") @db.VarChar(64)

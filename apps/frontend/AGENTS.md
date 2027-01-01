@@ -311,7 +311,7 @@ Three-level hierarchy: **Org cap** → **Member allowance** → **Deployment req
   redirect: `connection`/`terminal` to Overview, `metrics`/`queries` to Observe, `resources`/`extensions` to Settings.
 - Connect is a sheet (Supabase style), not a card: Private or Public first (public opens by default once it is on,
   and offers Turn on right there while it is off), format (URI, psql, .env, JDBC), which instances (primary,
-  standbys, any; private only), and the kit `SecretString`, which only fetches the real password from `/connection` on reveal or
+  standbys, any; private only), and the kit `SecretString`, which only fetches the real password from `/connection?reveal=true` on reveal or
   copy (the server audits that call).
 - Overview is one kit `Grid`: `DatabaseActivity` at 8 columns beside `DatabaseHealth` at 4, then the Postgres
   console (`TerminalTab`: kit `LogViewer`, killed output, psql/shell tabs) across the page. `DatabaseActivity` is a

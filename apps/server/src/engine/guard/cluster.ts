@@ -15,6 +15,7 @@ export interface GuardCluster {
   create(key: GuardKey, manifest: GuardManifest): Promise<GuardManifest>;
   replace(key: GuardKey, manifest: GuardManifest): Promise<GuardManifest>;
   secretValue(namespace: string, name: string, field: string): Promise<string | null>;
+  deploymentLabels(namespace: string, name: string): Promise<Record<string, string> | null>;
   namespacesWithPolicy?(name: string): Promise<Set<string>>;
 }
 
@@ -83,6 +84,18 @@ export class K8sGuardCluster implements GuardCluster {
       return !body.metadata?.deletionTimestamp && body.status?.phase !== 'Terminating';
     } catch (err) {
       if (statusOf(err) === 404) return false;
+      throw err;
+    }
+  }
+
+  async deploymentLabels(namespace: string, name: string): Promise<Record<string, string> | null> {
+    try {
+      const { body } = await this.kc
+        .makeApiClient(k8s.AppsV1Api)
+        .readNamespacedDeployment(name, namespace);
+      return body.metadata?.labels ?? {};
+    } catch (err) {
+      if (statusOf(err) === 404) return null;
       throw err;
     }
   }

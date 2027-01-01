@@ -267,7 +267,7 @@ func TestTailscaleExpose(t *testing.T) {
 	defer srv.Close()
 
 	root := tailscaleTestRoot(t, srv.URL)
-	root.SetArgs([]string{"tailscale", "expose", "dep1"})
+	root.SetArgs([]string{"tailscale", "expose", "dep1", "-o", "table"})
 	if err := root.Execute(); err != nil {
 		t.Fatalf("tailscale expose: %v", err)
 	}
@@ -285,7 +285,7 @@ func TestTailscaleUnexpose(t *testing.T) {
 	defer srv.Close()
 
 	root := tailscaleTestRoot(t, srv.URL)
-	root.SetArgs([]string{"tailscale", "unexpose", "dep1"})
+	root.SetArgs([]string{"tailscale", "unexpose", "dep1", "-o", "table"})
 	if err := root.Execute(); err != nil {
 		t.Fatalf("tailscale unexpose: %v", err)
 	}

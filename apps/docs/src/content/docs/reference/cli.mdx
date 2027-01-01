@@ -15,7 +15,7 @@ brew install --cask leafdtk/tap/orchard-cli
 ```
 
 Every command accepts `-o json` for machine-readable output, and `--org` / `--env` to
-override the saved context. **441 commands** are available.
+override the saved context. **457 commands** are available.
 
 ## alert
 
@@ -801,13 +801,19 @@ Aliases: `delete`
 
 ### `orchard db connection`
 
-Show connection details and credentials (recorded in the audit log)
+Show connection details, with the password masked
 
 ```bash
 orchard db connection <id>
 ```
 
 Aliases: `conn`
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--public` | bool | `false` | with --write-url, write the public URL instead of the in-cluster one |
+| `--reveal` | bool | `false` | print the real password |
+| `--write-url` | string |  | write the connection URL to this file (mode 600) instead of printing it |
 
 ### `orchard db create`
 
@@ -948,7 +954,7 @@ orchard db killed logs <id> <entryId>
 
 ### `orchard db list`
 
-List databases (scoped to the current project or organization when set)
+List databases (in the current project, or the whole organization with only --org)
 
 ```bash
 orchard db list
@@ -998,6 +1004,35 @@ orchard db move <database-id>
 | `--to-env` | string |  | destination environment id, name, or slug |
 | `--to-project` | string |  | destination project id or slug |
 | `--wait` | bool | `false` | wait for the database move to finish |
+
+### `orchard db notes`
+
+Read or replace the notes on a database
+
+```bash
+orchard db notes
+```
+
+### `orchard db notes get`
+
+Print the notes on a database
+
+```bash
+orchard db notes get <id>
+```
+
+### `orchard db notes set`
+
+Replace the notes on a database
+
+```bash
+orchard db notes set <id> [text]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--clear` | bool | `false` | remove the notes |
+| `--file` | string |  | read the notes from a file, or - for stdin |
 
 ### `orchard db ops`
 
@@ -1554,6 +1589,7 @@ orchard deploy create
 
 | Flag | Type | Default | Description |
 | --- | --- | --- | --- |
+| `--auto-deploy` | bool | `false` | rebuild on pushes to the branch (GitHub default: on when the GitHub App covers the repo) |
 | `--auto-url` | bool | `true` | generate a URL when the port is known (protected by default) |
 | `--build-cmd` | string |  | override the detected build command |
 | `--build-root` | bool | `false` | use the repo root as the build context |
@@ -1563,6 +1599,8 @@ orchard deploy create
 | `--env-file` | string |  | read environment variables from a dotenv-style file |
 | `--git` | string |  | git provider name (see: orchard git list), used with --repo |
 | `--github` | string |  | GitHub source as owner/repo[#branch] |
+| `--health-path` | string |  | HTTP path that turns on readiness and liveness probes (e.g. /up) |
+| `--health-port` | int | `0` | port for --health-path (default: the port the app listens on) |
 | `--image` | string |  | Docker image reference (e.g. nginx:latest) |
 | `--install-cmd` | string |  | override the detected install command |
 | `--memory` | string |  | memory request in bytes or with unit (e.g. "512Mi") |
@@ -1574,6 +1612,7 @@ orchard deploy create
 | `--replicas` | int | `0` | number of replicas (server default 1) |
 | `--repo` | string |  | repository https URL on that provider, with an optional #branch |
 | `--root` | string |  | directory of the app inside the repo (monorepos) |
+| `--secret-env-file` | string |  | read secret environment variables from a dotenv-style file: stored write-only and present in the first pod; wins over --env-file and --env for the same key |
 | `--start-cmd` | string |  | override the detected start command |
 | `--target` | string |  | stage to stop at in a multi-stage Dockerfile; empty builds the final stage |
 | `--timeout` | duration | `10m0s` | give up waiting after this long (exit 8) |
@@ -1617,6 +1656,30 @@ Manage a deployment's environment variables
 ```bash
 orchard deploy env
 ```
+
+### `orchard deploy env check`
+
+Check that the running pods have every configured variable, by name
+
+```bash
+orchard deploy env check <id>
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--live` | bool | `false` | read the pods from the cluster instead of Orchard's copy of its state |
+
+### `orchard deploy env copy`
+
+Copy environment variables to another deployment, secrets included (pods restart)
+
+```bash
+orchard deploy env copy <from-id> <to-id>
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--overwrite` | bool | `false` | replace keys the target already has |
 
 ### `orchard deploy env get`
 
@@ -1815,7 +1878,7 @@ orchard deploy killed logs <id> <entryId>
 
 ### `orchard deploy list`
 
-List deployments (scoped to the current project when one is set)
+List deployments (in the current project, or the whole organization with only --org)
 
 ```bash
 orchard deploy list
@@ -1859,6 +1922,35 @@ orchard deploy move <deployment-id>
 | `--name` | string |  | new deployment name in the destination project |
 | `--to-env` | string |  | destination environment id, name, or slug |
 | `--to-project` | string |  | destination project id or slug |
+
+### `orchard deploy notes`
+
+Read or replace the notes on a deployment
+
+```bash
+orchard deploy notes
+```
+
+### `orchard deploy notes get`
+
+Print the notes on a deployment
+
+```bash
+orchard deploy notes get <id>
+```
+
+### `orchard deploy notes set`
+
+Replace the notes on a deployment
+
+```bash
+orchard deploy notes set <id> [text]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--clear` | bool | `false` | remove the notes |
+| `--file` | string |  | read the notes from a file, or - for stdin |
 
 ### `orchard deploy pods`
 
@@ -1985,6 +2077,27 @@ orchard deploy scale <id> <replicas>
 | --- | --- | --- | --- |
 | `--timeout` | duration | `10m0s` | give up waiting after this long (exit 8) |
 | `--wait` | bool | `false` | block until the operation reaches a terminal state |
+
+### `orchard deploy source`
+
+Manage the repository and branch a deployment builds from
+
+```bash
+orchard deploy source
+```
+
+### `orchard deploy source set`
+
+Change the branch a deployment builds, or move it to another repository
+
+```bash
+orchard deploy source set <id>
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--branch` | string |  | branch to build from (required) |
+| `--repo` | string |  | repository as owner/repo or an https URL (default: keep the current one) |
 
 ### `orchard deploy start`
 
@@ -2721,7 +2834,7 @@ orchard job get <id>
 
 ### `orchard job list`
 
-List jobs in the organization (or the current project when one is set)
+List jobs (in the current project, or the whole organization with only --org)
 
 ```bash
 orchard job list
@@ -2742,6 +2855,35 @@ orchard job move <job-id>
 | `--dry-run` | bool | `false` | show what would move and any blockers without moving |
 | `--name` | string |  | new job name in the destination project |
 | `--to-project` | string |  | destination project id or slug |
+
+### `orchard job notes`
+
+Read or replace the notes on a job
+
+```bash
+orchard job notes
+```
+
+### `orchard job notes get`
+
+Print the notes on a job
+
+```bash
+orchard job notes get <id>
+```
+
+### `orchard job notes set`
+
+Replace the notes on a job
+
+```bash
+orchard job notes set <id> [text]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--clear` | bool | `false` | remove the notes |
+| `--file` | string |  | read the notes from a file, or - for stdin |
 
 ### `orchard job pause`
 
@@ -3219,6 +3361,35 @@ orchard org
 
 Aliases: `orgs`, `organization`, `organizations`
 
+### `orchard org app-defaults`
+
+Manage the CPU and memory new apps start with in the scoped organization
+
+```bash
+orchard org app-defaults
+```
+
+### `orchard org app-defaults get`
+
+Show the CPU and memory new apps start with
+
+```bash
+orchard org app-defaults get
+```
+
+### `orchard org app-defaults set`
+
+Change the CPU and memory new apps start with (0 clears)
+
+```bash
+orchard org app-defaults set
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--cpu` | int | `0` | CPU in millicores, e.g. 500 (0 clears) |
+| `--memory` | string |  | memory in bytes or with unit, e.g. "1Gi" (0 clears) |
+
 ### `orchard org avatar`
 
 Manage the organization avatar
@@ -3305,7 +3476,7 @@ Manage default registry credentials for the scoped organization
 orchard org registry
 ```
 
-Aliases: `registries`, `pull-secret`
+Aliases: `registries`, `registry-credential`, `registry-credentials`, `pull-secret`
 
 ### `orchard org registry list`
 
@@ -3517,6 +3688,10 @@ orchard project delete <project>
 
 Aliases: `rm`
 
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--confirm` | string |  | the project's exact name, to delete it without a prompt |
+
 ### `orchard project get`
 
 Show a project
@@ -3627,7 +3802,7 @@ Manage credentials for pulling private images into the scoped project
 orchard project registry
 ```
 
-Aliases: `registries`, `pull-secret`
+Aliases: `registries`, `registry-credential`, `registry-credentials`, `pull-secret`
 
 ### `orchard project registry list`
 
@@ -4363,9 +4538,9 @@ orchard service update <service-id>
 | `-d`, `--deployment` | string |  | deployment id |
 | `--domain` | string |  | custom domain for the service (empty clears it) |
 | `--node-port` | int | `0` | explicit public port |
-| `--port` | int | `0` | service port |
-| `--protocol` | string | `TCP` | port protocol (TCP\|UDP) |
-| `--target-port` | int | `0` | container port to route to (default: --port) |
+| `--port` | int | `0` | service port (with several ports, the one to change) |
+| `--protocol` | string |  | port protocol (TCP\|UDP) |
+| `--target-port` | int | `0` | container port to route to |
 
 ## ssh-identity
 

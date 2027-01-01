@@ -94,7 +94,7 @@
     padding-inline: var(--space-2);
   }
   .docs-nav :global(.list .item:not([aria-current])) {
-    color: var(--material-text-muted);
+    color: var(--text-muted);
   }
   @media (hover: hover) and (pointer: fine) {
     .docs-nav :global(.list .item:not([aria-current]):hover) {

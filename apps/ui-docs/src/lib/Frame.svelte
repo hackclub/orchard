@@ -198,6 +198,9 @@
       color: var(--text-default);
     }
   }
+  .switch button:focus-visible {
+    background: var(--float-hover);
+  }
   .thumb {
     position: absolute;
     inset: 2px 50% 2px 2px;

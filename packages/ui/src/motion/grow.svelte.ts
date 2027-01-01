@@ -88,21 +88,32 @@ export function grow(options: GrowOptions) {
     let unseen = false;
     let run = 0;
 
-    const place = () => {
+    const OWN = /(?:^|;)\s*(?:--grow-side|--melt-[\w-]+|transform-origin):[^;]*/g;
+    const given = () => `${el.className}|${el.style.cssText.replace(OWN, '')}`;
+    let measured: { given: string; above: string; next: string } | undefined;
+
+    const place = (again = false) => {
       if (el.dataset.growEdge) return;
-      const panel = grownBox(el);
-      if (!panel.width || !panel.height) return;
-      const from = options.trigger?.();
-      const origin = growOrigin(
-        panel,
-        from?.isConnected ? from.getBoundingClientRect() : null,
-        kind,
-        viewport()
-      );
-      const above = origin.y > panel.height / 2 ? '1' : '-1';
+      const now = given();
+      if (!again || measured?.given !== now) {
+        const panel = grownBox(el);
+        if (!panel.width || !panel.height) return;
+        const from = options.trigger?.();
+        const origin = growOrigin(
+          panel,
+          from?.isConnected ? from.getBoundingClientRect() : null,
+          kind,
+          viewport()
+        );
+        measured = {
+          given: now,
+          above: origin.y > panel.height / 2 ? '1' : '-1',
+          next: `${origin.x.toFixed(1)}px ${origin.y.toFixed(1)}px`
+        };
+      }
+      const { above, next } = measured;
       const turned = el.style.getPropertyValue('--grow-side') !== above;
       if (turned) el.style.setProperty('--grow-side', above);
-      const next = `${origin.x.toFixed(1)}px ${origin.y.toFixed(1)}px`;
       if (el.style.transformOrigin !== next) el.style.transformOrigin = next;
       return turned;
     };
@@ -124,7 +135,7 @@ export function grow(options: GrowOptions) {
 
     const moved = new MutationObserver(() => {
       if (!shown) return;
-      if (place() && unseen) turn();
+      if (place(true) && unseen) turn();
       moved.takeRecords();
     });
     moved.observe(el, { attributes: true, attributeFilter: ['style', 'class'] });

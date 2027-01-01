@@ -68,7 +68,7 @@ func alertListCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			orgID, err := requireOrg(cmd.Context(), cl, cfg)
+			orgID, err := orgForDeployment(cmd.Context(), cl, cfg, *deployment)
 			if err != nil {
 				return err
 			}
@@ -162,7 +162,7 @@ func alertStatusCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			orgID, err := requireOrg(cmd.Context(), cl, cfg)
+			orgID, err := orgForDeployment(cmd.Context(), cl, cfg, args[0])
 			if err != nil {
 				return err
 			}
@@ -213,7 +213,7 @@ func alertCreateCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			orgID, err := requireOrg(cmd.Context(), cl, cfg)
+			orgID, err := orgForDeployment(cmd.Context(), cl, cfg, *deployment)
 			if err != nil {
 				return err
 			}
@@ -300,7 +300,7 @@ func alertUpdateCmd() *cobra.Command {
 				return err
 			}
 			if fmtFlag() == output.FormatJSON {
-				return output.JSON(raw)
+				return output.JSON(withID(raw, args[0]))
 			}
 			output.Successf("updated alert %s: %s", pick(raw, "id"), pick(raw, "description"))
 			return nil
@@ -333,7 +333,7 @@ func alertDeleteCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("deleted alert %s", args[0])
-			return nil
+			return emitDeleted(args[0])
 		},
 	}
 }

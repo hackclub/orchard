@@ -10,6 +10,7 @@ metadata:
     pod-template-hash: 7d9f8c5b6
   namespace: orchard-policy-test
 spec:
+  enableServiceLinks: false
   initContainers:
     - name: pgbackrest-install
       image: postgres:17

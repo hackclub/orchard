@@ -286,7 +286,7 @@ Changing `BASE_DOMAIN` does not move existing hosts. Each host keeps its Ingress
 
 ### Reserved hosts
 
-Vanity addresses, status page hosts and custom domains cannot take hostnames that the platform uses. Orchard reserves the hosts in `FRONTEND_URL`, `MCP_BASE_URL`, `BACKEND_URL`, `ORCHARD_API_URL`, `ORCHARD_DOCS_URL`, `SCIM_BASE_URL`, `EMAIL_ASSET_BASE_URL`, `TEMPLATE_REGISTRY_URL`, `ORCHARD_GRAFT_MARKETPLACE_URL` and `REGISTRY_HTTP_HOSTS`, plus common names such as `www`, `api`, `admin` and `status`.
+Vanity addresses, status page hosts and custom domains cannot take hostnames that the platform uses. Orchard reserves the hosts in `FRONTEND_URL`, `MCP_BASE_URL`, `BACKEND_URL`, `ORCHARD_API_URL`, `ORCHARD_DOCS_URL`, `SCIM_BASE_URL`, `EMAIL_ASSET_BASE_URL`, `TEMPLATE_REGISTRY_URL`, `ORCHARD_GRAFT_MARKETPLACE_URL`, `DOCKER_REGISTRY_PULL`, `DOCKER_REGISTRY_PUSH`, `HARBOR_API_URL` and `REGISTRY_HTTP_HOSTS`, plus common names such as `www`, `api`, `admin` and `status`.
 
 | Setting                  | Purpose                                                                                                                                                                                           |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -296,6 +296,10 @@ Vanity addresses, status page hosts and custom domains cannot take hostnames tha
 When `BASE_DOMAIN` is the same domain as `APP_DOMAIN`, a platform wildcard domain, `PUBLIC_DB_DOMAIN` or `SANDBOX_PREVIEW_DOMAIN`, Orchard also refuses vanity and status labels that could collide with generated hosts. In the app domain, this means labels that end in a dash and six hex characters, such as `shop-web-a1b2c3` or an opaque `3f9a1c07d2-a1b2c3`. In the database and preview domains, every label is refused. Use a separate `BASE_DOMAIN` to avoid these limits.
 
 With the chart, set `RESERVED_HOSTS` and `RESERVED_HOST_SUFFIXES` in `server.env`.
+
+Hostnames on an Ingress that Orchard didn't create, such as your own tools in the same cluster, are
+reserved automatically. Wildcard Ingresses, Gateway API routes and Traefik IngressRoutes aren't, so
+add those hostnames to `RESERVED_HOSTS`.
 
 ### Generated hostname style
 

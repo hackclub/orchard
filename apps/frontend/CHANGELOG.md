@@ -1,5 +1,40 @@
 # Changelog
 
+## [1.99.2](https://github.com/hackclub/orchard/compare/frontend/v1.99.1...frontend/v1.99.2) (2026-12-28)
+
+
+### Bug Fixes
+
+* **server:** let Tailscale proxies reach Kubernetes API ([#124](https://github.com/hackclub/orchard/issues/124)) ([fb6279f](https://github.com/hackclub/orchard/commit/fb6279f9033be85083b5034e2e2de0da68d4ca20))
+
+## [1.99.1](https://github.com/hackclub/orchard/compare/frontend/v1.99.0...frontend/v1.99.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* **frontend:** say why an edge switch is waiting ([b893fa9](https://github.com/hackclub/orchard/commit/b893fa901466f8e5accc0cdb5194a103129237b2))
+
+## [1.99.0](https://github.com/hackclub/orchard/compare/frontend/v1.98.1...frontend/v1.99.0) (2026-12-27)
+
+
+### Features
+
+* **frontend:** guided edge provider switch ([68b5970](https://github.com/hackclub/orchard/commit/68b5970ba012059e103adf2a16f39e4a856fbc28))
+
+## [1.98.1](https://github.com/hackclub/orchard/compare/frontend/v1.98.0...frontend/v1.98.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **frontend:** move preloads out of the Link header ([95f2540](https://github.com/hackclub/orchard/commit/95f25400db69aa79dbeac957483d0cad2d3590f2))
+
+## [1.98.0](https://github.com/hackclub/orchard/compare/frontend/v1.97.0...frontend/v1.98.0) (2026-12-26)
+
+
+### Features
+
+* editable notes on deployments, databases and jobs ([#80](https://github.com/hackclub/orchard/issues/80)) ([58bccb9](https://github.com/hackclub/orchard/commit/58bccb95b266726a16bb4573c1ff019eeab521dd))
+
 ## [1.97.0](https://github.com/hackclub/orchard/compare/frontend/v1.96.0...frontend/v1.97.0) (2026-12-22)
 
 

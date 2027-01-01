@@ -91,7 +91,7 @@ func sandboxLinkAddCmd() *cobra.Command {
 				return sandboxFeatureError(err)
 			}
 			if fmtFlag() == output.FormatJSON {
-				return output.JSON(raw)
+				return output.JSON(withID(raw, str(sb["id"])))
 			}
 			env, _ := raw["environment"].(map[string]any)
 			output.Successf("attached %s (%s) to %s at %s", pick(project, "slug"), pick(env, "name"), pick(sb, "name"), pick(raw, "envFile"))
@@ -124,7 +124,7 @@ func sandboxLinkRemoveCmd() *cobra.Command {
 				return sandboxFeatureError(err)
 			}
 			output.Successf("detached %s from %s", pick(project, "slug"), pick(sb, "name"))
-			return nil
+			return emitChange(str(sb["id"]), map[string]any{"projectId": str(project["id"]), "removed": true})
 		},
 	}
 }
@@ -137,7 +137,8 @@ func sandboxSessionPreviewCmd() *cobra.Command {
 		Short: "Deploy a session branch as a gh-<slug> preview environment (host only)",
 		Long: "Pushes the session branch and deploys it into the gh-<slug> environment of the\n" +
 			"project from --project or the saved context, copying the config of the deployment\n" +
-			"that builds the same repo (or --deployment).\n" +
+			"that builds the same repo. With --deployment, that deployment's project and\n" +
+			"config are used.\n" +
 			"Run it again to redeploy the latest commit; --remove tears the environment down.",
 		Args: cobra.ExactArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -161,7 +162,7 @@ func sandboxSessionPreviewCmd() *cobra.Command {
 					return sandboxFeatureError(err)
 				}
 				if fmtFlag() == output.FormatJSON {
-					return output.JSON(raw)
+					return output.JSON(withID(raw, str(s["id"])))
 				}
 				if raw["removed"] == true {
 					output.Successf("removed the preview of %s", pick(s, "slug"))
@@ -170,7 +171,10 @@ func sandboxSessionPreviewCmd() *cobra.Command {
 				}
 				return nil
 			}
-			pid, err := requireProject(cmd.Context(), cl, cfg)
+			if err := checkIDScope(cmd, nil); err != nil {
+				return err
+			}
+			pid, err := projectForDeployment(cmd.Context(), cl, cfg, deployment)
 			if err != nil {
 				return err
 			}
@@ -182,7 +186,7 @@ func sandboxSessionPreviewCmd() *cobra.Command {
 				return sandboxFeatureError(err)
 			}
 			if fmtFlag() == output.FormatJSON {
-				return output.JSON(raw)
+				return output.JSON(withID(raw, str(s["id"])))
 			}
 			verb := "deployed"
 			if raw["redeployed"] == true {

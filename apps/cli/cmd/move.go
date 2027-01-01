@@ -204,7 +204,7 @@ func deployMoveCmd() *cobra.Command {
 				return err
 			}
 			if fmtFlag() == output.FormatJSON {
-				return output.JSON(res)
+				return emitDeployment(cmd.Context(), cl, args[0], res)
 			}
 			if res["pending"] == true {
 				movePending("deployment", preview)
@@ -266,14 +266,22 @@ func dbMoveCmd() *cobra.Command {
 			}
 			opID := str(op["id"])
 			status := str(op["status"])
-			if wait && opID != "" && (status == "pending" || status == "running") {
-				op, err = dbWaitOperation(cmd.Context(), cl, opID, timeout)
-				if err != nil {
-					return err
+			var waitErr error
+			if wait && opID != "" && status != "succeeded" {
+				var final map[string]any
+				if final, waitErr = dbWaitOperation(cmd.Context(), cl, opID, timeout); final != nil {
+					op = final
 				}
 			}
 			if fmtFlag() == output.FormatJSON {
-				return output.JSON(op)
+				if jerr := output.JSON(op); jerr != nil {
+					return jerr
+				}
+				return waitErr
+			}
+			if waitErr != nil {
+				dbRenderOperation(op)
+				return waitErr
 			}
 			if str(op["status"]) == "succeeded" {
 				output.Successf("moved database to %s", nestedName(preview, "destinationProject"))
@@ -353,7 +361,7 @@ func jobMoveCmd() *cobra.Command {
 				return err
 			}
 			if fmtFlag() == output.FormatJSON {
-				return output.JSON(res)
+				return output.JSON(withID(res, args[0]))
 			}
 			output.Successf("moved job %s to %s", pick(res, "name"), pick(res, "projectSlug", "projectId"))
 			return nil
@@ -401,7 +409,7 @@ func composeMoveCmd() *cobra.Command {
 				return err
 			}
 			if fmtFlag() == output.FormatJSON {
-				return output.JSON(res)
+				return emitWithStatus(cmd.Context(), cl, composeStackPath(args[0]), args[0], res)
 			}
 			if res["pending"] == true {
 				movePending("compose stack", preview)
@@ -467,7 +475,7 @@ func domainMoveCmd() *cobra.Command {
 				return err
 			}
 			if fmtFlag() == output.FormatJSON {
-				return output.JSON(res)
+				return output.JSON(withID(res, args[0]))
 			}
 			output.Successf("moved domain %s to deployment %s", pick(res, "host"), pick(res, "deploymentId"))
 			return nil

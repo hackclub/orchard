@@ -19,6 +19,7 @@ const VIEWPORTS = [
 ];
 const SCHEMES = ['light', 'dark'];
 const PARALLEL = 6;
+const ONLY = process.argv.slice(2);
 
 const { chromium } = createRequire(join(ROOT, 'apps', 'ui-docs', 'package.json'))(
   '@playwright/test'
@@ -119,7 +120,19 @@ async function openEarlyAccess(page) {
 
 async function shoot(
   browser,
-  { url, name, earlyAccess, responses, ready, storage = {}, click, press, viewport, scheme }
+  {
+    url,
+    name,
+    earlyAccess,
+    responses,
+    ready,
+    storage = {},
+    click,
+    press,
+    scrollTo,
+    viewport,
+    scheme
+  }
 ) {
   const context = await browser.newContext({
     viewport,
@@ -141,6 +154,13 @@ async function shoot(
   if (click) await page.getByRole('button', { name: click, exact: true }).click();
   if (press) await page.keyboard.press(press);
   if (click || press) await page.waitForTimeout(800);
+  if (scrollTo) {
+    await page
+      .getByText(scrollTo)
+      .first()
+      .evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await page.waitForTimeout(200);
+  }
   await page.screenshot({
     path: join(SHOTS, `${name}-${viewport.width}x${viewport.height}-${scheme}.png`),
     fullPage: true
@@ -169,15 +189,23 @@ start(app, ['--port', String(BASE), '--strictPort'], {
   ORCHARD_MOCK: '1',
   ORCHARD_GRAFTS_DIR: 'node_modules/.orchard-grafts'
 });
-start(join(ROOT, 'apps', 'ui-docs'), ['--port', String(BASE + 1), '--strictPort']);
-await Promise.all([waitFor(`${FRONTEND}/`), waitFor(`${DOCS}/`)]);
+if (!ONLY.length)
+  start(join(ROOT, 'apps', 'ui-docs'), ['--port', String(BASE + 1), '--strictPort']);
+await Promise.all([waitFor(`${FRONTEND}/`), ...(ONLY.length ? [] : [waitFor(`${DOCS}/`)])]);
 
 const browser = await chromium.launch({
   args: ['--no-sandbox'],
   executablePath: installedChromium()
 });
 let saved = 0;
-const screens = frontendScreens();
+const screens = frontendScreens().filter(
+  (screen) => !ONLY.length || ONLY.includes(`${screen.area}-${screen.name}`)
+);
+const missing = ONLY.filter((name) => !screens.some((s) => `${s.area}-${s.name}` === name));
+if (missing.length) {
+  console.error(`look: no screen called ${missing.join(', ')}`);
+  process.exit(1);
+}
 for (const signedIn of [true, false]) {
   if (!signedIn) await fetch(`${FRONTEND}/apiv1/auth/logout`, { method: 'POST' });
   saved += await shootAll(
@@ -192,10 +220,12 @@ for (const signedIn of [true, false]) {
   );
 }
 
-saved += await shootAll(
-  browser,
-  docsRoutes().map((route) => ({ url: `${DOCS}${route}`, name: `ui-docs-${slug(route)}` }))
-);
+if (!ONLY.length) {
+  saved += await shootAll(
+    browser,
+    docsRoutes().map((route) => ({ url: `${DOCS}${route}`, name: `ui-docs-${slug(route)}` }))
+  );
+}
 
 await browser.close();
 console.log(`look: saved ${saved} screenshots to ${SHOTS}`);

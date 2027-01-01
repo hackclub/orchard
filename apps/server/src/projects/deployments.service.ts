@@ -1,7 +1,9 @@
+import { normalizeNotes, parseExpectedNotes, writeNotes } from './notes';
 import { assertOrgCanExposeNodePort, assertOrgCanExposePublicPort } from './public-exposure-quota';
 import {
   assertNotHostReservedPort,
   clusterServerPorts,
+  keepOmittedPortFields,
   matchPriorPorts,
   pickFreePublicPort,
   readHeldPorts,
@@ -44,6 +46,8 @@ import {
 import { snapshotPublicPortState, publicPortKey } from '../kubernetes/port-utils';
 import { UNKNOWN_PUBLIC_ENDPOINT, isPortCollision } from '../kubernetes/public-endpoint';
 import { resolvePullPolicy } from '../kubernetes/trusted-images';
+import { podResourcesFor, type OrgPodDefaults } from '../kubernetes/presets';
+import { isUnlimitedRow } from '../kubernetes/resource-spec';
 import {
   deviceClasses,
   storedDevices,
@@ -55,6 +59,8 @@ import { disruptionBudgetActive } from '../kubernetes/disruption-budget';
 import { publicDeploymentPorts } from '../kubernetes/security-policies';
 import { UsersService } from '../users/users.service';
 import { DockerService } from '../docker/docker.service';
+import { buildFailureReason } from '../docker/build-log-redaction';
+import { deploymentStatusMessage } from './deployment-status-message';
 import { RegistryPruneService } from '../docker/registry-prune.service';
 import { FcUnavailableError } from '../docker/fc/fc-client';
 import { isBuilderOverride } from '../docker/fc/build-backend-router';
@@ -79,6 +85,7 @@ import {
 import { LeaderElectionService } from '../events/leader-election.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { ProjectAccessService } from './project-access.service';
+import { compareEnvNames, readPodEnvNames, type EnvCheck } from './env-check';
 import { EnvironmentsService } from './environments.service';
 import { BuildQueueService, QueueSnapshot } from './build-queue.service';
 import {
@@ -95,13 +102,15 @@ import { hostOf } from '../git/git-provider';
 import { parseRepoUrl } from '../docker/repo-url';
 import { podRecord } from '../engine/pod-status';
 import { normalizeRootDirectory } from '../docker/build-config';
-import { applyEnvKeepRules, defaultSecretFlag, EnvVarWrite } from './env-write-rules';
+import { applyEnvKeepRules, defaultSecretFlag, EnvVarWrite, StoredEnvVar } from './env-write-rules';
 import { assertEnvSetStorable } from './environment-shared-vars.service';
 import {
   coerceDockerfileHealthCheck,
+  healthCheckForCreate,
   resolveHealthCheck,
   ResolvedHealthCheck
 } from './health-check-resolve';
+import { newAppResources } from './new-app-resources';
 import { SecretCryptoService } from '../crypto/secret-crypto.service';
 import { NodesService } from '../nodes/nodes.service';
 import { StorageService } from '../organizations/storage.service';
@@ -332,8 +341,14 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
           manifest: { namespace, name },
           deploymentId
         });
+      } else {
+        await this.ingressApplied(namespace, name);
       }
     }
+  }
+
+  async ingressApplied(namespace: string, name: string): Promise<void> {
+    await this.applyQueue.clearFailed(`op:ingress.sync:${namespace}/${name}`);
   }
 
   private applyPipelineEnabled(): boolean {
@@ -508,6 +523,40 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
     await this.applyEnvToCluster(deploymentId);
   }
 
+  private async applyStoredEnv(deploymentId: string): Promise<void> {
+    try {
+      await this.applyEnvToCluster(deploymentId);
+    } catch (error) {
+      await this.queueEnvRetry(deploymentId, error);
+    }
+  }
+
+  private async queueEnvRetry(deploymentId: string, error: unknown): Promise<void> {
+    this.logger.warn(
+      `[Env] applying env to ${deploymentId} failed, queued for retry: ${(error as Error)?.message ?? error}`
+    );
+    await this.applyQueue.enqueue({
+      dedupeKey: `op:deployment.updateEnv:${deploymentId}`,
+      opType: 'deployment.updateEnv',
+      deploymentId
+    });
+  }
+
+  private async restoreMissingEnv(deployment: {
+    id: string;
+    name: string;
+    namespace: string;
+  }): Promise<void> {
+    const { name, namespace } = deployment;
+    if (!(await this.k8sWorkload.envIsAsOrchardWroteIt(name, namespace))) return;
+    try {
+      await this.applyEnvToCluster(deployment.id);
+    } catch (error) {
+      if (!(error instanceof UnresolvedResourceRefError)) throw error;
+      this.logger.warn(`[Env] ${name} restarts with its old env: ${error.message}`);
+    }
+  }
+
   async reapplyEnvForResource(
     resourceType: 'database' | 'deployment',
     resourceId: string
@@ -636,6 +685,41 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       select: { key: true, secret: true },
       orderBy: { key: 'asc' }
     });
+  }
+
+  async checkDeploymentEnv(
+    deploymentId: string,
+    userId: string,
+    live: boolean
+  ): Promise<EnvCheck & { live: boolean }> {
+    const deployment = await this.prisma.deployment.findUnique({
+      where: { id: deploymentId },
+      select: { name: true, namespace: true, projectId: true }
+    });
+    if (!deployment) throw new NotFoundException(`Deployment ${deploymentId} not found`);
+    await this.authz.requireProjectView(deployment.projectId, userId);
+
+    const stored = await this.getDeploymentEnvKeys(deploymentId);
+    const pods = live
+      ? await this.k8sWorkload.listAppPods(deployment.name, deployment.namespace)
+      : (
+          await this.prisma.k8sObject.findMany({
+            where: { kind: 'Pod', deploymentId, namespace: deployment.namespace },
+            select: { manifest: true }
+          })
+        ).map((object) => object.manifest as k8s.V1Pod);
+    const check = compareEnvNames(
+      stored.map((entry) => entry.key),
+      readPodEnvNames(deployment.name, pods)
+    );
+    return { ...check, live };
+  }
+
+  private async assertEnvResolves(
+    deploymentId: string,
+    environmentId: string | null
+  ): Promise<void> {
+    await this.loadResolvedEnvForDeployment(deploymentId, environmentId);
   }
 
   private resolveOrReject(env: EnvVar[], shared: EnvVar[], resources: ResourceValues) {
@@ -1082,6 +1166,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
           await this.loadStartArgs(deployment.id),
           await this.rolloutSizing(deployment.id)
         );
+        await this.applyStoredEnv(deployment.id);
         await this.recordRecoveredImageHistory(deployment.id, image).catch((error) => {
           this.logger.warn(
             `[BuildRecovery] Failed to record image history for ${deployment.id}: ${error.message}`
@@ -1332,7 +1417,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
   ) {
     const { count } = await this.prisma.deployment.updateMany({
       where: { id: deploymentId, buildStatus: { not: 'succeeded' } },
-      data: { buildStatus: 'failed', buildError: reason }
+      data: { buildStatus: 'failed', buildError: buildFailureReason(reason) }
     });
     if (count === 0) {
       this.logger.warn(
@@ -1465,9 +1550,15 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
     // home page reflects live cluster state without touching the apiserver.
     const storedPods = await this.prisma.pod.findMany({
       where: { deploymentId: { in: deployments.map((d) => d.id) } },
-      select: { deploymentId: true, status: true, restartCount: true }
+      select: {
+        deploymentId: true,
+        status: true,
+        restartCount: true,
+        lastTerminationReason: true,
+        lastExitCode: true
+      }
     });
-    const podsByDeployment = new Map<string, { status: string; restartCount: number }[]>();
+    const podsByDeployment = new Map<string, typeof storedPods>();
     for (const pod of storedPods) {
       const bucket = podsByDeployment.get(pod.deploymentId);
       if (bucket) bucket.push(pod);
@@ -1496,6 +1587,10 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       return {
         ...rest,
         status: computedStatuses[i],
+        statusMessage: deploymentStatusMessage(
+          computedStatuses[i],
+          podsByDeployment.get(rest.id) ?? []
+        ),
         ingresses: uniqueIngresses.map((ing) => scrubIngress(ing))
       };
     });
@@ -1610,6 +1705,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
 
     const deployments = await this.prisma.deployment.findMany({
       where: { projectId },
+      omit: { notes: true },
       include: {
         services: {
           include: {
@@ -1649,6 +1745,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
           ingresses: deployment.ingresses.map((ing) => scrubIngress(ing)),
           pods,
           status: computedStatus,
+          statusMessage: deploymentStatusMessage(computedStatus, pods),
           warnings
         });
         return access.canEdit ? merged : this.scrubDeploymentForViewer(merged as any);
@@ -1843,13 +1940,35 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       totalCpuUsage,
       totalMemoryUsage,
       status: computedStatus,
+      statusMessage: deploymentStatusMessage(computedStatus, pods),
       buildStatus: deployment.buildStatus,
       // `imagePullPolicy` is the override (null = automatic); this is what the
       // cluster is actually doing. Clients render this and only send the
       // override back, so nobody has to reimplement the tag rules.
-      effectiveImagePullPolicy: resolvePullPolicy(deployment.imagePullPolicy, deployment.image)
+      effectiveImagePullPolicy: resolvePullPolicy(deployment.imagePullPolicy, deployment.image),
+      ...(await this.effectiveResources(deployment))
     };
     return canEdit ? result : this.scrubDeploymentForViewer(result);
+  }
+
+  private async effectiveResources(deployment: {
+    image: string | null;
+    cpuRequestMilli: number | null;
+    memoryRequestBytes: bigint | null;
+    project: { organization: OrgPodDefaults };
+  }) {
+    if (isUnlimitedRow(deployment) || (await this.quotasService.limitsOff())) {
+      return { effectiveCpuRequestMilli: null, effectiveMemoryRequestBytes: null };
+    }
+    const size = podResourcesFor(deployment.image, deployment.project.organization, {
+      cpuRequestMilli: deployment.cpuRequestMilli,
+      memoryRequestBytes:
+        deployment.memoryRequestBytes != null ? Number(deployment.memoryRequestBytes) : null
+    });
+    return {
+      effectiveCpuRequestMilli: size.cpuMilli,
+      effectiveMemoryRequestBytes: size.memoryBytes
+    };
   }
 
   async mirroredRollout(deployment: { id: string; name: string | null; namespace: string | null }) {
@@ -2739,13 +2858,19 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       deployment.name,
       deployment.namespace
     );
-    if (k8sDeploy && k8sDeploy.status.replicas !== desiredReplicas) {
+    if (!k8sDeploy) {
+      throw new BadRequestException(
+        'This app has no release running yet, so there is nothing to restart. Deploy it again, and the new release uses the variables that are saved now.'
+      );
+    }
+    if (k8sDeploy.status.replicas !== desiredReplicas) {
       await this.k8sWorkload.patchDeploymentReplicas(
         deployment.name,
         deployment.namespace,
         desiredReplicas
       );
     }
+    await this.restoreMissingEnv(deployment);
 
     const result = await this.k8sWorkload.restartDeployment(
       deployment.name,
@@ -2805,7 +2930,15 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
 
     const before = new Map((await this.readOwnEnvVars(deployment.id)).map((v) => [v.key, v]));
     const envEntries = applyEnvKeepRules(Array.isArray(env) ? env : [], before);
+    return this.replaceEnvVars(deployment, user, before, envEntries);
+  }
 
+  async replaceEnvVars(
+    deployment: Prisma.DeploymentGetPayload<{ include: { project: true } }>,
+    user: { id: string; email: string | null },
+    before: Map<string, StoredEnvVar>,
+    envEntries: StoredEnvVar[]
+  ) {
     // Env keys get interpolated into Dockerfile ARG/ENV directives and shell
     // commands in the builder; a key with a newline or shell metachar would
     // inject arbitrary instructions. Reject anything that isn't a POSIX-style
@@ -2832,11 +2965,12 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
     const resources = await this.resourceBindings.valuesFor(deployment.id);
     this.resolveOrReject(envList, [], resources);
 
+    let k8sExists = true;
     if (!this.applyPipelineEnabled()) {
       // Only push to K8s if the deployment actually exists in the cluster.
       // If the build hasn't succeeded yet, just persist to DB: the env vars
       // will be applied when the build completes and creates the K8s deployment.
-      const k8sExists = await this.k8sWorkload
+      k8sExists = await this.k8sWorkload
         .getKubernetesDeployment(deployment.name, deployment.namespace)
         .then((d) => d !== null);
 
@@ -2920,6 +3054,8 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
         deploymentId: deployment.id,
         requestedById: user.id
       });
+    } else if (!k8sExists) {
+      await this.applyStoredEnv(deployment.id);
     }
 
     if (added.length || removed.length || changed.length) {
@@ -3250,6 +3386,54 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
     return this.getDeployment(deploymentId);
   }
 
+  async updateDeploymentNotes(
+    deploymentId: string,
+    notes: unknown,
+    clerkId: string,
+    userData?: {
+      email?: string;
+      username?: string;
+      firstName?: string;
+      lastName?: string;
+      imageUrl?: string;
+    },
+    previous?: unknown
+  ) {
+    const user = await this.usersService.findOrCreateByClerkId(clerkId, userData);
+    if (!user) throw new NotFoundException('User not found');
+
+    const deployment = await this.prisma.deployment.findUnique({
+      where: { id: deploymentId },
+      select: {
+        id: true,
+        name: true,
+        displayName: true,
+        projectId: true,
+        project: { select: { organizationId: true } }
+      }
+    });
+    if (!deployment) throw new NotFoundException(`Deployment ${deploymentId} not found`);
+
+    await this.authz.requireProjectEdit(deployment.projectId, user.id, 'edit deployment notes');
+
+    const next = normalizeNotes(notes);
+    await writeNotes(this.prisma.deployment, deploymentId, next, parseExpectedNotes(previous));
+
+    void this.audit.log({
+      action: 'deployment.notes_updated',
+      actorUserId: user.id,
+      actorEmail: user.email,
+      organizationId: deployment.project.organizationId,
+      projectId: deployment.projectId,
+      deploymentId,
+      targetType: 'deployment',
+      targetId: deploymentId,
+      targetLabel: deployment.displayName ?? deployment.name
+    });
+
+    return this.getDeployment(deploymentId);
+  }
+
   async updateDeploymentGitHubRepo(
     deploymentId: string,
     data: {
@@ -3297,13 +3481,9 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
     if (repoUrl && !repoUrl.startsWith('http')) {
       repoUrl = `https://github.com/${repoUrl}`;
     }
-    repoUrl = repoUrl.replace(/\.git$/, '');
+    repoUrl = repoUrl.replace(/\.git$/, '') || deployment.githubRepo;
     const branch = String(data.branch || '').trim();
     const dockerfilePath = String(data.dockerfilePath ?? deployment.dockerfilePath ?? '').trim();
-
-    if (!repoUrl) {
-      throw new BadRequestException('Repository URL is required');
-    }
 
     if (!branch) {
       throw new BadRequestException('Branch is required');
@@ -3439,7 +3619,9 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
     // Auto-deploy webhooks are matched on githubInstallationId, so it must be
     // re-pinned to the new repo's installation. If the app has no access to
     // the new repo, auto-deploy can't fire and gets disabled.
-    const keepAutoDeploy = deployment.autoDeployEnabled && !!repoInstallation;
+    const installationId =
+      repoInstallation?.installationId ?? (repoChanged ? null : deployment.githubInstallationId);
+    const keepAutoDeploy = deployment.autoDeployEnabled && (!repoChanged || !!repoInstallation);
     let autoDeployBranch: string | null = null;
     if (keepAutoDeploy) {
       autoDeployBranch = repoChanged ? branch : deployment.autoDeployBranch;
@@ -3451,7 +3633,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
         githubRepo: repoUrl,
         githubBranch: branch,
         dockerfilePath: dockerfilePath || null,
-        githubInstallationId: repoInstallation?.installationId ?? null,
+        githubInstallationId: installationId,
         autoDeployEnabled: keepAutoDeploy,
         autoDeployBranch,
         ...(repoChanged || canAccess ? { repoLinkedBy: user.id } : {}),
@@ -4284,14 +4466,11 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
 
     await this.authz.requireProjectEdit(service.deployment.project.id, user.id, 'update services');
 
-    const domainProvided = Object.hasOwn(changes ?? {}, 'domain');
+    const domainProvided = changes?.domain !== undefined;
     let normalizedDomain: string | null = null;
 
     if (domainProvided) {
-      const rawDomain =
-        changes.domain === null || changes.domain === undefined
-          ? ''
-          : String(changes.domain).trim().toLowerCase();
+      const rawDomain = changes.domain === null ? '' : String(changes.domain).trim().toLowerCase();
 
       if (!rawDomain) {
         normalizedDomain = null;
@@ -4315,9 +4494,11 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       | null = null;
 
     if (Array.isArray(changes?.ports)) {
-      portsPayload = this.normalizeServicePortInputs(changes.ports, {
-        requireAtLeastOne: true
-      });
+      const priorPorts = service.ports.length > 0 ? service.ports : [service];
+      portsPayload = this.normalizeServicePortInputs(
+        keepOmittedPortFields(priorPorts, changes.ports),
+        { requireAtLeastOne: true }
+      );
     }
 
     if (!domainProvided && portsPayload === null) {
@@ -5320,11 +5501,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
         nodePort: port.nodePort || undefined
       })) || [];
 
-    const { resolved: env } = resolveEnvVars(
-      deployment.envVars.map((ev) => this.crypto.maybeDecrypt(ev)),
-      await this.loadSharedVarsForDeployment(deployment.id, deployment.environmentId),
-      await this.resourceBindings.valuesFor(deployment.id)
-    );
+    await this.assertEnvResolves(deployment.id, deployment.environmentId);
 
     const volumes = (deployment.volumes || []).map((vol) => ({
       name: vol.name,
@@ -5354,7 +5531,6 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
         name: deployment.name,
         replicas: deployment.replicas,
         rawPorts,
-        env,
         exposePublic: service?.type === 'external',
         volumes,
         isRebuild: true,
@@ -7089,6 +7265,8 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       composeServiceName?: string;
       cpuRequestMilli?: number | null;
       memoryRequestBytes?: number | null;
+      healthCheckPath?: string | null;
+      healthCheckPort?: number | null;
       environmentId?: string;
       nodePoolId?: string | null;
       placementOverride?: unknown;
@@ -7129,6 +7307,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
 
     await this.authz.requireProjectEdit(project.id, user.id, 'create deployments');
     await this.assertResourceRequest(data, user.id);
+    const size = newAppResources(data, project.organization);
     await assertOrgCanCreate(this.prisma, project.organizationId, 'deployments');
 
     // Resolve the target environment (explicit id or the project default).
@@ -7215,18 +7394,13 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
             }
           ];
 
+    const healthCheck = healthCheckForCreate(data, rawPorts[0]?.containerPort);
+
     const volumes = Array.isArray(data.volumes) ? data.volumes : [];
     await this.assertVolumesUnclaimed(environment.namespace, volumes);
 
     // Resolve per-pod resources (explicit override → org default → fallback).
-    const podResources = await this.quotasService.podSizing(
-      project.id,
-      {
-        cpuRequestMilli: data.cpuRequestMilli ?? null,
-        memoryRequestBytes: data.memoryRequestBytes ?? null
-      },
-      image
-    );
+    const podResources = await this.quotasService.podSizing(project.id, size, image);
 
     await this.quotasService.enforceOrgCapForNewPod(project.organizationId, {
       cpuMilli: podResources.cpuMilli * replicas,
@@ -7304,7 +7478,8 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       imagePullSecrets: await this.registryCredentials.pullSecretsFor(project.id, image),
       pdbMinAvailable: initialPdbMinAvailable,
       devices: initialDevices,
-      args: startArgs
+      args: startArgs,
+      healthCheck: healthCheck ? resolveHealthCheck(healthCheck) : undefined
     });
 
     let createdDeployment;
@@ -7333,9 +7508,10 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
             placementOverride: (placementOverride ?? undefined) as
               | Prisma.InputJsonValue
               | undefined,
-            cpuRequestMilli: data.cpuRequestMilli ?? null,
+            ...healthCheck,
+            cpuRequestMilli: size.cpuRequestMilli,
             memoryRequestBytes:
-              data.memoryRequestBytes != null ? BigInt(data.memoryRequestBytes) : null
+              size.memoryRequestBytes != null ? BigInt(size.memoryRequestBytes) : null
           }
         });
 
@@ -7540,6 +7716,8 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       }[];
       cpuRequestMilli?: number | null;
       memoryRequestBytes?: number | null;
+      healthCheckPath?: string | null;
+      healthCheckPort?: number | null;
       composeStackId?: string;
       composeServiceName?: string;
       environmentId?: string;
@@ -7575,6 +7753,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
 
     await this.authz.requireProjectEdit(project.id, user.id, 'create deployments');
     await this.assertResourceRequest(data, user.id);
+    const size = newAppResources(data, project.organization);
     await assertOrgCanCreate(this.prisma, project.organizationId, 'deployments');
 
     const environment = await this.environments.resolveEnvironment(project.id, data.environmentId);
@@ -7769,7 +7948,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
     // Injected form resolves shared references against the environment's shared
     // vars (secrets, own or inherited, route to a k8s Secret downstream).
     const sharedVars = await this.loadSharedVarsForDeployment('', environment.id);
-    const { resolved: resolvedEnv } = this.resolveOrReject(env, sharedVars, {});
+    this.resolveOrReject(env, sharedVars, {});
 
     const exposePublic = Boolean(data.exposePublic);
     if (exposePublic) await assertOrgCanExposeNodePort(this.prisma, project.organizationId);
@@ -7820,6 +7999,8 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
             }
           ];
 
+    const healthCheck = healthCheckForCreate(data, rawPorts[0]?.containerPort);
+
     // Create deployment record with buildStatus='building' and status='pending'
     const buildMethodLabel = buildType === 'railpack' ? 'Railpack' : 'Dockerfile';
     const deployment = await this.prisma.deployment.create({
@@ -7856,9 +8037,10 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
         createdBy: user.id,
         buildLogs: `[INFO] Starting ${buildMethodLabel} build for ${repoUrl}@${branch}\n`,
         buildStepTimestamps: { __start: Date.now() },
-        cpuRequestMilli: data.cpuRequestMilli ?? null,
+        ...healthCheck,
+        cpuRequestMilli: size.cpuRequestMilli,
         memoryRequestBytes:
-          data.memoryRequestBytes != null ? BigInt(data.memoryRequestBytes) : null,
+          size.memoryRequestBytes != null ? BigInt(size.memoryRequestBytes) : null,
         composeStackId: data.composeStackId ?? null,
         composeServiceName: data.composeServiceName ?? null,
         templateInstanceId: data.templateInstanceId ?? null,
@@ -7930,6 +8112,10 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       });
     }
 
+    if (gitConnection && data.autoDeployEnabled) {
+      void this.gitConnections.registerWebhook(gitConnection.id, repoUrl).catch(() => undefined);
+    }
+
     console.log(`[Projects] Created deployment record ${deployment.id}, starting async build`);
 
     // A committed score.yaml is applied before the first build so the env
@@ -7986,7 +8172,6 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
         name,
         replicas,
         rawPorts,
-        env: resolvedEnv,
         exposePublic,
         volumes,
         isRebuild: false,
@@ -8085,6 +8270,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
 
     await this.authz.requireProjectEdit(project.id, user.id, 'create deployments');
     await this.assertResourceRequest(data, user.id);
+    const size = newAppResources(data, project.organization);
     await assertOrgCanCreate(this.prisma, project.organizationId, 'deployments');
     const environment = await this.environments.resolveEnvironment(project.id, data.environmentId);
 
@@ -8185,8 +8371,8 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
         outputDirectory: data.outputDirectory?.trim() || null,
         createdBy: user.id,
         buildLogs: `[INFO] Created local deployment ${name}; waiting for a build context upload (orchard up)\n`,
-        cpuRequestMilli: data.cpuRequestMilli ?? null,
-        memoryRequestBytes: data.memoryRequestBytes != null ? BigInt(data.memoryRequestBytes) : null
+        cpuRequestMilli: size.cpuRequestMilli,
+        memoryRequestBytes: size.memoryRequestBytes != null ? BigInt(size.memoryRequestBytes) : null
       }
     });
 
@@ -8355,13 +8541,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
         }))
       : [{ name: 'http', containerPort: 80, servicePort: 80, protocol: 'TCP' }];
 
-    const storedEnv = await this.readOwnEnvVars(deployment.id);
-    const sharedVars = await this.loadSharedVarsForDeployment('', deployment.environmentId);
-    const { resolved: resolvedEnv } = resolveEnvVars(
-      storedEnv,
-      sharedVars,
-      await this.resourceBindings.valuesFor(deployment.id)
-    );
+    await this.assertEnvResolves(deployment.id, deployment.environmentId);
 
     const volumes = (deployment.volumes ?? []).map((vol) => ({
       name: vol.name,
@@ -8388,7 +8568,6 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
         name: deployment.name,
         replicas: deployment.replicas,
         rawPorts,
-        env: resolvedEnv,
         exposePublic: targetService?.type === ServiceType.external,
         volumes,
         isRebuild: Boolean(previousKey),
@@ -8626,7 +8805,6 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       name: string;
       replicas: number;
       rawPorts: any[];
-      env: any[];
       exposePublic: boolean;
       volumes?: any[];
       isRebuild?: boolean;
@@ -8942,9 +9120,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
             deploymentName: data.name,
             env: rebuildEnv
           })
-          .catch((err) => {
-            console.error('[Projects] re-applying env on rebuild failed:', err.message);
-          });
+          .catch((err) => this.queueEnvRetry(deploymentId, err));
 
         const existingDeploymentDb = await this.prisma.deployment.findUnique({
           where: { id: deploymentId },
@@ -8977,6 +9153,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
             id: true,
             image: true,
             projectId: true,
+            environmentId: true,
             replicas: true,
             stopped: true,
             cpuRequestMilli: true,
@@ -9074,6 +9251,10 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
         if (shouldCreateNew) {
           const healthCheck = await this.loadHealthCheckOptions(deploymentId);
           const startArgs = await this.loadStartArgs(deploymentId);
+          const { resolved: firstEnv } = await this.loadResolvedEnvForDeployment(
+            deploymentId,
+            deploymentRow?.environmentId ?? null
+          );
           deploymentResult = await this.k8sWorkload.createDeployment({
             namespace: data.namespace,
             name: data.name,
@@ -9081,7 +9262,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
             args: startArgs,
             replicas: deploymentRow?.stopped ? 0 : data.replicas,
             ports: data.rawPorts,
-            env: data.env,
+            env: firstEnv,
             serviceType: data.exposePublic ? 'NodePort' : 'ClusterIP',
             volumes: desiredVolumes,
             allowedNodes: deployPlacement.allowedNodes,
@@ -9095,6 +9276,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
             devices: storedDevices(deploymentRow?.devices),
             healthCheck
           });
+          await this.applyStoredEnv(deploymentId);
         } else {
           const healthCheck = await this.resolveStoredHealthCheck(deploymentId);
           const startArgs = await this.loadStartArgs(deploymentId);
@@ -9459,7 +9641,13 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       try {
         const currentDeployment = await this.prisma.deployment.findUnique({
           where: { id: deploymentId },
-          select: { buildLogs: true, buildStep: true, status: true, buildStatus: true }
+          select: {
+            buildLogs: true,
+            buildStep: true,
+            status: true,
+            buildStatus: true,
+            buildError: true
+          }
         });
 
         buildTrace.finishFailure(error, currentDeployment?.buildStep ?? undefined);
@@ -9472,13 +9660,14 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
           return;
         }
 
-        const errorLogEntry = `\n❌ Build failed at step '${currentDeployment?.buildStep || 'unknown'}'\nError: ${error.message}\n`;
+        const reason = currentDeployment?.buildError || buildFailureReason(error);
+        const errorLogEntry = `\n❌ Build failed at step '${currentDeployment?.buildStep || 'unknown'}'\nError: ${reason}\n`;
 
         await this.prisma.deployment.update({
           where: { id: deploymentId },
           data: {
             buildStatus: 'failed',
-            buildError: error.message,
+            buildError: reason,
             buildLogs: (currentDeployment?.buildLogs || '') + errorLogEntry
           }
         });
@@ -9804,11 +9993,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
         nodePort: port.nodePort || undefined
       })) || [];
 
-    const { resolved: env } = resolveEnvVars(
-      deployment.envVars.map((ev) => this.crypto.maybeDecrypt(ev)),
-      await this.loadSharedVarsForDeployment(deployment.id, deployment.environmentId),
-      await this.resourceBindings.valuesFor(deployment.id)
-    );
+    await this.assertEnvResolves(deployment.id, deployment.environmentId);
 
     const volumes = (deployment.volumes || []).map((vol) => ({
       name: vol.name,
@@ -9837,7 +10022,6 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
         name: deployment.name,
         replicas: deployment.replicas,
         rawPorts,
-        env,
         exposePublic: service?.type === 'external',
         volumes,
         isRebuild: true,

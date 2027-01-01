@@ -8,6 +8,7 @@ import {
   lockHostnameClaims,
   normalizeHost
 } from '../instance-network/reserved-hosts';
+import { onHomeCluster, unmanagedHostHolders } from '../instance-network/unmanaged-ingresses';
 
 /**
  * An org's vanity host. Login lives at /<org-slug> on the main domain, so this
@@ -65,20 +66,20 @@ export class VanityDomainService {
       });
 
       if (normalized) {
-        const [conflict, page, ingress] = await Promise.all([
+        const host = `${normalized}.${this.baseDomain}`;
+        const [conflict, page, ingress, unmanaged] = await Promise.all([
           tx.organization.findFirst({
             where: { subdomain: normalized, NOT: { id: organizationId } },
             select: { id: true }
           }),
           tx.statusPage.findUnique({ where: { subdomain: normalized }, select: { id: true } }),
           tx.ingress.findFirst({
-            where: {
-              host: { equals: `${normalized}.${this.baseDomain}`, mode: 'insensitive' }
-            },
+            where: { host: { equals: host, mode: 'insensitive' } },
             select: { id: true }
-          })
+          }),
+          unmanagedHostHolders(tx, normalizeHost(host))
         ]);
-        if (conflict || page || ingress) {
+        if (conflict || page || ingress || unmanaged.some(onHomeCluster)) {
           throw new ConflictException('This subdomain is already taken');
         }
       }

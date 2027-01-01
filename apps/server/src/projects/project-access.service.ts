@@ -11,6 +11,8 @@ import { MembershipCacheService } from '../auth/membership-cache.service';
 import { requestAuthStorage } from '../auth/request-context';
 import { effectiveExtraRoles, everyProjectPermissions } from '../auth/permissions';
 import { isReservedHost, normalizeHost } from '../instance-network/reserved-hosts';
+import { unmanagedHostHolders } from '../instance-network/unmanaged-ingresses';
+import { HOME_CLUSTER } from '../kubernetes/cluster-settings';
 import { optionalDomain } from '../env/platform-domains';
 import { InstanceSettingsService } from '../instance-settings/instance-settings.service';
 import { platformWildcardDomains } from './projects.utils';
@@ -26,6 +28,8 @@ export interface HostClaimReader {
   ingress: Pick<PrismaService['ingress'], 'findFirst'>;
   organization: Pick<PrismaService['organization'], 'findUnique'>;
   statusPage: Pick<PrismaService['statusPage'], 'findUnique'>;
+  project: Pick<PrismaService['project'], 'findUnique'>;
+  k8sObject: Pick<PrismaService['k8sObject'], 'findMany'>;
 }
 
 /**
@@ -123,17 +127,45 @@ export class ProjectAccessService {
       baseDomain && host.endsWith(`.${baseDomain}`)
         ? host.slice(0, -(baseDomain.length + 1))
         : null;
-    const [conflict, vanity, statusPage] = await Promise.all([
+    const [conflict, vanity, statusPage, unmanaged] = await Promise.all([
       db.ingress.findFirst({
         where: { host: { equals: host, mode: 'insensitive' }, NOT: { projectId } },
         select: { id: true }
       }),
       subdomain ? db.organization.findUnique({ where: { subdomain }, select: { id: true } }) : null,
-      subdomain ? db.statusPage.findUnique({ where: { subdomain }, select: { id: true } }) : null
+      subdomain ? db.statusPage.findUnique({ where: { subdomain }, select: { id: true } }) : null,
+      this.servedOutsideOrchard(host, projectId, db)
     ]);
-    if (conflict || vanity || statusPage) {
+    if (conflict || vanity || statusPage || unmanaged) {
       throw new ConflictException(`Hostname ${rawHost} is unavailable. Choose a different domain.`);
     }
+  }
+
+  private async servedOutsideOrchard(
+    host: string,
+    projectId: string,
+    db: HostClaimReader
+  ): Promise<boolean> {
+    const holders = await unmanagedHostHolders(db, host);
+    if (holders.length === 0) return false;
+    const project = await db.project.findUnique({
+      where: { id: projectId },
+      select: {
+        namespace: true,
+        organization: { select: { clusterId: true } },
+        environments: { select: { namespace: true, clusterId: true } }
+      }
+    });
+    const clusters = new Set([
+      HOME_CLUSTER,
+      project?.organization.clusterId,
+      ...(project?.environments ?? []).map((environment) => environment.clusterId)
+    ]);
+    const own = new Set([
+      project?.namespace,
+      ...(project?.environments ?? []).map((environment) => environment.namespace)
+    ]);
+    return holders.some((holder) => clusters.has(holder.clusterId) && !own.has(holder.namespace));
   }
 
   protected lookupProof = lookupDomainProof;

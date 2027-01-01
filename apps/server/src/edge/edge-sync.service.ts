@@ -22,6 +22,7 @@ import {
 } from './gate-render';
 import { selectGate } from './gate';
 import { EdgeEvents } from './edge-events';
+import { serves } from './policy';
 import { EdgeVercelSync } from './edge-vercel-sync.service';
 import { buildCloudflareRules, CUSTOM_PHASE, planRules, RATELIMIT_PHASE } from './cloudflare-rules';
 import type { EdgePresets } from './edge.types';
@@ -74,6 +75,8 @@ const ROW_SELECT = {
   rulesPaused: true,
   detectedPath: true,
   status: true,
+  moveFrom: true,
+  movePhase: true,
   ingress: {
     select: {
       host: true,
@@ -272,7 +275,7 @@ export class EdgeSyncService implements OnModuleInit {
     const desired = new Map<string, Row>();
     for (const row of rows) {
       const host = liveHost(row);
-      if (host && row.provider === 'cloudflare' && gate.supports().mtls) desired.set(host, row);
+      if (host && serves(row, 'cloudflare') && gate.supports().mtls) desired.set(host, row);
     }
     try {
       const listId = await this.cf.ensureList();
@@ -288,7 +291,7 @@ export class EdgeSyncService implements OnModuleInit {
       }
 
       for (const row of rows) {
-        if (row.provider === 'cloudflare' || !row.customHostnameId) continue;
+        if (serves(row, 'cloudflare') || !row.customHostnameId) continue;
         if (!dnsLeftCloudflare(row)) continue;
         await this.cf.deleteCustomHostname(row.customHostnameId);
         await this.prisma.edgeHostname.update({
@@ -304,7 +307,7 @@ export class EdgeSyncService implements OnModuleInit {
         if (row.kind !== 'saas') continue;
         const existing = row.customHostnameId ? null : await this.cf.findCustomHostname(host);
         if (!row.customHostnameId && !existing) {
-          const created = await this.cf.createCustomHostname(host);
+          const created = await this.cf.createCustomHostname(host, row.movePhase ? 'txt' : 'http');
           await this.prisma.edgeHostname.update({
             where: { id: row.id },
             data: { customHostnameId: created.id, customHostnameOk: created.status === 'active' }
@@ -443,8 +446,8 @@ export class EdgeSyncService implements OnModuleInit {
         domains: live
           .filter(
             (r) =>
-              r.provider === 'vercel' &&
-              r.appliedProvider === 'vercel' &&
+              (r.moveFrom === 'vercel' ||
+                (r.provider === 'vercel' && r.appliedProvider === 'vercel')) &&
               (r.ingress.deploymentId ?? r.ingress.service?.deploymentId) === p.deploymentId
           )
           .map((r) => ({ host: r.host, lockMode: r.lockMode }))
@@ -468,7 +471,8 @@ export class EdgeSyncService implements OnModuleInit {
       prevHash: state.gateHash,
       lastAppliedAt: state.gateAppliedAt,
       reloads: state.gateReloads,
-      now
+      now,
+      urgent: live.some((r) => r.movePhase === 'preparing')
     });
     gauge('orchard.edge.gate_reloads_hour', recentReloads(state.gateReloads, now).length);
     if (!decision.apply) return;

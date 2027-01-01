@@ -5,19 +5,15 @@
 
 	let {
 		open = $bindable(false),
-		domain,
-		mode
+		domain
 	}: {
 		open: boolean;
 		domain: EdgeDomain | null;
-		mode: 'cloudflare' | 'direct';
 	} = $props();
 
 	const uid = $props.id();
 
-	const hint = $derived(
-		domain ? (mode === 'cloudflare' ? domain.records.toCloudflare : domain.records.toDirect) : null
-	);
+	const hint = $derived(domain?.records.toCloudflare ?? null);
 	const where = $derived(
 		hint?.where === 'hackclub-dns'
 			? 'Add it in hackclub/dns.'
@@ -27,10 +23,7 @@
 	);
 </script>
 
-{#snippet mark()}<EdgeProviderMark
-		provider={mode}
-		size={mode === 'cloudflare' ? 22 : 20}
-	/>{/snippet}
+{#snippet mark()}<EdgeProviderMark provider="cloudflare" size={22} />{/snippet}
 
 <Dialog
 	bind:open
@@ -44,7 +37,7 @@
 			id="{uid}-title"
 			{mark}
 			tone="neutral"
-			title={mode === 'cloudflare' ? 'Add this record' : 'Point it at Orchard'}
+			title="Add this record"
 			description={where}
 		/>
 		{#if hint}

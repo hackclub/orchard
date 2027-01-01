@@ -56,10 +56,16 @@ import {
 } from './devices';
 import { hardenedSecurityContext, tenantPodAnnotations } from './trusted-images';
 import { TAILSCALE_EGRESS_EXCEPT, tailscaleImage, tailscaleSecurityContext } from './tailscale-pod';
-import { tenantBlockedEgressPorts } from './security-policies';
+import { applyCiliumPolicy } from './cilium-policies';
+import {
+  allowsEveryPort,
+  tailscaleApiserverPolicy,
+  tenantBlockedEgressPorts
+} from './security-policies';
 import {
   buildEnvReplacePatch,
   ENV_HASH_ANNOTATION,
+  ENV_ROLLOUT_PENDING_ANNOTATION,
   envHash,
   envHashAnnotationPatch,
   envListsEqual,
@@ -1098,6 +1104,7 @@ export class K8sWorkloadService {
               // pod do `selfsubjectreviews` and (more importantly) carries
               // any unintended RBAC grants out of the namespace.
               automountServiceAccountToken: false,
+              enableServiceLinks: false,
               runtimeClassName: deviceRuntimeClassName(
                 Object.keys(devices),
                 await this.tenantRuntimeClass(cleanNamespace)
@@ -1352,7 +1359,8 @@ export class K8sWorkloadService {
   private async upsertEnvSecret(
     namespace: string,
     deploymentName: string,
-    secretData: Record<string, string> | null
+    secretData: Record<string, string> | null,
+    rolloutPending = false
   ): Promise<boolean> {
     const name = `${deploymentName}-env`;
     const coreApi = (await this.kcFor(namespace)).makeApiClient(k8s.CoreV1Api);
@@ -1371,7 +1379,7 @@ export class K8sWorkloadService {
       stringData: secretData
     };
     try {
-      return await this.writeEnvSecret(coreApi, namespace, name, body, secretData);
+      return await this.writeEnvSecret(coreApi, namespace, name, body, secretData, rolloutPending);
     } catch (err: any) {
       const code = err?.statusCode ?? err?.response?.statusCode;
       if (code !== 403) throw err;
@@ -1379,7 +1387,7 @@ export class K8sWorkloadService {
         `[K8s] Namespace ${namespace} is missing the tenant secrets Role; bootstrapping it and retrying`
       );
       await this.namespaces.bootstrapTenantSecretsRbac(namespace);
-      return this.writeEnvSecret(coreApi, namespace, name, body, secretData);
+      return this.writeEnvSecret(coreApi, namespace, name, body, secretData, rolloutPending);
     }
   }
 
@@ -1403,8 +1411,10 @@ export class K8sWorkloadService {
     namespace: string,
     name: string,
     body: k8s.V1Secret,
-    secretData: Record<string, string>
+    secretData: Record<string, string>,
+    rolloutPending: boolean
   ): Promise<boolean> {
+    const pending = { [ENV_ROLLOUT_PENDING_ANNOTATION]: 'true' };
     try {
       const existing = await coreApi.readNamespacedSecret(name, namespace);
       if (isTailscaleOwned(existing.body.metadata)) {
@@ -1412,17 +1422,47 @@ export class K8sWorkloadService {
           `Secret ${name} is reserved by the Tailscale integration; choose a different app name`
         );
       }
+      const changed =
+        !secretDataEquals(existing.body.data, secretData) ||
+        existing.body.metadata?.annotations?.[ENV_ROLLOUT_PENDING_ANNOTATION] === 'true';
       body.metadata!.resourceVersion = existing.body.metadata?.resourceVersion;
+      if (rolloutPending && changed) body.metadata!.annotations = pending;
       await coreApi.replaceNamespacedSecret(name, namespace, body);
-      return !secretDataEquals(existing.body.data, secretData);
+      return changed;
     } catch (err: any) {
       const code = err?.statusCode ?? err?.response?.statusCode;
       if (code === 404) {
+        if (rolloutPending) body.metadata!.annotations = pending;
         await coreApi.createNamespacedSecret(namespace, body);
         return true;
       }
       throw err;
     }
+  }
+
+  private async clearEnvRolloutPending(namespace: string, deploymentName: string): Promise<void> {
+    const coreApi = (await this.kcFor(namespace)).makeApiClient(k8s.CoreV1Api);
+    await coreApi.patchNamespacedSecret(
+      `${deploymentName}-env`,
+      namespace,
+      { metadata: { annotations: { [ENV_ROLLOUT_PENDING_ANNOTATION]: null } } },
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      { headers: { 'Content-Type': 'application/merge-patch+json' } }
+    );
+  }
+
+  async envIsAsOrchardWroteIt(deploymentName: string, namespace: string): Promise<boolean> {
+    const appsApi = (await this.kcFor(namespace)).makeApiClient(k8s.AppsV1Api);
+    const { body } = await appsApi.readNamespacedDeployment(deploymentName, namespace);
+    const written = body.metadata?.annotations?.[ENV_HASH_ANNOTATION];
+    if (!written) return false;
+    const containers = body.spec?.template?.spec?.containers ?? [];
+    const container = containers.find((c) => c.name === deploymentName) ?? containers[0];
+    return envHash(container?.env ?? []) === written;
   }
 
   async updateDeploymentEnv(options: UpdateDeploymentEnvOptions) {
@@ -1444,7 +1484,7 @@ export class K8sWorkloadService {
     });
     // Upsert (or clear) the per-deployment env Secret before patching so the
     // secretKeyRef entries resolve. An empty secret set removes the Secret.
-    const secretChanged = await this.upsertEnvSecret(cleanNamespace, cleanName, secretData);
+    const secretChanged = await this.upsertEnvSecret(cleanNamespace, cleanName, secretData, true);
 
     try {
       const appsApi = kc.makeApiClient(k8s.AppsV1Api);
@@ -1519,6 +1559,14 @@ export class K8sWorkloadService {
           headers: { 'Content-Type': 'application/json-patch+json' }
         }
       );
+
+      if (secretData && secretChanged) {
+        await this.clearEnvRolloutPending(cleanNamespace, cleanName).catch((error) => {
+          this.logger.warn(
+            `[K8s] ${cleanNamespace}/${cleanName} restarts once more on its next env apply: ${k8sErrorMessage(error)}`
+          );
+        });
+      }
 
       return {
         success: true,
@@ -2043,7 +2091,6 @@ export class K8sWorkloadService {
         const specReplicas = k8sDeployment.spec.replicas ?? 1;
         const replicas = specReplicas > 0 ? specReplicas : 1;
         const availableReplicas = k8sDeployment.status?.availableReplicas || 0;
-        const unavailableReplicas = k8sDeployment.status?.unavailableReplicas || 0;
 
         let status = 'pending';
         if (specReplicas === 0) {
@@ -2052,10 +2099,6 @@ export class K8sWorkloadService {
           status = 'running';
         } else if (availableReplicas > 0 && availableReplicas < replicas) {
           status = 'scaling';
-        } else if (availableReplicas === 0 && unavailableReplicas > 0) {
-          status = 'failed';
-        } else {
-          status = 'pending';
         }
 
         // The namespace being synced belongs to one environment. Adopting
@@ -2306,15 +2349,16 @@ export class K8sWorkloadService {
                 'kubectl.kubernetes.io/restartedAt': new Date().toISOString()
               }
             },
-            ...(resources
-              ? {
-                  spec: {
+            spec: {
+              enableServiceLinks: false,
+              ...(resources
+                ? {
                     containers: [
                       { name: cleanDeploymentName, resources: appResourcesPatch(resources) }
                     ]
                   }
-                }
-              : {})
+                : {})
+            }
           }
         }
       };
@@ -3065,6 +3109,7 @@ export class K8sWorkloadService {
               : {}),
             spec: {
               ...runtimeClassPatch,
+              enableServiceLinks: false,
               containers: [containerPatch]
             }
           }
@@ -3682,6 +3727,23 @@ export class K8sWorkloadService {
     return result;
   }
 
+  async listAppPods(deploymentName: string, namespace: string): Promise<k8s.V1Pod[]> {
+    const coreApi = (await this.kcFor(namespace)).makeApiClient(k8s.CoreV1Api);
+    try {
+      const { body } = await coreApi.listNamespacedPod(
+        namespace,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        `app.kubernetes.io/name in (${deploymentName},${greenName(deploymentName)})`
+      );
+      return body.items;
+    } catch (error) {
+      throw k8sHttpException(error) ?? error;
+    }
+  }
+
   async getDeploymentPods(deploymentName: string, namespace = 'midnight-staging') {
     const cleanNamespace = String(namespace || 'midnight-staging').trim();
     const kc = await this.kcFor(cleanNamespace);
@@ -4084,6 +4146,7 @@ export class K8sWorkloadService {
           metadata: { labels: podLabels },
           spec: {
             serviceAccountName: saName,
+            enableServiceLinks: false,
             runtimeClassName: await this.tenantRuntimeClass(namespace),
             containers: [
               {
@@ -4147,7 +4210,8 @@ export class K8sWorkloadService {
     // kube-proxy DNAT, so allow the real endpoint IPs behind kubernetes.default,
     // not the service ClusterIP.
     let apiServerPeers: k8s.V1NetworkPolicyPeer[] = [];
-    let apiServerPorts: k8s.V1NetworkPolicyPort[] = [{ port: 6443 as any, protocol: 'TCP' as any }];
+    let apiServerPortNumbers = [6443];
+    let apiServerPortsKnown = false;
     try {
       const eps = await coreApi.readNamespacedEndpoints('kubernetes', 'default');
       const subsets = eps.body.subsets ?? [];
@@ -4157,10 +4221,8 @@ export class K8sWorkloadService {
         apiServerPeers = ips.map((ip) => ({
           ipBlock: { cidr: ip.includes(':') ? `${ip}/128` : `${ip}/32` }
         }));
-        apiServerPorts = [...new Set(ports)].map((port) => ({
-          port: port as any,
-          protocol: 'TCP' as any
-        }));
+        apiServerPortNumbers = [...new Set(ports)];
+        apiServerPortsKnown = true;
       }
     } catch {
       // Fall back to allowing 6443 to any peer.
@@ -4222,7 +4284,7 @@ export class K8sWorkloadService {
           // Allow the kube apiserver (state Secret reads/writes)
           {
             to: apiServerPeers,
-            ports: apiServerPorts
+            ports: apiServerPortNumbers.map((port) => ({ port, protocol: 'TCP' }))
           }
         ]
       }
@@ -4242,38 +4304,11 @@ export class K8sWorkloadService {
     //    reserved kube-apiserver identity), so the egress rule above is inert
     //    there: mirror it as a CiliumNetworkPolicy, same as allow-cnpg-apiserver.
     const customApi = kc.makeApiClient(k8s.CustomObjectsApi);
-    const tsApiServerPolicy = {
-      apiVersion: 'cilium.io/v2',
-      kind: 'CiliumNetworkPolicy',
-      metadata: {
-        name: names.ciliumPolicy,
-        namespace,
-        labels: orchardLabels
-      },
-      spec: {
-        endpointSelector: {
-          matchLabels: { 'app.kubernetes.io/name': tsDeployName, 'orchard.my/tailscale': 'true' }
-        },
-        egress: [{ toEntities: ['kube-apiserver'] }]
-      }
-    };
-    try {
-      await customApi.createNamespacedCustomObject(
-        'cilium.io',
-        'v2',
-        namespace,
-        'ciliumnetworkpolicies',
-        tsApiServerPolicy
-      );
-    } catch (e: any) {
-      const code = e.response?.statusCode;
-      if (code === 404 || code === 403) {
-        // Cilium CRD absent, or present with no cilium.io rbac granted
-        // (cilium.enabled=false): the vanilla NetworkPolicy rule covers it.
-      } else if (code !== 409) {
-        throw e;
-      }
-    }
+    await applyCiliumPolicy(
+      customApi,
+      tailscaleApiserverPolicy(namespace, deploymentName, apiServerPortNumbers),
+      { optional: true, keep: (live) => !apiServerPortsKnown && !allowsEveryPort(live) }
+    );
   }
 
   private async upsertTailscaleSecret(

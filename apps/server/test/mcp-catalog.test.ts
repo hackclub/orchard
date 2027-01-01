@@ -142,6 +142,23 @@ test('sensitive tools are marked in _meta, the description and their results', a
   assert.equal(tools.get('get_deployment')!.config._meta, undefined);
 });
 
+test('the connection tool asks for the password only when told to reveal it', async () => {
+  const { tools, calls } = capture();
+  const databaseId = '00000000-0000-0000-0000-000000000001';
+  const { handler } = tools.get('get_database_connection')!;
+  await handler({ databaseId });
+  await handler({ databaseId, reveal: false });
+  await handler({ databaseId, reveal: true });
+  assert.deepEqual(
+    calls.map((c) => c.path),
+    [
+      `/databases/${databaseId}/connection`,
+      `/databases/${databaseId}/connection`,
+      `/databases/${databaseId}/connection?reveal=true`
+    ]
+  );
+});
+
 test('with no toolsets every tool is listed, and picking toolsets narrows it and keeps core', () => {
   const all = capture('all').tools.size;
   const defaults = capture('').tools;

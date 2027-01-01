@@ -1270,6 +1270,7 @@ export class K8sCnpgService implements OnApplicationBootstrap {
         template: {
           metadata: { labels },
           spec: {
+            enableServiceLinks: false,
             initContainers: initContainers.length ? initContainers : undefined,
             containers: options.r2 ? [postgresContainer, pgbackrestContainer] : [postgresContainer],
             volumes

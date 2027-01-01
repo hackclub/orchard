@@ -40,7 +40,8 @@ function world() {
           findUnique: async ({ where }: any) =>
             committed.subdomains.has(where.subdomain) ? { id: 'o' } : null
         },
-        statusPage: { findUnique: async () => null }
+        statusPage: { findUnique: async () => null },
+        k8sObject: { findMany: async () => [] }
       };
       try {
         const out = await fn(tx);

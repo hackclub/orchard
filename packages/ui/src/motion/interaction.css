@@ -394,6 +394,12 @@
   opacity: 1;
 }
 
+@property --grow-side {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: -1;
+}
+
 :where([data-grow]) {
   --_grow-time: var(--spring-snap-exit-duration);
   --_grow-curve: var(--spring-snap-exit);

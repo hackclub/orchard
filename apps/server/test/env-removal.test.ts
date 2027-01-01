@@ -94,7 +94,12 @@ function rolls(calls: { body: any }[]): number {
 
 /** Stands in for the cluster: records patches and replays them onto the object. */
 function fakeCluster(deployment: k8s.V1Deployment) {
-  const state = { deployment, secrets: new Map<string, Record<string, string>>() };
+  const state = {
+    deployment,
+    secrets: new Map<string, Record<string, string>>(),
+    secretAnnotations: new Map<string, Record<string, string>>(),
+    failPatches: 0
+  };
   const calls: { body: any; contentType: string }[] = [];
 
   const appsApi = {
@@ -102,6 +107,10 @@ function fakeCluster(deployment: k8s.V1Deployment) {
       return { body: state.deployment };
     },
     async patchNamespacedDeployment(_name: string, _ns: string, body: any, ..._rest: any[]) {
+      if (state.failPatches > 0) {
+        state.failPatches -= 1;
+        throw Object.assign(new Error('conflict'), { statusCode: 409 });
+      }
       const options = _rest[_rest.length - 1];
       const contentType = options?.headers?.['Content-Type'] ?? '';
       calls.push({ body, contentType });
@@ -126,15 +135,27 @@ function fakeCluster(deployment: k8s.V1Deployment) {
       const data = Object.fromEntries(
         Object.entries(stored).map(([k, v]) => [k, Buffer.from(v, 'utf8').toString('base64')])
       );
-      return { body: { metadata: { name, resourceVersion: '1' }, data } };
+      const annotations = state.secretAnnotations.get(name);
+      return { body: { metadata: { name, resourceVersion: '1', annotations }, data } };
     },
     async replaceNamespacedSecret(name: string, _ns: string, body: any) {
       state.secrets.set(name, body.stringData);
+      state.secretAnnotations.set(name, body.metadata.annotations ?? {});
       return { body };
     },
     async createNamespacedSecret(_ns: string, body: any) {
       state.secrets.set(body.metadata.name, body.stringData);
+      state.secretAnnotations.set(body.metadata.name, body.metadata.annotations ?? {});
       return { body };
+    },
+    async patchNamespacedSecret(name: string, _ns: string, body: any) {
+      const next = { ...state.secretAnnotations.get(name) };
+      for (const [key, value] of Object.entries(body.metadata.annotations)) {
+        if (value === null) delete next[key];
+        else next[key] = value as string;
+      }
+      state.secretAnnotations.set(name, next);
+      return { body: {} };
     },
     async deleteNamespacedSecret(name: string) {
       if (!state.secrets.delete(name)) {
@@ -409,7 +430,11 @@ test('the container env op targets the container by index and replaces the whole
  * Deployment we are adopting, which is the one case where the DB knows nothing.
  */
 
-function syncFixture(options: { existingRecord: any; env: k8s.V1EnvVar[] }) {
+function syncFixture(options: {
+  existingRecord: any;
+  env: k8s.V1EnvVar[];
+  status?: k8s.V1DeploymentStatus;
+}) {
   const calls: { method: string; args: any[] }[] = [];
   const record =
     (method: string) =>
@@ -433,7 +458,10 @@ function syncFixture(options: { existingRecord: any; env: k8s.V1EnvVar[] }) {
     deployment: {
       findFirst: async () => options.existingRecord,
       update: async () => options.existingRecord,
-      create: async () => ({ id: 'd-new' }),
+      create: async (args: any) => {
+        calls.push({ method: 'deployment.create', args: [args] });
+        return { id: 'd-new' };
+      },
       findMany: async () => [],
       delete: record('deployment.delete')
     },
@@ -457,7 +485,7 @@ function syncFixture(options: { existingRecord: any; env: k8s.V1EnvVar[] }) {
                   spec: { containers: [{ name: NAME, image: 'demo:v1', env: options.env }] }
                 }
               },
-              status: { availableReplicas: 1 }
+              status: options.status ?? { availableReplicas: 1 }
             }
           ]
         }
@@ -511,6 +539,19 @@ test('a secret var is never deleted just because the pod spec has no inline valu
   );
 });
 
+test('adopting a Deployment with no available pod does not store a failure without a reason', async () => {
+  const { service, calls } = syncFixture({
+    existingRecord: null,
+    env: [],
+    status: { unavailableReplicas: 1 }
+  });
+
+  await service.syncNamespaceToDatabase(NAMESPACE);
+
+  const created = calls.find((c) => c.method === 'deployment.create');
+  assert.equal(created?.args[0].data.status, 'pending');
+});
+
 test('adopting a Deployment Orchard did not create seeds its inline env once', async () => {
   const { service, calls } = syncFixture({ existingRecord: null, env: LIVE_ENV });
 
@@ -527,4 +568,34 @@ test('adopting a Deployment Orchard did not create seeds its inline env once', a
     !calls.some((c) => c.method === 'deploymentEnvVar.deleteMany'),
     'seeding a fresh record has nothing to delete'
   );
+});
+
+test('a secret whose rollout failed is rolled out by the retry', async () => {
+  const { service, state, calls } = fakeCluster(liveDeployment([]));
+  const env = (value: string) => [{ key: 'SESSION_SECRET', value, secret: true }];
+  const apply = (value: string) =>
+    service.updateDeploymentEnv({ namespace: NAMESPACE, deploymentName: NAME, env: env(value) });
+  await apply('fake-one');
+
+  state.failPatches = 1;
+  await assert.rejects(apply('fake-two'));
+  const before = rolls(calls);
+  await apply('fake-two');
+  assert.equal(rolls(calls), before + 1);
+  await apply('fake-two');
+  assert.equal(rolls(calls), before + 1);
+});
+
+test('an env counts as written by Orchard until someone edits it in the cluster', async () => {
+  const { service, state } = fakeCluster(liveDeployment([{ name: 'LOG_LEVEL', value: 'info' }]));
+  assert.equal(await service.envIsAsOrchardWroteIt(NAME, NAMESPACE), false);
+  await service.updateDeploymentEnv({
+    namespace: NAMESPACE,
+    deploymentName: NAME,
+    env: [{ key: 'LOG_LEVEL', value: 'info' }]
+  });
+  assert.equal(await service.envIsAsOrchardWroteIt(NAME, NAMESPACE), true);
+  state.deployment = structuredClone(state.deployment);
+  containerEnv(state.deployment).push({ name: 'ADDED_BY_HAND', value: '1' });
+  assert.equal(await service.envIsAsOrchardWroteIt(NAME, NAMESPACE), false);
 });
