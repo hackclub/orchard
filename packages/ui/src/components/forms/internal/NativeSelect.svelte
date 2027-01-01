@@ -165,7 +165,7 @@
         >
           {@render children?.()}
         </select>
-        <span class="chev"><Icon icon={ChevronsUpDown} text="body" /></span>
+        <span class="chev"><Icon icon={ChevronsUpDown} size={14} /></span>
       </span>
     {/snippet}
   </Options>
@@ -187,18 +187,17 @@
     --ctl-radius: var(--radius-field);
     display: block;
     width: 100%;
-    height: var(--ctl-h);
-    padding: 0 calc(var(--ctl-pad-icon) + 1rem + var(--ctl-gap)) 0 var(--ctl-pad);
+    height: var(--ctl-field-h);
+    padding: 0 var(--space-8) 0 calc(var(--space-1) * 2.5);
     border: none;
     border-radius: var(--ctl-r);
     corner-shape: var(--corner-capsule);
-    background: var(--select-sheen), var(--select-fill);
-    box-shadow: var(--select-depth);
+    background-color: var(--bg-raised);
+    box-shadow: var(--shadow-raised);
     color: var(--text-default);
     font: inherit;
     font-variation-settings: 'ROND' var(--rond);
     font-size: var(--ctl-text);
-    font-weight: var(--weight-medium);
     line-height: var(--ctl-lh);
     text-overflow: ellipsis;
     appearance: none;
@@ -210,14 +209,14 @@
   }
   @media (hover: hover) and (pointer: fine) {
     .select:hover:not(:disabled) {
-      background-color: color-mix(in oklab, var(--neutral-10) 7%, var(--select-fill));
+      background-color: var(--bg-hover);
     }
   }
-  .select:is([aria-expanded='true'], :focus-visible):not(:disabled) {
-    background-color: color-mix(in oklab, var(--neutral-10) 7%, var(--select-fill));
+  .select[aria-expanded='true']:not(:disabled) {
+    background-color: var(--bg-hover);
   }
   .select:active:not(:disabled) {
-    background-color: color-mix(in oklab, var(--neutral-10) 11%, var(--select-fill));
+    background-color: var(--bg-active);
   }
   .select.select--error {
     box-shadow: inset 0 0 0 1px var(--status-error);
@@ -227,23 +226,21 @@
     outline-offset: var(--focus-ring-offset);
   }
   .select:disabled {
-    background-color: var(--neutral-2);
-    color: var(--text-faint);
+    opacity: 0.5;
     cursor: not-allowed;
   }
   .chev {
     position: absolute;
     top: 50%;
-    right: 0;
+    right: var(--space-2);
     display: flex;
-    margin-right: 0.5rem;
     color: var(--text-muted);
     transform: translateY(-50%);
     pointer-events: none;
     transition: opacity var(--fade-color) var(--curve-out);
   }
   .select:disabled + .chev {
-    color: var(--text-faint);
+    opacity: 0.5;
   }
   @media (pointer: coarse) {
     .select {
