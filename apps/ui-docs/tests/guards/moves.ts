@@ -1,6 +1,5 @@
 import type { Finding } from './checks';
-import { each, LAUNCHERS, quiet, shut, type Reach, type Where } from './hands';
-import { HEIGHT } from './known';
+import { away, each, LAUNCHERS, quiet, shut, type Reach, type Where } from './hands';
 import type { Stage } from './visit';
 
 const LONG = 400;
@@ -17,9 +16,9 @@ export const setMotion = (page: Stage, level: 'full' | 'off') =>
       if (animation.effect?.getComputedTiming().endTime === Infinity) animation.pause();
   }, level);
 
-export const longMotion = (page: Stage) =>
+export const longMotion = (page: Stage, scope = '[data-page] *, [popover], dialog') =>
   page.evaluate(
-    ([long, exempt]) => {
+    ([long, exempt, scope]) => {
       const found: Finding[] = [];
       const slow = new RegExp(exempt as string, 'i');
       const ms = (value: string) =>
@@ -29,7 +28,7 @@ export const longMotion = (page: Stage) =>
           if (slow.test([...up.classList].join(' ')) && !up.matches('.layer')) return true;
         return false;
       };
-      for (const el of document.querySelectorAll('[data-page] *, [popover], dialog')) {
+      for (const el of document.querySelectorAll(scope as string)) {
         if (!(el instanceof HTMLElement) || !window.reticle.visible(el) || own(el)) continue;
         for (const pseudo of ['', '::before', '::after']) {
           const style = getComputedStyle(el, pseudo || undefined);
@@ -61,7 +60,7 @@ export const longMotion = (page: Stage) =>
       }
       return found;
     },
-    [LONG, SLOW_BY_DESIGN] as const
+    [LONG, SLOW_BY_DESIGN, scope] as const
   );
 
 const watchLayer = (page: Stage, index: number, closing: boolean) =>
@@ -211,6 +210,7 @@ export async function layerMotion(page: Stage, where: Where, reached: Reach[]) {
       found.push(...(await watched(page)));
     }
     await shut(page);
+    await away(page);
   });
   return found;
 }
@@ -253,7 +253,7 @@ declare global {
   interface Window {
     selection: {
       groups: { el: Element; items: HTMLElement[] }[];
-      paints: (group: { el: Element; items: HTMLElement[] }) => Paint[];
+      paints: (group: { el: Element; items: HTMLElement[] }, most?: number) => Paint[];
       chosen: (items: HTMLElement[]) => number;
       frames: { at: number; groups: Paint[][] }[];
       stop: boolean;
@@ -269,7 +269,7 @@ export function installSelection() {
         '[aria-selected="true"], [aria-checked="true"], [aria-pressed="true"], [aria-current]:not([aria-current="false"]), :checked'
       )
     );
-  const paints = ({ el, items }: { el: Element; items: HTMLElement[] }) => {
+  const paints = ({ el, items }: { el: Element; items: HTMLElement[] }, most = Infinity) => {
     const { rgba } = window.guard;
     const found: Paint[] = [];
     const boxes = items.map((item) => item.getBoundingClientRect());
@@ -279,7 +279,7 @@ export function installSelection() {
         value *= Number(getComputedStyle(up).opacity);
       return value;
     };
-    const parts = [...el.querySelectorAll('*:not(svg, svg *)')].slice(0, 160);
+    const parts = [...el.querySelectorAll('*:not(svg, svg *)')].slice(0, most);
     for (const part of parts) {
       const box = part.getBoundingClientRect();
       const holder = items.findIndex((item) => item === part || item.contains(part));
@@ -312,13 +312,43 @@ export function installSelection() {
   window.selection = { groups: [], paints, chosen, frames: [], stop: false, rest: [] };
 }
 
+const chosen = (page: Stage, group: number, item: number) =>
+  page.evaluate(
+    async ([g, i]) => {
+      const { selection } = window;
+      for (let frames = 0; frames < 150; frames++) {
+        const { el, items } = selection.groups[g];
+        if (!el.isConnected) return 'gone';
+        if (selection.chosen(items) === i) return 'chosen';
+        await new Promise((done) => requestAnimationFrame(done));
+      }
+      return 'other';
+    },
+    [group, item] as const
+  );
+
+async function landed(page: Stage, where: Where, group: number, item: number, only?: number) {
+  let now = await chosen(page, group, item);
+  if (!where.show) return now === 'chosen';
+  await page.evaluate(async (g) => {
+    const { el } = window.selection.groups[g];
+    for (let frames = 0; el.isConnected && frames < 60; frames++)
+      await new Promise((done) => requestAnimationFrame(done));
+  }, group);
+  await where.show();
+  if (!(await gatherGroups(page, where.scope, only))[group]) return false;
+  now = await chosen(page, group, item);
+  return now === 'chosen';
+}
+
 async function chooseTwice(page: Stage, where: Where, missed: Set<number>, only?: number) {
-  await page.evaluate(() => {
-    const hold = (event: Event) => {
-      if ((event.target as Element).closest?.('a[href]')) event.preventDefault();
-    };
-    document.addEventListener('click', hold, true);
-  });
+  if (!where.site)
+    await page.evaluate(() => {
+      const hold = (event: Event) => {
+        if ((event.target as Element).closest?.('a[href]')) event.preventDefault();
+      };
+      document.addEventListener('click', hold, true);
+    });
   const groups = await gatherGroups(page, where.scope, only);
   if (!groups.length) return { groups, found: [] };
   const spot = (g: number, i: number) =>
@@ -342,7 +372,8 @@ async function chooseTwice(page: Stage, where: Where, missed: Set<number>, only?
     const at = await spot(g, i);
     if (at) await page.mouse.click(at.x, at.y);
     else missed.add(g);
-    await page.mouse.move(2, HEIGHT - 2);
+    await away(page);
+    if (where.site && !(await landed(page, where, g, i, only))) missed.add(g);
     await shut(page);
   };
   const pick = groups.map(({ items }) => [0, Math.min(items - 1, 2)]);
@@ -359,14 +390,15 @@ async function chooseTwice(page: Stage, where: Where, missed: Set<number>, only?
       setTimeout(() => requestAnimationFrame(sample), 12);
       selection.frames.push({
         at: performance.now(),
-        groups: selection.groups.map((group) => selection.paints(group))
+        groups: selection.groups.map((group) => selection.paints(group, 160))
       });
     };
     requestAnimationFrame(sample);
   });
   for (const [g, [, b]] of pick.entries()) await click(g, b);
   await page.waitForTimeout(600);
-  if (new URL(page.url()).pathname !== where.path) {
+  if (where.site) await quiet(page);
+  else if (new URL(page.url()).pathname !== where.path) {
     for (const g of groups.keys()) missed.add(g);
     await where.reopen();
     return { groups, found: [] };
@@ -428,7 +460,7 @@ async function chooseTwice(page: Stage, where: Where, missed: Set<number>, only?
       const at = await spot(g, i);
       if (at) await page.mouse.move(at.x, at.y);
     }
-  await page.mouse.move(2, HEIGHT - 2);
+  await away(page);
   await quiet(page);
   await page.waitForTimeout(60);
   await quiet(page);
@@ -473,6 +505,7 @@ export async function selection(page: Stage, where: Where, reached: Reach[]) {
       if (again.size || !alone.groups.length) lost.push(groups[g].at);
     }
   else lost.push(...[...missed].map((g) => groups[g].at));
+  if (where.site) await where.reopen();
   reached.push({
     path: where.path,
     what: 'tab sets and navs',

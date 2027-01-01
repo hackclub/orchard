@@ -14,6 +14,9 @@ export const LAUNCHERS = '[aria-haspopup], [popovertarget]';
 const TIPS = '[data-tip], [data-melt-tooltip-trigger]';
 export const SCREEN = '[data-screen] *';
 export const PAGE = '[data-page] *';
+export const CHROME = 'body *:not([data-page], [data-page] *)';
+export const CHROME_LAUNCHERS = `${LAUNCHERS}, [aria-expanded]`;
+export const SHEET = 'dialog[open] *';
 const ROWS = 'li, tr, [role="row"], [role="option"], [class~="row"]';
 
 type Hands = {
@@ -98,7 +101,13 @@ export function installHands() {
   };
 }
 
-export type Where = { path: string; scope: string; reopen: () => Promise<unknown> };
+export type Where = {
+  path: string;
+  scope: string;
+  reopen: () => Promise<unknown>;
+  site?: boolean;
+  show?: () => Promise<unknown>;
+};
 export type Reach = {
   path: string;
   what: string;
@@ -232,7 +241,7 @@ export const quiet = (page: Stage) =>
     await frame();
   });
 
-const away = (page: Stage) => page.mouse.move(AWAY.x, AWAY.y);
+export const away = (page: Stage) => page.mouse.move(AWAY.x, AWAY.y);
 
 const offscreen = (page: Stage, index: number, tip: boolean) =>
   page.evaluate(
@@ -336,17 +345,18 @@ export const shut = async (page: Stage) => {
   }
 };
 
-export async function launchers(page: Stage, where: Where, reached: Reach[]) {
+export async function launchers(page: Stage, where: Where, reached: Reach[], openers = LAUNCHERS) {
   const found: Finding[] = [];
   const query = {
     what: `menus at ${page.width}`,
-    query: LAUNCHERS,
+    query: openers,
     edges: true
   };
   await each(page, where, reached, query, async (i, at) => {
     await page.mouse.click(at.x, at.y);
     found.push(...(await offscreen(page, i, false)));
     await shut(page);
+    await away(page);
   });
   return found;
 }
@@ -557,6 +567,17 @@ const ringStep = (page: Stage, index: number, step: Step) =>
     [index, step] as const
   );
 
+const marks = (page: Stage) =>
+  page.evaluate(
+    () =>
+      `${document.documentElement.className} ${document.querySelectorAll('[aria-pressed="true"]').length}`
+  );
+
+async function regained(page: Stage, where: Where, query: Query, index: number, name: string) {
+  await where.reopen();
+  return (await gather(page, where.scope, query))[index] === name;
+}
+
 export async function presses(page: Stage, where: Where, reached: Reach[]) {
   const found: Finding[] = [];
   const query = { what: 'buttons and fields', query: `${BUTTONS}, ${FIELDS}` };
@@ -572,14 +593,22 @@ export async function presses(page: Stage, where: Where, reached: Reach[]) {
       ] as const)
     ]);
     found.push(...round);
+    const [name, before] = where.site ? [await nameOf(page, i), await marks(page)] : ['', ''];
     if (!field) {
       await page.mouse.down();
       await page.mouse.up();
       await away(page);
       if (moved(page, where)) return where.reopen();
       await quiet(page);
+      if (where.site && (await marks(page)) !== before) {
+        await page.mouse.click(at.x, at.y);
+        await away(page);
+        await quiet(page);
+      }
       found.push(...(await ringStep(page, i, 'pointer')));
       await shut(page);
+      const lost = where.site && (!(await present(page, i)) || (await marks(page)) !== before);
+      if (lost && !(await regained(page, where, query, i, name))) return;
     } else await away(page);
     await ringStep(page, i, 'blur');
     const ready = await page.evaluate((i) => {

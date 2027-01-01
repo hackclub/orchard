@@ -1,6 +1,6 @@
 import { chromium, expect, test as base } from '@playwright/test';
 import type { Check, Finding } from './checks';
-import { installHands, launchers, PAGE, presses, rows, tooltips } from './hands';
+import { installHands, launchers, PAGE, presses, rows, tooltips, type Reach } from './hands';
 import { group, read, unknown, write, type Seen } from './known';
 import { installSelection, layerMotion, longMotion, selection, setMotion } from './moves';
 import { check, guarded, resize, stage, visit, type Stage } from './visit';
@@ -38,7 +38,8 @@ const test = base.extend<object, { on: (body: string) => Promise<Stage> }>({
   ]
 });
 
-const where = (page: Stage) => ({
+const where = (page: Stage, site = false) => ({
+  site,
   path: '/planted',
   scope: PAGE,
   reopen: () => visit(page, '/planted', 'light')
@@ -243,6 +244,43 @@ for (const { check: name, bad, good, run } of cases)
       expect(found.length > 0, `${caught ? 'bad' : 'good'}: ${JSON.stringify(found)}`).toBe(caught);
     }
   });
+
+const routed = (keeps: boolean, follows = true) => `
+  <style>nav a { display: block; padding: 8px 16px } .on { background: #333; color: #fff }</style>
+  <nav>
+    <a href="/planted/one">First</a><a href="/planted/two">Second</a><a href="/planted/three">Third</a>
+  </nav>
+  <script>
+    const links = [...document.querySelectorAll('nav a')];
+    for (const link of links) link.addEventListener('click', (event) => {
+      event.preventDefault();
+      if (!${follows}) return;
+      history.pushState(null, '', link.href);
+      for (const other of links) {
+        const here = other.pathname === location.pathname;
+        if (here) other.setAttribute('aria-current', 'page');
+        else other.removeAttribute('aria-current');
+        if (here || !${keeps}) other.classList.toggle('on', here);
+      }
+    });
+  </script>`;
+
+test('a nav whose highlight follows the route is tried through the change of page', async ({
+  on
+}) => {
+  for (const [body, caught, lost] of [
+    [routed(true), true, 0],
+    [routed(false), false, 0],
+    [routed(false, false), false, 1]
+  ] as const) {
+    const page = await on(body);
+    await setMotion(page, 'full');
+    const reached: Reach[] = [];
+    const found = await selection(page, where(page, true), reached);
+    expect(found.length > 0, JSON.stringify(found)).toBe(caught);
+    expect(reached.map(({ missed }) => missed.length)).toEqual([lost]);
+  }
+});
 
 test('a known finding passes, and one more of it or one elsewhere fails', () => {
   const one: Seen = {

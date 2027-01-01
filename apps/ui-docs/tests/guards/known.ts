@@ -5,6 +5,12 @@ import { CHECKS, type Check, type Finding } from './checks.ts';
 export const WIDTHS = [1440, 1180, 1024, 900, 768, 375, 320] as const;
 export const SCHEMES = ['dark', 'light'] as const;
 export const HEIGHT = 900;
+export const SHARDS = 16;
+export const REPORTS = [
+  'stress',
+  'chrome',
+  ...Array.from({ length: SHARDS }, (_, i) => `pages-${i}`)
+];
 export const KNOWN = resolve(import.meta.dirname, 'known.txt');
 
 export type Scheme = (typeof SCHEMES)[number];

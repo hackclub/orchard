@@ -35,6 +35,7 @@ curve-clearance | /components/forms/kbd | div.sample > span.kbds > kbd.kbd | 7 |
 curve-clearance | /components/forms/kbd | p.grid.items-center > span.kbds.justify-center > kbd.kbd | 1 | 1440 1180 1024 900 768 375 320 | dark light
 curve-clearance | /components/forms/kbd | p.text-callout.text-fg > span.kbds > kbd.kbd | 1 | 1440 1180 1024 900 768 375 320 | dark light
 curve-clearance | /components/forms/radio | span.caps > span.kbds > kbd.kbd | 3 | 1440 1180 1024 900 768 375 320 | dark light
+curve-clearance | /components/forms/segmented-control | button.button.ui-control > span.kbds > kbd.kbd | 1 | 1440 1180 1024 900 768 | dark light
 curve-clearance | /components/forms/segmented-control | span.caps > span.kbds > kbd.kbd | 4 | 1440 1180 1024 900 768 375 320 | dark light
 curve-clearance | /components/forms/select | span.caps > span.kbds > kbd.kbd | 5 | 1440 1180 1024 900 768 375 320 | dark light
 curve-clearance | /components/forms/switch | span.caps > span.kbds > kbd.kbd | 1 | 1440 1180 1024 900 768 375 320 | dark light
@@ -128,6 +129,7 @@ curve-clearance | /motion | li > button.tile > span.media.media--amber | 1 | 320
 curve-clearance | /motion | li > button.tile > span.media.media--blue | 1 | 1024 768 320 | dark light
 curve-clearance | /screens/logs | div.search > div.field > span.count | 1 | 1440 1180 1024 900 | dark light
 curve-clearance | /screens/logs loading | div.search > div.field > span.count | 1 | 1440 | light
+curve-clearance | /screens/org-settings | button.button.ui-control > span.kbds > kbd.kbd | 1 | 1440 1180 1024 900 768 | dark light
 curve-clearance | /stress/alerts | div.note.note--error > span.acts > button.button.ui-control | 1 | 320 | dark light
 curve-clearance | /stress/cards | article.card.card--interactive > div.bottom > span.meta | 1 | 320 | dark light
 curve-clearance | /stress/charts | tbody > tr.row > td.num.num--value | 1 | 1024 768 | dark light
@@ -177,6 +179,7 @@ stub-truncation | /components/content/avatar | div.sample > div.flex.w-full > sp
 stub-truncation | /components/content/badge | div.flex.w-full > span.ui-badge.ui-badge--neutral > span.ui-badge-text | 2 | 1440 1180 1024 900 768 375 320 | dark light
 stub-truncation | /components/content/status-badge | div.flex.w-full > span.sb.sb--subtle > span.sb-label | 1 | 1440 1180 1024 900 768 375 320 | dark light
 stub-truncation | /components/forms/button | div.min-w-0.max-w-full > button.button.ui-control > span.label | 1 | 1440 1180 1024 900 768 375 320 | dark light
+stub-truncation | /components/forms/segmented-control | span.crumb.crumb--current > span.mt > span.head | 1 | 320 | dark light
 stub-truncation | /components/forms/select | button.trigger.ui-control > span.value > span.word | 2 | 1440 1180 1024 900 768 320 | dark light
 stub-truncation | /components/jobs/job-card | article.card.card--linked > div.about > p.description | 1 | 320 | dark light
 stub-truncation | /components/jobs/job-card | div.title > a.name > span.words | 1 | 375 320 | dark light
@@ -269,6 +272,7 @@ stub-truncation | /screens/members loading | div.row > span.ui-badge.ui-badge--n
 stub-truncation | /screens/members loading | h1.title > span.mt > span.head | 1 | 320 | light
 stub-truncation | /screens/org-settings | div.row > span.ui-badge.ui-badge--neutral > span.ui-badge-text | 1 | 320 | dark light
 stub-truncation | /screens/org-settings | h1.title > span.mt > span.head | 1 | 320 | dark light
+stub-truncation | /screens/org-settings | span.crumb.crumb--current > span.mt > span.head | 1 | 320 | dark light
 stub-truncation | /screens/org-settings empty | div.row > span.ui-badge.ui-badge--neutral > span.ui-badge-text | 1 | 320 | light
 stub-truncation | /screens/org-settings empty | h1.title > span.mt > span.head | 1 | 320 | light
 stub-truncation | /screens/org-settings error | div.row > span.ui-badge.ui-badge--neutral > span.ui-badge-text | 1 | 320 | light
@@ -403,6 +407,7 @@ stray-outline | /components/forms/radio | div.sample > div.choices.choices--card
 stray-outline | /components/forms/radio | label.opt > span.card-head > span.dot | 7 | 1440 1180 1024 900 768 375 320 | dark light
 stray-outline | /components/forms/radio | label.opt.opt--off > span.card-head > span.dot | 1 | 1440 1180 1024 900 768 375 320 | dark light
 stray-outline | /components/forms/radio | label.opt.opt--on > span.card-head > span.dot | 4 | 1440 1180 1024 900 768 375 320 | dark light
+stray-outline | /components/forms/segmented-control | button.button.ui-control > span.kbds > kbd.kbd | 1 | 1440 1180 1024 900 768 | light
 stray-outline | /components/forms/segmented-control | div.bar.touch-hit > div.switch > span.thumb | 1 | 1440 1180 1024 900 768 375 320 | light
 stray-outline | /components/forms/segmented-control | div.flex.min-w-0 > div.seg.ui-control > span.focus-ring-slide | 1 | 1440 1180 1024 900 768 375 320 | dark light
 stray-outline | /components/forms/segmented-control | div.flex.min-w-0 > div.seg.ui-control > span.thumb | 2 | 1440 1180 1024 900 768 375 320 | light
@@ -924,6 +929,7 @@ stray-outline | /screens/new-app loading | div.grid.items-center > div.seg.ui-co
 stray-outline | /screens/new-app loading | header.head > div.actions > div.seg.ui-control | 2 | 1440 768 320 | light
 stray-outline | /screens/new-app loading | main.content > div.top > header.topbar | 1 | 768 320 | light
 stray-outline | /screens/new-app loading | span.person > span.avatar > img.ui-remote-img.ui-avatar--photo | 1 | 1440 | light
+stray-outline | /screens/org-settings | button.button.ui-control > span.kbds > kbd.kbd | 1 | 1440 1180 1024 900 768 | light
 stray-outline | /screens/org-settings | div > div.page > div.stage | 1 | 1440 1180 1024 | light
 stray-outline | /screens/org-settings | div.bar > div.seg.ui-control > span.thumb | 1 | 1440 1180 1024 900 768 375 320 | light
 stray-outline | /screens/org-settings | div.grid.grid--start > div.cell > section.section.section--default | 2 | 1440 1180 1024 900 768 375 320 | light
@@ -1353,6 +1359,7 @@ keyboard-ring | /screens/user-settings | :focus-visible | 5 | 1440 | light
 keyboard-ring | /screens/your-apps | :focus-visible | 14 | 1440 | light
 keyboard-ring | /screens/your-apps | div.seg.ui-control > span.anchor > button.opt.opt--active | 2 | 1440 | light
 keyboard-ring | /tokens | :focus-visible | 1 | 1440 | light
+keyboard-ring | docs chrome | :focus-visible | 5 | 1440 320 | light
 double-highlight | /components/navigation/sidebar | div.sample > div.flex.w-full > nav.bar | 1 | 1440 | light
 double-highlight | /components/navigation/sidebar | div.sample > div.flex.w-full > nav.bar.bar--collapsed | 1 | 1440 | light
 double-highlight | /components/navigation/sidebar | div.sample > div.flex.w-full > nav.bar.bar--drawer | 1 | 1440 | light
@@ -1387,6 +1394,7 @@ motion-speed | /screens/database | span.filters > span.anchor > button.button.ui
 motion-speed | /screens/logs | div.actions > div > button.button.ui-control | 1 | 1440 | light
 motion-speed | /screens/logs | span.filters > span.anchor > button.button.ui-control | 1 | 1440 | light
 motion-speed | /screens/members | div.head > div.actions > button.button.ui-control | 1 | 1440 | light
+motion-speed | docs chrome | span.accent > span.anchor > button.button.ui-control | 1 | 1440 | light
 motion-origin | /components/activity/island-sheet | span.ml-auto.flex > span.anchor > button.button.ui-control | 2 | 1440 | light
 motion-origin | /components/data/console | div.tools > span.wrap.ui-control > button.trigger.ui-control | 1 | 1440 | light
 motion-origin | /components/data/console | span.filters > span.anchor > button.button.ui-control | 2 | 1440 | light
@@ -1498,6 +1506,8 @@ motion-origin | /screens/user-settings | div.row > span.icon > button.avatar.ava
 motion-origin | /screens/user-settings | header.head > div.actions > button.button.ui-control | 2 | 1440 | light
 motion-origin | /screens/your-apps | div.foot > div.mine > button.me | 1 | 1440 | light
 motion-origin | /screens/your-apps | nav.bar > div.top > button.head | 1 | 1440 | light
+motion-origin | docs chrome | div.tools > span.anchor > button.button.ui-control | 1 | 1440 | light
+motion-origin | docs chrome | span.accent > span.anchor > button.button.ui-control | 1 | 1440 | light
 long-motion | /components | div.actions > div.seg.ui-control > span.thumb::after | 1 | 1440 | light
 long-motion | /components/activity/action-row | div.action > button.switch > span.thumb | 1 | 1440 | light
 long-motion | /components/activity/action-row | div.bar.touch-hit > div.switch > span.thumb | 1 | 1440 | light
@@ -1966,6 +1976,8 @@ long-motion | /stress/controls | div.flex.min-h-dvh > div.seg.ui-control > span.
 long-motion | /stress/empty | div.actions > div.seg.ui-control > span.thumb::after | 1 | 1440 | light
 long-motion | /stress/tables | th.th > button.sorter > span.chev | 1 | 1440 | light
 long-motion | /stress/tables | th.th.cell--end > button.sorter > span.chev | 1 | 1440 | light
+long-motion | docs chrome | aside > div.docs-nav > nav.bar.bar--drawer | 1 | 1440 | light
+long-motion | docs chrome | span.accent > span.anchor > button.button.ui-control | 1 | 1440 | light
 icon-circle | /components/settings/dns-record | span.cell > span.anchor > button.button.ui-control | 2 | 1440 | light
 icon-circle | /screens/members | td.td.cell--end > span.anchor > button.button.ui-control | 2 | 1440 | light
 double-edge | / | div.tabs.tabs--pill > div.track.track--pill > button.tab.tab--pill | 2 | 1440 | light
@@ -2320,6 +2332,7 @@ double-edge | /stress/charts | div.actions > div.seg.ui-control > span.thumb | 2
 double-edge | /stress/controls | div.flex.min-h-dvh > div.seg.ui-control > span.thumb | 1 | 1440 1180 1024 900 768 375 320 | dark light
 double-edge | /stress/controls | div.tabs.tabs--pill > div.track.track--pill > span.ink.ink--pill | 1 | 1440 1180 1024 900 768 375 320 | dark light
 double-edge | /stress/empty | div.actions > div.seg.ui-control > span.thumb | 1 | 1440 1180 1024 900 768 375 320 | dark light
+double-edge | docs chrome | button.button.ui-control > span.kbds > kbd.kbd | 1 | 1440 | light
 uneven-padding | /components/activity/action-row | div.room > div.states > figure | 1 | 1440 1180 1024 900 768 375 320 | dark light
 uneven-padding | /components/activity/activity-group | div.room > div.states > figure | 1 | 1440 1180 1024 900 768 320 | dark light
 uneven-padding | /components/activity/activity-group | div.sections > section > div.frame-box | 1 | 1440 1180 1024 900 768 | dark light

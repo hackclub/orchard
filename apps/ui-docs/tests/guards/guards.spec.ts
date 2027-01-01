@@ -1,5 +1,5 @@
 import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { basename, resolve } from 'node:path';
 import {
   chromium,
   expect,
@@ -10,17 +10,20 @@ import {
 import { shards } from '../pages';
 import type { Finding } from './checks';
 import {
+  CHROME,
+  CHROME_LAUNCHERS,
   installHands,
   launchers,
   PAGE,
   presses,
   rows,
   SCREEN,
+  SHEET,
   tooltips,
   type Reach,
   type Where
 } from './hands';
-import { SCHEMES, unknown, WIDTHS, type Scheme, type Seen } from './known';
+import { SCHEMES, SHARDS, unknown, WIDTHS, type Scheme, type Seen } from './known';
 import { installSelection, layerMotion, longMotion, selection, setMotion } from './moves';
 import { buildStress, serveStress } from './stress/build';
 import { PARTS } from './stress/parts';
@@ -32,7 +35,6 @@ const DARK_WIDTHS: readonly number[] = [1440, 1024, 375, 320];
 const STATE_WIDTHS: readonly number[] = [1440, 768, 320];
 const STATES = ['Loading', 'Empty', 'Error'];
 const LANES = 5;
-const SHARDS = 16;
 
 const ROUTES = resolve(import.meta.dirname, '../../src/routes');
 const PAGES = readdirSync(ROUTES, { withFileTypes: true, recursive: true })
@@ -40,6 +42,12 @@ const PAGES = readdirSync(ROUTES, { withFileTypes: true, recursive: true })
   .map(({ parentPath }) => parentPath.slice(ROUTES.length) || '/')
   .filter((path) => !path.includes('['))
   .sort();
+
+const LONGEST = PAGES.filter((path) => /^\/components\/.+\/./.test(path)).reduce((a, b) =>
+  basename(b).length > basename(a).length ? b : a
+);
+const WHOLE = ['/', LONGEST, '/screens/org-settings'];
+const SITE = 'docs chrome';
 
 const test = base.extend<object, { quick: Browser; docs: BrowserContext }>({
   quick: [
@@ -122,7 +130,7 @@ async function look(
     seen.push(...found.map((one) => ({ ...one, path: name, mode: `${page.width} ${scheme}` })));
   for (const width of page.width === widths[0] ? widths : widths.toReversed()) {
     await resize(page, width);
-    add(await check(page, { whole: path === '/', screen: isScreen(path) }));
+    add(await check(page, { whole: WHOLE.includes(name), screen: isScreen(path) }));
   }
   if (!reached) return;
   await resize(page, WIDTHS[0]);
@@ -199,6 +207,85 @@ test('worst-case data does not break the guards in a new way', async ({ quick },
   );
   await context.close();
   settleFindings('stress', seen, reached);
+});
+
+async function openSheet(page: Stage) {
+  const open = await page.evaluate(async () => {
+    const { hands } = window;
+    const sheet = () => document.querySelector('dialog[open]');
+    if (!sheet())
+      document.querySelector<HTMLElement>('header [aria-label="Open navigation"]')!.click();
+    for (let frames = 0; !sheet() && frames < 60; frames++)
+      await new Promise((done) => requestAnimationFrame(done));
+    for (const animation of document.getAnimations())
+      if (Number.isFinite(animation.effect?.getComputedTiming().endTime)) animation.finish();
+    hands.steady = new Set(hands.layers());
+    return !!sheet();
+  });
+  expect(open, 'the navigation button opens the sheet').toBe(true);
+}
+
+test('the header, sidebar and phone menu of the docs site do not break the guards in a new way', async ({
+  docs
+}) => {
+  test.setTimeout(120_000);
+  const seen: Seen[] = [];
+  const reached: Reach[] = [];
+  const [narrow, wide] = LAYER_WIDTHS;
+  const add = (page: Stage, found: Finding[]) =>
+    seen.push(...found.map((one) => ({ ...one, path: SITE, mode: `${page.width} light` })));
+  const at = (page: Stage, motion: 'full' | 'off'): Where => ({
+    path: LONGEST,
+    scope: CHROME,
+    site: true,
+    reopen: reopener(page, LONGEST, motion)
+  });
+  const inSheet = (page: Stage, motion: 'full' | 'off'): Where => ({
+    ...at(page, motion),
+    scope: SHEET,
+    show: () => openSheet(page),
+    reopen: async () => {
+      await at(page, motion).reopen();
+      await openSheet(page);
+    }
+  });
+  const bars = async () => {
+    const page = await stage(docs);
+    await resize(page, wide);
+    await visit(page, LONGEST, 'light');
+    await setMotion(page, 'full');
+    add(page, await longMotion(page, CHROME));
+    await setMotion(page, 'off');
+    add(page, await tooltips(page, at(page, 'off'), reached));
+    add(page, await launchers(page, at(page, 'off'), reached, CHROME_LAUNCHERS));
+    add(page, await rows(page, at(page, 'off'), reached));
+    await setMotion(page, 'full');
+    add(page, await layerMotion(page, at(page, 'full'), reached));
+    add(page, await selection(page, at(page, 'full'), reached));
+    await setMotion(page, 'off');
+    add(page, await presses(page, at(page, 'off'), reached));
+    await page.close();
+  };
+  const phone = async () => {
+    const page = await stage(docs);
+    await resize(page, narrow);
+    await visit(page, LONGEST, 'light');
+    add(page, await tooltips(page, at(page, 'off'), reached));
+    add(page, await launchers(page, at(page, 'off'), reached, CHROME_LAUNCHERS));
+    await inSheet(page, 'off').reopen();
+    add(page, await launchers(page, inSheet(page, 'off'), reached));
+    add(page, await presses(page, inSheet(page, 'off'), reached));
+    await inSheet(page, 'full').reopen();
+    add(page, await selection(page, inSheet(page, 'full'), reached));
+    await page.close();
+  };
+  await Promise.all([bars(), phone()]);
+  for (const one of reached) one.path = SITE;
+  settleFindings('chrome', seen, reached);
+  expect(
+    reached.filter(({ what }) => what === 'tab sets and navs'),
+    'the sidebar and the phone menu are both found as navs'
+  ).toHaveLength(2);
 });
 
 for (const [i, paths] of shards(PAGES, SHARDS).entries())

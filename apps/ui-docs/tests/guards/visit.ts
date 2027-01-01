@@ -119,6 +119,7 @@ export const still = (page: Stage) =>
   });
 
 export async function visit(page: Stage, path: string, scheme: Scheme) {
+  await page.mouse.move(2, HEIGHT - 2);
   await page.evaluate((scheme) => {
     window.name = `scheme=${scheme}`;
   }, scheme);

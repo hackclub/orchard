@@ -1,27 +1,27 @@
 # Guard findings
 
-The guard suite finds 1059 elements that break a check, in 2645 places. Every place is a line in `apps/ui-docs/tests/guards/known.txt`: check, page, selector, how many, widths, schemes. Fix one, then delete its lines.
+The guard suite finds 1063 elements that break a check, in 2658 places. Every place is a line in `apps/ui-docs/tests/guards/known.txt`: check, page, selector, how many, widths, schemes. Fix one, then delete its lines.
 
 Elements are listed once here, with the pages they are on and the numbers from the first.
 
 | Check               | What it means                                            | Elements | Places |
 | ------------------- | -------------------------------------------------------- | -------- | ------ |
 | `painted-overflow`  | Text runs past the painted shape it sits on              | 4        | 7      |
-| `curve-clearance`   | Content sits closer than 4px to a rounded outline        | 43       | 126    |
+| `curve-clearance`   | Content sits closer than 4px to a rounded outline        | 43       | 128    |
 | `concentric-corner` | A corner does not follow the corner around it            | 17       | 17     |
-| `stub-truncation`   | Text is cut to a stub                                    | 102      | 165    |
-| `stray-outline`     | A thin outline has a colour outside the border token     | 262      | 789    |
+| `stub-truncation`   | Text is cut to a stub                                    | 102      | 167    |
+| `stray-outline`     | A thin outline has a colour outside the border token     | 262      | 791    |
 | `overlap`           | Two texts or controls overlap                            | 2        | 2      |
 | `dead-space`        | A card is left empty at the bottom                       | 35       | 93     |
 | `offscreen-layer`   | A floating layer leaves the viewport                     | 1        | 1      |
 | `pointer-ring`      | A focus ring stays after a click                         | 1        | 1      |
-| `keyboard-ring`     | Keyboard focus shows no ring, or an accent one           | 8        | 154    |
+| `keyboard-ring`     | Keyboard focus shows no ring, or an accent one           | 8        | 155    |
 | `double-highlight`  | More than one item looks selected or hovered             | 3        | 3      |
-| `motion-speed`      | A layer pops, opens past 260ms or closes past 180ms      | 17       | 31     |
-| `motion-origin`     | A layer opens away from its trigger                      | 65       | 111    |
-| `long-motion`       | A transition or animation runs over 400ms                | 169      | 468    |
+| `motion-speed`      | A layer pops, opens past 260ms or closes past 180ms      | 18       | 32     |
+| `motion-origin`     | A layer opens away from its trigger                      | 66       | 113    |
+| `long-motion`       | A transition or animation runs over 400ms                | 171      | 470    |
 | `icon-circle`       | The hover fill of an icon button is not a centred circle | 2        | 2      |
-| `double-edge`       | Two drawn edges run within 6px of each other             | 203      | 352    |
+| `double-edge`       | Two drawn edges run within 6px of each other             | 203      | 353    |
 | `uneven-padding`    | The gaps on two sides of a card differ by more than 4px  | 100      | 294    |
 | `hover-shift`       | A neighbour changes when a row is hovered                | 18       | 20     |
 | `tooltip-anchor`    | A tooltip is not beside its trigger                      | 1        | 1      |
@@ -39,7 +39,7 @@ Elements are listed once here, with the pages they are on and the numbers from t
 
 - `span.caps > span.kbds > kbd.kbd`: "Tab" is 2.5px from the curve of span.caps > span.kbds > kbd.kbd (320 dark). On /components/activity/alert-stack, /components/activity/feature-hero, /components/activity/island-pill and 75 more.
 - `div.search > div.field > span.count`: "3 lines" is 2.8px from the curve of div.search > div.field > span.count (1024 dark). On /components/data/console, /components/data/log-viewer, /components/jobs/step-logs and 4 more.
-- `button.button.ui-control > span.kbds > kbd.kbd`: "Ctrl K" is 2.5px from the curve of button.button.ui-control > span.kbds > kbd.kbd (1024 dark). On /.
+- `button.button.ui-control > span.kbds > kbd.kbd`: "Ctrl K" is 2.5px from the curve of button.button.ui-control > span.kbds > kbd.kbd (1024 dark). On /, /components/forms/segmented-control, /screens/org-settings.
 - `div.stack > span.slot.more > span.more-label`: "+4" is 3.1px from the curve of div.sample > div.stack > span.slot.more (320 dark). On /components/activity/avatar-stack.
 - `span.glyph.glyph--paper > span.shown > img`: 0.9px outside the curve of a.tile > span.art > span.glyph.glyph--paper (320 dark). On /components/activity/dock.
 - `div.swell > div.bud-face > span.bud-more`: "+1" is 2.8px from the curve of div.swell > div.bud-face > span.bud-more (320 dark). On /components/activity/live-island.
@@ -105,10 +105,10 @@ Elements are listed once here, with the pages they are on and the numbers from t
 
 - `h1.title > span.mt > span.head`: "background-image-processing-worker-high-" shows 1 of 59 characters (2%) in 38px (375 dark). On /components/navigation/page-header, /components/settings/settings-shell, /screens/app and 13 more.
 - `div.row > span.ui-badge.ui-badge--neutral > span.ui-badge-text`: "Production" shows 0 of 10 characters (0%) in 11px (1024 dark). On /screens/app, /screens/logs, /screens/members and 7 more.
+- `span.crumb.crumb--current > span.mt > span.head`: "Segmented" shows 3 of 9 characters (33%) in 42px (320 dark). On /components/forms/segmented-control, /components/shell/app-frame, /components/shell/breadcrumbs and 3 more.
 - `li.item.item--first > a.crumb.crumb--link > span.text`: "North Pier" shows 0 of 9 characters (0%) in 24px (320 dark). On /components/shell/app-frame, /components/shell/breadcrumbs, /components/shell/top-bar and 3 more.
 - `div.text > div.title-line > span.title`: "checkout-api" shows 2 of 12 characters (17%) in 35px (320 dark). On /components/lists/item-group, /components/lists/item-row, /components/lists/list-row and 2 more.
 - `span.live-text > span.live-state > span.faint.project`: "· Storefront and payments, production" shows 0 of 33 characters (0%) in 90px (320 dark). On /components/activity/recent-builds, /screens/project, /screens/your-apps, /stress/builds.
-- `span.crumb.crumb--current > span.mt > span.head`: "Projects" shows 1 of 8 characters (13%) in 29px (320 dark). On /components/shell/app-frame, /components/shell/breadcrumbs, /components/shell/top-bar, /stress/headers.
 - `div.text > div.subtitle > span.subtitle-text`: "Posts to https://hooks.example.com/servi" shows 19 of 79 characters (24%) in 145px (320 dark). On /components/lists/list-row, /components/shell/setup-checklist, /screens/jobs.
 - `span.lead > button.who > span.text`: "worker" shows 3 of 6 characters (50%) in 33px (320 dark). On /components/metrics/metric-panel, /components/metrics/series-table, /stress/charts.
 - `li.item > a.crumb.crumb--link > span.text`: "background-image-processing-pipeline" shows 1 of 36 characters (3%) in 20px (320 dark). On /components/shell/breadcrumbs, /screens/app, /stress/headers.
@@ -219,6 +219,7 @@ Elements are listed once here, with the pages they are on and the numbers from t
 - `header.head > div.actions > div.seg.ui-control`: 1px ring in rgba(255, 255, 255, 0.05), the border token is rgba(239, 239, 239, 0.12) (320 dark). On /components/metrics/metric-group, /components/metrics/metric-panel, /components/metrics/overview and 8 more.
 - `span.toggle > span.anchor > button.button.ui-control`: 1px ring in rgba(230, 173, 172, 0.84), the border token is rgba(239, 239, 239, 0.12) (1024 dark). On /components/data/console, /components/data/log-viewer, /components/jobs/step-logs and 7 more.
 - `div[role=progressbar] > span.track.track--neutral > span.well`: 1px ring in rgba(238, 238, 238, 0.52), the border token is rgba(239, 239, 239, 0.12) (320 dark). On /components/lists/widget, /components/metrics/overview, /components/metrics/progress and 4 more.
+- `button.button.ui-control > span.kbds > kbd.kbd`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(227, 227, 227, 1.00) (1440 light). On /, /components/forms/button, /components/forms/segmented-control and 2 more.
 - `span.bar > span.track.track--neutral > span.well`: 1px ring in rgba(238, 238, 238, 0.48), the border token is rgba(239, 239, 239, 0.12) (320 dark). On /components/activity/live-island, /components/activity/notifier, /components/activity/recent-builds and 2 more.
 - `span.shape > span.track.track--neutral > span.well`: 1px ring in rgba(238, 238, 238, 0.52), the border token is rgba(239, 239, 239, 0.12) (320 dark). On /components/layout/stat-group, /screens/app, /screens/database and 2 more.
 - `div.picker > div.seg.ui-control > span.thumb`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(227, 227, 227, 1.00) (1440 light). On /components/metrics/metric-group, /components/metrics/metric-panel, /components/metrics/overview and 2 more.
@@ -237,7 +238,6 @@ Elements are listed once here, with the pages they are on and the numbers from t
 - `div.grid.grid--start > div.cell > section.section.section--default`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(237, 222, 221, 1.00) (320 light). On /screens/org-settings, /screens/org-settings empty, /screens/user-settings, /screens/user-settings empty.
 - `div.flex.min-w-0 > div.min-w-0.flex-1 > label.search.ui-textbox`: 1px ring in rgba(36, 27, 27, 0.11), the border token is rgba(237, 222, 221, 1.00) (320 light). On /screens/project, /screens/project empty, /screens/your-apps, /screens/your-apps loading.
 - `div.fixed.inset-0 > div.setup-card-wrap > div.setup-card`: 1px ring in rgba(46, 46, 23, 0.04), the border token is rgba(227, 227, 227, 1.00) (1024 dark). On /screens/setup, /screens/setup empty, /screens/setup error, /screens/setup loading.
-- `button.button.ui-control > span.kbds > kbd.kbd`: 1px ring in rgba(0, 0, 0, 0.10), the border token is rgba(227, 227, 227, 1.00) (1440 light). On /, /components/forms/button, /motion.
 - `div.head > div.actions > div.seg.ui-control`: 1px ring in rgba(255, 255, 255, 0.05), the border token is rgba(239, 239, 239, 0.12) (320 dark). On /components, /foundations/loading, /foundations/typography.
 - `label.choice > span.control > input.native`: 1px ring in rgba(201, 111, 112, 1.00), the border token is rgba(239, 239, 239, 0.12) (320 dark). On /components/forms/checkbox, /components/forms/field, /patterns.
 - `li.item.item--error > span.track > span.well`: 1px ring in rgba(238, 238, 238, 0.52), the border token is rgba(239, 239, 239, 0.12) (320 dark). On /components/metrics/capacity-list, /components/metrics/overview, /stress/charts.
@@ -524,7 +524,7 @@ Elements are listed once here, with the pages they are on and the numbers from t
 
 ## Keyboard focus shows no ring, or an accent one
 
-- `:focus-visible`: the ring of div.tabs.tabs--pill > div.track.track--pill > button.tab.tab--pill is a 2px outline in rgba(173, 44, 58, 1.00), an accent colour (1440 light). On /, /components/activity/action-row, /components/activity/activity-group and 137 more.
+- `:focus-visible`: the ring of div.tabs.tabs--pill > div.track.track--pill > button.tab.tab--pill is a 2px outline in rgba(173, 44, 58, 1.00), an accent colour (1440 light). On /, /components/activity/action-row, /components/activity/activity-group and 138 more.
 - `div.seg.ui-control > span.anchor > button.opt.opt--active`: shows no ring on keyboard focus (1440 light). On /components/forms/segmented-control, /components/metrics/metric-group, /components/metrics/metric-panel and 5 more.
 - `div.command > div.search > input.field`: shows no ring on keyboard focus (1440 light). On /components/pickers/command-menu.
 - `div.sample > div.ui-tags.ui-textbox > input.entry`: shows no ring on keyboard focus (1440 light). On /components/pickers/tag-input.
@@ -558,12 +558,13 @@ Elements are listed once here, with the pages they are on and the numbers from t
 - `div.flex.min-w-0 > div > button.button.ui-control`: div.flex.min-w-0 > div > div.ui-popover.ui-grow opens in 608ms and is still moving at 260ms, opacity 1.00, 2.6px to go (1440 light). On /screens/app.
 - `div.actions > div > button.button.ui-control`: div.actions > div > div.ui-popover.ui-grow opens in 608ms and is still moving at 260ms, opacity 1.00, 2.6px to go (1440 light). On /screens/logs.
 - `div.head > div.actions > button.button.ui-control`: div.head > div.actions > div.ui-popover.ui-grow opens in 608ms and is still moving at 260ms, opacity 1.00, 2.6px to go (1440 light). On /screens/members.
+- `span.accent > span.anchor > button.button.ui-control`: div.tools > span.accent > div.ui-popover.ui-grow opens in 608ms and is still moving at 260ms, opacity 1.00, 2.0px to go (1440 light). On docs chrome.
 
 ## A layer opens away from its trigger
 
 - `span.filters > span.anchor > button.button.ui-control`: div.search > span.filters > div.ui-popover.ui-grow opens from a first frame 1.8px away from its trigger (1440 light). On /components/data/console, /components/data/log-viewer, /components/jobs/step-logs and 6 more.
+- `div.tools > span.anchor > button.button.ui-control`: div.row > div.tools > div.ui-menu.ui-grow opens from a first frame 8.0px away from its trigger (1440 light). On /components/data/log-viewer, /components/jobs/step-logs, /components/jobs/step-pipeline and 3 more.
 - `span.picker > span.wrap.ui-control > button.trigger.ui-control`: div.flex.w-full > div.w-40 > div.ui-surface.ui-list opens from a first frame 8.0px away from its trigger (1440 light). On /components/forms/segmented-control, /components/forms/select, /components/metrics/metric-group and 3 more.
-- `div.tools > span.anchor > button.button.ui-control`: div.row > div.tools > div.ui-menu.ui-grow opens from a first frame 8.0px away from its trigger (1440 light). On /components/data/log-viewer, /components/jobs/step-logs, /components/jobs/step-pipeline and 2 more.
 - `div.field.ui-field > span.wrap.ui-control > button.trigger.ui-control`: div.sample > div.field.ui-field > div.ui-popover.ui-grow opens from a first frame 8.0px away from its trigger (1440 light). On /components/forms/select, /components/jobs/job-form, /components/jobs/schedule-field and 2 more.
 - `div.actions > span.anchor > button.button.ui-control`: header.head > div.actions > div.ui-menu.ui-grow opens from a first frame 8.0px away from its trigger (1440 light). On /components/metrics/metric-group, /components/metrics/metric-panel, /components/metrics/overview and 2 more.
 - `div.picker > span.anchor > button.button.ui-control`: div.range > div.picker > div.ui-popover.ui-grow opens from a first frame 1.8px away from its trigger (1440 light). On /components/metrics/metric-group, /components/metrics/metric-panel, /components/metrics/overview and 2 more.
@@ -589,7 +590,7 @@ Elements are listed once here, with the pages they are on and the numbers from t
 - `span.picker.show-focus-within > span.wrap.ui-control > button.trigger.ui-control`: div.sample > div.w-full.show-focus-within > div.ui-surface.ui-list opens from a first frame 8.0px away from its trigger (1440 light). On /components/forms/select.
 - `span.picker.show-hover > span.wrap.ui-control > button.trigger.ui-control`: div.sample > div.w-full.show-hover > div.ui-surface.ui-list opens from a first frame 8.0px away from its trigger (1440 light). On /components/forms/select.
 - `article.card > div.actions > button.button.ui-control`: article.card > div.actions > div.ui-menu.ui-grow opens from a first frame 8.0px away from its trigger (1440 light). On /components/jobs/job-card.
-- `article.card.card--linked > div.actions > button.button.ui-control`: article.card.card--linked > div.actions > div.ui-menu.ui-grow opens from a first frame 8.2px away from its trigger (1440 light). On /components/jobs/job-card.
+- `article.card.card--linked > div.actions > button.button.ui-control`: article.card.card--linked > div.actions > div.ui-menu.ui-grow opens from a first frame 8.0px away from its trigger (1440 light). On /components/jobs/job-card.
 - `div.pick > span.wrap.ui-control > button.trigger.ui-control`: div.stat.stat--neutral > div.pick > div.ui-popover.ui-grow opens from a first frame 8.0px away from its trigger (1440 light). On /components/metrics/stat.
 - `header.ph.ph--collapse > div.row > button.more`: header.ph.ph--collapse > div.row > div.actions opens from a first frame 688.3px away from its trigger (1440 light). On /components/navigation/page-header.
 - `div.foot.foot--plain > div.mine > button.me`: div.foot.foot--plain > div.mine > div.ui-menu.ui-grow opens from a first frame 8.0px away from its trigger (1440 light). On /components/navigation/sidebar.
@@ -626,6 +627,7 @@ Elements are listed once here, with the pages they are on and the numbers from t
 - `div.ml-auto.flex > span.wrap.ui-control > button.trigger.ui-control`: div.flex.min-w-0 > div.ml-auto.flex > div.ui-menu.ui-grow opens from a first frame 8.0px away from its trigger (1440 light). On /screens/project.
 - `div.end > div.actions > button.button.ui-control`: div.end > div.actions > div.ui-menu.ui-grow opens from a first frame 8.0px away from its trigger (1440 light). On /screens/user-settings.
 - `header.head > div.actions > button.button.ui-control`: header.head > div.actions > div.ui-menu.ui-grow opens from a first frame 8.0px away from its trigger (1440 light). On /screens/user-settings.
+- `span.accent > span.anchor > button.button.ui-control`: div.tools > span.accent > div.ui-popover.ui-grow opens from a first frame 1.3px away from its trigger (1440 light). On docs chrome.
 
 ## A transition or animation runs over 400ms
 
@@ -798,6 +800,8 @@ Elements are listed once here, with the pages they are on and the numbers from t
 - `div.ml-auto.shrink-0 > div.seg.ui-control > span.thumb::after`: transition of opacity runs 467ms (1440 light). On /screens/your-apps.
 - `div.flex.min-h-dvh > div.frame > section.alerts.alerts--open`: transition of height runs 483ms (1440 light). On /stress/alerts.
 - `div.flex.min-h-dvh > div.seg.ui-control > span.thumb::after`: transition of opacity runs 467ms (1440 light). On /stress/controls.
+- `aside > div.docs-nav > nav.bar.bar--drawer`: transition of width runs 483ms (1440 light). On docs chrome.
+- `span.accent > span.anchor > button.button.ui-control`: div.tools > span.accent > div.ui-popover.ui-grow opens in 608ms (1440 light). On docs chrome.
 
 ## The hover fill of an icon button is not a centred circle
 
@@ -816,13 +820,13 @@ Elements are listed once here, with the pages they are on and the numbers from t
 - `div.tabs.tabs--toolbar > div.track.track--toolbar > span.ink.ink--toolbar`: 1px ring rgba(255, 255, 255, 0.10) runs 2px from the 1px ring rgba(255, 255, 255, 0.05) of div.sample > div.w-full.min-w-0 > div.tabs.tabs--toolbar (320 dark). On /components/navigation/tabs, /screens/job, /screens/job empty, /screens/job loading.
 - `div.actions > div.seg.ui-control > span.focus-ring-slide`: on focus, 2px outline rgba(173, 44, 58, 1.00) runs 2px from the 1px ring rgba(0, 0, 0, 0.04) of div.head > div.actions > div.seg.ui-control (1440 light). On /foundations/loading, /foundations/typography, /screens/new-app, /screens/usage.
 - `div.grid.items-center > div.seg.ui-control > span.thumb`: 1px ring rgba(255, 255, 255, 0.10) runs 2px from the 1px ring rgba(255, 255, 255, 0.05) of div.grid.gap-4 > div.grid.items-center > div.seg.ui-control (320 dark). On /screens/new-app, /screens/new-app empty, /screens/new-app error, /screens/new-app loading.
+- `button.button.ui-control > span.kbds > kbd.kbd`: on focus, 1px ring rgba(0, 0, 0, 0.10) runs 6px from the 2px outline rgba(173, 44, 58, 1.00) of figure > div.sample > button.button.ui-control (1440 light). On /components/forms/button, /motion, docs chrome.
 - `label.choice > span.control > input.native`: on focus, draws a 2px outline rgba(173, 44, 58, 1.00) and a 1px ring rgba(142, 23, 40, 1.00) (1440 light). On /components/forms/checkbox, /components/forms/field, /patterns.
 - `div.swatches > span.trigger > button.swatch`: on focus, draws a 2px outline rgba(173, 44, 58, 1.00) and a 1px ring rgba(33, 33, 33, 0.12) (1440 light). On /components/settings/color-picker, /components/settings/swatch-picker, /components/settings/theme-picker.
 - `div.control > div.stepper.stepper--md > button.step`: on focus, 2px outline rgba(173, 44, 58, 1.00) runs 2px from the 1px ring rgba(0, 0, 0, 0.10) of div.setting > div.control > div.stepper.stepper--md (1440 light). On /components/settings/setting-row, /components/settings/settings-list, /components/settings/settings-shell.
 - `div.setting > div.control > div.stepper.stepper--md`: on focus, draws a 2px outline rgba(173, 44, 58, 1.00) and a 1px ring rgba(0, 0, 0, 0.10) (1440 light). On /components/settings/setting-row, /components/settings/settings-list, /components/settings/settings-shell.
 - `div.setting.setting--wide > div.control > input.control.ui-textbox`: on focus, draws a 2px outline rgba(173, 44, 58, 1.00) and a 1px ring rgba(33, 33, 33, 0.18) (1440 light). On /components/settings/setting-row, /components/settings/settings-list, /components/settings/settings-shell.
 - `span.icon > button.avatar.avatar--edit > span.photo`: on focus, 1px ring rgba(237, 222, 221, 1.00) runs 0px from the 2px outline rgba(173, 44, 58, 1.00) of div.row > span.icon > button.avatar.avatar--edit (1440 light). On /screens/members, /screens/org-settings, /screens/user-settings.
-- `button.button.ui-control > span.kbds > kbd.kbd`: on focus, 1px ring rgba(0, 0, 0, 0.10) runs 6px from the 2px outline rgba(173, 44, 58, 1.00) of figure > div.sample > button.button.ui-control (1440 light). On /components/forms/button, /motion.
 - `div.field.ui-field > div.seg.ui-control > span.focus-ring-slide`: on focus, 2px outline rgba(173, 44, 58, 1.00) runs 2px from the 1px ring rgba(0, 0, 0, 0.04) of div.sample > div.field.ui-field > div.seg.ui-control (1440 light). On /components/forms/field, /components/settings/param-field.
 - `div.field.ui-field > div.seg.ui-control > span.thumb`: 1px ring rgba(255, 255, 255, 0.10) runs 2px from the 1px ring rgba(255, 255, 255, 0.05) of div.sample > div.field.ui-field > div.seg.ui-control (320 dark). On /components/forms/field, /components/settings/param-field.
 - `div.field.ui-field > span.wrap.ui-control > input.control.ui-textbox`: on focus, draws a 2px outline rgba(173, 44, 58, 1.00) and a 1px ring rgba(33, 33, 33, 0.18) (1440 light). On /components/forms/field, /components/settings/param-field.
@@ -1154,46 +1158,24 @@ Elements are listed once here, with the pages they are on and the numbers from t
 
 - On each page, at most two of the same kind of button, menu, row or tooltip are tried: the first and the last.
 - Parts every component page repeats (contents list, code bar, arrows, props and keyboard tables) are tried on the Card page. The app sidebar is tried on the Your apps screen. They are still measured everywhere.
+- The docs site's own header, sidebar and phone menu are on every page and are tried once, as `docs chrome` in the list: rows, menus, tooltips, buttons and the sidebar highlight at 1440px, tooltips and menus at 320px, and the phone menu, opened at 320px, all in light. They are measured on the introduction, on the component page with the longest title and on the Organization settings screen, and not on the other pages.
 - Menus and tooltips are opened at 320px, and again at 1440px when they are near an edge or new there, in light.
 - Dark is measured at 1440, 1024, 375 and 320px. The loading, empty and error states of a screen are measured at 1440, 768 and 320px, in light.
 - These sit under another element, so a pointer cannot reach them:
+  - /stress/island, tooltips at 320: `span.cell.face-cell > span.face-text > span.face-app.face-app--running`, `span.face-text > span.cell.face-step > span.face-phase`, `span.cell.face-cell > span.face-text > span.face-app.face-app--error`
+  - /stress/lists, tooltips at 320: `span.tile.tile--md > span.dot > span.dot.dot--success`, `div.subtitle > span.facts > span.clip.address`, `div.subtitle > span.facts > span.clip.detail`, `div.end > div.trailing > span.fact`, `span.tile.tile--md > span.dot > span.dot.dot--error`
+  - /stress/cards, tooltips at 320: `div.top > div.text > span.name`, `div.top > div.text > span.detail`, `div.bottom > span.status > span.dot.dot--success`, `div.bottom > span.status > span.dot.dot--neutral`, `div.title > a.name > span.words`, `article.card > div.about > p.description`, `div.about > div.meta > span.project`
+  - /stress/lists, tooltips at 1440: `span.tile.tile--md > span.dot > span.dot.dot--success`, `div.text > div.title-line > span.title`, `div.subtitle > span.facts > span.clip.address`, `div.subtitle > span.facts > span.clip.detail`, `div.end > div.trailing > span.fact`, `span.tile.tile--md > span.dot > span.dot.dot--error`
+  - /stress/cards, tooltips at 1440: `div.top > div.text > span.name`, `div.top > div.text > span.detail`, `div.bottom > span.status > span.dot.dot--success`, `article.card > div.about > p.description`, `div.about > div.meta > span.project`
+  - /stress/controls, tooltips at 320: `div.flex.max-w-48 > span.sb.sb--subtle > span.dot.dot--success`
+  - /stress/controls, tooltips at 1440: `div.flex.max-w-48 > span.sb.sb--subtle > span.dot.dot--success`
+  - /stress/empty, tooltips at 1440: `header.head > div.actions > span.tip.ui-surface`
+  - docs chrome, tooltips at 1440: `nav.bar.bar--drawer > div.top > div.head`
   - /components/lists/item-tile, tooltips at 320: `span.tile.tile--md > span.dot > span.dot.dot--success`, `span.tile.tile--md > span.dot > span.dot.dot--progress`, `span.tile.tile--md > span.dot > span.dot.dot--error`, `span.tile.tile--lg > span.dot > span.dot.dot--neutral`
   - /screens/project, tooltips at 320: `button.trigger.ui-control > span.leading > span.dot.dot--success`, `span.tile.tile--md > span.dot > span.dot.dot--error`, `div.text > div.title-line > span.title`, `div.title-line > span.tags > span.tag`, `div.subtitle > span.facts > span.clip.address`, `div.subtitle > span.facts > span.clip.detail`, `span.flex.items-center > span.min-w-18.text-right > time.rt`, `span.tile.tile--md > span.dot > span.dot.dot--success`
   - /components/settings/step-rail, tooltips at 320: `li.step > span.dot > span.dot.dot--success`, `ol.rail > li.step > span.label`, `li.step > span.dot > span.dot.dot--progress`, `li.step > span.dot > span.dot.dot--info`, `li.step > span.dot > span.dot.dot--error`, `li.step > span.dot > span.dot.dot--neutral`, `li.step.step--select > span.dot > span.dot.dot--success`, `ol.rail > li.step.step--select > span.label`
   - /components/lists/list, tooltips at 320: `div.text > div.title-line > span.title`, `div.text > div.subtitle > span.subtitle-text`, `div.end > div.trailing > span.fact`
   - /foundations/themes, tooltips at 320: `div.trailing > span.sb.sb--subtle > span.dot.dot--success`, `div.trailing > span.sb.sb--subtle > span.dot.dot--progress`, `div.trailing > span.sb.sb--subtle > span.dot.dot--error`
-  - /components/activity/island-sheet, tooltips at 320: `div.flex.items-center > span.sb.sb--subtle > span.dot.dot--success`, `div.flex.items-center > span.sb.sb--subtle > span.dot.dot--warning`, `div.flex.items-center > span.sb.sb--subtle > span.dot.dot--error`, `div.relative.h-42 > button.pill.pill--ok > span.dot.dot--success`
-  - /components/activity/island-sheet, tooltips at 1440: `div.flex.items-center > span.ml-auto.flex > span.tip.ui-surface`
-  - /screens/job, tooltips at 320: `div.actions > span.sb.sb--plain > span.dot.dot--success`
-  - /components/lists/hover-actions, tooltips at 320: `div.top > div.text > span.name`, `div.top > div.text > span.detail`, `div.bottom > span.status > span.dot.dot--success`, `div.text > div.title-line > span.title`, `div.end > div.trailing > span.fact`
-  - /components/lists/hover-actions, tooltips at 1440: `div.fan.fan--corner > span.item > span.tip.ui-surface`
-  - /components/navigation/table, tooltips at 320: `td.td > span.sb.sb--plain > span.dot.dot--success`, `td.td > span.sb.sb--plain > span.dot.dot--error`, `td.td > span.sb.sb--plain > span.dot.dot--neutral`, `tr.tr.tr--row > td.td > span.dot.dot--success`
-  - /components/shell/shelf, tooltips at 320: `span.caption-top > span.when > time.rt`
-  - /components/lists/item-card, tooltips at 320: `div.top > div.text > span.name`, `div.top > div.text > span.detail`, `div.bottom > span.status > span.dot.dot--success`, `div.bottom > span.status > span.dot.dot--neutral`, `div.bottom > span.status > span.dot.dot--progress`, `div.bottom > span.status > span.dot.dot--warning`
-  - /components/jobs/job-card, tooltips at 320: `div.title > span.status > span.sb.sb--subtle`, `span.status > span.sb.sb--subtle > span.dot.dot--success`, `div.about > div.meta > span.project`, `article.card > div.about > p.description`, `span.status > span.sb.sb--subtle > span.dot.dot--error`, `article.card.card--linked > div.about > p.description`, `div.title > a.name > span.words`
-  - /components/lists/item-card, tooltips at 1440: `div.fan.fan--corner > span.item > span.tip.ui-surface`
-  - /screens/jobs, tooltips at 320: `div.text > div.title-line > span.title`, `div.text > div.title-line > span.sb.sb--plain`, `div.title-line > span.sb.sb--plain > span.dot.dot--error`, `div.text > div.subtitle > span.subtitle-text`, `ul.strip > li > span.bar.bar--ok`, `ul.strip > li > span.bar.bar--fail`, `div.title-line > span.sb.sb--plain > span.dot.dot--success`
-  - /components/data/console, tooltips at 320: `div.float > div.island.island--notice > span.dot.dot--warning`
-  - /components/activity/live-island, tooltips at 320: `span.cell.face-cell > span.face-text > span.face-app.face-app--running`, `span.cell.face-cell > span.face-text > span.face-app.face-app--success`, `span.cell.face-cell > span.face-text > span.face-app.face-app--error`
-  - /screens/jobs, rows: `span.hidden.min-w-0 > ul.strip.strip--linked > li.bar.bar--empty`
-  - /components/data/console, buttons and fields: `div.tools > span.wrap.ui-control > button.trigger.ui-control`, `div.row > div.tools > button.button.ui-control`, `div.log > div.frame > button.rail`
-  - /components/navigation/tabs, buttons and fields: `div.w-full.min-w-0 > div.tabs.tabs--pill > button.nudge.nudge--end`
-  - /components/shell/spotlight-search, buttons and fields: `div.slot > div.bar.carry > input.field`
-  - /components/metrics/metric-group, tooltips at 1440: `div.range > div.picker > span.tip.ui-surface`
-  - /components/lists/item-group, tooltips at 320: `span.text > span.status.status--narrow > span.dot.dot--success`, `a.line.line--interactive > span.dot > span.dot.dot--success`, `span.text > span.status.status--narrow > span.dot.dot--error`, `div.top > div.text > span.name`, `div.top > div.text > span.detail`, `div.bottom > span.status > span.dot.dot--success`, `div.bottom > span.status.status--error > span.dot.dot--error`, `span.tile.tile--md > span.dot > span.dot.dot--success`, `div.text > div.title-line > span.title`, `div.subtitle > span.facts > span.clip.detail`, `div.end > div.trailing > span.fact`, `span.tile.tile--md > span.dot > span.dot.dot--error`, `a.line.line--interactive > span.dot > span.dot.dot--error`, `span.text > span.status.status--narrow > span.dot.dot--progress`
-  - /screens/logs, tooltips at 320: `div.row > span.sb.sb--subtle > span.dot.dot--success`
-  - /components/lists/item-group, tooltips at 1440: `header.head.head--open > span.status > span.dot.dot--success`, `header.head.head--open > span.status.status--loud > span.dot.dot--error`, `header.head > span.status > span.dot.dot--progress`, `header.head > span.status.status--loud > span.dot.dot--error`
-  - /components/data/log-viewer, buttons and fields: `div.log > div.frame > button.rail`, `div.grid.grid-cols-1 > div.flex.flex-wrap > button.button.ui-control`, `div.log.log--nowrap > div.frame > button.rail`, `span.filters.filters--on > span.anchor > button.button.ui-control`, `div.bar.toolbar > div.chips > button.chip`, `div.empty.empty--md > div.action > button.button.ui-control`, `figure > div.sample > button.button.ui-control`
-  - /components/metrics/metric-panel, tooltips at 1440: `div.grid.w-full > div.picker > span.tip.ui-surface`
-  - /components/lists/item-label, tooltips at 320: `span.detail > span.sb.sb--plain > span.dot.dot--success`
-  - /components/metrics/overview, tooltips at 1440: `header.head > div.actions > span.tip.ui-surface`
-  - /components/lists/item-line, tooltips at 320: `a.line.line--interactive > span.dot > span.dot.dot--success`, `a.line.line--interactive > span.dot > span.dot.dot--error`, `a.line.line--interactive > span.dot > span.dot.dot--progress`, `div.line > span.dot > span.dot.dot--neutral`
-  - /screens/new-app, tooltips at 320: `span.leading > span.grid.size-4 > span.dot.dot--success`
-  - /components/settings/check-list, tooltips at 320: `div.row > span.dot > span.dot.dot--success`, `div.row > span.dot > span.dot.dot--warning`, `div.row > span.dot > span.dot.dot--error`, `div.row > span.dot > span.dot.dot--neutral`, `a.row.row--link > span.dot > span.dot.dot--success`, `a.row.row--link > span.dot > span.dot.dot--warning`, `a.row.row--link > span.dot > span.dot.dot--error`, `div.row > span.dot > span.dot.dot--progress`
-  - /components/activity/notifier, buttons and fields: `div.notifier.notifier--inline > div.faces > button.face.bud-face`
-  - /components/lists/item-row, tooltips at 320: `span.tile.tile--md > span.dot > span.dot.dot--success`, `div.text > div.title-line > span.title`, `div.subtitle > span.facts > span.clip.address`, `div.subtitle > span.facts > span.clip.detail`, `div.end > div.trailing > span.fact`, `span.tile.tile--md > span.dot > span.dot.dot--error`, `span.tile.tile--md > span.dot > span.dot.dot--progress`, `span.tile.tile--md > span.dot > span.dot.dot--warning`, `div.title-line > span.tags > span.tag`, `span.tags > span.tag > span.clip`, `span.tile.tile--md > span.dot > span.dot.dot--neutral`
-  - /components/metrics/range-picker, tooltips at 1440: `div.sample > div.picker > span.tip.ui-surface`
-  - /components/overlays/menu, tooltips at 1440: `figure > div.sample > span.tip.ui-surface`
   - /components/lists/list-row, tooltips at 320: `div.text > div.subtitle > span.subtitle-text`, `div.end > div.trailing > span.fact`, `div.row.row--interactive > div.face > button.hit`, `div.text > div.title-line > span.ui-badge.ui-badge--info`
   - /components/lists/list-row, buttons and fields: `div.row.row--interactive > div.face > button.hit`
   - /components/shell/project-spotlight, tooltips at 320: `p.status.status--error > span.status-dot > span.dot.dot--error`, `p.status.status--success > span.status-dot > span.dot.dot--success`, `p.status.status--progress > span.status-dot > span.dot.dot--progress`, `div.side.layer--on > a.open > span.open-label`
@@ -1207,9 +1189,9 @@ Elements are listed once here, with the pages they are on and the numbers from t
   - /components/jobs/step-pipeline, buttons and fields: `div.grid.w-full > div > button.button.ui-control`
   - /components/shell/resource-header, tooltips at 320: `div.rh-identity > span.sb.sb--subtle > span.dot.dot--success`, `div.rh-identity > span.sb.sb--subtle > span.dot.dot--progress`, `div.rh-identity > span.sb.sb--subtle > span.dot.dot--error`
   - /screens/your-apps, tooltips at 320: `span.text > span.status.status--narrow > span.dot.dot--progress`, `div.top > div.text > span.name`, `div.top > div.text > span.detail`, `div.bottom > span.status > span.dot.dot--success`, `div.bottom > span.status > span.dot.dot--progress`, `span.text > span.status.status--narrow > span.dot.dot--error`, `span.text > span.status.status--narrow > span.dot.dot--success`
+  - /motion, tooltips at 320: `span.status > span.sb.sb--plain > span.dot.dot--success`, `span.status > span.sb.sb--plain > span.dot.dot--progress`
   - /components/metrics/time-chart, tooltips at 1440: `div.range > div.picker > span.tip.ui-surface`
   - /screens/your-apps, tooltips at 1440: `div.actions > a.button.ui-control > span.label`, `header.head.head--open > span.status > span.dot.dot--progress`, `header.head > span.status.status--loud > span.dot.dot--error`, `header.head > span.status > span.dot.dot--success`, `span.live-top > span.live-text > span.live-app`, `span.live-text > span.live-state > span.faint.project`, `a.live.live--success > span.live-foot > span.live-msg`
-  - /motion, tooltips at 320: `span.status > span.sb.sb--plain > span.dot.dot--success`, `span.status > span.sb.sb--plain > span.dot.dot--progress`
   - /components/shell/setup-checklist, tooltips at 320: `div.text > div.title-line > span.title`, `div.text > div.subtitle > span.subtitle-text`
   - /components/content/status-badge, tooltips at 320: `div.flex.flex-wrap > span.sb.sb--subtle > span.dot.dot--success`, `div.flex.flex-wrap > span.sb.sb--subtle > span.dot.dot--progress`, `div.flex.flex-wrap > span.sb.sb--subtle > span.dot.dot--error`, `div.flex.flex-wrap > span.sb.sb--plain > span.dot.dot--success`, `div.flex.flex-wrap > span.sb.sb--subtle > span.dot.dot--warning`, `div.flex.flex-wrap > span.sb.sb--plain > span.dot.dot--warning`, `div.flex.flex-wrap > span.sb.sb--plain > span.dot.dot--error`, `div.flex.flex-wrap > span.sb.sb--subtle > span.dot.dot--info`, `div.flex.flex-wrap > span.sb.sb--plain > span.dot.dot--info`, `div.flex.flex-wrap > span.sb.sb--subtle > span.dot.dot--neutral`, `div.flex.flex-wrap > span.sb.sb--plain > span.dot.dot--neutral`, `div.flex.flex-wrap > span.sb.sb--plain > span.dot.dot--progress`, `div.flex.flex-wrap > span.sb.sb--subtle > span.dot.dot--deploy`, `div.flex.flex-wrap > span.sb.sb--plain > span.dot.dot--deploy`, `div.sample > span.sb.sb--subtle > span.dot.dot--deploy`, `div.flex.w-full > span.sb.sb--subtle > span.dot.dot--warning`
   - /screens/app, tooltips at 320: `div.row > span.sb.sb--subtle > span.dot.dot--success`, `span.flex.min-w-0 > span.sb.sb--plain > span.dot.dot--success`
@@ -1219,11 +1201,36 @@ Elements are listed once here, with the pages they are on and the numbers from t
   - /components/lists/disclosure, buttons and fields: `div.body > div.field.ui-field > input.control.ui-textbox`
   - /screens/database, tooltips at 320: `div.row > span.sb.sb--subtle > span.dot.dot--success`, `div.meta > span.inline-flex.items-center > span.dot.dot--success`, `div.row > span.dot > span.dot.dot--success`
   - /screens/database, tooltips at 1440: `div.meta > span.inline-flex.items-center > span.dot.dot--success`
-  - /stress/island, tooltips at 320: `span.cell.face-cell > span.face-text > span.face-app.face-app--running`, `span.face-text > span.cell.face-step > span.face-phase`, `span.cell.face-cell > span.face-text > span.face-app.face-app--error`
-  - /stress/lists, tooltips at 320: `span.tile.tile--md > span.dot > span.dot.dot--success`, `div.subtitle > span.facts > span.clip.address`, `div.subtitle > span.facts > span.clip.detail`, `div.end > div.trailing > span.fact`, `span.tile.tile--md > span.dot > span.dot.dot--error`
-  - /stress/lists, tooltips at 1440: `span.tile.tile--md > span.dot > span.dot.dot--success`, `div.text > div.title-line > span.title`, `div.subtitle > span.facts > span.clip.address`, `div.subtitle > span.facts > span.clip.detail`, `div.end > div.trailing > span.fact`, `span.tile.tile--md > span.dot > span.dot.dot--error`
-  - /stress/cards, tooltips at 320: `div.top > div.text > span.name`, `div.top > div.text > span.detail`, `div.bottom > span.status > span.dot.dot--success`, `div.bottom > span.status > span.dot.dot--neutral`, `div.title > a.name > span.words`, `article.card > div.about > p.description`, `div.about > div.meta > span.project`
-  - /stress/cards, tooltips at 1440: `div.top > div.text > span.name`, `div.top > div.text > span.detail`, `div.bottom > span.status > span.dot.dot--success`, `article.card > div.about > p.description`, `div.about > div.meta > span.project`
-  - /stress/controls, tooltips at 320: `div.flex.max-w-48 > span.sb.sb--subtle > span.dot.dot--success`
-  - /stress/controls, tooltips at 1440: `div.flex.max-w-48 > span.sb.sb--subtle > span.dot.dot--success`
-  - /stress/empty, tooltips at 1440: `header.head > div.actions > span.tip.ui-surface`
+  - /components/activity/island-sheet, tooltips at 320: `div.flex.items-center > span.sb.sb--subtle > span.dot.dot--success`, `div.flex.items-center > span.sb.sb--subtle > span.dot.dot--warning`, `div.flex.items-center > span.sb.sb--subtle > span.dot.dot--error`, `div.relative.h-42 > button.pill.pill--ok > span.dot.dot--success`
+  - /components/activity/island-sheet, tooltips at 1440: `div.flex.items-center > span.ml-auto.flex > span.tip.ui-surface`
+  - /screens/job, tooltips at 320: `div.actions > span.sb.sb--plain > span.dot.dot--success`
+  - /components/lists/hover-actions, tooltips at 320: `div.top > div.text > span.name`, `div.top > div.text > span.detail`, `div.bottom > span.status > span.dot.dot--success`, `div.text > div.title-line > span.title`, `div.end > div.trailing > span.fact`
+  - /components/lists/hover-actions, tooltips at 1440: `div.fan.fan--corner > span.item > span.tip.ui-surface`
+  - /components/lists/hover-actions, menu motion: `span.item > span.anchor > button.button.ui-control`
+  - /components/navigation/table, tooltips at 320: `td.td > span.sb.sb--plain > span.dot.dot--success`, `td.td > span.sb.sb--plain > span.dot.dot--error`, `td.td > span.sb.sb--plain > span.dot.dot--neutral`, `tr.tr.tr--row > td.td > span.dot.dot--success`
+  - /components/shell/shelf, tooltips at 320: `span.caption-top > span.when > time.rt`
+  - /components/jobs/job-card, tooltips at 320: `div.title > span.status > span.sb.sb--subtle`, `span.status > span.sb.sb--subtle > span.dot.dot--success`, `div.about > div.meta > span.project`, `article.card > div.about > p.description`, `span.status > span.sb.sb--subtle > span.dot.dot--error`, `article.card.card--linked > div.about > p.description`, `div.title > a.name > span.words`
+  - /components/lists/item-card, tooltips at 320: `div.top > div.text > span.name`, `div.top > div.text > span.detail`, `div.bottom > span.status > span.dot.dot--success`, `div.bottom > span.status > span.dot.dot--neutral`, `div.bottom > span.status > span.dot.dot--progress`, `div.bottom > span.status > span.dot.dot--warning`
+  - /components/lists/item-card, tooltips at 1440: `div.fan.fan--corner > span.item > span.tip.ui-surface`
+  - /screens/jobs, tooltips at 320: `div.text > div.title-line > span.title`, `div.text > div.title-line > span.sb.sb--plain`, `div.title-line > span.sb.sb--plain > span.dot.dot--error`, `div.text > div.subtitle > span.subtitle-text`, `ul.strip > li > span.bar.bar--ok`, `ul.strip > li > span.bar.bar--fail`, `div.title-line > span.sb.sb--plain > span.dot.dot--success`
+  - /components/data/console, tooltips at 320: `div.float > div.island.island--notice > span.dot.dot--warning`
+  - /components/activity/live-island, tooltips at 320: `span.cell.face-cell > span.face-text > span.face-app.face-app--running`, `span.cell.face-cell > span.face-text > span.face-app.face-app--success`, `span.cell.face-cell > span.face-text > span.face-app.face-app--error`
+  - /screens/jobs, rows: `span.hidden.min-w-0 > ul.strip.strip--linked > li.bar.bar--empty`
+  - /components/data/console, buttons and fields: `div.tools > span.wrap.ui-control > button.trigger.ui-control`, `div.row > div.tools > button.button.ui-control`, `div.log > div.frame > button.rail`
+  - /components/navigation/tabs, buttons and fields: `div.w-full.min-w-0 > div.tabs.tabs--pill > button.nudge.nudge--end`
+  - /components/shell/spotlight-search, buttons and fields: `div.slot > div.bar.carry > input.field`
+  - /components/metrics/metric-group, tooltips at 1440: `div.range > div.picker > span.tip.ui-surface`
+  - /screens/logs, tooltips at 320: `div.row > span.sb.sb--subtle > span.dot.dot--success`
+  - /components/lists/item-group, tooltips at 320: `span.text > span.status.status--narrow > span.dot.dot--success`, `a.line.line--interactive > span.dot > span.dot.dot--success`, `span.text > span.status.status--narrow > span.dot.dot--error`, `div.top > div.text > span.name`, `div.top > div.text > span.detail`, `div.bottom > span.status > span.dot.dot--success`, `div.bottom > span.status.status--error > span.dot.dot--error`, `span.tile.tile--md > span.dot > span.dot.dot--success`, `div.text > div.title-line > span.title`, `div.subtitle > span.facts > span.clip.detail`, `div.end > div.trailing > span.fact`, `span.tile.tile--md > span.dot > span.dot.dot--error`, `a.line.line--interactive > span.dot > span.dot.dot--error`, `span.text > span.status.status--narrow > span.dot.dot--progress`
+  - /components/lists/item-group, tooltips at 1440: `header.head.head--open > span.status > span.dot.dot--success`, `header.head.head--open > span.status.status--loud > span.dot.dot--error`, `header.head > span.status > span.dot.dot--progress`, `header.head > span.status.status--loud > span.dot.dot--error`
+  - /components/data/log-viewer, buttons and fields: `div.log > div.frame > button.rail`, `div.grid.grid-cols-1 > div.flex.flex-wrap > button.button.ui-control`, `div.log.log--nowrap > div.frame > button.rail`, `span.filters.filters--on > span.anchor > button.button.ui-control`, `div.bar.toolbar > div.chips > button.chip`, `div.empty.empty--md > div.action > button.button.ui-control`, `figure > div.sample > button.button.ui-control`
+  - /components/metrics/metric-panel, tooltips at 1440: `div.grid.w-full > div.picker > span.tip.ui-surface`
+  - /components/lists/item-label, tooltips at 320: `span.detail > span.sb.sb--plain > span.dot.dot--success`
+  - /components/metrics/overview, tooltips at 1440: `header.head > div.actions > span.tip.ui-surface`
+  - /components/lists/item-line, tooltips at 320: `a.line.line--interactive > span.dot > span.dot.dot--success`, `a.line.line--interactive > span.dot > span.dot.dot--error`, `a.line.line--interactive > span.dot > span.dot.dot--progress`, `div.line > span.dot > span.dot.dot--neutral`
+  - /screens/new-app, tooltips at 320: `span.leading > span.grid.size-4 > span.dot.dot--success`
+  - /components/settings/check-list, tooltips at 320: `div.row > span.dot > span.dot.dot--success`, `div.row > span.dot > span.dot.dot--warning`, `div.row > span.dot > span.dot.dot--error`, `div.row > span.dot > span.dot.dot--neutral`, `a.row.row--link > span.dot > span.dot.dot--success`, `a.row.row--link > span.dot > span.dot.dot--warning`, `a.row.row--link > span.dot > span.dot.dot--error`, `div.row > span.dot > span.dot.dot--progress`
+  - /components/activity/notifier, buttons and fields: `div.notifier.notifier--inline > div.faces > button.face.bud-face`
+  - /components/lists/item-row, tooltips at 320: `span.tile.tile--md > span.dot > span.dot.dot--success`, `div.text > div.title-line > span.title`, `div.subtitle > span.facts > span.clip.address`, `div.subtitle > span.facts > span.clip.detail`, `div.end > div.trailing > span.fact`, `span.tile.tile--md > span.dot > span.dot.dot--error`, `span.tile.tile--md > span.dot > span.dot.dot--progress`, `span.tile.tile--md > span.dot > span.dot.dot--warning`, `div.title-line > span.tags > span.tag`, `span.tags > span.tag > span.clip`, `span.tile.tile--md > span.dot > span.dot.dot--neutral`
+  - /components/metrics/range-picker, tooltips at 1440: `div.sample > div.picker > span.tip.ui-surface`
+  - /components/overlays/menu, tooltips at 1440: `figure > div.sample > span.tip.ui-surface`
