@@ -476,6 +476,96 @@ describe('hover', () => {
   );
 });
 
+describe("main's look", () => {
+  const source = (name: string) =>
+    readFileSync(new URL(`../src/components/forms/${name}`, import.meta.url), 'utf8');
+  const rule = (css: string, selector: string) => {
+    const at = css.indexOf(`\n  ${selector} {`);
+    if (at < 0) throw new Error(`no ${selector}`);
+    return css.slice(at, css.indexOf('}', at)).replace(/\s+/g, ' ');
+  };
+
+  it('Button sizes its icon by the button and only a capsule is a circle', () => {
+    for (const [size, px] of [
+      ['sm', 14],
+      ['md', 16],
+      ['lg', 18]
+    ] as const) {
+      const svg = tag(html(Button, { size, icon: Icon, children: text('Save') }), 'svg');
+      expect(attr(svg, 'width'), size).toBe(String(px));
+      expect(attr(svg, 'height'), size).toBe(String(px));
+    }
+    const square = tag(html(IconButton, { icon: Icon, label: 'Copy' }), 'button');
+    expect(attr(square, 'class')).toContain('button--icon');
+    expect(attr(square, 'class')).not.toContain('button--capsule');
+    const round = tag(html(IconButton, { icon: Icon, label: 'Copy', shape: 'capsule' }), 'button');
+    expect(attr(round, 'class')).toContain('button--capsule');
+    const lead = tag(html(Button, { icon: Icon, children: text('Save') }), 'button');
+    expect(attr(lead, 'class')).not.toMatch(/button--(lead|trail)/);
+  });
+
+  it('Button has one padding, a lifted primary and a square icon shape', () => {
+    const css = source('Button.svelte');
+    expect(rule(css, '.button')).toContain('padding: 0 var(--ctl-pad);');
+    expect(rule(css, '.button--primary')).toContain(
+      'box-shadow: 0 1px 2px color-mix(in oklab, var(--neutral-10) 14%, transparent);'
+    );
+    expect(rule(css, '.button--secondary')).toContain('var(--neutral-10) 7%');
+    expect(rule(css, '.button--tinted')).toContain('var(--accent-solid) 13%');
+    expect(rule(css, '.button--icon')).toContain(
+      'border-radius: calc(var(--ctl-square) * var(--corner-scale));'
+    );
+    expect(rule(css, '.button--capsule')).toContain('border-radius: var(--radius-pill);');
+    expect(css).not.toContain('margin-inline');
+  });
+
+  it('fields are 36px at the large size and pad their text like main', () => {
+    const css = source('internal/controls.css').replace(/\s+/g, ' ');
+    expect(css).toContain('--ctl-field-h: calc(var(--space-1) * 9);');
+    expect(css).toContain('--ctl-field-pad: calc(var(--space-1) * 2.75);');
+    expect(rule(source('Input.svelte'), '.control')).toContain('height: var(--ctl-field-h);');
+    expect(rule(source('Input.svelte'), '.control')).toContain('padding: 0 var(--ctl-field-pad);');
+    expect(rule(source('Textarea.svelte'), '.area')).toContain('min-height: var(--ctl-field-h);');
+  });
+
+  it('a select is raised at rest and swaps that edge for the ring', () => {
+    for (const [file, name] of [
+      ['SelectTrigger.svelte', '.trigger'],
+      ['internal/NativeSelect.svelte', '.select']
+    ]) {
+      const css = source(file);
+      expect(rule(css, name), file).toContain('box-shadow: var(--shadow-raised);');
+      expect(rule(css, name), file).toContain('background-color: var(--bg-raised);');
+      expect(rule(css, name), file).toContain('height: var(--ctl-field-h);');
+      const focus = css.slice(css.indexOf(`${name}:focus-visible,`));
+      expect(focus.slice(0, focus.indexOf('}')), file).toContain('box-shadow: none;');
+      expect(focus.slice(0, focus.indexOf('{')), file).toContain('--error:focus-visible');
+    }
+  });
+
+  it('the switch has a flat white knob with two shadows', () => {
+    const css = source('Switch.svelte');
+    const knob = rule(css, '.thumb');
+    expect(knob).toContain('background: var(--on-solid);');
+    expect(knob).toContain('box-shadow: 0 1px 2px rgb(0 0 0 / 0.2), 0 2px 6px rgb(0 0 0 / 0.1);');
+    expect(css).not.toContain('--depth-knob');
+    expect(rule(css, '.switch')).toContain('width: calc(var(--space-1) * 9);');
+  });
+
+  it("the segmented thumb and the checked mark carry main's depth", () => {
+    const thumb = rule(source('SegmentedControl.svelte'), '.thumb');
+    expect(thumb).toContain('box-shadow: 0 1px 2px rgb(0 0 0 / 0.1), 0 2px 6px rgb(0 0 0 / 0.04);');
+    expect(rule(source('SegmentedControl.svelte'), '.seg')).not.toContain('--depth-recessed');
+    for (const file of ['Checkbox.svelte', 'Radio.svelte']) {
+      const css = source(file).replace(/\s+/g, ' ');
+      expect(css, file).toContain(
+        'inset 0 1px 0 color-mix(in oklab, var(--accent-contrast) 18%, transparent), 0 1px 2px color-mix(in oklab, var(--accent-10) 24%, transparent)'
+      );
+    }
+    expect(rule(source('Checkbox.svelte'), '.native')).toContain('width: var(--space-4);');
+  });
+});
+
 describe('number arrows with step="any"', () => {
   it.each([
     ['1.5', '', '', 1, '2.5'],

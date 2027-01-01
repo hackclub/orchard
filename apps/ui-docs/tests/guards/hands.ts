@@ -466,9 +466,16 @@ const circle = (page: Stage, index: number) =>
     const icon = icons[0].getBoundingClientRect();
     const x = icon.left + icon.width / 2 - fill.left - fill.width / 2;
     const y = icon.top + icon.height / 2 - fill.top - fill.height / 2;
+    const button = el.getBoundingClientRect();
+    const past = Math.max(
+      button.left - fill.left,
+      button.top - fill.top,
+      fill.left + fill.width - button.right,
+      fill.top + fill.height - button.bottom
+    );
     const wrong = [
       Math.abs(fill.width - fill.height) > 1 && 'not square',
-      fill.r < fill.width / 2 - 0.5 && 'not round',
+      past > 1 && `${past.toFixed(1)}px past its button`,
       Math.max(Math.abs(x), Math.abs(y)) > 1 && 'off centre'
     ].filter(Boolean);
     if (!wrong.length) return [];

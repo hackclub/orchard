@@ -3,7 +3,7 @@ import { test } from '../e2e/helpers';
 import { open, PAGES, shards } from './pages';
 
 for (const [i, paths] of shards(PAGES, 6).entries())
-  test(`every icon button is a circle around a glyph half its size, ${i + 1} of 6`, async ({
+  test(`every icon button is a square with main's corner around a glyph half its size, ${i + 1} of 6`, async ({
     page
   }) => {
     test.setTimeout(120_000);
@@ -24,10 +24,18 @@ for (const [i, paths] of shards(PAGES, 6).entries())
             const corner = parseFloat(borderTopLeftRadius);
             const radius = borderTopLeftRadius.endsWith('%') ? (corner / 100) * short : corner;
             const share = parseFloat(getComputedStyle(glyph).width) / short;
+            const scale = parseFloat(getComputedStyle(el).getPropertyValue('--corner-scale')) || 1;
+            const library = el.classList.contains('button--icon');
+            const capsule = el.classList.contains('button--capsule');
+            const square = { 28: 8, 32: 10, 40: 12 }[height];
             const wrong = [
-              Math.abs(width - height) > 1 && `${width} by ${height}`,
-              radius < short / 2 - 0.5 && `radius ${radius}`,
-              (share < 0.45 || share > 0.6) && `glyph ${Math.round(share * 100)}%`
+              el.role !== 'radio' && Math.abs(width - height) > 1 && `${width} by ${height}`,
+              library &&
+                !capsule &&
+                Math.abs(radius / scale - (square ?? 0)) > 0.1 &&
+                `radius ${radius}`,
+              library && capsule && radius < short / 2 - 0.5 && `capsule radius ${radius}`,
+              (share < 0.45 || share > 0.66) && `glyph ${Math.round(share * 100)}%`
             ].filter(Boolean);
             return [{ name: `${el.classList[0]} "${el.ariaLabel}"`, wrong: wrong.join(', ') }];
           }

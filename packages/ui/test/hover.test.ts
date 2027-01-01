@@ -42,6 +42,21 @@ describe('hover', () => {
     expect(strays(`@media ${FINE} { .a:hover { color: red; } }`)).toEqual([]);
   });
 
+  it("fills a ghost button on hover, as main's did, and only for a mouse", () => {
+    const css = styles(join(ROOT, 'packages/ui/src/components/forms/Button.svelte'));
+    const fine = css.slice(css.indexOf(`@media ${FINE}`));
+    const at = fine.indexOf('.button--ghost:hover:not(:disabled) {');
+    expect(at).toBeGreaterThan(0);
+    const rule = fine.slice(at, fine.indexOf('}', at));
+    expect(rule).toContain(
+      'background-color: color-mix(in oklab, var(--neutral-10) 7%, transparent);'
+    );
+    expect(rule).toContain('color: var(--text-default);');
+    expect(css).not.toContain('.button--icon.button--ghost:hover');
+    expect(fine).toContain('var(--neutral-10) 11%');
+    expect(fine).toContain('var(--red-solid) 18%');
+  });
+
   it('only applies to a mouse or trackpad', () => {
     const found = files.flatMap((file) =>
       strays(styles(file)).map((selector) => `${relative(ROOT, file)}: ${selector}`)

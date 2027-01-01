@@ -57,7 +57,9 @@
   border-radius: var(--ctl-r);
   corner-shape: var(--corner-capsule);
   background-color: var(--control-fill);
-  box-shadow: var(--field-depth);
+  box-shadow:
+    inset 0 0 0 1px var(--ctl-edge),
+    var(--field-depth);
   color: var(--text-default);
   transition:
     background-color var(--fade-color) var(--curve-out),
@@ -65,23 +67,12 @@
     opacity var(--fade-color) var(--curve-out);
 }
 
-:where(html.contrast-high) .ui-textbox {
-  box-shadow:
-    inset 0 0 0 1px var(--ctl-edge),
-    var(--field-depth);
-}
-
-@media (prefers-contrast: more) {
-  .ui-textbox {
-    box-shadow:
-      inset 0 0 0 1px var(--ctl-edge),
-      var(--field-depth);
-  }
-}
-
 @media (hover: hover) and (pointer: fine) {
   .ui-textbox:hover:not(:disabled, [data-disabled]) {
     background-color: color-mix(in oklab, var(--ink) 8%, transparent);
+    box-shadow:
+      inset 0 0 0 1px var(--ctl-edge-strong),
+      var(--field-depth);
   }
 }
 
@@ -107,6 +98,9 @@
 @media (hover: hover) and (pointer: fine) {
   .ui-textbox[data-error]:hover:not(:disabled, [data-disabled]) {
     background-color: color-mix(in oklab, var(--red-solid) 7%, transparent);
+    box-shadow:
+      inset 0 0 0 1px var(--status-error),
+      var(--field-depth);
   }
 }
 
@@ -188,6 +182,14 @@
 
 .ui-field:has([data-text-edge='lg']) > .ui-field-hint--text {
   --field-edge: var(--space-3);
+}
+
+.ui-field:has(.trigger[data-text-edge='md']) > .ui-field-hint--text {
+  --field-edge: calc(var(--space-1) * 2.5);
+}
+
+.ui-field:has(.trigger[data-text-edge='sm']) > .ui-field-hint--text {
+  --field-edge: var(--space-2);
 }
 
 .ui-field:has([data-text-edge$='-lead']) > .ui-field-hint--text {
