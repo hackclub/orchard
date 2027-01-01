@@ -141,7 +141,7 @@
   }
   .native:checked,
   .native--mixed {
-    background: var(--accent);
+    background: var(--accent-solid);
     box-shadow:
       inset 0 1px 0 color-mix(in oklab, var(--accent-contrast) 18%, transparent),
       0 1px 2px color-mix(in oklab, var(--accent-10) 24%, transparent);
@@ -236,7 +236,7 @@
       box-shadow: var(--ring-open-hover);
     }
     .choice:hover:not(.choice--disabled) .native:is(:checked, .native--mixed) {
-      background-color: var(--accent-hover);
+      background-color: var(--accent-solid-hover);
     }
   }
   .choice:active:not(.choice--disabled) .control {

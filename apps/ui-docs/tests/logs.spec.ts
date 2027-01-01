@@ -84,7 +84,7 @@ test(
     );
     expect(first.heights).toEqual([28]);
     expect(first.tops).toEqual([12]);
-    expect(first.radii).toEqual([14]);
+    expect(first.radii).toEqual([14, 12.64]);
     expect(first.bar.height).toBe(52);
     for (const [i, other] of others.entries()) expect(other, FAMILY[i + 1]).toEqual(first);
     await info.attach('logs', {

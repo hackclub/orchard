@@ -179,7 +179,7 @@
     width: 100%;
   }
   .seg--disabled {
-    opacity: 0.5;
+    opacity: var(--opacity-disabled);
   }
   .thumb {
     position: absolute;
@@ -193,6 +193,9 @@
       0 2px 6px rgb(0 0 0 / 0.04);
     pointer-events: none;
     will-change: transform;
+  }
+  .seg--icons .thumb {
+    background: var(--neutral-solid);
   }
   .opt {
     --opt-gap: var(--gap-control-sm);
@@ -252,11 +255,17 @@
   }
   .seg:not(.seg--disabled) .opt:disabled,
   .opt[aria-disabled='true'] {
-    opacity: 0.4;
+    opacity: var(--opacity-disabled);
   }
   .opt--active,
   .opt:active:not(:disabled, [aria-disabled='true']) {
     color: var(--text-default);
+  }
+  .opt--active {
+    font-weight: var(--weight-semibold);
+  }
+  .seg--icons .opt--active {
+    color: var(--on-solid);
   }
   .opt:focus-visible {
     outline: var(--focus-ring-width) solid transparent;
