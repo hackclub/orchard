@@ -618,7 +618,7 @@
 	}
 	.bare {
 		display: none;
-		margin-inline-end: calc((1rem - var(--control-sm)) / 2);
+		margin-inline-end: calc((var(--space-4) - var(--control-sm)) / 2);
 	}
 	@container (width < 60rem) {
 		.worded {
