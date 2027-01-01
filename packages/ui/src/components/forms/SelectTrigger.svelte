@@ -183,10 +183,10 @@
     cursor: pointer;
   }
   .trigger--sm {
-    padding: 0 calc(var(--space-1) * 1.75) 0 var(--space-2);
+    padding: 0 calc(var(--space-1) * 1.5) 0 var(--space-2);
   }
   .trigger--lg {
-    padding: 0 calc(var(--space-1) * 2.25) 0 calc(var(--space-1) * 2.75);
+    padding: 0 calc(var(--space-1) * 2.5) 0 var(--space-3);
   }
   .trigger.trigger--clearable {
     padding-right: calc(var(--space-1) * 7);
@@ -202,12 +202,17 @@
   .trigger:active:not(:disabled) {
     background-color: var(--bg-active);
   }
+  .trigger:active:not(:disabled) :is(.prefix, .value) {
+    color: var(--text-default);
+  }
   .trigger--error {
     box-shadow: inset 0 0 0 1px var(--status-error);
   }
-  .trigger:focus-visible {
+  .trigger:focus-visible,
+  .trigger--error:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
+    box-shadow: none;
   }
   .trigger:disabled {
     opacity: 0.5;
