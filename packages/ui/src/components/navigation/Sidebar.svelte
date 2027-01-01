@@ -346,7 +346,7 @@
     margin-inline: calc(var(--nav-pad) * -1);
     padding: var(--sidebar-top, 0px) var(--nav-pad) 0;
   }
-  .bar--drawer .top {
+  :global(dialog) .bar--drawer .top {
     height: calc(var(--bar-height) + max(var(--sidebar-top, 0px), var(--nav-pad)));
     padding-top: max(var(--sidebar-top, 0px), var(--nav-pad));
   }

@@ -202,6 +202,10 @@
     }
     .title {
       flex: 1 1 6rem;
+      max-width: max-content;
+    }
+    .row > :is(.actions, .more) {
+      margin-left: auto;
     }
     .spacer {
       display: none;

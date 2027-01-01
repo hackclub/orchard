@@ -107,18 +107,24 @@ export function grow(options: GrowOptions) {
       return turned;
     };
 
-    const restart = () => {
-      const { transition } = el.style;
-      el.style.transition = 'none';
-      delete el.dataset.open;
-      void el.offsetWidth;
-      el.style.transition = transition;
-      el.dataset.open = '';
+    const turn = () => {
+      for (const animation of el.getAnimations()) {
+        if ((animation as CSSTransition).transitionProperty !== 'translate') continue;
+        const effect = animation.effect as KeyframeEffect;
+        const [first, ...rest] = effect.getKeyframes();
+        const { x, y } = px(String(first.translate));
+        const side = Number(el.style.getPropertyValue('--grow-side'));
+        if (Math.sign(y) === side) continue;
+        effect.setKeyframes([
+          { translate: `${x}px ${-y}px` },
+          { translate: rest.at(-1)!.translate }
+        ]);
+      }
     };
 
     const moved = new MutationObserver(() => {
       if (!shown) return;
-      if (place() && unseen) untrack(restart);
+      if (place() && unseen) turn();
       moved.takeRecords();
     });
     moved.observe(el, { attributes: true, attributeFilter: ['style', 'class'] });
