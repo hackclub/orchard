@@ -127,9 +127,9 @@
     content: '';
     position: absolute;
     z-index: -1;
-    inset: calc(var(--space-1) / -2);
+    inset: calc(var(--space-1) * -1);
     border-radius: 50%;
-    background: var(--dot-ground, transparent);
+    background: radial-gradient(closest-side, var(--dot-ground, transparent) 62%, transparent);
   }
   .dot--fixed {
     --dot-box: var(--dot-size);

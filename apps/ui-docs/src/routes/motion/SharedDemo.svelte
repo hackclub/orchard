@@ -155,6 +155,9 @@
   .app .status {
     width: 5.5rem;
   }
+  .app .status :global(.sb-label) {
+    width: 4rem;
+  }
   .app :global(.go) {
     color: var(--text-faint);
   }
