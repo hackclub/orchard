@@ -58,9 +58,8 @@
     grid-template-columns: 1.75rem minmax(0, 1fr) auto;
     align-items: center;
     column-gap: var(--gap-row);
-    min-height: 3.5rem;
     margin-inline: calc(var(--arow-inset) * -1);
-    padding: var(--space-1) var(--arow-inset);
+    padding: var(--arow-inset);
     border-radius: max(
       var(--radius-floor),
       var(--widget-r, var(--radius-card)) - var(--arow-inset)

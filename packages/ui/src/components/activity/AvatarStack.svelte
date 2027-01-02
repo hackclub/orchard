@@ -84,7 +84,7 @@
     box-sizing: border-box;
     width: auto;
     min-width: var(--size);
-    padding-inline: var(--space-2);
+    padding-inline: var(--space-1);
     border-radius: var(--radius-pill);
     background: var(--bg-active);
     color: var(--text-muted);

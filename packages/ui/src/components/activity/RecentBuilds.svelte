@@ -211,7 +211,7 @@
   .live {
     display: flex;
     flex-direction: column;
-    gap: var(--space-3);
+    gap: calc(var(--space-3) + var(--space-1) / 2);
     margin: calc(var(--space-2) * -1);
     padding: var(--space-2);
     color: inherit;
@@ -246,7 +246,7 @@
   .live-app {
     font-size: var(--text-headline);
     font-weight: var(--weight-medium);
-    letter-spacing: var(--track-headline);
+    letter-spacing: var(--track-at-24);
   }
   .live-state {
     display: flex;
@@ -268,7 +268,7 @@
     color: var(--status-error);
   }
   .faint {
-    color: var(--text-muted);
+    color: var(--text-faint);
   }
   .project {
     flex: 1 1 5rem;
@@ -325,7 +325,7 @@
   }
   .live-eta {
     flex-shrink: 0;
-    color: var(--text-muted);
+    color: var(--text-faint);
     font-size: var(--text-caption);
     font-variant-numeric: tabular-nums;
     --rond: var(--rond-data);
@@ -334,20 +334,20 @@
     container: recent-builds / inline-size;
     display: grid;
     grid-template-columns:
-      var(--tile-md) minmax(0, max-content) minmax(0, 1fr)
+      calc(2.25rem + var(--space-2)) minmax(0, max-content) minmax(0, 1fr)
       minmax(4rem, max-content);
-    column-gap: var(--gap-row);
-    margin: 0 calc(var(--space-2) * -1) calc(var(--space-2) * -1);
-    padding-top: var(--space-2);
+    column-gap: var(--space-2);
+    margin: 0 calc(var(--space-2) * -1) calc(var(--space-1) * -1);
+    padding-top: calc(var(--space-2) + var(--space-1) / 2);
     background: linear-gradient(var(--border-strong), var(--border-strong)) center top /
-      calc(100% - var(--space-4)) 1px no-repeat;
+      calc(100% - var(--space-4)) var(--hairline) no-repeat;
   }
   .row {
     display: grid;
     grid-column: 1 / -1;
     grid-template-columns: subgrid;
     align-items: center;
-    height: 2.25rem;
+    height: 2rem;
     padding-inline: var(--space-2);
     color: inherit;
     font-size: var(--text-callout);
@@ -359,6 +359,7 @@
   }
   .row-app {
     min-width: 0;
+    margin-left: var(--space-1);
     overflow-x: clip;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -380,7 +381,7 @@
   .row-when {
     grid-column: 4;
     text-align: end;
-    color: var(--text-muted);
+    color: var(--text-faint);
     font-size: var(--text-caption);
     font-variant-numeric: tabular-nums;
     --rond: var(--rond-data);

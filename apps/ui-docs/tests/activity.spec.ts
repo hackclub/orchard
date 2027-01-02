@@ -852,12 +852,14 @@ test('dismissing one of several activities closes the gap', async ({ page }) => 
   expect(reduced.recent).toHaveLength(2);
 });
 
-test('activity rows share one height', async ({ page }) => {
+test('an activity row is 56 tall with a second line and 44 without', async ({ page }) => {
   await gotoDocs(page, at('activity-row'));
   const heights = await page
     .locator('.ui-arow')
     .evaluateAll((all) => all.map((el) => (el as HTMLElement).offsetHeight));
-  expect(new Set(heights)).toEqual(new Set([56]));
+  expect(new Set(heights)).toEqual(new Set([56, 44]));
+  const short = example(page, 'Title only').locator('.ui-arow');
+  expect((await short.boundingBox())!.height).toBe(44);
 });
 
 test('a list waits for the person on it, then ignores one stray press', async ({ page }) => {
@@ -930,6 +932,199 @@ test('a loading bar stops looking busy once it has failed', async ({ page }) => 
     await expect(bar(label)).toHaveAttribute('aria-busy', 'false');
     await expect(bar(label).locator(moving)).toHaveCount(0);
   }
+});
+
+const look = (part: Locator, props: string[]) =>
+  part.first().evaluate((el, names) => {
+    const style = getComputedStyle(el);
+    return Object.fromEntries(names.map((name) => [name, style.getPropertyValue(name)]));
+  }, props);
+
+test("activity rows have main's padding, type and marks", async ({ page }) => {
+  await gotoDocs(page, at('activity-row'));
+  const row = example(page, 'Title, meta and time');
+  expect(
+    await look(row.locator('.ui-arow'), ['padding', 'min-height', 'column-gap', 'box-shadow'])
+  ).toEqual({ padding: '8px', 'min-height': 'auto', 'column-gap': '12px', 'box-shadow': 'none' });
+  expect(await look(row.locator('.ui-arow-title'), ['font-size', 'font-weight', 'height'])).toEqual(
+    { 'font-size': '14px', 'font-weight': '550', height: '20px' }
+  );
+  expect(await look(row.locator('.ui-arow-meta'), ['font-size', 'line-height'])).toEqual({
+    'font-size': '13px',
+    'line-height': '18px'
+  });
+  const time = (await row.locator('.ui-arow-time').boundingBox())!;
+  const box = (await row.locator('.ui-arow').boundingBox())!;
+  expect(box.x + box.width - (time.x + time.width)).toBeCloseTo(8, 0);
+  const chosen = example(page, /^Selected$/);
+  expect(await look(chosen.locator('.ui-arow-title'), ['font-weight'])).toEqual({
+    'font-weight': '650'
+  });
+  await gotoDocs(page, at('activity-group'));
+  const group = example(page, 'With a label');
+  expect(await look(group.locator('.ui-agroup'), ['row-gap'])).toEqual({ 'row-gap': '8px' });
+  expect(await look(group.locator('.ui-agroup-label'), ['font-size', 'font-weight'])).toEqual({
+    'font-size': '13px',
+    'font-weight': '550'
+  });
+});
+
+test("the notifier has main's pill, sheet and status discs", async ({ page }) => {
+  await gotoDocs(page, at('notifier'));
+  const pill = example(page, /^Working$/);
+  expect(await look(pill.locator('.head-row'), ['height', 'column-gap', 'font-size'])).toEqual({
+    height: '36px',
+    'column-gap': '10px',
+    'font-size': '13px'
+  });
+  expect(await look(pill.locator('.head-title'), ['font-weight'])).toEqual({
+    'font-weight': '550'
+  });
+  const disc = await look(pill.locator('.head-row .glyph'), [
+    'width',
+    'height',
+    'border-radius',
+    'background-color'
+  ]);
+  expect(disc).toMatchObject({ width: '24px', height: '24px', 'border-radius': '50%' });
+  expect(disc['background-color']).not.toBe('rgba(0, 0, 0, 0)');
+  const surface = await look(pill.locator('.matter'), ['filter']);
+  expect(surface.filter.match(/drop-shadow\(/g)).toHaveLength(3);
+  expect(surface.filter).toMatch(/0px 2px 3px\).*0px 10px 20px\)$/);
+  const sheet = example(page, 'Open, with recent');
+  expect(await look(sheet.locator('.sheet-in'), ['padding', 'row-gap'])).toEqual({
+    padding: '12px',
+    'row-gap': '16px'
+  });
+  expect(await look(sheet.locator('.live'), ['padding', 'row-gap'])).toEqual({
+    padding: '8px',
+    'row-gap': '10px'
+  });
+  expect(await look(sheet.locator('.live-top'), ['column-gap', 'min-height'])).toEqual({
+    'column-gap': '10px',
+    'min-height': '24px'
+  });
+  expect(await look(sheet.locator('.live-title'), ['font-size', 'font-weight'])).toEqual({
+    'font-size': '13px',
+    'font-weight': '550'
+  });
+  expect(await look(sheet.locator('.phases'), ['margin-left'])).toEqual({ 'margin-left': '34px' });
+  expect(await look(sheet.locator('.recent'), ['padding-bottom', 'row-gap'])).toEqual({
+    'padding-bottom': '4px',
+    'row-gap': '12px'
+  });
+  expect(await look(sheet.locator('.notes'), ['row-gap'])).toEqual({ 'row-gap': '10px' });
+  const note = await look(sheet.locator('.note .glyph'), ['width', 'background-color']);
+  expect(note.width).toBe('20px');
+  expect(note['background-color']).not.toBe('rgba(0, 0, 0, 0)');
+});
+
+test("alerts have main's padding, type and depth", async ({ page }) => {
+  await gotoDocs(page, at('alert-stack'));
+  const one = example(page, /^error$/i).locator('.note');
+  const card = await look(one, [
+    'height',
+    'padding-left',
+    'padding-right',
+    'column-gap',
+    'box-shadow',
+    'background-image'
+  ]);
+  expect(card).toMatchObject({
+    height: '44px',
+    'padding-left': '14px',
+    'padding-right': '8px',
+    'column-gap': '12px'
+  });
+  expect(card['box-shadow']).toMatch(/^\S+\(.*\) 0px 1px 2px 0px$/);
+  expect(card['box-shadow']).not.toContain('inset');
+  expect(card['background-image']).toContain('linear-gradient');
+  expect(await look(one.locator('.title'), ['font-size', 'font-weight', 'line-height'])).toEqual({
+    'font-size': '13px',
+    'font-weight': '650',
+    'line-height': '18px'
+  });
+  const rest = example(page, 'Several, at rest');
+  expect(await look(rest.locator('.alerts'), ['margin-bottom'])).toEqual({
+    'margin-bottom': '6px'
+  });
+  const counts = await look(rest.locator('.counts'), [
+    'padding-left',
+    'column-gap',
+    'height',
+    'background-color'
+  ]);
+  expect(counts).toMatchObject({ 'padding-left': '10px', 'column-gap': '10px', height: '28px' });
+  expect(counts['background-color']).toMatch(/ \/ 0\.1\)$/);
+  const cards = rest.locator('.note');
+  const back = await cards.nth(1).evaluate((el) => new DOMMatrix(getComputedStyle(el).transform));
+  expect(back.f).toBeCloseTo(7, 0);
+  expect(back.a).toBeCloseTo(0.975, 2);
+  const spread = await look(example(page, 'Several, spread').locator('.note'), ['box-shadow']);
+  expect(spread['box-shadow'].split(/,(?![^(]*\))/)).toHaveLength(3);
+});
+
+test("builds, problems, tiles and bars have main's measures", async ({ page }) => {
+  await gotoDocs(page, at('recent-builds'));
+  const builds = example(page, 'Running, live and failed');
+  expect(await look(builds.locator('.live'), ['row-gap'])).toEqual({ 'row-gap': '14px' });
+  expect(await look(builds.locator('.list .row'), ['height', 'font-size'])).toEqual({
+    height: '32px',
+    'font-size': '13px'
+  });
+  expect(await look(builds.locator('.list'), ['padding-top', 'column-gap'])).toEqual({
+    'padding-top': '10px',
+    'column-gap': '8px'
+  });
+  const name = (await builds.locator('.list .row-app').first().boundingBox())!;
+  const line = (await builds.locator('.list .row').first().boundingBox())!;
+  expect(name.x - line.x).toBeCloseTo(56, 0);
+  expect(await look(builds.locator('.live .mark'), ['width'])).toEqual({ width: '36px' });
+  expect(await look(builds.locator('.list .mark'), ['width'])).toEqual({ width: '24px' });
+  expect(await look(builds.locator('.live-app'), ['font-size', 'font-weight'])).toEqual({
+    'font-size': '15px',
+    'font-weight': '550'
+  });
+  await gotoDocs(page, at('needs-attention'));
+  const problems = example(page, /^Several$/);
+  expect(await look(problems.locator('.name'), ['font-size', 'font-weight'])).toEqual({
+    'font-size': '14px',
+    'font-weight': '450'
+  });
+  expect(await look(problems.locator('.text'), ['row-gap'])).toEqual({ 'row-gap': '6px' });
+  expect(await look(problems.locator('a.row'), ['padding', 'column-gap'])).toEqual({
+    padding: '8px',
+    'column-gap': '12px'
+  });
+  await gotoDocs(page, at('dock'));
+  const waiting = example(page, 'One is working');
+  expect(await look(waiting.locator('.tile'), ['row-gap'])).toEqual({ 'row-gap': '14px' });
+  expect(await look(waiting.locator('.tile[aria-disabled="true"]'), ['opacity'])).toEqual({
+    opacity: '0.5'
+  });
+  expect(await look(waiting.locator('.shade'), ['filter'])).not.toEqual({ filter: 'none' });
+  await gotoDocs(page, at('feature-hero'));
+  const hero = example(page, 'With an image');
+  expect(await look(hero.locator('.dot'), ['width', 'height'])).toEqual({
+    width: '7px',
+    height: '7px'
+  });
+  expect(await look(hero.locator('.dots'), ['column-gap'])).toEqual({ 'column-gap': '6px' });
+  const poster = await look(hero.locator('.poster-tile'), ['box-shadow']);
+  expect(poster['box-shadow']).toMatch(/0px 1px 2px 0px, .* 0px 18px 40px -18px$/);
+  await gotoDocs(page, at('loading-bar'));
+  const bar = example(page, 'With a detail').getByRole('progressbar');
+  expect(await look(bar, ['row-gap'])).toEqual({ 'row-gap': '8px' });
+  expect(await look(bar.locator('.label'), ['font-size', 'line-height', 'padding-top'])).toEqual({
+    'font-size': '13px',
+    'line-height': '18px',
+    'padding-top': '0px'
+  });
+  await gotoDocs(page, at('avatar-stack'));
+  const more = (await example(page, 'Over the limit').locator('.more').boundingBox())!;
+  expect(more.width).toBe(24);
+  const crowd = (await example(page, 'Many people').locator('.more').boundingBox())!;
+  expect(crowd.width).toBeGreaterThan(24);
 });
 
 async function openMany(page: Page) {

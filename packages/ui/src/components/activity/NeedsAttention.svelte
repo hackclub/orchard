@@ -138,7 +138,7 @@
     display: flex;
     flex: 1;
     flex-direction: column;
-    gap: var(--gap-related);
+    gap: var(--gap-label);
     min-width: 0;
   }
   .name,
@@ -152,7 +152,6 @@
   }
   .name {
     font-size: var(--text-body);
-    font-weight: var(--weight-medium);
   }
   .reason {
     color: var(--status-error);

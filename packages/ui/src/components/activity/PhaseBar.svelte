@@ -1,6 +1,5 @@
 <script lang="ts">
   import type { Attachment } from 'svelte/attachments';
-  import type { ProgressTone } from '../../contracts';
   import ProgressTrack from '../content/ProgressTrack.svelte';
   import { swapIn, swapOut } from './motion.svelte';
   import { motionLevel, springTiming } from '../../motion/index';
@@ -112,9 +111,6 @@
 
   const far = (a: Span, b: Span) =>
     Math.max(Math.abs(a.left - b.left), Math.abs(a.right - b.right));
-
-  const toneOf = (phase: ActivityPhase): ProgressTone =>
-    failed && phase.id === current ? 'error' : phaseTone(phase.tone);
 </script>
 
 {#if phases.length}
@@ -136,7 +132,7 @@
                 class:segment--live={running && phase.id === current}
                 class:segment--unknown={unknown}
                 class:segment--on={phase.id === chosen}
-                style:--phase="var(--progress-{toneOf(phase)})"
+                style:--phase="var(--progress-{phaseTone(phase.tone)})"
                 style:--start={i ? ends[i - 1] : 0}
                 style:--end={ends[i]}
                 style:--index={i}

@@ -246,7 +246,7 @@
     transition: height calc(var(--spring-glide-duration) * var(--motion-move)) var(--spring-glide);
   }
   .alerts--many {
-    margin-bottom: var(--space-2);
+    margin-bottom: var(--gap-control-sm);
   }
   .alerts--spread {
     height: var(--full);
@@ -275,7 +275,7 @@
     border-radius: calc(var(--radius-strip) * var(--corner-scale));
     corner-shape: var(--corner);
     background: linear-gradient(var(--tint), var(--tint)), var(--bg-surface);
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+    box-shadow: 0 1px 2px color-mix(in oklab, var(--neutral-10) 6%, transparent);
     transform-origin: 50% 0;
     touch-action: pan-y;
     transition:
@@ -308,7 +308,7 @@
   }
   .note--back {
     background: linear-gradient(var(--tint), var(--tint)), var(--bg-sunken);
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+    box-shadow: 0 1px 2px color-mix(in oklab, var(--neutral-10) 8%, transparent);
   }
   .note--gone {
     opacity: 0;
@@ -405,23 +405,23 @@
   .counts {
     display: inline-flex;
     align-items: center;
-    gap: var(--gap-related);
+    gap: calc(var(--space-2) + var(--space-1) / 2);
     height: 1.75rem;
-    padding: 0 var(--space-2);
+    padding: 0 calc(var(--space-2) + var(--space-1) / 2);
     border: none;
     border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: color-mix(in oklab, var(--neutral-10) 7%, var(--bg-surface));
+    background: color-mix(in oklab, var(--tone) 10%, transparent);
     cursor: pointer;
     --lift-shadow: none;
     --motion-also: background-color var(--fade-color) var(--curve-out);
   }
   .counts[aria-expanded='true'] {
-    background: color-mix(in oklab, var(--neutral-10) 11%, var(--bg-surface));
+    background: color-mix(in oklab, var(--tone) 16%, transparent);
   }
   @media (hover: hover) and (pointer: fine) {
     .counts:hover {
-      background: color-mix(in oklab, var(--neutral-10) 11%, var(--bg-surface));
+      background: color-mix(in oklab, var(--tone) 16%, transparent);
     }
   }
   .count {

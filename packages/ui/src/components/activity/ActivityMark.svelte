@@ -28,8 +28,8 @@
     flex-shrink: 0;
     place-items: center;
     overflow: hidden;
-    width: var(--tile-sm);
-    height: var(--tile-sm);
+    width: 1.5rem;
+    height: 1.5rem;
     border-radius: calc(var(--radius-tile-sm) * var(--corner-scale));
     mask: var(--squircle);
     corner-shape: var(--corner);
@@ -40,8 +40,8 @@
     line-height: 1;
   }
   .mark--md {
-    width: var(--tile-md);
-    height: var(--tile-md);
+    width: 2.25rem;
+    height: 2.25rem;
     border-radius: calc(var(--radius-tile-md) * var(--corner-scale));
     mask: var(--squircle);
     font-size: var(--text-headline);

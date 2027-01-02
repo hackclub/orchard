@@ -181,7 +181,9 @@
     background: var(--bg-raised);
     border-radius: calc(var(--col) * 0.618 * 0.225 * var(--corner-scale));
     corner-shape: var(--corner);
-    box-shadow: var(--elev-3);
+    box-shadow:
+      0 1px 2px color-mix(in oklab, var(--neutral-10) 6%, transparent),
+      0 18px 40px -18px color-mix(in oklab, var(--neutral-10) 28%, transparent);
   }
   .poster-letter {
     font-size: calc(var(--col) * 0.25);
@@ -191,16 +193,16 @@
   .dots {
     position: absolute;
     right: 0;
-    bottom: calc(var(--inset) / 2 - 0.25rem);
+    bottom: calc(var(--inset) / 2 - 0.21875rem);
     display: flex;
     justify-content: center;
-    gap: var(--gap-related);
+    gap: var(--gap-label);
     width: var(--col);
   }
   .dot {
     position: relative;
-    width: 0.5rem;
-    height: 0.5rem;
+    width: 0.4375rem;
+    height: 0.4375rem;
     padding: 0;
     border: none;
     border-radius: var(--radius-pill);
@@ -213,7 +215,7 @@
   .dot::after {
     content: '';
     position: absolute;
-    inset: -0.5rem -0.25rem;
+    inset: -0.53125rem -0.1875rem;
   }
   .dot--on {
     background: var(--text-default);
@@ -225,7 +227,7 @@
   }
   @media (pointer: coarse) {
     .dot::after {
-      inset: -1.125rem -0.25rem;
+      inset: -1.15rem -0.1875rem;
     }
   }
   @container (max-width: 40rem) {

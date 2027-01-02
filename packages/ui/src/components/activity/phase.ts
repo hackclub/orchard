@@ -94,7 +94,7 @@ export function announce(said: Announced[], events: Announcement[], key: () => n
   return [...kept, ...fresh.map((event) => ({ ...event, key: key() }))];
 }
 
-export const PHASE_BAR = { height: 8, inset: 2, gap: 2 } as const;
+export const PHASE_BAR = { height: 6, inset: 0, gap: 2 } as const;
 
 const LEAST = 0.03;
 

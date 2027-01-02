@@ -73,6 +73,14 @@
     <State label="With a detail" align="fill">
       <LoadingBar delay={0} label="Usage this week" detail="3 of 7 days" value={3 / 7} />
     </State>
+    <State label="Done" align="fill">
+      <LoadingBar delay={0} label="Usage this week" detail="7 of 7 days" value={1} />
+    </State>
+    {#each ['accent', 'success', 'warning'] as const as tone (tone)}
+      <State label="Tone {tone}" align="fill">
+        <LoadingBar delay={0} label="Usage this week" detail="3 of 7 days" value={3 / 7} {tone} />
+      </State>
+    {/each}
     <State label="Failed" align="fill">
       <LoadingBar
         delay={0}
