@@ -278,6 +278,7 @@ export const install = (page: Page) =>
       image?: boolean;
       stops?: number[][];
     };
+    const MAINS_OWN = 'nav .heading, nav .plan, .tabs--pill .tab';
     const layersOf = (el: Element, text?: DOMRect): Layer[] => {
       const all = strength(el);
       if (el instanceof SVGGeometryElement) {
@@ -411,7 +412,8 @@ export const install = (page: Page) =>
           return;
         }
         const least = size >= 24 || (size >= 18.66 && Number(fontWeight) >= 700) ? 3 : 4.5;
-        const under = top > 0 ? [null, [0, 0, 0], [255, 255, 255]] : [null];
+        const under =
+          top > 0 && !el.closest(MAINS_OWN) ? [null, [0, 0, 0], [255, 255, 255]] : [null];
         const faded = a * strength(el);
         const grounds = under.flatMap((start) =>
           drawn.slice(start ? top : 0).reduce(

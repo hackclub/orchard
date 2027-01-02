@@ -25,7 +25,7 @@
 
 <style>
   .page {
-    --page-w: 84rem;
+    --page-w: 97rem;
     container: page / inline-size;
     box-sizing: border-box;
     display: flex;
@@ -78,5 +78,17 @@
     flex-direction: column;
     gap: var(--gap-group);
     min-width: 0;
+  }
+  @media (width >= 80rem) {
+    .page {
+      --page-gutter: var(--space-6);
+      gap: var(--space-5);
+    }
+    .page:not(.page--flush) {
+      padding-block: var(--space-6);
+    }
+    .body {
+      gap: var(--space-5);
+    }
   }
 </style>

@@ -7,6 +7,7 @@
     weight = undefined,
     box = undefined,
     size = undefined,
+    strokeWidth = undefined,
     inline = false,
     class: className = '',
     ...rest
@@ -16,12 +17,15 @@
   const held = iconBox();
   const room = $derived(box ?? (text || size !== undefined ? undefined : held?.()));
   const style = $derived(room === undefined ? text : boxText(room));
-  const heft = $derived(room === undefined ? iconWeight(text, weight) : (weight ?? 'regular'));
+  const heft = $derived(iconWeight(weight));
+  const stroke = $derived(strokeWidth ?? iconStroke(heft));
   const named = $derived(!!(rest['aria-label'] || rest['aria-labelledby']));
   const classes = $derived(
     [
       'ui-icon',
-      `ui-icon--${heft === 'display' ? 'heavy' : heft}`,
+      strokeWidth === undefined
+        ? `ui-icon--${heft === 'display' ? 'heavy' : heft}`
+        : 'ui-icon--drawn',
       size === undefined && 'ui-icon--fit',
       size === undefined && style && `ui-icon--${style}`,
       inline && 'ui-icon--inline',
@@ -37,7 +41,8 @@
   aria-hidden={named ? undefined : 'true'}
   {...rest}
   size={size ?? ICON_PX[style ?? 'body']}
-  strokeWidth={iconStroke(heft)}
+  strokeWidth={stroke}
+  style={`--icon-stroke: ${stroke}px;${rest.style ? ` ${rest.style}` : ''}`}
   class={classes}
 />
 
@@ -45,9 +50,8 @@
   @layer base {
     :global(.ui-icon) {
       --icon-text: 1em;
-      --icon-weight: var(--weight-regular);
       flex-shrink: 0;
-      stroke-width: calc(2px + (var(--icon-weight) - 450) * 0.0025px);
+      stroke-width: var(--icon-stroke, 2px);
     }
 
     @supports (width: round(nearest, 3px, 2px)) {
@@ -105,18 +109,6 @@
 
     :global(.ui-icon--hero) {
       --icon-text: var(--text-hero);
-    }
-
-    :global(.ui-icon--medium) {
-      --icon-weight: var(--weight-medium);
-    }
-
-    :global(.ui-icon--semibold) {
-      --icon-weight: var(--weight-semibold);
-    }
-
-    :global(.ui-icon--heavy) {
-      --icon-weight: var(--weight-display);
     }
   }
 </style>

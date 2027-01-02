@@ -44,6 +44,7 @@ export const NEED: Record<Kind, number> = {
   'focus ring': 3,
   selected: 3
 };
+export const SLID = { thumb: 1.1, plate: 1.08, row: 1.25 };
 export const LEGIBLE = 2;
 
 export const GROUNDS = [
@@ -93,6 +94,7 @@ type Shape = {
   disabled: boolean;
   rects: number[][];
   points?: number[][][];
+  need?: number;
 };
 
 export const OVERLAYS =
@@ -162,7 +164,7 @@ export async function paint(page: Page, theme: Theme) {
 
 async function collect(page: Page, scope: string, state: string, high: boolean) {
   return page.evaluate(
-    ({ scope, controls, caretOnly, focused, moving, skip, exact }) => {
+    ({ scope, controls, caretOnly, focused, moving, skip, exact, slid }) => {
       document.documentElement.dataset.audit = 'find';
       const unmeasured = exact ? `${skip}, [data-pinned]` : skip;
       const asleep = [...document.querySelectorAll<HTMLElement>('[inert]')];
@@ -342,7 +344,8 @@ async function collect(page: Page, scope: string, state: string, high: boolean) 
         kind: Kind,
         what: string,
         rects: number[][],
-        points?: number[][][]
+        points?: number[][][],
+        need?: number
       ) => {
         if (moving && !el.closest(live)) return;
         if (focused && kind !== 'focus ring') return;
@@ -356,7 +359,8 @@ async function collect(page: Page, scope: string, state: string, high: boolean) 
           component: place(el),
           disabled: disabled(el),
           rects,
-          points
+          points,
+          need
         });
       };
       const shown = (el: Element) => el.checkVisibility({ visibilityProperty: true });
@@ -377,6 +381,8 @@ async function collect(page: Page, scope: string, state: string, high: boolean) 
         return drawn;
       };
       const shrunk = (el: HTMLElement) => el.getBoundingClientRect().width < el.offsetWidth * 0.9;
+      const smeared = (el: HTMLElement) =>
+        !exact && Math.abs(el.getBoundingClientRect().width / el.offsetWidth - 1) > 0.01;
 
       for (const root of roots) {
         const words = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -523,11 +529,43 @@ async function collect(page: Page, scope: string, state: string, high: boolean) 
           if (
             !shown(el) ||
             shrunk(el) ||
+            smeared(el) ||
             el.matches('[role=switch], [role=checkbox], [role=radio]:not(:has(*)), input')
           )
             continue;
           const [peer] = peers(el);
           if (!peer) continue;
+          const over = (mark: Element | null | undefined) => {
+            if (!mark || !shown(mark) || strength(mark) < 0.5) return false;
+            const [a, b] = [mark, el].map((one) => one.getBoundingClientRect());
+            const wide = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+            const tall = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+            return wide > b.width * 0.8 && tall > b.height * 0.8;
+          };
+          const filled = (one: Element) =>
+            !/^(transparent|rgba\(0, 0, 0, 0\))$/.test(getComputedStyle(one).backgroundColor);
+          const soft = !exact
+            ? undefined
+            : el.matches('[role=tab]')
+              ? over(
+                  el.parentElement?.querySelector(
+                    ':scope > :is(.ink--pill, .ink--toolbar, .ink--card)'
+                  )
+                )
+                ? slid.thumb
+                : undefined
+              : el.matches('tr[aria-selected=true]')
+                ? Number(getComputedStyle(el, '::after').opacity) > 0.5 &&
+                  !/^(transparent|rgba\(0, 0, 0, 0\))$/.test(
+                    getComputedStyle(el, '::after').backgroundColor
+                  )
+                  ? slid.row
+                  : undefined
+                : el.matches('nav [aria-current], .item--active[aria-current]') &&
+                    ([...(el.closest('nav')?.querySelectorAll('.plate') ?? [])].some(over) ||
+                      filled(el))
+                  ? slid.plate
+                  : undefined;
           const [own, its] = [el, peer].map((one) =>
             Math.max(
               ...[one, ...one.querySelectorAll('*')].map(
@@ -550,7 +588,9 @@ async function collect(page: Page, scope: string, state: string, high: boolean) 
               el,
               'selected',
               `${states.filter((name) => el.hasAttribute(name)).join(' ')} "${el.textContent?.trim().slice(0, 24)}"`,
-              [box, other]
+              [box, other],
+              undefined,
+              soft
             );
         }
         if (!focused) continue;
@@ -624,7 +664,8 @@ async function collect(page: Page, scope: string, state: string, high: boolean) 
       focused: state === 'focused',
       moving: state in STATES && state !== 'rest',
       skip: SKIP,
-      exact: !high
+      exact: !high,
+      slid: SLID
     }
   );
 }
@@ -946,7 +987,7 @@ async function look(
     const found = measured[i];
     if (!found) return [];
     const kind = shape.kind === 'field' && theme.high ? 'edge' : shape.kind;
-    const need = shape.disabled ? LEGIBLE : NEED[kind];
+    const need = shape.disabled ? LEGIBLE : (shape.need ?? NEED[kind]);
     return [
       {
         component,

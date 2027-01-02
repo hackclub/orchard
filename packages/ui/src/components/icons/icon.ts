@@ -26,18 +26,7 @@ const STROKE: Record<IconWeight, number> = {
   display: 2.875
 };
 
-const OWN_WEIGHT: Partial<Record<IconText, IconWeight>> = {
-  micro: 'medium',
-  headline: 'semibold',
-  'title-3': 'semibold',
-  'title-2': 'semibold',
-  'title-1': 'semibold',
-  display: 'semibold',
-  hero: 'semibold'
-};
-
-export const iconWeight = (text?: IconText, weight?: IconWeight): IconWeight =>
-  weight ?? (text && OWN_WEIGHT[text]) ?? 'regular';
+export const iconWeight = (weight?: IconWeight): IconWeight => weight ?? 'regular';
 
 export const iconStroke = (weight: IconWeight): number => STROKE[weight];
 
@@ -60,5 +49,6 @@ export interface IconProps extends Omit<SVGAttributes<SVGSVGElement>, 'color' | 
   weight?: IconWeight;
   box?: number;
   size?: number;
+  strokeWidth?: number;
   inline?: boolean;
 }

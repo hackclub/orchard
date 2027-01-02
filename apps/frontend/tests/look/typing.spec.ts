@@ -186,7 +186,7 @@ const MAIN_TYPE: Record<string, Type> = {
 };
 
 const NOT_YET_MAIN: Record<string, Partial<Type>> = {
-	'dashboard heading': { size: '24px', line: '30px' },
+	'dashboard heading': { size: '17px', line: '22px' },
 	'deployment heading': { weight: '650' },
 	'current tab label': { weight: '650', line: '20px' },
 	'other tab label': { line: '20px' },

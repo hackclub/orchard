@@ -46,6 +46,7 @@
   .docs-nav {
     --sidebar-w: 100%;
     --sidebar-line: 1;
+    --sidebar-top: var(--space-1);
     --nav-row-h: var(--row-menu);
     position: relative;
     height: 100%;
@@ -104,8 +105,8 @@
     }
   }
   .docs-nav :global(.list .heading) {
-    height: 3rem;
-    padding: var(--gap-group) var(--space-2) var(--space-2);
+    height: auto;
+    padding: calc(var(--gap-group) - var(--space-1)) var(--space-2) var(--space-1);
     color: var(--material-text);
     font-size: var(--text-callout);
   }

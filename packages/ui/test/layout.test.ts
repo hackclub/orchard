@@ -18,15 +18,25 @@ function style(name: string) {
 }
 
 describe('layout', () => {
-  it('stops the page grid at 1344 and a form at 768', () => {
+  it('stops the page at 1600 with its gutters and a form at 768', () => {
     const css = style('PageLayout');
-    expect(css).toMatch(/--page-w: 84rem/);
+    expect(css).toMatch(/\.page \{\s*--page-w: 97rem/);
+    expect(css).not.toContain('84rem');
+    expect(css).toContain('max-width: calc(var(--page-w) + var(--page-gutter) * 2)');
     expect(css).toMatch(/\.page--form \{\s*--page-w: 48rem/);
     expect(css).toContain('padding: var(--space-4) var(--page-gutter) var(--gap-page-end)');
   });
 
-  it('puts 16 under the title row and 24 between groups', () => {
+  it('pads a wide page by 24 and puts 20 under the title row and between groups', () => {
     const css = style('PageLayout');
+    const wide = css.split('@media (width >= 80rem) {')[1];
+    expect(wide).toMatch(/\.page \{\s*--page-gutter: var\(--space-6\);\s*gap: var\(--space-5\);/);
+    expect(wide).toMatch(/\.page:not\(\.page--flush\) \{\s*padding-block: var\(--space-6\);/);
+    expect(wide).toMatch(/\.body \{\s*gap: var\(--space-5\);/);
+  });
+
+  it('keeps 16 under the title row and 24 between groups on a narrow page', () => {
+    const css = style('PageLayout').split('@media (width >= 80rem)')[0];
     expect(css).toMatch(/\.page \{[^}]*gap: var\(--space-4\)/);
     expect(css).toMatch(/\.body \{[^}]*gap: var\(--gap-group\)/);
   });

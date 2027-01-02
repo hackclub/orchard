@@ -106,7 +106,7 @@
     <span class="name" data-allow-clip>{org.name}</span>
     {#if org.plan}<span class="plan" data-allow-clip>{org.plan}</span>{/if}
   </span>
-  {#if orgMenu}<span class="chev"><Icon icon={ChevronsUpDown} text="footnote" /></span>{/if}
+  {#if orgMenu}<span class="chev"><Icon icon={ChevronsUpDown} size={14} /></span>{/if}
 {/snippet}
 
 {#snippet userFace()}
@@ -159,7 +159,7 @@
       {@attach press('tint')}
       {@attach hint(() => (collapsed ? 'Search' : null), 'right')}
     >
-      <span class="glass"><Icon icon={Search} text="body" /></span>
+      <span class="glass"><Icon icon={Search} size={14} /></span>
       <span class="words" data-allow-clip>Search</span>
       {#if searchShortcut}
         <span class="caps" aria-hidden="true"><Keys keys={shortcutCaps(searchShortcut)} /></span>
@@ -186,7 +186,7 @@
     {:else}
       {#each sections as section, s (s)}
         {@const keys = uniqueKeys(section.items.map((item) => item.href))}
-        {#if section.label}<p class="heading" class:heading--first={s === 0} id="{id}-{s}">
+        {#if section.label}<p class="heading" id="{id}-{s}">
             <span data-allow-clip>{section.label}</span>
           </p>{/if}
         <ul
@@ -284,7 +284,7 @@
           onclick={toggle}
           {@attach hint(() => foldLabel, 'right')}
         >
-          <Icon icon={PanelLeft} text="headline" weight="regular" />
+          <Icon icon={PanelLeft} size={16} />
         </button>
       {/if}
     </div>{/if}
@@ -296,12 +296,18 @@
     --row: var(--nav-row-h, var(--row-menu));
     --glide: calc(var(--spring-glide-duration) * var(--motion-move)) var(--spring-glide);
     --nav-radius: var(--radius-row);
-    --shell-r: var(--radius-panel);
-    --head-inset: var(--space-1);
-    --head-r: calc(var(--shell-r) - var(--head-inset));
+    --face: 1.5rem;
+    --head: calc(var(--control-lg) + var(--space-1));
+    --lead: calc((var(--cell) - var(--face)) / 2);
+    --tint:
+      background-color var(--fade-color) var(--curve-out), color var(--fade-color) var(--curve-out);
+    --dim: var(--neutral-8);
+    --depth:
+      0 1px 2px color-mix(in oklab, var(--neutral-10) 5%, transparent),
+      0 16px 40px -16px color-mix(in oklab, var(--neutral-10) 20%, transparent);
     display: flex;
     flex-direction: column;
-    gap: var(--space-3);
+    gap: var(--float-item-gap);
     box-sizing: border-box;
     width: var(--sidebar-w, var(--nav-width));
     max-width: 100%;
@@ -313,7 +319,7 @@
     corner-shape: var(--corner);
     box-shadow:
       inset var(--sidebar-edge, 0 0 0 0) var(--material-border),
-      var(--sidebar-shadow, var(--elev-2));
+      var(--sidebar-shadow, var(--depth));
     font-variation-settings: 'ROND' var(--rond);
     overflow: hidden;
     transition: width var(--glide);
@@ -325,6 +331,9 @@
   }
   .bar--collapsed {
     width: var(--sidebar-rail-w, var(--nav-width-collapsed));
+  }
+  :global(html.contrast-high) .bar {
+    --dim: var(--material-text-muted);
   }
   @media (forced-colors: active) {
     .bar {
@@ -342,13 +351,15 @@
     flex-shrink: 0;
     align-items: center;
     box-sizing: border-box;
-    height: calc(var(--bar-height) + var(--sidebar-top, 0px));
+    height: calc(var(--sidebar-bar, var(--head)) + var(--sidebar-top, var(--nav-pad)));
     margin-inline: calc(var(--nav-pad) * -1);
-    padding: var(--sidebar-top, 0px) var(--nav-pad) 0;
+    padding: var(--sidebar-top, var(--nav-pad)) var(--nav-pad) 0;
   }
   :global(dialog) .bar--drawer .top {
-    height: calc(var(--bar-height) + max(var(--sidebar-top, 0px), var(--nav-pad)));
-    padding-top: max(var(--sidebar-top, 0px), var(--nav-pad));
+    height: calc(
+      var(--sidebar-bar, var(--head)) + max(var(--sidebar-top, var(--nav-pad)), var(--nav-pad))
+    );
+    padding-top: max(var(--sidebar-top, var(--nav-pad)), var(--nav-pad));
   }
   .top::after {
     content: '';
@@ -382,54 +393,62 @@
     text-align: start;
   }
   .head {
-    gap: var(--gap-label);
-    width: calc(100% + (var(--nav-pad) - var(--head-inset)) * 2);
-    height: var(--space-10);
-    margin-inline: calc(var(--head-inset) - var(--nav-pad));
-    padding: 0 var(--space-2);
-    border-radius: calc(var(--head-r) * var(--corner-scale));
+    border-radius: calc((var(--radius-panel) - var(--nav-pad)) * var(--corner-scale));
     corner-shape: var(--corner);
+    gap: var(--space-3);
+    height: var(--head);
+    padding: 0 var(--space-2) 0 var(--lead);
   }
   .search {
-    gap: var(--gap-label);
-    height: var(--row);
+    --glass: 0.875rem;
+    gap: var(--gap-control);
+    height: var(--control-sm);
     border-radius: var(--radius-pill);
-    padding: 0 var(--space-2) 0 calc((var(--cell) - 1.5rem) / 2);
+    padding: 0 var(--gap-control-sm) 0 var(--control-pad-sm);
     background: var(--float-hover);
     color: var(--material-text-muted);
-    font-size: var(--text-body);
+    font-size: var(--text-callout);
   }
   .glass {
     display: grid;
     flex-shrink: 0;
     place-items: center;
-    width: 1.5rem;
-    height: 1.5rem;
+    width: var(--glass);
+    height: var(--glass);
   }
   .me {
     flex: 1;
-    gap: var(--gap-label);
+    gap: var(--space-3);
     min-width: 0;
-    height: var(--row);
-    padding: 0 var(--space-2) 0 calc((var(--cell) - 1.5rem) / 2);
+    height: var(--control-lg);
+    padding: 0 var(--lead);
     font-size: var(--text-callout);
-    font-weight: var(--weight-medium);
   }
   button.head,
   button.me,
   button.search,
   .fold {
     cursor: pointer;
+  }
+  .head {
     transition:
-      background-color var(--fade-color) var(--curve-out),
-      color var(--fade-color) var(--curve-out);
+      padding var(--glide),
+      var(--tint);
+  }
+  .search {
+    transition:
+      height var(--glide),
+      padding var(--glide),
+      var(--tint);
+  }
+  .me {
+    transition:
+      height var(--glide),
+      var(--tint);
   }
   @media (hover: hover) and (pointer: fine) {
     button.head:hover {
       background: var(--float-hover);
-    }
-    button.head:hover .plan {
-      color: var(--material-text);
     }
     button.search:hover {
       background: var(--float-press);
@@ -443,12 +462,6 @@
     :is(button.me, .fold):active {
       background: var(--float-press);
     }
-  }
-  button.head:active {
-    background: var(--float-press);
-  }
-  button.head:active .plan {
-    color: var(--material-text);
   }
   button.head[aria-expanded='true'],
   button.me[aria-expanded='true'] {
@@ -464,8 +477,8 @@
     display: grid;
     flex-shrink: 0;
     place-items: center;
-    width: 1.5rem;
-    height: 1.5rem;
+    width: var(--face);
+    height: var(--face);
     overflow: hidden;
     border-radius: var(--radius-mark);
     corner-shape: var(--corner-capsule);
@@ -475,14 +488,14 @@
     font-weight: var(--weight-semibold);
   }
   .avatar--org {
-    width: 1.75rem;
-    height: 1.75rem;
+    width: var(--control-md);
+    height: var(--control-md);
     border-radius: calc(var(--radius-tile) * var(--corner-scale));
     mask: var(--squircle);
     corner-shape: var(--corner);
     background: var(--accent-solid);
     color: var(--on-solid);
-    font-size: var(--text-callout);
+    font-size: var(--text-headline);
   }
   .avatar > :global(*) {
     width: 100%;
@@ -496,8 +509,8 @@
   }
   .pip {
     position: absolute;
-    top: -0.375rem;
-    right: -0.375rem;
+    top: calc(var(--space-1) * -1);
+    right: calc(var(--gap-control-sm) * -1);
     display: grid;
     place-items: center;
     min-width: 1rem;
@@ -510,6 +523,7 @@
     box-shadow: 0 0 0 1.5px var(--bg-sunken);
     color: var(--on-solid);
     font-size: var(--text-micro);
+    font-weight: var(--weight-medium);
     font-variant-numeric: tabular-nums;
     line-height: 1;
   }
@@ -539,9 +553,12 @@
     line-height: var(--lh-callout);
   }
   .plan {
-    color: var(--material-text-muted);
+    color: var(--dim);
     font-size: var(--text-caption);
     line-height: var(--lh-caption);
+  }
+  .head:active .plan {
+    color: var(--material-text);
   }
   .handle {
     font-feature-settings: var(--font-features-ident);
@@ -550,16 +567,17 @@
   .chev {
     display: flex;
     flex-shrink: 0;
-    color: var(--material-text-muted);
+    color: var(--dim);
   }
 
   .list {
     --nav-row-w: 100%;
-    --nav-row-lead: 0.375rem;
+    --nav-row-lead: var(--lead);
     position: relative;
     display: flex;
     flex: 1;
     flex-direction: column;
+    gap: var(--space-1);
     min-height: 0;
     margin-inline: calc(var(--nav-pad) * -1);
     padding-inline: var(--nav-pad);
@@ -602,38 +620,25 @@
     overflow-clip-margin: var(--space-1);
   }
   .heading {
-    position: relative;
+    display: flex;
     flex-shrink: 0;
+    align-items: flex-end;
     box-sizing: border-box;
-    height: var(--space-12);
+    height: var(--row);
     margin: 0;
-    padding: var(--space-6) var(--space-2) var(--space-2);
-    color: var(--nav-label);
+    padding: 0 var(--space-2) var(--space-1);
+    color: var(--dim);
     font-size: var(--text-section);
     font-weight: var(--wt-section);
-    line-height: var(--lh-section);
+    line-height: var(--lh-footnote);
     --rond: var(--rond-label);
-  }
-  .heading--first {
-    height: var(--space-6);
-    padding-top: 0;
   }
   .heading span {
     display: block;
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-  .heading::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: var(--space-2);
-    width: calc(var(--cell) - var(--space-4));
-    height: 1px;
-    background: var(--border-strong);
-    opacity: 0;
-    transition: opacity var(--fade-in) var(--curve-out);
   }
   .plate {
     position: absolute;
@@ -651,8 +656,8 @@
   }
   .state {
     position: absolute;
-    right: -0.1875rem;
-    bottom: -0.1875rem;
+    right: calc(var(--space-1) / -2);
+    bottom: calc(var(--space-1) / -2);
     display: flex;
     padding: 2px;
     border-radius: 50%;
@@ -700,29 +705,23 @@
     min-width: 0;
   }
   .fold {
-    --fold: min(var(--cell), var(--row));
-    --fold-y: calc((var(--row) - var(--fold)) / 2);
     position: absolute;
-    right: calc((var(--cell) - var(--fold)) / 2);
-    bottom: var(--fold-y);
+    top: calc((100% - var(--row)) / 2);
+    right: 0;
     display: grid;
     place-items: center;
-    width: var(--fold);
-    height: var(--fold);
+    width: var(--cell);
+    height: var(--row);
     padding: 0;
     border: none;
-    border-radius: 50%;
+    border-radius: var(--nav-radius);
+    corner-shape: var(--corner-capsule);
     background: none;
     color: var(--material-text-muted);
     transition:
-      bottom var(--glide),
-      background-color var(--fade-color) var(--curve-out),
-      color var(--fade-color) var(--curve-out);
-  }
-  .fold::before {
-    content: '';
-    position: absolute;
-    inset: calc(var(--fold-y) * -1);
+      top var(--glide),
+      right var(--glide),
+      var(--tint);
   }
 
   :is(.words, .chev, .caps, .word, .trail, .heading span) {
@@ -745,17 +744,40 @@
       height 0s var(--fade-out) allow-discrete,
       overflow 0s var(--fade-out) allow-discrete;
   }
-  .bar--collapsed .heading::after {
-    opacity: 1;
+  .bar--collapsed .head {
+    padding: 0 0 0 calc((var(--cell) - var(--control-md)) / 2);
   }
-  .bar--collapsed .heading--first::after {
-    opacity: 0;
+  .bar--collapsed .search {
+    height: var(--row);
+    padding: 0 0 0 calc((var(--cell) - var(--glass)) / 2);
+  }
+  .bar--collapsed .me {
+    height: var(--face);
   }
   .bar--collapsed .foot:not(.foot--alone, .foot--plain) {
     padding-top: calc(var(--row) + var(--space-1));
     padding-right: 0;
   }
+  .bar--collapsed .fold {
+    right: calc(100% - var(--cell));
+  }
   .bar--collapsed .foot:not(.foot--alone) .fold {
-    bottom: calc(var(--row) + var(--space-1) + var(--fold-y));
+    top: 0;
+  }
+  @media (pointer: coarse) {
+    button.me,
+    button.search {
+      position: relative;
+    }
+    button.me::before,
+    button.search::before,
+    .fold::before {
+      content: '';
+      position: absolute;
+      inset: min(0px, calc((100% - 2.75rem) / 2));
+    }
+    .bar--collapsed .foot .me {
+      height: var(--row);
+    }
   }
 </style>

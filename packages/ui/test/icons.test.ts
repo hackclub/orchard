@@ -39,19 +39,55 @@ describe('Icon', () => {
     expect(svg({ text })).toContain(`ui-icon--fit ui-icon--${text}`);
   });
 
-  it.each(['regular', 'medium', 'semibold', 'display'] as const)(
-    'draws the %s stroke from the text weight',
-    (weight) => {
-      const value = Number(semantic.match(new RegExp(`--weight-${weight}: (\\d+)`))![1]);
-      expect(iconStroke(weight)).toBeCloseTo(2 + (value - 450) * 0.0025);
-      expect(svg({ weight })).toContain(`stroke-width="${iconStroke(weight)}"`);
+  it.each([
+    ['regular', 2],
+    ['medium', 2.25],
+    ['semibold', 2.5],
+    ['display', 2.875]
+  ] as const)('draws the %s weight with a constant %s stroke', (weight, stroke) => {
+    expect(iconStroke(weight)).toBe(stroke);
+    expect(svg({ weight })).toContain(`stroke-width="${stroke}"`);
+    expect(svg({ weight })).toContain(`--icon-stroke: ${stroke}px;`);
+  });
+
+  it('takes its stroke from the drawing and never from the weight of the text', () => {
+    const css = source.replace(/\s+/g, ' ');
+    expect(css).toContain('stroke-width: var(--icon-stroke, 2px);');
+    expect(css.match(/stroke-width:/g)).toHaveLength(1);
+    expect(source).not.toContain('--icon-weight');
+    expect(source).not.toContain('--weight-');
+    expect(semantic).toMatch(/--weight-regular: 430/);
+  });
+
+  it.each(Object.keys(ICON_PX) as IconText[])(
+    'draws the %s text style at the regular stroke unless a weight is asked for',
+    (text) => {
+      expect(iconWeight()).toBe('regular');
+      expect(iconWeight('semibold')).toBe('semibold');
+      expect(svg({ text })).toContain('stroke-width="2"');
+      expect(svg({ text })).toContain('--icon-stroke: 2px;');
+      expect(svg({ text, weight: 'semibold' })).toContain('stroke-width="2.5"');
+      expect(svg({ text })).toContain('ui-icon--regular');
     }
   );
 
-  it('takes the weight its text style has', () => {
-    expect(iconWeight('body')).toBe('regular');
-    expect(iconWeight('title-2')).toBe('semibold');
-    expect(iconWeight('title-2', 'regular')).toBe('regular');
+  it('draws an exact stroke when a drawing needs one', () => {
+    const mark = svg({ size: 17, strokeWidth: 1.75 });
+    expect(mark).toContain('width="17"');
+    expect(mark).toContain('stroke-width="1.75"');
+    expect(mark).toContain('--icon-stroke: 1.75px;');
+    expect(mark).toContain('ui-icon--drawn');
+    expect(mark).not.toMatch(/ui-icon--(regular|medium|semibold|heavy)/);
+  });
+
+  it('keeps the stroke an exact drawing asks for over a weight', () => {
+    expect(svg({ weight: 'semibold', strokeWidth: 2.25 })).toContain('stroke-width="2.25"');
+    expect(svg({ weight: 'semibold', strokeWidth: 2.25 })).toContain('--icon-stroke: 2.25px;');
+    expect(svg({ weight: 'semibold' })).toContain('stroke-width="2.5"');
+  });
+
+  it('keeps a style of its own beside the stroke', () => {
+    expect(svg({ style: 'color: red' })).toContain('style="--icon-stroke: 2px; color: red"');
   });
 
   it('follows the text around it when no style is given', () => {

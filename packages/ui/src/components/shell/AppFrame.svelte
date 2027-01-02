@@ -177,6 +177,7 @@
   }
   .frame--wide-bar {
     --sidebar-top: var(--bar-top);
+    --sidebar-bar: var(--bar-height);
   }
   .frame--wide-bar .top {
     display: contents;

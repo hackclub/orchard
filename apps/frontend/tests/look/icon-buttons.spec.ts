@@ -31,12 +31,20 @@ const walk = (coarse: boolean) => {
 		const corner = parseFloat(borderTopLeftRadius);
 		const radius = borderTopLeftRadius.endsWith('%') ? (corner / 100) * short : corner;
 		const square = ['copy', 'tool'].includes(el.classList[0]);
-		const wrong = [
-			Math.abs(width - height) > 1 && `${width} by ${height}`,
-			square
-				? radius >= short / 2 - 0.5 && `a circle where main has a rounded square`
-				: radius < short / 2 - 0.5 && `radius ${radius}`
-		].filter(Boolean);
+		const row = el.classList.contains('fold') && el.closest('nav')?.querySelector('.item');
+		const wrong = (
+			row
+				? [
+						!coarse && Math.abs(width - height) > 1 && `${width} by ${height}`,
+						borderTopLeftRadius !== getComputedStyle(row).borderTopLeftRadius && `radius ${radius}`
+					]
+				: [
+						Math.abs(width - height) > 1 && `${width} by ${height}`,
+						square
+							? radius >= short / 2 - 0.5 && `a circle where main has a rounded square`
+							: radius < short / 2 - 0.5 && `radius ${radius}`
+					]
+		).filter(Boolean);
 		if (coarse && el.classList.contains('fold')) {
 			const reach = getComputedStyle(el, '::before');
 			const box = Math.min(parseFloat(reach.width), parseFloat(reach.height));

@@ -34,7 +34,11 @@
   const full = (el: HTMLElement) => (isTruncated(el) ? el.textContent?.trim() : null);
 </script>
 
-{#snippet backFace(label: string)}<Icon icon={ArrowLeft} text="footnote" />{label}{/snippet}
+{#snippet backFace(label: string)}<Icon
+    icon={ArrowLeft}
+    size={14}
+    strokeWidth={2}
+  />{label}{/snippet}
 
 <header class={['ph', className]} class:ph--collapse={folds} class:ph--wrap={wraps}>
   {#if back?.href}
@@ -74,14 +78,13 @@
           {@attach press('tint')}
           {@attach hint(() => (open ? null : collapseLabel), 'bottom')}
         >
-          <Icon icon={Ellipsis} text="body" />
+          <Icon icon={Ellipsis} size={16} strokeWidth={3} />
         </button>
         <div
           id="{id}-actions"
           class="actions"
           popover="auto"
           role="group"
-          data-material="regular"
           aria-label={collapseLabel}
           ontoggle={(event) => (open = event.newState === 'open')}
           {@attach flyout(() => more, { side: 'bottom', align: 'end', gap: 8 })}
@@ -106,7 +109,7 @@
     container: page-header / inline-size;
     display: flex;
     flex-direction: column;
-    gap: var(--gap-hint);
+    gap: var(--gap-related);
     width: 100%;
     min-width: 0;
   }
@@ -151,7 +154,7 @@
     display: inline-flex;
     align-items: center;
     align-self: flex-start;
-    gap: var(--gap-control-sm);
+    gap: var(--gap-related);
     margin-bottom: var(--gap-related);
     padding: 0;
     border: none;
@@ -175,7 +178,6 @@
     align-items: center;
     gap: var(--gap-row);
     min-width: 0;
-    min-height: var(--control-md);
   }
   .state {
     display: inline-flex;
@@ -190,10 +192,10 @@
     min-width: 0;
     margin: 0;
     color: var(--text-default);
-    font-size: var(--text-title-1);
-    font-weight: var(--weight-semibold);
-    letter-spacing: var(--track-title);
-    line-height: var(--lh-title-1);
+    font-size: var(--text-title-3);
+    font-weight: var(--wt-title-3);
+    letter-spacing: var(--track-title-3);
+    line-height: var(--lh-title-3);
     white-space: nowrap;
   }
   @container page-header (max-width: 22rem) {
@@ -214,8 +216,8 @@
   .title--mono {
     font-feature-settings: var(--font-features-ident);
     --rond: var(--rond-ident);
-    font-size: var(--text-title-2);
-    line-height: var(--lh-title-2);
+    font-size: var(--text-headline);
+    line-height: var(--lh-headline);
   }
   .spacer {
     flex: 1;
@@ -236,7 +238,6 @@
     overflow: visible;
     border: none;
     background: none;
-    backdrop-filter: none;
     color: inherit;
   }
   .more {
@@ -247,19 +248,32 @@
     height: var(--control-md);
     padding: 0;
     border: none;
-    border-radius: 50%;
-    background: var(--float-hover);
+    border-radius: calc(var(--radius-control) * var(--corner-scale));
+    corner-shape: var(--corner);
+    background: var(--bg-surface);
+    box-shadow: var(--shadow-raised);
     color: var(--text-default);
     cursor: pointer;
     transition: background-color var(--fade-color) var(--curve-out);
   }
-  .more:focus-visible,
   .more[aria-expanded='true'] {
-    background: var(--float-press);
+    background: var(--bg-hover);
+  }
+  @media (pointer: coarse) {
+    .back,
+    .more {
+      position: relative;
+    }
+    .back::before,
+    .more::before {
+      content: '';
+      position: absolute;
+      inset: min(0px, calc((100% - 2.75rem) / 2));
+    }
   }
   @media (hover: hover) and (pointer: fine) {
     .more:hover {
-      background: var(--float-press);
+      background: var(--bg-hover);
     }
   }
   @container page-header (max-width: 30rem) {
@@ -274,14 +288,11 @@
       min-width: 12rem;
       max-width: calc(100vw - 1rem);
       gap: var(--gap-touch);
-      padding: var(--space-3);
-      border: 1px solid var(--material-border);
+      padding: var(--float-pad);
       border-radius: var(--float-r);
       corner-shape: var(--corner);
-      background: var(--material-tint);
-      backdrop-filter: var(--material-filter);
-      box-shadow: var(--shadow-overlay);
-      color: var(--material-text);
+      background: var(--bg-overlay);
+      box-shadow: var(--shadow-floating);
       opacity: 0;
       scale: calc(1 - 0.1 * var(--motion-move));
       translate: 0 calc(-1 * var(--grow-drop) * var(--motion-move));
