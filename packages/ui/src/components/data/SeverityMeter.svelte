@@ -11,6 +11,8 @@
   }: SeverityMeterProps = $props();
 
   const meta = $derived(severityMeta(severity));
+  let word = $state<HTMLElement>();
+  const cut = () => !!word && word.scrollWidth > word.clientWidth;
 </script>
 
 <span
@@ -18,14 +20,14 @@
   class:severity--top={meta.level === 4 && !quiet}
   role={label ? undefined : 'img'}
   aria-label={label ? undefined : `${meta.label} severity`}
-  {@attach tip(() => (label ? undefined : `${meta.label} severity`))}
+  {@attach tip(() => (label && !cut() ? undefined : `${meta.label} severity`))}
 >
   <span class="bars" aria-hidden="true">
     {#each [1, 2, 3, 4] as step (step)}
       <span class="bar" class:bar--on={step <= meta.level} style:--i={step - 1}></span>
     {/each}
   </span>
-  {#if label}<span class="label">{meta.label}</span>{/if}
+  {#if label}<span class="label" bind:this={word}>{meta.label}</span>{/if}
 </span>
 
 <style>

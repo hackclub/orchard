@@ -23,6 +23,7 @@
     TriangleAlert
   } from '@lucide/svelte';
   import { tip } from '../overlays/tip.svelte';
+  import Popover from '../overlays/Popover.svelte';
   import Card from '../content/Card.svelte';
   import Skeleton from '../content/Skeleton.svelte';
   import { swap } from '../content/swap.svelte';
@@ -630,9 +631,22 @@
         >
       {/if}
       {#if description}
-        <span class="info" role="img" aria-label={description} {@attach tip(() => description)}
-          ><Icon icon={Info} size={14} /></span
-        >
+        <Popover placement="bottom-end" label="About {title}">
+          {#snippet trigger(attrs)}
+            <button
+              {...attrs}
+              type="button"
+              class="info"
+              aria-label={description}
+              {@attach tip(() => description)}
+            >
+              <Icon icon={Info} size={14} />
+            </button>
+          {/snippet}
+          {#snippet children()}
+            <p class="about">{description}</p>
+          {/snippet}
+        </Popover>
       {/if}
       {@render modeSwitch()}
       {#if explore}
@@ -854,7 +868,43 @@
     place-items: center;
     width: 1.25rem;
     height: 1.25rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
     color: var(--text-faint);
+    cursor: pointer;
+    transition:
+      background-color var(--fade-color) var(--curve-out),
+      color var(--fade-color) var(--curve-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .info:hover {
+      background: var(--bg-hover);
+      color: var(--text-default);
+    }
+  }
+  .info[aria-expanded='true'] {
+    color: var(--text-default);
+  }
+  .info:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+  @media (pointer: coarse) {
+    .info {
+      width: 2.75rem;
+      height: 2.75rem;
+      margin: -0.75rem -0.5rem;
+    }
+  }
+  .about {
+    max-width: 18rem;
+    margin: 0;
+    color: var(--text-default);
+    font-size: var(--text-footnote);
+    line-height: var(--lh-footnote);
+    text-wrap: pretty;
   }
   .headline {
     display: inline-flex;

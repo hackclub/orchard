@@ -53,6 +53,16 @@
     onselect?.(id);
   }
 
+  function close(event: MouseEvent, id: string) {
+    const own = (event.currentTarget as HTMLElement).closest<HTMLElement>('.session');
+    const all = [...(row?.querySelectorAll<HTMLElement>('.session:not([data-leaving])') ?? [])];
+    const at = own ? all.indexOf(own) : -1;
+    const next = at < 0 ? undefined : (all[at + 1] ?? all[at - 1]);
+    const held = !!own?.contains(document.activeElement);
+    onclose?.(id);
+    if (held) next?.querySelector<HTMLElement>('[role="tab"]')?.focus();
+  }
+
   function keydown(event: KeyboardEvent) {
     const tab = (event.target as HTMLElement).closest('[role="tab"]');
     const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
@@ -113,7 +123,7 @@
           class="close"
           aria-label="Close {item.label}"
           {@attach tip(() => `Close ${item.label}`)}
-          onclick={() => onclose?.(item.id)}
+          onclick={(event) => close(event, item.id)}
           {@attach press('control')}
         >
           <Icon icon={X} size={12} />
@@ -236,6 +246,23 @@
     .close:hover {
       background: var(--console-hover, var(--bg-hover));
       color: var(--console-text, var(--text-default));
+    }
+  }
+  @media (pointer: coarse) {
+    .session {
+      height: 2.75rem;
+    }
+    .hit {
+      min-width: 2.75rem;
+      justify-content: center;
+    }
+    .session--closable .hit {
+      padding-right: 0;
+    }
+    .close {
+      width: 2.75rem;
+      height: 2.75rem;
+      margin-right: 0;
     }
   }
 </style>

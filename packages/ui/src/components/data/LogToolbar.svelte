@@ -6,7 +6,7 @@
   import type { LogHost } from './log-host.svelte';
   import LogActionButton from './LogActionButton.svelte';
   import LogField from './LogField.svelte';
-  import LogFilterChips, { chipCount } from './LogFilterChips.svelte';
+  import LogFilterChips from './LogFilterChips.svelte';
   import LogFilterMenu from './LogFilterMenu.svelte';
   import LogMoreMenu from './LogMoreMenu.svelte';
   import type { LogAction } from './types';
@@ -33,13 +33,13 @@
   } = $props();
 
   const TIGHT = 440;
-  const FIELD = 200;
-  const CHIP = 96;
+  const FIELD = 240;
 
   let width = $state(0);
   let leadWidth = $state(0);
   let toolsWidth = $state(0);
   let fieldWidth = $state(0);
+  let chipsWidth = $state(0);
   let ready = $state(false);
 
   $effect(() => {
@@ -59,9 +59,7 @@
   );
   const caption = $derived(panel?.caption);
   const tight = $derived(width > 0 && width < TIGHT);
-  const inside = $derived(
-    !tight && (!fieldWidth || !panel || fieldWidth >= FIELD + chipCount(panel.filters) * CHIP)
-  );
+  const inside = $derived(!tight && (!fieldWidth || !panel || fieldWidth >= FIELD + chipsWidth));
 </script>
 
 <div
@@ -101,6 +99,7 @@
       {/if}
     </div>
   </div>
+  {#if panel}<LogFilterChips {panel} ruler bind:need={chipsWidth} />{/if}
   {#if panel && !inside}<LogFilterChips {panel} />{/if}
   {#if caption}<p class="caption caption--under">{caption}</p>{/if}
 </div>

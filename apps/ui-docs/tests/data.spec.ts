@@ -1021,3 +1021,67 @@ test('console tabs keep their widths and places when another is selected', async
   await expect(tab(page, 'Shell 1')).toHaveAttribute('aria-selected', 'true');
   expect(await places()).toEqual(before);
 });
+
+test('closing a console tab from the keyboard moves focus to its neighbour', async ({ page }) => {
+  await gotoDocs(page, at);
+  const many = page
+    .locator('main figure')
+    .filter({ has: page.locator('figcaption', { hasText: /^\s*Many tabs\s*$/ }) });
+  const shell = (name: string) => many.getByRole('tab', { name, exact: true });
+  await many.scrollIntoViewIfNeeded();
+  await many.getByRole('button', { name: 'Close Shell 6', exact: true }).focus();
+  await page.keyboard.press('Enter');
+  await expect(shell('Shell 6')).toHaveCount(0);
+  await expect(shell('Shell 7')).toBeFocused();
+  await many.getByRole('button', { name: 'Close Shell 12', exact: true }).focus();
+  await page.keyboard.press('Enter');
+  await expect(shell('Shell 12')).toHaveCount(0);
+  await expect(shell('Shell 11')).toBeFocused();
+  await shell('Shell 2').focus();
+  await many.getByRole('button', { name: 'Close Shell 9', exact: true }).click();
+  await expect(shell('Shell 9')).toHaveCount(0);
+  expect(
+    await many.evaluate(
+      (el) => el.contains(document.activeElement) && document.activeElement !== document.body
+    )
+  ).toBe(true);
+});
+
+test('console tabs and their close buttons are 44px on touch and 28px with a mouse', async ({
+  page,
+  browser,
+  baseURL
+}) => {
+  const sizes = async (view: Page) => {
+    await gotoDocs(view, at);
+    const many = view
+      .locator('main figure')
+      .filter({ has: view.locator('figcaption', { hasText: /^\s*Many tabs\s*$/ }) });
+    await many.scrollIntoViewIfNeeded();
+    return many.locator('.session:not([data-leaving])').evaluateAll((tabs) =>
+      tabs.slice(0, 4).flatMap((el) =>
+        [...el.querySelectorAll('button')].map((part) => {
+          const box = part.getBoundingClientRect();
+          return { left: box.left, right: box.right, wide: box.width, tall: box.height };
+        })
+      )
+    );
+  };
+  const mouse = await sizes(page);
+  expect(Math.max(...mouse.map(({ tall }) => tall))).toBe(28);
+  expect(mouse.filter(({ wide }) => wide === 20).length).toBeGreaterThan(0);
+  const context = await browser.newContext({
+    baseURL,
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true
+  });
+  const touch = await sizes(await context.newPage());
+  expect(touch.length).toBe(mouse.length);
+  for (const [i, box] of touch.entries()) {
+    expect(box.tall).toBeGreaterThanOrEqual(44);
+    expect(box.wide).toBeGreaterThanOrEqual(44);
+    if (i) expect(box.left).toBeGreaterThanOrEqual(touch[i - 1].right - 0.5);
+  }
+  await context.close();
+});

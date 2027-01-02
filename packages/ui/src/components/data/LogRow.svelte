@@ -135,6 +135,14 @@
       background: color-mix(in oklab, var(--red-7) 16%, transparent);
     }
   }
+  .line.line--current.line--selected {
+    background: color-mix(in oklab, var(--accent) 10%, transparent);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .line.line--current.line--selected:hover {
+      background: color-mix(in oklab, var(--accent) 10%, transparent);
+    }
+  }
   .number,
   .time,
   .level,
