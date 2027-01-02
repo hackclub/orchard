@@ -72,7 +72,6 @@
 <span
   class="dot dot--{kind} {className}"
   class:dot--live={live}
-  class:dot--fixed={!!orbit}
   class:dot--settle={settling}
   style:--dot-size="{size}px"
   style:--ring-size={orbit ? `${orbit}px` : undefined}
@@ -86,8 +85,9 @@
   {#if ring}
     <svg bind:this={gauge} class="gauge" viewBox="0 0 24 24" aria-hidden="true">
       <g class="spin-layer" class:layer--off={mode !== 'spin'}>
+        <circle class="track" cx="12" cy="12" r={R} />
         <g class="orbit">
-          <circle class="arc" cx="12" cy="12" r={R} stroke-dasharray="{C * 0.3} {C}" />
+          <circle class="arc" cx="12" cy="12" r={R} stroke-dasharray="{C * 0.22} {C}" />
         </g>
       </g>
       <g class="gauge-layer" class:layer--off={mode !== 'gauge'}>
@@ -116,9 +116,8 @@
     flex-shrink: 0;
     place-items: center;
     isolation: isolate;
-    --dot-box: calc(var(--dot-size) * 1.5);
-    width: var(--dot-box);
-    height: var(--dot-box);
+    width: var(--dot-size);
+    height: var(--dot-size);
   }
   .dot:not([title]) {
     pointer-events: none;
@@ -130,9 +129,6 @@
     inset: calc(var(--space-1) * -1);
     border-radius: 50%;
     background: radial-gradient(closest-side, var(--dot-ground, transparent) 62%, transparent);
-  }
-  .dot--fixed {
-    --dot-box: var(--dot-size);
   }
   .dot--success {
     --dot-color: var(--status-success-solid);
@@ -159,9 +155,6 @@
     background: var(--dot-color);
     transition: background-color var(--fade-long) var(--curve-out);
   }
-  .dot--live:not(.dot--fixed) .core {
-    transform: scale(0.5);
-  }
   @starting-style {
     .gauge {
       opacity: 0;
@@ -171,8 +164,8 @@
     position: absolute;
     top: 50%;
     left: 50%;
-    width: var(--ring-size, var(--dot-box));
-    height: var(--ring-size, var(--dot-box));
+    width: var(--ring-size, calc(var(--dot-size) * var(--ring-scale, 2.25)));
+    height: var(--ring-size, calc(var(--dot-size) * var(--ring-scale, 2.25)));
     overflow: visible;
     pointer-events: none;
     translate: -50% -50%;
@@ -189,11 +182,15 @@
   .layer--off {
     opacity: 0;
   }
+  .track,
   .arc,
   .seg {
     fill: none;
     stroke-width: var(--ring-stroke, 2.8);
     stroke-linecap: round;
+  }
+  .track {
+    stroke: color-mix(in oklab, var(--neutral-8) 28%, transparent);
   }
   .arc {
     stroke: var(--dot-color);

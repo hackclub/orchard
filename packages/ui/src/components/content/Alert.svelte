@@ -93,8 +93,9 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: flex-end;
-    gap: var(--gap-row) var(--gap-related);
-    padding: var(--space-3) var(--inset-strip);
+    --notice-gap: calc(var(--space-2) + var(--space-1) / 2);
+    gap: var(--gap-row) var(--notice-gap);
+    padding: var(--inset-strip);
     border-radius: var(--notice-r);
     corner-shape: var(--corner-capsule);
     background: var(--tone-bg);
@@ -105,7 +106,6 @@
   }
   .notice--tall {
     --notice-r: calc(var(--radius-card) * var(--corner-scale));
-    padding: var(--space-4) var(--inset-card);
     corner-shape: var(--corner);
   }
   .notice--info {
@@ -132,27 +132,30 @@
     display: flex;
     flex: 1 1 14rem;
     align-items: flex-start;
-    align-self: center;
-    gap: var(--gap-related);
+    align-self: flex-start;
+    gap: var(--notice-gap);
     min-width: 0;
   }
   .icon {
     display: flex;
     flex-shrink: 0;
-    align-self: flex-start;
-    height: var(--lh-body);
-    align-items: center;
+    margin-top: calc(0.5cap - var(--space-2));
     color: var(--tone-fg);
+    font-size: var(--text-body);
   }
   .content {
     display: flex;
     flex: 1 1 12rem;
     flex-direction: column;
-    gap: var(--gap-hint);
+    gap: var(--gap-related);
     min-width: 0;
     font-size: var(--text-body);
     line-height: var(--lh-body);
     overflow-wrap: anywhere;
+  }
+  .title,
+  .body {
+    text-box: trim-both cap alphabetic;
   }
   .title {
     font-weight: var(--weight-semibold);
@@ -174,7 +177,7 @@
     place-items: center;
     width: var(--control-sm);
     height: var(--control-sm);
-    margin: calc(var(--space-1) * -1);
+    margin: calc(var(--space-2) * -1);
     padding: 0;
     border: 0;
     background: none;

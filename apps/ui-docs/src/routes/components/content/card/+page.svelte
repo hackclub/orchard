@@ -84,6 +84,18 @@
             Runs 3 replicas in eu-west-1 and restarts when the health check fails twice in a row.
           </p>
         </Card>
+        <div data-testid="card-two-actions">
+          <Card title="Production storefront for the spring campaign">
+            {#snippet actions()}
+              <Button size="sm">Restart</Button>
+              <Button size="sm">Open logs</Button>
+            {/snippet}
+            <p class="text-body text-muted">Two buttons move under a title that needs the row.</p>
+          </Card>
+        </div>
+        <Card title="Header only" description="No body, so the header closes the card.">
+          {#snippet actions()}<Button size="sm">Edit</Button>{/snippet}
+        </Card>
         <Card size="sm" title="Small" description="Tighter space for dense pages.">
           <p class="text-callout text-muted">12 rows imported</p>
         </Card>

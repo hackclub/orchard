@@ -567,20 +567,32 @@ function ratioOf(a: string, b: string): number {
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 }
 
+const trackCss = readFileSync(
+  new URL('../src/components/content/ProgressTrack.svelte', import.meta.url),
+  'utf8'
+);
+const progressTracks = [...trackCss.matchAll(/--progress-track: ([^;]+);/g)].map(
+  ([, value]) => value
+);
+
+const progressPlain = trackCss.match(/--progress-neutral: ([^;]+);/)![1];
+
 function progressFailures(label: string, vars: Vars): string[] {
   return GROUNDS.flatMap((name) => {
     const ground = token(name, vars).hex;
-    const well = (hex: string) =>
-      over({ ...parseColor(hex), alpha: Number.parseFloat(vars['--progress-tint']) / 100 }, ground);
+    const well = over(parseColor(resolve(progressTracks[0], vars)), ground);
     const mark = token('--progress-mark', vars).hex;
     const pairs: [string, string, string][] = [
       ['threshold on the page', mark, ground],
+      ['threshold on the track', mark, well],
       ...FILLS.flatMap((tone): [string, string, string][] => {
-        const fill = token(`--progress-${tone}`, vars).hex;
+        const fill =
+          tone === 'neutral'
+            ? parseColor(resolve(progressPlain, vars)).hex
+            : token(`--progress-${tone}`, vars).hex;
         return [
           [`${tone} on the page`, fill, ground],
-          [`${tone} on its track`, fill, well(fill)],
-          [`threshold on the ${tone} track`, mark, well(fill)]
+          [`${tone} on its track`, fill, well]
         ];
       })
     ];
@@ -601,6 +613,15 @@ const islandTones = [
 ];
 
 describe('progress', () => {
+  it("draws the bar and the ring on one track, main's pressed grey", () => {
+    expect(progressTracks).toHaveLength(2);
+    expect(new Set(progressTracks).size).toBe(1);
+    expect(progressTracks[0]).toContain('var(--bg-active) 90%');
+    expect(trackCss).not.toContain('--progress-tint');
+    expect(trackCss.match(/var\(--progress-well, var\(--progress-track\)\)/g)).toHaveLength(2);
+    expect(progressPlain).toBe('var(--neutral-8)');
+  });
+
   it('keeps every state at 3:1 on each material', () => {
     const low = cases.flatMap(([theme, scheme]) =>
       MATERIALS.flatMap((material) => {

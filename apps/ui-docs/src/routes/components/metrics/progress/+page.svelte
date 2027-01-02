@@ -38,7 +38,7 @@
     {
       name: 'tone',
       type: "'accent' | 'neutral' | 'success' | 'warning' | 'error'",
-      default: "'neutral'",
+      default: "'accent'",
       description: 'Colour of the bar. Red is for failed or over the limit.'
     },
     {

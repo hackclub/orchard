@@ -30,7 +30,7 @@
     flex-shrink: 0;
     min-width: 0;
     max-width: 100%;
-    height: 1.25rem;
+    height: calc(var(--space-5) + var(--space-1) / 2);
     font-size: var(--text-badge);
     font-weight: var(--wt-badge);
     line-height: var(--lh-badge);
@@ -48,12 +48,14 @@
   }
   .sb--subtle,
   .sb--solid {
-    padding: 0 var(--gap-control-sm);
+    --ring-scale: 2;
+    padding: 0 var(--space-2);
     border-radius: var(--radius-mark);
     corner-shape: var(--corner-capsule);
   }
   .sb--plain {
     height: auto;
+    min-height: 1em;
     color: var(--text-default);
   }
 
