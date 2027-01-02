@@ -112,7 +112,7 @@
     white-space: nowrap;
     text-overflow: ellipsis;
     font-size: var(--text-footnote);
-    color: var(--text-muted);
+    color: var(--text-faint);
   }
   .value {
     justify-self: end;

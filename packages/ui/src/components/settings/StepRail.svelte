@@ -148,7 +148,7 @@
   }
   .step[data-state='queued'] .label,
   .step[data-state='skipped'] .label {
-    color: var(--text-muted);
+    color: var(--text-faint);
   }
   .step[data-state='running'] .label,
   .step[data-state='failed'] .label {
@@ -158,7 +158,7 @@
     grid-area: dur;
     font-size: var(--text-footnote);
     line-height: var(--lh-callout);
-    color: var(--text-muted);
+    color: var(--text-faint);
     font-variant-numeric: tabular-nums;
     --rond: var(--rond-data);
     white-space: nowrap;
