@@ -81,7 +81,6 @@
     flex-shrink: 0;
     margin: 0 calc(var(--space-1) / 2);
     color: var(--text-faint);
-    opacity: 0.8;
   }
   .crumb {
     display: inline-flex;

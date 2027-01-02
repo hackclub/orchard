@@ -17,6 +17,7 @@ Weights are tokens, so a raw 600 or 700 on main is `--weight-semibold` (650) her
 - TopBar: buttons show a focus ring and a soft fill on keyboard focus (main shows nothing), keep 2
 - TopBar: a pressed button takes a fill (main fades to 50%), fix: main's faded icon is 2.15:1 on the page
 - Breadcrumbs: crumb corner (main 0.375rem squircle, now `--radius-control-sm`), keep 1
+- Breadcrumbs: the chevron between crumbs is `--text-faint` at full strength (main at 80%), fix: at 80% it is 2.68:1 on the light page, under the 3:1 an icon needs
 - Breadcrumbs: hover ground glides between links (main appears in place), keep 5
 - Breadcrumbs: the last crumb is cut in the middle and earlier ones shrink first (main cuts the end), keep 9
 - Page: gutter 1.5rem from 768 to 1279px (main 2rem), keep 9
@@ -118,3 +119,4 @@ Weights are tokens, so a raw 600 or 700 on main is `--weight-semibold` (650) her
 - `apps/ui-docs/tests/shell.spec.ts`, "project spotlight sets the name in main display type": tracking is the type token's, not main's one-off number.
 - `apps/ui-docs/tests/icon-buttons.spec.ts`, "every icon button is a circle around a glyph half its size": the smallest glyph share goes from 45% to 43%, because main's top bar buttons are 44px around a 19px glyph.
 - `apps/frontend/tests/look/spacing.spec.ts`, "the space around the phone top bar lets touches through": it pinned the redesign's floating bar with a gap on three sides. Main's bar runs from edge to edge at the top, so it now expects the slot to be exactly the bar's size and touches just under it to reach the page.
+- `apps/ui-docs/tests/shell.spec.ts`, the breadcrumbs look test: the chevron's opacity is 1, not main's 0.8, which fails the icon contrast check on the light page.
