@@ -164,15 +164,15 @@ test('gallery tiles are even, centred and whole', everyMode, async ({ warmPage: 
   if (!isNarrow(page)) expect(new Set(tiles.map((tile) => tile.height)).size).toBe(1);
 });
 
-test('controls of one height share one round corner, and fields one field corner', async ({
+test("controls keep main's corners: pills, square icon buttons and field corners", async ({
   warmPage: page
 }) => {
   await gotoDocs(page, '/components?view=all');
-  const { found: corners, fields } = await page
+  const { wrong, seen } = await page
     .locator('main :is(.button, .control, .trigger, .select)')
     .evaluateAll((all) => {
-      const found: Record<string, string[]> = {};
-      const fields: string[] = [];
+      const wrong: string[] = [];
+      const seen: Record<string, number> = {};
       for (const el of all) {
         if (
           el.closest(
@@ -183,27 +183,44 @@ test('controls of one height share one round corner, and fields one field corner
           continue;
         const height = Math.round(el.getBoundingClientRect().height);
         if (![28, 32, 40].includes(height)) continue;
-        const { backgroundColor, borderTopLeftRadius, cornerShape } = getComputedStyle(
-          el
-        ) as CSSStyleDeclaration & {
-          cornerShape?: string;
-        };
+        const style = getComputedStyle(el) as CSSStyleDeclaration & { cornerShape?: string };
+        const { backgroundColor, borderTopLeftRadius, cornerShape } = style;
         if (borderTopLeftRadius === '0px' && backgroundColor === 'rgba(0, 0, 0, 0)') continue;
-        const drawn = Math.min(height / 2, parseFloat(borderTopLeftRadius));
-        const corner = `${drawn} ${cornerShape ?? ''}`;
-        if (el.closest('.wrap--block') || el.matches('.select, .control')) {
-          if (!fields.includes(corner)) fields.push(corner);
-          continue;
-        }
-        found[height] ??= [];
-        if (!found[height].includes(corner)) found[height].push(corner);
+        const round = !cornerShape || /^(round|superellipse\(1\))$/.test(cornerShape);
+        const scale = parseFloat(style.getPropertyValue('--corner-scale')) || 1;
+        const radius = parseFloat(borderTopLeftRadius);
+        const pill = round && radius >= height / 2 - 0.5;
+        const squircle = (corner: number) => !round && Math.abs(radius / scale - corner) <= 0.1;
+        const field = !!el.closest('.wrap--block') || el.matches('.select, .control');
+        const icon = el.classList.contains('button--icon');
+        const circle =
+          icon && (el.classList.contains('button--capsule') || !!el.closest('.ui-control-group'));
+        const [kind, right] = field
+          ? el.matches('.select') || height !== 28
+            ? ['field', squircle(10)]
+            : ['small field', squircle(8)]
+          : circle
+            ? ['round icon button', pill]
+            : icon
+              ? ['square icon button', squircle({ 28: 8, 32: 10, 40: 12 }[height]!)]
+              : [`pill ${height}`, pill];
+        seen[kind] = (seen[kind] ?? 0) + 1;
+        const found = `${kind}: ${el.classList[0]} ${height}px has ${borderTopLeftRadius} ${cornerShape ?? ''}`;
+        if (!right && !wrong.includes(found)) wrong.push(found);
       }
-      return { found, fields };
+      return { wrong, seen };
     });
-  expect(fields).toEqual([expect.stringMatching(/^10 /)]);
-  expect(Object.keys(corners)).toEqual(['28', '32', '40']);
-  for (const [height, found] of Object.entries(corners))
-    expect(found, `${height}px`).toEqual([expect.stringMatching(`^${Number(height) / 2} `)]);
+  expect(wrong).toEqual([]);
+  for (const kind of [
+    'pill 28',
+    'pill 32',
+    'pill 40',
+    'square icon button',
+    'round icon button',
+    'field',
+    'small field'
+  ])
+    expect(seen[kind] ?? 0, kind).toBeGreaterThan(0);
 });
 
 test('icons sit level with their text', async ({ warmPage: page }) => {

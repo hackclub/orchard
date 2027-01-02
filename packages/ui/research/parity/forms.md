@@ -47,13 +47,15 @@ Reference: `origin/main` and commit `627b43560` (R). Everything not listed here 
 - `apps/ui-docs/tests/guards`: `double-edge` follows the token step's rule, which no longer counts a keyboard focus ring beside an edge that was already there at rest (was any two edges within 6px). On top of it, the check still fails when a focus ring runs beside the edge of a control around it, such as a field or a select, and it looks 12 elements up for resting edges (was 6). A resting edge inside a focused field, such as the search field's keycap, is not counted against the field's own focus ring. It also still fails for an edge that only appears with focus and for two resting edges.
 - `apps/ui-docs/tests/logs.spec.ts`: the log toolbar holds pills and square icon buttons (was one radius).
 - `packages/ui/src/reticle/measure.ts`: 13px and 18px are allowed paddings, main's regular and large button padding (the token step's list); main's 8px corner is accepted on a square icon button, a field and a full-width select only (was a circle or a surface radius).
-
-## Left for their owners
-
-- `StepList` at 320px shows 7 characters of a long step name beside three square icon buttons (`stub-truncation`).
-- The guard suite reports findings on the base commit that do not come from forms: focus rings beside `--shadow-raised` edges on cards, swatches and panels, and the docs header.
 - `apps/ui-docs/tests/activity.spec.ts`, `apps/ui-docs/tests/data.spec.ts`, `apps/ui-docs/tests/jobs.spec.ts`: the icon buttons in an alert, the console bar and step output are main's 8px rounded squares (was a circle).
 - `apps/ui-docs/tests/icon-buttons.spec.ts`: the clear button of a select may fill 65% of its 20px button, main's 13px glyph (every other icon button stays at 60% or less).
 - `apps/ui-docs/src/routes/screens/app/App.svelte`, `apps/ui-docs/src/routes/screens/logs/Logs.svelte`: the setup button is pulled back by `--control-pad`, main's 13px button padding (was 10px), so its ring still starts on the header's edge.
 - `packages/ui/docs/rules.md`, `packages/ui/DESIGN.md`: R-COLOR-10, R-SIZE-1, R-RADIUS-3, R-RADIUS-5, R-ELEVATION-1, R-ELEVATION-3, R-MOTION-17, R-COLOR-12, R-LIFT-13, R-CURVE-15 and R-BUTTON-7 describe these controls as main drew them.
 - `packages/ui/src/components/jobs/StepList.svelte`: under 18rem the step's three icon buttons sit 4px apart, so the step name keeps its room now that icon buttons no longer hang outside the row.
+- `apps/ui-docs/e2e/acceptance.ts`: the acceptance run's text check (`readable`) skips text inside the same dimmed disabled and loading controls outside high contrast, reusing the list in `apps/ui-docs/tests/contrast.ts` (was 4.5:1 through the dimming). In high contrast, by class or by the system setting, it still measures them.
+- `apps/ui-docs/e2e/alignment.spec.ts`: "controls keep main's corners" expects text buttons and inline triggers to be pills at 28, 32 and 40px, icon buttons to be 8, 10 and 12px squircle squares, capsule and grouped icon buttons to be circles, and fields and full-width selects to be 10px squircles, 8px when 28px high; every one of those groups must be found on the page (was one pill corner per height for every control and one field corner).
+
+## Left for their owners
+
+- `StepList` at 320px shows 7 characters of a long step name beside three square icon buttons (`stub-truncation`).
+- The guard suite reports findings on the base commit that do not come from forms: focus rings beside `--shadow-raised` edges on cards, swatches and panels, and the docs header.

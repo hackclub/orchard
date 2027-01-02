@@ -11,7 +11,7 @@ svg:not([data-large]) { visibility: hidden !important; }
 .dot > .core { background: transparent !important; }`;
 
 const CHOICE = 'input[type="checkbox"], .opt > .dot, .card-head > .dot, [role="switch"]';
-const DIMMED =
+export const DIMMED =
   '.button:disabled, .ui-textbox:disabled, .ui-textbox[data-disabled], .trigger:disabled, .select:disabled, .select:disabled + .chev, .seg--disabled, .seg .opt:disabled, .seg .opt[aria-disabled="true"], .row--disabled';
 const INVALID =
   '[aria-invalid="true"]:not([role="switch"], [role="radiogroup"], [type="checkbox"])';
