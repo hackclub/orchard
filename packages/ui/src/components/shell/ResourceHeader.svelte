@@ -134,9 +134,5 @@
     .rh--lead {
       align-items: flex-start;
     }
-    .rh-actions {
-      width: 100%;
-      justify-content: flex-start;
-    }
   }
 </style>
