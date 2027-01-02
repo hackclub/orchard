@@ -564,6 +564,9 @@ describe("main's look", () => {
   it('a keycap inside a button or a field is a flat tint with no edge', () => {
     const css = source('Kbd.svelte');
     expect(rule(css, '.kbd')).toContain('box-shadow: var(--shadow-raised);');
+    expect(rule(css, ':global(.ui-control:disabled) .kbd')).toContain(
+      'background: color-mix(in oklab, currentColor 6%, transparent);'
+    );
     for (const around of ['.ui-control', '.ui-textbox']) {
       const flat = rule(css, `:global(${around}) .kbd`);
       expect(flat).toContain('box-shadow: none;');
