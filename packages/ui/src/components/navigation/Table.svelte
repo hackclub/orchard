@@ -861,8 +861,12 @@
   .sorter--on .chev {
     color: var(--text-muted);
   }
+  .sorter:active .chev {
+    color: inherit;
+  }
   @media (hover: hover) and (pointer: fine) {
     .sorter:hover .chev {
+      color: inherit;
       opacity: 1;
     }
   }

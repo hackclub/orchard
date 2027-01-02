@@ -24,7 +24,8 @@
           >{count.toLocaleString('en-US')}</span
         >{/if}
     </svelte:element>
-    {#if detail}<span class="detail" {@attach swap(() => detail)}>{detail}</span>{/if}
+    {#if detail}<span class="detail" data-allow-clip {@attach swap(() => detail)}>{detail}</span
+      >{/if}
     {#if actions}<div class="actions">{@render actions()}</div>{/if}
   </div>
   <div class="content">{@render children()}</div>

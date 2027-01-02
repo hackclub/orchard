@@ -117,3 +117,6 @@ Every row is a visible difference left in place. `keep N` names the decision tha
 - `packages/ui/src/reticle/measure.ts`, the padding sweep: 5px joins the paddings allowed off the 4px grid, for the underline count chip that pads 5px on main. The 7px status dot passes the sweeps unchanged.
 
 - `packages/ui/src/components/shell/AppFrame.svelte`: sets `--sidebar-bar` to the bar height, so the sidebar's top area still ends on the line of the 48px top bar while its organisation button stays 44px. `tests/shell.spec.ts` is unchanged.
+
+- `apps/ui-docs/e2e/acceptance.ts`, the text rule: main's dimmed sidebar label and plan line, and the labels on main's glass pill, are measured at 4.5:1 on the page really under them. They are no longer also measured as if a black or a white page were under the translucent bar, where main's colours give 3.6:1. All other text on a material keeps that check.
+- `apps/ui-docs/src/lib/DocsNav.svelte`: the docs sidebar's heading pads 20px over and 4px under its 18px line, so it still sits 24px under the group above and 8px over its rows. `e2e/alignment.spec.ts` is unchanged.

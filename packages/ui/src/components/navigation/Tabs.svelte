@@ -461,6 +461,11 @@
       min-height: var(--tab-h);
       justify-content: center;
     }
+    .nudge::after {
+      content: '';
+      position: absolute;
+      inset: min(0px, calc((100% - 2.75rem) / 2));
+    }
     .tab--pill::before,
     .tab--toolbar::before,
     .tab--card::before {

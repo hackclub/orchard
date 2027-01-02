@@ -795,6 +795,11 @@ test.describe('on touch', () => {
   test('tabs and sort buttons take a 44px touch', async ({ page }) => {
     await open(page, 'tabs');
     expect(await small(page, '.tab')).toEqual([]);
+    const arrows = page.locator('main .nudge').filter({ visible: true });
+    await expect(arrows.first()).toBeVisible();
+    expect(await arrows.count()).toBeGreaterThan(0);
+    await arrows.evaluateAll((all) => all.forEach((el) => el.setAttribute('data-shown', '')));
+    expect(await small(page, '.nudge[data-shown]')).toEqual([]);
     await open(page, 'table');
     expect(await small(page, '.sorter')).toEqual([]);
   });
