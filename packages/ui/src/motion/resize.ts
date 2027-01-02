@@ -44,14 +44,39 @@ export function resizePlan(cause: ReflowCause, change?: Change): ReturnType<type
   return reflowPlan(cause);
 }
 
-export function facesLoaded(faces: Iterable<{ status: string }> = document.fonts ?? []) {
+type Face = { status: string; loaded: Promise<unknown> };
+
+const followed = new WeakSet<Face>();
+const landings = new Set<() => void>();
+
+export function facesLoaded(faces: Iterable<{ status: string }>) {
   let count = 0;
   for (const face of faces) if (face.status === 'loaded') count++;
   return count;
 }
 
-export function fontOnly(inked: number, faces: number, mutated: boolean, moving: boolean) {
-  return faces !== inked && !mutated && !moving;
+export function fontLanded(inked: number, faces: number, moving: boolean) {
+  return faces !== inked && !moving;
+}
+
+export function followFaces(faces: Iterable<Face>) {
+  for (const face of faces) {
+    if (followed.has(face) || face.status === 'loaded' || face.status === 'error') continue;
+    followed.add(face);
+    face.loaded.then(
+      () => {
+        for (const tell of [...landings]) tell();
+      },
+      () => {}
+    );
+  }
+}
+
+export function onFaceLanded(tell: () => void) {
+  landings.add(tell);
+  return () => {
+    landings.delete(tell);
+  };
 }
 
 export function resize(options: ResizeOptions = {}) {
@@ -78,11 +103,26 @@ export function resize(options: ResizeOptions = {}) {
     };
 
     let last = read();
-    let inked = facesLoaded();
 
-    const check = (mutated: boolean) => {
-      const faces = facesLoaded();
-      const swapped = fontOnly(inked, faces, mutated, !!running);
+    const fonts = document.fonts;
+    const follow = () => {
+      if (fonts) followFaces(fonts);
+    };
+    const loaded = () => (fonts ? facesLoaded(fonts) : 0);
+    let inked = loaded();
+    const landed = () => {
+      inked = loaded();
+      if (!running) last = natural() ?? last;
+    };
+    follow();
+    const forget = onFaceLanded(landed);
+    fonts?.addEventListener('loading', follow);
+    fonts?.addEventListener('loadingdone', landed);
+
+    const check = () => {
+      follow();
+      const faces = loaded();
+      const swapped = fontLanded(inked, faces, !!running);
       inked = faces;
       const shown = read();
       const next = natural();
@@ -147,7 +187,7 @@ export function resize(options: ResizeOptions = {}) {
         .catch(() => {});
     };
 
-    const sized = new ResizeObserver(() => check(false));
+    const sized = new ResizeObserver(check);
     const watch = () => {
       sized.disconnect();
       sized.observe(el);
@@ -165,7 +205,7 @@ export function resize(options: ResizeOptions = {}) {
         if ('leaving' in record.target.dataset) cause.leaving = true;
         else cause.added = true;
       }
-      check(true);
+      check();
     });
     changed.observe(el, {
       childList: true,
@@ -190,6 +230,9 @@ export function resize(options: ResizeOptions = {}) {
     return () => {
       sized.disconnect();
       changed.disconnect();
+      forget();
+      fonts?.removeEventListener('loading', follow);
+      fonts?.removeEventListener('loadingdone', landed);
       window.removeEventListener('resize', onresize);
       cancelAnimationFrame(clear);
       running?.cancel();

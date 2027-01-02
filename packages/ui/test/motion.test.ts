@@ -19,7 +19,13 @@ import {
 import { flight } from '../src/motion/flight';
 import { parseMove, project, rubberBand } from '../src/motion/momentum';
 import { swipe, swipeOffset, swipeSide } from '../src/motion/swipe';
-import { facesLoaded, fontOnly, resizeFrames } from '../src/motion/resize';
+import {
+  facesLoaded,
+  fontLanded,
+  followFaces,
+  onFaceLanded,
+  resizeFrames
+} from '../src/motion/resize';
 import { carryShared, shared, sharedStart } from '../src/motion/shared';
 import { atRest, stepSpring } from '../src/motion/spring';
 import {
@@ -477,15 +483,60 @@ describe('resize', () => {
     expect(resizeFrames(from, from, 'both', 'full')).toBeNull();
   });
 
-  it('takes a size that only a font changed without animating', () => {
+  it('takes a size a font changed without animating, even as the value changes', () => {
     const faces = [{ status: 'loaded' }, { status: 'loading' }, { status: 'unloaded' }];
     expect(facesLoaded(faces)).toBe(1);
     faces[1].status = 'loaded';
     expect(facesLoaded(faces)).toBe(2);
-    expect(fontOnly(1, 2, false, false)).toBe(true);
-    expect(fontOnly(1, 2, true, false)).toBe(false);
-    expect(fontOnly(1, 2, false, true)).toBe(false);
-    expect(fontOnly(2, 2, false, false)).toBe(false);
+    expect(fontLanded(1, 2, false)).toBe(true);
+    expect(fontLanded(2, 1, false)).toBe(true);
+    expect(fontLanded(1, 2, true)).toBe(false);
+    expect(fontLanded(2, 2, false)).toBe(false);
+  });
+
+  it('tells each element the moment a font lands, once per face', async () => {
+    const face = (status: string) => {
+      let land = () => {};
+      let fail = () => {};
+      const loaded = new Promise<void>((done, stop) => ((land = done), (fail = stop)));
+      return { status, loaded, land, fail };
+    };
+    const [early, late, broken, ready] = [
+      face('loading'),
+      face('unloaded'),
+      face('loading'),
+      face('loaded')
+    ];
+    let told = 0;
+    const forget = onFaceLanded(() => told++);
+    followFaces([early, late, broken, ready]);
+    followFaces([early, late, broken, ready]);
+    ready.land();
+    await ready.loaded;
+    expect(told).toBe(0);
+    early.land();
+    await early.loaded;
+    expect(told).toBe(1);
+    broken.fail();
+    await broken.loaded.catch(() => {});
+    expect(told).toBe(1);
+    late.land();
+    await late.loaded;
+    expect(told).toBe(2);
+    const after = face('loading');
+    followFaces([after]);
+    forget();
+    after.land();
+    await after.loaded;
+    expect(told).toBe(2);
+    let other = 0;
+    const drop = onFaceLanded(() => other++);
+    const last = face('unloaded');
+    followFaces([last]);
+    last.land();
+    await last.loaded;
+    expect(other).toBe(1);
+    drop();
   });
 });
 

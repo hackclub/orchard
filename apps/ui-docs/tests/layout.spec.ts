@@ -448,9 +448,7 @@ for (const path of [
     expect(await shiftsOf(page)).toEqual([]);
   });
 
-test('a font that lands after the page is live never replays a number (R-LAYOUT-11)', async ({
-  page
-}) => {
+async function lateFigures(page: Page) {
   let release = () => {};
   const held = new Promise<void>((done) => (release = done));
   await page.route('**/*.woff2', async (route) => {
@@ -468,31 +466,87 @@ test('a font that lands after the page is live never replays a number (R-LAYOUT-
   });
   await page.goto('/components/activity/notifier', { waitUntil: 'commit' });
   await expect(page.locator('html[data-ready]')).toBeAttached();
+  for (const pause of await page.getByRole('button', { name: 'Pause the demo' }).all())
+    await pause.click();
   const figures = page.locator('main .roll:not(.roll--plain) .text');
   await expect(figures.first()).toBeVisible();
   const widths = () =>
     figures.evaluateAll((all) => all.map((el) => el.getBoundingClientRect().width.toFixed(1)));
   const early = await widths();
   expect(early.length).toBeGreaterThan(0);
-  release();
-  await expect.poll(widths).not.toEqual(early);
-  const replays = await page.evaluate(async () => {
-    const frame = () => new Promise((done) => requestAnimationFrame(done));
-    await document.fonts.ready;
-    await frame();
-    await frame();
-    return (window as unknown as { replays: string[] }).replays;
+  const replays = () =>
+    page.evaluate(async () => {
+      const frame = () => new Promise((done) => requestAnimationFrame(done));
+      await document.fonts.ready;
+      await frame();
+      await frame();
+      return (window as unknown as { replays: string[] }).replays.length;
+    });
+  const land = async () => {
+    release();
+    await expect.poll(widths).not.toEqual(early);
+    return replays();
+  };
+  const change = (at: number, act: 'longer' | 'spaced') =>
+    page.evaluate(
+      async ([at, act]) => {
+        const figure = [
+          ...document.querySelectorAll<HTMLElement>('main .roll:not(.roll--plain) .text')
+        ].filter((el) => /^\d\ds$/.test(el.textContent ?? ''))[at as number];
+        await Promise.all(figure.parentElement!.getAnimations().map((one) => one.finished));
+        if (act === 'longer') figure.firstChild!.nodeValue = '1:23:45';
+        else figure.style.letterSpacing = '3px';
+      },
+      [at, act] as const
+    );
+  return { land, replays, change };
+}
+
+test('a font that lands after the page is live never replays a number (R-LAYOUT-11)', async ({
+  page
+}) => {
+  const { land, replays, change } = await lateFigures(page);
+  expect(await land()).toBe(0);
+  await change(0, 'longer');
+  const longer = await replays();
+  expect(longer).toBeGreaterThan(0);
+  await change(1, 'spaced');
+  expect(await replays()).toBeGreaterThan(longer);
+});
+
+test('a number that ticks as its font lands never replays its width (R-LAYOUT-11)', async ({
+  page
+}) => {
+  const { land, replays, change } = await lateFigures(page);
+  const waiting = await page.evaluate(() => {
+    const figure = [...document.querySelectorAll('main .roll:not(.roll--plain) .text')].find(
+      (el) => el.textContent === '59s'
+    )!;
+    const ticks: string[] = [];
+    Object.assign(window, { ticks });
+    const faces = [...document.fonts].filter(
+      ({ family, status }) => family.includes('Allo') && status === 'loading'
+    );
+    const pending = new Set(faces);
+    const watch = () => {
+      for (const face of pending) {
+        if (face.status !== 'loaded') continue;
+        pending.delete(face);
+        figure.firstChild!.nodeValue = ticks.length % 2 ? '38s' : '47s';
+        ticks.push(figure.textContent!);
+      }
+      if (pending.size) requestAnimationFrame(watch);
+    };
+    requestAnimationFrame(watch);
+    return faces.length;
   });
-  expect(replays).toEqual([]);
-  const changed = await page.evaluate(async () => {
-    const frame = () => new Promise((done) => requestAnimationFrame(done));
-    const figure = document.querySelector('main .roll:not(.roll--plain) .text')!;
-    figure.firstChild!.nodeValue = '1:23:45';
-    await frame();
-    await frame();
-    return (window as unknown as { replays: string[] }).replays.length;
-  });
-  expect(changed).toBeGreaterThan(0);
+  expect(waiting).toBeGreaterThan(0);
+  expect(await land()).toBe(0);
+  expect(
+    await page.evaluate(() => (window as unknown as { ticks: string[] }).ticks.length)
+  ).toBeGreaterThan(0);
+  await change(0, 'longer');
+  expect(await replays()).toBeGreaterThan(0);
 });
 
 for (const path of ['/components/metrics/overview', '/components/metrics/stat'])
