@@ -26,16 +26,16 @@
     content: '';
     display: block;
     width: 2px;
-    height: calc(var(--space-1) * 4.4);
-    margin-left: calc(var(--space-1) * 3.6 + 9px);
+    height: var(--space-4);
+    margin-left: calc(var(--space-4) + 9px);
     background: linear-gradient(var(--border-default) 50%, transparent 0) 0 0 / 100% var(--space-2);
   }
   .tag {
     display: block;
-    width: calc(var(--space-1) * 12.8);
-    height: calc(var(--space-1) * 3.4);
+    width: var(--space-12);
+    height: var(--space-3);
     margin-bottom: -1px;
-    margin-left: calc(var(--space-1) * 3.2);
+    margin-left: var(--space-3);
     border: 1px solid transparent;
     border-bottom: none;
     border-radius: calc(var(--radius-floor) * var(--corner-scale))
@@ -46,7 +46,7 @@
   .card {
     display: flex;
     align-items: center;
-    gap: calc(var(--space-1) * 2.4);
+    gap: var(--space-2);
     padding: var(--space-4);
     border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);

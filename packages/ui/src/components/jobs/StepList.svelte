@@ -154,7 +154,7 @@
   .list {
     display: flex;
     flex-direction: column;
-    gap: calc(var(--space-1) * 2.4);
+    gap: var(--space-2);
   }
   .card {
     --step-r: calc(var(--radius-card) * var(--corner-scale));
@@ -166,25 +166,27 @@
     transition: box-shadow var(--spring-lift-duration) var(--spring-lift);
   }
   .card--open {
-    box-shadow:
-      0 2px 4px rgb(0 0 0 / 0.04),
-      0 10px 28px rgb(0 0 0 / 0.07);
+    box-shadow: var(--shadow-lifted);
   }
   .head {
     display: flex;
     align-items: center;
-    gap: calc(var(--space-1) * 2.4);
+    gap: var(--space-2);
     width: 100%;
-    padding-right: calc(var(--space-1) * 3.4);
+    padding-right: var(--space-3);
     container-type: inline-size;
   }
   .toggle {
     display: flex;
     flex: 1;
+    flex-wrap: wrap;
+    align-content: flex-start;
     align-items: center;
-    gap: calc(var(--space-1) * 2.4);
+    gap: var(--space-6) var(--space-2);
     min-width: 0;
-    padding: calc(var(--space-1) * 2.6) 0 calc(var(--space-1) * 2.6) calc(var(--space-1) * 3.4);
+    max-height: calc(20px + var(--space-3) * 2);
+    padding: var(--space-3) 0 var(--space-3) var(--space-3);
+    overflow-y: clip;
     border: none;
     border-radius: var(--step-r) 0 0 var(--step-r);
     corner-shape: var(--corner);
@@ -210,7 +212,7 @@
     color: var(--text-default);
     font-size: var(--text-micro);
     line-height: var(--lh-caption);
-    font-weight: calc(var(--weight-semibold) * 1.5 - var(--weight-medium) * 0.5);
+    font-weight: var(--weight-semibold);
     font-variant-numeric: tabular-nums;
     --rond: var(--rond-data);
   }
@@ -226,13 +228,16 @@
     white-space: nowrap;
   }
   .name {
+    max-width: calc(100% - 34px - var(--space-1) * 4.8);
+    min-height: 20px;
+    align-content: center;
     color: var(--text-default);
     font-size: var(--text-footnote);
     line-height: var(--lh-footnote);
-    font-weight: calc((var(--weight-medium) + var(--weight-semibold)) / 2);
+    font-weight: var(--weight-semibold);
   }
   .summary {
-    flex: 1;
+    flex: 1 0 12rem;
     color: var(--text-muted);
     font-family: var(--font-mono);
     font-size: var(--text-caption);
@@ -242,17 +247,17 @@
     display: flex;
     flex-shrink: 0;
     align-items: center;
-    gap: calc(var(--space-1) * 0.6);
+    gap: var(--space-1);
     margin-left: auto;
   }
   .body {
-    padding: var(--space-4) calc(var(--space-1) * 3.4) calc(var(--space-1) * 4.4);
+    padding: var(--space-4) var(--space-3) var(--space-4);
     background: linear-gradient(var(--border-default), var(--border-default)) no-repeat 0 0 / 100%
       1px;
   }
   code {
     flex-shrink: 0;
-    padding: calc(var(--space-1) * 0.4) calc(var(--space-1) * 1.4);
+    padding: 0 var(--space-1);
     border: 1px solid transparent;
     border-radius: calc(var(--radius-floor) * var(--corner-scale));
     corner-shape: var(--corner);
@@ -267,7 +272,7 @@
   .kinds {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: calc(var(--space-1) * 2.4);
+    gap: var(--space-2);
   }
   @media (max-width: 48rem) {
     .kinds {
@@ -300,7 +305,7 @@
     color: var(--text-default);
     font-size: var(--text-footnote);
     line-height: var(--lh-footnote);
-    font-weight: calc((var(--weight-medium) + var(--weight-semibold)) / 2);
+    font-weight: var(--weight-semibold);
   }
   .langs {
     display: inline-flex;
@@ -311,7 +316,8 @@
       gap: var(--space-3);
     }
     .toggle {
-      min-height: 2.75rem;
+      max-height: 2.75rem;
+      padding-block: calc((2.75rem - 20px) / 2);
     }
     .actions {
       gap: var(--space-4);
@@ -329,6 +335,9 @@
     }
     .toggle :is(.index, .type, code) {
       display: none;
+    }
+    .name {
+      max-width: 100%;
     }
   }
 </style>

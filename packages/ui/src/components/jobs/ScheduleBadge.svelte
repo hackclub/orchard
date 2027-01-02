@@ -4,6 +4,7 @@
   import { swap } from '../settings/motion.svelte';
   import { describeCron } from './cron';
   import type { ScheduleBadgeProps } from './types';
+  import { tip } from '../overlays/tip.svelte';
 
   let { scheduleCron, timeZone = null, enabled = true }: ScheduleBadgeProps = $props();
 
@@ -20,7 +21,9 @@
     {:else}
       <Icon icon={Pause} text="micro" />
     {/if}
-    {label}{#if paused}&nbsp;· paused{/if}
+    <span class="text" data-truncates {@attach tip(() => (paused ? `${label} · paused` : label))}
+      >{label}{#if paused}&nbsp;· paused{/if}</span
+    >
   </span>
 </span>
 
@@ -36,7 +39,7 @@
     color: var(--text-default);
     font-size: var(--text-caption);
     line-height: var(--lh-caption);
-    font-weight: calc((var(--weight-medium) + var(--weight-semibold)) / 2);
+    font-weight: var(--weight-semibold);
     transition:
       background-color var(--fade-color) var(--curve-out),
       color var(--fade-color) var(--curve-out);
@@ -44,11 +47,17 @@
   .words {
     display: inline-flex;
     align-items: center;
-    gap: calc(var(--space-1) * 1.4);
+    gap: var(--space-1);
     min-width: 0;
   }
   .words > :global(svg) {
     flex-shrink: 0;
+  }
+  .text {
+    min-width: 0;
+    overflow-x: clip;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .schedule--paused {
     background: var(--bg-sunken);

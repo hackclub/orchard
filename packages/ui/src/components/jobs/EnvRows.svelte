@@ -88,7 +88,7 @@
     width: 100%;
     min-width: 0;
     text-overflow: ellipsis;
-    padding: calc(var(--space-1) * 2.5) calc(var(--space-1) * 3.5);
+    padding: var(--space-2) var(--space-3);
     border: 1px solid var(--control-edge);
     border-radius: calc(var(--radius-field) * var(--corner-scale));
     corner-shape: var(--corner);

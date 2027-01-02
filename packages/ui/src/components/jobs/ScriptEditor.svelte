@@ -67,7 +67,7 @@
   .editor {
     display: flex;
     flex-direction: column;
-    gap: calc(var(--space-1) * 2.4);
+    gap: var(--space-2);
   }
   .toolbar {
     display: flex;
@@ -76,8 +76,8 @@
     gap: var(--space-2) var(--space-3);
   }
   code {
-    margin-bottom: calc(var(--space-1) * 2.8);
-    padding: calc(var(--space-1) * 0.4) calc(var(--space-1) * 1.4);
+    margin-bottom: var(--space-3);
+    padding: 0 var(--space-1);
     border: 1px solid transparent;
     border-radius: calc(var(--radius-floor) * var(--corner-scale));
     corner-shape: var(--corner);
@@ -93,7 +93,7 @@
     display: block;
     width: 100%;
     min-height: 280px;
-    padding: calc(var(--space-1) * 3.4) var(--space-4);
+    padding: var(--space-3) var(--space-4);
     resize: vertical;
     border: 1px solid var(--control-edge);
     border-radius: calc(var(--radius-field) * var(--corner-scale));

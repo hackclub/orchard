@@ -112,7 +112,7 @@
   .editor {
     display: flex;
     flex-direction: column;
-    gap: calc(var(--space-1) * 3.6);
+    gap: var(--space-4);
   }
   .fields {
     display: grid;
@@ -142,11 +142,11 @@
     --rond: var(--rond-ident);
   }
   .label {
-    margin: 0 0 calc(var(--space-1) * 1.8);
+    margin: 0 0 var(--space-2);
     color: var(--text-default);
     font-size: var(--text-caption);
     line-height: var(--lh-caption);
-    font-weight: calc((var(--weight-medium) + var(--weight-semibold)) / 2);
+    font-weight: var(--weight-semibold);
   }
   .more {
     --motion-also: color var(--fade-color) var(--curve-out);
@@ -163,7 +163,7 @@
     color: var(--text-muted);
     font-size: var(--text-caption);
     line-height: var(--lh-caption);
-    font-weight: calc((var(--weight-medium) + var(--weight-semibold)) / 2);
+    font-weight: var(--weight-semibold);
     cursor: pointer;
   }
   @media (pointer: coarse) {

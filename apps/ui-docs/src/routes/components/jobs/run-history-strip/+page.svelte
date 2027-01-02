@@ -44,7 +44,7 @@
       /></State
     >
     <State label="Linked, more than fit" align="fill"
-      ><div class="grid w-full max-w-80 gap-3">
+      ><div class="grid w-full max-w-40 gap-3">
         <RunHistoryStrip runs={live} slots={30} href={(run) => `/screens/job?run=${run.number}`} />
         <div class="flex gap-2">
           <Button onclick={refresh}>Refresh</Button>

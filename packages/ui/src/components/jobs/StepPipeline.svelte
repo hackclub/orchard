@@ -86,7 +86,7 @@
 
 <style>
   .pipeline {
-    --wire: calc(var(--space-1) * 4.6);
+    --wire: var(--space-5);
     display: flex;
     flex-direction: column;
     min-width: 0;
@@ -102,7 +102,7 @@
     display: block;
     width: 2px;
     height: var(--wire);
-    margin-left: calc(var(--space-1) * 3.6 + 10px);
+    margin-left: calc(var(--space-4) + 10px);
     overflow: clip;
     background: linear-gradient(var(--border-default) 50%, transparent 0) 0 0 / 100% var(--space-2);
   }
@@ -124,8 +124,8 @@
     align-items: center;
     gap: var(--space-1);
     margin-bottom: -1px;
-    margin-left: calc(var(--space-1) * 3.6);
-    padding: calc(var(--space-1) * 0.88) calc(var(--space-1) * 2.4) calc(var(--space-1) * 1.12);
+    margin-left: var(--space-4);
+    padding: var(--space-1) var(--space-2) var(--space-1);
     border: 1px solid transparent;
     border-bottom: none;
     border-radius: calc(var(--radius-floor) * var(--corner-scale))
@@ -135,7 +135,7 @@
     color: var(--text-muted);
     font-size: var(--text-micro);
     line-height: var(--lh-caption);
-    font-weight: calc((var(--weight-medium) + var(--weight-semibold)) / 2);
+    font-weight: var(--weight-semibold);
     letter-spacing: calc(var(--track-caps) * 2);
     text-transform: uppercase;
     font-feature-settings: var(--font-features-caps);
@@ -149,12 +149,13 @@
     position: relative;
     display: flex;
     align-items: center;
-    gap: calc(var(--space-1) * 2.6);
+    gap: var(--space-3);
     width: 100%;
     padding: var(--space-3) var(--space-4);
     border: none;
     border-radius: calc(var(--radius-inner, var(--radius-card)) * var(--corner-scale));
     corner-shape: var(--corner);
+    --step-edge: 0 0 0 1px var(--border-default);
     background: var(--bg-surface);
     box-shadow: var(--shadow-raised);
     text-align: left;
@@ -166,7 +167,7 @@
     cursor: pointer;
   }
   .step:is([data-phase='pending'], [data-phase='skipped']) .card {
-    box-shadow: none;
+    box-shadow: var(--step-edge);
   }
   .step:is([data-phase='pending'], [data-phase='skipped']) .name {
     color: var(--text-muted);
@@ -174,12 +175,14 @@
   .step[data-phase='failed'] .card {
     background: color-mix(in srgb, var(--status-error) 4%, var(--bg-surface));
     box-shadow:
+      var(--step-edge),
       0 1px 2px color-mix(in srgb, var(--status-error) 6%, transparent),
       0 6px 18px color-mix(in srgb, var(--status-error) 8%, transparent);
   }
   .step[data-phase='running'] .card {
     background: color-mix(in srgb, var(--job-live) 3%, var(--bg-surface));
     box-shadow:
+      var(--step-edge),
       0 1px 2px color-mix(in srgb, var(--job-live) 8%, transparent),
       0 6px 20px color-mix(in srgb, var(--job-live) 12%, transparent);
   }
@@ -214,7 +217,7 @@
     color: var(--text-default);
     font-size: var(--text-footnote);
     line-height: var(--lh-footnote);
-    font-weight: calc((var(--weight-medium) + var(--weight-semibold)) / 2);
+    font-weight: var(--weight-semibold);
   }
   .summary {
     flex: 1;
@@ -227,12 +230,12 @@
     display: flex;
     flex-shrink: 0;
     align-items: center;
-    gap: calc(var(--space-1) * 2.4);
+    gap: var(--space-2);
     margin-left: auto;
   }
   .detail {
     min-width: 0;
-    margin: calc(var(--space-1) * 1.8) 0 var(--space-1) calc(var(--space-1) * 9.6);
+    margin: var(--space-2) 0 var(--space-1) var(--space-10);
   }
   @container (width < 26rem) {
     .detail {

@@ -107,47 +107,55 @@ describe("main's look", () => {
   const size = (name: string, selector: string, prop: string) => px(declared(name, selector, prop));
 
   it('gives a step row its padding, mark and type', () => {
-    expect(size('StepList', '.toggle', 'padding')).toEqual([10.4, 0, 10.4, 13.6]);
+    expect(size('StepList', '.toggle', 'padding')).toEqual([12, 0, 12, 12]);
     expect(declared('StepList', '.toggle', 'height')).toBeUndefined();
     expect(declared('StepList', '.toggle', 'min-height')).toBeUndefined();
-    expect(size('StepList', '.head', 'padding-right')).toEqual([13.6]);
-    expect(size('StepList', '.head', 'gap')).toEqual([9.6]);
+    expect(size('StepList', '.head', 'padding-right')).toEqual([12]);
+    expect(size('StepList', '.head', 'gap')).toEqual([8]);
     expect(size('StepList', '.index', 'width')).toEqual([20]);
     expect(size('StepList', '.index', 'height')).toEqual([20]);
     expect(size('StepList', '.index', 'font-size')).toEqual([11]);
-    expect(size('StepList', '.index', 'font-weight')).toEqual([700]);
+    expect(declared('StepList', '.index', 'font-weight')).toBe('var(--weight-semibold)');
     expect(size('StepList', '.name', 'font-size')).toEqual([13]);
     expect(size('StepList', '.name', 'line-height')).toEqual([18]);
-    expect(size('StepList', '.name', 'font-weight')).toEqual([600]);
+    expect(declared('StepList', '.name', 'font-weight')).toBe('var(--weight-semibold)');
     expect(size('StepList', '.summary', 'font-size')).toEqual([12]);
     expect(declared('StepList', '.card', 'box-shadow')).toBe('var(--shadow-raised)');
     expect(declared('StepList', '.card', 'background')).toBe('var(--bg-surface)');
-    expect(size('StepList', '.body', 'padding')).toEqual([16, 13.6, 17.6]);
+    expect(size('StepList', '.body', 'padding')).toEqual([16, 12, 16]);
   });
 
   it('gives a pipeline step its tag, card, wire and type', () => {
     expect(size('StepPipeline', '.card', 'padding')).toEqual([12, 16]);
-    expect(size('StepPipeline', '.card', 'gap')).toEqual([10.4]);
+    expect(size('StepPipeline', '.card', 'gap')).toEqual([12]);
     expect(declared('StepPipeline', '.card', 'min-height')).toBeUndefined();
     expect(declared('StepPipeline', '.card', 'box-shadow')).toBe('var(--shadow-raised)');
-    expect(size('StepPipeline', '.pipeline', '--wire')).toEqual([18.4]);
+    expect(size('StepPipeline', '.pipeline', '--wire')).toEqual([20]);
     expect(size('StepPipeline', '.wire', 'width')).toEqual([2]);
-    expect(size('StepPipeline', '.wire', 'margin-left')).toEqual([24.4]);
+    expect(size('StepPipeline', '.wire', 'margin-left')).toEqual([26]);
     expect(size('StepPipeline', '.tag', 'font-size')).toEqual([11]);
-    expect(size('StepPipeline', '.tag', 'font-weight')).toEqual([600]);
+    expect(declared('StepPipeline', '.tag', 'font-weight')).toBe('var(--weight-semibold)');
     expect(declared('StepPipeline', '.tag', 'text-transform')).toBe('uppercase');
-    expect(size('StepPipeline', '.tag', 'padding')).toEqual([3.52, 9.6, 4.48]);
+    expect(size('StepPipeline', '.tag', 'padding')).toEqual([4, 8, 4]);
     expect(size('StepPipeline', '.name', 'font-size')).toEqual([13]);
-    expect(size('StepPipeline', '.name', 'font-weight')).toEqual([600]);
+    expect(declared('StepPipeline', '.name', 'font-weight')).toBe('var(--weight-semibold)');
     expect(size('StepPipeline', '.summary', 'font-size')).toEqual([12]);
-    expect(size('StepPipeline', '.detail', 'margin')).toEqual([7.2, 0, 4, 38.4]);
+    expect(size('StepPipeline', '.detail', 'margin')).toEqual([8, 0, 4, 40]);
     expect(
       declared(
         'StepPipeline',
         ".step:is([data-phase='pending'], [data-phase='skipped']) .card",
         'box-shadow'
       )
-    ).toBe('none');
+    ).toBe('var(--step-edge)');
+    expect(declared('StepPipeline', '.card', '--step-edge')).toBe(
+      '0 0 0 1px var(--border-default)'
+    );
+    for (const phase of ['failed', 'running'])
+      expect(source('StepPipeline')).toMatch(
+        new RegExp(`data-phase='${phase}'\\] \\.card \\{[^}]*box-shadow:\\s+var\\(--step-edge\\),`)
+      );
+    expect(declared('StepList', '.card--open', 'box-shadow')).toBe('var(--shadow-lifted)');
   });
 
   it('draws the status ring at 22px with a 1.5px arc and a bold number', () => {
@@ -155,7 +163,7 @@ describe("main's look", () => {
     expect(size('StepRing', '.state', 'height')).toEqual([22]);
     expect(declared('StepRing', '.spin', 'border')).toBe('1.5px solid transparent');
     expect(size('StepRing', '.number', 'font-size')).toEqual([11]);
-    expect(size('StepRing', '.number', 'font-weight')).toEqual([700]);
+    expect(declared('StepRing', '.number', 'font-weight')).toBe('var(--weight-semibold)');
   });
 
   it('lays a job card out in one row with its padding, gaps and type', () => {
@@ -165,10 +173,10 @@ describe("main's look", () => {
       'minmax(0, 1fr) auto minmax(9.5rem, auto) auto'
     );
     expect(declared('JobCard', '.card', 'box-shadow')).toBe('var(--shadow-raised)');
-    expect(size('JobCard', '.main', 'gap')).toEqual([5.6]);
+    expect(size('JobCard', '.main', 'gap')).toEqual([4]);
     expect(size('JobCard', '.name', 'font-size')).toEqual([14]);
     expect(size('JobCard', '.name', 'line-height')).toEqual([20]);
-    expect(size('JobCard', '.name', 'font-weight')).toEqual([600]);
+    expect(declared('JobCard', '.name', 'font-weight')).toBe('var(--weight-semibold)');
     expect(size('JobCard', '.description', 'font-size')).toEqual([13]);
     expect(size('JobCard', '.when', 'font-size')).toEqual([12]);
     expect(declared('JobCard', '.last', 'flex-direction')).toBe('column');
@@ -178,10 +186,12 @@ describe("main's look", () => {
     expect(size('ScheduleBadge', '.schedule', 'padding')).toEqual([4, 8]);
     expect(size('ScheduleBadge', '.schedule', 'font-size')).toEqual([12]);
     expect(size('ScheduleBadge', '.schedule', 'line-height')).toEqual([16]);
-    expect(size('ScheduleBadge', '.schedule', 'font-weight')).toEqual([600]);
-    expect(size('ScheduleBadge', '.words', 'gap')).toEqual([5.6]);
+    expect(declared('ScheduleBadge', '.schedule', 'font-weight')).toBe('var(--weight-semibold)');
+    expect(size('ScheduleBadge', '.words', 'gap')).toEqual([4]);
     expect(size('LiveDuration', '.duration', 'font-size')).toEqual([12]);
-    expect(size('LiveDuration', '.duration--live', 'font-weight')).toEqual([600]);
+    expect(declared('LiveDuration', '.duration--live', 'font-weight')).toBe(
+      'var(--weight-semibold)'
+    );
   });
 
   it('keeps ten slots of 6 by 18 bars, 4px apart, with vivid fills', () => {
@@ -201,15 +211,15 @@ describe("main's look", () => {
   });
 
   it('sets the form sections, the editor and the art as on main', () => {
-    expect(size('JobForm', 'section', 'padding')).toEqual([24, 25.6]);
+    expect(size('JobForm', 'section', 'padding')).toEqual([24, 24]);
     expect(size('JobForm', 'h3', 'font-size')).toEqual([13]);
-    expect(size('JobForm', 'h3', 'font-weight')).toEqual([600]);
-    expect(size('StepEditor', '.editor', 'gap')).toEqual([14.4]);
+    expect(declared('JobForm', 'h3', 'font-weight')).toBe('var(--weight-semibold)');
+    expect(size('StepEditor', '.editor', 'gap')).toEqual([16]);
     expect(size('StepEditor', '.label', 'font-size')).toEqual([12]);
-    expect(size('StepEditor', '.label', 'font-weight')).toEqual([600]);
+    expect(declared('StepEditor', '.label', 'font-weight')).toBe('var(--weight-semibold)');
     expect(size('ScriptEditor', 'textarea', 'min-height')).toEqual([280]);
-    expect(size('ScriptEditor', 'textarea', 'padding')).toEqual([13.6, 16]);
-    expect(size('EnvRows', 'input', 'padding')).toEqual([10, 14]);
+    expect(size('ScriptEditor', 'textarea', 'padding')).toEqual([12, 16]);
+    expect(size('EnvRows', 'input', 'padding')).toEqual([8, 12]);
     expect(size('EnvRows', 'input', 'font-size')).toEqual([13]);
     expect(size('ScheduleField', '.preview', 'font-size')).toEqual([12]);
     expect(size('ScheduleField', '.dot', 'width')).toEqual([7]);

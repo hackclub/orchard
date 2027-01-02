@@ -66,7 +66,7 @@
 
 <style>
   section {
-    padding: var(--space-6) calc(var(--space-1) * 6.4);
+    padding: var(--space-6) var(--space-6);
   }
   section + section {
     background: linear-gradient(var(--border-default), var(--border-default)) no-repeat 0 0 / 100%
@@ -75,15 +75,15 @@
   .head {
     display: flex;
     flex-direction: column;
-    gap: calc(var(--space-1) * 0.6);
-    margin-bottom: calc(var(--space-1) * 4.4);
+    gap: var(--space-1);
+    margin-bottom: var(--space-4);
   }
   h3 {
     margin: 0;
     color: var(--text-default);
     font-size: var(--text-callout);
     line-height: var(--lh-callout);
-    font-weight: calc((var(--weight-medium) + var(--weight-semibold)) / 2);
+    font-weight: var(--weight-semibold);
     letter-spacing: var(--track-at-24);
   }
   .head p {

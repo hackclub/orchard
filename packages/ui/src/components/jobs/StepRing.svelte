@@ -80,7 +80,7 @@
   .number {
     font-size: var(--text-micro);
     line-height: 1;
-    font-weight: calc(var(--weight-semibold) * 1.5 - var(--weight-medium) * 0.5);
+    font-weight: var(--weight-semibold);
     font-variant-numeric: tabular-nums;
     --rond: var(--rond-data);
   }

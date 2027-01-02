@@ -70,7 +70,7 @@
   .title {
     display: flex;
     align-items: center;
-    gap: calc(var(--space-1) * 1.6);
+    gap: var(--space-2);
     padding-left: var(--space-2);
     color: var(--text-muted);
     font-family: var(--font-mono);

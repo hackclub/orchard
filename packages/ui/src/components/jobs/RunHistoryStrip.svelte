@@ -82,31 +82,41 @@
   }
   .strip--linked {
     --target: 1.5rem;
-    --bleed: calc((var(--target) - 6px) / 2);
-    gap: calc(var(--target) - 6px);
+    --pitch: var(--space-1);
+    --bleed: calc(var(--pitch) / 2);
+    --reach: calc((var(--target) - 18px) / 2);
+    gap: var(--pitch);
     max-width: calc(100% + var(--bleed) * 2);
-    margin: calc(-0.75rem - 1px) calc(var(--bleed) * -1);
-    padding: calc(0.75rem + 1px) var(--bleed);
+    margin: calc(var(--reach) * -1) calc(var(--bleed) * -1);
+    padding: var(--reach) var(--bleed);
     overflow-x: auto;
     scrollbar-width: none;
   }
   @media (pointer: coarse) {
     .strip--linked {
       --target: 2.75rem;
+      --pitch: calc(var(--target) - 6px);
     }
   }
   li {
     display: block;
     flex-shrink: 0;
   }
-  @container (width < 60rem) {
-    .strip--linked.strip--brief li:nth-last-child(n + 6) {
+  @container (width < 28rem) {
+    .strip--brief:not(.strip--linked) li:nth-last-child(n + 4) {
       display: none;
     }
   }
-  @container (width < 44rem) {
-    .strip--linked.strip--brief li:nth-last-child(n + 4) {
-      display: none;
+  @media (pointer: coarse) {
+    @container (width < 60rem) {
+      .strip--linked.strip--brief li:nth-last-child(n + 6) {
+        display: none;
+      }
+    }
+    @container (width < 44rem) {
+      .strip--linked.strip--brief li:nth-last-child(n + 4) {
+        display: none;
+      }
     }
   }
   .bar {
@@ -123,7 +133,7 @@
   a.bar::after {
     content: '';
     position: absolute;
-    inset: calc((18px - max(var(--target), 1.5rem)) / 2) calc(var(--bleed) * -1);
+    inset: calc(var(--reach) * -1) calc(var(--bleed) * -1);
   }
   @media (hover: hover) and (pointer: fine) {
     a.bar:hover {

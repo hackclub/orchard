@@ -139,14 +139,17 @@
     display: flex;
     flex-direction: column;
     grid-area: main;
-    gap: calc(var(--space-1) * 1.4);
+    gap: var(--space-1);
     min-width: 0;
   }
   .title {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
-    gap: calc(var(--space-1) * 2.4);
+    gap: var(--space-6) var(--space-2);
     min-width: 0;
+    height: var(--lh-body);
+    overflow-y: clip;
   }
   .words,
   .project,
@@ -160,10 +163,11 @@
   }
   .name {
     min-width: 0;
+    max-width: 100%;
     color: var(--text-default);
     font-size: var(--text-body);
     line-height: var(--lh-body);
-    font-weight: calc((var(--weight-medium) + var(--weight-semibold)) / 2);
+    font-weight: var(--weight-semibold);
     text-decoration: none;
   }
   .name::after {
@@ -177,8 +181,7 @@
     outline: none;
   }
   .project {
-    flex-shrink: 100;
-    min-width: 0;
+    flex: 1 0 6rem;
     color: var(--text-muted);
     font-size: var(--text-caption);
     line-height: var(--lh-caption);
@@ -204,6 +207,8 @@
     font-size: var(--text-caption);
     line-height: var(--lh-caption);
   }
+  .project,
+  .meta > :global(.schedule),
   .history,
   .actions {
     position: relative;
