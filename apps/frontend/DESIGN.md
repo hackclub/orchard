@@ -659,14 +659,10 @@ normalising it against Plus Jakarta Sans, whose x-height is within 2% of Allo's.
 overrides and a heavy size reduction because its advance widths are half again as wide
 as the default.
 
-**No jump.** Allo and JetBrains Mono are `font-display: optional`: text is there from the first paint,
-and a font that comes too late waits for the next page instead of moving this one. The other typefaces
-are `swap`, so a font someone picked to read better always arrives. `bringFont()` loads Allo or Mono
-again when someone picks it. `bringArrivedFonts()` does it for every optional face that came late, accented
-letters, obliques and code included, when someone opens another page, because the browser keeps a late one off
-until a reload. Neither downloads a file no page asked for, except the one picked. Tracking is tuned to Allo's
-optical size, so every other typeface sets its own `--track-at-*` in `fonts.ts`, one per size, and
-compact views keep it.
+**No jump.** Every face is `font-display: swap`, as on main, and the chosen face is preloaded, so
+a font someone picked to read better always arrives. Plus Jakarta Sans sets its own heading tracking
+(`--track-at-32` down to `--track-at-17`), weights and feature settings in `fonts.ts`; the other
+typefaces use the library's.
 
 **No flash.** `applyTheme` caches the generated custom-property text for both schemes in
 `localStorage['orchard-theme-boot']`; the inline script in `app.html` injects it before
@@ -707,7 +703,7 @@ What the baseline still allows is left from before the library. Never raise it. 
 
 `pnpm --filter frontend test:look` compares the app with the look last accepted, recorded in `tests/look/baseline`, and fails when they differ: every custom property on `:root` for each theme, font and accessibility preference, and screenshots of every screen, its overlays and its empty, loading and error states at 1440 and 390px in light and dark. `tests/look/grafts.spec.ts` does the same for the screens, dialogs and menus of the Grove, Announcements and Greenhouse grafts, built with `graft build` from a fresh `graft-ui` sync and loaded the way production loads them, so a change to `packages/ui` or `packages/graft-ui` can't restyle a graft unnoticed. New properties are fine. A property that goes missing fails the check. Before removing one, make sure nothing uses it, including names put together at run time such as `--${hue}-solid`, `--${hue}-3` or `--font-rond-${weight}`. A screenshot missing from the baseline fails. The Chromium version must be the one the baseline was recorded with; with any other the check stops, names both versions and asks for the recorded one or a new recording. It builds the app once with the mock API, so it needs no backend, then runs one worker per core (at most 10), each with its own server and its own mock data. `LOOK_WORKERS` changes how many, `LOOK_PORT` is the first port they use, and `PW_CHROMIUM_PATH` a Chromium that is already installed. `src/lib/theme/drift.test.ts` does the same for the theme generator, and `src/lib/design-audit/shell.test.ts` for the shell's colors, in `pnpm --filter frontend test`.
 
-`tests/look/acceptance.spec.ts` holds what a picture can't: at both sizes and in both schemes nothing is wider than the window, the sidebar, top bar and content edges are multiples of 4, every kind of control answers focus with a ring and a lift, blurred chrome turns solid with reduced transparency and high contrast, nothing moves with reduced motion, and text reads at 4.5:1, or 3:1 when large.
+`tests/look/acceptance.spec.ts` holds what a picture can't: at both sizes and in both schemes nothing is wider than the window, the sidebar, top bar and content edges are multiples of 4, every kind of control answers focus with a ring and a lift, blurred chrome turns solid with reduced transparency and high contrast, nothing moves with reduced motion, and text reads at 4.5:1, or 3:1 when large. Main's five Classic Light text colours (muted, faint, success, warning and error) are lower than that on main and are accepted as they are: `tests/look/main-text.ts` names them and the darkest ground each may sit on, and `contrast.spec.ts` uses the same list. Any other colour, or one of them on a darker ground, fails.
 
 When you change the look on purpose, record it with `pnpm --filter frontend look:accept` and commit the new baseline with the change. It records the working tree and replaces the old baseline only after everything is recorded. Look at the changed images before you commit: they are the review of the change. Never accept a difference you can't explain.
 

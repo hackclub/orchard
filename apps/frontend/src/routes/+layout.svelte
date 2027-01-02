@@ -34,7 +34,6 @@
 	import { loadLatestUpdate, unseenUpdate } from '$lib/stores/updates';
 	import { registerShortcut } from '$lib/utils/shortcuts';
 	import { whenIdle } from '$lib/utils/idle';
-	import { bringArrivedFonts } from '$lib/theme/fonts';
 	import { Lazy } from '$lib/utils/lazy.svelte';
 	import GraftConfirmHost from '$lib/grafts/GraftConfirmHost.svelte';
 	import { graftHost } from '$lib/grafts/host.svelte';
@@ -160,7 +159,6 @@
 	onNavigate((navigation) => {
 		if (navigation.willUnload || navigation.from?.url.pathname === navigation.to?.url.pathname)
 			return;
-		bringArrivedFonts();
 		const complete = navigation.to
 			? afterHeader(navigation.complete, navigation.to.url.pathname)
 			: navigation.complete;

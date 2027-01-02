@@ -27,6 +27,9 @@
 
 :root,
 [data-scheme] {
+	--weight-strong: 600;
+	--track-slight: 0.01em;
+	--track-open: 0.02em;
 	color-scheme: light;
 	--sidebar-bg: #ffffff;
 	--sidebar-text: #302627;
@@ -232,13 +235,16 @@ html {
 }
 
 .btn {
-	@apply inline-flex items-center justify-center gap-2 rounded-control px-3 text-callout font-semibold;
+	@apply inline-flex items-center justify-center gap-2 rounded-control px-4 text-body font-semibold;
+	letter-spacing: var(--track-slight);
 	min-height: var(--control-md);
+	line-height: 1.25;
 	corner-shape: var(--corner-capsule);
 	transition:
 		transform var(--spring-lift-duration) var(--spring-lift),
 		color var(--fade-color) var(--curve-out),
 		background-color var(--fade-color) var(--curve-out),
+		box-shadow var(--fade-color) var(--curve-out),
 		opacity var(--fade-in) var(--curve-out);
 }
 
@@ -250,6 +256,9 @@ html {
 .btn-primary {
 	background-color: var(--accent-solid);
 	color: var(--text-on-accent);
+	box-shadow:
+		0 1px 2px rgb(0 0 0 / 0.08),
+		0 1px 1px rgb(0 0 0 / 0.04);
 }
 
 .btn-secondary {
@@ -263,13 +272,18 @@ html {
 }
 
 .btn-danger {
-	background-color: color-mix(in oklab, var(--red-solid) 12%, transparent);
-	color: var(--danger-text);
+	background-color: var(--red-solid);
+	color: var(--on-solid);
+	box-shadow: var(--elev-1);
 }
 
 @media (hover: hover) and (pointer: fine) {
 	.btn-primary:hover {
 		background-color: var(--accent-solid-hover);
+		box-shadow:
+			0 2px 6px rgb(0 0 0 / 0.12),
+			0 1px 2px rgb(0 0 0 / 0.06);
+		transform: translateY(calc(-0.5px * var(--motion-move)));
 	}
 
 	.btn-secondary:hover {
@@ -277,11 +291,14 @@ html {
 	}
 
 	.btn-ghost:hover {
+		background-color: var(--control-hover-bg);
 		color: var(--text-default);
 	}
 
 	.btn-danger:hover {
-		background-color: color-mix(in oklab, var(--red-solid) 18%, transparent);
+		background-color: var(--red-solid-hover);
+		box-shadow: var(--elev-2);
+		transform: translateY(calc(-0.5px * var(--motion-move)));
 	}
 }
 
@@ -292,8 +309,12 @@ html {
 	transition-timing-function: var(--spring-press);
 }
 
+.btn-primary:active {
+	box-shadow: var(--elev-1);
+}
+
 .btn-sm {
-	@apply px-2 text-caption rounded-control-sm;
+	@apply px-3 text-caption rounded-control-sm;
 	min-height: var(--control-sm);
 }
 
@@ -345,7 +366,7 @@ html {
 	color: var(--surface-muted);
 	font-size: var(--text-footnote);
 	line-height: var(--lh-footnote);
-	font-weight: var(--weight-semibold);
+	font-weight: var(--weight-strong);
 	white-space: nowrap;
 	cursor: pointer;
 	transition:
@@ -388,7 +409,7 @@ html {
 .ui-field-label {
 	font-size: var(--text-footnote);
 	line-height: var(--lh-footnote);
-	font-weight: var(--weight-semibold);
+	font-weight: var(--weight-strong);
 	color: var(--center-channel-color);
 }
 
@@ -425,7 +446,9 @@ html {
 }
 
 .ui-select:focus-visible {
-	border-color: var(--button-bg);
+	outline: var(--focus-ring-width) solid var(--focus-ring-color);
+	outline-offset: 0;
+	border-color: transparent;
 }
 
 .ui-select-wrap .ui-select-chevron {
@@ -512,7 +535,7 @@ html {
 .section-card-title {
 	font-size: var(--text-callout);
 	line-height: var(--lh-callout);
-	font-weight: var(--weight-semibold);
+	font-weight: var(--weight-strong);
 	color: var(--center-channel-color);
 }
 .section-card-desc {
@@ -553,7 +576,7 @@ html {
 .ui-empty-title {
 	font-size: var(--text-body);
 	line-height: var(--lh-body);
-	font-weight: var(--weight-semibold);
+	font-weight: var(--weight-strong);
 	color: var(--center-channel-color);
 }
 
@@ -610,10 +633,13 @@ select.input {
 }
 
 :where([data-graft]) .card {
-	@apply rounded-card;
+	@apply rounded-card border;
 	background-color: var(--card-bg);
+	border-color: var(--border-default);
 	color: var(--center-channel-color);
-	box-shadow: var(--elev-1);
+	box-shadow:
+		0 1px 3px rgb(0 0 0 / 0.04),
+		0 1px 2px rgb(0 0 0 / 0.02);
 }
 
 :where([data-graft]) .card-body {
@@ -622,8 +648,8 @@ select.input {
 }
 
 .badge {
-	@apply inline-flex items-center rounded-mark px-2 py-0.5 text-caption font-semibold;
-	letter-spacing: var(--track-micro);
+	@apply inline-flex items-center rounded-mark px-2 py-1 text-caption font-semibold;
+	letter-spacing: var(--track-open);
 }
 
 .badge-success {
@@ -703,7 +729,7 @@ select.input {
 }
 
 .alert-title {
-	font-weight: var(--weight-semibold);
+	font-weight: var(--weight-strong);
 	color: var(--alert-tone);
 }
 
@@ -859,9 +885,9 @@ select.input {
 	background: var(--console-quiet);
 	color: var(--console-dim);
 	font-size: var(--text-micro);
-	font-weight: var(--weight-semibold);
+	font-weight: var(--weight-strong);
 	line-height: 1.6;
-	letter-spacing: var(--track-micro);
+	letter-spacing: var(--track-slight);
 	font-variant-numeric: tabular-nums;
 	--rond: var(--rond-data);
 	vertical-align: baseline;

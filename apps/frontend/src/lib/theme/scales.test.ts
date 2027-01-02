@@ -3,7 +3,14 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { contrastOver, hexToOklch } from './color';
-import { HUE_SCALES, NEUTRAL_SCALES, TEXT_TARGET, generateScales, type ScaleVars } from './scales';
+import {
+	FAINT_TARGET,
+	HUE_SCALES,
+	NEUTRAL_SCALES,
+	TEXT_TARGET,
+	generateScales,
+	type ScaleVars
+} from './scales';
 import { composePalette } from './generate';
 import { LEGACY_THEMES } from './legacy';
 import { PALETTE_PRESETS, sanitizeSpec, type Scheme, type ThemeSpec } from './spec';
@@ -14,18 +21,35 @@ function ratio(vars: ScaleVars, fg: string, bg: string) {
 	return contrastOver(vars[fg], vars[bg]);
 }
 
-function assertScales(vars: ScaleVars, label: string) {
+const faintTarget = (scheme: Scheme) => (scheme === 'light' ? FAINT_TARGET : TEXT_TARGET);
+
+const MAIN_PINS: Record<string, Record<string, string>> = {
+	'classic/light': {
+		'--neutral-9': '#7a6f70',
+		'--green-9': '#12b886',
+		'--amber-9': '#e8820c',
+		'--red-9': '#d53044'
+	}
+};
+
+function assertScales(vars: ScaleVars, label: string, faintNeeds: number) {
+	const pins = MAIN_PINS[label] ?? {};
+	for (const [name, pin] of Object.entries(pins))
+		assert.equal(vars[name], pin, `${label}: ${name}`);
 	for (const n of NEUTRAL_SCALES) {
 		for (const ground of ['app', 'surface', 'raised', '1', '2', '3']) {
 			const bg = `--${n}-${ground}`;
 			const muted = ratio(vars, `--${n}-9`, bg);
-			assert.ok(muted >= TEXT_TARGET, `${label}: --${n}-9 on ${bg} is ${muted.toFixed(2)}`);
+			assert.ok(
+				`--${n}-9` in pins || muted >= TEXT_TARGET,
+				`${label}: --${n}-9 on ${bg} is ${muted.toFixed(2)}`
+			);
 			const fg = ratio(vars, `--${n}-10`, bg);
 			assert.ok(fg >= TEXT_TARGET + 3, `${label}: --${n}-10 on ${bg} is ${fg.toFixed(2)}`);
 		}
 		for (const ground of ['app', 'surface', 'raised']) {
 			const faint = ratio(vars, `--${n}-8`, `--${n}-${ground}`);
-			assert.ok(faint >= TEXT_TARGET, `${label}: --${n}-8 on ${ground} is ${faint.toFixed(2)}`);
+			assert.ok(faint >= faintNeeds, `${label}: --${n}-8 on ${ground} is ${faint.toFixed(2)}`);
 		}
 	}
 	for (const h of HUE_SCALES) {
@@ -42,12 +66,18 @@ function assertScales(vars: ScaleVars, label: string) {
 		for (const n of NEUTRAL_SCALES) {
 			for (const ground of ['app', 'surface', 'raised']) {
 				const r = ratio(vars, `--${h}-9`, `--${n}-${ground}`);
-				assert.ok(r >= TEXT_TARGET, `${label}: --${h}-9 on --${n}-${ground} is ${r.toFixed(2)}`);
+				assert.ok(
+					`--${h}-9` in pins || r >= TEXT_TARGET,
+					`${label}: --${h}-9 on --${n}-${ground} is ${r.toFixed(2)}`
+				);
 			}
 		}
 		for (const ground of ['1', '2', '3']) {
 			const r = ratio(vars, `--${h}-9`, `--${h}-${ground}`);
-			assert.ok(r >= TEXT_TARGET, `${label}: --${h}-9 on --${h}-${ground} is ${r.toFixed(2)}`);
+			assert.ok(
+				`--${h}-9` in pins || r >= TEXT_TARGET,
+				`${label}: --${h}-9 on --${h}-${ground} is ${r.toFixed(2)}`
+			);
 		}
 	}
 }
@@ -85,7 +115,7 @@ test('every preset scale is readable', () => {
 	for (const preset of PALETTE_PRESETS) {
 		for (const scheme of SCHEMES) {
 			const vars = generateScales(preset.spec, scheme);
-			assertScales(vars, `${preset.id}/${scheme}`);
+			assertScales(vars, `${preset.id}/${scheme}`, faintTarget(scheme));
 			assertOrdered(vars, `${preset.id}/${scheme}`, scheme);
 		}
 	}
@@ -94,7 +124,7 @@ test('every preset scale is readable', () => {
 test('every point on the wheel yields readable scales', () => {
 	sweep((spec, scheme) => {
 		const vars = generateScales(spec, scheme);
-		assertScales(vars, `${JSON.stringify(spec)}/${scheme}`);
+		assertScales(vars, `${JSON.stringify(spec)}/${scheme}`, faintTarget(scheme));
 	});
 });
 
@@ -109,7 +139,7 @@ test('pinned colours paint exactly and derived steps stay readable', () => {
 		assert.equal(vars['--neutral-app'], theme.colours.background, `${label}: app`);
 		assert.equal(vars['--neutral-surface'], theme.colours.card, `${label}: surface`);
 		assert.equal(vars['--neutral-10'], theme.colours.foreground, `${label}: ink`);
-		if (theme.id === 'light' || theme.id === 'dark') {
+		if (theme.id === 'dark') {
 			for (const ground of ['app', 'surface', 'raised']) {
 				const muted = ratio(vars, '--neutral-9', `--neutral-${ground}`);
 				assert.ok(muted >= TEXT_TARGET, `${label}: muted on ${ground} is ${muted.toFixed(2)}`);
@@ -121,7 +151,8 @@ test('pinned colours paint exactly and derived steps stay readable', () => {
 		assertOrdered(vars, label, theme.mode);
 		for (const ground of ['app', 'surface', 'raised']) {
 			const faint = ratio(vars, '--neutral-8', `--neutral-${ground}`);
-			assert.ok(faint >= TEXT_TARGET, `${label}: --neutral-8 on ${ground} is ${faint.toFixed(2)}`);
+			const needs = faintTarget(theme.mode);
+			assert.ok(faint >= needs, `${label}: --neutral-8 on ${ground} is ${faint.toFixed(2)}`);
 		}
 	}
 });

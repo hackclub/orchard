@@ -1,6 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 import { uid } from '../../mock/ids';
 import { deploymentPath, prepare, signIn, visit } from './app';
+import { PREFERENCES } from './preferences';
 import { test } from './server';
 
 const DATABASE = `/ysws/databases/${uid(`db:${uid('project:ysws:flavortown')}:postgres`)}`;
@@ -151,3 +152,116 @@ test('a template with a broken pattern says so and still renders', async ({ page
 	await expect(name).toHaveValue('My app');
 	await expect(page.getByText("The template's rule for this value is broken")).toBeVisible();
 });
+
+type Type = {
+	family: string;
+	size: string;
+	weight: string;
+	line: string;
+	round: string;
+	colour?: string;
+};
+
+const ALLO =
+	'Allo, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+
+const type = (size: number, weight: number, line: number, round: number): Type => ({
+	family: ALLO,
+	size: `${size}px`,
+	weight: String(weight),
+	line: `${line}px`,
+	round: `"ROND" ${round}`
+});
+
+const MAIN_TYPE: Record<string, Type> = {
+	'body text': type(16, 450, 24, 50),
+	'dashboard heading': type(32, 650, 38, 70),
+	'deployment heading': type(24, 600, 30, 70),
+	'section heading': type(15, 650, 20, 70),
+	'primary button': type(14, 550, 14, 85),
+	'secondary button': type(14, 550, 14, 85),
+	'current tab label': type(14, 550, 21, 100),
+	'other tab label': type(14, 550, 21, 85),
+	'sidebar section label': { ...type(12, 650, 18, 50), colour: 'rgb(129, 128, 127)' }
+};
+
+const NOT_YET_MAIN: Record<string, Partial<Type>> = {
+	'dashboard heading': { size: '24px', line: '30px' },
+	'deployment heading': { weight: '650' },
+	'current tab label': { weight: '650', line: '20px' },
+	'other tab label': { line: '20px' },
+	'sidebar section label': { line: '16px', colour: 'oklab(0.395731 0.0122662 0.00215049)' }
+};
+
+const readType = (page: Page, selector: ReturnType<Page['locator']>) =>
+	selector.first().evaluate((element): Type => {
+		const style = getComputedStyle(element);
+		return {
+			family: style.fontFamily,
+			size: style.fontSize,
+			weight: style.fontWeight,
+			line: style.lineHeight,
+			round: style.fontVariationSettings
+		};
+	});
+
+test('text is set in the type main sets it in', async ({ page }) => {
+	const read: Record<string, Type> = {};
+	await visit(page, '/ysws');
+	read['body text'] = await readType(page, page.locator('body'));
+	read['dashboard heading'] = await readType(page, page.locator('h1'));
+	read['primary button'] = await readType(page, page.getByRole('button', { name: 'New' }));
+	await visit(page, '/admin');
+	const section = page.getByText('Platform', { exact: true });
+	read['sidebar section label'] = {
+		...(await readType(page, section)),
+		colour: await section.first().evaluate((element) => getComputedStyle(element).color)
+	};
+	await visit(page, await deploymentPath('web'));
+	read['deployment heading'] = await readType(page, page.locator('h1'));
+	read['secondary button'] = await readType(page, page.getByRole('button', { name: 'Restart' }));
+	read['current tab label'] = await readType(page, page.getByRole('tab', { name: 'Overview' }));
+	read['other tab label'] = await readType(page, page.getByRole('tab', { name: 'Variables' }));
+	await visit(page, '/user/settings');
+	read['section heading'] = await readType(page, page.locator('h2'));
+	for (const [name, main] of Object.entries(MAIN_TYPE)) {
+		for (const [part, value] of Object.entries(main)) {
+			const gap = NOT_YET_MAIN[name]?.[part as keyof Type];
+			const now = read[name][part as keyof Type];
+			expect.soft([value, ...(gap ? [gap] : [])], `${name}: ${part} is ${now}`).toContain(now);
+		}
+	}
+});
+
+const MAIN_FAMILY: Record<string, string> = {
+	default: 'Allo',
+	jakarta: 'Plus Jakarta Sans',
+	system: 'ui-sans-serif',
+	serif: 'Source Serif 4',
+	mono: 'JetBrains Mono',
+	hyperlegible: 'Atkinson Hyperlegible Next',
+	dyslexic: 'OpenDyslexic'
+};
+
+const MAIN_BODY_WEIGHT: Record<string, string> = { jakarta: '450' };
+
+for (const [font, family] of Object.entries(MAIN_FAMILY)) {
+	test(`the ${font} font choice sets text in ${family}`, async ({ page }) => {
+		await visit(page, '/user/settings?tab=appearance', PREFERENCES[`font ${font}`]);
+		const body = await page.evaluate(async () => {
+			const style = getComputedStyle(document.body);
+			const first = style.fontFamily.split(',')[0].trim().replaceAll('"', '');
+			await document.fonts.load(`${style.fontWeight} 16px "${first}"`, 'Orchard');
+			return {
+				first,
+				weight: style.fontWeight,
+				loaded: [...document.fonts].some(
+					(face) => face.family.replaceAll('"', '') === first && face.status === 'loaded'
+				)
+			};
+		});
+		expect(body.first).toBe(family);
+		expect(body.weight).toBe(MAIN_BODY_WEIGHT[font] ?? '450');
+		expect(body.loaded).toBe(font !== 'system');
+	});
+}

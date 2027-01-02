@@ -1,4 +1,4 @@
-import { libraryVars, type Contrast } from '$lib/theme/mapping';
+import { CONTRAST_NAMES, libraryVars, type Contrast } from '$lib/theme/mapping';
 import { contrastLevel } from '$lib/stores/preferences';
 import { writable, derived, get, type Readable } from 'svelte/store';
 import { browser } from '$app/environment';
@@ -20,7 +20,7 @@ import {
 	type ThemeColors
 } from '$lib/theme/generate';
 import { hexToOklch } from '$lib/theme/color';
-import { DEFAULT_FONT, FONT_TOKEN_NAMES, bringFont, fontById, type FontId } from '$lib/theme/fonts';
+import { DEFAULT_FONT, FONT_TOKEN_NAMES, fontById, type FontId } from '$lib/theme/fonts';
 import { isClassicSpec, legacyById, LEGACY_THEMES } from '$lib/theme/legacy';
 
 export type { SimpleThemeColors, ThemeColors };
@@ -340,7 +340,7 @@ function createThemeStore() {
 		document.getElementById('theme-boot')?.remove();
 		const active = resolveScheme(next.mode, prefersDark());
 		const root = document.documentElement;
-		for (const name of FONT_TOKEN_NAMES) root.style.removeProperty(name);
+		for (const name of [...FONT_TOKEN_NAMES, ...CONTRAST_NAMES]) root.style.removeProperty(name);
 		for (const [name, value] of themeVars(next, active, activeContrast())) {
 			root.style.setProperty(name, value);
 		}
@@ -466,9 +466,7 @@ function createThemeStore() {
 		},
 
 		setFont(font: FontId) {
-			const { id } = fontById(font);
-			if (browser) bringFont(id);
-			update({ font: id });
+			update({ font: fontById(font).id });
 		},
 
 		setOverride(key: keyof SimpleThemeColors, value: string | null) {
