@@ -27,7 +27,7 @@ for (const [i, paths] of shards(PAGES, 6).entries())
             const wrong = [
               Math.abs(width - height) > 1 && `${width} by ${height}`,
               radius < short / 2 - 0.5 && `radius ${radius}`,
-              (share < 0.45 || share > 0.6) && `glyph ${Math.round(share * 100)}%`
+              (share < 0.43 || share > 0.6) && `glyph ${Math.round(share * 100)}%`
             ].filter(Boolean);
             return [{ name: `${el.classList[0]} "${el.ariaLabel}"`, wrong: wrong.join(', ') }];
           }

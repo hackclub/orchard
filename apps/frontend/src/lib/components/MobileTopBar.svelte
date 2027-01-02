@@ -12,6 +12,7 @@
 			avatar: $selectedOrganization?.avatarUrl
 		}}
 		{scrolled}
+		attached
 		onMenu={() => mobileNavOpen.open()}
 		onSearch={() => window.dispatchEvent(new CustomEvent('open-quick-search'))}
 	/>
@@ -23,7 +24,7 @@
 	}
 	@media (max-width: 899px) {
 		.topbar-slot {
-			--topbar-space: calc(var(--bar-height) + max(var(--space-2), env(safe-area-inset-top, 0px)));
+			--topbar-space: calc(var(--space-10) + var(--space-1) + env(safe-area-inset-top, 0px));
 			position: relative;
 			z-index: 30;
 			display: block;
@@ -35,7 +36,7 @@
 			pointer-events: auto;
 		}
 		.topbar-slot + :global(.app-main) {
-			--topbar-space: calc(var(--bar-height) + max(var(--space-2), env(safe-area-inset-top, 0px)));
+			--topbar-space: calc(var(--space-10) + var(--space-1) + env(safe-area-inset-top, 0px));
 			margin-top: calc(var(--topbar-space) * -1);
 			padding-top: var(--topbar-space);
 			scroll-padding-top: var(--topbar-space);
