@@ -33,13 +33,21 @@
     description: image
   }));
 
+  let escaped = false;
+
   function indent(event: KeyboardEvent & { currentTarget: HTMLTextAreaElement }) {
-    if (event.key !== 'Tab' || event.shiftKey) return;
+    if (event.key === 'Escape') {
+      escaped = true;
+      return;
+    }
+    const held = event.shiftKey || event.metaKey || event.ctrlKey || event.altKey;
+    const leave = escaped;
+    escaped = false;
+    if (event.key !== 'Tab' || held || leave) return;
     event.preventDefault();
     const { currentTarget: area } = event;
-    const { selectionStart: start, selectionEnd: end } = area;
-    script = `${script.slice(0, start)}  ${script.slice(end)}`;
-    requestAnimationFrame(() => area.setSelectionRange(start + 2, start + 2));
+    area.setRangeText('  ', area.selectionStart, area.selectionEnd, 'end');
+    area.dispatchEvent(new Event('input', { bubbles: true }));
   }
 </script>
 
@@ -60,7 +68,8 @@
     autocapitalize="off"
     placeholder={RUNTIMES[runtime].placeholder}
     bind:value={script}
-    onkeydown={indent}></textarea>
+    onkeydown={indent}
+    onblur={() => (escaped = false)}></textarea>
 </div>
 
 <style>

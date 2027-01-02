@@ -151,7 +151,7 @@
     margin-right: var(--gap-control);
   }
   @media (hover: hover) and (pointer: fine) {
-    .code:hover .cell {
+    .code:hover .cell:not([data-disabled]) {
       background: color-mix(in oklab, var(--neutral-10) 8%, transparent);
     }
   }
@@ -178,7 +178,8 @@
     background: color-mix(in oklab, var(--red-solid) 7%, transparent);
     box-shadow: none;
   }
-  .native:disabled + .cells {
-    opacity: 0.5;
+  .cell[data-disabled] {
+    background: var(--neutral-2);
+    color: var(--text-faint);
   }
 </style>

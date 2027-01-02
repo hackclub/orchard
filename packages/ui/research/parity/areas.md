@@ -30,6 +30,7 @@ Main is Orchard's look on `origin/main`; for a library component that is its por
 - SecretString: no edge, where main drew a 1px `--console-edge` ring, keep 2
 - CodeEditor: the edge is `--control-edge` where main's was `--console-edge`, keep 2
 - CodeInput: cells have no 0.5px ring, keep 2
+- CodeInput: disabled cells use the disabled field's colors where main faded them to 0.5, fix: the contrast gate measured main's fade at 3.13:1 of 4.5:1
 - CodeInput: no blinking caret and no pop when a digit lands, keep 5
 - ColorField: the swatch has no inset 1px ring, keep 2
 - ColorField: the label is weight 650 where main's was 600, fix: a weight is a token (R-TYPE-7)

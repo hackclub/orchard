@@ -624,3 +624,20 @@ test('a cut project name still opens its tooltip over the card link', async ({ p
   await project.hover();
   await expect(page.getByRole('tooltip').filter({ hasText: 'Mercury' })).toBeVisible();
 });
+
+test('the script editor indents with Tab and lets go after Escape', async ({ page }) => {
+  await gotoDocs(page, at('job-form'));
+  const script = page
+    .locator('figure[data-specimen]')
+    .filter({ has: page.locator('figcaption', { hasText: /^Script step$/ }) })
+    .getByRole('textbox', { name: 'Script', exact: true });
+  await script.fill('');
+  await script.focus();
+  await page.keyboard.press('Tab');
+  await expect(script).toBeFocused();
+  await expect(script).toHaveValue('  ');
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Tab');
+  await expect(script).not.toBeFocused();
+  await expect(script).toHaveValue('  ');
+});

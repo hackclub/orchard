@@ -232,6 +232,28 @@ test('Code input keeps digits only', async ({ warmPage: page }) => {
   await expect(code).toHaveValue('48');
 });
 
+test('Code input keeps disabled digits readable', everyMode, async ({ warmPage: page }) => {
+  await open(page, 'code-input');
+  const box = state(page, 'Disabled, while checking');
+  const faint = await box.evaluate((el) => {
+    const probe = el.appendChild(document.createElement('span'));
+    probe.style.color = 'var(--text-faint)';
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  });
+  expect(await box.locator('.cells').evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
+  const cells = box.locator('.cell');
+  expect(await cells.count()).toBeGreaterThan(0);
+  for (const cell of await cells.all()) {
+    const seen = await cell.evaluate((el) => {
+      const { opacity, color } = getComputedStyle(el);
+      return { opacity, color };
+    });
+    expect(seen).toEqual({ opacity: '1', color: faint });
+  }
+});
+
 for (const code of ['123 456', '123-456']) {
   test(`Code input takes ${code} from the clipboard`, async ({ warmPage: page }) => {
     await open(page, 'code-input');
