@@ -15,13 +15,13 @@
       name: 'scrolled',
       type: 'boolean',
       default: 'false',
-      description: 'Lifts the bar off the page once the page has scrolled.'
+      description: 'Turns the bar to glass and shows the name once the page has scrolled.'
     },
     {
       name: 'attached',
       type: 'boolean',
       default: 'false',
-      description: 'Joins the bar to the top edge of the window. Only its lower corners are round.'
+      description: 'Makes room for the part of a phone screen the system keeps at the top.'
     },
     {
       name: 'children',

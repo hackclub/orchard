@@ -45,7 +45,7 @@
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
-    gap: var(--space-6);
+    gap: calc(var(--space-6) + var(--space-1));
   }
   .poster {
     display: block;
@@ -56,19 +56,19 @@
     display: grid;
     width: 100%;
     height: 100%;
-    border-radius: calc(var(--radius-inner, var(--radius-card)) * var(--corner-scale));
+    border-radius: calc(var(--radius-widget) * var(--corner-scale));
     corner-shape: var(--corner);
-    box-shadow: var(--shadow-lifted);
+    box-shadow: var(--shadow-glass);
   }
   .letter {
-    font-size: var(--text-hero);
+    font-size: calc(var(--text-title-1) * 2);
     font-weight: var(--weight-semibold);
     color: var(--text-muted);
   }
   .copy {
     display: flex;
     flex-direction: column;
-    gap: var(--gap-hint);
+    gap: var(--gap-label);
     min-width: 0;
   }
   .eyebrow {
@@ -87,7 +87,7 @@
     overflow-wrap: anywhere;
   }
   .description {
-    max-width: var(--measure);
+    max-width: calc(var(--page-narrow) - var(--space-16));
     margin: 0;
     font-size: var(--text-headline);
     line-height: var(--lh-headline);
@@ -106,7 +106,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--gap-control);
-    margin-top: var(--space-3);
+    margin-top: calc(var(--space-4) - var(--space-1) / 2);
   }
   .product--hero {
     display: flex;

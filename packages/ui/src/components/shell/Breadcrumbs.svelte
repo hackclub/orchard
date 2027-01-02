@@ -17,13 +17,13 @@
       {@const last = i === crumbs.length - 1}
       <li class="item" class:item--first={i === 0} class:item--last={last}>
         {#if i > 0}
-          <span class="sep" aria-hidden="true"><Icon icon={ChevronRight} text="footnote" /></span>
+          <span class="sep" aria-hidden="true"><Icon icon={ChevronRight} size={14} /></span>
         {/if}
         {#if crumb.href && !last}
           <a href={crumb.href} class="crumb crumb--link">
             {#if crumb.icon}
               {@const Glyph = crumb.icon}
-              <Icon icon={Glyph} text="body" />
+              <Icon icon={Glyph} size={14} />
             {/if}
             <span class="text" data-allow-clip {@attach hint(full, 'bottom')}>{crumb.label}</span>
           </a>
@@ -31,7 +31,7 @@
           <span class="crumb" class:crumb--current={last} aria-current={last ? 'page' : undefined}>
             {#if crumb.icon}
               {@const Glyph = crumb.icon}
-              <Icon icon={Glyph} text="body" />
+              <Icon icon={Glyph} size={14} />
             {/if}
             {#if last}<MiddleTruncate text={crumb.label} side="bottom" />{:else}<span
                 class="text"
@@ -67,7 +67,7 @@
     align-items: center;
     --least: var(--control-sm);
     flex-shrink: 99999;
-    min-width: calc(var(--least) + 14px);
+    min-width: calc(var(--least) + 14px + var(--space-1));
   }
   .item--first {
     min-width: var(--least);
@@ -79,8 +79,9 @@
   .sep {
     display: flex;
     flex-shrink: 0;
-    margin: 0;
+    margin: 0 calc(var(--space-1) / 2);
     color: var(--text-faint);
+    opacity: 0.8;
   }
   .crumb {
     display: inline-flex;
@@ -88,7 +89,7 @@
     gap: var(--gap-control-sm);
     min-width: 0;
     height: var(--control-sm);
-    padding: 0 var(--space-1);
+    padding: 0 var(--gap-control-sm);
     border-radius: var(--radius-control-sm);
     corner-shape: var(--corner-capsule);
     color: var(--text-muted);
@@ -97,7 +98,7 @@
     text-decoration: none;
   }
   .item--first .crumb {
-    margin-left: calc(var(--space-1) * -1);
+    margin-left: calc(var(--gap-control-sm) * -1);
   }
   .crumb--link {
     position: relative;

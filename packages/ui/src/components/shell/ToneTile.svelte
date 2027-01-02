@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { TILE, tileSize } from '../../tokens/corner';
+  import { tileSize } from '../../tokens/corner';
   import { holdIcons } from '../icons/icon';
   import type { ToneTileProps } from './types';
 
@@ -14,13 +14,14 @@
 
   const box = $derived(tileSize(size));
 
-  holdIcons(() => TILE[box]);
+  holdIcons(() => size);
 </script>
 
 <span
   class="ui-tone-tile ui-tone-tile--{tone} ui-tone-tile--{box} {klass}"
   class:ui-tone-tile--solid={solid}
   data-tile
+  style:--_size="{size}px"
   role={label ? 'img' : undefined}
   aria-label={label}
   aria-hidden={label ? undefined : 'true'}
@@ -35,7 +36,7 @@
     justify-content: center;
     width: var(--_size);
     height: var(--_size);
-    border-radius: calc(var(--tile-r, var(--_r)) * var(--corner-scale));
+    border-radius: calc(var(--tile-r, var(--radius-tile)) * var(--corner-scale));
     mask: var(--squircle);
     corner-shape: var(--corner);
     background: var(--fill-quiet);
@@ -45,18 +46,6 @@
     transition:
       background-color var(--fade-color) var(--curve-out),
       color var(--fade-color) var(--curve-out);
-  }
-  .ui-tone-tile--sm {
-    --_size: var(--tile-sm);
-    --_r: var(--radius-tile-sm);
-  }
-  .ui-tone-tile--md {
-    --_size: var(--tile-md);
-    --_r: var(--radius-tile-md);
-  }
-  .ui-tone-tile--lg {
-    --_size: var(--tile-lg);
-    --_r: var(--radius-tile-lg);
   }
   .ui-tone-tile--success {
     background: var(--status-success-bg);
@@ -86,8 +75,10 @@
     background: var(--accent-solid);
   }
   .ui-tone-tile--solid {
-    color: var(--on-solid);
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+    color: var(--text-on-accent);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--text-on-accent) 22%, transparent),
+      0 1px 2px color-mix(in srgb, var(--text-default) 12%, transparent);
   }
   .ui-tone-tile--solid.ui-tone-tile--neutral {
     background: var(--status-neutral-solid);
@@ -102,7 +93,7 @@
     color: var(--on-solid);
   }
   .ui-tone-tile--solid.ui-tone-tile--warning {
-    background: var(--amber-solid);
+    background: var(--status-warning-solid);
     color: var(--on-solid);
   }
   .ui-tone-tile--solid.ui-tone-tile--info {

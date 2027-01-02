@@ -1,7 +1,6 @@
 <script lang="ts">
   import Icon from '../icons/Icon.svelte';
   import { PanelLeft, Search } from '@lucide/svelte';
-  import { group } from '../../motion/index';
   import { hint, isTruncated } from '../navigation/hint';
   import { initial } from '../navigation/initial';
   import RemoteImg from './RemoteImg.svelte';
@@ -25,7 +24,6 @@
   class:topbar--raised={scrolled}
   class:topbar--attached={attached}
   data-material="chrome"
-  {@attach group('plate', { rows: '.topbar-btn' })}
 >
   <button
     type="button"
@@ -33,13 +31,13 @@
     aria-label="Open navigation"
     onclick={onMenu}
   >
-    <Icon icon={PanelLeft} text="body" />
+    <Icon icon={PanelLeft} size={19} />
   </button>
-  <div class="topbar-place" class:topbar-place--own={!!children}>
-    {#if children}
-      {@render children()}
-    {:else}
-      <span class="topbar-org-avatar" aria-hidden="true">
+  {#if children}
+    <div class="topbar-place">{@render children()}</div>
+  {:else}
+    <span class="topbar-title" aria-hidden={!scrolled}>
+      <span class="topbar-org-avatar" data-tile>
         {#if org.avatar && org.avatar !== missing}<RemoteImg
             src={org.avatar}
             onerror={() => (missing = org.avatar)}
@@ -48,118 +46,99 @@
       <span
         class="topbar-org-name"
         data-allow-clip
-        {@attach hint((el) => (isTruncated(el) ? org.name : null), 'bottom')}>{org.name}</span
+        {@attach hint((el) => (scrolled && isTruncated(el) ? org.name : null), 'bottom')}
+        >{org.name}</span
       >
-    {/if}
-  </div>
+    </span>
+  {/if}
   {#if actions}<div class="topbar-actions">{@render actions()}</div>{/if}
   {#if onSearch}
     <button type="button" class="topbar-btn" aria-label="Search" onclick={onSearch}>
-      <Icon icon={Search} text="body" />
+      <Icon icon={Search} size={19} />
     </button>
   {/if}
 </header>
 
 <style>
   .topbar {
-    --topbar-pad: var(--space-2);
-    --topbar-radius: var(--radius-panel);
-    --topbar-top: max(var(--bar-top, var(--space-2)), env(safe-area-inset-top, 0px));
+    --topbar-touch: calc(var(--space-10) + var(--space-1));
+    --topbar-safe: 0px;
     position: sticky;
-    top: var(--topbar-top);
+    top: 0;
     z-index: 30;
     display: flex;
     flex-shrink: 0;
     align-items: center;
-    gap: var(--gap-control);
+    gap: var(--space-1);
     box-sizing: border-box;
-    height: var(--bar-height);
-    margin: var(--topbar-top) var(--bar-inset, var(--page-gutter)) 0;
-    padding: 0 var(--topbar-pad);
+    height: calc(var(--topbar-h, var(--topbar-touch)) + var(--topbar-safe));
+    padding: var(--topbar-safe) var(--space-1) 0;
     border: 0;
-    border-radius: var(--topbar-radius);
-    corner-shape: var(--corner-capsule);
-    box-shadow: var(--shadow-raised);
+    border-radius: 0;
+    transition:
+      background-color var(--fade-in) var(--curve-out),
+      box-shadow var(--fade-in) var(--curve-out);
   }
-  .topbar > * {
-    --radius-inner: calc(var(--topbar-radius) - var(--topbar-pad));
+  .topbar:not(.topbar--raised) {
+    background-color: transparent;
+    backdrop-filter: none;
   }
   .topbar--attached {
-    --topbar-top: 0px;
-    height: calc(var(--bar-height) + env(safe-area-inset-top, 0px));
-    margin-inline: 0;
-    padding-top: env(safe-area-inset-top, 0px);
-    border-start-start-radius: 0;
-    border-start-end-radius: 0;
+    --topbar-safe: env(safe-area-inset-top, 0px);
   }
-  .topbar::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    corner-shape: inherit;
-    box-shadow: var(--shadow-lifted);
-    opacity: 0;
-    transition: opacity var(--fade-in) var(--curve-out);
-    pointer-events: none;
-  }
-  .topbar--raised::after {
-    opacity: 1;
+  .topbar--raised {
+    box-shadow: 0 var(--hairline) 0 var(--rule);
   }
   .topbar-btn {
-    position: relative;
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    width: var(--control-md);
-    height: var(--control-md);
+    width: var(--topbar-touch);
+    height: var(--topbar-touch);
     padding: 0;
     border: none;
-    border-radius: 50%;
-    background: var(--fill-soft);
-    color: var(--material-text-muted);
+    border-radius: var(--radius-pill);
+    background: none;
+    color: var(--accent);
     cursor: pointer;
-    transition:
-      background-color var(--fade-color) var(--curve-out),
-      color var(--fade-color) var(--curve-out);
+    transition: opacity var(--fade-color) var(--curve-out);
   }
   .topbar-menu {
     display: var(--bar-menu, inline-flex);
   }
-  @media (hover: hover) and (pointer: fine) {
-    .topbar-btn:hover {
-      color: var(--material-text);
-    }
+  .topbar-btn:active {
+    opacity: 0.5;
   }
   .topbar-btn:focus-visible {
-    background: var(--float-press);
-    color: var(--material-text);
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
+    outline-offset: calc(var(--focus-ring-width) * -1);
   }
-  @media not ((hover: hover) and (pointer: fine)) {
-    .topbar-btn::before {
-      content: '';
-      position: absolute;
-      inset: -0.375rem;
-    }
-    .topbar-btn:active {
-      background: var(--float-press);
-    }
-    .topbar-actions {
-      gap: var(--gap-touch);
-      margin-right: calc(var(--gap-touch) - var(--gap-control));
-    }
+  .topbar-title {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-width: 0;
+    opacity: 0;
+    transform: translate3d(0, calc(var(--space-2) - var(--space-1) / 2), 0);
+    transition:
+      opacity var(--fade-out) var(--curve-in),
+      transform calc(var(--spring-snap-duration) * var(--motion-move)) var(--spring-snap);
+  }
+  .topbar--raised .topbar-title {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    transition:
+      opacity var(--fade-in) var(--curve-out),
+      transform calc(var(--spring-snap-duration) * var(--motion-move)) var(--spring-snap);
   }
   .topbar-place {
     display: flex;
     flex: 1;
     align-items: center;
-    gap: var(--gap-label);
     min-width: 0;
-  }
-  .topbar-place--own {
     padding-left: var(--space-2);
   }
   .topbar-actions {
@@ -168,20 +147,27 @@
     align-items: center;
     gap: var(--gap-control);
   }
+  @media not ((hover: hover) and (pointer: fine)) {
+    .topbar-actions {
+      gap: var(--gap-touch);
+      margin-right: calc(var(--gap-touch) - var(--gap-control));
+    }
+  }
   .topbar-org-avatar {
-    display: grid;
+    display: flex;
     flex-shrink: 0;
-    place-items: center;
-    width: var(--control-md);
-    height: var(--control-md);
+    align-items: center;
+    justify-content: center;
+    width: var(--tile-sm);
+    height: var(--tile-sm);
     overflow: hidden;
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-tile-sm);
     corner-shape: var(--corner-capsule);
     background: var(--fill-medium);
     color: var(--material-text-muted);
-    font-size: var(--text-body);
+    font-size: var(--text-micro);
     font-weight: var(--weight-semibold);
-    line-height: 1;
+    line-height: var(--lh-micro);
   }
   .topbar-org-avatar :global(img) {
     width: 100%;

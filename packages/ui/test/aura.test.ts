@@ -74,3 +74,74 @@ describe('the still an aura draws without WebGL2', () => {
     expect(flat[0]).toBeLessThanOrEqual(121);
   });
 });
+
+describe('the colours an aura takes from a name', () => {
+  it('picks the same five steps of the same three hues as the app', async () => {
+    const { auraColors } = await import('../src/components/shell/Aura.svelte');
+    expect(auraColors('orchard')).toEqual([
+      'var(--red-6)',
+      'var(--amber-5)',
+      'var(--accent-7)',
+      'var(--amber-6)',
+      'var(--red-4)'
+    ]);
+    expect(auraColors('storefront')).toEqual([
+      'var(--amber-6)',
+      'var(--red-5)',
+      'var(--amber-7)',
+      'var(--red-6)',
+      'var(--amber-4)'
+    ]);
+    expect(auraColors('North Pier')).toEqual([
+      'var(--blue-6)',
+      'var(--accent-5)',
+      'var(--blue-7)',
+      'var(--accent-6)',
+      'var(--blue-4)'
+    ]);
+  });
+
+  it('paints them as five soft spots on a 96px square', async () => {
+    const stops: string[] = [];
+    const spots: number[][] = [];
+    const fills: string[] = [];
+    const ctx = {
+      set fillStyle(value: unknown) {
+        if (typeof value === 'string') fills.push(value);
+      },
+      fillRect: () => {},
+      createRadialGradient: (
+        x: number,
+        y: number,
+        _: number,
+        __: number,
+        ___: number,
+        r: number
+      ) => {
+        spots.push([x / 96, y / 96, r / 96]);
+        return { addColorStop: (at: number, color: string) => stops.push(`${at} ${color}`) };
+      }
+    };
+    const canvas = { width: 0, height: 0, getContext: () => ctx };
+    vi.stubGlobal('document', { createElement: () => canvas });
+    const { colorsImage } = await import('../src/components/shell/aura');
+    expect(colorsImage(['a', 'b', 'c', 'd', 'e'])).toBe(canvas);
+    expect([canvas.width, canvas.height]).toEqual([96, 96]);
+    expect(fills).toEqual(['a']);
+    expect(spots.map((spot) => spot.map((n) => Math.round(n * 100) / 100))).toEqual([
+      [0.22, 0.2, 0.55],
+      [0.82, 0.28, 0.5],
+      [0.5, 0.86, 0.6],
+      [0.12, 0.78, 0.45],
+      [0.88, 0.82, 0.45]
+    ]);
+    expect(stops.filter((stop) => stop.startsWith('0 '))).toEqual([
+      '0 b',
+      '0 c',
+      '0 d',
+      '0 e',
+      '0 a'
+    ]);
+    expect(colorsImage([])).toBe(null);
+  });
+});

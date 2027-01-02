@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
-import { gotoDocs, test } from '../e2e/helpers';
+import { bothThemes, gotoDocs, test } from '../e2e/helpers';
 
 const executablePath = process.env.PW_CHROMIUM_PATH;
 
@@ -163,4 +163,33 @@ test('the project spotlight shows a gradient when a project has no picture', asy
   const art = page.locator('main .shelf .aura').first();
   await expect(art).toHaveClass(/aura--ready/);
   await expect.poll(() => range(art)).toBeGreaterThan(24);
+});
+
+test('an aura sits on the pressed ground, shaded only in dark', bothThemes, async ({ page }) => {
+  await open(page);
+  const first = aura(page);
+  await expect(first).toHaveClass(/aura--ready/);
+  const seen = await first.evaluate((el) => {
+    const probe = document.createElement('span');
+    probe.style.backgroundColor = 'var(--bg-active)';
+    el.appendChild(probe);
+    const ground = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return {
+      dark: document.documentElement.classList.contains('dark'),
+      ground,
+      own: getComputedStyle(el).backgroundColor,
+      cover: getComputedStyle(el, '::after').backgroundColor,
+      shade: getComputedStyle(el, '::before').backgroundColor,
+      canvas: getComputedStyle(el.querySelector('canvas')!).inset
+    };
+  });
+  expect(seen.own).toBe(seen.ground);
+  expect(seen.cover).toBe(seen.ground);
+  expect(seen.canvas).toBe('0px');
+  if (seen.dark) expect(seen.shade).not.toBe('rgba(0, 0, 0, 0)');
+  else expect(seen.shade).toBe('rgba(0, 0, 0, 0)');
+  await expect
+    .poll(() => first.evaluate((el) => getComputedStyle(el, '::after').opacity))
+    .toBe('0');
 });

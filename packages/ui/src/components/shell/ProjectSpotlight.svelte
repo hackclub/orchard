@@ -330,6 +330,8 @@
         {/if}
       </div>
 
+      <span class="rim-proxy" aria-hidden="true"></span>
+
       {#if items.length > 1}
         <div
           class="dots"
@@ -379,9 +381,9 @@
   }
   .shelf {
     --pad: var(--space-8);
-    --name: var(--text-display);
-    --name-lh: var(--lh-display);
-    --name-track: var(--track-display);
+    --name: calc(var(--text-display) * 1.5);
+    --name-track: -0.017em;
+    --open-h: calc(var(--space-1) * 9);
     --pip: var(--space-6);
     --stretch: var(--space-4);
     position: relative;
@@ -393,17 +395,32 @@
     padding: var(--pad);
     overflow: clip;
     isolation: isolate;
-    border-radius: calc(var(--radius-card) * var(--corner-scale));
+    border-radius: calc(var(--radius-panel) * var(--corner-scale));
     corner-shape: var(--corner);
     background: oklch(0.28 0 0);
-    box-shadow: var(--shadow-lifted);
+    box-shadow: var(--shadow-glass);
     color: var(--on-media);
+  }
+  .shelf::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    padding: 1.25px;
+    border-radius: inherit;
+    corner-shape: inherit;
+    background: var(--rim-glass);
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    pointer-events: none;
   }
   :global([data-shape]) .shelf {
     background: var(--bg-raised);
     box-shadow: var(--shadow-raised);
   }
-  :global([data-shape]) .stage {
+  :global([data-shape]) .stage,
+  :global([data-shape]) .shelf::after {
     display: none;
   }
   .shelf--lg {
@@ -411,7 +428,10 @@
   }
   .shelf--md {
     --art-h: 15.5rem;
-    --pad: var(--space-6);
+  }
+  .shelf--spotlight.shelf--md {
+    --pad: calc(var(--space-1) * 7);
+    --name: calc(var(--text-display) * 1.15);
   }
   .shelf--spotlight {
     min-height: var(--art-h);
@@ -419,8 +439,7 @@
   .shelf--banner {
     --pad: var(--space-6);
     --name: var(--text-title-1);
-    --name-lh: var(--lh-title-1);
-    --name-track: var(--track-title-1);
+    --name-track: -0.018em;
     min-height: 9rem;
   }
 
@@ -534,6 +553,9 @@
   }
   .copy--spotlight {
     grid-template-rows: auto 1fr auto;
+    row-gap: var(--space-6);
+  }
+  .shelf--md .copy--spotlight {
     row-gap: var(--space-4);
   }
   .copy--spotlight > .text {
@@ -547,19 +569,16 @@
   .byline {
     display: flex;
     align-items: center;
-    gap: var(--gap-label);
+    gap: calc(var(--space-1) * 2.5);
     min-width: 0;
-    height: var(--tile-md);
     color: var(--on-media-muted);
     font-size: var(--text-callout);
     font-weight: var(--weight-medium);
-    line-height: var(--lh-callout);
   }
   .byline-icon {
     display: flex;
     flex-shrink: 0;
   }
-  .byline :global(.icon),
   .owner {
     min-width: 0;
     overflow-x: clip;
@@ -579,16 +598,19 @@
   .text {
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
+    gap: calc(var(--space-1) * 4.5);
     min-width: 0;
   }
+  .text:has(.description) {
+    gap: var(--space-6);
+  }
   .copy--banner .text {
-    gap: 0;
+    gap: var(--space-3);
   }
   .heading {
     display: flex;
     flex-direction: column;
-    gap: var(--gap-hint);
+    gap: var(--space-3);
     min-width: 0;
   }
   .name,
@@ -597,6 +619,13 @@
     width: fit-content;
     max-width: 100%;
   }
+  .owner,
+  .name,
+  .description,
+  .status-label {
+    line-height: round(1em, 1px);
+    margin-block: round(-0.136em, 1px);
+  }
   .name {
     overflow-x: clip;
     text-overflow: ellipsis;
@@ -604,22 +633,20 @@
     font-size: var(--name);
     font-weight: var(--weight-semibold);
     letter-spacing: var(--name-track);
-    line-height: var(--name-lh);
     text-shadow: var(--on-media-shadow);
   }
   .status-label {
-    display: -webkit-box;
-    overflow: hidden;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    overflow-wrap: anywhere;
+    overflow-x: clip;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .description {
-    max-width: min(100%, 65ch);
+    max-width: min(100%, 40rem);
+    overflow-x: clip;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     color: var(--on-media);
     font-size: var(--text-body);
-    line-height: var(--lh-body);
     text-shadow: var(--on-media-shadow);
   }
   .status {
@@ -630,23 +657,20 @@
     --status-info-solid: var(--on-media-info);
     --status-neutral-dot: var(--on-media-muted);
     display: flex;
+    align-items: center;
     gap: var(--space-2);
     color: var(--on-media-muted);
     font-size: var(--text-body);
-    line-height: var(--lh-body);
     font-variant-numeric: tabular-nums;
     --rond: var(--rond-data);
   }
   .copy--banner .status {
     font-size: var(--text-callout);
-    line-height: var(--lh-callout);
   }
   .status-dot {
     --dot-ground: oklch(from var(--on-media-pill) l c h / 1);
     display: flex;
     flex-shrink: 0;
-    align-items: center;
-    height: 1lh;
   }
   .status-label {
     min-width: 0;
@@ -659,21 +683,23 @@
   .actions {
     display: flex;
     align-items: center;
-    gap: var(--gap-related);
+    gap: var(--space-2);
     min-width: 0;
+    margin-top: var(--space-1);
   }
   .open {
     display: inline-flex;
     align-items: center;
-    gap: var(--gap-control);
+    gap: var(--gap-label);
     box-sizing: border-box;
     min-width: 0;
-    height: var(--control-md);
-    padding: 0 var(--space-2) 0 var(--space-3);
+    height: var(--open-h);
+    padding: 0 calc(var(--space-1) * 3.5) 0 var(--space-4);
     border-radius: var(--radius-control);
     corner-shape: var(--corner-capsule);
     background: var(--on-media);
     color: oklch(from var(--on-media-pill) l c h / 0.88);
+    box-shadow: var(--on-media-shadow);
     font-size: var(--text-body);
     font-weight: var(--weight-semibold);
     line-height: var(--lh-body);
@@ -706,21 +732,21 @@
     text-overflow: ellipsis;
   }
   .actions :global(.button) {
-    height: var(--control-md);
+    height: var(--open-h);
   }
 
   .apps {
     flex: 1 1 0;
     min-width: 0;
-    margin-inline-start: var(--space-1);
+    margin-inline-start: var(--space-3);
     container: apps / inline-size;
   }
   .apps-row {
     display: none;
     align-items: center;
-    gap: var(--gap-related);
+    gap: var(--gap-label);
     width: max-content;
-    padding-inline-start: var(--space-3);
+    padding-inline-start: var(--space-4);
     box-shadow: inset 1px 0 0 var(--on-media-edge);
   }
   .app {
@@ -785,8 +811,9 @@
   }
   .tools {
     align-self: start;
-    gap: var(--gap-related);
-    margin-block: calc((var(--tile-md) - var(--control-md)) / 2);
+    gap: var(--space-2);
+    margin-block-start: calc(var(--space-6) - var(--pad));
+    margin-inline-end: calc(var(--space-6) - var(--pad));
   }
   .side {
     align-self: center;
@@ -794,10 +821,10 @@
   }
   .side .open {
     height: var(--control-sm);
-    padding: 0 var(--space-2);
+    padding: 0 calc(var(--space-1) * 2.5) 0 var(--space-3);
     border-radius: var(--radius-control-sm);
     font-size: var(--text-callout);
-    gap: var(--gap-control-sm);
+    gap: calc(var(--space-1) * 1.25);
   }
   .visit {
     display: flex;
@@ -817,15 +844,16 @@
     align-self: end;
     justify-self: end;
     height: var(--pip);
-    margin-block: calc((var(--control-md) - var(--pip)) / 2);
+    margin-block: calc((var(--open-h) - var(--pip)) / 2);
     margin-inline-start: var(--space-6);
     border-radius: var(--radius-pill);
     background: oklch(from var(--on-media-pill) l c h / 0.72);
   }
   .shelf--banner .dots {
-    grid-column: 1 / -1;
-    grid-row: 3;
-    margin-block: var(--space-2) 0;
+    position: absolute;
+    right: var(--pad);
+    bottom: calc(var(--space-1) * 3.5 + var(--space-2) / 2 - var(--pip) / 2);
+    margin: 0;
   }
   .pip {
     flex-shrink: 0;
@@ -895,8 +923,13 @@
   }
 
   @container spotlight (width < 40rem) {
-    .shelf {
-      --pad: var(--space-6);
+    .shelf,
+    .shelf--spotlight.shelf--md {
+      --pad: var(--space-5);
+      --name: var(--text-display);
+    }
+    .shelf--banner {
+      --name: var(--text-title-1);
     }
     .shelf--spotlight.shelf--lg {
       --art-h: 20rem;
@@ -930,25 +963,26 @@
       margin-block: var(--space-4) 0;
       margin-inline: 0;
     }
+    .shelf--banner .dots {
+      position: static;
+      grid-column: 1 / -1;
+      grid-row: 3;
+      margin-block: var(--space-2) 0;
+    }
   }
   @container spotlight (width < 30rem) {
-    .shelf {
-      --name: var(--text-title-1);
-      --name-lh: var(--lh-title-1);
-      --name-track: var(--track-title-1);
-    }
     .shelf--banner {
       --name: var(--text-title-2);
-      --name-lh: var(--lh-title-2);
-      --name-track: var(--track-title-2);
     }
   }
   @container spotlight (width < 20rem) {
     .shelf {
       --pad: var(--card-pad);
-      --name: var(--text-title-2);
-      --name-lh: var(--lh-title-2);
-      --name-track: var(--track-title-2);
+      --name: var(--text-title-1);
+    }
+    .shelf--spotlight.shelf--md {
+      --pad: var(--card-pad);
+      --name: var(--text-title-1);
     }
     .copy--banner {
       grid-column: 1 / -1;
@@ -993,11 +1027,38 @@
   :global(html.vt-hero) .side {
     transition: none;
   }
+  :global(html.vt-hero) .shelf::after {
+    display: none;
+  }
+  .rim-proxy {
+    display: none;
+  }
+  :global(html.vt-hero) .rim-proxy {
+    display: block;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    view-transition-name: hero-rim;
+  }
   :global(html.vt-hero::view-transition-group(hero)) {
     overflow: clip;
-    border-radius: calc(var(--radius-card) * var(--corner-scale));
+    border-radius: calc(var(--radius-panel) * var(--corner-scale));
     corner-shape: var(--corner);
-    box-shadow: var(--shadow-lifted);
+    box-shadow: var(--shadow-glass);
+  }
+  :global(html.vt-hero::view-transition-image-pair(hero-rim)) {
+    box-sizing: border-box;
+    padding: 1.25px;
+    border-radius: calc(var(--radius-panel) * var(--corner-scale));
+    corner-shape: var(--corner);
+    background: var(--rim-glass);
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+  }
+  :global(html.vt-hero::view-transition-old(hero-rim)),
+  :global(html.vt-hero::view-transition-new(hero-rim)) {
+    display: none;
   }
   :global(html.vt-hero::view-transition-old(hero)),
   :global(html.vt-hero::view-transition-new(hero)) {
