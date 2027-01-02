@@ -105,7 +105,7 @@
     bind:open
     bind:query
     multiple
-    size={narrow.current ? 'md' : size}
+    size={narrow.current ? 'md' : 'sm'}
     {options}
     {label}
     {loading}

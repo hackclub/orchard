@@ -106,6 +106,11 @@ const clear = (seen: Awaited<ReturnType<typeof surfaces>>) =>
     .filter(({ blur, alpha }) => blur < 12 || alpha > 0.99)
     .map(({ name, blur, alpha }) => `${name} has a blur of ${blur} and a ground of ${alpha}`);
 
+const opaque = (seen: Awaited<ReturnType<typeof surfaces>>) =>
+  seen
+    .filter(({ blur, alpha }) => blur > 0 || alpha < 1)
+    .map(({ name, blur, alpha }) => `${name} has a blur of ${blur} and a ground of ${alpha}`);
+
 async function see(page: Page, selector: string) {
   const wrong: string[] = [];
   for (const [when, features] of Object.entries(SOLID)) {
@@ -277,28 +282,74 @@ type Overlay = {
   panel: string;
   only?: keyof typeof SIZES;
   hover?: true;
+  surface?: string;
+  solid?: true;
 };
 const at = (name: string) => `/components/overlays/${name}`;
 const OVERLAYS: Record<string, Overlay> = {
-  menu: { path: at('menu'), button: 'Manage project', panel: '[role=menu]' },
-  dropdown: { path: at('dropdown'), button: 'Service', panel: '[role=listbox]' },
-  dialog: { path: at('dialog'), button: 'Edit project', panel: 'dialog' },
-  sheet: { path: at('sheet'), button: 'Edit service', panel: 'dialog' },
-  popover: { path: at('popover'), button: 'Invite someone', panel: '[role=dialog], dialog' },
+  menu: { path: at('menu'), button: 'Manage project', panel: '[role=menu]', surface: '.ui-menu' },
+  dropdown: {
+    path: at('dropdown'),
+    button: 'Service',
+    panel: '[role=listbox]',
+    surface: '.ui-popover'
+  },
+  dialog: {
+    path: at('dialog'),
+    button: 'Edit project',
+    panel: 'dialog',
+    surface: '.ui-modal',
+    solid: true
+  },
+  sheet: {
+    path: at('sheet'),
+    button: 'Edit service',
+    panel: 'dialog',
+    surface: '.sheet',
+    solid: true
+  },
+  popover: {
+    path: at('popover'),
+    button: 'Invite someone',
+    panel: '[role=dialog], dialog',
+    surface: '.ui-popover'
+  },
   tooltip: {
     path: at('tooltip'),
     button: 'Copy link',
     panel: '[role=tooltip]:has-text("Copy link")',
-    hover: true
+    hover: true,
+    surface: '.tip',
+    solid: true
   },
-  toast: { path: at('toast'), button: 'Deploy storefront', panel: '[role=region] .toast' },
-  'command palette': { path: at('command-palette'), button: 'Open palette', panel: 'dialog' },
-  search: { path: '/', button: 'Search components', panel: 'dialog' },
+  toast: {
+    path: at('toast'),
+    button: 'Deploy storefront',
+    panel: '[role=region] .toast',
+    surface: '.plate',
+    solid: true
+  },
+  'command palette': {
+    path: at('command-palette'),
+    button: 'Open palette',
+    panel: 'dialog',
+    surface: '.palette',
+    solid: true
+  },
+  search: {
+    path: '/',
+    button: 'Search components',
+    panel: 'dialog',
+    surface: '.palette',
+    solid: true
+  },
   navigation: { path: '/', button: 'Open navigation', panel: 'dialog', only: 'narrow' }
 };
 
-for (const [name, { path, button, panel, only, hover }] of Object.entries(OVERLAYS))
-  test(`the ${name} is a readable, calm material`, async ({ page }) => {
+for (const [name, { path, button, panel, only, hover, surface, solid }] of Object.entries(OVERLAYS))
+  test(`the ${name} is a readable, calm ${surface ? 'surface of main' : 'material'}`, async ({
+    page
+  }) => {
     const { add, close } = report();
     await install(page);
     for (const [size, viewport] of Object.entries(SIZES)) {
@@ -316,16 +367,22 @@ for (const [name, { path, button, panel, only, hover }] of Object.entries(OVERLA
         await (hover ? opener.hover() : opener.click());
         const open = page.locator(panel).filter({ visible: true }).first();
         await expect(open).toBeVisible();
-        const box = await open.evaluate((el) => {
-          const material = el.closest('[data-material]') ?? el.querySelector('[data-material]');
+        const box = await open.evaluate((el, surface) => {
+          const own = surface ?? '[data-material]';
+          const material = el.closest(own) ?? el.querySelector(own);
           material?.setAttribute('data-accepted', '');
           el.setAttribute('data-panel', '');
-          return !!material;
-        });
-        expect(box, `the ${name} has a material`).toBe(true);
+          return {
+            found: !!material,
+            material: !!(el.closest('[data-material]') ?? el.querySelector('[data-material]'))
+          };
+        }, surface);
+        expect(box, `the ${name} has its surface`).toEqual({ found: true, material: !solid });
         await quiet(page);
         add('calm', where, await moving(page));
-        add('chrome', where, clear(await surfaces(page, '[data-accepted]')));
+        const drawn = await surfaces(page, '[data-accepted]');
+        expect(drawn.length, `the ${name} surface was measured`).toBeGreaterThan(0);
+        add('chrome', where, solid ? opaque(drawn) : clear(drawn));
         const { low, unread, words } = await readable(page, '[data-panel]');
         add('text', where, low);
         add(

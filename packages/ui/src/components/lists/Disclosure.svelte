@@ -48,7 +48,7 @@
   .summary {
     display: flex;
     align-items: center;
-    gap: var(--gap-control);
+    gap: var(--gap-control-sm);
     width: calc(100% + var(--space-4));
     min-height: var(--control-md);
     margin: 0 calc(var(--space-2) * -1);
@@ -108,9 +108,20 @@
     padding-top: var(--space-3);
   }
   .disclosure--lg .summary {
-    min-height: var(--control-lg);
-    border-radius: var(--radius-row);
+    gap: var(--gap-control);
+    min-height: calc(var(--control-md) + var(--space-1));
     font-size: var(--text-headline);
     line-height: var(--lh-headline);
+  }
+  .disclosure--lg .chevron {
+    color: var(--text-faint);
+  }
+  .disclosure--lg .note {
+    margin-left: var(--space-1);
+    padding-left: 0;
+    color: var(--text-faint);
+  }
+  .disclosure--lg .body {
+    padding-top: var(--space-2);
   }
 </style>

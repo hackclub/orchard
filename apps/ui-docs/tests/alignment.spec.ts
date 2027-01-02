@@ -292,7 +292,7 @@ test(
   }
 );
 
-test('a group header has the same space at both ends', bothWidths, async ({ page }) => {
+test('a group header has the space main gave each end', bothWidths, async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await measured(page, '/components/lists/item-group');
   await page.locator('main [data-hover-host]').evaluateAll((heads) => {
@@ -327,8 +327,9 @@ test('a group header has the same space at both ends', bothWidths, async ({ page
   );
   expect(ends.length).toBeGreaterThan(0);
   const odd = ends.filter(
-    ({ left, right }) =>
-      Math.abs(left - right!) > 0.6 || Math.abs(left / 4 - Math.round(left / 4)) > 0.1
+    ({ left, right, words }) =>
+      Math.abs(right! - left - (words ? 2 : 8)) > 0.6 ||
+      Math.abs(left / 2 - Math.round(left / 2)) > 0.1
   );
   expect(odd).toEqual([]);
 });

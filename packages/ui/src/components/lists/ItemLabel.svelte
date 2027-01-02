@@ -32,8 +32,7 @@
     align-items: center;
     gap: var(--gap-row);
     min-width: 0;
-    min-height: var(--row-table);
-    padding-block: var(--space-2);
+    padding-block: calc(var(--space-1) * 2.5);
   }
   .lead {
     display: inline-flex;
@@ -42,6 +41,7 @@
   .text {
     display: flex;
     flex-direction: column;
+    gap: calc(var(--space-1) / 2);
     min-width: 0;
   }
   .title,

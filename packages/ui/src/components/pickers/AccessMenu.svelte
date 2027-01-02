@@ -186,16 +186,14 @@
 
 <style>
   :global(.ui-menu.ui-access) {
-    --float-pad: var(--space-1);
-    --float-item-r: max(var(--radius-floor), var(--radius-float) - var(--float-pad));
     width: min(20rem, calc(100vw - var(--space-4)));
   }
   .search {
     flex-shrink: 0;
-    padding-bottom: var(--space-1);
+    padding: calc(var(--space-1) / 2) calc(var(--space-1) / 2) var(--float-pad);
   }
   .search :global(.control) {
-    border-radius: var(--float-item-r);
+    border-radius: calc(var(--float-item-r) - var(--space-1) / 2);
     outline-offset: calc(var(--focus-ring-width) * -1);
   }
   .list {

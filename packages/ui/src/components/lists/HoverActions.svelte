@@ -155,16 +155,17 @@
     }
   }
   .fan--corner .item :global(.button.button--ghost) {
-    background: color-mix(in oklab, var(--neutral-10) 5%, var(--bg-raised));
+    background: var(--bg-hover);
     box-shadow: var(--shadow-raised);
+    color: var(--text-muted);
   }
   .fan--corner .item--open :global(.button.button--ghost) {
-    background: color-mix(in oklab, var(--neutral-10) 11%, var(--bg-raised));
+    background: var(--bg-active);
     color: var(--text-default);
   }
   @media (hover: hover) and (pointer: fine) {
     .fan--corner .item :global(.button.button--ghost:hover:not(:disabled)) {
-      background: color-mix(in oklab, var(--neutral-10) 11%, var(--bg-raised));
+      background: var(--bg-active);
       color: var(--text-default);
     }
   }
@@ -173,18 +174,12 @@
     color: var(--hover-action-fg, var(--text-muted));
   }
   .fan--inline .item--open :global(.button.button--ghost) {
-    background: var(
-      --hover-action-bg-hover,
-      color-mix(in oklab, var(--neutral-10) 9%, transparent)
-    );
+    background: var(--hover-action-bg-hover, var(--float-hover));
     color: var(--hover-action-fg, var(--text-default));
   }
   @media (hover: hover) and (pointer: fine) {
     .fan--inline .item :global(.button.button--ghost:hover:not(:disabled)) {
-      background: var(
-        --hover-action-bg-hover,
-        color-mix(in oklab, var(--neutral-10) 9%, transparent)
-      );
+      background: var(--hover-action-bg-hover, var(--float-hover));
       color: var(--hover-action-fg, var(--text-default));
     }
   }

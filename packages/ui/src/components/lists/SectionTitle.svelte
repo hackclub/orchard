@@ -27,23 +27,18 @@
     justify-content: space-between;
     gap: var(--gap-card);
     min-width: 0;
-  }
-  .row:has(> .actions) {
     min-height: var(--control-sm);
-  }
-  .row:has(+ :global(.list--inset)),
-  .row:has(+ :global([data-shape] > .real > .list--inset)) {
-    padding-inline: var(--card-pad);
   }
   .title {
     min-width: 0;
     overflow-wrap: anywhere;
-    font-weight: var(--weight-medium);
+    text-box: trim-both cap alphabetic;
   }
   .title--sm {
     color: var(--text-muted);
-    font-size: var(--text-footnote);
-    line-height: var(--lh-footnote);
+    font-size: var(--text-callout);
+    line-height: var(--lh-callout);
+    font-weight: var(--weight-medium);
   }
   .title--md {
     color: var(--text-default);

@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
-import { everyMode, expectNoOverflow, gotoDocs, setScheme, test } from '../e2e/helpers';
+import { bothThemes, everyMode, expectNoOverflow, gotoDocs, setScheme, test } from '../e2e/helpers';
 
 const RECENT = 'orchard-ui:recent-colors';
 const state = (page: Page, label: string) =>
@@ -213,4 +213,58 @@ test('Opens at once with reduced motion', async ({ page }) => {
         .filter((one) => Number(one.effect?.getComputedTiming().duration ?? 0) > 200).length
   );
   expect(moved).toBe(0);
+});
+
+const GLASS = {
+  'background-color': 'var(--material-glass-bg)',
+  'backdrop-filter': 'var(--material-glass-filter)',
+  'box-shadow':
+    'inset 0 0.5px 0 color-mix(in oklab, var(--on-solid) 14%, transparent), var(--shadow-floating)',
+  'border-top-width': '0px',
+  color: 'var(--text-default)',
+  'padding-top': '0.75rem',
+  'padding-right': '0.75rem',
+  'padding-bottom': '0.75rem',
+  'padding-left': '0.75rem'
+};
+
+async function expectGlass(panel: Locator) {
+  await expect.poll(() => panel.evaluate((el) => el.getAnimations().length)).toBe(0);
+  const { got, expected } = await panel.evaluate((node, want) => {
+    const probe = document.createElement('div');
+    for (const [name, value] of Object.entries(want)) probe.style.setProperty(name, value);
+    probe.style.position = 'fixed';
+    probe.style.visibility = 'hidden';
+    node.parentElement!.append(probe);
+    const drawn = getComputedStyle(node);
+    const wanted = getComputedStyle(probe);
+    const got: Record<string, string> = {};
+    const expected: Record<string, string> = {};
+    for (const name of Object.keys(want)) {
+      got[name] = drawn.getPropertyValue(name).replaceAll(' none', ' 0');
+      expected[name] = wanted.getPropertyValue(name).replaceAll(' none', ' 0');
+    }
+    probe.remove();
+    return { got, expected };
+  }, GLASS);
+  expect(got).toEqual(expected);
+  expect(await panel.getAttribute('data-material')).toBe('regular');
+}
+
+test("The color panel is main's popover glass", bothThemes, async ({ warmPage: page }) => {
+  const { panel } = await open(page);
+  expect(await panel.evaluate((el) => el.matches('.ui-popover'))).toBe(true);
+  await expectGlass(panel);
+});
+
+test("The calendar is main's popover glass", bothThemes, async ({ warmPage: page }) => {
+  await gotoDocs(page, '/components/forms/input');
+  const box = page
+    .locator('figure')
+    .filter({ has: page.locator('figcaption', { hasText: /^Date and time$/ }) });
+  await box.getByRole('button', { name: 'Open calendar' }).click();
+  const calendar = page.getByRole('dialog', { name: 'Calendar' });
+  await expect(calendar).toBeVisible();
+  expect(await calendar.evaluate((el) => el.matches('.ui-popover'))).toBe(true);
+  await expectGlass(calendar);
 });

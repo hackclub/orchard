@@ -116,7 +116,7 @@
           aria-label="Remove {value}"
           onclick={() => remove(value)}
           data-press="control"
-          {@attach press('control')}><Icon icon={X} size={10} /></button
+          {@attach press('control')}><Icon icon={X} size={12} /></button
         >
       {/if}
     </span>
@@ -161,7 +161,7 @@
   .tag {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-1);
+    gap: calc(var(--space-1) / 2);
     max-width: 100%;
     min-width: 0;
     height: 1.5rem;
@@ -171,7 +171,7 @@
     background: var(--bg-raised);
     box-shadow: var(--shadow-raised);
     color: var(--text-default);
-    font-size: var(--text-ident);
+    font-size: var(--text-footnote);
     font-feature-settings: var(--font-features-ident);
     --rond: var(--rond-ident);
   }
@@ -208,7 +208,7 @@
   }
   @media (hover: hover) and (pointer: fine) {
     .tag-remove:hover {
-      background-color: color-mix(in oklab, var(--neutral-10) 7%, transparent);
+      background-color: var(--bg-hover);
       color: var(--text-default);
     }
   }

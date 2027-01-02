@@ -64,7 +64,6 @@
   const DESC_TOP = 38;
   const OPEN_MAX = 300;
   const CLOSE = 28;
-  const OPEN_SHIFT = 10;
   const EXPAND_AFTER = 0.025;
   const SHAKE = 5;
 
@@ -127,10 +126,7 @@
   const targetW = $derived(
     Math.min(
       width,
-      Math.min(
-        OPEN_MAX,
-        Math.max(pillW + OPEN_SHIFT, Math.ceil(descNatural) + TEXT_X + TEXT_END + 2)
-      )
+      Math.min(OPEN_MAX, Math.max(pillW, Math.ceil(descNatural) + TEXT_X + TEXT_END + 2))
     )
   );
   const targetX = $derived(
@@ -339,8 +335,7 @@
   <div bind:this={drawn} class="drag">
     {#if single}
       <div
-        class="plate ui-plate"
-        data-material="regular"
+        class="plate"
         style:left="{shapeX}px"
         style:width="{shapeW}px"
         style:border-radius="{shapeR}px"
@@ -485,7 +480,7 @@
     {#if layer.color === 'loading'}
       <Spinner size={14} />
     {:else}
-      <Glyph name={ICONS[layer.color]} />
+      <Glyph name={ICONS[layer.color]} text="footnote" weight="semibold" />
     {/if}
   </span>
   <span class="label" data-tone={layer.color} {@attach tip(() => layer.title)}>{layer.title}</span>
@@ -584,26 +579,25 @@
     position: absolute;
     top: 0;
     height: var(--h);
-    box-shadow: var(--shadow-floating);
+    background: var(--toast-fill);
     pointer-events: none;
   }
   .toast:focus-visible .plate {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
   }
-  .toast[data-look='capsule'],
-  .toast[data-look='light'] {
-    --toast-muted: color-mix(in oklab, var(--text-muted) 50%, var(--text-default));
-  }
   .canvas {
     position: absolute;
     right: 0;
     left: 0;
     pointer-events: none;
+  }
+  .plate,
+  .canvas {
     filter: drop-shadow(0 0 0.5px color-mix(in oklab, var(--neutral-10) 30%, transparent))
       drop-shadow(0 8px 20px rgb(0 0 0 / 0.16));
   }
-  .toast:focus-visible .canvas {
+  .toast[data-look='tab']:focus-visible .canvas {
     filter: drop-shadow(0 0 1px var(--accent-solid)) drop-shadow(0 0 1px var(--accent-solid));
   }
   .canvas[data-edge='bottom'] {
@@ -679,7 +673,9 @@
     flex-shrink: 0;
     width: var(--space-6);
     height: var(--space-6);
-    color: var(--tone);
+    border-radius: var(--radius-pill);
+    color: var(--tone-on);
+    background: var(--tone);
   }
   .label {
     max-width: calc(var(--w) - 1.5rem - 0.5rem - 22px - var(--trailing));
@@ -687,7 +683,7 @@
     text-overflow: ellipsis;
     text-box: trim-both cap alphabetic;
     font-size: var(--text-callout);
-    line-height: var(--lh-footnote);
+    line-height: var(--lh-caption);
     font-weight: var(--weight-medium);
     color: var(--toast-ink);
   }
@@ -695,19 +691,24 @@
     transform: translateY(-0.5px);
   }
   [data-tone='success'] {
-    --tone: var(--status-success);
+    --tone: var(--toast-success);
+    --tone-on: var(--toast-success-on);
   }
   [data-tone='error'] {
-    --tone: var(--status-error);
+    --tone: var(--toast-error);
+    --tone-on: var(--toast-error-on);
   }
   [data-tone='warning'] {
-    --tone: var(--status-warning);
+    --tone: var(--toast-warning);
+    --tone-on: var(--toast-warning-on);
   }
   [data-tone='info'] {
-    --tone: var(--status-info);
+    --tone: var(--toast-info);
+    --tone-on: var(--toast-info-on);
   }
   [data-tone='loading'] {
-    --tone: var(--toast-ink);
+    --tone: var(--toast-loading);
+    --tone-on: var(--toast-loading-on);
   }
 
   .close {
@@ -732,8 +733,14 @@
   }
   .close:active,
   .action:active {
-    background: var(--float-press);
     scale: calc(1 - 0.04 * var(--motion-move));
+  }
+  .close:active {
+    background: color-mix(in oklab, var(--toast-ink) 14%, transparent);
+    color: var(--toast-ink);
+  }
+  .action:active {
+    background: color-mix(in oklab, var(--tone) 40%, transparent);
   }
   .close[data-edge='top'] {
     bottom: 0;
@@ -745,7 +752,7 @@
   }
   @media (hover: hover) and (pointer: fine) {
     .close:hover {
-      background: var(--float-hover);
+      background: color-mix(in oklab, var(--toast-ink) 14%, transparent);
       color: var(--toast-ink);
     }
   }
@@ -811,11 +818,11 @@
     align-items: center;
     justify-content: center;
     height: var(--control-sm);
-    padding: 0 var(--space-2);
+    padding: 0 var(--control-pad-sm);
     border: none;
     border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--float-hover);
+    background: color-mix(in oklab, var(--tone) 28%, transparent);
     color: var(--toast-ink);
     font: inherit;
     font-variation-settings: 'ROND' var(--rond);
@@ -826,12 +833,9 @@
       background-color var(--fade-color) var(--curve-out),
       scale var(--spring-press-duration) var(--spring-press);
   }
-  .content--single .action:first-child {
-    margin-top: var(--space-1);
-  }
   @media (hover: hover) and (pointer: fine) {
     .action:hover {
-      background: var(--float-press);
+      background: color-mix(in oklab, var(--tone) 40%, transparent);
     }
   }
 </style>

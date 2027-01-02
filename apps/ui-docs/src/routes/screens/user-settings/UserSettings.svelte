@@ -1086,7 +1086,10 @@
     </Card>
   {/if}
 
-  <Card title="GitHub" description={github ? 'Deploy from your repositories' : undefined}>
+  <Card
+    title="GitHub"
+    description={github ? 'Deploy from your repositories whenever you push to a branch' : undefined}
+  >
     {#if github}
       <List inset={false} label="GitHub account">
         <ListRow flush pinned title="@alfd">

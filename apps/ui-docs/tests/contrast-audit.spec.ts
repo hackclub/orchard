@@ -320,7 +320,9 @@ test.describe('contrast', () => {
 
   for (const dark of [false, true]) {
     const [around, area] = dark ? ['dark', 'light'] : ['light', 'dark'];
-    test(`a tip opened in a ${area} area of a ${around} page is ${area}`, async ({ page }) => {
+    test(`a tip opened in a ${area} area of a ${around} page is that area's ink`, async ({
+      page
+    }) => {
       const cdp = await openAudit(page);
       await show(page, '/components/activity/avatar-stack', dark);
       const areas = page.locator('main :is(.sheet--stage, figure)').filter({
@@ -338,7 +340,7 @@ test.describe('contrast', () => {
         state: 'open'
       });
       expect(found.length).toBeGreaterThan(0);
-      expect(found.every(({ ground }) => pale(ground) === dark)).toBe(true);
+      expect(found.every(({ ground }) => pale(ground) !== dark)).toBe(true);
       expect(found.filter(fails).map(told)).toEqual([]);
       await areas.nth(1).locator('[data-tip]').first().hover();
       await expect(bubble).toBeVisible();

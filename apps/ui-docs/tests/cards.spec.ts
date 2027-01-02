@@ -190,8 +190,8 @@ test('job rows say their status by the name on /screens/jobs', everyMode, async 
   for (const row of rows) {
     expect(row.badges).toBeLessThanOrEqual(1);
     for (const gap of row.toName) expect(gap).toBeCloseTo(8, 0);
-    expect(row.left).toBeCloseTo(12, 0);
-    expect(row.right).toBeCloseTo(12, 0);
+    expect(row.left).toBeCloseTo(16, 0);
+    expect(row.right).toBeCloseTo(16, 0);
     expect(row.spill).toBe(false);
     expect(row.bare).toBe(0);
   }

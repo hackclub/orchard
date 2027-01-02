@@ -56,7 +56,6 @@
     class="ui-modal ui-layer ui-grow ui-modal--{size} {className}"
     class:ui-modal--content={align === 'content'}
     class:ui-modal--closing={!open}
-    data-material="thick"
     aria-labelledby={labelledby ?? (title && !header ? `${uid}-title` : undefined)}
     aria-describedby={description ? `${uid}-desc` : undefined}
     onclick={(e) => {
@@ -80,34 +79,32 @@
       land: landFocus
     })}
   >
-    {#if header || title || closable || description}
+    {#if header || title || closable}
       <div class="ui-modal-header">
-        <div class="ui-modal-bar">
-          {#if header}
-            {@render header()}
-          {:else if title}
-            <h2 class="ui-modal-title" id="{uid}-title">{title}</h2>
-          {/if}
-          {#if closable}
-            <button
-              type="button"
-              class="ui-modal-close"
-              aria-label="Close"
-              {@attach tip('Close')}
-              onclick={requestClose}
-            >
-              <Glyph name="close" />
-            </button>
-          {/if}
-        </div>
-        {#if description}
-          <p class="ui-modal-description" id="{uid}-desc">{description}</p>
+        {#if header}
+          {@render header()}
+        {:else if title}
+          <h2 class="ui-modal-title" id="{uid}-title">{title}</h2>
+        {/if}
+        {#if closable}
+          <button
+            type="button"
+            class="ui-modal-close"
+            aria-label="Close"
+            {@attach tip('Close')}
+            onclick={requestClose}
+          >
+            <Glyph name="close" />
+          </button>
         {/if}
       </div>
     {/if}
     <div class="ui-modal-body ui-scroll-body" {@attach scrollStop}>
       <div class="ui-modal-morph" {@attach morphHeight}>
         <div class="ui-modal-content" in:rise>
+          {#if description}
+            <p class="ui-modal-description" id="{uid}-desc">{description}</p>
+          {/if}
           {@render children()}
         </div>
       </div>

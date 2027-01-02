@@ -81,6 +81,9 @@
     <State label="Icons and descriptions">
       <Dropdown list="control" bind:value={plan} options={plans} ariaLabel="Type" />
     </State>
+    <State label="Panel list">
+      <Dropdown bind:value={plan} options={plans} ariaLabel="Plan" />
+    </State>
     <State label="Nothing chosen, one option off">
       <Dropdown
         list="control"

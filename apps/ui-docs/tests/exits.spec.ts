@@ -203,6 +203,19 @@ test('a swiped toast flies out and a short pull springs back', async ({ page }) 
     .locator('.toast[data-ready]:not([data-exiting])');
   await expect(toast).toHaveCount(1);
   await page.waitForTimeout(600);
+  const surface = await toast.locator('.plate').evaluate((el) => {
+    const probe = document.createElement('div');
+    probe.style.backgroundColor = 'var(--toast-fill)';
+    el.parentElement!.append(probe);
+    const fill = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    const { backgroundColor, backdropFilter, boxShadow, filter } = getComputedStyle(el);
+    return { fill, backgroundColor, backdropFilter, boxShadow, filter };
+  });
+  expect(surface.backgroundColor).toBe(surface.fill);
+  expect(surface.backdropFilter).toBe('none');
+  expect(surface.boxShadow).toBe('none');
+  expect(surface.filter).toContain('0px 8px 20px');
   const box = (await toast.boundingBox())!;
   const drawn = toast.locator('.drag');
   const [x, y] = [box.x + box.width - 60, box.y + box.height / 2];

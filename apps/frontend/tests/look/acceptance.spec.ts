@@ -633,6 +633,9 @@ const SURFACES: Record<string, Surface> = {
 	}
 };
 
+const MAIN_SOLID = ['dialog', 'command palette'];
+const MAIN_GLASS = ['menu'];
+
 const material = (page: Page, find: string) =>
 	page
 		.locator(find)
@@ -675,8 +678,13 @@ test.describe('materials', () => {
 				test(`${name} at ${width} in ${scheme} blurs what is under it`, async ({ page }) => {
 					await reveal(page);
 					const { blur, alpha } = await material(page, find);
-					expect(blur).toBeGreaterThanOrEqual(20);
-					expect(alpha).toBeLessThan(SOLID);
+					if (MAIN_SOLID.includes(name)) {
+						expect(blur).toBe(0);
+						expect(alpha).toBe(SOLID);
+					} else {
+						expect(blur).toBeGreaterThanOrEqual(MAIN_GLASS.includes(name) ? 16 : 20);
+						expect(alpha).toBeLessThan(SOLID);
+					}
 				});
 
 				for (const [when, ask] of Object.entries(SOLID_WHEN))

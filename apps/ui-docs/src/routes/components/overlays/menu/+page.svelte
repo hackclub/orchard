@@ -147,7 +147,7 @@
     </State>
     <State label="Glass, over content">
       <Backdrop>
-        <div class="ui-menu glass-menu" data-material="regular" data-open inert>
+        <div class="ui-menu glass-menu" data-open inert>
           <MenuItem icon={Pencil} shortcut="mod+e">Edit</MenuItem>
           <MenuItem icon={Copy} shortcut="mod+d">Duplicate</MenuItem>
           <MenuItem icon={RotateCcw}>Restart</MenuItem>
@@ -223,7 +223,7 @@
       </Menu>
     </State>
 
-    <State label="Rows with and without an icon share a column">
+    <State label="Rows with and without an icon">
       <Menu label="Project" placement="bottom-start">
         {#snippet trigger(attrs)}
           <Button {...attrs} iconRight={ChevronDown}>Mixed</Button>

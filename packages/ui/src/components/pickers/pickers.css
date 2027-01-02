@@ -1,18 +1,63 @@
+.ui-list:is(.ui-picker, .ui-combo) {
+  background: var(--material-glass-bg);
+  backdrop-filter: var(--material-glass-filter);
+  color: var(--text-default);
+  --float-pad: inherit;
+  --float-r: inherit;
+  --float-item-r: inherit;
+  --float-item-h: inherit;
+  --float-item-px: inherit;
+  --float-item-gap: inherit;
+}
+
+.ui-list.ui-combo
+  :is(.ui-dropdown-option-desc, .ui-dropdown-icon, .ui-dropdown-note, .ui-dropdown-empty) {
+  color: var(--material-regular-text-muted);
+}
+
 .ui-list.ui-picker {
   --list-min: 18rem;
+  max-height: min(
+    24rem,
+    max(14rem, calc(var(--melt-popover-available-height, 25rem) - var(--space-4)))
+  );
+}
+
+.ui-list:is(.ui-picker, .ui-combo) .ui-dropdown-option {
+  padding: calc(var(--space-1) * 1.5) var(--float-item-px);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
+}
+
+.ui-list:is(.ui-picker, .ui-combo) .ui-dropdown-option--rich {
+  padding-block: var(--control-pad-sm);
+}
+
+.ui-list:is(.ui-picker, .ui-combo) .ui-dropdown-option--rich .ui-dropdown-option-main {
+  gap: var(--space-2);
+}
+
+.ui-list:is(.ui-picker, .ui-combo)
+  .ui-dropdown-option--rich
+  :is(.ui-dropdown-text, .ui-dropdown-option-desc) {
+  margin-block: -0.3em;
+  padding-block: 0.3em;
+  text-box: trim-both cap alphabetic;
+}
+
+.ui-list:is(.ui-picker, .ui-combo)
+  .ui-dropdown-option--rich
+  :is(.ui-dropdown-icon, .ui-dropdown-check, .ui-picker-box) {
+  margin-block: calc((1cap - 1rem) / 2);
 }
 
 .ui-picker-head {
   flex-shrink: 0;
-  padding-bottom: var(--space-1);
-}
-
-.ui-picker-head .ui-control {
-  --ctl-pad-icon: var(--space-3);
+  padding: calc(var(--space-1) / 2) calc(var(--space-1) / 2) var(--float-pad);
 }
 
 .ui-picker-head .ui-textbox {
-  border-radius: var(--float-item-r);
+  border-radius: calc(var(--float-item-r) - var(--space-1) / 2);
   outline-offset: calc(var(--focus-ring-width) * -1);
 }
 
@@ -39,9 +84,9 @@
 
 .ui-picker-foot {
   flex-shrink: 0;
-  margin-top: var(--space-1);
-  padding-top: var(--space-1);
-  border-top: 1px solid var(--border-default);
+  margin-top: var(--float-pad);
+  padding-top: var(--float-pad);
+  border-top: var(--hairline) solid var(--rule);
 }
 
 .ui-picker-box {

@@ -115,10 +115,10 @@
   {...rest}
   {onkeydown}
   {style}
+  data-material="regular"
   class="ui-popover ui-grow{sameWidth ? ' ui-popover--match' : ''}{docked
     ? ' ui-popover--docked'
     : ''}{className ? ` ${className}` : ''}"
-  data-material="regular"
   {@attach floatMotion(() => open, {
     kind: list ? 'menu' : 'popover',
     trigger: () => popover.triggerEl,

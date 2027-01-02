@@ -190,6 +190,16 @@
         {/each}
       </ItemGroup>
     </State>
+    <State label="Cards, small" align="fill">
+      <ItemGroup name="Corner Shop" icon={Sprout} {details} status={failing} {actions} size="sm">
+        {#each items.slice(0, 2) as item (item.name)}<ItemCard {...item} />{/each}
+      </ItemGroup>
+    </State>
+    <State label="Empty" align="fill">
+      <ItemGroup name="Corner Shop" icon={Sprout} details={['ines', 'Nothing yet']} {actions}>
+        {#each [] as typeof items as item (item.name)}<ItemCard {...item} />{/each}
+      </ItemGroup>
+    </State>
     <State label="Closed" align="fill">
       <ItemGroup
         name="Corner Shop"

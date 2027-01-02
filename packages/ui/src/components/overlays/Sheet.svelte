@@ -68,7 +68,6 @@
     class="sheet ui-layer ui-grow sheet--{size} sheet--{side} {className}"
     class:sheet--closing={!open}
     class:sheet--docked={docked}
-    data-material="thick"
     aria-labelledby={title ? `${uid}-title` : undefined}
     aria-describedby={description ? `${uid}-desc` : undefined}
     onclick={(e) => {
@@ -127,21 +126,29 @@
 
 <style>
   .sheet {
-    --sheet-pad: var(--space-6);
+    --sheet-pad: var(--space-5);
     --sheet-edge: var(--space-2);
     --sheet-r: calc(var(--radius-sheet) * var(--corner-scale));
+    --layer-scrim: color-mix(in oklab, var(--scrim) 55%, transparent);
     position: fixed;
     inset: var(--sheet-edge) var(--sheet-edge) var(--sheet-edge) auto;
-    width: min(calc(100vw - var(--sheet-edge) * 2), 30rem);
+    width: min(calc(100vw - var(--sheet-edge) * 2), 28rem);
     height: auto;
     max-width: none;
     max-height: none;
     margin: 0;
     padding: 0;
+    border: none;
     border-radius: var(--sheet-r);
     corner-shape: var(--corner);
+    background: var(--bg-raised);
+    color: var(--text-default);
     box-shadow: var(--shadow-overlay);
     overflow: hidden;
+  }
+  :global(:root.dark) .sheet,
+  :global([data-scheme='dark']) .sheet {
+    --layer-scrim: color-mix(in oklab, var(--scrim) 75%, transparent);
   }
   .sheet:not([open], [data-open]) {
     display: none;
@@ -150,10 +157,6 @@
     translate: 0 0 !important;
     user-select: none;
     -webkit-user-select: none;
-  }
-  .sheet[data-over] {
-    background-color: var(--bg-raised);
-    backdrop-filter: none;
   }
   .sheet--sm {
     width: min(calc(100vw - var(--sheet-edge) * 2), 24rem);
@@ -176,13 +179,11 @@
   }
   @media (width < 48rem) {
     .sheet {
-      --sheet-pad: var(--inset-sheet);
       inset: auto 0 var(--vv-bottom, 0px);
       width: auto;
       max-width: none;
       max-height: calc(var(--vv-height, 100dvh) - var(--space-12));
       margin: 0;
-      border-bottom: 0;
       border-radius: var(--sheet-r) var(--sheet-r) 0 0;
     }
     .panel {
@@ -212,13 +213,11 @@
   }
   .head {
     position: relative;
-    display: flex;
-    flex-direction: column;
     flex-shrink: 0;
-    gap: var(--gap-hint);
-    padding: var(--sheet-pad) var(--sheet-pad) 0;
+    padding: var(--space-2) var(--space-2) var(--space-4) var(--sheet-pad);
   }
   .sheet--docked .head {
+    padding-top: var(--space-4);
     touch-action: none;
   }
   .grip {
@@ -232,9 +231,10 @@
   }
   .title-row {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: var(--gap-row);
     min-width: 0;
+    min-height: var(--control-md);
   }
   .custom {
     flex: 1;
@@ -244,19 +244,20 @@
     flex: 1;
     min-width: 0;
     margin: 0;
-    font-size: var(--text-title-2);
-    line-height: var(--lh-title-2);
+    font-size: var(--text-title-3);
+    line-height: var(--lh-title-3);
     font-weight: var(--weight-semibold);
-    letter-spacing: var(--track-title-2);
-    color: inherit;
+    letter-spacing: var(--track-title);
+    color: var(--text-default);
     overflow-wrap: anywhere;
-    text-wrap: balance;
+    text-box: trim-both cap alphabetic;
   }
   .desc {
-    margin: 0;
+    margin: calc(var(--space-1) * 1.5) 0 0;
+    padding-right: var(--space-3);
     font-size: var(--text-callout);
-    line-height: var(--lh-callout);
-    color: var(--material-text-muted);
+    line-height: var(--lh-body);
+    color: var(--text-muted);
     overflow-wrap: anywhere;
     text-wrap: pretty;
   }
@@ -267,12 +268,12 @@
     flex-shrink: 0;
     width: var(--control-md);
     height: var(--control-md);
-    margin: calc(var(--space-1) * -0.5) calc(var(--space-2) * -1) calc(var(--space-1) * -0.5) auto;
+    margin-left: auto;
     border: none;
-    border-radius: var(--radius-control);
-    corner-shape: var(--corner-capsule);
+    border-radius: calc((var(--radius-sheet) - var(--space-2)) * var(--corner-scale));
+    corner-shape: var(--corner);
     background: transparent;
-    color: var(--material-text-muted);
+    color: var(--text-muted);
     cursor: pointer;
     transition:
       background-color var(--fade-color) var(--curve-out),
@@ -282,7 +283,7 @@
   @media (hover: hover) and (pointer: fine) {
     .close:hover {
       background: color-mix(in oklab, var(--ink) calc(var(--wash-hover) * 100%), transparent);
-      color: inherit;
+      color: var(--text-default);
     }
   }
   .close:active {
@@ -296,12 +297,9 @@
   .body {
     flex: 1 1 auto;
     min-height: 0;
-    padding: var(--gap-field) var(--sheet-pad) var(--sheet-pad);
+    padding: var(--space-1) var(--sheet-pad) var(--space-6);
     overflow-y: auto;
     overscroll-behavior: contain;
-  }
-  .body:has(+ .foot) {
-    padding-bottom: var(--gap-group);
   }
   .foot {
     display: flex;
@@ -310,7 +308,8 @@
     align-items: center;
     justify-content: flex-end;
     gap: var(--gap-related);
-    padding: 0 var(--sheet-pad) var(--sheet-pad);
+    padding: var(--space-3) var(--sheet-pad);
+    box-shadow: inset 0 1px 0 var(--border-default);
   }
   @media (width < 48rem) {
     .foot > :global(:is(button, a)) {
