@@ -45,15 +45,15 @@ const TONES: Record<ChartTone, string> = {
 };
 
 export const SERIES_COLORS = [
-  'light-dark(#1f6fd0, #3e8dec)',
-  'light-dark(#c95a10, #e0702a)',
-  'light-dark(#0f8a78, #12a890)',
-  'light-dark(#8a5ad8, #9d7bea)',
-  'light-dark(#b07d00, #c98f1a)',
-  'light-dark(#c93d78, #e05590)'
+  'var(--blue-7)',
+  'var(--neutral-10)',
+  'var(--hue-pink)',
+  'var(--blue-10)',
+  'var(--hue-slate)',
+  'var(--neutral-7)'
 ] as const;
 
-export const OTHER_COLOR = 'light-dark(#504647, #b8abab)';
+export const OTHER_COLOR = 'var(--neutral-9)';
 
 export function seriesColor(series: ChartSeries, index = 0): string {
   if (series.color) return series.color;

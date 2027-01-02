@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
-import { everyMode, expectNoOverflow, gotoDocs, test } from '../e2e/helpers';
+import { bothWidths, everyMode, expectNoOverflow, gotoDocs, test } from '../e2e/helpers';
 
 const EDGE = 12;
 const at = '/components/metrics/metric-panel';
@@ -243,9 +243,9 @@ test('a chart in a group says it zoomed once, and so does the group', async ({ p
     await page.mouse.move(b.x, b.y, { steps: 4 });
     await page.mouse.up();
   };
-  await drag(demo.locator('.hit').first());
+  await drag(demo.locator('.hit[role="slider"]').first());
   await expect(demo.getByText('1 zoom, 1 from Memory')).toBeVisible();
-  await drag(demo.locator('.hit').last());
+  await drag(demo.locator('.hit[role="slider"]').last());
   await expect(demo.getByText('2 zooms, 1 from Memory')).toBeVisible();
 });
 
@@ -673,7 +673,7 @@ test('shares are parts of a hundred in the table and the top list', async ({ pag
   await board(page).getByRole('button', { name: 'Open Requests' }).click();
   const sheet = page.getByRole('dialog', { name: 'Requests' });
   await sheet.getByRole('button', { name: 'Share of total' }).click();
-  await expect(sheet.getByRole('columnheader', { name: 'Average' })).toBeVisible();
+  await expect(sheet.getByRole('columnheader', { name: 'Avg', exact: true })).toBeVisible();
   const added = async (cells: Locator) =>
     (await cells.allTextContents()).reduce((sum, text) => sum + parseFloat(text), 0);
   const averages = await added(sheet.locator('td.num--avg'));
@@ -834,4 +834,268 @@ test.describe('by touch', () => {
     await hand.tap(spot);
     await expect(when).not.toHaveText(before!);
   });
+});
+
+const look = (target: Locator, props: readonly string[]) =>
+  target.first().evaluate((node, names) => {
+    const style = getComputedStyle(node);
+    return Object.fromEntries(names.map((name) => [name, style.getPropertyValue(name)]));
+  }, props);
+const TYPE = ['font-family', 'font-size', 'font-weight'] as const;
+const RING = /^rgb\(\d+, \d+, \d+\) 0px 0px 0px 1px, rgba\(0, 0, 0, 0\.04\) 0px 1px 2px 0px$/;
+const surfaceOf = (page: Page) =>
+  page.evaluate(() => {
+    const probe = document.body.appendChild(document.createElement('div'));
+    probe.style.background = 'var(--bg-surface)';
+    const color = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return color;
+  });
+
+test("a metric panel is drawn in main's type on main's card", bothWidths, async ({ page }) => {
+  await gotoDocs(page, at);
+  const panel = state(page, 'Headline, limit and finding').locator('.panel');
+  const card = await look(panel.locator('> section'), ['background-color', 'box-shadow']);
+  expect(card['background-color']).toBe(await surfaceOf(page));
+  expect(card['box-shadow']).toMatch(RING);
+  expect(await look(panel.locator('.head'), ['padding'])).toEqual({ padding: '16px 16px 0px' });
+  expect(await look(panel.locator('.body'), ['padding'])).toEqual({
+    padding: '12px 16px 16px'
+  });
+  expect(await look(panel.locator('.title'), TYPE)).toMatchObject({
+    'font-family': expect.stringMatching(/^Allo\b/),
+    'font-size': '15px'
+  });
+  expect(await look(panel.locator('.headline'), TYPE)).toMatchObject({
+    'font-family': expect.stringMatching(/^Allo\b/),
+    'font-size': '13px',
+    'font-weight': '550'
+  });
+  expect(await look(panel.locator('.stack'), ['row-gap'])).toEqual({ 'row-gap': '12px' });
+  expect(await look(panel.locator('.view'), ['min-height'])).toEqual({ 'min-height': '168px' });
+  const figure = state(page, 'Figure, note and no table').locator('.panel');
+  expect(
+    await look(figure.locator('.amount'), [...TYPE, 'line-height', 'letter-spacing'])
+  ).toMatchObject({
+    'font-size': '20px',
+    'font-weight': '650',
+    'line-height': '26px',
+    'letter-spacing': '-0.24px'
+  });
+  expect(await look(figure.locator('.note'), [...TYPE, 'line-height'])).toMatchObject({
+    'font-size': '12px',
+    'font-weight': '450',
+    'line-height': '16px'
+  });
+});
+
+test("a series table has main's rows, type and hover", bothWidths, async ({ page }) => {
+  await gotoDocs(page, '/components/metrics/series-table');
+  const table = state(page, 'Sortable').locator('table');
+  const row = table.locator('tbody tr').first();
+  expect((await row.boundingBox())!.height).toBe(24);
+  expect((await table.locator('thead tr').boundingBox())!.height).toBe(20);
+  expect(
+    await look(row.locator('td.num--value'), [...TYPE, 'padding', 'border-top-width', 'color'])
+  ).toEqual({
+    'font-family': expect.stringMatching(/^Allo\b/),
+    'font-size': '12px',
+    'font-weight': '550',
+    padding: '0px 8px',
+    'border-top-width': '0px',
+    color: (await look(row.locator('.text'), ['color'])).color
+  });
+  expect(
+    await look(row.locator('th.name'), [...TYPE, 'padding', 'border-top-width'])
+  ).toMatchObject({
+    'font-size': '12px',
+    'font-weight': '450',
+    padding: '0px 0px 0px 8px',
+    'border-top-width': '0px'
+  });
+  expect(await look(table.locator('thead th.num--value'), [...TYPE, 'color'])).toMatchObject({
+    'font-size': '12px',
+    'font-weight': '450',
+    color: (await look(table.locator('thead th.name'), ['color'])).color
+  });
+  expect(await look(row.locator('.swatch'), ['border-top-width', 'height', 'width'])).toEqual({
+    'border-top-width': '0px',
+    height: '2px',
+    width: '12px'
+  });
+  expect((await look(row.locator('.swatch'), ['background-color']))['background-color']).not.toBe(
+    'rgba(0, 0, 0, 0)'
+  );
+  await page.mouse.move(0, 0);
+  const ground = () => look(row.locator('th.name'), ['background-color']);
+  const clear = (await ground())['background-color'];
+  await row.locator('td.num--value').hover();
+  await expect.poll(async () => (await ground())['background-color']).not.toBe(clear);
+  expect(await look(row.locator('th.name'), ['border-top-left-radius'])).not.toEqual({
+    'border-top-left-radius': '0px'
+  });
+});
+
+test("a top list has main's value column, rule and bars", bothWidths, async ({ page }) => {
+  await gotoDocs(page, '/components/metrics/top-list');
+  const list = state(page, 'Zero and missing').locator('ol');
+  const item = list.locator('li').first();
+  expect(await look(list, TYPE)).toMatchObject({
+    'font-family': expect.stringMatching(/^Allo\b/),
+    'font-size': '13px',
+    'font-weight': '450'
+  });
+  expect(await look(item, ['padding', 'display'])).toEqual({ padding: '2px 0px', display: 'grid' });
+  expect(await look(item.locator('.value'), [...TYPE, 'text-align'])).toMatchObject({
+    'font-size': '13px',
+    'font-weight': '550',
+    'text-align': 'right'
+  });
+  expect(await look(item.locator('.track'), ['height'])).toEqual({ height: '28px' });
+  expect(await look(item.locator('.rule'), ['width'])).toEqual({ width: '1px' });
+  expect(await look(item.locator('.name'), [...TYPE, 'padding'])).toMatchObject({
+    'font-weight': '450',
+    padding: '0px 8px'
+  });
+  const bar = await look(item.locator('.fill'), ['background-color', 'clip-path', 'height']);
+  expect(bar['background-color']).toMatch(/\/ 0\.28\)$/);
+  expect(bar['clip-path']).toBe('none');
+  expect(bar.height).toBe('28px');
+  const [value, rule, track] = await Promise.all(
+    ['.value', '.rule', '.track'].map(async (name) => (await item.locator(name).boundingBox())!)
+  );
+  expect(value.x + value.width).toBeLessThan(rule.x);
+  expect(rule.x).toBeLessThan(track.x);
+});
+
+test("a capacity list has main's bars with the name inside", bothWidths, async ({ page }) => {
+  await gotoDocs(page, '/components/metrics/capacity-list');
+  const list = state(page, 'Volumes').locator('ul');
+  const item = list.locator('li').nth(1);
+  expect(await look(list, TYPE)).toMatchObject({
+    'font-family': expect.stringMatching(/^Allo\b/),
+    'font-size': '13px',
+    'font-weight': '450'
+  });
+  expect(await look(item.locator('.track'), ['height', 'background-color'])).toEqual({
+    height: '28px',
+    'background-color': expect.stringMatching(/\/ 0\.09\)$/)
+  });
+  expect(
+    await item.locator('.fill').evaluate((el) => getComputedStyle(el, '::before').backgroundColor)
+  ).toMatch(/\/ 0\.28\)$/);
+  expect(await look(item.locator('.track'), ['padding'])).toEqual({ padding: '0px 8px' });
+  expect(await look(item.locator('.name'), [...TYPE, 'padding'])).toMatchObject({
+    'font-size': '13px',
+    'font-weight': '450',
+    padding: '0px'
+  });
+  expect(await look(item.locator('.detail'), TYPE)).toMatchObject({ 'font-size': '12px' });
+  expect(await look(item.locator('.value'), TYPE)).toMatchObject({
+    'font-size': '13px',
+    'font-weight': '550'
+  });
+  await expect(item.locator('.amount')).toHaveText('16.7 GB of 20.0 GB · 83%');
+  const [track, name] = await Promise.all(
+    ['.track', '.name'].map(async (part) => (await item.locator(part).boundingBox())!)
+  );
+  expect(name.y).toBeGreaterThan(track.y);
+  expect(name.y + name.height).toBeLessThan(track.y + track.height);
+  expect(await list.locator('li').first().locator('.tick').count()).toBe(2);
+});
+
+test("a stat and its change are in main's figure and badge type", bothWidths, async ({ page }) => {
+  await gotoDocs(page, '/components/metrics/stat');
+  const stat = state(page, 'With a change').locator('.stat');
+  expect(await look(stat.locator('.label'), [...TYPE, 'line-height'])).toMatchObject({
+    'font-family': expect.stringMatching(/^Allo\b/),
+    'font-size': '13px',
+    'font-weight': '450',
+    'line-height': '18px'
+  });
+  expect(await look(stat.locator('.value'), [...TYPE, 'line-height'])).toMatchObject({
+    'font-size': '20px',
+    'font-weight': '650',
+    'line-height': '26px'
+  });
+  expect(
+    await look(stat.locator('.delta'), [...TYPE, 'height', 'padding', 'background-color', 'color'])
+  ).toMatchObject({
+    'font-size': '12px',
+    'font-weight': '550',
+    height: '20px',
+    padding: '0px 6px',
+    'background-color': 'rgb(186, 248, 220)'
+  });
+  await gotoDocs(page, '/components/metrics/delta-chip');
+  const worse = state(page, 'Worse').locator('.delta');
+  expect(await look(worse, ['background-color', 'font-size'])).toEqual({
+    'background-color': 'rgb(246, 227, 226)',
+    'font-size': '12px'
+  });
+  const small = state(page, 'Small').locator('.delta');
+  expect(await look(small, ['background-color', 'height', 'font-size'])).toEqual({
+    'background-color': 'rgba(0, 0, 0, 0)',
+    height: '16px',
+    'font-size': '12px'
+  });
+});
+
+test('a panel description is an info icon with a tooltip, not a line under the title', async ({
+  page
+}) => {
+  await gotoDocs(page, '/components/metrics/metric-panel');
+  const panel = state(page, 'Headline, limit and finding').locator('.panel');
+  await expect(panel.getByText('Limit is 512 MB', { exact: true })).toHaveCount(0);
+  await expect(panel.locator('.desc')).toHaveCount(0);
+  const info = panel.getByRole('img', { name: 'Limit is 512 MB' });
+  await expect(info).toBeVisible();
+  expect(await look(info, ['width', 'height'])).toEqual({ width: '20px', height: '20px' });
+  expect(await info.locator('svg').evaluate((el) => el.getBoundingClientRect().width)).toBe(14);
+  const [icon, title, plot] = await panel.evaluate((el) => {
+    const range = document.createRange();
+    range.selectNodeContents(el.querySelector('.title')!);
+    return [
+      el.querySelector('[aria-label="Limit is 512 MB"]')!,
+      range,
+      el.querySelector('.plot')!
+    ].map((part) => {
+      const at = part.getBoundingClientRect();
+      return { left: at.left, top: at.top, bottom: at.bottom };
+    });
+  });
+  expect(icon.top).toBeGreaterThanOrEqual(title.top);
+  expect(icon.bottom).toBeLessThanOrEqual(plot.top);
+  expect(await info.evaluate((el) => el.closest('.title, .desc, p'))).toBeNull();
+  await info.hover();
+  await expect(page.getByRole('tooltip').filter({ hasText: 'Limit is 512 MB' })).toBeVisible();
+});
+
+test('a series table says Now, Avg and Filter series, with findings in a column', async ({
+  page
+}) => {
+  await gotoDocs(page, '/components/metrics/series-table');
+  const table = state(page, 'Wide, with a finding').locator('table').first();
+  await expect(table.getByRole('columnheader', { name: 'Now', exact: true })).toBeVisible();
+  await expect(table.getByRole('columnheader', { name: 'Avg', exact: true })).toBeVisible();
+  await expect(table.getByRole('columnheader', { name: 'Latest' })).toHaveCount(0);
+  await expect(table.getByRole('columnheader', { name: 'Average' })).toHaveCount(0);
+  const findings = table.getByRole('columnheader', { name: 'Findings', exact: true });
+  await expect(findings).toBeVisible();
+  const cell = table.locator('td.finding--beside').filter({ hasText: /\S/ }).first();
+  await expect(cell).toBeVisible();
+  await expect(cell).toHaveText('Growing for 40 minutes');
+  const [head, text] = [(await findings.boundingBox())!, (await cell.boundingBox())!];
+  expect(Math.abs(head.x - text.x)).toBeLessThanOrEqual(1);
+  await expect(table.locator('.finding--under').first()).toBeHidden();
+  const narrow = page
+    .locator('figure')
+    .filter({ has: page.locator('figcaption', { hasText: /^\s*With a finding\s*$/ }) })
+    .locator('table')
+    .first();
+  await expect(narrow.locator('.finding--under').first()).toBeVisible();
+  await expect(narrow.locator('td.finding--beside').first()).toBeHidden();
+  const filter = state(page, 'More than six').getByPlaceholder('Filter series');
+  await expect(filter).toBeVisible();
+  await expect(filter).toHaveAttribute('placeholder', 'Filter series');
 });

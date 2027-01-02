@@ -51,7 +51,7 @@
 
   const COVERING: Keyframe = { transform: 'none', clipPath: 'inset(0px 0px 0px 0px round 0px)' };
 
-  const host = hostLogs(() => framed && toolbar);
+  const host = hostLogs(() => false);
 
   let full = $state(untrack(() => expanded));
   let wanted = untrack(() => expanded);
@@ -203,7 +203,6 @@
   class:surface--full={full}
   style:height={full ? undefined : height}
   style:max-height={full ? undefined : maxHeight}
-  style:--log-bar={toolbar && framed ? `${host.bar}px` : '0px'}
   {style}
 >
   {#if toolbar}
@@ -229,7 +228,8 @@
 <style>
   .surface {
     --log-r: 0px;
-    --log-inset: var(--space-3);
+    --log-bar: 0px;
+    --log-inset: var(--space-2);
     position: relative;
     display: flex;
     flex-direction: column;
@@ -294,11 +294,11 @@
     max-width: calc(100% - var(--space-12));
     margin-inline: auto;
     padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
-    --radius-control-sm: max(var(--radius-floor), var(--radius-control-lg) - var(--space-1));
-    border-radius: var(--radius-control-lg);
+    --radius-control-sm: calc(var(--radius-pill) - var(--space-1));
+    border-radius: var(--radius-pill);
     corner-shape: var(--corner-capsule);
     background: var(--bg-surface);
-    box-shadow: var(--shadow-floating);
+    box-shadow: var(--shadow-raised);
     color: var(--text-default);
     font-size: var(--text-footnote);
     font-weight: var(--weight-medium);

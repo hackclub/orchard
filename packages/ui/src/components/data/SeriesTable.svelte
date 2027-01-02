@@ -13,8 +13,8 @@
     rows,
     format,
     label,
-    valueLabel = 'Latest',
-    avgLabel = 'Average',
+    valueLabel = 'Now',
+    avgLabel = 'Avg',
     shares = false,
     sortable = false,
     hideable = true,
@@ -54,6 +54,7 @@
     { by: 'value', name: valueLabel },
     ...(shares ? [{ by: 'share' as const, name: 'Share' }] : [])
   ]);
+  const findings = $derived(rows.some((row) => !!row.finding));
   const long = $derived(
     rows.some((row) => columns.some(({ by }) => by !== 'label' && cellOf(row, by).length > 9))
   );
@@ -129,14 +130,14 @@
   </th>
 {/snippet}
 
-<div class="series {className}" class:series--long={long}>
+<div class="series {className}" class:series--long={long} class:series--findings={findings}>
   {#if filters}
     <div in:appear out:vanish>
       <Input
         size="sm"
         icon={Search}
-        label="Search series"
-        placeholder="Search"
+        label="Filter series"
+        placeholder="Filter series"
         bind:value={query}
         bind:element={search}
       />
@@ -147,6 +148,7 @@
       <thead>
         <tr>
           {@render head('label', 'Series')}
+          {#if findings}<th scope="col" class="finding finding--beside">Findings</th>{/if}
           {#each columns as column (column.by)}{@render head(column.by, column.name)}{/each}
         </tr>
       </thead>
@@ -155,6 +157,7 @@
           {#each shown as row (row.id)}
             <tr
               class="row"
+              class:row--on={front === row.id}
               class:row--dim={front !== null && front !== row.id}
               class:row--away={away(row.id)}
               data-series={row.id}
@@ -203,11 +206,18 @@
                   {/if}
                 </span>
                 {#if row.finding}
-                  <span class="finding"
+                  <span class="finding finding--under"
                     ><Icon icon={TriangleAlert} text="micro" />{row.finding}</span
                   >
                 {/if}
               </th>
+              {#if findings}
+                <td
+                  class="finding finding--beside"
+                  {@attach row.finding ? tip(() => row.finding ?? '') : undefined}
+                  >{row.finding ?? ''}</td
+                >
+              {/if}
               {#each columns as column (column.by)}
                 <td class="num num--{column.by}">{cellOf(row, column.by)}</td>
               {/each}
@@ -246,9 +256,11 @@
   }
   .grid-table {
     position: relative;
-    width: 100%;
-    border-collapse: collapse;
-    color: var(--text-muted);
+    width: calc(100% + var(--space-2) * 2);
+    margin-inline: calc(var(--space-2) * -1);
+    border-collapse: separate;
+    border-spacing: 0;
+    color: var(--text-faint);
     font-size: var(--text-caption);
     font-variant-numeric: tabular-nums;
     line-height: var(--lh-caption);
@@ -259,13 +271,36 @@
   }
   th,
   td {
-    padding: var(--space-1) 0 var(--space-1) var(--space-4);
-    border-top: 1px solid var(--border-default);
-    line-height: var(--lh-title-3);
+    padding: 0 0 0 var(--space-2);
+    line-height: 1.5rem;
     vertical-align: top;
   }
   thead th {
-    border-top: 0;
+    line-height: 1.25rem;
+  }
+  :is(th, td):last-child {
+    padding-right: var(--space-2);
+  }
+  .row > * {
+    transition: background-color var(--fade-color) var(--curve-out);
+  }
+  .row > :first-child {
+    border-start-start-radius: calc(var(--radius-row) * var(--corner-scale));
+    border-end-start-radius: calc(var(--radius-row) * var(--corner-scale));
+    corner-shape: var(--corner);
+  }
+  .row > :last-child {
+    border-start-end-radius: calc(var(--radius-row) * var(--corner-scale));
+    border-end-end-radius: calc(var(--radius-row) * var(--corner-scale));
+    corner-shape: var(--corner);
+  }
+  .row--on > * {
+    background: var(--bg-hover);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .row:hover > * {
+      background: var(--bg-hover);
+    }
   }
   .row .swatch {
     transition: opacity var(--fade-color) var(--curve-out);
@@ -285,11 +320,11 @@
     align-items: center;
     gap: 0.125rem;
     max-width: 100%;
-    height: 1.5rem;
+    height: 1.25rem;
     padding: 0;
     border: 0;
-    border-radius: var(--radius-row);
-    corner-shape: var(--corner-capsule);
+    border-radius: calc(var(--radius-row) * var(--corner-scale));
+    corner-shape: var(--corner);
     background: none;
     color: inherit;
     font: inherit;
@@ -337,7 +372,6 @@
   .name {
     width: 100%;
     max-width: 0;
-    padding-left: 0;
     text-align: left;
   }
   .row:global([data-leaving]) .name {
@@ -352,8 +386,8 @@
     margin-left: -0.375rem;
     padding: 0 0.375rem;
     border: 0;
-    border-radius: var(--radius-row);
-    corner-shape: var(--corner-capsule);
+    border-radius: calc(var(--radius-row) * var(--corner-scale));
+    corner-shape: var(--corner);
     background: none;
     color: var(--text-default);
     font: inherit;
@@ -381,22 +415,51 @@
     background: var(--series);
   }
   .swatch--dashed {
-    background: repeating-linear-gradient(90deg, var(--series) 0 4px, transparent 4px 6px);
+    background: repeating-linear-gradient(to right, var(--series) 0 3px, transparent 3px 5px);
   }
   .finding {
-    display: flex;
-    align-items: center;
-    gap: var(--gap-hint);
-    padding-left: calc(0.75rem + var(--gap-control));
-    line-height: var(--lh-caption);
     color: var(--status-warning);
   }
+  .finding--under {
+    display: none;
+    align-items: center;
+    gap: var(--gap-hint);
+    padding: 0 0 var(--space-1) calc(0.75rem + var(--gap-control));
+    line-height: var(--lh-caption);
+  }
+  .finding--beside {
+    width: 60%;
+    max-width: 0;
+    padding-left: var(--space-2);
+    overflow: hidden;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  th.finding--beside {
+    color: inherit;
+    font-weight: inherit;
+  }
+  .series--findings .name {
+    width: 40%;
+  }
+  @container series (width < 32rem) {
+    .finding--under {
+      display: flex;
+    }
+    .finding--beside {
+      display: none;
+    }
+    .series--findings .name {
+      width: 100%;
+    }
+  }
   .num {
-    min-width: 4rem;
+    min-width: 5.25rem;
     text-align: right;
     white-space: nowrap;
   }
-  .num--value {
+  td.num--value {
     color: var(--text-default);
     font-weight: var(--weight-medium);
   }
@@ -416,7 +479,6 @@
     }
     .num {
       min-width: 0;
-      padding-left: var(--space-3);
     }
   }
   @container series (width < 24rem) {

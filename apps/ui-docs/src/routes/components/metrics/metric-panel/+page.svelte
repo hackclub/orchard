@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Button, MetricPanel } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
-  import { bytes, HOUR_AGO, NOW, wave } from '../samples';
+  import { bytes, HOUR_AGO, LONG_NAME, NOW, wave } from '../samples';
 
   const props = [
     { name: 'title', type: 'string', description: 'What is measured.' },
@@ -305,6 +305,52 @@
           <Button size="sm" disabled={running.length === 3} onclick={add}>Add a pod</Button>
         </div>
       </div>
+    </State>
+    <State align="fill" label="Long names">
+      <MetricPanel
+        title="Memory used by every checkout worker in storefront-production-eu-west-1"
+        description="Limit is 512 MB for each worker"
+        series={memory.map((item, i) => ({ ...item, label: `${LONG_NAME}-${i}` }))}
+        {...range}
+        format={bytes}
+        headline={{ value: '412 MB of 512 MB', tone: 'warning' }}
+      />
+    </State>
+    <State align="fill" label="Figure, note and no table">
+      <MetricPanel
+        title="Requests"
+        series={requests}
+        {...range}
+        format={count}
+        aggregate="sum"
+        table={false}
+        explore={false}
+        exports={[]}
+        modes={['lines']}
+      >
+        {#snippet note()}Counted at the load balancer{/snippet}
+      </MetricPanel>
+    </State>
+    <State align="fill" label="Loading">
+      <MetricPanel
+        title="Memory"
+        series={[]}
+        {...range}
+        format={bytes}
+        aggregate="avg"
+        seriesCount={2}
+        status="loading"
+      />
+    </State>
+    <State align="fill" label="Failed">
+      <MetricPanel
+        title="Memory"
+        series={[]}
+        {...range}
+        format={bytes}
+        seriesCount={2}
+        status="error"
+      />
     </State>
     <State align="fill" label="Zero is data">
       <MetricPanel title="Error rate" series={zeros} {...range} format={percent} zeroIsData />

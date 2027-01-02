@@ -40,21 +40,24 @@
       in:arriveRow
       out:departRow
     >
-      {#if item.value !== null}
-        <span
-          class="fill"
-          data-bar
-          aria-hidden="true"
-          style:--share="{Math.max(0, item.value / peak) * 100}%"
-          style:--bar={item.color ?? 'var(--neutral-8)'}
-        ></span>
-      {/if}
-      <span class="name" data-allow-clip {@attach tip(() => item.label)}
-        >{item.label}{#if calm.gone(item.id)}<span class="gone">, removed</span>{/if}</span
-      >
       <span class="value" class:value--none={item.value === null}
         >{item.value === null ? '–' : format(item.value)}</span
       >
+      <span class="rule" aria-hidden="true"></span>
+      <span class="track">
+        {#if item.value !== null}
+          <span
+            class="fill"
+            data-bar
+            aria-hidden="true"
+            style:--share="{Math.max(0, item.value / peak) * 100}%"
+            style:--bar={item.color ?? 'var(--neutral-8)'}
+          ></span>
+        {/if}
+        <span class="name" data-allow-clip {@attach tip(() => item.label)}
+          >{item.label}{#if calm.gone(item.id)}<span class="gone">, removed</span>{/if}</span
+        >
+      </span>
     </li>
   {/each}
 </ol>
@@ -62,9 +65,9 @@
 <style>
   .top {
     position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
+    display: grid;
+    grid-template-columns: max-content 1px minmax(0, 1fr);
+    column-gap: var(--space-3);
     width: 100%;
     min-width: 0;
     margin: 0;
@@ -85,14 +88,16 @@
     }
   }
   .item {
-    position: relative;
-    isolation: isolate;
-    display: flex;
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
     align-items: center;
-    gap: var(--gap-row);
     min-width: 0;
-    height: 2rem;
-    padding-inline: var(--space-2);
+    padding-block: 0.125rem;
+  }
+  .rule {
+    align-self: stretch;
+    background: var(--rule);
   }
   .value,
   .name {
@@ -113,24 +118,33 @@
     opacity: var(--dim);
   }
   .value {
-    flex-shrink: 0;
+    min-width: 2ch;
     color: var(--text-default);
+    font-weight: var(--weight-medium);
     text-align: right;
     white-space: nowrap;
   }
   .value--none {
     color: var(--text-muted);
   }
+  .track {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 1.75rem;
+    min-width: 0;
+  }
   .fill {
     position: absolute;
-    inset: 0;
-    z-index: -1;
-    clip-path: inset(0 calc(100% - max(4px, var(--share))) 0 0 round var(--radius-row));
+    inset: 0 auto 0 0;
+    width: max(2px, var(--share));
+    border-radius: calc(var(--radius-row) * var(--corner-scale));
+    corner-shape: var(--corner);
     background: color-mix(in oklab, var(--bar) 28%, transparent);
     transition:
       background-color var(--fade-color) var(--curve-out),
       opacity var(--fade-color) var(--curve-out),
-      clip-path calc(var(--spring-glide-duration) * var(--motion-move)) var(--spring-glide);
+      width calc(var(--spring-glide-duration) * var(--motion-move)) var(--spring-glide);
   }
   .item--on .fill {
     background: color-mix(in oklab, var(--bar) 45%, transparent);
@@ -139,9 +153,10 @@
     color: var(--text-muted);
   }
   .name {
-    flex: 1;
+    position: relative;
     min-width: 0;
     overflow-x: clip;
+    padding-inline: var(--space-2);
     color: var(--text-default);
     text-overflow: ellipsis;
     white-space: nowrap;

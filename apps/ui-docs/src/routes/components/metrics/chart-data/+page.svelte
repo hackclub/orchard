@@ -67,6 +67,17 @@
         height={200}
       />
     </State>
+    <State align="fill" label="More rows than it shows">
+      <ChartData
+        series={memory()}
+        from={NOW - HOUR}
+        to={NOW}
+        format={bytes}
+        label="Memory"
+        height={200}
+        most={12}
+      />
+    </State>
   </StateGrid>
   {#snippet good()}
     <ChartData

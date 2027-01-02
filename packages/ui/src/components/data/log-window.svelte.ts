@@ -15,8 +15,8 @@ export class LogWindow {
   top = $state(0);
   head = $state(0);
   inset = $state(0);
-  rowHeight = $state(20);
-  charWidth = $state(7.8);
+  rowHeight = $state(18);
+  charWidth = $state(7.2);
   textLeft = $state(0);
 
   #lines: () => readonly LogLine[];

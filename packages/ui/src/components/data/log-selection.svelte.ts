@@ -27,6 +27,11 @@ export class LogSelection {
   to = $derived(this.#ends?.[1] ?? -1);
   count = $derived(this.#ends ? this.to - this.from + 1 : 0);
 
+  get native() {
+    void this.#ends;
+    return this.#native;
+  }
+
   get lines() {
     return this.count ? this.#lines().slice(this.from, this.to + 1) : [];
   }

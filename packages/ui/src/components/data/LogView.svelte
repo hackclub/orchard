@@ -2,7 +2,6 @@
   import Icon from '../icons/Icon.svelte';
   import { ArrowDown, Copy, Download, ScrollText, TriangleAlert, WrapText } from '@lucide/svelte';
   import { untrack } from 'svelte';
-  import Bone from '../content/Bone.svelte';
   import EmptyState from '../content/EmptyState.svelte';
   import Spinner from '../content/Spinner.svelte';
   import Button from '../forms/Button.svelte';
@@ -90,6 +89,38 @@
   });
   const selection = new LogSelection(() => visible, view);
   let placed = $state(false);
+  let side = $state(0);
+  let pinned = $state(0);
+  let island = $state({ width: 0, height: 0 });
+  let size = $state({ width: 0, height: 0 });
+
+  const GAP = 8;
+  let held = { x: 0, y: 0 };
+  const picking = $derived(visible.length > 0 && selection.count > 0 && !selection.dragging);
+  const spot = $derived.by(() => {
+    const scroller = view.scroller;
+    if (!picking || !root || !scroller || !size.width) return null;
+    void side;
+    const box = root.getBoundingClientRect();
+    const frame = scroller.getBoundingClientRect();
+    const end = frame.top - box.top + view.head + view.offsets[selection.to + 1] - view.top;
+    const range = selection.native ? document.getSelection() : null;
+    const rects = range?.rangeCount ? range.getRangeAt(0).getClientRects() : null;
+    const last = rects?.[rects.length - 1];
+    const line = visible[selection.to];
+    const text = stripAnsi(formatText ? formatText(line.text) : line.text);
+    const right = last
+      ? last.right
+      : frame.left + view.textLeft + text.length * view.charWidth - scroller.scrollLeft;
+    const half = island.width / 2 + GAP;
+    const top = frame.top - box.top + view.inset + GAP;
+    const floor = size.height - GAP - (pinned ? pinned + GAP : 0) - island.height - GAP / 2;
+    held = {
+      x: Math.max(half, Math.min(size.width - half, right - box.left)),
+      y: Math.max(top, Math.min(floor, end + GAP))
+    };
+    return held;
+  });
   $effect(() => {
     if (placed || !view.viewport) return;
     const frame = requestAnimationFrame(() => (placed = true));
@@ -240,6 +271,7 @@
 
   async function scrolled() {
     view.onscroll();
+    side = view.scroller?.scrollLeft ?? 0;
     if (!onloadearlier || asked || loadingEarlier || atStart || view.top > 80) return;
     asked = true;
     try {
@@ -307,8 +339,6 @@
     el?.addEventListener('keydown', keydown);
     return () => el?.removeEventListener('keydown', keydown);
   });
-
-  const LINES = ['46%', '62%', '38%', '55%', '70%', '42%', '58%', '34%'];
 </script>
 
 <div
@@ -317,6 +347,8 @@
   class:log--nowrap={!wrap}
   class:log--dragging={selection.dragging}
   data-log-view
+  bind:clientWidth={size.width}
+  bind:clientHeight={size.height}
 >
   <span class="probe" aria-hidden="true" {@attach view.probe}>0000000000</span>
   {#if visible.length}
@@ -371,6 +403,7 @@
                 {match}
                 selected={index >= selection.from && index <= selection.to}
                 current={line.id === current}
+                levels={facts.levels}
                 times={facts.times}
                 {precise}
                 {formatTime}
@@ -405,21 +438,7 @@
       {:else if error}
         <EmptyState kind="error" title="Couldn't load logs" description={error} {onretry} />
       {:else if loading}
-        <div class="waiting" data-allow-clip>
-          <span class="spoken" role="status">Loading logs</span>
-          {#each LINES as width, i (i)}
-            <div class="bones">
-              <Bone
-                width="4.5rem"
-                height="0.5625rem"
-                radius="var(--radius-pill)"
-                shape="round"
-                class="shrink-0"
-              />
-              <Bone {width} height="0.5625rem" radius="var(--radius-pill)" shape="round" />
-            </div>
-          {/each}
-        </div>
+        <div class="edge" role="status"><Spinner size={16} /> Loading logs</div>
       {:else if empty}
         {@render empty()}
       {:else}
@@ -429,36 +448,46 @@
       {/if}
     </div>
   {/if}
-  <div class="float">
-    {#if visible.length && selection.count && !selection.dragging}
-      <div
-        class="island"
-        data-material="regular"
-        role="toolbar"
-        tabindex="-1"
-        aria-label="Selected lines"
-        transition:pop
-        onmousedown={(event) => event.preventDefault()}
+  {#if picking}
+    <div
+      class="island island--picked"
+      data-overlap-ok
+      style:left="{(spot ?? held).x}px"
+      style:top="{(spot ?? held).y}px"
+      role="toolbar"
+      tabindex="-1"
+      aria-label="Selected lines"
+      bind:offsetWidth={island.width}
+      bind:offsetHeight={island.height}
+      transition:pop
+      onmousedown={(event) => event.preventDefault()}
+    >
+      <span class="picked"
+        >{selection.count.toLocaleString()} {selection.count === 1 ? 'line' : 'lines'}</span
       >
-        <span class="picked"
-          >{selection.count.toLocaleString()} {selection.count === 1 ? 'line' : 'lines'}</span
-        >
-        <CopyButton caption="Copy" text={() => plainText(selection.lines)} />
-        <Button
-          variant="ghost"
-          size="sm"
-          icon={Download}
-          onclick={() =>
-            saveText(plainText(selection.lines), `${filename}-${selection.count}-lines.log`)}
-          >Download</Button
-        >
-      </div>
-    {:else if visible.length && unseen}
-      <div class="island island--single" data-material="regular" transition:pop>
+      <CopyButton caption="Copy" text={() => plainText(selection.lines)} />
+      <Button
+        variant="ghost"
+        size="sm"
+        icon={Download}
+        onclick={() =>
+          saveText(plainText(selection.lines), `${filename}-${selection.count}-lines.log`)}
+        >Download</Button
+      >
+    </div>
+  {/if}
+  <div class="float" bind:offsetHeight={pinned}>
+    {#if visible.length && unseen && !picking}
+      <div class="island island--single" data-overlap-ok transition:pop>
         <Button variant="ghost" size="sm" icon={ArrowDown} onclick={showLatest}>New lines</Button>
       </div>
     {/if}
-    {#if pill}<div class="island island--notice notice" role="status" transition:pop>
+    {#if pill}<div
+        class="island island--notice notice"
+        data-overlap-ok
+        role="status"
+        transition:pop
+      >
         {@render pill()}
       </div>{/if}
   </div>
@@ -466,7 +495,7 @@
 
 <style>
   .log {
-    --log-row: var(--code-line);
+    --log-row: 1.125rem;
     position: relative;
     display: flex;
     flex: 1 1 auto;
@@ -480,7 +509,7 @@
   .probe,
   .rows {
     font-family: var(--font-mono);
-    font-size: var(--code-size);
+    font-size: var(--text-caption);
     font-weight: var(--weight-regular);
     line-height: var(--log-row);
     font-variant-ligatures: none;
@@ -531,7 +560,10 @@
     transition-property: none;
   }
   .head {
-    padding-top: calc(var(--log-bar) + var(--space-2));
+    padding-top: var(--log-bar);
+  }
+  :global(.surface--framed:not(:has(> .toolbar))) .head {
+    padding-top: var(--space-2);
   }
   .body {
     position: relative;
@@ -556,7 +588,7 @@
     justify-content: center;
     gap: var(--gap-related);
     padding: var(--space-2) var(--space-3);
-    color: var(--text-muted);
+    color: var(--console-faint);
     font-size: var(--text-caption);
     line-height: var(--lh-caption);
   }
@@ -573,37 +605,42 @@
     pointer-events: none;
   }
   .island {
-    --island-r: var(--radius-control-lg);
     --island-gap: var(--space-1);
-    --radius-control-sm: calc(var(--island-r) - var(--island-gap));
     position: relative;
     display: flex;
     align-items: center;
-    gap: var(--space-1);
+    gap: 0.125rem;
     padding: var(--island-gap) var(--island-gap) var(--island-gap) var(--space-3);
-    border-radius: var(--island-r);
+    border-radius: var(--radius-pill);
     corner-shape: var(--corner-capsule);
-    box-shadow: var(--shadow-floating);
-    --text-default: var(--material-text);
-    --text-muted: var(--material-text-muted);
+    background: var(--bg-surface);
+    box-shadow: var(--shadow-raised);
+    color: var(--text-default);
+    font-size: var(--text-footnote);
+    white-space: nowrap;
     pointer-events: auto;
+  }
+  .island--picked {
+    position: absolute;
+    z-index: 3;
+    translate: -50% 0;
   }
   .island--single {
     padding-left: var(--island-gap);
+    background: var(--material-glass-bg);
+    backdrop-filter: var(--material-glass-filter);
+    box-shadow: var(--shadow-floating);
   }
   .island--notice {
+    --radius-control-sm: calc(var(--radius-pill) - var(--island-gap));
     max-width: 100%;
     min-height: calc(var(--control-sm) + var(--island-gap) * 2);
     box-sizing: border-box;
-    background: var(--bg-surface);
-    color: var(--text-default);
-    font-size: var(--text-footnote);
     font-weight: var(--weight-medium);
-    white-space: nowrap;
   }
   .picked {
     padding-right: var(--space-1);
-    color: var(--material-text-muted);
+    color: var(--text-muted);
     font-variant-numeric: tabular-nums;
     --rond: var(--rond-data);
     white-space: nowrap;
@@ -614,8 +651,8 @@
     align-items: center;
     gap: var(--gap-related);
     margin: 0;
-    padding: var(--space-3) var(--inset-card);
-    border-top: 1px solid var(--border-default);
+    padding: var(--space-2) var(--space-3);
+    border-top: 1px solid var(--console-edge);
     color: var(--status-error);
     overflow-wrap: anywhere;
   }
@@ -630,35 +667,7 @@
     padding-top: var(--log-bar);
     overflow: auto;
   }
-  .blank:has(> .waiting) {
-    grid-template-rows: minmax(0, 1fr);
-  }
   .blank :global(.empty) {
     padding-block: var(--space-1);
-  }
-  .spoken {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  .waiting {
-    align-self: stretch;
-    width: 100%;
-    contain: size;
-    contain-intrinsic-block-size: calc(var(--log-row) * 8);
-    overflow: hidden;
-  }
-  .bones {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    height: var(--log-row);
-    padding: 0 var(--space-6) 0 var(--inset-card);
-  }
-  :global(.surface:not(.surface--framed)) .bones {
-    padding-left: 0;
   }
 </style>

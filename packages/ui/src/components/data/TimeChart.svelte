@@ -110,10 +110,10 @@
   }: TimeChartProps = $props();
 
   const uid = $props.id();
-  const TOP = 12;
+  const TOP = 10;
   const AXIS = 24;
-  const GAP = 12;
-  const BAR_ROUND = 4;
+  const GAP = 10;
+  const BAR_ROUND = 0;
   const LEAST_ZOOM = 12;
   const NEAR = 6;
   const NEAR_LIMIT = 18;
@@ -510,11 +510,10 @@
         const foot = sy(p.low);
         const length = Math.abs(foot - sy(p.high));
         const way = p.y < 0 ? -1 : 1;
-        const gap = base && length > 4 && p.low ? 2 : 0;
-        const tall = Math.max(p.y ? 0.5 : 1, length - gap);
+        const tall = Math.max(p.y ? 0.5 : 1, length);
         const last = way < 0 ? peaksByTime.below : peaksByTime.above;
         const topmost = display === 'bars' || last.get(p.x) === index;
-        return barPath(x, foot - way * (gap + tall), thick, way * tall, topmost ? BAR_ROUND : 0);
+        return barPath(x, foot - way * tall, thick, way * tall, topmost ? BAR_ROUND : 0);
       })
       .join('');
   }
@@ -1034,6 +1033,7 @@
             bars: '',
             lone: [],
             dots: [2, 4],
+            solid: false,
             shown: 0.55
           })),
           ...drawn.map((item) => ({
@@ -1043,13 +1043,14 @@
             area: item.area,
             bars: item.bars,
             lone: item.lone,
-            dots: item.dashed ? [4, 4] : [],
+            dots: item.dashed ? [3, 3] : [],
+            solid: stacked,
             shown: away.has(item.id) ? 0 : 1
           }))
         ]
       : []
   );
-  const weight = $derived(seen.length <= 3 ? 2 : seen.length <= 10 ? 1.75 : 1.25);
+  const weight = 1.5;
 
   function knobY(id: string, fallback: number) {
     if (cross === null || barred) return fallback;
@@ -1087,12 +1088,14 @@
 {#snippet ground()}
   {#each status === 'loading' ? [] : scale.ticks as tick (tick.value)}
     <g in:appear out:vanish>
-      <line class="rule" x1={gutter} x2={width} y1={sy(tick.value)} y2={sy(tick.value)} />
-      <text class="axis" x="0" y={sy(tick.value)} dominant-baseline="middle">{tick.text}</text>
+      <line class="rule" x1="0" x2={plot} y1={sy(tick.value)} y2={sy(tick.value)} />
+      <text class="axis" x={width} y={sy(tick.value)} text-anchor="end" dominant-baseline="middle"
+        >{tick.text}</text
+      >
     </g>
   {/each}
 
-  <svg class="window" x={gutter} width={plot} height={bottom + EDGE}>
+  <svg class="window" width={plot} height={bottom + EDGE}>
     {#if status !== 'loading'}
       {#each gaps as [start, end] (start)}
         <rect
@@ -1133,7 +1136,7 @@
 {/snippet}
 
 {#snippet marking()}
-  <svg class="window" x={gutter} width={plot} height={bottom + EDGE}>
+  <svg class="window" width={plot} height={bottom + EDGE}>
     {#each pastLines as item (item.id)}
       <path
         class="before"
@@ -1144,7 +1147,7 @@
         out:vanish
       />
     {/each}
-    {#each drawn as item (item.id)}
+    {#each drawn as item, index (item.id)}
       <g
         class="series"
         class:series--dim={front !== null && front !== item.id}
@@ -1158,7 +1161,14 @@
           {:else}
             <g in:appear out:vanish>
               {#if display !== 'lines'}
-                <path class="area" d={item.area} in:appear out:vanish />
+                <path
+                  class="area"
+                  class:area--stacked={stacked}
+                  d={item.area}
+                  fill={stacked ? undefined : `url(#fill-${uid}-${index})`}
+                  in:appear
+                  out:vanish
+                />
               {/if}
               <path
                 class="line"
@@ -1167,7 +1177,7 @@
                 d={item.line}
               />
               {#each item.lone as [x, y], i (i)}
-                <circle class="dot" cx={x} cy={y} r="4" />
+                <circle class="dot" cx={x} cy={y} r="2" />
               {/each}
             </g>
           {/if}
@@ -1178,7 +1188,7 @@
 {/snippet}
 
 {#snippet over()}
-  <g transform="translate({gutter} 0)">
+  <g>
     <svg class="window" width={plot} height={bottom + EDGE}>
       {#each usual as item (item.seriesId)}
         <path class="odd" d={item.odd} />
@@ -1208,15 +1218,15 @@
             y2={bottom}
           />
           {#if mark.kind === 'note'}
-            <circle class="event-head" cx={mark.x} cy={TOP - 4} r="5" />
+            <circle class="event-head" cx={mark.x} cy={TOP - 4} r="3.5" />
           {:else}
             <rect
               class="event-head"
-              x={mark.x - 4}
-              y={TOP - 8}
-              width="8"
-              height="8"
-              rx="1"
+              x={mark.x - 3}
+              y={TOP - 7}
+              width="6"
+              height="6"
+              rx="1.5"
               transform="rotate(45 {mark.x} {TOP - 4})"
             />
           {/if}
@@ -1226,11 +1236,11 @@
 
     {#each tops as peak, i (i)}
       <g in:appear out:vanish>
-        <circle class="knob" cx={peak.x} cy={peak.y} r="4" style:--series={peak.color} />
+        <circle class="knob knob--peak" cx={peak.x} cy={peak.y} r="3" style:--series={peak.color} />
         <text
           class="top"
           x={kept(peak.x, peak.text.length * charWidth + 4, plot)}
-          y={Math.max(peak.y - 9, TOP + 8)}
+          y={Math.max(peak.y - 8, TOP + 8)}
           text-anchor="middle">{peak.text}</text
         >
       </g>
@@ -1238,15 +1248,15 @@
 
     {#each rings as ring, i (i)}
       {#if inPlot(ring.x)}
-        <circle class="ring" cx={ring.x} cy={ring.y} r="8" in:appear out:vanish />
+        <circle class="ring" cx={ring.x} cy={ring.y} r="7" in:appear out:vanish />
       {/if}
     {/each}
 
     {#each ends as item (item.id)}
       {#if inPlot(item.x)}
         <g style:--series={item.color} in:appear out:vanish>
-          <circle class="beat" cx={item.x} cy={item.y} r="4" data-motion="progress" />
-          <circle class="knob" cx={item.x} cy={item.y} r="4" />
+          <circle class="beat" cx={item.x} cy={item.y} r="3.5" data-motion="progress" />
+          <circle class="knob" cx={item.x} cy={item.y} r="3.5" />
         </g>
       {/if}
     {/each}
@@ -1273,7 +1283,7 @@
               class:knob--dim={front !== null && front !== reading.id}
               cx={cross}
               cy={knobY(reading.id, reading.y)}
-              r="4"
+              r="3.5"
               style:--series={reading.color}
             />
           {/each}
@@ -1335,6 +1345,14 @@
           >
             <line class="hatch" x1="0" y1="0" x2="0" y2="6" />
           </pattern>
+          {#if display === 'areas'}
+            {#each drawn as item, index (item.id)}
+              <linearGradient id="fill-{uid}-{index}" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-opacity="0.24" style:stop-color={item.color} />
+                <stop offset="100%" stop-opacity="0.02" style:stop-color={item.color} />
+              </linearGradient>
+            {/each}
+          {/if}
         </defs>
         {@render ground()}
         {#if !canvased}
@@ -1344,21 +1362,21 @@
       </svg>
       {#if canvased}
         <ChartCanvas
-          left={gutter}
+          left={0}
           painting={{ width: plot, height: bottom + EDGE, layers: inks, weight }}
           {front}
         />
         <svg class="above" {width} {height} aria-hidden="true">{@render over()}</svg>
       {/if}
 
-      <div class="field" style:left="{gutter}px" style:width="{plot}px">
+      <div class="field" style:width="{plot}px">
         {#if cross !== null}
           <span
             class="now"
             style:width="{nowWidth}px"
             style:transform="translateX({Math.min(
               Math.max(cross - nowWidth / 2, 0),
-              Math.max(-gutter, plot - nowWidth)
+              Math.max(0, plot - nowWidth)
             )}px)"
             in:appear
             out:vanish>{now}</span
@@ -1466,7 +1484,7 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: var(--gap-control);
+    gap: var(--space-3);
     width: 100%;
     min-width: 0;
     margin: 0;
@@ -1474,8 +1492,8 @@
     font-variant-numeric: tabular-nums;
     line-height: var(--lh-micro);
     --rond: var(--rond-data);
-    --dim: 0.3;
-    --strong: 2px;
+    --dim: 0.22;
+    --strong: 2.25px;
   }
   :global(html.contrast-high) .chart {
     --dim: 1;
@@ -1504,11 +1522,8 @@
   .probe {
     position: absolute;
     visibility: hidden;
-    font-weight: var(--weight-medium);
   }
   .probe--limit {
-    font-size: var(--text-footnote);
-    font-weight: inherit;
     white-space: pre;
   }
   .tone--warning {
@@ -1527,7 +1542,6 @@
   }
   .axis {
     fill: var(--text-faint);
-    font-weight: var(--weight-medium);
   }
   .axis--time {
     transition: opacity var(--fade-in) var(--curve-out);
@@ -1543,10 +1557,11 @@
   .series--away {
     opacity: 0;
   }
-  .series--dim:not(.series--away),
-  .knob--dim,
-  .entry--dim .swatch {
+  .series--dim:not(.series--away) {
     opacity: var(--dim);
+  }
+  .knob--dim {
+    opacity: max(var(--dim), 0.3);
   }
   .line {
     fill: none;
@@ -1560,11 +1575,11 @@
     stroke-width: var(--strong);
   }
   .line--dashed {
-    stroke-dasharray: 4 4;
+    stroke-dasharray: 3 3;
   }
-  .area {
+  .area--stacked {
     fill: var(--series);
-    fill-opacity: 0.1;
+    opacity: 0.3;
   }
   .before {
     fill: none;
@@ -1606,21 +1621,30 @@
   .event-head {
     fill: var(--series);
   }
+  .bar {
+    opacity: 0.85;
+  }
   .event {
     stroke: var(--series);
     stroke-width: 1;
     stroke-dasharray: 2 3;
+    opacity: 0.8;
   }
   .event--near {
     stroke-dasharray: none;
+    opacity: 1;
   }
   .zone {
-    fill: color-mix(in oklab, var(--tone) 8%, transparent);
+    fill: color-mix(in oklab, var(--tone) 9%, transparent);
+  }
+  .zone.tone--error {
+    fill: color-mix(in oklab, var(--tone) 10%, transparent);
   }
   .limit {
-    stroke: var(--tone);
-    stroke-width: 1.5;
-    stroke-dasharray: 6 4;
+    stroke: color-mix(in oklab, var(--tone) 55%, transparent);
+    stroke-width: 1;
+    stroke-dasharray: 4 3;
+    shape-rendering: crispEdges;
   }
   .limit-name,
   .top {
@@ -1632,7 +1656,6 @@
   }
   .limit-name {
     fill: var(--text-muted);
-    font-size: var(--text-footnote);
   }
   .band {
     fill: color-mix(in oklab, var(--tone) 13%, transparent);
@@ -1658,6 +1681,9 @@
     stroke: var(--chart-ground, var(--bg-surface));
     stroke-width: 2;
   }
+  .knob--peak {
+    stroke-width: 1.5;
+  }
   .picked {
     fill: color-mix(in oklab, var(--text-default) 8%, transparent);
     stroke: color-mix(in oklab, var(--text-default) 22%, transparent);
@@ -1671,15 +1697,14 @@
   }
   .now {
     position: absolute;
-    bottom: 0;
+    bottom: 2px;
     left: 0;
-    height: 1.25rem;
-    border-radius: var(--radius-mark-sm);
-    corner-shape: var(--corner-capsule);
+    height: 1.0625rem;
+    border-radius: var(--radius-pill);
     background: var(--text-default);
     color: var(--bg-surface);
     font-weight: var(--weight-medium);
-    line-height: var(--lh-callout);
+    line-height: 1.0625rem;
     text-align: center;
     white-space: nowrap;
     pointer-events: none;
@@ -1725,18 +1750,24 @@
     align-self: start;
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-1) var(--gap-control);
+    gap: var(--space-1);
     margin: 0 calc(var(--key-pad) * -1);
     padding: 0;
-    color: var(--text-muted);
-    font-size: var(--text-footnote);
-    line-height: var(--lh-footnote);
+    color: var(--text-default);
+    font-size: var(--text-caption);
+    line-height: var(--lh-caption);
     list-style: none;
     --key-pad: 0.375rem;
   }
   .entry {
     min-width: 0;
     max-width: 100%;
+  }
+  .entry--dim .key {
+    color: var(--text-muted);
+  }
+  .entry--dim .swatch {
+    opacity: max(var(--dim), 0.5);
   }
   .key {
     display: flex;
@@ -1753,15 +1784,6 @@
     font: inherit;
     cursor: pointer;
     --motion-also: color var(--fade-color) var(--curve-out);
-  }
-  .key:focus-visible,
-  .key[aria-pressed='true'] {
-    color: var(--text-default);
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .key:hover {
-      color: var(--text-default);
-    }
   }
   .key[aria-pressed='true'] {
     background: var(--float-hover);
@@ -1780,7 +1802,6 @@
     flex-shrink: 0;
     width: 0.75rem;
     height: 2px;
-    border-radius: 1px;
     background: var(--series);
   }
   .swatch--dashed {

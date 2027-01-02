@@ -1,22 +1,38 @@
 <script lang="ts">
   import Icon from '../icons/Icon.svelte';
   import { Search } from '@lucide/svelte';
+  import type { Snippet } from 'svelte';
   import { isFiltering } from './log';
+  import LogFilterChips from './LogFilterChips.svelte';
   import type { LogPanel } from './log-host.svelte';
 
-  let { panel, tight = false }: { panel: LogPanel; tight?: boolean } = $props();
+  let {
+    panel,
+    tight = false,
+    chips = true,
+    width = $bindable(0),
+    children = undefined
+  }: {
+    panel: LogPanel;
+    tight?: boolean;
+    chips?: boolean;
+    width?: number;
+    children?: Snippet;
+  } = $props();
 
   const active = $derived(isFiltering(panel.filters));
+  const narrowed = $derived(isFiltering({ ...panel.filters, query: '' }));
   const total = $derived(panel.total.toLocaleString());
 </script>
 
-<div class="field">
+<div class="field" class:field--roomy={chips} bind:clientWidth={width}>
   <span class="glyph"><Icon icon={Search} text="footnote" /></span>
+  {#if chips}<LogFilterChips {panel} inside />{/if}
   <input
     bind:this={panel.field}
     class="query"
     type="text"
-    placeholder="Filter logs"
+    placeholder={narrowed && chips ? 'Filter' : 'Filter logs'}
     aria-label="Filter logs"
     spellcheck="false"
     autocomplete="off"
@@ -28,11 +44,13 @@
       panel.change({ query: '' });
     }}
   />
-  <span class="count" class:count--hidden={tight && !active} role="status"
-    >{#if active}{panel.shown.toLocaleString()}<span class:sr-only={tight}>
-        of {total}</span
-      >{:else}{total}{' '}{panel.total === 1 ? 'line' : 'lines'}{/if}</span
-  >
+  <span class="end">
+    <span class="count" class:count--hidden={tight && !active} role="status"
+      >{#if active}{panel.shown.toLocaleString()}<span class:sr-only={tight}>{' '}of {total}</span
+        >{:else}{total}{' '}{panel.total === 1 ? 'line' : 'lines'}{/if}</span
+    >
+    {@render children?.()}
+  </span>
 </div>
 
 <style>
@@ -43,15 +61,15 @@
     gap: var(--gap-control-sm);
     box-sizing: border-box;
     min-width: 0;
-    max-width: 28rem;
-    height: var(--control-sm);
+    max-width: 34rem;
+    height: var(--control-md);
     padding: 0 var(--space-1) 0 var(--space-3);
     border-radius: var(--radius-pill);
     corner-shape: var(--corner-capsule);
-    background: color-mix(in oklab, var(--ink) 6%, transparent);
-    color: var(--text-muted);
-    font-size: var(--text-callout);
-    line-height: var(--lh-callout);
+    background: var(--console-quiet);
+    color: var(--console-faint);
+    font-size: var(--text-caption);
+    line-height: var(--lh-footnote);
   }
   .field:has(.query:focus-visible) {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
@@ -69,27 +87,30 @@
     border: none;
     outline: none;
     background: none;
-    color: var(--text-default);
+    color: var(--console-text);
     font: inherit;
+    font-size: var(--text-footnote);
     text-overflow: ellipsis;
   }
+  .field--roomy .query {
+    flex-basis: 6rem;
+    min-width: 4rem;
+  }
   .query::placeholder {
-    color: var(--text-muted);
+    color: var(--console-faint);
   }
   @media (pointer: coarse) {
     .query {
       font-size: var(--text-touch);
     }
   }
+  .end {
+    display: contents;
+  }
   .count {
     position: relative;
     flex-shrink: 0;
-    padding: 0 0.375rem;
-    border-radius: var(--radius-pill);
-    corner-shape: var(--corner-capsule);
-    background: color-mix(in oklab, var(--ink) 5%, transparent);
-    font-size: var(--text-micro);
-    line-height: var(--space-5);
+    font-size: var(--text-caption);
     font-variant-numeric: tabular-nums;
     --rond: var(--rond-data);
     white-space: nowrap;

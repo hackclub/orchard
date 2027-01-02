@@ -233,3 +233,192 @@ test('a tab bar fades where it goes on and shows the picked tab', async ({ page 
   expect(end.before).toBe(true);
   expect(end.mask).toContain('to left');
 });
+
+const specimen = (page: Page, name: string) =>
+  page
+    .locator('figure[data-specimen]')
+    .filter({ has: page.getByText(name, { exact: true }) })
+    .first();
+
+const token = (page: Page, value: string) =>
+  page.evaluate((value) => {
+    const probe = document.createElement('i');
+    probe.style.cssText = `position:absolute;color:${value};font-weight:${value}`;
+    document.body.append(probe);
+    const { color, fontWeight } = getComputedStyle(probe);
+    probe.remove();
+    return { color, weight: fontWeight };
+  }, value);
+
+test("latency bars have main's bar, gaps and type", everyMode, async ({ warmPage: page }) => {
+  await gotoDocs(page, '/components/metrics/latency-bars');
+  const bars = specimen(page, 'Slow, long tail and fast').locator('.latency');
+  const track = bars.locator('.track').first();
+  await expect(track).toHaveCSS('height', '6px');
+  await expect(track).toHaveCSS('background-color', (await token(page, 'var(--bg-active)')).color);
+  await expect(track).toHaveCSS('border-top-left-radius', '999px');
+  await expect(bars.locator('.row').first()).toHaveCSS('row-gap', '8px');
+  await expect(bars.locator('.rows')).toHaveCSS('row-gap', '16px');
+  const name = bars.locator('.name').first();
+  await expect(name).toHaveCSS('font-family', /^Allo/);
+  await expect(name).toHaveCSS('font-size', '13px');
+  await expect(name).toHaveCSS('line-height', '18px');
+  await expect(name).toHaveCSS(
+    'font-weight',
+    await bars.evaluate((el) => getComputedStyle(el).fontWeight)
+  );
+  const values = bars.locator('.values').first();
+  await expect(values).toHaveCSS('font-family', /^Allo/);
+  await expect(values).toHaveCSS('font-size', '11px');
+  await expect(values).toHaveCSS('line-height', '14px');
+  await expect(values).toHaveCSS('column-gap', '16px');
+  await expect(values).toHaveCSS('color', (await token(page, 'var(--text-muted)')).color);
+  const figure = values.locator('b').first();
+  await expect(figure).toHaveCSS(
+    'font-weight',
+    (await token(page, 'var(--weight-semibold)')).weight
+  );
+  await expect(figure).toHaveCSS('color', (await token(page, 'var(--text-default)')).color);
+  await expect(bars.locator('.tick').first()).toHaveCSS('font-size', '11px');
+  await expect(bars.locator('.legend li').first()).toHaveCSS('font-size', '12px');
+});
+
+test('latency bars keep their colour bands', everyMode, async ({ warmPage: page }) => {
+  await gotoDocs(page, '/components/metrics/latency-bars');
+  const bars = specimen(page, 'Slow, long tail and fast').locator('.latency');
+  const bands = [];
+  for (const step of [1, 2, 3, 4]) bands.push((await token(page, `var(--latency-${step})`)).color);
+  expect(new Set(bands).size).toBe(4);
+  const read = await bars.evaluate((el) => {
+    const track = el.querySelector('.track')!;
+    const box = track.getBoundingClientRect();
+    const parts = [...track.querySelectorAll('.band')].map((band) => {
+      const { left, right } = band.getBoundingClientRect();
+      return { left, right, fill: getComputedStyle(band).backgroundColor };
+    });
+    return {
+      fills: parts.map(({ fill }) => fill),
+      swatches: [...el.querySelectorAll('.swatch')].map(
+        (swatch) => getComputedStyle(swatch).backgroundColor
+      ),
+      joins: parts.slice(1).map((part, at) => part.left - parts[at].right),
+      starts: parts[0].left - box.left,
+      inside: parts.every((part) => part.right <= box.right + 0.5),
+      wide: el.scrollWidth - el.clientWidth
+    };
+  });
+  expect(read.fills).toEqual(bands);
+  expect(read.swatches).toEqual(bands);
+  for (const fill of read.fills) {
+    const [r, g, b] = fill.match(/[\d.]+/g)!.map(Number);
+    expect(Math.max(r, g, b) - Math.min(r, g, b)).toBeGreaterThan(60);
+  }
+  for (const join of read.joins) {
+    expect(join).toBeGreaterThanOrEqual(0);
+    expect(join).toBeLessThanOrEqual(1.5);
+  }
+  expect(Math.abs(read.starts)).toBeLessThanOrEqual(0.5);
+  expect(read.inside).toBe(true);
+  expect(read.wide).toBeLessThanOrEqual(0);
+});
+
+test("a severity meter has main's bars and type", everyMode, async ({ warmPage: page }) => {
+  await gotoDocs(page, '/components/metrics/severity-meter');
+  const meter = (name: string) => specimen(page, name).locator('.severity').first();
+  const critical = meter('critical');
+  const sizes = await critical.evaluate((el) =>
+    [...el.querySelectorAll('.bar')].map((bar) => {
+      const { width, height } = bar.getBoundingClientRect();
+      return [Math.round(width * 10) / 10, Math.round(height * 10) / 10];
+    })
+  );
+  expect(sizes).toEqual([
+    [3, 4],
+    [3, 6],
+    [3, 8],
+    [3, 10]
+  ]);
+  await expect(critical.locator('.bars')).toHaveCSS('height', '10px');
+  await expect(critical.locator('.bars')).toHaveCSS('column-gap', '2px');
+  await expect(critical).toHaveCSS('column-gap', '8px');
+  const label = critical.locator('.label');
+  await expect(label).toHaveCSS('font-family', /^Allo/);
+  await expect(label).toHaveCSS('font-size', '13px');
+  await expect(label).toHaveCSS('font-weight', (await token(page, 'var(--weight-medium)')).weight);
+  await expect(label).toHaveCSS('color', (await token(page, 'var(--status-error)')).color);
+  expect((await label.boundingBox())!.height).toBeLessThan(12);
+  expect((await critical.boundingBox())!.height).toBeCloseTo(10, 0);
+  const regular = await page.evaluate(() => getComputedStyle(document.body).fontWeight);
+  await expect(meter('high').locator('.label')).toHaveCSS('font-weight', regular);
+  const muted = (await token(page, 'var(--text-muted)')).color;
+  await expect(meter('medium').locator('.label')).toHaveCSS('color', muted);
+  await expect(meter('low').locator('.label')).toHaveCSS('color', muted);
+  const lit = (target: Locator) =>
+    target.evaluate((el) =>
+      [...el.querySelectorAll('.bar--on')].map(
+        (bar) => getComputedStyle(bar, '::after').backgroundColor
+      )
+    );
+  const error = (await token(page, 'var(--status-error-solid)')).color;
+  const warning = (await token(page, 'var(--status-warning-solid)')).color;
+  const off = (await token(page, 'var(--border-strong)')).color;
+  expect(await lit(critical)).toEqual([error, error, error, error]);
+  expect(await lit(meter('medium'))).toEqual([warning, warning]);
+  expect(await lit(meter('Quiet'))).toEqual([off, off, off]);
+  await expect(critical.locator('.bar').first()).toHaveCSS('background-color', off);
+});
+
+test("a ring has main's size, stroke, track and type", everyMode, async ({ warmPage: page }) => {
+  await gotoDocs(page, '/components/metrics/ring');
+  const ring = specimen(page, 'Neutral').locator('.gauge').first();
+  const dial = (await ring.locator('div.dial').boundingBox())!;
+  expect([dial.width, dial.height]).toEqual([48, 48]);
+  const groove = ring.locator('circle.groove');
+  await expect(groove).toHaveCSS('stroke-width', '4px');
+  await expect(groove).toHaveCSS('stroke', (await token(page, 'var(--bg-active)')).color);
+  const arc = ring.locator('circle.arc');
+  await expect(arc).toHaveCSS('stroke-width', '4px');
+  await expect(arc).toHaveCSS('stroke-linecap', 'round');
+  await expect(arc).toHaveCSS('stroke', (await token(page, 'var(--neutral-8)')).color);
+  await expect(ring).toHaveCSS('column-gap', '12px');
+  const center = ring.locator('.center');
+  await expect(center).toHaveCSS('font-family', /^Allo/);
+  await expect(center).toHaveCSS('font-size', '13px');
+  await expect(center).toHaveCSS(
+    'font-weight',
+    (await token(page, 'var(--weight-semibold)')).weight
+  );
+  await expect(center).toHaveCSS('letter-spacing', '-0.13px');
+  await expect(center.locator('.unit')).toHaveCSS('font-size', '8.06px');
+  await expect(center.locator('.unit')).toHaveCSS(
+    'color',
+    (await token(page, 'var(--text-muted)')).color
+  );
+  const label = ring.locator('.label');
+  await expect(label).toHaveCSS('font-size', '14px');
+  await expect(label).toHaveCSS('font-weight', (await token(page, 'var(--weight-medium)')).weight);
+  expect((await label.boundingBox())!.height).toBeLessThan(12);
+  const full = specimen(page, 'Accent').locator('.gauge').first();
+  await expect(full.locator('.caption')).toHaveCSS('row-gap', '6px');
+  await expect(full.locator('.detail')).toHaveCSS('font-size', '13px');
+  await expect(full.locator('.detail')).toHaveCSS(
+    'color',
+    (await token(page, 'var(--text-muted)')).color
+  );
+  const sizes = await specimen(page, 'Sizes').evaluate((el) =>
+    [...el.querySelectorAll('.gauge')].map((gauge) => [
+      gauge.querySelector('div.dial')!.getBoundingClientRect().width,
+      getComputedStyle(gauge.querySelector('.groove')!).strokeWidth,
+      gauge.querySelector('.center')
+        ? getComputedStyle(gauge.querySelector('.center')!).fontSize
+        : ''
+    ])
+  );
+  expect(sizes).toEqual([
+    [24, '3px', ''],
+    [32, '3px', ''],
+    [48, '4px', '13px'],
+    [64, '6px', '17px'],
+    [80, '7px', '22px']
+  ]);
+});

@@ -123,6 +123,16 @@
         status="loading"
       />
     </State>
+    <State align="fill" label="Failed">
+      <HeatmapChart
+        cells={[]}
+        label="Latency"
+        format={ms}
+        from={NOW - HOUR}
+        to={NOW}
+        status="error"
+      />
+    </State>
     <State align="fill" label="Empty">
       <HeatmapChart
         cells={[]}
