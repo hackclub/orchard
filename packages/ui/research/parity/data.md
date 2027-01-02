@@ -39,6 +39,7 @@ Also kept: content never touching a rounded edge, cited as `keep edge`.
 - `LogFilterMenu`: the panel is main's 18rem arrangement; its padding is the library popover's `--inset-panel` (main 0.75rem) and its rows take the squircle row corner, keep 1
 - `LogFilterMenu`: the Clear filters row eases in and out with `reveal` when the first filter is set or the last cleared (main: instant), keep 5
 - `LogFilterMenu`: a preset row shows a focus ring from the keyboard (main: none), keep 2
+- `LogFilterMenu`: the check on the chosen preset is `--accent-9` (main `--accent`), fix: contrast, main's value is 2.96:1 on the open panel over busy content in dark where an icon needs 3:1
 - `LogView`: selection island has `--shadow-raised` only (main adds a 0.5px `--border-strong` inset ring), keep 2
 - `LogView`: the selected-lines bar sits under the end of the selection as on main; it also follows gutter and keyboard selections, pins under the bar or above the paused pill when the selection scrolls away (main: text selections only), fix: props stay, those selections exist in this list and the bar must stay reachable
 - `LogView`: empty, no-match and failed states use the library EmptyState with retry and clear (main: faint caption text with an icon), keep 7

@@ -184,7 +184,7 @@
     flex-shrink: 0;
     place-items: center;
     width: 1rem;
-    color: var(--accent);
+    color: var(--accent-9);
   }
   .preset-text {
     min-width: 0;
