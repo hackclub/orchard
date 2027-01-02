@@ -550,6 +550,25 @@ describe("main's look", () => {
     expect(knob).toContain('box-shadow: 0 1px 2px rgb(0 0 0 / 0.2), 0 2px 6px rgb(0 0 0 / 0.1);');
     expect(css).not.toContain('--depth-knob');
     expect(rule(css, '.switch')).toContain('width: calc(var(--space-1) * 9);');
+    expect(rule(css, '.switch')).toContain(
+      'background-color: var(--switch-track, var(--neutral-5));'
+    );
+    expect(rule(css, '.switch')).toContain('box-shadow: var(--switch-well, none);');
+    const strong = css.slice(css.indexOf('html.contrast-high'));
+    expect(strong).toContain('--switch-track: var(--control-well);');
+    expect(css.slice(css.indexOf('prefers-contrast: more'))).toContain(
+      '--switch-track: var(--control-well);'
+    );
+  });
+
+  it('a keycap inside a button or a field is a flat tint with no edge', () => {
+    const css = source('Kbd.svelte');
+    expect(rule(css, '.kbd')).toContain('box-shadow: var(--shadow-raised);');
+    for (const around of ['.ui-control', '.ui-textbox']) {
+      const flat = rule(css, `:global(${around}) .kbd`);
+      expect(flat).toContain('box-shadow: none;');
+      expect(flat).toContain('background: color-mix(in oklab, currentColor 12%, transparent);');
+    }
   });
 
   it("the segmented thumb and the checked mark carry main's depth", () => {

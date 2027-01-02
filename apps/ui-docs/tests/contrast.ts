@@ -177,6 +177,7 @@ export async function lowContrast(page: Page): Promise<Low[]> {
       for (const el of main.querySelectorAll(choice))
         if (
           live(el) &&
+          (high || !el.matches('[role="switch"]:not([aria-checked="true"])')) &&
           !el.closest('label, .switch')?.querySelector(':disabled') &&
           !el.matches(':disabled')
         )

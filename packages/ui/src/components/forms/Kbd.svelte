@@ -40,4 +40,8 @@
     box-shadow: none;
     color: inherit;
   }
+  :global(.ui-textbox) .kbd {
+    background: color-mix(in oklab, currentColor 12%, transparent);
+    box-shadow: none;
+  }
 </style>
