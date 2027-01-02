@@ -26,6 +26,20 @@ Every preset and every old light theme was compared variable by variable with th
 | Focus ring                                                         | accent                     | neutral, on `:focus-visible` only                                                                                     | keep 2                                                                                                                                                               |
 | Sidebar, menu and dialog tint in light                             | `--glass-bg` 40% white     | the library's material strength for the theme (78% regular and chrome, 92% thick), not raised for main's lighter text | fix: the materials belong to the library; main's muted, faint and status text colours are named in `tests/look/main-text.ts` so the readable-text checks accept them |
 
+## Contrast that main's colours bring
+
+Main's Classic Light text colours are below 4.5:1 on main itself, and they are back with main's values.
+
+| What                                                              | Main                                   | Now                                         | Why                                                                                                         |
+| ----------------------------------------------------------------- | -------------------------------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Faint text `#81807f` on white                                     | 3.9:1                                  | 3.9:1                                       | fix: main's value; the readable-text checks accept it only when it is painted no darker than main paints it |
+| Success `#12b886` and warning `#e8820c` as text on white          | 2.5:1 and 2.8:1                        | the same                                    | fix: main's values, accepted the same way                                                                   |
+| Muted text `#7a6f70` on a control fill `#e7e6e4`                  | 3.9:1                                  | 3.9:1, 3.2:1 under the library's press wash | fix: main's value on the library's control fill                                                             |
+| Faint text floor in `mapping.test.ts` and `scales.test.ts`, light | none                                   | 3:1                                         | fix: follows main's faint colour                                                                            |
+| Light high contrast borders and muted text                        | `#9a7c7e` and `#645254` on every theme | the same                                    | fix: the values main's high contrast theme gives, kept as asked                                             |
+
+`tests/look/main-text.ts` names the five colours and the darkest ground each may sit on. Anything else, or any of them on a darker ground, still fails.
+
 ## Theme values, dark
 
 | What                                                                          | Main        | Now                 | Why    |
@@ -34,19 +48,29 @@ Every preset and every old light theme was compared variable by variable with th
 
 ## app.css globals
 
-Main's 600 weight and its 0.01em and 0.02em tracking are back as `--weight-strong`, `--track-slight` and `--track-open`, defined in `app.css`.
+Main's 600 weight and its 0.01em and 0.02em tracking are back as `--weight-strong`, `--track-slight` and `--track-open`, defined in `app.css`. `.btn`, `.btn-primary`, `.card` and `.badge` have main's text size, weight, tracking, line height and shadows; the rows below are what is left.
 
-| What                               | Main                       | Now                              | Why                                            |
-| ---------------------------------- | -------------------------- | -------------------------------- | ---------------------------------------------- |
-| `.btn` height                      | 37.5px from `py-2.5`       | 32px from `--control-md`         | fix: the design check refuses off-grid padding |
-| `.btn-sm` padding                  | `px-2.5 py-1.5`            | `px-3`, `--control-sm` tall      | fix: off-grid padding refused                  |
-| `.btn-secondary` border            | 1px `--surface-border`     | none                             | keep 2                                         |
-| `.input` padding                   | `px-3.5 py-2.5`            | `px-3 py-1`, `--control-md` tall | fix: off-grid padding refused                  |
-| `.badge` padding and tracking      | `px-2.5`, `0.02em`         | `px-2`, none                     | fix: off-grid padding and raw lengths refused  |
-| Copy button and variable row tools | rounded square, `0.375rem` | the same, as a squircle          | keep 1                                         |
-| Card corners, control corners      | plain radius               | squircle, by role                | keep 1                                         |
-| Skeleton and shimmer rules         | several                    | one shimmer                      | keep 7                                         |
-| Menu and popover entrance          | fade                       | grows from the trigger           | keep 5                                         |
+| What                               | Main                                              | Now                                                         | Why                                                                                |
+| ---------------------------------- | ------------------------------------------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `.btn` padding and height          | `px-4 py-2.5`, 37.5px tall                        | `px-4`, no vertical padding, `--control-md` (32px) at least | fix: the design check refuses off-grid padding, and the library's buttons are 32px |
+| `.btn` corners                     | `rounded-lg`, 8px                                 | `--radius-control` capsule                                  | keep 1                                                                             |
+| `.btn` focus ring                  | 2px accent ring, 2px away                         | neutral outline on `:focus-visible`                         | keep 2                                                                             |
+| `.btn` pressed                     | `.btn-primary` settles back, others unchanged     | every button dims and shrinks a little                      | fix: press feedback is shared with the library's buttons, another task             |
+| `.btn-secondary` fill and border   | `--control-bg` with a 1px `--surface-border`      | 8% of `--neutral-10`, no border, 12% on hover               | keep 2                                                                             |
+| `.btn-danger` fill                 | `--error-text-color` darkened 10%, plain on hover | `--red-solid`, `--red-solid-hover` on hover                 | keep 3                                                                             |
+| `.btn-sm` padding and height       | `px-3 py-1.5`, 27px tall                          | `px-3`, `--control-sm` (28px) at least                      | fix: off-grid padding refused                                                      |
+| `.btn-sm` corners                  | `rounded-md`, 6px                                 | `--radius-control-sm` capsule                               | keep 1                                                                             |
+| `.input` padding and height        | `px-3.5 py-2.5`, 42px tall                        | `px-3 py-1`, `--control-md` (32px) at least                 | fix: off-grid padding refused, and the library's fields are 32px                   |
+| `.input` border colour             | `--surface-border`                                | `--control-edge`                                            | fix: the edge the library's fields use, another task                               |
+| `.input` and `.ui-select` focus    | accent border with a 3px tinted glow              | transparent border, one neutral outline                     | keep 2                                                                             |
+| `.input` corners                   | `rounded-lg`, 8px                                 | `--radius-field` squircle                                   | keep 1                                                                             |
+| `.card` reach                      | every `.card`                                     | only inside a graft; screens use the library's Card         | fix: cards are the library's, another task                                         |
+| `.badge` padding                   | `px-2.5 py-1` (10px, 4px)                         | `px-2 py-1` (8px, 4px)                                      | fix: off-grid padding refused                                                      |
+| `.badge` corners                   | `rounded-full`                                    | `--radius-mark`                                             | keep 1                                                                             |
+| Copy button and variable row tools | rounded square, `0.375rem`                        | the same, as a squircle                                     | keep 1                                                                             |
+| Card corners, control corners      | plain radius                                      | squircle, by role                                           | keep 1                                                                             |
+| Skeleton and shimmer rules         | several                                           | one shimmer                                                 | keep 7                                                                             |
+| Menu and popover entrance          | fade                                              | grows from the trigger                                      | keep 5                                                                             |
 
 ## Computed type on screens
 

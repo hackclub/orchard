@@ -272,7 +272,7 @@ html {
 }
 
 .btn-danger {
-	background-color: var(--status-error-solid);
+	background-color: var(--red-solid);
 	color: var(--on-solid);
 	box-shadow: var(--elev-1);
 }
@@ -291,6 +291,7 @@ html {
 	}
 
 	.btn-ghost:hover {
+		background-color: var(--control-hover-bg);
 		color: var(--text-default);
 	}
 
@@ -445,7 +446,9 @@ html {
 }
 
 .ui-select:focus-visible {
-	border-color: var(--button-bg);
+	outline: var(--focus-ring-width) solid var(--focus-ring-color);
+	outline-offset: 0;
+	border-color: transparent;
 }
 
 .ui-select-wrap .ui-select-chevron {
