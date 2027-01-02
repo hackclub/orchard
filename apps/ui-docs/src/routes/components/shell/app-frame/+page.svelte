@@ -62,18 +62,7 @@
   const path = $derived(browser ? page.url.hash : '');
   const org = { name: 'North Pier', plan: 'Team' };
   const user = { handle: 'marlowe' };
-  const projects = [
-    'web',
-    'api',
-    'mail-worker',
-    'orders-primary',
-    'docs',
-    'nightly-report',
-    'billing',
-    'search-index',
-    'status-page',
-    'image-resizer'
-  ];
+  const projects = ['web', 'api', 'mail-worker', 'orders-primary', 'docs', 'nightly-report'];
   const sections: SidebarSection[] = [
     {
       items: [

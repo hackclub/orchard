@@ -600,7 +600,18 @@ type Surface = {
 
 const SURFACES: Record<string, Surface> = {
 	sidebar: { find: 'nav[aria-label=Main]', screen: 'dashboard', widths: [1440] },
-	'top bar': { find: 'header.topbar', screen: 'dashboard', widths: [390] },
+	'top bar': {
+		find: 'header.topbar',
+		screen: 'dashboard',
+		widths: [390],
+		open: async (page) => {
+			await page.locator('.app-main').evaluate((main) => {
+				main.style.paddingBottom = '100vh';
+				main.scrollTo(0, 120);
+			});
+			await expect(page.locator('header.topbar')).toHaveClass(/topbar--raised/);
+		}
+	},
 	'the navigation drawer': {
 		find: 'nav[aria-label=Main]',
 		screen: 'dashboard',

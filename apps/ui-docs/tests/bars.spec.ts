@@ -48,21 +48,21 @@ test(
     const outer = await measure(bar);
     const parts = await bar.locator('.topbar-btn, .topbar-org-avatar').all();
     expect(parts).toHaveLength(3);
-    expect(outer.radius).toBeGreaterThan(0);
+    expect(outer.radius).toBe(0);
     for (const target of parts) {
       const part = await measure(target);
-      expect(part.width).toBeCloseTo(32, 1);
-      expect(part.height).toBeCloseTo(32, 1);
+      const button = await target.evaluate((el) => el.localName === 'button');
+      expect(part.width).toBeCloseTo(button ? 44 : 20, 1);
+      expect(part.height).toBeCloseTo(button ? 44 : 20, 1);
       expect(Math.abs(part.middle - outer.middle)).toBeLessThanOrEqual(0.5);
-      if (await target.evaluate((el) => el.localName === 'button'))
-        expect(await circles(target)).toBe(true);
-      else expect(part.radius).toBeCloseTo(outer.radius - outer.pad, 1);
+      if (button) expect(await circles(target)).toBe(true);
+      else expect(part.radius).toBeGreaterThan(0);
     }
   }
 );
 
 test(
-  'the bar floats on the page gutter and stays put while the page scrolls',
+  'the bar runs from edge to edge and stays put while the page scrolls',
   everyMode,
   async ({ warmPage: page }) => {
     await gotoDocs(page, '/components/shell/app-frame');
@@ -80,20 +80,25 @@ test(
         };
       });
     const before = await sides();
-    expect(before.left).toBe(before.gutter);
+    expect(before.left).toBe(0);
     expect(before.right).toBe(before.left);
-    expect(before.left % 4).toBe(0);
-    expect(before.top).toBe(8);
-    await bar.evaluate((el) => el.closest('.content')!.scrollTo(0, 120));
+    expect(before.gutter % 4).toBe(0);
+    expect(before.top).toBe(0);
+    await bar.evaluate((el) => {
+      const content = el.closest<HTMLElement>('.content')!;
+      content.style.paddingBottom = '100vh';
+      content.scrollTo(0, 120);
+    });
+    expect(await bar.evaluate((el) => el.closest('.content')!.scrollTop)).toBe(120);
     expect(await sides()).toEqual(before);
   }
 );
 
-test('an attached bar is round only inside the window', everyMode, async ({ warmPage: page }) => {
+test('an attached bar is square on every side', everyMode, async ({ warmPage: page }) => {
   await gotoDocs(page, topBar);
   const bar = await measure(page.locator('main .topbar--attached'));
   expect(bar.topRadius).toBe(0);
-  expect(bar.radius).toBeGreaterThan(0);
+  expect(bar.radius).toBe(0);
 });
 
 for (const path of framed) {

@@ -102,15 +102,16 @@
     background: none;
     color: var(--accent);
     cursor: pointer;
-    transition: opacity var(--fade-color) var(--curve-out);
+    transition: background-color var(--fade-color) var(--curve-out);
   }
   .topbar-menu {
     display: var(--bar-menu, inline-flex);
   }
   .topbar-btn:active {
-    opacity: 0.5;
+    background-color: var(--fill-medium);
   }
   .topbar-btn:focus-visible {
+    background-color: var(--fill-soft);
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: calc(var(--focus-ring-width) * -1);
   }

@@ -58,6 +58,7 @@
     height: 100%;
     border-radius: calc(var(--radius-widget) * var(--corner-scale));
     corner-shape: var(--corner);
+    background: var(--bg-surface);
     box-shadow: var(--shadow-glass);
   }
   .letter {
@@ -125,7 +126,6 @@
   }
   .product--hero .poster :global(.poster-img) {
     border-radius: calc(var(--radius-panel) * var(--corner-scale));
-    background: var(--bg-surface);
     box-shadow: var(--shadow-floating);
   }
   .product--hero .letter {
@@ -166,6 +166,11 @@
     }
     .product--hero .copy {
       flex-basis: 10rem;
+    }
+    .product--hero .actions {
+      flex-shrink: 1;
+      flex-wrap: wrap;
+      min-width: 0;
     }
   }
 </style>
