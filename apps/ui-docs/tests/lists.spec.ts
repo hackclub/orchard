@@ -147,7 +147,7 @@ test.describe('list components', () => {
       return path;
     });
     const to = seen.at(-1)!;
-    expect(to - from).toBeCloseTo(96, 0);
+    expect(to - from).toBeCloseTo(104, 0);
     expect(seen.filter((at) => at > from + 1 && at < to - 1)).toEqual([]);
     const fills = await list
       .locator('[data-row-face]')
@@ -178,7 +178,7 @@ test.describe('list components', () => {
     await gotoDocs(page, route('list'));
     const { seen } = await removal(page.getByRole('list', { name: 'Notifications' }), 2600);
     const [from, to] = [seen[0], seen.at(-1)!];
-    expect(from - to).toBeCloseTo(48, 0);
+    expect(from - to).toBeCloseTo(52, 0);
     const between = seen.filter((at) => at < from - 1 && at > to + 1);
     expect(new Set(between.map(Math.round)).size).toBeGreaterThan(3);
   });

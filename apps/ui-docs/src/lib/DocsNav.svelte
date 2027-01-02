@@ -59,6 +59,7 @@
     padding: 0 var(--nav-pad);
     border-radius: 0;
     background: none;
+    backdrop-filter: none;
     box-shadow: none;
     --material-text-muted: var(--material-chrome-text-muted);
   }

@@ -30,8 +30,9 @@
 
 <style>
   .docs-page {
+    --docs-column: 48rem;
     display: grid;
-    grid-template-columns: minmax(0, var(--page-narrow));
+    grid-template-columns: minmax(0, var(--docs-column));
     padding-inline: var(--page-gutter);
   }
   .docs-page > :global(.frame) {
@@ -72,7 +73,7 @@
   }
   @media (width >= 90rem) {
     .docs-page {
-      grid-template-columns: minmax(0, var(--page-narrow)) 13rem;
+      grid-template-columns: minmax(0, var(--docs-column)) 13rem;
       column-gap: var(--space-12);
     }
     .aside {

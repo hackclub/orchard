@@ -417,6 +417,20 @@ const narrow: { what: string; check: Check; bad: string; good: string; run: Run 
     run: (page) => presses(page, where(page), [])
   },
   {
+    what: 'a focus ring beside a ring that is there at rest',
+    check: 'double-edge',
+    bad: '<style>:root { --focus-ring: #333 } button:focus-visible { box-shadow: 0 0 0 1px #06c }</style><button>Press it</button>',
+    good: '<style>:root { --focus-ring: #333 } button { box-shadow: 0 0 0 1px #bbb }</style><button>Press it</button>',
+    run: (page) => presses(page, where(page), [])
+  },
+  {
+    what: 'a focus ring inside a card that has its ring at rest',
+    check: 'double-edge',
+    bad: '<style>:root { --focus-ring: #333 } div:focus-within { box-shadow: 0 0 0 1px #06c }</style><div style="width:200px; padding:3px"><button>Press it</button></div>',
+    good: '<style>:root { --focus-ring: #333 }</style><div style="width:200px; padding:3px; box-shadow:0 0 0 1px #bbb"><button>Press it</button></div>',
+    run: (page) => presses(page, where(page), [])
+  },
+  {
     what: 'a picture with an edit mark',
     check: 'icon-circle',
     bad: icon('border-radius:8px'),

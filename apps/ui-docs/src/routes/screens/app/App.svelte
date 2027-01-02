@@ -1627,7 +1627,7 @@
 
 {#snippet actions()}
   {#if setup.length && live}
-    <div class="@max-[40rem]:order-1 @max-[40rem]:-ml-2 @max-[40rem]:basis-full">
+    <div class="@max-[40rem]:order-1 @max-[40rem]:-ml-2.5 @max-[40rem]:basis-full">
       <Popover placement="bottom-end" label="Finish setting up" class="w-88">
         {#snippet trigger(attrs)}
           <Button

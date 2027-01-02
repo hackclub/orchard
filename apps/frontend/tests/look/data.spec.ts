@@ -1,11 +1,10 @@
 import { createHash } from 'node:crypto';
 import { expect, type Page } from '@playwright/test';
-import { fitHeight, hideVersion, prepare, signIn, visit } from './app';
+import { fitHeight, hideVersion, pictured, prepare, signIn, visit } from './app';
 import { SCHEMES } from './preferences';
 import { test } from './server';
 
 const WIDTHS = [1440, 390];
-const LIMITS = { threshold: 0.02, maxDiffPixels: 80 };
 
 const mockId = (seed: string) => {
 	const hash = createHash('sha1').update(`orchard-mock:${seed}`).digest('hex');
@@ -156,10 +155,7 @@ for (const width of WIDTHS) {
 				await open?.(page);
 				await hideVersion(page);
 				await pinLogs(page);
-				await expect(page).toHaveScreenshot(
-					`data-${name.replaceAll(' ', '-')}-${width}-${scheme}.png`,
-					{ animations: 'disabled', ...LIMITS }
-				);
+				await pictured(page, `data-${name.replaceAll(' ', '-')}-${width}-${scheme}.png`);
 			});
 		}
 	}

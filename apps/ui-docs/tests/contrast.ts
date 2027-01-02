@@ -83,6 +83,12 @@ export async function lowContrast(page: Page): Promise<Low[]> {
         };
         const over = document.elementsFromPoint(x, y);
         const at = over.indexOf(el);
+        if (over.length === 0)
+          return [...document.querySelectorAll('.toolbar')].some((bar) => {
+            const on = bar.getBoundingClientRect();
+            const within = x >= on.left && x <= on.right && y >= on.top && y <= on.bottom;
+            return within && !bar.contains(el) && pinned(bar);
+          });
         return over
           .slice(0, Math.max(at, 0))
           .some((one) => !el.contains(one) && one.closest('.toolbar') && pinned(one));

@@ -1,0 +1,264 @@
+# Tokens that still differ from main
+
+Main is Orchard's look at commit 627b43560, the default token set. Each line is one token whose value isn't main's: the token, main's value, the value now, and why. Values are resolved against today's color scales, so a token that only follows a scale isn't listed again. A long value is cut at 90 characters.
+
+`keep N` is a point of the redesign that stays, numbered as in the task:
+
+1. Squircle corners, rounded by role and nested concentrically
+2. No off-color outlines or double borders, and a neutral focus ring
+3. Vivid status colors and the latency bands
+4. Charts that fill their card
+5. Motion, with no menu over 200ms
+6. Metric panels
+7. One shimmer and shape-exact skeletons
+8. Dark mode in every theme
+9. Layouts from 768 to 1180 and on a phone
+
+`keep default` is Classic Light as the default theme, where main's default was Orchard: the neutral and accent scales are Classic's.
+
+`fix: reason` is main's value changed by the least that passes a check, with the ratio main's value measured and the ground it was on.
+
+Type, depth and spacing have no line here: they are main's. The light solid fills (`--accent-solid`, `--red-solid` and the rest) are fitted to 4.5:1 under white as on main. In dark the four status solids (`--red-solid`, `--amber-solid`, `--green-solid`, `--blue-solid`) keep the redesign's 7:1 under white; `--neutral-solid` is 4.5:1 and `--accent-solid` keeps its theme's value (Classic `#d7374f`, 4.6:1). In light, code keeps main's five hues; in dark it keeps the redesign's two, one line each below. A dark line is resolved from `:root` and `:root.dark` only, not the high-contrast rules.
+
+- `--focus-ring`: main `color-mix(in oklab, #d53044 24%, transparent)`, now `color-mix(in oklab, #241d1e 56%, #ffffff)`, keep 2
+- `--focus-ring-color`: main `#d53044`, now `color-mix(in oklab, #241d1e 56%, #ffffff)`, keep 2
+- `--status-success-solid`: main `#00a275`, now `#008d65`, keep 3
+- `--status-warning-solid`: main `#d57600`, now `#b86500`, keep 3
+- `--status-neutral-solid`: main `#8f8e8d`, now `#777676`, keep 3
+- `--status-progress-solid`: main `#d57600`, now `#b86500`, keep 3
+- `--radius-control`: main `0.625rem`, now `1.25rem`, keep 1
+- `--radius-card`: main `0.875rem`, now `0.75rem`, keep 1
+- `--radius-panel`: main `1.125rem`, now `0.875rem`, keep 1
+- `--radius-widget`: main `1.375rem`, now `1.25rem`, keep 1
+- `--radius-sheet`: main `1.75rem`, now `1.25rem`, keep 1
+- `--float-pad`: main `0.375rem`, now `calc(0.375rem + max(0px, (0.875rem - 0.875rem) / 4))`, keep 1
+- `--float-r`: main `calc(1.125rem * 1.25)`, now `calc(0.875rem * 1.58)`, keep 1
+- `--float-item-r`: main `calc((1.125rem - 0.375rem) * 1.25)`, now `max(0.375rem, 0.875rem - calc(0.375rem + max(0px, (0.875rem - 0.875rem) / 4)))`, keep 1
+- `--radius-floor`: main `0.25rem`, now `0.375rem`, keep 1
+- `--corner`: main `superellipse(1.4)`, now `superellipse(1.8)`, keep 1
+- `--corner-scale`: main `1.25`, now `1.58`, keep 1
+- `--on-media-muted`: main `oklch(1 0 0 / 0.74)`, now `oklch(1 0 0 / 0.88)`, fix: main's value is under 4.5:1 over a picture
+- `--on-media-fill`: main `oklch(1 0 0 / 0.16)`, now `oklch(0 0 0 / 0.42)`, fix: main's value is under 4.5:1 over a picture
+- `--on-media-fill-hover`: main `oklch(1 0 0 / 0.26)`, now `oklch(0 0 0 / 0.54)`, fix: main's value is under 4.5:1 over a picture
+- `--media-veil`: main `linear-gradient(90deg, oklch(0 0 0 / 0.58) 0%, oklch(0 0 0 / 0.34) 46%, oklch(0 0 0 / 0...`, now `linear-gradient(90deg, oklch(0 0 0 / 0.66) 0%, oklch(0 0 0 / 0.52) 46%, oklch(0 0 0 / 0...`, fix: main's value is under 4.5:1 over a picture
+- `--setup-ink-soft`: main `#8a7f76`, now `#6b6159`, fix: main's value is 3.78:1 on the setup paper (`--setup-paper`) and 3.50:1 on `--setup-paper-deep`; it stays a step darker than `--setup-ink-faint`
+- `--setup-ink-faint`: main `#b5aba2`, now `#756a62`, fix: main's value is 2.18:1 on the setup paper and 2.02:1 on `--setup-paper-deep`; now 4.72:1 there
+- `--skeleton-base`: main `color-mix(in srgb, #241d1e 9%, transparent)`, now `color-mix(in oklab, #241d1e 9%, transparent)`, keep 7
+- `--skeleton-sheen`: main `color-mix(in srgb, #241d1e 4%, transparent)`, now `color-mix(in oklab, #ffffff 55%, transparent)`, keep 7
+- `--skullet-base`: main `color-mix(in srgb, #241d1e 9%, transparent)`, now `color-mix(in oklab, #241d1e 9%, transparent)`, keep 7
+- `--skullet-highlight`: main `color-mix(in srgb, #241d1e 4%, transparent)`, now `color-mix(in oklab, #ffffff 55%, transparent)`, keep 7
+- `--radius-xs`: main `0.375rem`, now `0.25rem`, keep 1
+- `--radius-sm`: main `0.5rem`, now `0.375rem`, keep 1
+- `--radius-md`: main `0.625rem`, now `0.5rem`, keep 1
+- `--radius-lg`: main `0.875rem`, now `0.625rem`, keep 1
+- `--radius-xl`: main `1.125rem`, now `0.75rem`, keep 1
+- `--radius-2xl`: main `1.375rem`, now `1.25rem`, keep 1
+- `--console-dim`: main `#6a5f60`, now `color-mix(in oklab, #6a5f60 94%, #241d1e)`, fix: main's muted text passes on the code ground but is 4.32:1 on a selected log row (`--tint-selected`, #6a5f60 on #d9d8d8)
+- `--syntax-string`: main `color-mix(in oklab, #10b981 62%, #241d1e)`, now `color-mix(in oklab, #10b981 53%, #241d1e)`, fix: main's 62% green is 3.78:1 on `--tint-marked` and 4.32:1 on the code ground; 53% is the most that reaches 4.5:1 on every line tint
+- `--syntax-number`: main `color-mix(in oklab, #f59e0b 62%, #241d1e)`, now `color-mix(in oklab, #f59e0b 48%, #241d1e)`, fix: main's 62% amber is 3.33:1 on `--tint-marked` and 3.81:1 on the code ground; 48% is the most that reaches 4.5:1 on every line tint
+- `--radius-control-sm`: main `0.5rem`, now `0.875rem`, keep 1
+- `--radius-control-lg`: main `0.75rem`, now `1.375rem`, keep 1
+- `--neutral-1`: main `#f7eded`, now `#f4f3f2`, keep default
+- `--neutral-2`: main `#f2e6e6`, now `#ededeb`, keep default
+- `--neutral-3`: main `#eddfdf`, now `#e7e6e4`, keep default
+- `--neutral-4`: main `#e6d8d8`, now `#e0dfde`, keep default
+- `--neutral-5`: main `#d8cbcb`, now `#d2d2d0`, keep default
+- `--neutral-6`: main `#beb1b1`, now `#b9b8b6`, keep default
+- `--neutral-7`: main `#9c9191`, now `#8f8e8d`, keep default
+- `--neutral-8`: main `#877c7c`, now `#636261`, keep default
+- `--neutral-9`: main `#594f50`, now `#6a5f60`, keep default
+- `--neutral-10`: main `#221e1e`, now `#241d1e`, keep default
+- `--neutral-app`: main `#f7eeee`, now `#f6f5f6`, keep default
+- `--neutral-surface`: main `#fffafa`, now `#ffffff`, keep default
+- `--neutral-raised`: main `#fffbfb`, now `#ffffff`, keep default
+- `--neutral-border`: main `#eddedd`, now `#e6e2e3`, keep 2
+- `--neutral-chrome`: main `#fffafa`, now `#f6f5f6`, keep default
+- `--neutral-chrome-mix`: main `84%`, now `100%`, keep default
+- `--accent-4`: main `#f3d2d1`, now `#f3d2d0`, keep default
+- `--accent-7`: main `#df3047`, now `#d53044`, keep default
+- `--accent-9`: main `#ad2c3a`, now `#ad2c39`, keep default
+- `--accent-solid`: main `#df3047`, now `#d53044`, keep default
+- `--accent-solid-hover`: main `#cf193a`, now `#c51b37`, keep default
+- `--red-1`: main `#faf5f5`, now `#faf6f5`, keep 3
+- `--red-2`: main `#f8edec`, now `#f8eded`, keep 3
+- `--red-3`: main `#f7e3e0`, now `#f6e3e2`, keep 3
+- `--red-4`: main `#f4d1ce`, now `#f3d2d0`, keep 3
+- `--red-5`: main `#f1b7b1`, now `#efb7b6`, keep 3
+- `--red-6`: main `#f1948c`, now `#d53044`, keep 3
+- `--red-7`: main `#e42933`, now `#d53044`, keep 3
+- `--red-8`: main `#c8252d`, now `#c42b3e`, keep 3
+- `--red-9`: main `#b1282b`, now `#ad2c39`, keep 3
+- `--red-10`: main `#4e1b19`, now `#4c1c1e`, keep 3
+- `--red-solid`: main `#e42933`, now `#d53044`, keep 3
+- `--red-solid-hover`: main `#d40a24`, now `#c51b37`, keep 3
+- `--amber-1`: main `#faf6f1`, now `#faf6f2`, keep 3
+- `--amber-2`: main `#f8efe2`, now `#f9eee6`, keep 3
+- `--amber-3`: main `#f7e5ce`, now `#f8e4d4`, keep 3
+- `--amber-4`: main `#f4d6ad`, now `#f6d3b9`, keep 3
+- `--amber-5`: main `#f0bd76`, now `#f4b98b`, keep 3
+- `--amber-6`: main `#e0a54a`, now `#e8820c`, keep 3
+- `--amber-7`: main `#f6ae36`, now `#d57600`, keep 3
+- `--amber-8`: main `#e29f31`, now `#fc8e0e`, keep 3
+- `--amber-9`: main `#815b1e`, now `#905111`, keep 3
+- `--amber-10`: main `#3a2b16`, now `#402713`, keep 3
+- `--amber-contrast`: main `#191510`, now `#1a1511`, keep 3
+- `--amber-solid`: main `#a16c00`, now `#b36200`, keep 3
+- `--amber-solid-hover`: main `#906000`, now `#a05700`, keep 3
+- `--green-1`: main `#effaf2`, now `#eefaf4`, keep 3
+- `--green-2`: main `#def8e3`, now `#d9f9ea`, keep 3
+- `--green-3`: main `#c4f7d0`, now `#baf8dc`, keep 3
+- `--green-4`: main `#93f4af`, now `#7cf6c5`, keep 3
+- `--green-5`: main `#6de493`, now `#60e3b1`, keep 3
+- `--green-6`: main `#53cd7d`, now `#12b886`, keep 3
+- `--green-7`: main `#279753`, now `#00a275`, keep 3
+- `--green-8`: main `#319054`, now `#22906a`, keep 3
+- `--green-9`: main `#237542`, now `#0d6f51`, keep 3
+- `--green-10`: main `#193521`, now `#163528`, keep 3
+- `--green-contrast`: main `#121813`, now `#111815`, keep 3
+- `--green-solid`: main `#0c8845`, now `#008761`, keep 3
+- `--green-solid-hover`: main `#00793b`, now `#007856`, keep 3
+- `--blue-9`: main `#1f63b1`, now `#1e62b0`, keep 3
+- `--fade-in`: main `calc(90ms * 1)`, now `calc(100ms * 1)`, keep 5
+- `--fade-out`: main `calc(110ms * 1)`, now `calc(80ms * 1)`, keep 5
+- `--fade-long`: main `calc(260ms * 1)`, now `calc(220ms * 1)`, keep 5
+- `--spring-snap`: main `linear(0, 0.0921 4.5%, 0.2701 9.1%, 0.4571 13.6%, 0.6194 18.2%, 0.7462 22.7%, 0.8388 27...`, now `linear(0, 0.0336 4.3%, 0.1085 8.7%, 0.2049 13%, 0.3093 17.4%, 0.4129 21.7%, 0.5101 26.1...`, keep 5
+- `--spring-snap-duration`: main `calc(367ms * 1)`, now `calc(192ms * 1)`, keep 5
+- `--spring-snap-exit`: main `linear(0, 0.1294 5%, 0.3454 10%, 0.5422 15%, 0.6932 20%, 0.7999 25%, 0.8719 30%, 0.919 ...`, now `linear(0, 0.0824 5%, 0.2339 10%, 0.3932 15%, 0.535 20%, 0.6514 25%, 0.7428 30%, 0.8123 ...`, keep 5
+- `--spring-snap-exit-duration`: main `calc(333ms * 1)`, now `calc(167ms * 1)`, keep 5
+- `--spring-pop`: main `linear(0, 0.0812 4.4%, 0.2484 8.9%, 0.4355 13.3%, 0.6067 17.8%, 0.7464 22.2%, 0.851 26....`, now `linear(0, 0.0283 3.2%, 0.0936 6.5%, 0.1805 9.7%, 0.2778 12.9%, 0.3774 16.1%, 0.4738 19....`, keep 5
+- `--spring-pop-duration`: main `calc(375ms * 1)`, now `calc(258ms * 1)`, keep 5
+- `--spring-pop-exit`: main `linear(0, 0.1122 4.7%, 0.3083 9.3%, 0.4961 14%, 0.6475 18.6%, 0.7599 23.3%, 0.8394 27.9...`, now `linear(0, 0.0698 4.8%, 0.2031 9.5%, 0.3493 14.3%, 0.4848 19%, 0.6006 23.8%, 0.6951 28.6...`, keep 5
+- `--spring-pop-exit-duration`: main `calc(358ms * 1)`, now `calc(175ms * 1)`, keep 5
+- `--spring-settle`: main `linear(0, 0.0444 2.6%, 0.1369 5.1%, 0.248 7.7%, 0.3609 10.3%, 0.4666 12.8%, 0.5608 15.4...`, now `linear(0, 0.04 3.6%, 0.1248 7.1%, 0.2284 10.7%, 0.3355 14.3%, 0.4376 17.9%, 0.5302 21.4...`, keep 5
+- `--spring-settle-duration`: main `calc(325ms * 1)`, now `calc(233ms * 1)`, keep 5
+- `--spring-settle-exit`: main `linear(0, 0.0662 3.1%, 0.1942 6.3%, 0.3361 9.4%, 0.4693 12.5%, 0.5846 15.6%, 0.6797 18....`, now `linear(0, 0.0988 5.6%, 0.2718 11.1%, 0.4448 16.7%, 0.5913 22.2%, 0.706 27.8%, 0.7918 33...`, keep 5
+- `--spring-settle-exit-duration`: main `calc(267ms * 1)`, now `calc(150ms * 1)`, keep 5
+- `--spring-glide`: main `linear(0, 0.0598 4.7%, 0.1847 9.3%, 0.3293 14%, 0.4689 18.6%, 0.5919 23.3%, 0.6942 27.9...`, now `linear(0, 0.024 3%, 0.08 6.1%, 0.1557 9.1%, 0.2419 12.1%, 0.3317 15.2%, 0.4206 18.2%, 0...`, keep 5
+- `--spring-glide-duration`: main `calc(358ms * 1)`, now `calc(275ms * 1)`, keep 5
+- `--spring-glide-exit`: main `linear(0, 0.0866 4.1%, 0.2492 8.2%, 0.4178 12.2%, 0.5648 16.3%, 0.6826 20.4%, 0.7726 24...`, now `linear(0, 0.0598 4.3%, 0.1779 8.7%, 0.3118 13%, 0.4403 17.4%, 0.5539 21.7%, 0.6497 26.1...`, keep 5
+- `--spring-glide-exit-duration`: main `calc(408ms * 1)`, now `calc(192ms * 1)`, keep 5
+- `--spring-press`: main `linear(0, 0.0824 3.4%, 0.2339 6.9%, 0.3932 10.3%, 0.535 13.8%, 0.6514 17.2%, 0.7428 20....`, now `linear(0, 0.1619 7.1%, 0.4017 14.3%, 0.6025 21.4%, 0.7459 28.6%, 0.8412 35.7%, 0.9021 4...`, keep 5
+- `--spring-press-duration`: main `calc(242ms * 1)`, now `calc(117ms * 1)`, keep 5
+- `--spring-press-exit`: main `linear(0, 0.1204 4.2%, 0.3191 8.3%, 0.5055 12.5%, 0.654 16.7%, 0.7634 20.8%, 0.8407 25%...`, now `linear(0, 0.3411 10%, 0.6663 20%, 0.8429 30%, 0.9279 40%, 0.9672 50%, 0.9851 60%, 0.993...`, keep 5
+- `--spring-press-exit-duration`: main `calc(200ms * 1)`, now `calc(83ms * 1)`, keep 5
+- `--spring-bouncy`: main `linear(0, 0.1027 3.5%, 0.3208 7%, 0.5633 10.5%, 0.7754 14%, 0.9328 17.4%, 1.0315 20.9%,...`, now `linear(0, 0.0241 2.9%, 0.0808 5.9%, 0.1579 8.8%, 0.2462 11.8%, 0.3387 14.7%, 0.4304 17....`, keep 5
+- `--spring-bouncy-duration`: main `calc(717ms * 1)`, now `calc(283ms * 1)`, keep 5
+- `--spring-bouncy-exit`: main `linear(0, 0.0688 3.6%, 0.2052 7.3%, 0.3551 10.9%, 0.4938 14.5%, 0.6117 18.2%, 0.7071 21...`, now `linear(0, 0.0598 4.3%, 0.1779 8.7%, 0.3118 13%, 0.4403 17.4%, 0.5539 21.7%, 0.6497 26.1...`, keep 5
+- `--spring-bouncy-exit-duration`: main `calc(458ms * 1)`, now `calc(192ms * 1)`, keep 5
+- `--spring-morph`: main `linear(0, 0.0541 3.5%, 0.1734 7%, 0.3183 10.5%, 0.4642 14%, 0.597 17.5%, 0.71 21.1%, 0....`, now `linear(0, 0.0235 2.8%, 0.0769 5.6%, 0.1472 8.3%, 0.2256 11.1%, 0.3061 13.9%, 0.3848 16....`, keep 5
+- `--spring-morph-duration`: main `calc(475ms * 1)`, now `calc(300ms * 1)`, keep 5
+- `--spring-morph-exit`: main `linear(0, 0.0769 3.8%, 0.2256 7.7%, 0.3848 11.5%, 0.5279 15.4%, 0.6462 19.2%, 0.7395 23...`, now `linear(0, 0.0598 4.3%, 0.1779 8.7%, 0.3118 13%, 0.4403 17.4%, 0.5539 21.7%, 0.6497 26.1...`, keep 5
+- `--spring-morph-exit-duration`: main `calc(433ms * 1)`, now `calc(192ms * 1)`, keep 5
+- `--spring-cinematic`: main `linear(0, 0.039 3.1%, 0.1294 6.3%, 0.2441 9.4%, 0.3652 12.6%, 0.4816 15.7%, 0.5871 18.9...`, now `linear(0, 0.0123 2.7%, 0.0424 5.4%, 0.0855 8.1%, 0.1374 10.8%, 0.1949 13.5%, 0.2555 16....`, keep 5
+- `--spring-cinematic-duration`: main `calc(1058ms * 1)`, now `calc(308ms * 1)`, keep 5
+- `--spring-cinematic-exit`: main `linear(0, 0.0343 2.8%, 0.112 5.5%, 0.2096 8.3%, 0.3127 11%, 0.4126 13.8%, 0.5046 16.5%,...`, now `linear(0, 0.0318 3.2%, 0.1014 6.5%, 0.1896 9.7%, 0.284 12.9%, 0.3772 16.1%, 0.4647 19.4...`, keep 5
+- `--spring-cinematic-exit-duration`: main `calc(908ms * 1)`, now `calc(258ms * 1)`, keep 5
+- `--spring-smooth`: main `linear(0, 0.0598 4.7%, 0.1847 9.3%, 0.3293 14%, 0.4689 18.6%, 0.5919 23.3%, 0.6942 27.9...`, now `linear(0, 0.0235 2.8%, 0.0769 5.6%, 0.1472 8.3%, 0.2256 11.1%, 0.3061 13.9%, 0.3848 16....`, keep 5
+- `--spring-smooth-duration`: main `calc(358ms * 1)`, now `calc(300ms * 1)`, keep 5
+- `--spring-smooth-exit`: main `linear(0, 0.0866 4.1%, 0.2492 8.2%, 0.4178 12.2%, 0.5648 16.3%, 0.6826 20.4%, 0.7726 24...`, now `linear(0, 0.0598 4.3%, 0.1779 8.7%, 0.3118 13%, 0.4403 17.4%, 0.5539 21.7%, 0.6497 26.1...`, keep 5
+- `--spring-smooth-exit-duration`: main `calc(408ms * 1)`, now `calc(192ms * 1)`, keep 5
+- `--spring-snappy`: main `linear(0, 0.0921 4.5%, 0.2701 9.1%, 0.4571 13.6%, 0.6194 18.2%, 0.7462 22.7%, 0.8388 27...`, now `linear(0, 0.0336 4.3%, 0.1085 8.7%, 0.2049 13%, 0.3093 17.4%, 0.4129 21.7%, 0.5101 26.1...`, keep 5
+- `--spring-snappy-duration`: main `calc(367ms * 1)`, now `calc(192ms * 1)`, keep 5
+- `--spring-snappy-exit`: main `linear(0, 0.1294 5%, 0.3454 10%, 0.5422 15%, 0.6932 20%, 0.7999 25%, 0.8719 30%, 0.919 ...`, now `linear(0, 0.0824 5%, 0.2339 10%, 0.3932 15%, 0.535 20%, 0.6514 25%, 0.7428 30%, 0.8123 ...`, keep 5
+- `--spring-snappy-exit-duration`: main `calc(333ms * 1)`, now `calc(167ms * 1)`, keep 5
+- `--spring-interactive`: main `linear(0, 0.0824 3.4%, 0.2339 6.9%, 0.3932 10.3%, 0.535 13.8%, 0.6514 17.2%, 0.7428 20....`, now `linear(0, 0.1619 7.1%, 0.4017 14.3%, 0.6025 21.4%, 0.7459 28.6%, 0.8412 35.7%, 0.9021 4...`, keep 5
+- `--spring-interactive-duration`: main `calc(242ms * 1)`, now `calc(117ms * 1)`, keep 5
+- `--spring-interactive-exit`: main `linear(0, 0.1204 4.2%, 0.3191 8.3%, 0.5055 12.5%, 0.654 16.7%, 0.7634 20.8%, 0.8407 25%...`, now `linear(0, 0.3411 10%, 0.6663 20%, 0.8429 30%, 0.9279 40%, 0.9672 50%, 0.9851 60%, 0.993...`, keep 5
+- `--spring-interactive-exit-duration`: main `calc(200ms * 1)`, now `calc(83ms * 1)`, keep 5
+- `--nav-active-bg` (dark): main `#2a2a2b`, now `color-mix(in oklab, #ededef 12%, transparent)`, keep 8
+- `--nav-active-shadow` (dark): main `inset 0 0 0 0.5px #242427`, now `none`, keep 8
+- `--border-strong` (dark): main `#313133`, now `#404041`, keep 8
+- `--console-bg` (dark): main `color-mix(in srgb, #121214 93%, #ededef)`, now `#0a0a0b`, keep 8
+- `--neutral-1` (dark): main `#231819`, now `#0e0e0f`, keep 8
+- `--neutral-2` (dark): main `#2a1d1e`, now `#242425`, keep 8
+- `--neutral-3` (dark): main `#322425`, now `#2a2a2b`, keep 8
+- `--neutral-4` (dark): main `#37292a`, now `#313133`, keep 8
+- `--neutral-5` (dark): main `#473839`, now `#404041`, keep 8
+- `--neutral-6` (dark): main `#625354`, now `#59595a`, keep 8
+- `--neutral-7` (dark): main `#8f8081`, now `#7b7b7c`, keep 8
+- `--neutral-8` (dark): main `#837475`, now `#9e9e9f`, keep 8
+- `--neutral-9` (dark): main `#a19594`, now `#b8b9c0`, keep 8
+- `--neutral-10` (dark): main `#f2ecec`, now `#ededef`, keep 8
+- `--neutral-app` (dark): main `#180c0d`, now `#0a0a0b`, keep 8
+- `--neutral-surface` (dark): main `#1c1111`, now `#121214`, keep 8
+- `--neutral-raised` (dark): main `#241919`, now `#1d1d1f`, keep 8
+- `--neutral-border` (dark): main `#2f2222`, now `#242427`, keep 8
+- `--neutral-chrome` (dark): main `#241919`, now `#0a0a0b`, keep 8
+- `--neutral-chrome-mix` (dark): main `86%`, now `100%`, keep 8
+- `--accent-1` (dark): main `#271515`, now `#2b1819`, keep 8
+- `--accent-2` (dark): main `#321a1a`, now `#371f1f`, keep 8
+- `--accent-3` (dark): main `#412021`, now `#442526`, keep 8
+- `--accent-4` (dark): main `#562829`, now `#552d2f`, keep 8
+- `--accent-5` (dark): main `#743335`, now `#6f3a3c`, keep 8
+- `--accent-6` (dark): main `#9a3e43`, now `#8e484c`, keep 8
+- `--accent-7` (dark): main `#eb4b58`, now `#e5455a`, keep 8
+- `--accent-8` (dark): main `#ec7477`, now `#b65b61`, keep 8
+- `--accent-9` (dark): main `#e8acab`, now `#e3aeaf`, keep 8
+- `--accent-10` (dark): main `#f1e9e8`, now `#f0e9e9`, keep 8
+- `--accent-contrast` (dark): main `#1b1414`, now `#ffffff`, keep 8
+- `--accent-solid` (dark): main `#da394a`, now `#d7374f`, keep 8
+- `--accent-solid-hover` (dark): main `#ca273d`, now `#c72442`, keep 8
+- `--red-1` (dark): main `#281413`, now `#2e1618`, keep 8
+- `--red-2` (dark): main `#331917`, now `#3b1c1e`, keep 8
+- `--red-3` (dark): main `#42201e`, now `#492125`, keep 8
+- `--red-4` (dark): main `#582724`, now `#5b282d`, keep 8
+- `--red-5` (dark): main `#76322e`, now `#77323a`, keep 8
+- `--red-6` (dark): main `#9c3d39`, now `#ff6b7d`, keep 8
+- `--red-7` (dark): main `#ee4848`, now `#f66376`, keep 8
+- `--red-8` (dark): main `#ef736c`, now `#ed737f`, keep 8
+- `--red-9` (dark): main `#eaaca6`, now `#eca9ad`, keep 8
+- `--red-10` (dark): main `#f2e9e8`, now `#f2e8e9`, keep 8
+- `--red-contrast` (dark): main `#1b1413`, now `#1b1414`, keep 8
+- `--red-solid` (dark): main `#dd363a`, now `#ad193c`, keep 8
+- `--red-solid-hover` (dark): main `#cd222c`, now `#9c0031`, keep 8
+- `--amber-1` (dark): main `#1f1a12`, now `#231d15`, keep 8
+- `--amber-2` (dark): main `#282016`, now `#2c251a`, keep 8
+- `--amber-3` (dark): main `#34291c`, now `#372d1f`, keep 8
+- `--amber-4` (dark): main `#433522`, now `#443826`, keep 8
+- `--amber-5` (dark): main `#5b462a`, now `#594931`, keep 8
+- `--amber-6` (dark): main `#775b33`, now `#f5b544`, keep 8
+- `--amber-7` (dark): main `#f2af48`, now `#c58900`, keep 8
+- `--amber-8` (dark): main `#dda145`, now `#d2a65e`, keep 8
+- `--amber-9` (dark): main `#e7b36a`, now `#e0b674`, keep 8
+- `--amber-10` (dark): main `#f2eae0`, now `#f1eae0`, keep 8
+- `--amber-solid` (dark): main `#a16c00`, now `#785100`, keep 8
+- `--amber-solid-hover` (dark): main `#906000`, now `#684600`, keep 8
+- `--green-1` (dark): main `#131d16`, now `#16211c`, keep 8
+- `--green-2` (dark): main `#18251b`, now `#1b2a24`, keep 8
+- `--green-3` (dark): main `#1e3023`, now `#20342c`, keep 8
+- `--green-4` (dark): main `#253f2c`, now `#284137`, keep 8
+- `--green-5` (dark): main `#2e5439`, now `#325447`, keep 8
+- `--green-6` (dark): main `#386e48`, now `#33d6a6`, keep 8
+- `--green-7` (dark): main `#3aa460`, now `#00a980`, keep 8
+- `--green-8` (dark): main `#46b86e`, now `#55b392`, keep 8
+- `--green-9` (dark): main `#74d791`, now `#76d3b1`, keep 8
+- `--green-10` (dark): main `#dcf2e1`, now `#daf2e7`, keep 8
+- `--green-contrast` (dark): main `#121813`, now `#111815`, keep 8
+- `--green-solid` (dark): main `#118846`, now `#00654c`, keep 8
+- `--green-solid-hover` (dark): main `#00793c`, now `#005741`, keep 8
+- `--blue-1` (dark): main `#121b27`, now `#151f2b`, keep 8
+- `--blue-2` (dark): main `#162232`, now `#1a2738`, keep 8
+- `--blue-3` (dark): main `#1c2c41`, now `#1f3046`, keep 8
+- `--blue-4` (dark): main `#223956`, now `#263c57`, keep 8
+- `--blue-5` (dark): main `#2b4b74`, now `#304d72`, keep 8
+- `--blue-6` (dark): main `#34629a`, now `#3b6293`, keep 8
+- `--blue-7` (dark): main `#3e8dec`, now `#4b8ee0`, keep 8
+- `--blue-8` (dark): main `#64a1ed`, now `#6da1e3`, keep 8
+- `--blue-9` (dark): main `#a1c0e9`, now `#a3c0e6`, keep 8
+- `--blue-10` (dark): main `#e7ecf2`, now `#e7ecf1`, keep 8
+- `--blue-solid` (dark): main `#2576d4`, now `#1058a6`, keep 8
+- `--blue-solid-hover` (dark): main `#1268c5`, now `#004b95`, keep 8
+- `--focus-ring` (dark): main `color-mix(in oklab, #e5455a 24%, transparent)`, now `color-mix(in oklab, #ededef 52%, #121214)`, keep 8
+- `--material-glass-bg` (dark): main `color-mix(in oklab, #1d1d1f 78%, transparent)`, now `color-mix(in oklab, #1d1d1f 82%, transparent)`, keep 8
+- `--syntax-keyword` (dark): main `color-mix(in oklab, #a78bfa 78%, #ededef)`, now `color-mix(in oklab, #a3c0e6 80%, #ededef)`, keep 8
+- `--syntax-string` (dark): main `color-mix(in oklab, #34d399 78%, #ededef)`, now `color-mix(in oklab, #76d3b1 80%, #ededef)`, keep 8
+- `--syntax-number` (dark): main `color-mix(in oklab, #fbbf24 78%, #ededef)`, now `color-mix(in oklab, #76d3b1 80%, #ededef)`, keep 8
+- `--syntax-literal` (dark): main `color-mix(in oklab, #f472b6 78%, #ededef)`, now `color-mix(in oklab, #76d3b1 80%, #ededef)`, keep 8
+- `--syntax-key` (dark): main `color-mix(in oklab, #60a5fa 78%, #ededef)`, now `color-mix(in oklab, #a3c0e6 80%, #ededef)`, keep 8
+- `--syntax-tag` (dark): main `color-mix(in oklab, #60a5fa 78%, #ededef)`, now `color-mix(in oklab, #a3c0e6 80%, #ededef)`, keep 8
+- `--console-dim` (dark): main `#b8b9c0`, now `color-mix(in oklab, #b8b9c0 88%, #ededef)`, keep 8
+- `--syntax-comment` (dark): main `#9e9e9f`, now `color-mix(in oklab, #b8b9c0 88%, #ededef)`, keep 8
+- `--syntax-punct` (dark): main `#b8b9c0`, now `color-mix(in oklab, #b8b9c0 88%, #ededef)`, keep 8
+- `--skullet-base` (dark): main `color-mix(in srgb, #ededef 9%, transparent)`, now `color-mix(in oklab, #ededef 9%, transparent)`, keep 8
+- `--skullet-highlight` (dark): main `color-mix(in srgb, #ededef 4%, transparent)`, now `color-mix(in oklab, #ededef 6%, transparent)`, keep 8
+- `--color-edge-strong` (dark): main `#313133`, now `#404041`, keep 8

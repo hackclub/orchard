@@ -478,8 +478,8 @@
   .veil--banner {
     opacity: 0;
     background:
-      linear-gradient(90deg, oklch(0 0 0 / 0.5) 0%, oklch(0 0 0 / 0.28) 40%, transparent 66%),
-      linear-gradient(270deg, oklch(0 0 0 / 0.32) 0%, transparent 38%);
+      linear-gradient(90deg, oklch(0 0 0 / 0.56) 0%, oklch(0 0 0 / 0.34) 40%, transparent 66%),
+      linear-gradient(270deg, oklch(0 0 0 / 0.38) 0%, transparent 38%);
   }
   .shelf--banner .veil--spotlight {
     opacity: 0;

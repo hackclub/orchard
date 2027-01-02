@@ -1,0 +1,17 @@
+curve-clearance | /components/jobs/schedule-badge | div.sample > span.schedule > span.words | 1 | 320 | dark light
+stray-outline | /components/shell/auth-shell | div.auth > div.stage > div.sheet | 2 | 1440 1180 1024 900 768 | dark light
+stray-outline | /components/shell/auth-shell | div.auth.auth--hero > div.stage > div.sheet | 3 | 1440 1180 1024 900 768 375 320 | dark light
+double-highlight | /components/navigation/sidebar | div.sample > div.flex.w-full > nav.bar.bar--collapsed | 1 | 1440 | light
+double-edge | /components/pickers/search-field | div.sample > label.search.ui-textbox > kbd.end.kbd | 1 | 1440 1180 1024 900 768 375 320 | dark light
+double-edge | /components/pickers/search-field | div.w-full.max-w-60 > label.search.ui-textbox > kbd.end.kbd | 1 | 1440 1180 1024 900 768 375 320 | dark light
+double-edge | /components/pickers/tag-input | div.field.ui-field > div.ui-tags.ui-textbox > span.tag | 2 | 1440 1180 1024 900 768 375 320 | dark light
+double-edge | /components/pickers/tag-input | div.sample > div.ui-tags.ui-textbox > span.tag | 19 | 1440 1180 1024 900 768 375 320 | dark light
+double-edge | /components/pickers/tag-input | div.w-full.max-w-60 > div.ui-tags.ui-textbox > span.tag | 2 | 1440 1180 1024 900 768 375 320 | dark light
+double-edge | /components/pickers/tag-input | div.w-full.min-w-0 > div.ui-tags.ui-textbox > span.tag | 2 | 1440 1180 1024 900 768 375 320 | dark light
+double-edge | /components/settings/theme-picker | div.stage > div.wheel > span.node.node--lead | 4 | 1440 1180 1024 900 768 375 320 | dark light
+double-edge | /components/shell/app-frame | main.content > div.top > header.topbar | 1 | 1440 1180 1024 320 | dark light
+double-edge | /screens/your-apps | div.min-w-0.flex-1 > label.search.ui-textbox > kbd.end.kbd | 1 | 1440 1180 1024 900 768 375 320 | dark light
+double-edge | /screens/your-apps loading | div.min-w-0.flex-1 > label.search.ui-textbox > kbd.end.kbd | 1 | 1440 768 320 | light
+uneven-padding | /screens/app | div.grid.grid--stretch > div.cell.cell--fill > section.widget | 1 | 320 | dark light
+uneven-padding | /screens/database loading | div.grid.grid--stretch > div.cell.cell--fill > section.widget | 1 | 1440 768 | light
+uneven-padding | /screens/user-settings | div.columns > div.main > section.section.section--default | 1 | 1440 1180 1024 900 | dark light

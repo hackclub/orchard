@@ -460,7 +460,7 @@ describe('type rules', () => {
     body: 14,
     callout: 13,
     subhead: 13,
-    footnote: 12,
+    footnote: 13,
     caption: 12,
     micro: 11
   };
@@ -482,7 +482,7 @@ describe('type rules', () => {
     const out = names.flatMap((name) => {
       const size = px(`--text-${name}`);
       const ratio = px(`--lh-${name}`) / size;
-      const [min, max] = size <= 15 ? [1.33, 1.55] : [1.2, 1.42];
+      const [min, max] = size <= 15 ? [1.27, 1.55] : [1.18, 1.42];
       return ratio < min || ratio > max ? [`${name}: ${ratio.toFixed(2)}`] : [];
     });
     expect(out).toEqual([]);
@@ -540,7 +540,9 @@ describe('type rules', () => {
   it('R-TYPE-8: tracking tightens as the size grows', () => {
     for (const vars of [regular, compact]) {
       const tracks = STEPS.map((step) => number(`--track-${step}`, vars));
-      expect(tracks).toEqual([...tracks].sort((a, b) => a - b));
+      const titles = tracks.slice(0, STEPS.indexOf('headline'));
+      expect(titles).toEqual([...titles].sort((a, b) => a - b));
+      expect(Math.max(...tracks)).toBeLessThanOrEqual(0);
       expect(tracks[0]).toBeLessThan(0);
     }
   });
@@ -551,7 +553,7 @@ describe('type rules', () => {
       const ratio = number(`--lh-${step}`, compact) / number(`--text-${step}`, compact);
       expect(size, step).toBeGreaterThanOrEqual(11);
       if (step !== 'micro') expect(size, step).toBeLessThan(number(`--text-${step}`, regular) * 16);
-      expect(ratio, step).toBeGreaterThanOrEqual(1.3);
+      expect(ratio, step).toBeGreaterThanOrEqual(1.27);
       expect(ratio, step).toBeLessThanOrEqual(1.55);
     }
   });

@@ -157,29 +157,23 @@ test.describe('slow connections', () => {
 		}, family);
 
 	for (const width of WIDTHS)
-		test(`a slow Allo hides nothing and moves nothing at ${width}`, async ({ page }) => {
+		test(`a slow Allo hides nothing and is swapped in when it arrives at ${width}`, async ({
+			page
+		}) => {
 			await signIn();
 			await prepare(page, 'light', width);
 			await asShipped(page);
-			await page.addInitScript(() => {
-				const shifts: number[] = [];
-				Object.assign(window, { shifts });
-				new PerformanceObserver((list) => {
-					for (const entry of list.getEntries())
-						shifts.push((entry as PerformanceEntry & { value: number }).value);
-				}).observe({ type: 'layout-shift', buffered: true });
-			});
 			const release = await hold(page, /Allo-.*\.woff2$/);
 			await page.goto('/ysws', { waitUntil: 'domcontentloaded' });
 			await expect(page.getByText('flavortown').filter({ visible: true }).first()).toBeVisible();
 			expect(await page.evaluate(() => getComputedStyle(document.body).opacity)).toBe('1');
 			await page.waitForTimeout(500);
+			expect(await drawnIn(page, 'Allo')).toBe(false);
+			await expect(page.getByText('flavortown').filter({ visible: true }).first()).toBeVisible();
 			release();
 			await page.waitForLoadState('load');
-			await page.waitForTimeout(500);
-			expect(await page.evaluate(() => (window as unknown as { shifts: number[] }).shifts)).toEqual(
-				[]
-			);
+			await expect.poll(() => drawnIn(page, 'Allo')).toBe(true);
+			expect(await page.evaluate(() => getComputedStyle(document.body).opacity)).toBe('1');
 		});
 
 	const SAMPLES = {
@@ -207,7 +201,7 @@ test.describe('slow connections', () => {
 		return drawn;
 	};
 
-	test('a slow Allo is used from the next page on', async ({ page }) => {
+	test('a slow Allo is used as soon as it arrives', async ({ page }) => {
 		await signIn();
 		await prepare(page, 'light', 1440);
 		await asShipped(page);
@@ -223,24 +217,24 @@ test.describe('slow connections', () => {
 			}
 		}, SAMPLES);
 		await page.waitForTimeout(500);
-		release();
-		await page.waitForLoadState('load');
-		await page.waitForTimeout(500);
 		expect(await drawnIn(page, 'Allo')).toBe(false);
 		expect(await fontsDrawn(page)).toEqual({
 			accented: ['fallback'],
 			oblique: ['fallback'],
 			code: ['fallback']
 		});
-		await page.getByRole('link', { name: 'Jobs' }).click();
-		await expect(page).toHaveURL(/\/jobs/);
+		release();
+		await page.waitForLoadState('load');
 		await expect.poll(() => drawnIn(page, 'Allo')).toBe(true);
 		await expect
 			.poll(() => fontsDrawn(page))
 			.toEqual({ accented: ['Allo Variable'], oblique: ['Allo'], code: ['JetBrains Mono'] });
+		await page.getByRole('link', { name: 'Jobs' }).click();
+		await expect(page).toHaveURL(/\/jobs/);
+		await expect.poll(() => drawnIn(page, 'Allo')).toBe(true);
 	});
 
-	test('another page fetches no Allo file that no page asked for', async ({ page }) => {
+	test('every page draws from the one Allo file', async ({ page }) => {
 		await signIn();
 		await prepare(page, 'light', 1440);
 		await asShipped(page);
@@ -253,7 +247,7 @@ test.describe('slow connections', () => {
 		await page.getByRole('link', { name: 'Jobs' }).click();
 		await expect(page).toHaveURL(/\/jobs/);
 		await page.waitForTimeout(500);
-		expect([...fetched]).toEqual(['Allo-Core']);
+		expect([...fetched]).toEqual(['Allo-Variable']);
 	});
 
 	test('a slow accessibility font still arrives', async ({ page }) => {

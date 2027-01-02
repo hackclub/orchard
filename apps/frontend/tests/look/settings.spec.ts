@@ -1,12 +1,11 @@
 import { expect, type Page, type Route } from '@playwright/test';
-import { PORT, fitHeight, hideVersion, prepare, repaint, signIn, visit } from './app';
+import { PORT, fitHeight, hideVersion, pictured, prepare, repaint, signIn, visit } from './app';
 import { SCHEMES } from './preferences';
 import { test } from './server';
 
 const WIDTHS = [1440, 390];
 const LAPTOP = 1280;
 const ON_LAPTOPS = ['usage members', 'admin nodes'];
-const LIMITS = { threshold: 0.02, maxDiffPixels: 80 };
 const MANY = 40;
 const LONG_ORG = 'The International Consortium for Extraordinarily Long Organization Names';
 
@@ -216,10 +215,7 @@ for (const width of [...WIDTHS, LAPTOP]) {
 				await repaint(page);
 				await open?.(page);
 				await hideVersion(page);
-				await expect(page).toHaveScreenshot(
-					`settings-${name.replaceAll(' ', '-')}-${width}-${scheme}.png`,
-					{ animations: 'disabled', ...LIMITS }
-				);
+				await pictured(page, `settings-${name.replaceAll(' ', '-')}-${width}-${scheme}.png`);
 			});
 		}
 	}

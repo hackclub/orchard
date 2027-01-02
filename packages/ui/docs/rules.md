@@ -16,7 +16,7 @@ Terms used below:
 
 - **R-LAYOUT-1** Highlights never touch. Where one row can be selected while another is hovered, keep at least 4px between rows. Example: sidebar rows with `gap-1`. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 - **R-LAYOUT-2** A block shares one text column: every line in it starts at the same x. Status dots and their labels line up down a list. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
-- **R-LAYOUT-3** [tested] Padding is the same on all sides of a card: `--card-pad` 20 for every card, `--card-pad-lg` 24 for dialogs and sheets. It comes from the radius: at least radius x 0.6, on the 4px step. It's never less than the gap between the things inside. A compact `PageLayout` keeps it. ([R-INSET-3](../DESIGN.md))
+- **R-LAYOUT-3** [tested] Padding is the same on all sides of a card: `--card-pad` 16 for every card, `--card-pad-lg` 24 for dialogs and sheets. It comes from the radius: at least radius x 0.6, on the 4px step. It's never less than the gap between the things inside. A compact `PageLayout` keeps it. ([R-INSET-3](../DESIGN.md))
 - **R-LAYOUT-4** A card title sits 12px above its content. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 - **R-LAYOUT-5** No bordered card inside a bordered card. Nest only raised cards in a sunken tray. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 - **R-LAYOUT-6** Size to content. A one-line note gets a one-line card. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
@@ -78,24 +78,24 @@ Terms used below:
 
 ## Type
 
-- **R-TYPE-1** [tested] Use the named steps only: 56, 32, 24, 20, 17, 15, 14, 13, 12 and 11px. Body is 14 and footnote is 12. 56 is for the one heading on a landing page. ([R-TEXT-1](../DESIGN.md), [R-TEXT-8](../DESIGN.md), [Carbon](research/ibm-carbon.md), [Geist](research/vercel-geist.md))
+- **R-TYPE-1** [tested] Use the named steps only: 56, 32, 24, 20, 17, 15, 14, 13, 12 and 11px. Body is 14, footnote is 13 and caption is 12. 56 is for the one heading on a landing page. ([R-TEXT-1](../DESIGN.md), [R-TEXT-8](../DESIGN.md), [Carbon](research/ibm-carbon.md), [Geist](research/vercel-geist.md))
 - **R-TYPE-2** [tested] Nothing is smaller than 11px. ([Apple](research/apple-hig.md))
-- **R-TYPE-3** [tested] Line height is 1.33 to 1.55 times the size up to 15px, and 1.2 to 1.42 times above that. ([R-TEXT-1](../DESIGN.md), [R-TEXT-9](../DESIGN.md), [Material](research/material-3.md), [Carbon](research/ibm-carbon.md))
+- **R-TYPE-3** [tested] Line height is 1.27 to 1.55 times the size up to 15px, and 1.18 to 1.42 times above that. ([R-TEXT-1](../DESIGN.md), [R-TEXT-9](../DESIGN.md), [Material](research/material-3.md), [Carbon](research/ibm-carbon.md))
 - **R-TYPE-4** [tested] The Tailwind text utilities and the `--text-*` and `--lh-*` tokens hold the same sizes and line heights. A style also sets its tracking, `--track-*`, and weight, `--wt-*`. ([R-TEXT-1](../DESIGN.md))
 - **R-TYPE-5** Numbers that change or are compared use `tabular-nums`. ([Vercel](research/vercel-web-interface-guidelines.md))
 - **R-TYPE-6** Long text wraps at 65 characters: `--measure`. ([R-MEASURE-9](../DESIGN.md))
 - **R-TYPE-7** [tested] A size, weight or tracking is a token, never a number. ([R-TEXT-17](../DESIGN.md), [Typography](../research/typography.md))
-- **R-TYPE-8** [tested] Tracking tightens as the size grows. ([R-TEXT-16](../DESIGN.md), [Apple](research/apple-hig.md))
+- **R-TYPE-8** [tested] Tracking tightens as a title grows, and no step is spaced wider than the font draws it. ([R-TEXT-16](../DESIGN.md), [Apple](research/apple-hig.md))
 - **R-TYPE-9** [tested] A dense view sets `data-density="compact"`, which moves each step down one and keeps the 11px floor. ([R-TEXT-18](../DESIGN.md), [Typography](../research/typography.md))
 - **R-TYPE-10** Ids use Allo with `--font-features-ident`. Code uses JetBrains Mono. ([R-TEXT-20](../DESIGN.md), [Typography](../research/typography.md))
 
 ## Spacing and density
 
-- **R-SPACE-1** [tested] Gaps and padding are one of ten steps: 4, 8, 12, 16, 20, 24, 32, 40, 48 and 64px, as `--space-1` to `--space-16`. Inside a segmented control and around rings 2px is allowed, inside menus and small controls 6px. ([R-GAP-1](../DESIGN.md), [R-GAP-2](../DESIGN.md), [Geist](research/vercel-geist.md), [Primer](research/github-primer.md))
+- **R-SPACE-1** [tested] Gaps and padding are one of ten steps: 4, 8, 12, 16, 20, 24, 32, 40, 48 and 64px, as `--space-1` to `--space-16`. Inside a segmented control and around rings 2px is allowed, inside menus, small controls and between a label and its field 6px. A button is padded 10, 13 or 18px by its size, and a notice 14px. ([R-GAP-1](../DESIGN.md), [R-GAP-2](../DESIGN.md), [Geist](research/vercel-geist.md), [Primer](research/github-primer.md))
 - **R-SPACE-2** Controls sit 8px apart, and at least 12px apart on touch. ([Primer](research/github-primer.md))
-- **R-SPACE-3** [tested] A row is 36px high in menus and sidebars, 40 in tables, 48 in lists and 56 with two lines or a control: `--row-menu`, `--row-table`, `--row-list`, `--row-list-lg`. A compact `PageLayout` lowers them to 32, 32, 36 and 48 (R-COMPOSE-27). On touch it's 44 or more. ([R-MEASURE-4](../DESIGN.md))
+- **R-SPACE-3** [tested] A row is 36px high in menus and sidebars, 44 in tables, 52 in lists and 56 with two lines or a control: `--row-menu`, `--row-table`, `--row-list`, `--row-list-lg`. A compact `PageLayout` lowers them to 32, 32, 36 and 48 (R-COMPOSE-27). On touch it's 44 or more. ([R-MEASURE-4](../DESIGN.md))
 - **R-SPACE-4** Separate groups with space first, then a hairline, then a card. Settings and details go straight to a grouped card. ([R-GROUPED-1](../DESIGN.md), [Apple](research/apple-hig.md))
-- **R-SPACE-5** [tested] One relationship has one gap, so name it instead of choosing a number: `--gap-control` 8 from icon to label, `--gap-control-sm` 6 in a small control, `--gap-touch` 12 between controls on touch, `--gap-hint` 4 from field to hint, `--gap-label` 8 from label to field, `--gap-related` 8 between buttons, `--gap-row` 12 from leading icon to text, `--gap-field` 16, `--gap-card` 16, `--gap-group` 24, `--gap-page-title` 32, `--gap-section` 48 and `--gap-page-end` 64. ([R-GAP-3](../DESIGN.md), [R-GAP-6](../DESIGN.md), [R-GAP-14](../DESIGN.md))
+- **R-SPACE-5** [tested] One relationship has one gap, so name it instead of choosing a number: `--gap-control` 8 from icon to label, `--gap-control-sm` 6 in a small control, `--gap-touch` 12 between controls on touch, `--gap-hint` 4 from field to hint, `--gap-label` 6 from label to field, `--gap-related` 8 between buttons, `--gap-row` 12 from leading icon to text, `--gap-field` 16, `--gap-card` 16, `--gap-group` 24, `--gap-page-title` 32, `--gap-section` 48 and `--gap-page-end` 64. ([R-GAP-3](../DESIGN.md), [R-GAP-6](../DESIGN.md), [R-GAP-14](../DESIGN.md))
 - **R-SPACE-6** [tested] The page is inset by `--page-gutter`: 16px, 24 from 768 and 32 from 1280. The sidebar is `--nav-width` 256, or `--nav-width-collapsed` 52, with `--nav-pad` 8. The top bar is `--bar-height` 48. ([R-MEASURE-5](../DESIGN.md), [R-MEASURE-6](../DESIGN.md), [R-MEASURE-7](../DESIGN.md))
 
 ## Radius
@@ -108,7 +108,7 @@ Terms used below:
 
 ## Elevation
 
-- **R-ELEVATION-1** Height is one of five levels: `--elev-0` for the page, `--elev-1` for a card at rest, `--elev-2` for a lifted card, `--elev-3` for what floats and `--elev-4` for dialogs and sheets. Each has a hairline edge and black shadows, and nothing is lit from above. In dark, height comes from a lighter ground first. ([R-ELEV-1](../DESIGN.md), [R-ELEV-5](../DESIGN.md))
+- **R-ELEVATION-1** Height is one of five levels: `--elev-0` for the page, `--elev-1` for a card at rest, `--elev-2` for a lifted card, `--elev-3` for what floats and `--elev-4` for dialogs and sheets. Each is ringed by one hairline in the border color over black shadows, and nothing is lit from above. ([R-ELEV-1](../DESIGN.md), [R-ELEV-5](../DESIGN.md))
 - **R-ELEVATION-2** A thing rises one level at a time. Example: a hovered card goes from 1 to 2. ([R-ELEV-7](../DESIGN.md))
 - **R-ELEVATION-3** Surfaces, fields and buttons are flat. Only a small physical control uses `--depth-*`: `Switch`, `Slider`, `SegmentedControl`, `Tabs`, `Stepper` and `ParamField`. Never write a shadow of your own. ([R-DEPTH-1](../DESIGN.md), [R-DEPTH-5](../DESIGN.md))
 

@@ -749,7 +749,7 @@ test.describe('a long table', () => {
     await page.setViewportSize({ width: 1280, height: 844 });
     await open(page, 'table');
     const height = async () => (await place(page)).height;
-    const single = 1000 * 40;
+    const single = 1000 * 44;
     const long = page.getByTestId('long');
     await expect.poll(async () => Math.abs((await height()) - single)).toBeLessThan(100);
     await page.setViewportSize({ width: 390, height: 844 });

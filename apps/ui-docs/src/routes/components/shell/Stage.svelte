@@ -40,7 +40,7 @@
     height: var(--stage-h);
     overflow: hidden;
     transform: scale(var(--zoom));
-    --focus-ring-width: calc(2px / var(--zoom));
+    --focus-ring-width: round(up, calc(2px / var(--zoom)), 1px);
     --focus-ring-offset: calc(2px / var(--zoom));
     transform-origin: 0 0;
   }

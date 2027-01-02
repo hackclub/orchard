@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 import type { OrgLoginContext } from '../../src/lib/components/login/types';
-import { PORT, fitHeight, hideVersion, prepare, signIn, signOut, visit } from './app';
+import { PORT, fitHeight, hideVersion, pictured, prepare, signIn, signOut, visit } from './app';
 import { PREFERENCES, SCHEMES, type Storage } from './preferences';
 import { test } from './server';
 
@@ -13,7 +13,6 @@ type Screen = {
 };
 
 const WIDTHS = [1440, 390];
-const LIMITS = { threshold: 0.02, maxDiffPixels: 80 };
 const REDIRECT = encodeURIComponent('http://127.0.0.1:8765/callback');
 const SERVER = encodeURIComponent('http://look.localhost');
 const MCP = `/mcp/authorize?mcp_state=look&mcp_server=${SERVER}&client_name=Claude&redirect_uri=${REDIRECT}&scope=exec`;
@@ -164,7 +163,7 @@ test.describe('auth screens', () => {
 					await fitHeight(page);
 					await hideVersion(page);
 					const file = `auth ${name} ${width} ${scheme}`.replaceAll(' ', '-');
-					await expect(page).toHaveScreenshot(`${file}.png`, { animations: 'disabled', ...LIMITS });
+					await pictured(page, `${file}.png`);
 				});
 			}
 		}

@@ -176,6 +176,7 @@
         {#snippet content(view)}
           <Card padding="none">
             <Table
+              inset={false}
               label="Domains"
               columns={[
                 { id: 'host', label: 'Domain' },

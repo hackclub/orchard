@@ -103,8 +103,8 @@ describe('corner radii', () => {
   });
 
   it('are caught when their token is gone, unless there is a fallback', () => {
-    expect(missing('a { border-radius: calc(var(--radius-widget) * 1.6); }')).toEqual([
-      '--radius-widget'
+    expect(missing('a { border-radius: calc(var(--radius-bubble) * 1.6); }')).toEqual([
+      '--radius-bubble'
     ]);
     expect(missing('a { border-radius: var(--radius-gone, var(--radius-card)); }')).toEqual([]);
     expect(missing('a { --radius-own: 4px; border-radius: var(--radius-own); }')).toEqual([]);

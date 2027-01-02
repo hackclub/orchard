@@ -120,7 +120,7 @@ Touch fields stay at 16 px in both densities. iOS zooms into anything smaller.
 | Brought in | Orchard loads every late face again when someone opens another page, and a typeface when they pick it                        | A browser gives an optional font about 100 ms, then keeps it off until a reload, even once the file is there                |
 | Code       | JetBrains Mono is fetched when the page is idle                                                                              | The first log or terminal someone opens already has it                                                                      |
 
-To cut the files again after an update of the font, run `subset-allo.py` in `packages/ui/scripts`. It needs `fonttools` and `brotli`, and fails when the character ranges in `fonts.css` don't match.
+The tokens now load Allo as on Orchard's main: one variable file with `font-display: swap`, no subsets and no fallback face. The loading choices above describe the redesign and are kept for reference.
 
 ## Open
 

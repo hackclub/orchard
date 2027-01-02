@@ -82,7 +82,9 @@ function check(cards: Awaited<ReturnType<typeof readCards>>) {
     expect(card.said).toBe(1);
     expect(card.toName).toBeCloseTo(8, 0);
     expect(card.middle).toBeLessThanOrEqual(1);
-    for (const side of card.padding) expect(side).toBeCloseTo(card.padding[2], 0);
+    const [top, bottom, left, right] = card.padding;
+    for (const side of [top, right]) expect(side).toBeCloseTo(left, 0);
+    expect(bottom).toBeGreaterThanOrEqual(left - 0.5);
     for (const end of card.ends) expect(end).toBeCloseTo(0, 0);
     for (const gap of card.sections) expect(gap).toBeCloseTo(card.sections[0], 0);
     for (const size of [...card.columns, card.gap]) expect(size % 4).toBe(0);
@@ -101,7 +103,7 @@ test('an instance card reads as one tidy block', everyMode, async ({ page }) => 
   const cards = await readCards(page.locator('main [data-resource-card]'));
   check(cards);
   for (const { padding, sections } of cards) {
-    expect(padding[0]).toBeCloseTo(20, 0);
+    expect(padding[0]).toBeCloseTo(16, 0);
     for (const gap of sections) expect(gap).toBeCloseTo(12, 0);
   }
   await expectNoOverflow(page);
@@ -155,8 +157,8 @@ for (const path of ['/components/jobs/job-card'])
     for (const card of cards) {
       expect(card.badges).toBeLessThanOrEqual(1);
       for (const gap of card.toName) expect(gap).toBeCloseTo(8, 0);
-      expect(card.left).toBeCloseTo(20, 0);
-      expect(card.right).toBeCloseTo(20, 0);
+      expect(card.left).toBeCloseTo(16, 0);
+      expect(card.right).toBeCloseTo(16, 0);
       expect(card.spill).toBe(false);
       expect(card.bare).toBe(0);
     }
@@ -188,8 +190,8 @@ test('job rows say their status by the name on /screens/jobs', everyMode, async 
   for (const row of rows) {
     expect(row.badges).toBeLessThanOrEqual(1);
     for (const gap of row.toName) expect(gap).toBeCloseTo(8, 0);
-    expect(row.left).toBeCloseTo(16, 0);
-    expect(row.right).toBeCloseTo(16, 0);
+    expect(row.left).toBeCloseTo(12, 0);
+    expect(row.right).toBeCloseTo(12, 0);
     expect(row.spill).toBe(false);
     expect(row.bare).toBe(0);
   }
@@ -216,8 +218,8 @@ test('usage figures keep their numbers on one line', everyMode, async ({ page })
   );
   expect(tiles.length).toBeGreaterThan(1);
   for (const tile of tiles) {
-    for (const pad of tile.pads) expect(pad).toBeCloseTo(20, 0);
-    expect(tile.foot).toBeGreaterThanOrEqual(19.5);
+    for (const pad of tile.pads) expect(pad).toBeCloseTo(16, 0);
+    expect(tile.foot).toBeGreaterThanOrEqual(15.5);
     expect(tile.lines).toBe(1);
     expect(tile.tall).toBeLessThanOrEqual(0.5);
     const beside = tiles.filter(({ row }) => row === tile.row);

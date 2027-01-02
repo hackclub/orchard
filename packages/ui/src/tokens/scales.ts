@@ -22,7 +22,7 @@ export type ScaleVars = Record<string, string>;
 
 export const TEXT_TARGET = 4.5;
 export const EDGE_TARGET = 3;
-export const SOLID_TARGET = 7;
+export const SOLID_TARGET: Record<Scheme, number> = { light: 4.5, dark: 7 };
 export const PRESS_WASH = 0.11;
 export const WELL_TINT = 0.1;
 const ROW_REST: Record<Scheme, string> = { light: '#e7e6e4', dark: '#2a2a2b' };
@@ -302,7 +302,7 @@ export function generateScales(
     const solid = fitBackground(
       scale['7'],
       [{ hex: '#ffffff' }],
-      classic && name === 'accent' ? TEXT_TARGET + 0.1 : SOLID_TARGET
+      classic && name === 'accent' ? TEXT_TARGET + 0.1 : SOLID_TARGET[scheme]
     );
     const { l, c, h } = hexToOklch(solid);
     vars[`--${name}-fill`] = fitFill(
