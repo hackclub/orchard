@@ -64,12 +64,14 @@ describe('corners follow size', () => {
 });
 
 describe('top bar', () => {
-  it('is chrome and always says where people are', () => {
-    const { body } = render(TopBar, {
-      props: { org: { name: 'North Pier' }, onMenu: () => {} }
-    });
-    expect(body).toContain('data-material="chrome"');
+  it('is chrome once scrolled and always says where people are', () => {
+    const org = { name: 'North Pier' };
+    const { body } = render(TopBar, { props: { org, onMenu: () => {} } });
+    expect(body).not.toContain('data-material');
     expect(text(body)).toContain('North Pier');
+    const raised = render(TopBar, { props: { org, scrolled: true, onMenu: () => {} } }).body;
+    expect(raised).toContain('data-material="chrome"');
+    expect(text(raised)).toContain('North Pier');
   });
 });
 

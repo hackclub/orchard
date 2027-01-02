@@ -120,3 +120,4 @@ Weights are tokens, so a raw 600 or 700 on main is `--weight-semibold` (650) her
 - `apps/ui-docs/tests/icon-buttons.spec.ts`, "every icon button is a circle around a glyph half its size": the smallest glyph share goes from 45% to 43%, because main's top bar buttons are 44px around a 19px glyph.
 - `apps/frontend/tests/look/spacing.spec.ts`, "the space around the phone top bar lets touches through": it pinned the redesign's floating bar with a gap on three sides. Main's bar runs from edge to edge at the top, so it now expects the slot to be exactly the bar's size and touches just under it to reach the page.
 - `apps/ui-docs/tests/shell.spec.ts`, the breadcrumbs look test: the chevron's opacity is 1, not main's 0.8, which fails the icon contrast check on the light page.
+- `packages/ui/test/shell.test.ts`, the top bar test: it pinned a bar that is always chrome. On main the bar has no ground at rest, so it now expects no material at rest and chrome once scrolled.
