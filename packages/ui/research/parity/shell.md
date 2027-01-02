@@ -11,7 +11,7 @@ Weights are tokens, so a raw 600 or 700 on main is `--weight-semibold` (650) her
 - AppFrame: sidebar corner inside the frame (main `--radius-panel` × scale, now `--radius-lg` × scale, equal to the edge), keep 1
 - AppFrame: `wideBar` mode with an edge-to-edge sidebar and a 3rem bar (none on main), added since R and kept as behaviour
 - AppFrame: under 900px the sidebar opens as a sheet (main hides it), keep 9
-- TopBar: scrolled ground (main 72% `--bg-app` with a 20px blur, now the chrome material: 78% `--bg-raised`, 24px blur, solid with reduced transparency or more contrast), keep 8
+- TopBar: scrolled ground (main 72% `--bg-app` with a 20px blur; now the bar is a chrome material only once scrolled: 78% `--bg-raised`, 24px blur, and solid at once, with no fade, with reduced transparency or more contrast). At rest it is no material and has no ground, as on main, keep 8
 - TopBar: avatar corner (main `--radius-xs` squircle, now `--radius-tile-sm`), keep 1
 - TopBar: name weight (main 600, now 650) and avatar letter (main 700, now 650), fix: no weight token carries 600 or 700
 - TopBar: buttons show a focus ring and a soft fill on keyboard focus (main shows nothing), keep 2
