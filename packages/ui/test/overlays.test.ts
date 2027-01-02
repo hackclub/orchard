@@ -514,7 +514,7 @@ describe('overlay styles', () => {
     expect(modal).toContain('background: var(--bg-raised);');
     expect(modal).toContain('color: var(--text-default);');
     expect(modal).toContain(
-      'box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.1), var(--shadow-overlay);'
+      'box-shadow: inset 0 0.5px 0 color-mix(in oklab, var(--on-solid) 10%, transparent), var(--shadow-overlay);'
     );
     expect(modal).not.toContain('backdrop-filter');
     const sheet = scoped('Sheet.svelte', '.sheet');
@@ -531,7 +531,7 @@ describe('overlay styles', () => {
     expect(rule).toContain('background: var(--material-glass-bg);');
     expect(rule).toContain('backdrop-filter: var(--material-glass-filter);');
     expect(rule).toContain(
-      'box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.14), var(--shadow-floating);'
+      'box-shadow: inset 0 0.5px 0 color-mix(in oklab, var(--on-solid) 14%, transparent), var(--shadow-floating);'
     );
     expect(rule).toContain('border: none;');
     const over = sheet.slice(sheet.indexOf(':is(.ui-menu, .ui-popover)[data-material] {'));
@@ -646,7 +646,7 @@ describe('overlay styles', () => {
     const cap = block('.ui-kbd');
     expect(cap).toContain('min-width: var(--space-5);');
     expect(cap).toContain('height: var(--space-5);');
-    expect(cap).toContain('padding: 0 var(--space-1);');
+    expect(cap).toContain('padding: 0 var(--kbd-pad, var(--space-1));');
     expect(cap).toContain('background: var(--bg-raised);');
     expect(cap).toContain('box-shadow: var(--shadow-raised);');
     expect(cap).toContain('color: var(--text-muted);');
@@ -697,16 +697,18 @@ describe('overlay styles', () => {
   });
 
   it('dims the page behind a dialog and a sheet as much as main does', () => {
-    expect(block('.ui-layer')).toContain('--layer-scrim: rgb(0 0 0 / 0.28);');
+    expect(block('.ui-layer')).toContain(
+      '--layer-scrim: color-mix(in oklab, var(--scrim) 70%, transparent);'
+    );
     expect(block(":root.dark .ui-layer,\n[data-scheme='dark'] .ui-layer")).toContain(
-      '--layer-scrim: rgb(0 0 0 / 0.5);'
+      '--layer-scrim: color-mix(in oklab, var(--scrim) 83.33%, transparent);'
     );
     expect(block('.ui-layer::backdrop')).toContain('background: var(--layer-scrim);');
     expect(scoped('Sheet.svelte', '.sheet')).toContain(
-      '--layer-scrim: color-mix(in oklab, black 22%, transparent);'
+      '--layer-scrim: color-mix(in oklab, var(--scrim) 55%, transparent);'
     );
     expect(styleOf(source('Sheet.svelte')).replace(/\s+/g, ' ')).toContain(
-      '--layer-scrim: color-mix(in oklab, black 45%, transparent);'
+      '--layer-scrim: color-mix(in oklab, var(--scrim) 75%, transparent);'
     );
   });
 

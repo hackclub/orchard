@@ -503,20 +503,20 @@ The roles, and what they use. Roundness is `--rond-*`.
 
 The shadows are the ones on Orchard's main. A resting surface is ringed by one 1 px line in `--border-default`, a floating one by `--material-glass-edge`. Shadows are black. The values in brackets are for dark.
 
-| Id       | Level       | Shadow under the edge                                                 | Ground                             | Used by                              |
-| -------- | ----------- | --------------------------------------------------------------------- | ---------------------------------- | ------------------------------------ |
-| R-ELEV-1 | 0, page     | None, and no edge                                                     | `--bg-app`                         | Page, sunken trays                   |
-| R-ELEV-2 | 1, resting  | 0 1px 2px at 4% (30%), `--shadow-raised`                              | `--elev-bg-1`                      | Cards, grouped lists, sidebar        |
-| R-ELEV-3 | 2, lifted   | 0 1px 2px at 4%, 0 4px 12px at 4%, `--shadow-lifted`                  | `--elev-bg-2`                      | Hovered or focused card, dragged row |
-| R-ELEV-4 | 3, floating | 0 4px 12px at 6%, 0 12px 32px at 8% (30%, 40%), `--shadow-floating`   | `--elev-bg-3`, or regular material | Menus, popovers, tooltips, toasts    |
-| R-ELEV-5 | 4, modal    | 0 12px 24px at 10%, 0 32px 64px at 14% (40%, 50%), `--shadow-overlay` | `--elev-bg-4`, or thick material   | Dialogs, sheets, command palette     |
+| Id       | Level       | Shadow under the edge                                                 | Ground                                                                              | Used by                              |
+| -------- | ----------- | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------ |
+| R-ELEV-1 | 0, page     | None, and no edge                                                     | `--bg-app`                                                                          | Page, sunken trays                   |
+| R-ELEV-2 | 1, resting  | 0 1px 2px at 4% (30%), `--shadow-raised`                              | `--elev-bg-1`                                                                       | Cards, grouped lists, sidebar        |
+| R-ELEV-3 | 2, lifted   | 0 1px 2px at 4%, 0 4px 12px at 4%, `--shadow-lifted`                  | `--elev-bg-2`                                                                       | Hovered or focused card, dragged row |
+| R-ELEV-4 | 3, floating | 0 4px 12px at 6%, 0 12px 32px at 8% (30%, 40%), `--shadow-floating`   | `--elev-bg-3`, or main's glass `--material-glass-bg` on menus, popovers and pickers | Menus, popovers, tooltips, toasts    |
+| R-ELEV-5 | 4, modal    | 0 12px 24px at 10%, 0 32px 64px at 14% (40%, 50%), `--shadow-overlay` | `--bg-raised`, solid as on main                                                     | Dialogs, sheets, command palette     |
 
-| Id       | Rule                            | Number or example                                                                                                                          |
-| -------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| R-ELEV-6 | In dark, higher is also lighter | Page `#120d0d`, card `#1e1818`, popover `#2a2424`: about 5% lightness each                                                                 |
-| R-ELEV-7 | One step at a time              | A hovered card goes from 1 to 2, never to 3. No card inside a card                                                                         |
-| R-ELEV-8 | One ring, nothing lit           | A surface has its fill, one 1 px ring and its shadow, never a second border. High contrast draws the ring in `--border-strong`             |
-| R-ELEV-9 | A press lowers it               | Hover goes from level 1 to 2, press back to 1 with the scale of its kind: a card 0.98, a row 0.98 (R-LIFT-1, R-LIFT-4). Neither adds light |
+| Id       | Rule                            | Number or example                                                                                                                                                                                                                         |
+| -------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| R-ELEV-6 | In dark, higher is also lighter | Page `#120d0d`, card `#1e1818`, popover `#2a2424`: about 5% lightness each                                                                                                                                                                |
+| R-ELEV-7 | One step at a time              | A hovered card goes from 1 to 2, never to 3. No card inside a card                                                                                                                                                                        |
+| R-ELEV-8 | One ring, nothing lit           | A surface has its fill, one 1 px ring and its shadow, never a second border. Menus, popovers, dialogs and the palette keep main's half-pixel top highlight, `--on-solid` at 10% to 14%. High contrast draws the ring in `--border-strong` |
+| R-ELEV-9 | A press lowers it               | Hover goes from level 1 to 2, press back to 1 with the scale of its kind: a card 0.98, a row 0.98 (R-LIFT-1, R-LIFT-4). Neither adds light                                                                                                |
 
 ### Depth
 
@@ -567,12 +567,12 @@ Buttons take their text, weight and padding from main: 14 px medium at 32 high, 
 
 The tint is `--neutral-raised`, and in dark thick and chrome take `--neutral-surface`, the ground of a card. Tint strengths are the lowest that keep 4.5:1 over any backdrop, computed over a grid of the whole sRGB cube, for the text each material allows. The light tint is `#fffbfb` and the dark ones `#2a2424` and `#1e1818`. Saturation is 150% in dark, so a bright picture doesn't glow through.
 
-| Id           | Material | Blur  | Saturation | Tint light | Tint dark | Edge                                | Goes on                                         |
-| ------------ | -------- | ----- | ---------- | ---------- | --------- | ----------------------------------- | ----------------------------------------------- |
-| R-MATERIAL-1 | Thin     | 12 px | 180%       | 60%        | 76%       | None                                | A label or control over one picture shown large |
-| R-MATERIAL-2 | Regular  | 20 px | 180%       | 78%        | 88%       | None                                | Menus, popovers, tooltips, palette, toasts      |
-| R-MATERIAL-3 | Thick    | 32 px | 180%       | 92%        | 92%       | None                                | Dialogs, sheets                                 |
-| R-MATERIAL-4 | Chrome   | 24 px | 180%       | 78%        | 84%       | 1 px on the content side, ink at 9% | Sidebar, top bar                                |
+| Id           | Material | Blur  | Saturation | Tint light | Tint dark | Edge                                | Goes on                                                                                                                                                                                                                                                               |
+| ------------ | -------- | ----- | ---------- | ---------- | --------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| R-MATERIAL-1 | Thin     | 12 px | 180%       | 60%        | 76%       | None                                | A label or control over one picture shown large                                                                                                                                                                                                                       |
+| R-MATERIAL-2 | Regular  | 20 px | 180%       | 78%        | 88%       | None                                | A floating surface of your own. Menus, popovers and pickers draw main's glass instead (`--material-glass-bg`, 16 px blur, 78% light, 82% dark; pickers are solid in a dialog and all of them in high contrast); tooltips, toasts and the palette are solid as on main |
+| R-MATERIAL-3 | Thick    | 32 px | 180%       | 92%        | 92%       | None                                | A thick surface of your own. Dialogs and sheets are solid `--bg-raised` as on main                                                                                                                                                                                    |
+| R-MATERIAL-4 | Chrome   | 24 px | 180%       | 78%        | 84%       | 1 px on the content side, ink at 9% | Sidebar, top bar                                                                                                                                                                                                                                                      |
 
 | Id            | Rule                                                                | Number or example                                                                                                                                                                                                                                                                  |
 | ------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

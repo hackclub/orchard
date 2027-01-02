@@ -658,7 +658,10 @@ test.describe('lists look as they do on main', () => {
     );
     const tiled = await look(tile, ['box-shadow', 'background-image']);
     expect(tiled).toMatchObject({ width: 44, height: 44, 'box-shadow': soft });
-    expect(tiled['background-image']).toContain('linear-gradient');
+    expect(tiled['background-image']).toBe('none');
+    expect(await tile.evaluate((el) => getComputedStyle(el, '::before').backgroundImage)).toContain(
+      'linear-gradient'
+    );
     await gotoDocs(page, route('item-tile'));
     const small = figure(page, 'Running').locator('[data-tile]');
     expect(await look(small, ['box-shadow'])).toMatchObject({
@@ -903,7 +906,7 @@ test.describe('lists look as they do on main', () => {
     ).toMatchObject({
       'font-size': '15px',
       'font-weight': await weight(page, 'medium'),
-      'text-box-trim': 'trim-both'
+      'text-box-trim': 'none'
     });
     expect(await look(widget.locator('.meta'), ['font-size', 'color'])).toMatchObject({
       'font-size': '12px',

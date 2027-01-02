@@ -165,7 +165,7 @@
     flex-shrink: 0;
     height: calc(var(--space-12) + var(--space-1));
     padding: 0 var(--space-4);
-    border-bottom: 1px solid var(--rule);
+    border-bottom: 1px solid var(--border-default);
   }
   .search-icon {
     display: flex;
@@ -302,7 +302,7 @@
     gap: var(--space-4);
     flex-shrink: 0;
     padding: var(--control-pad-sm) var(--space-4);
-    border-top: 1px solid var(--rule);
+    border-top: 1px solid var(--border-default);
   }
   .hint {
     display: inline-flex;

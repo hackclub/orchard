@@ -129,7 +129,7 @@
     --sheet-pad: var(--space-5);
     --sheet-edge: var(--space-2);
     --sheet-r: calc(var(--radius-sheet) * var(--corner-scale));
-    --layer-scrim: color-mix(in oklab, black 22%, transparent);
+    --layer-scrim: color-mix(in oklab, var(--scrim) 55%, transparent);
     position: fixed;
     inset: var(--sheet-edge) var(--sheet-edge) var(--sheet-edge) auto;
     width: min(calc(100vw - var(--sheet-edge) * 2), 28rem);
@@ -148,7 +148,7 @@
   }
   :global(:root.dark) .sheet,
   :global([data-scheme='dark']) .sheet {
-    --layer-scrim: color-mix(in oklab, black 45%, transparent);
+    --layer-scrim: color-mix(in oklab, var(--scrim) 75%, transparent);
   }
   .sheet:not([open], [data-open]) {
     display: none;

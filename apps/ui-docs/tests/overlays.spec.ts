@@ -2335,7 +2335,8 @@ async function expectLook(el: Locator, want: Look, pseudo?: string) {
 const GLASS: Look = {
   'background-color': 'var(--material-glass-bg)',
   'backdrop-filter': 'var(--material-glass-filter)',
-  'box-shadow': 'inset 0 0.5px 0 rgb(255 255 255 / 0.14), var(--shadow-floating)',
+  'box-shadow':
+    'inset 0 0.5px 0 color-mix(in oklab, var(--on-solid) 14%, transparent), var(--shadow-floating)',
   'border-top-width': '0px',
   color: 'var(--text-default)'
 };
@@ -2497,15 +2498,16 @@ test(
     await expectLook(dialog, {
       'background-color': 'var(--bg-raised)',
       'backdrop-filter': 'none',
-      'box-shadow': 'inset 0 0.5px 0 rgb(255 255 255 / 0.1), var(--shadow-overlay)',
+      'box-shadow':
+        'inset 0 0.5px 0 color-mix(in oklab, var(--on-solid) 10%, transparent), var(--shadow-overlay)',
       'border-top-width': '0px',
       color: 'var(--text-default)',
       width: '28rem'
     });
     expect(await dialog.getAttribute('data-material')).toBeNull();
-    expect(await dialog.evaluate((el) => getComputedStyle(el, '::backdrop').backgroundColor)).toBe(
-      colorScheme === 'dark' ? 'rgba(0, 0, 0, 0.5)' : 'rgba(0, 0, 0, 0.28)'
-    );
+    expect(
+      alpha(await dialog.evaluate((el) => getComputedStyle(el, '::backdrop').backgroundColor))
+    ).toBeCloseTo(colorScheme === 'dark' ? 0.5 : 0.28, 3);
     const header = dialog.locator('.ui-modal-header');
     await expectLook(header, {
       'flex-direction': 'row',

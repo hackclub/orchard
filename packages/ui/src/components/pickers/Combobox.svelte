@@ -296,10 +296,6 @@
     display: flex;
   }
   .end .ui-inset {
-    border-radius: calc(
-      max(var(--radius-floor), var(--radius-field) - var(--space-1)) * var(--corner-scale)
-    );
-    corner-shape: var(--corner);
     color: var(--text-faint);
   }
   .end .ui-inset > :global(.ui-icon) {

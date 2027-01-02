@@ -133,10 +133,12 @@ describe('picker look', () => {
       'color: var(--text-faint);'
     );
     const end = rule('Combobox.svelte', '  .end .ui-inset');
-    expect(end).toContain('corner-shape: var(--corner);');
+    expect(end).not.toContain('corner-shape');
     expect(end).toContain('color: var(--text-faint);');
-    expect(end).toContain('var(--radius-field) - var(--space-1)');
-    expect(end).not.toContain('50%');
+    expect(end).not.toContain('border-radius');
+    expect(source('../forms/internal/controls.css')).toMatch(
+      /\.ui-inset \{[^}]*border-radius: 50%;/
+    );
     expect(source('Combobox.svelte')).not.toMatch(/\.field--disabled \{[^}]*opacity/);
     expect(rule('Combobox.svelte', '  .field--lg .control')).toContain(
       'font-size: var(--text-body);'
@@ -158,15 +160,15 @@ describe('picker look', () => {
     expect(html(SearchField, { size: 'sm' })).toMatch(/class="icon[^>]*>.*?width="14"/s);
   });
 
-  it('draws tags raised, in footnote, with a squared remove', () => {
+  it('draws tags raised, in footnote, with a round remove', () => {
     const tag = rule('TagInput.svelte', '  .tag');
     expect(tag).toContain('gap: calc(var(--space-1) / 2);');
     expect(tag).toContain('background: var(--bg-raised);');
     expect(tag).toContain('box-shadow: var(--shadow-raised);');
     expect(tag).toContain('font-size: var(--text-footnote);');
     const remove = rule('TagInput.svelte', '  .tag-remove');
-    expect(remove).toContain('border-radius: calc(var(--radius-floor) * var(--corner-scale));');
-    expect(remove).toContain('corner-shape: var(--corner);');
+    expect(remove).toContain('border-radius: 50%;');
+    expect(remove).not.toContain('corner-shape');
     expect(rule('TagInput.svelte', '    .tag-remove:hover')).toContain(
       'background-color: var(--bg-hover);'
     );
@@ -183,7 +185,7 @@ describe('picker look', () => {
     expect(source('CommandMenu.svelte')).not.toContain('data-material');
     const search = rule('CommandMenu.svelte', '  .search');
     expect(search).toContain('height: calc(var(--space-12) + var(--space-1));');
-    expect(search).toContain('border-bottom: 1px solid var(--rule);');
+    expect(search).toContain('border-bottom: 1px solid var(--border-default);');
     const label = rule('CommandMenu.svelte', '  .group-label');
     expect(label).toContain('padding: var(--space-2) var(--space-2) var(--control-pad-sm);');
     expect(label).toContain('color: var(--material-regular-text-muted);');
@@ -210,7 +212,7 @@ describe('picker look', () => {
     );
     const foot = rule('CommandMenu.svelte', '  .foot');
     expect(foot).toContain('padding: var(--control-pad-sm) var(--space-4);');
-    expect(foot).toContain('border-top: 1px solid var(--rule);');
+    expect(foot).toContain('border-top: 1px solid var(--border-default);');
   });
 
   it('pads the new button evenly and lets its menu keep main’s padding', () => {

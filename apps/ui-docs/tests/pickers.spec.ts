@@ -526,10 +526,6 @@ const paint = (page: Page, prop: string, value: string) =>
     [prop, value]
   );
 const color = (page: Page, token: string) => paint(page, 'color', `var(${token})`);
-const scaleOf = (target: Locator) =>
-  target
-    .first()
-    .evaluate((el) => parseFloat(getComputedStyle(el).getPropertyValue('--corner-scale')) || 1);
 const open = (page: Page) => page.locator('.ui-list:popover-open');
 const GLASS = 'blur(16px) saturate(1.5)';
 const alpha = (fill: string) => {
@@ -575,7 +571,7 @@ test('combobox field and list look like main', async ({ warmPage: page }) => {
     height: '24px',
     color: await color(page, '--text-faint')
   });
-  expect(parseFloat(rest.borderTopLeftRadius)).toBeCloseTo(6 * (await scaleOf(end)), 1);
+  expect(rest.borderTopLeftRadius).toBe('50%');
   expect(await look(end.locator('svg'))).toMatchObject({ width: '14px' });
   await main.getByRole('combobox', { name: 'Member' }).click();
   const list = open(page);
@@ -643,7 +639,7 @@ test('search field looks like main', async ({ warmPage: page }) => {
   expect(await look(main.locator('.search .kbd'))).toMatchObject({
     fontSize: '11px',
     fontWeight: '550',
-    paddingLeft: '6px',
+    paddingLeft: '8px',
     backgroundColor: await color(page, '--bg-surface'),
     color: await color(page, '--text-muted'),
     boxShadow: await paint(page, 'box-shadow', 'var(--shadow-raised)')
@@ -683,7 +679,7 @@ test('tag input looks like main', async ({ warmPage: page }) => {
     height: '20px',
     color: await color(page, '--text-muted')
   });
-  expect(parseFloat(shape.borderTopLeftRadius)).toBeCloseTo(6 * (await scaleOf(remove)), 1);
+  expect(shape.borderTopLeftRadius).toBe('50%');
   expect(await look(remove.locator('svg'))).toMatchObject({ width: '12px', height: '12px' });
   expect(await look(box.locator('.entry'))).toMatchObject({
     height: '24px',
@@ -776,7 +772,7 @@ test('command menu looks like main', async ({ warmPage: page }) => {
     height: '52px',
     paddingLeft: '16px',
     gap: '12px',
-    borderBottomColor: await color(page, '--rule')
+    borderBottomColor: await color(page, '--border-default')
   });
   expect(await look(menu.locator('.search-icon svg'))).toMatchObject({ width: '16px' });
   expect(await look(menu.locator('.field'))).toMatchObject({ fontSize: '15px', fontWeight: '450' });
@@ -831,7 +827,7 @@ test('command menu looks like main', async ({ warmPage: page }) => {
     paddingBottom: '10px',
     paddingLeft: '16px',
     gap: '16px',
-    borderTopColor: await color(page, '--rule')
+    borderTopColor: await color(page, '--border-default')
   });
   expect(await look(menu.locator('.hint-text'))).toMatchObject({
     fontSize: '12px',

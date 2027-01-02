@@ -514,6 +514,8 @@
     line-height: 1;
   }
   .caps {
+    --kbd-r: calc(var(--space-5) / 2);
+    --kbd-pad: calc(var(--space-1) * 1.5);
     display: flex;
     flex-shrink: 0;
   }

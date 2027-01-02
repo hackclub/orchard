@@ -151,6 +151,7 @@
     inset: calc(var(--space-1) * -1);
   }
   .clear:focus-visible {
+    background: var(--text-default);
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
   }
@@ -169,7 +170,7 @@
     min-width: 1.25rem;
     height: 1.25rem;
     margin-right: calc((var(--ctl-h) - 1.25rem) / 2 - var(--space-1));
-    padding: 0 0.375rem;
+    padding: 0 var(--space-2);
     border-radius: var(--radius-mark);
     corner-shape: var(--corner-capsule);
     background: var(--bg-surface);

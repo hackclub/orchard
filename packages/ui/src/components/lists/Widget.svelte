@@ -83,7 +83,6 @@
     line-height: var(--lh-headline);
     font-weight: var(--weight-medium);
     overflow-wrap: anywhere;
-    text-box: trim-both cap alphabetic;
   }
   .meta {
     display: flex;

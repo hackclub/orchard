@@ -218,7 +218,8 @@ test('Opens at once with reduced motion', async ({ page }) => {
 const GLASS = {
   'background-color': 'var(--material-glass-bg)',
   'backdrop-filter': 'var(--material-glass-filter)',
-  'box-shadow': 'inset 0 0.5px 0 rgb(255 255 255 / 0.14), var(--shadow-floating)',
+  'box-shadow':
+    'inset 0 0.5px 0 color-mix(in oklab, var(--on-solid) 14%, transparent), var(--shadow-floating)',
   'border-top-width': '0px',
   color: 'var(--text-default)',
   'padding-top': '0.75rem',

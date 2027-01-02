@@ -24,10 +24,9 @@ for (const [i, paths] of shards(PAGES, 6).entries())
             const corner = parseFloat(borderTopLeftRadius);
             const radius = borderTopLeftRadius.endsWith('%') ? (corner / 100) * short : corner;
             const share = parseFloat(getComputedStyle(glyph).width) / short;
-            const inset = el.matches(
-              '.search .clear, .field > .end > .ui-inset, .tag > .tag-remove'
-            );
-            const [least, most] = inset ? [0.4, 0.7] : [0.45, 0.6];
+            const inset = el.matches('.search .clear');
+            const small = inset || el.matches('.field > .end > .ui-inset');
+            const [least, most] = small ? [0.4, 0.7] : [0.45, 0.6];
             const wrong = [
               Math.abs(width - height) > 1 && `${width} by ${height}`,
               !inset && radius < short / 2 - 0.5 && `radius ${radius}`,

@@ -196,8 +196,7 @@
     height: 1.25rem;
     padding: 0;
     border: none;
-    border-radius: calc(var(--radius-floor) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: 50%;
     background: none;
     color: var(--text-muted);
     cursor: pointer;

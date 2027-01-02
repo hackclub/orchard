@@ -48,9 +48,17 @@
     height: var(--tile-size, var(--control-md));
     border-radius: calc(var(--tile-r) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: linear-gradient(var(--bg-surface), var(--neutral-2));
     box-shadow: 0 1px 2px color-mix(in oklab, var(--neutral-10) 8%, transparent);
     color: var(--text-muted);
+  }
+  .tile::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    corner-shape: inherit;
+    background: linear-gradient(var(--bg-surface), var(--neutral-2));
   }
   .tile--lg {
     --tile-gap: 0rem;

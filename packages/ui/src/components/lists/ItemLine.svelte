@@ -130,7 +130,11 @@
   }
   .detail {
     flex: 1 10 0;
+    min-width: calc(var(--space-4) * 5);
     color: var(--text-faint);
+  }
+  .detail:empty {
+    min-width: 0;
   }
   .reading,
   .meta {

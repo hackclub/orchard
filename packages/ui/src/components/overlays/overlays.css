@@ -52,6 +52,22 @@ html.reduce-transparency:not(.contrast-high) :is(.ui-grow, .ui-list, .ui-plate)[
   }
 }
 
+html.contrast-high :is(.ui-menu, .ui-popover, .ui-combo, .ui-picker, .ui-command),
+:is(dialog, [role='dialog'], [role='alertdialog']) :is(.ui-combo, .ui-picker) {
+  --material-glass-bg: var(--bg-raised);
+  --material-glass-filter: none;
+}
+
+html.contrast-high :is(.ui-grow, .ui-list, .ui-plate)[data-material] {
+  border: 1px solid var(--material-border);
+}
+
+@media (prefers-contrast: more) {
+  html :is(.ui-grow, .ui-list, .ui-plate)[data-material] {
+    border: 1px solid var(--material-border);
+  }
+}
+
 .ui-menu,
 .ui-popover {
   z-index: var(--z-dropdown);
@@ -64,7 +80,7 @@ html.reduce-transparency:not(.contrast-high) :is(.ui-grow, .ui-list, .ui-plate)[
   backdrop-filter: var(--material-glass-filter);
   color: var(--text-default);
   box-shadow:
-    inset 0 0.5px 0 rgb(255 255 255 / 0.14),
+    inset 0 0.5px 0 color-mix(in oklab, var(--on-solid) 14%, transparent),
     var(--shadow-floating);
   min-width: 12rem;
   max-height: min(60vh, max(12rem, calc(var(--melt-popover-available-height, 60vh) - 0.5rem)));
@@ -262,7 +278,7 @@ html.reduce-transparency:not(.contrast-high) :is(.ui-grow, .ui-list, .ui-plate)[
   background: var(--bg-raised);
   color: var(--text-default);
   box-shadow:
-    inset 0 0.5px 0 rgb(255 255 255 / 0.1),
+    inset 0 0.5px 0 color-mix(in oklab, var(--on-solid) 10%, transparent),
     var(--shadow-overlay);
   width: min(var(--modal-room), 28rem);
   max-width: none;
@@ -309,12 +325,12 @@ html.reduce-transparency:not(.contrast-high) :is(.ui-grow, .ui-list, .ui-plate)[
 }
 
 .ui-layer {
-  --layer-scrim: rgb(0 0 0 / 0.28);
+  --layer-scrim: color-mix(in oklab, var(--scrim) 70%, transparent);
 }
 
 :root.dark .ui-layer,
 [data-scheme='dark'] .ui-layer {
-  --layer-scrim: rgb(0 0 0 / 0.5);
+  --layer-scrim: color-mix(in oklab, var(--scrim) 83.33%, transparent);
 }
 
 .ui-layer::backdrop {
@@ -686,8 +702,8 @@ html.reduce-transparency:not(.contrast-high) :is(.ui-grow, .ui-list, .ui-plate)[
   justify-content: center;
   min-width: var(--space-5);
   height: var(--space-5);
-  padding: 0 var(--space-1);
-  border-radius: var(--radius-floor);
+  padding: 0 var(--kbd-pad, var(--space-1));
+  border-radius: var(--kbd-r, var(--radius-floor));
   corner-shape: var(--corner-capsule);
   background: var(--bg-raised);
   box-shadow: var(--shadow-raised);
