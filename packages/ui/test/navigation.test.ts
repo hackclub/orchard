@@ -373,6 +373,7 @@ describe("a sidebar with main's look", () => {
     ).toBe(false);
     expect(bar.rule('.bar--collapsed .search').height).toBe('var(--row)');
     expect(bar.rule('.bar--collapsed .me').height).toBe('var(--face)');
+    expect(bar.rule('.bar--collapsed .foot .me').height).toBe('var(--row)');
     expect(bar.rule('.bar')['--face']).toBe('1.5rem');
     expect(bar.rule('.bar--collapsed .foot:not(.foot--alone) .fold').top).toBe('0');
     expect(bar.rule('.bar--collapsed .fold').right).toBe('calc(100% - var(--cell))');

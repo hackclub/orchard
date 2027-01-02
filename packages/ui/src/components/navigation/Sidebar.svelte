@@ -764,4 +764,20 @@
   .bar--collapsed .foot:not(.foot--alone) .fold {
     top: 0;
   }
+  @media (pointer: coarse) {
+    button.me,
+    button.search {
+      position: relative;
+    }
+    button.me::before,
+    button.search::before,
+    .fold::before {
+      content: '';
+      position: absolute;
+      inset: min(0px, calc((100% - 2.75rem) / 2));
+    }
+    .bar--collapsed .foot .me {
+      height: var(--row);
+    }
+  }
 </style>

@@ -259,6 +259,18 @@
   .more[aria-expanded='true'] {
     background: var(--bg-hover);
   }
+  @media (pointer: coarse) {
+    .back,
+    .more {
+      position: relative;
+    }
+    .back::before,
+    .more::before {
+      content: '';
+      position: absolute;
+      inset: min(0px, calc((100% - 2.75rem) / 2));
+    }
+  }
   @media (hover: hover) and (pointer: fine) {
     .more:hover {
       background: var(--bg-hover);

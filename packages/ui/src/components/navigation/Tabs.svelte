@@ -312,21 +312,31 @@
     padding: 0;
     border: none;
     border-radius: 50%;
-    background: var(--fill-soft);
+    background: none;
     color: var(--text-muted);
     cursor: pointer;
     opacity: 0;
     visibility: hidden;
     transition:
-      background-color var(--fade-color) var(--curve-out),
       color var(--fade-color) var(--curve-out),
       opacity var(--fade-color) var(--curve-out),
       visibility var(--fade-color);
   }
+  .nudge::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--fill-soft);
+    transition: background-color var(--fade-color) var(--curve-out);
+  }
   @media (hover: hover) and (pointer: fine) {
     .nudge:hover {
-      background: var(--fill-medium);
       color: var(--text-default);
+    }
+    .nudge:hover::before {
+      background: var(--fill-medium);
     }
   }
   .tabs--underline > .nudge {
@@ -438,7 +448,8 @@
       --tabs-radius: var(--radius-switch-lg);
     }
     .tabs--pill,
-    .tabs--toolbar {
+    .tabs--toolbar,
+    .tabs--card {
       --tabs-radius: calc(var(--tab-h) / 2 + var(--tabs-pad));
     }
     .tabs--underline,

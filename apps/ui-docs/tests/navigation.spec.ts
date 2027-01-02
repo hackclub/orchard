@@ -798,6 +798,22 @@ test.describe('on touch', () => {
     await open(page, 'table');
     expect(await small(page, '.sorter')).toEqual([]);
   });
+
+  test('sidebar search, account and fold take a 44px touch', async ({ page }) => {
+    await open(page, 'sidebar');
+    for (const control of ['button.search', 'button.me', '.fold']) {
+      expect(await page.locator(`main ${control}`).count(), control).toBeGreaterThan(1);
+      expect(await small(page, control), control).toEqual([]);
+    }
+  });
+
+  test('page header back and folded actions take a 44px touch', async ({ page }) => {
+    await open(page, 'page-header');
+    for (const control of ['.more', '.back']) {
+      await expect(page.locator(`main ${control}`).filter({ visible: true }).first()).toBeVisible();
+      expect(await small(page, control), control).toEqual([]);
+    }
+  });
 });
 
 test('a long page title keeps both ends', async ({ page }) => {
