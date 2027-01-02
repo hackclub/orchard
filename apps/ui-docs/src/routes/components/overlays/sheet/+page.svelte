@@ -7,6 +7,7 @@
   let left = $state(false);
   let bottom = $state(false);
   let long = $state(false);
+  let kept = $state(false);
 
   const lines = Array.from({ length: 60 }, (_, i) => ({
     id: i,
@@ -33,7 +34,7 @@
       name: 'size',
       type: "'sm' | 'md' | 'lg'",
       default: 'md',
-      description: 'Width at the sides: 384, 480 or 576.'
+      description: 'Width at the sides: 384, 448 or 576.'
     },
     {
       name: 'dismissable',
@@ -69,6 +70,9 @@
     </State>
     <State label="Long content scrolls">
       <Button onclick={() => (long = true)}>Open logs</Button>
+    </State>
+    <State label="Must be answered">
+      <Button onclick={() => (kept = true)}>Rotate key</Button>
     </State>
   </StateGrid>
 
@@ -128,4 +132,17 @@
       </li>
     {/each}
   </ol>
+</Sheet>
+
+<Sheet
+  bind:open={kept}
+  title="Rotate key"
+  description="The old key stops working at once."
+  dismissable={false}
+>
+  <Field label="New key name"><Input value="deploy-2" /></Field>
+  {#snippet footer()}
+    <Button onclick={() => (kept = false)}>Keep old key</Button>
+    <Button variant="primary" onclick={() => (kept = false)}>Rotate key</Button>
+  {/snippet}
 </Sheet>

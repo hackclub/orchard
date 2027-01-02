@@ -74,6 +74,27 @@
         </Tooltip>
       </div>
     </State>
+    <State label="Each side">
+      <div class="flex flex-wrap justify-center gap-[var(--gap-related)]">
+        <Tooltip text="Shown above" placement="top">
+          <Button>Top</Button>
+        </Tooltip>
+        <Tooltip text="Shown on the right" placement="right">
+          <Button>Right</Button>
+        </Tooltip>
+        <Tooltip text="Shown below" placement="bottom">
+          <Button>Bottom</Button>
+        </Tooltip>
+        <Tooltip text="Shown on the left" placement="left">
+          <Button>Left</Button>
+        </Tooltip>
+      </div>
+    </State>
+    <State label="Long text with a shortcut">
+      <Tooltip text="Promotes the last build that passed its checks" shortcut="mod+shift+p">
+        <Button>Promote</Button>
+      </Tooltip>
+    </State>
     <State label="Long text wraps">
       <Tooltip text="Turns on again when the build that is running now has finished">
         <Button>Why is this off?</Button>
@@ -84,8 +105,7 @@
   {#snippet good()}
     <div class="grid justify-items-center gap-2">
       <p
-        class="m-0 rounded-control-sm px-2 py-1 text-caption font-medium shadow-[var(--shadow-floating)]"
-        data-material="regular"
+        class="m-0 rounded-control-sm bg-[var(--ink)] px-2 py-[calc(var(--space-1)*1.25)] text-caption font-medium text-[var(--bg-app)] shadow-[var(--shadow-floating)]"
       >
         Copy link
       </p>
@@ -95,8 +115,7 @@
   {#snippet bad()}
     <div class="grid justify-items-center gap-2">
       <p
-        class="m-0 max-w-56 rounded-control-sm px-2 py-1 text-caption font-medium shadow-[var(--shadow-floating)]"
-        data-material="regular"
+        class="m-0 max-w-56 rounded-control-sm bg-[var(--ink)] px-2 py-[calc(var(--space-1)*1.25)] text-caption font-medium text-[var(--bg-app)] shadow-[var(--shadow-floating)]"
       >
         Deleting removes every backup and stops the site for good
       </p>

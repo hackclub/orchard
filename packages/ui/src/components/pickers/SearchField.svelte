@@ -4,7 +4,7 @@
   import { Search, X } from '@lucide/svelte';
   import Spinner from '../content/Spinner.svelte';
   import { isTextField, matchesShortcut, typesText } from '../overlays/keys';
-  import { arrive, depart, lift } from '../../motion/index';
+  import { arrive, depart } from '../../motion/index';
   import type { SearchFieldProps } from './types';
 
   let {
@@ -43,7 +43,7 @@
   data-disabled={disabled || undefined}
   data-text-edge="{size}-lead"
 >
-  <span class="icon" aria-hidden="true"><Icon icon={Search} text="body" /></span>
+  <span class="icon" aria-hidden="true"><Icon icon={Search} size={size === 'sm' ? 14 : 15} /></span>
   <input
     bind:this={input}
     type="search"
@@ -64,15 +64,8 @@
     >
   {:else if value && !disabled}
     <span class="end" in:arrive={{ change: 'content' }} out:depart={{ change: 'content' }}>
-      <button
-        type="button"
-        class="ui-inset"
-        aria-label="Clear search"
-        onclick={clear}
-        data-lift="control"
-        {@attach lift('control')}
-      >
-        <Icon icon={X} text="micro" />
+      <button type="button" class="clear" aria-label="Clear search" onclick={clear}>
+        <Icon icon={X} size={12} weight="semibold" />
       </button>
     </span>
   {:else if shortcut}
@@ -97,6 +90,8 @@
   .icon {
     display: flex;
     flex-shrink: 0;
+    justify-content: center;
+    width: var(--ctl-icon);
     color: var(--text-muted);
   }
   .field {
@@ -132,6 +127,38 @@
     display: flex;
     flex-shrink: 0;
   }
+  .clear {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: calc(var(--space-4) + var(--space-1) / 2);
+    height: calc(var(--space-4) + var(--space-1) / 2);
+    margin-right: var(--space-1);
+    padding: 0;
+    border: none;
+    border-radius: calc(
+      max(var(--radius-floor), var(--ctl-radius) - var(--space-2)) * var(--corner-scale)
+    );
+    corner-shape: var(--corner);
+    background: var(--text-muted);
+    color: var(--bg-surface);
+    cursor: pointer;
+  }
+  .clear::after {
+    content: '';
+    position: absolute;
+    inset: calc(var(--space-1) * -1);
+  }
+  .clear:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+  @media (pointer: coarse) {
+    .clear::after {
+      inset: calc(var(--space-3) * -1 - var(--space-1) / 4);
+    }
+  }
   .busy {
     margin-right: var(--space-1);
     color: var(--text-muted);
@@ -149,7 +176,7 @@
     box-shadow: var(--shadow-raised);
     color: var(--text-muted);
     font-family: inherit;
-    font-size: var(--text-caption);
+    font-size: var(--text-micro);
     line-height: 1;
     font-weight: var(--weight-medium);
   }

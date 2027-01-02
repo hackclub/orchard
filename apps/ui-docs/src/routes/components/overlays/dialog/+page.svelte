@@ -25,6 +25,7 @@
   let step = $state<'name' | 'records'>('name');
   let invite = $state(false);
   let role = $state('member');
+  let wide = $state<'lg' | 'xl' | null>(null);
 
   const roles = [
     { value: 'owner', label: 'Owner', description: 'Billing, members and every project' },
@@ -66,7 +67,7 @@
       name: 'size',
       type: "'sm' | 'md' | 'lg' | 'xl'",
       default: "'md'",
-      description: 'Widest it gets: 400, 560, 640 or 896. A phone leaves 16 on each side instead.'
+      description: 'Widest it gets: 352, 448, 640 or 896. A phone leaves 16 on each side instead.'
     },
     {
       name: 'dismissable',
@@ -119,6 +120,12 @@
     <State label="Long content scrolls">
       <Button onclick={() => (long = true)}>Edit settings</Button>
     </State>
+    <State label="Large">
+      <Button onclick={() => (wide = 'lg')}>Compare plans</Button>
+    </State>
+    <State label="Extra large">
+      <Button onclick={() => (wide = 'xl')}>Review changes</Button>
+    </State>
     <State label="Centred intro">
       <Button onclick={() => (intro = true)}>Finish setup</Button>
     </State>
@@ -142,7 +149,7 @@
         }}>Add domain</Button
       >
     </State>
-    <State label="A list opened from it is solid">
+    <State label="A list opened from it">
       <Button onclick={() => (invite = true)}>Invite member</Button>
     </State>
   </StateGrid>
@@ -188,6 +195,27 @@
   {#snippet footer()}
     <Button onclick={() => (long = false)}>Cancel</Button>
     <Button variant="primary" onclick={() => (long = false)}>Save settings</Button>
+  {/snippet}
+</Dialog>
+
+<Dialog
+  open={wide !== null}
+  title={wide === 'xl' ? 'Review changes' : 'Compare plans'}
+  description="Nothing changes until you save."
+  size={wide ?? 'lg'}
+  onclose={() => (wide = null)}
+>
+  <dl class="m-0 grid gap-3 text-body sm:grid-cols-2">
+    {#each [['Memory', '512 MB to 1 GB'], ['Replicas', '2 to 3'], ['Region', 'Frankfurt'], ['Backups', 'Daily at 03:00']] as [name, value] (name)}
+      <div class="flex justify-between gap-4">
+        <dt class="text-muted">{name}</dt>
+        <dd class="m-0 min-w-0 truncate text-fg">{value}</dd>
+      </div>
+    {/each}
+  </dl>
+  {#snippet footer()}
+    <Button onclick={() => (wide = null)}>Cancel</Button>
+    <Button variant="primary" onclick={() => (wide = null)}>Save changes</Button>
   {/snippet}
 </Dialog>
 

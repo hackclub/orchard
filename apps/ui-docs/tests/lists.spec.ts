@@ -1,9 +1,11 @@
-import { expect, type Locator } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import {
+  bothThemes,
   everyMode,
   expectAllFocusable,
   expectNoOverflow,
   gotoDocs,
+  isNarrow,
   slowly,
   slowMotion,
   test
@@ -25,6 +27,37 @@ const PAGES = [
 ] as const;
 
 const route = (name: string) => `/components/lists/${name}`;
+
+const drawn = (page: Page, property: string, value: string) =>
+  page.evaluate(
+    ([property, value]) => {
+      const probe = document.createElement('span');
+      probe.style.setProperty(property, value);
+      document.body.append(probe);
+      const out = getComputedStyle(probe).getPropertyValue(property);
+      probe.remove();
+      return out;
+    },
+    [property, value]
+  );
+
+const weight = async (page: Page, role: 'medium' | 'semibold') => {
+  const value = await drawn(page, 'font-weight', `var(--weight-${role})`);
+  if (!test.info().project.name.endsWith('dark')) {
+    expect(value).toBe(role === 'medium' ? '550' : '650');
+  }
+  return value;
+};
+
+const look = (target: Locator, names: string[]) =>
+  target.evaluate((node, names) => {
+    const style = getComputedStyle(node);
+    const box = node.getBoundingClientRect();
+    const out: Record<string, string | number> = {};
+    if (!names.includes('width')) Object.assign(out, { width: box.width, height: box.height });
+    for (const name of names) out[name] = style.getPropertyValue(name);
+    return out;
+  }, names);
 
 const removal = (list: Locator, ms = 1200) =>
   list.evaluate(async (node, time) => {
@@ -63,36 +96,36 @@ test.describe('list components', () => {
     );
   }
 
-  test('separators start with the text and stay put', everyMode, async ({ warmPage: page }) => {
+  test('separators cross the whole row and stay put', everyMode, async ({ warmPage: page }) => {
     await gotoDocs(page, route('list'));
     for (const name of ['App', 'Domains by use']) {
-      const lines = await page.getByRole('list', { name, exact: true }).evaluate((list) =>
-        [...list.querySelectorAll('.row')].map((row) => {
-          const content = row.querySelector('.content')!;
-          const line = getComputedStyle(content, '::before');
-          const box = content.getBoundingClientRect();
-          const edge = {
-            left: row.querySelector('.text')!.getBoundingClientRect().left,
-            right: box.right
-          };
-          return {
-            shown: line.content === 'none' ? '0' : line.opacity,
-            height: line.height,
-            left: box.left + parseFloat(line.left),
-            right: box.right - parseFloat(line.right),
-            start: edge.left,
-            end: edge.right
-          };
-        })
-      );
+      const list = page.getByRole('list', { name, exact: true });
+      const line = await drawn(page, 'box-shadow', 'inset 0 1px 0 var(--border-default)');
+      const read = () =>
+        list.evaluate((node) => {
+          const box = node.getBoundingClientRect();
+          return [...node.querySelectorAll('.row')].map((row) => {
+            const at = row.getBoundingClientRect();
+            return {
+              shadow: getComputedStyle(row).boxShadow,
+              left: at.left - box.left,
+              right: box.right - at.right,
+              inner: getComputedStyle(row.querySelector('.content')!, '::before').content
+            };
+          });
+        });
+      const lines = await read();
       expect(lines.length).toBeGreaterThan(1);
-      lines.forEach(({ shown, height, left, right, start, end }, index) => {
-        expect(shown, name).toBe(index ? '1' : '0');
-        if (!index) return;
-        expect(height, name).toBe('1px');
-        expect(left, name).toBeCloseTo(start, 1);
-        expect(right, name).toBeCloseTo(end, 1);
+      lines.forEach(({ shadow, left, right, inner }, index) => {
+        expect(shadow, name).toBe(index ? line : 'none');
+        expect(left, name).toBeCloseTo(0, 1);
+        expect(right, name).toBeCloseTo(0, 1);
+        expect(inner, name).toBe('none');
       });
+      if (isNarrow(page)) continue;
+      await list.locator('.row').nth(1).hover();
+      expect((await read()).map(({ shadow }) => shadow)).toEqual(lines.map(({ shadow }) => shadow));
+      await page.mouse.move(0, 0);
     }
   });
 
@@ -101,19 +134,29 @@ test.describe('list components', () => {
     const corners = await page.getByRole('list', { name: 'Domains by use' }).evaluate((list) => {
       const card = getComputedStyle(list);
       return {
-        scale: parseFloat(card.getPropertyValue('--corner-scale')),
         outer: parseFloat(card.borderRadius),
-        rows: [...list.querySelectorAll('[data-row-face]')].map((face) => ({
-          gap: face.getBoundingClientRect().left - list.getBoundingClientRect().left,
-          radius: parseFloat(getComputedStyle(face).borderRadius)
-        }))
+        clip: card.overflow,
+        rows: [...list.querySelectorAll('[data-row-face]')].map((face) => {
+          const style = getComputedStyle(face);
+          return {
+            gap: face.getBoundingClientRect().left - list.getBoundingClientRect().left,
+            top: parseFloat(style.borderTopLeftRadius),
+            bottom: parseFloat(style.borderBottomRightRadius)
+          };
+        })
       };
     });
     expect(corners.rows).toHaveLength(2);
-    for (const { gap, radius } of corners.rows) {
-      expect(gap).toBe(4);
-      expect(radius).toBeCloseTo(corners.outer / corners.scale - gap, 1);
-    }
+    expect(corners.outer).toBeCloseTo(
+      parseFloat(
+        await drawn(page, 'border-radius', 'calc(var(--radius-card) * var(--corner-scale))')
+      ),
+      1
+    );
+    expect(corners.clip).toBe('clip');
+    for (const { gap } of corners.rows) expect(gap).toBe(0);
+    expect(corners.rows.map(({ top }) => top)).toEqual([corners.outer, 0]);
+    expect(corners.rows.map(({ bottom }) => bottom)).toEqual([0, corners.outer]);
   });
 
   test('one highlight sits on the row in use and never travels', async ({ warmPage: page }) => {
@@ -122,7 +165,18 @@ test.describe('list components', () => {
     const plate = list.locator('[data-group-plate]');
     await expect(plate).toHaveCount(1);
     await list.getByRole('link', { name: 'Region' }).hover();
-    await expect(plate).not.toHaveCSS('opacity', '0');
+    await expect(plate).toHaveCSS('opacity', '1');
+    await expect(plate).toHaveCSS(
+      'background-color',
+      await drawn(page, 'background-color', 'var(--bg-hover)')
+    );
+    expect(
+      await plate.evaluate(
+        (node) =>
+          node.getBoundingClientRect().width -
+          node.closest('[role=list]')!.getBoundingClientRect().width
+      )
+    ).toBe(0);
     const top = () =>
       plate.evaluate(
         (node) =>
@@ -474,4 +528,412 @@ test('a clickable row or card can be pressed anywhere on it', async ({ warmPage:
   }
   expect(covered).toEqual([]);
   expect(pressed).toBeGreaterThan(1000);
+});
+
+test.describe('lists look as they do on main', () => {
+  const figure = (page: Page, label: string) =>
+    page.getByRole('main').locator('figure', {
+      has: page.locator('figcaption', { hasText: new RegExp(`^${label}$`, 'i') })
+    });
+
+  test('list and rows', bothThemes, async ({ warmPage: page }) => {
+    await gotoDocs(page, route('list'));
+    const raised = await drawn(page, 'box-shadow', 'var(--shadow-raised)');
+    const surface = await drawn(page, 'background-color', 'var(--bg-surface)');
+    const list = page.getByRole('list', { name: 'App', exact: true });
+    expect(await look(list, ['box-shadow', 'background-color', 'overflow'])).toMatchObject({
+      'box-shadow': raised,
+      'background-color': surface,
+      overflow: 'clip'
+    });
+    const row = list.locator('.row').first();
+    expect(await look(row, ['min-height', 'padding'])).toMatchObject({
+      height: 52,
+      'min-height': '52px',
+      padding: '0px'
+    });
+    expect(await look(row.locator('.face'), ['padding', 'column-gap'])).toMatchObject({
+      padding: '10px 16px',
+      'column-gap': '12px'
+    });
+    expect(
+      await look(row.locator('.title'), ['font-size', 'font-weight', 'line-height'])
+    ).toMatchObject({
+      'font-size': '14px',
+      'font-weight': await weight(page, 'medium'),
+      'line-height': '20px'
+    });
+    expect(await look(row.locator('.trailing'), ['font-size', 'color'])).toMatchObject({
+      'font-size': '13px',
+      color: await drawn(page, 'color', 'var(--text-muted)')
+    });
+    const two = figure(page, 'One row').locator('.row');
+    expect(await look(two, [])).toMatchObject({ height: 60 });
+    expect(await look(two.locator('.text'), ['row-gap'])).toMatchObject({ 'row-gap': '2px' });
+    expect(await look(two.locator('.subtitle'), ['font-size', 'line-height'])).toMatchObject({
+      'font-size': '13px',
+      'line-height': '18px'
+    });
+    await gotoDocs(page, route('list-row'));
+    const chosen = figure(page, 'Selected, with selectable text').locator('.row--selected');
+    expect(await look(chosen.locator('.title'), ['font-weight'])).toMatchObject({
+      'font-weight': await weight(page, 'semibold')
+    });
+    const flushList = figure(page, 'Flush').locator('.list');
+    const flush = flushList.locator('.row').first();
+    expect(await look(flush.locator('.face'), ['padding'])).toMatchObject({ padding: '12px 8px' });
+    const edges = await flushList.evaluate((list) => {
+      const style = getComputedStyle(list);
+      const box = list.getBoundingClientRect();
+      const left = box.left + parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft);
+      const right = box.right - parseFloat(style.borderRightWidth) - parseFloat(style.paddingRight);
+      return [...list.querySelectorAll('.row')].map((row) => {
+        const at = row.getBoundingClientRect();
+        const face = row.querySelector('.face')!.getBoundingClientRect();
+        const title = row.querySelector('.title')!.getBoundingClientRect();
+        return {
+          row: [at.left - left, at.right - right],
+          face: [face.left - left, face.right - right],
+          text: title.left - left
+        };
+      });
+    });
+    expect(edges.length).toBeGreaterThan(1);
+    for (const edge of edges) {
+      expect(edge.row).toEqual([0, 0]);
+      expect(edge.face).toEqual([-8, 8]);
+      expect(edge.text).toBe(0);
+    }
+  });
+
+  test('item card, tile and hover actions', bothThemes, async ({ warmPage: page }) => {
+    await gotoDocs(page, route('item-card'));
+    const card = figure(page, 'Link with actions').locator('.card');
+    expect(
+      await look(card, ['padding', 'row-gap', 'background-color', 'box-shadow', 'border-radius'])
+    ).toMatchObject({
+      padding: '16px',
+      'row-gap': '14px',
+      'background-color': await drawn(page, 'background-color', 'var(--bg-raised)'),
+      'box-shadow': await drawn(page, 'box-shadow', 'var(--shadow-raised)'),
+      'border-radius': await drawn(
+        page,
+        'border-radius',
+        'calc(var(--radius-card) * var(--corner-scale))'
+      )
+    });
+    await card.hover({ position: { x: 8, y: 8 } });
+    await expect
+      .poll(() => card.evaluate((node) => getComputedStyle(node, '::after').boxShadow))
+      .toBe(await drawn(page, 'box-shadow', 'var(--shadow-floating)'));
+    await page.mouse.move(0, 0);
+    expect(await look(card.locator('.name'), ['font-size', 'font-weight'])).toMatchObject({
+      'font-size': '15px',
+      'font-weight': await weight(page, 'medium')
+    });
+    expect(await look(card.locator('.detail'), ['font-size', 'color'])).toMatchObject({
+      'font-size': '13px',
+      color: await drawn(page, 'color', 'var(--text-faint)')
+    });
+    expect(await look(card.locator('.text'), ['row-gap'])).toMatchObject({ 'row-gap': '8px' });
+    expect(
+      await look(card.locator('.bottom'), ['padding-top', 'margin-left', 'column-gap', 'font-size'])
+    ).toMatchObject({
+      'padding-top': '14px',
+      'margin-left': '0px',
+      'column-gap': '8px',
+      'font-size': '12px'
+    });
+    expect(await look(card.locator('.status'), ['column-gap'])).toMatchObject({
+      'column-gap': '8px'
+    });
+    expect(await look(card.locator('.reading'), ['color'])).toMatchObject({
+      color: await drawn(page, 'color', 'var(--text-faint)')
+    });
+    const tile = card.locator('[data-tile]');
+    const soft = await drawn(
+      page,
+      'box-shadow',
+      '0 1px 2px color-mix(in oklab, var(--neutral-10) 8%, transparent)'
+    );
+    const tiled = await look(tile, ['box-shadow', 'background-image']);
+    expect(tiled).toMatchObject({ width: 44, height: 44, 'box-shadow': soft });
+    expect(tiled['background-image']).toContain('linear-gradient');
+    await gotoDocs(page, route('item-tile'));
+    const small = figure(page, 'Running').locator('[data-tile]');
+    expect(await look(small, ['box-shadow'])).toMatchObject({
+      width: 32,
+      height: 32,
+      'box-shadow': soft
+    });
+    expect(await look(small.locator('> .dot'), ['padding', 'right'])).toMatchObject({
+      padding: '2px',
+      right: '-3px'
+    });
+    expect(await look(figure(page, 'Image').locator('[data-tile] img'), [])).toMatchObject({
+      width: 20,
+      height: 20
+    });
+    expect(await look(figure(page, 'Large image').locator('[data-tile] img'), [])).toMatchObject({
+      width: 44,
+      height: 44
+    });
+    await gotoDocs(page, route('hover-actions'));
+    const button = figure(page, 'Pinned').locator('.fan--corner .item .button').first();
+    expect(await look(button, ['background-color', 'box-shadow', 'color'])).toMatchObject({
+      width: 28,
+      height: 28,
+      'background-color': await drawn(page, 'background-color', 'var(--bg-hover)'),
+      'box-shadow': await drawn(page, 'box-shadow', 'var(--shadow-raised)'),
+      color: await drawn(page, 'color', 'var(--text-muted)')
+    });
+    await button.hover();
+    await expect(button).toHaveCSS(
+      'background-color',
+      await drawn(page, 'background-color', 'var(--bg-active)')
+    );
+    await page.mouse.move(0, 0);
+  });
+
+  test('item line, row and label', bothThemes, async ({ warmPage: page }) => {
+    await gotoDocs(page, route('item-line'));
+    const line = figure(page, 'Several').locator('.line').first();
+    expect(
+      await look(line, ['padding', 'column-gap', 'font-size', 'line-height', 'min-height'])
+    ).toMatchObject({
+      height: 28,
+      'min-height': '28px',
+      padding: '0px 8px',
+      'column-gap': '10px',
+      'font-size': '12px',
+      'line-height': '16px'
+    });
+    const faint = await drawn(page, 'color', 'var(--text-faint)');
+    expect(await look(line.locator('.detail'), ['color'])).toMatchObject({ color: faint });
+    expect(await look(line.locator('.meta'), ['color', 'min-width'])).toMatchObject({
+      color: faint,
+      'min-width': '52px'
+    });
+    const name = await line.locator('.name').evaluate((node) => {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      return node.getBoundingClientRect().width - range.getBoundingClientRect().width;
+    });
+    expect(name).toBeLessThan(1);
+    await gotoDocs(page, route('item-row'));
+    const tag = figure(page, 'Tags').locator('.tag').first();
+    expect(await look(tag, ['background-color', 'font-size', 'padding'])).toMatchObject({
+      height: 18,
+      'background-color': await drawn(page, 'background-color', 'var(--bg-active)'),
+      'font-size': '12px',
+      padding: '0px 6px'
+    });
+    const row = figure(page, 'Healthy').locator('.row');
+    expect(await look(row, [])).toMatchObject({ height: 60 });
+    expect(await look(row.locator('[data-tile]'), [])).toMatchObject({ width: 32, height: 32 });
+    await gotoDocs(page, route('item-label'));
+    const label = page.getByRole('main').locator('.item').first();
+    expect(await look(label, ['padding-top', 'padding-bottom', 'min-height'])).toMatchObject({
+      'padding-top': '10px',
+      'padding-bottom': '10px',
+      'min-height': 'auto'
+    });
+    expect(await look(label.locator('.text'), ['row-gap'])).toMatchObject({ 'row-gap': '2px' });
+    expect(await look(label.locator('.title'), ['font-size', 'font-weight'])).toMatchObject({
+      'font-size': '14px',
+      'font-weight': await weight(page, 'medium')
+    });
+  });
+
+  test('item group', bothThemes, async ({ warmPage: page }) => {
+    await gotoDocs(page, route('item-group'));
+    const group = figure(page, 'Cards').locator('.group');
+    expect(await look(group, ['border-radius', 'background-color', 'box-shadow'])).toMatchObject({
+      'border-radius': await drawn(
+        page,
+        'border-radius',
+        'calc(var(--radius-card) * var(--corner-scale))'
+      ),
+      'background-color': await drawn(page, 'background-color', 'var(--bg-raised)'),
+      'box-shadow': await drawn(page, 'box-shadow', 'var(--shadow-raised)')
+    });
+    const head = group.locator('.head');
+    expect(await look(head, ['padding', 'column-gap'])).toMatchObject({
+      height: 80,
+      padding: '0px 20px 0px 12px',
+      'column-gap': '12px'
+    });
+    expect(await look(head.locator('.chevron'), [])).toMatchObject({ width: 28, height: 28 });
+    expect(await look(head.locator('.toggle'), ['column-gap'])).toMatchObject({
+      'column-gap': '12px'
+    });
+    expect(
+      await look(head.locator('.name'), ['font-size', 'font-weight', 'letter-spacing'])
+    ).toMatchObject({
+      'font-size': '17px',
+      'font-weight': await weight(page, 'semibold'),
+      'letter-spacing': '-0.204px'
+    });
+    expect(await look(head.locator('.details'), ['font-size'])).toMatchObject({
+      'font-size': '13px'
+    });
+    const status = head.locator('.status:not(.status--narrow)');
+    expect(await look(status, ['column-gap'])).toMatchObject({
+      width: 104,
+      'column-gap': '8px'
+    });
+    expect(
+      await status.evaluate(
+        (node) =>
+          node.firstElementChild!.getBoundingClientRect().left - node.getBoundingClientRect().left
+      )
+    ).toBeLessThan(4);
+    const order = await head.evaluate((node) => {
+      const left = (selector: string) => node.querySelector(selector)!.getBoundingClientRect().left;
+      return left('.status:not(.status--narrow)') < left('[data-hover-actions]');
+    });
+    expect(order).toBe(true);
+    const items = group.locator('.items');
+    const tray = await look(items, [
+      'padding',
+      'column-gap',
+      'row-gap',
+      'grid-template-columns',
+      'background-color'
+    ]);
+    expect(tray).toMatchObject({
+      padding: '14px',
+      'column-gap': '12px',
+      'row-gap': '12px',
+      'background-color': await drawn(page, 'background-color', 'var(--bg-sunken)')
+    });
+    expect(String(tray['grid-template-columns']).split(' ')).toHaveLength(2);
+    expect(await look(items.locator('.card').first(), ['border-radius', 'padding'])).toMatchObject({
+      'border-radius': await drawn(
+        page,
+        'border-radius',
+        'calc(var(--radius-card) * var(--corner-scale))'
+      ),
+      padding: '16px'
+    });
+    await head.hover();
+    const action = head.locator('[data-hover-actions] .button').first();
+    await expect(action).toHaveCSS('opacity', '1');
+    expect(await look(action, ['background-color', 'width', 'height'])).toMatchObject({
+      width: '32px',
+      height: '32px',
+      'background-color': await drawn(
+        page,
+        'background-color',
+        'color-mix(in oklab, var(--neutral-10) 6%, transparent)'
+      )
+    });
+    await page.mouse.move(0, 0);
+    const small = figure(page, 'Lines, small').locator('.group');
+    expect(await look(small, ['border-radius'])).toMatchObject({
+      'border-radius': await drawn(
+        page,
+        'border-radius',
+        'calc(var(--radius-card) * var(--corner-scale))'
+      )
+    });
+    expect(
+      await look(figure(page, 'Cards, small').locator('.card').first(), ['border-radius'])
+    ).toMatchObject({
+      'border-radius': await drawn(
+        page,
+        'border-radius',
+        'calc(var(--radius-card) * var(--corner-scale))'
+      )
+    });
+    expect(await look(small.locator('.head'), ['padding'])).toMatchObject({
+      height: 44,
+      padding: '0px 14px 0px 6px'
+    });
+    expect(await look(small.locator('.head .chevron'), [])).toMatchObject({
+      width: 24,
+      height: 24
+    });
+    expect(await look(small.locator('.head .name'), ['font-size', 'font-weight'])).toMatchObject({
+      'font-size': '13px',
+      'font-weight': await weight(page, 'medium')
+    });
+    expect(await look(small.locator('.items'), ['padding'])).toMatchObject({
+      padding: '4px 6px'
+    });
+    expect(await look(figure(page, 'Rows').locator('.items').first(), ['padding'])).toMatchObject({
+      padding: '6px 8px'
+    });
+  });
+
+  test('section title, widget and disclosure', bothThemes, async ({ warmPage: page }) => {
+    await gotoDocs(page, route('section-title'));
+    const small = figure(page, 'Small');
+    expect(await look(small.locator('.row'), ['min-height', 'padding-left'])).toMatchObject({
+      height: 28,
+      'min-height': '28px',
+      'padding-left': '0px'
+    });
+    expect(
+      await look(small.locator('.title'), ['font-size', 'font-weight', 'color', 'text-box-trim'])
+    ).toMatchObject({
+      'font-size': '13px',
+      'font-weight': await weight(page, 'medium'),
+      color: await drawn(page, 'color', 'var(--text-muted)'),
+      'text-box-trim': 'trim-both'
+    });
+    expect(
+      await look(figure(page, 'Medium').locator('.title'), ['font-size', 'font-weight'])
+    ).toMatchObject({ 'font-size': '15px', 'font-weight': await weight(page, 'semibold') });
+    await gotoDocs(page, route('widget'));
+    const widget = figure(page, 'Text in the header').locator('.widget');
+    expect(
+      await look(widget, ['padding', 'row-gap', 'background-color', 'box-shadow'])
+    ).toMatchObject({
+      padding: '16px',
+      'row-gap': '16px',
+      'background-color': await drawn(page, 'background-color', 'var(--bg-surface)'),
+      'box-shadow': await drawn(page, 'box-shadow', 'var(--shadow-raised)')
+    });
+    expect(await look(widget.locator('.head'), ['margin-bottom'])).toMatchObject({
+      'margin-bottom': '-4px'
+    });
+    expect(
+      await look(widget.locator('.title'), ['font-size', 'font-weight', 'text-box-trim'])
+    ).toMatchObject({
+      'font-size': '15px',
+      'font-weight': await weight(page, 'medium'),
+      'text-box-trim': 'trim-both'
+    });
+    expect(await look(widget.locator('.meta'), ['font-size', 'color'])).toMatchObject({
+      'font-size': '12px',
+      color: await drawn(page, 'color', 'var(--text-muted)')
+    });
+    await gotoDocs(page, route('disclosure'));
+    const summary = figure(page, 'Closed').locator('.summary');
+    expect(
+      await look(summary, ['column-gap', 'font-size', 'font-weight', 'padding-left'])
+    ).toMatchObject({
+      height: 32,
+      'column-gap': '6px',
+      'font-size': '14px',
+      'font-weight': await weight(page, 'medium'),
+      'padding-left': '8px'
+    });
+    const large = figure(page, 'Large');
+    expect(await look(large.locator('.summary'), ['column-gap', 'font-size'])).toMatchObject({
+      height: 36,
+      'column-gap': '8px',
+      'font-size': '15px'
+    });
+    const faint = await drawn(page, 'color', 'var(--text-faint)');
+    expect(await look(large.locator('.chevron'), ['color'])).toMatchObject({ color: faint });
+    expect(await look(large.locator('.note'), ['color', 'margin-left'])).toMatchObject({
+      color: faint,
+      'margin-left': '4px'
+    });
+    expect(await look(large.locator('.body'), ['padding-top'])).toMatchObject({
+      'padding-top': '8px'
+    });
+  });
 });

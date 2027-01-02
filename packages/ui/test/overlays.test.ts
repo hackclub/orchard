@@ -502,21 +502,269 @@ describe('overlay styles', () => {
     expect(loose).toEqual([]);
   });
 
-  it('draws every panel on a material and never a flat fill', () => {
-    for (const selector of ['.ui-modal', '.ui-menu-item'])
-      expect(block(selector)).not.toMatch(/background(-color)?: var\(--bg-/);
-    for (const [name, material] of [
-      ['Dialog.svelte', 'thick'],
-      ['Sheet.svelte', 'thick'],
-      ['Menu.svelte', 'regular'],
-      ['Popover.svelte', 'regular'],
-      ['Tooltip.svelte', 'regular'],
-      ['CommandPalette.svelte', 'regular'],
-      ['ToastItem.svelte', 'regular']
-    ]) {
-      const found = components.find((component) => component.name === name);
-      expect(found?.source, name).toContain(`data-material="${material}"`);
-    }
+  const source = (name: string) => components.find((component) => component.name === name)!.source;
+  const scoped = (name: string, selector: string) => {
+    const css = styleOf(source(name));
+    const at = css.indexOf(`\n  ${selector} {\n`);
+    return at < 0 ? '' : css.slice(at, css.indexOf('}', at)).replace(/\s+/g, ' ');
+  };
+
+  it('draws a dialog and a sheet on the solid raised surface of main', () => {
+    const modal = block('.ui-modal');
+    expect(modal).toContain('background: var(--bg-raised);');
+    expect(modal).toContain('color: var(--text-default);');
+    expect(modal).toContain(
+      'box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.1), var(--shadow-overlay);'
+    );
+    expect(modal).not.toContain('backdrop-filter');
+    const sheet = scoped('Sheet.svelte', '.sheet');
+    expect(sheet).toContain('background: var(--bg-raised);');
+    expect(sheet).toContain('box-shadow: var(--shadow-overlay);');
+    expect(sheet).not.toContain('backdrop-filter');
+    for (const name of ['Dialog.svelte', 'Sheet.svelte'])
+      expect(source(name), name).not.toContain('data-material');
+  });
+
+  it('draws a menu and a popover on the glass of main', () => {
+    const panel = sheet.slice(sheet.indexOf('.ui-menu,\n.ui-popover {'));
+    const rule = panel.slice(0, panel.indexOf('}')).replace(/\s+/g, ' ');
+    expect(rule).toContain('background: var(--material-glass-bg);');
+    expect(rule).toContain('backdrop-filter: var(--material-glass-filter);');
+    expect(rule).toContain(
+      'box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.14), var(--shadow-floating);'
+    );
+    expect(rule).toContain('border: none;');
+    const over = sheet.slice(sheet.indexOf(':is(.ui-menu, .ui-popover)[data-material] {'));
+    const forced = over.slice(0, over.indexOf('}')).replace(/\s+/g, ' ');
+    expect(forced).toContain('background: var(--material-glass-bg);');
+    expect(forced).toContain('backdrop-filter: var(--material-glass-filter);');
+    expect(forced).toContain('border: none;');
+    for (const name of ['Menu.svelte', 'Popover.svelte'])
+      expect(source(name), name).toContain('data-material="regular"');
+    expect(sheet).toMatch(/\n\.ui-popover \{\s+padding: var\(--inset-panel\);/);
+    expect(sheet.replace(/\s+/g, ' ')).toContain(
+      '@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) { :is(.ui-menu, .ui-popover, .ui-combo, .ui-picker, .ui-command) { --material-glass-bg: var(--bg-raised); --material-glass-filter: none; } }'
+    );
+  });
+
+  it('draws the command palette as the solid panel of main', () => {
+    const palette = 'CommandPalette.svelte';
+    expect(source(palette)).not.toContain('data-material');
+    expect(source(palette)).not.toContain('EmptyState');
+    const panel = scoped(palette, '.palette');
+    expect(panel).toContain('background: var(--bg-raised);');
+    expect(panel).toContain('var(--shadow-floating);');
+    expect(panel).toContain('color: var(--text-default);');
+    expect(panel).toContain('border: none;');
+    expect(panel).not.toContain('backdrop-filter');
+    const backdrop = scoped(palette, '.palette::backdrop');
+    expect(backdrop).toContain('color-mix(in oklab, var(--neutral-10) 12%, transparent)');
+    expect(backdrop).toContain('color-mix(in oklab, var(--neutral-1) 45%, transparent)');
+    const bar = scoped(palette, '.bar');
+    expect(bar).toContain('gap: var(--float-item-gap);');
+    expect(bar).toContain('padding: 0 var(--space-4) 0 var(--edge);');
+    const heading = scoped(palette, '.heading');
+    expect(heading).toContain('padding: var(--space-3) var(--space-2) calc(var(--space-1) * 1.5);');
+    expect(heading).toContain('color: var(--text-faint);');
+    expect(heading).toContain('font-size: var(--text-caption);');
+    expect(heading).toContain('font-weight: var(--weight-semibold);');
+    const option = scoped(palette, '.option');
+    expect(option).toContain('gap: var(--float-item-gap);');
+    expect(option).toContain(
+      'padding: 0 calc(var(--space-1) * 2.5) 0 calc(var(--space-1) * 1.75);'
+    );
+    expect(option).toContain('font-size: var(--text-body);');
+    expect(option).toContain('cursor: default;');
+    expect(scoped(palette, '.option + .option')).toContain('margin-top: var(--space-1);');
+    const foot = scoped(palette, '.foot');
+    expect(foot).toContain('padding: 0 calc(var(--space-1) * 3.5) 0 var(--edge);');
+    expect(foot).toContain('color: var(--text-faint);');
+    expect(foot).toContain('font-size: var(--text-caption);');
+    const none = scoped(palette, '.none');
+    expect(none).toContain('padding: calc(var(--space-1) * 3.5) var(--space-2);');
+    expect(none).toContain('color: var(--text-muted);');
+  });
+
+  it('gives a menu row the height, padding and type of main', () => {
+    const tokens = scopeVars(parseRules(readToken('semantic.css')), ':root');
+    expect(px(tokens['--row-menu'])).toBe(36);
+    expect(tokens['--float-item-h']).toBe('var(--row-menu)');
+    expect(px(tokens['--float-item-px'])).toBe(8);
+    expect(px(tokens['--float-item-gap'])).toBe(10);
+    expect(px(tokens['--gap-control-sm'])).toBe(6);
+    const row = block('.ui-menu-item');
+    expect(row).toContain('min-height: var(--float-item-h);');
+    expect(row).toContain('padding: var(--gap-control-sm) var(--float-item-px);');
+    expect(row).toContain('gap: var(--float-item-gap);');
+    expect(row).toContain('font-size: var(--text-body);');
+    expect(row).toContain('line-height: var(--lh-body);');
+    expect(row).toContain('font-weight: var(--weight-regular);');
+    expect(row).toContain('color: var(--text-default);');
+    expect(sheet).not.toContain('--_check-room');
+    expect(sheet).not.toContain('--_icon-room');
+    const option = block('.ui-dropdown-option');
+    expect(option).toContain('min-height: var(--float-item-h);');
+    expect(option).toContain('padding: 0.375rem var(--float-item-px);');
+    expect(option).toContain('font-size: var(--text-body);');
+    expect(block('.ui-dropdown-option--rich')).toContain(
+      'padding-block: calc(var(--space-1) * 2.5);'
+    );
+    expect(block('.ui-dropdown-option-main')).toContain('gap: var(--space-2);');
+  });
+
+  it('colours a destructive row and its hover red, as on main', () => {
+    expect(block('.ui-menu-item--danger,\n.ui-menu-item--danger > svg')).toContain(
+      'color: var(--material-soft-error);'
+    );
+    expect(
+      block('.ui-menu-item--danger:focus,\n.ui-menu-item--danger[data-highlighted]')
+    ).toContain('background: color-mix(in oklab, var(--red-7) 12%, transparent);');
+    expect(block('.ui-menu-item--danger:active:not(:disabled)')).toContain(
+      'background: color-mix(in oklab, var(--red-7) 18%, transparent);'
+    );
+  });
+
+  it('writes a menu shortcut as faint text and a group label faint', () => {
+    const keys = scoped('MenuItem.svelte', '.keys :global(.ui-kbd)');
+    expect(keys).toContain('background: none;');
+    expect(keys).toContain('box-shadow: none;');
+    expect(keys).toContain('color: var(--material-regular-text-muted);');
+    expect(keys).toContain('font-size: var(--text-callout);');
+    expect(keys).toContain('font-weight: var(--weight-regular);');
+    expect(scoped('MenuItem.svelte', '.keys')).toContain('padding-left: var(--space-6);');
+    const label = scoped('MenuLabel.svelte', '.label');
+    expect(label).toContain('padding: var(--space-3) var(--float-item-px) var(--space-2);');
+    expect(label).toContain('color: var(--material-regular-text-muted);');
+    expect(label).toContain('font-size: var(--text-caption);');
+    expect(label).toContain('font-weight: var(--weight-medium);');
+    expect(scoped('MenuHeader.svelte', '.header')).toContain(
+      'padding: var(--space-2) var(--float-item-px) calc(var(--space-1) * 2.5);'
+    );
+  });
+
+  it('draws a key as the raised cap of main', () => {
+    const cap = block('.ui-kbd');
+    expect(cap).toContain('min-width: var(--space-5);');
+    expect(cap).toContain('height: var(--space-5);');
+    expect(cap).toContain('padding: 0 var(--space-1);');
+    expect(cap).toContain('background: var(--bg-raised);');
+    expect(cap).toContain('box-shadow: var(--shadow-raised);');
+    expect(cap).toContain('color: var(--text-muted);');
+    expect(cap).toContain('font-size: var(--text-kbd);');
+    expect(cap).toContain('font-weight: var(--wt-kbd);');
+  });
+
+  it('sizes a dialog and lays out its header, body and footer as main does', () => {
+    expect(block('.ui-modal')).toContain('width: min(var(--modal-room), 28rem);');
+    expect(block('.ui-modal')).toContain('max-height: min(var(--modal-tall), 85vh, 48rem);');
+    expect(block('.ui-modal')).toContain('--modal-pad: var(--space-6);');
+    expect(block('.ui-modal--sm')).toContain('width: min(var(--modal-room), 22rem);');
+    expect(block('.ui-modal--lg')).toContain('width: min(var(--modal-room), 40rem);');
+    expect(block('.ui-modal--xl')).toContain('width: min(var(--modal-room), 56rem);');
+    const header = block('.ui-modal-header');
+    expect(header).toContain('align-items: center;');
+    expect(header).not.toContain('flex-direction: column');
+    expect(header).toContain('min-height: var(--space-10);');
+    expect(header).toContain('padding: var(--space-3) var(--space-3) 0 var(--modal-pad);');
+    const bare = block('.ui-modal-header:not(:has(.ui-modal-close))');
+    expect(bare).toContain('padding-top: var(--modal-pad);');
+    expect(bare).toContain('padding-right: var(--modal-pad);');
+    const title = block('.ui-modal-title');
+    expect(title).toContain('font-size: var(--text-headline);');
+    expect(title).toContain('line-height: var(--lh-headline);');
+    expect(title).toContain('font-weight: var(--weight-semibold);');
+    expect(title).toContain('letter-spacing: var(--track-headline);');
+    const close = block('.ui-modal-close');
+    expect(close).toContain('width: var(--control-md);');
+    expect(close).toContain('height: var(--control-md);');
+    expect(close).toContain('border-radius: var(--radius-pill);');
+    expect(close).toContain('margin-left: auto;');
+    expect(block('.ui-modal-body')).toContain(
+      'padding: var(--space-3) var(--modal-pad) var(--modal-pad);'
+    );
+    const description = block('.ui-modal-description');
+    expect(description).toContain('margin: 0 0 var(--space-4);');
+    expect(description).toContain('font-size: var(--text-callout);');
+    expect(description).toContain('line-height: var(--lh-body);');
+    expect(description).toContain('color: var(--text-muted);');
+    const footer = block('.ui-modal-footer');
+    expect(footer).toContain('justify-content: flex-end;');
+    expect(footer).toContain('gap: var(--gap-related);');
+    expect(footer).toContain('padding: 0 var(--modal-pad) var(--modal-pad);');
+    const dialog = source('Dialog.svelte');
+    expect(dialog.indexOf('ui-modal-description')).toBeGreaterThan(dialog.indexOf('ui-modal-body'));
+    expect(dialog).not.toContain('ui-modal-bar');
+  });
+
+  it('dims the page behind a dialog and a sheet as much as main does', () => {
+    expect(block('.ui-layer')).toContain('--layer-scrim: rgb(0 0 0 / 0.28);');
+    expect(block(":root.dark .ui-layer,\n[data-scheme='dark'] .ui-layer")).toContain(
+      '--layer-scrim: rgb(0 0 0 / 0.5);'
+    );
+    expect(block('.ui-layer::backdrop')).toContain('background: var(--layer-scrim);');
+    expect(scoped('Sheet.svelte', '.sheet')).toContain(
+      '--layer-scrim: color-mix(in oklab, black 22%, transparent);'
+    );
+    expect(styleOf(source('Sheet.svelte')).replace(/\s+/g, ' ')).toContain(
+      '--layer-scrim: color-mix(in oklab, black 45%, transparent);'
+    );
+  });
+
+  it('gives the intro of a dialog the tinted tile and the title of main', () => {
+    const icon = scoped('DialogIntro.svelte', '.icon');
+    expect(icon).toContain('width: calc(var(--space-1) * 11);');
+    expect(icon).toContain('height: calc(var(--space-1) * 11);');
+    expect(icon).toContain('border-radius: calc(var(--radius-md) * var(--corner-scale));');
+    expect(icon).toContain(
+      'background: color-mix(in oklab, var(--accent-solid) 12%, transparent);'
+    );
+    expect(scoped('DialogIntro.svelte', ".icon[data-tone='error']")).toContain(
+      'background: var(--status-error-bg);'
+    );
+    const title = scoped('DialogIntro.svelte', '.title');
+    expect(title).toContain('font-size: var(--text-title-3);');
+    expect(title).toContain('line-height: var(--lh-headline);');
+    expect(title).toContain('letter-spacing: var(--track-headline);');
+    expect(scoped('DialogIntro.svelte', '.copy')).toContain('gap: var(--space-2);');
+    expect(scoped('DialogIntro.svelte', '.intro')).toContain('gap: var(--gap-field);');
+    expect(source('DialogIntro.svelte')).toContain('text="title-3"');
+  });
+
+  it('sizes a sheet and lays out its header, body and footer as main does', () => {
+    const panel = scoped('Sheet.svelte', '.sheet');
+    expect(panel).toContain('width: min(calc(100vw - var(--sheet-edge) * 2), 28rem);');
+    expect(panel).toContain('--sheet-pad: var(--space-5);');
+    expect(panel).toContain('--sheet-edge: var(--space-2);');
+    expect(scoped('Sheet.svelte', '.sheet--sm')).toContain('24rem');
+    expect(scoped('Sheet.svelte', '.sheet--lg')).toContain('36rem');
+    expect(scoped('Sheet.svelte', '.head')).toContain(
+      'padding: var(--space-2) var(--space-2) var(--space-4) var(--sheet-pad);'
+    );
+    const row = scoped('Sheet.svelte', '.title-row');
+    expect(row).toContain('align-items: center;');
+    expect(row).toContain('min-height: var(--control-md);');
+    const title = scoped('Sheet.svelte', '.title');
+    expect(title).toContain('font-size: var(--text-title-3);');
+    expect(title).toContain('line-height: var(--lh-title-3);');
+    expect(title).toContain('font-weight: var(--weight-semibold);');
+    expect(title).toContain('letter-spacing: var(--track-title);');
+    const desc = scoped('Sheet.svelte', '.desc');
+    expect(desc).toContain('margin: calc(var(--space-1) * 1.5) 0 0;');
+    expect(desc).toContain('font-size: var(--text-callout);');
+    expect(desc).toContain('color: var(--text-muted);');
+    const close = scoped('Sheet.svelte', '.close');
+    expect(close).toContain('width: var(--control-md);');
+    expect(close).toContain(
+      'border-radius: calc((var(--radius-sheet) - var(--space-2)) * var(--corner-scale));'
+    );
+    expect(close).toContain('corner-shape: var(--corner);');
+    expect(scoped('Sheet.svelte', '.body')).toContain(
+      'padding: var(--space-1) var(--sheet-pad) var(--space-6);'
+    );
+    const foot = scoped('Sheet.svelte', '.foot');
+    expect(foot).toContain('padding: var(--space-3) var(--sheet-pad);');
+    expect(foot).toContain('box-shadow: inset 0 1px 0 var(--border-default);');
+    expect(foot).toContain('gap: var(--gap-related);');
   });
 });
 

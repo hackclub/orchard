@@ -190,13 +190,13 @@ Work in this order: animation, interaction, curvature, spacing (DESIGN.md, part 
 
 ### Materials
 
-What floats is a material, and what lies on the page is solid (`bg-surface`). The overlays, `Sidebar` and `TopBar` have theirs already. For your own, put `data-material` on the surface and use `var(--material-text)` and `var(--material-text-muted)` inside. [docs/materials.md](docs/materials.md) has the rest.
+What floats is a material, and what lies on the page is solid (`bg-surface`). `Sidebar` and `TopBar` have theirs already. The overlays draw main's own surfaces instead: menus and popovers on `--material-glass-bg` (they keep `data-material="regular"` only for its readable text colours), dialogs, sheets, toasts and the command palette solid on `--bg-raised`. For your own, put `data-material` on the surface and use `var(--material-text)` and `var(--material-text-muted)` inside. [docs/materials.md](docs/materials.md) has the rest.
 
 | Material  | Goes on                                                          |
 | --------- | ---------------------------------------------------------------- |
 | `thin`    | A label or control over one large picture                        |
-| `regular` | Menus, popovers, tooltips, toasts, the command palette           |
-| `thick`   | Dialogs and sheets                                               |
+| `regular` | A chip or island of your own floating over content               |
+| `thick`   | A drawer or large panel of your own over the page                |
 | `chrome`  | Sidebar and top bar, with `data-material-edge="bottom"` on a bar |
 
 ### Restraint

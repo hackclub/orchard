@@ -77,7 +77,6 @@
   popover="manual"
   role="tooltip"
   class="tip ui-grow"
-  data-material="regular"
   data-warm={warm ? '' : undefined}
   {@attach grow({
     open: () => !!current,
@@ -99,9 +98,12 @@
     width: max-content;
     max-width: min(18rem, calc(100vw - var(--space-4)));
     margin: 0;
-    padding: var(--space-1) var(--space-2);
+    padding: calc(var(--space-1) * 1.25) var(--space-2);
+    border: 0;
     border-radius: var(--radius-control-sm);
     corner-shape: var(--corner-capsule);
+    background: var(--ink);
+    color: var(--bg-app);
     font-family: var(--font-sans);
     font-size: var(--text-caption);
     font-weight: var(--weight-medium);

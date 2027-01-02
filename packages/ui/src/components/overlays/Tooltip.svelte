@@ -86,9 +86,8 @@
   class="tip ui-grow"
   {...tip.content}
   bind:this={bubble}
-  data-material="regular"
   data-warm={warm ? '' : undefined}
-  {@attach floatMotion(() => tip.open, { kind: 'tooltip', trigger: () => host })}
+  {@attach floatMotion(() => tip.open, { kind: 'tooltip', trigger: () => host, material: false })}
 >
   {text}
   {#if shortcut}
@@ -113,9 +112,12 @@
     white-space: normal;
     text-align: start;
     margin: 0;
-    padding: var(--space-1) var(--space-2);
+    padding: calc(var(--space-1) * 1.25) var(--space-2);
+    border: 0;
     border-radius: var(--radius-control-sm);
     corner-shape: var(--corner-capsule);
+    background: var(--ink);
+    color: var(--bg-app);
     font-size: var(--text-caption);
     line-height: var(--lh-caption);
     font-weight: var(--weight-medium);
@@ -133,27 +135,13 @@
   .tip[data-handoff] {
     transition: none;
   }
-  :global(:is(dialog, [popover])) .tip {
-    background-color: var(--bg-raised);
-    backdrop-filter: none;
-  }
   .keys {
     display: inline-flex;
     flex-shrink: 0;
     gap: var(--space-1);
   }
   .cap {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 1rem;
-    height: 1rem;
-    padding: 0 var(--space-1);
-    border-radius: var(--radius-mark-sm);
-    corner-shape: var(--corner-capsule);
-    background: color-mix(in oklab, var(--ink) calc(var(--wash-press) * 100%), transparent);
-    color: var(--material-text-muted);
+    color: color-mix(in oklab, var(--bg-app) 60%, transparent);
     font-family: inherit;
-    line-height: 1;
   }
 </style>

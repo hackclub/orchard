@@ -26,7 +26,9 @@
       {@attach catchEarly}
     />
   {:else}
-    <span class="icon" in:fade><Icon icon={Mark} box={size === 'lg' ? 44 : 28} /></span>
+    <span class="icon" in:fade
+      ><Icon icon={Mark} text={size === 'lg' ? 'headline' : 'body'} weight="regular" /></span
+    >
   {/if}
   {#if status}
     <span class="dot"><StatusDot meta={status} size={8} label={status.label} /></span>
@@ -35,32 +37,25 @@
 
 <style>
   .tile {
-    --tile-r: min(var(--radius-tile-md), var(--tile-r-max, var(--radius-tile-md)));
-    --tile-gap: var(--space-1);
+    --tile-r: var(--radius-tile);
+    --tile-gap: calc(var(--space-1) * 1.5);
     position: relative;
     isolation: isolate;
     display: grid;
     flex-shrink: 0;
     place-items: center;
-    width: var(--tile-md);
-    height: var(--tile-md);
+    width: var(--tile-size, var(--control-md));
+    height: var(--tile-size, var(--control-md));
     border-radius: calc(var(--tile-r) * var(--corner-scale));
     corner-shape: var(--corner);
+    background: linear-gradient(var(--bg-surface), var(--neutral-2));
+    box-shadow: 0 1px 2px color-mix(in oklab, var(--neutral-10) 8%, transparent);
     color: var(--text-muted);
   }
-  .tile::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: var(--fill-soft);
-    mask: var(--squircle);
-  }
   .tile--lg {
-    --tile-r: min(var(--radius-tile-lg), var(--tile-r-max, var(--radius-tile-lg)));
-    --tile-gap: var(--space-2);
-    width: var(--tile-lg);
-    height: var(--tile-lg);
+    --tile-gap: 0rem;
+    width: var(--tile-size, var(--tile-lg));
+    height: var(--tile-size, var(--tile-lg));
   }
   .icon {
     display: flex;
@@ -68,18 +63,20 @@
   img {
     width: calc(100% - var(--tile-gap) * 2);
     height: calc(100% - var(--tile-gap) * 2);
-    border-radius: calc(
-      max(var(--radius-floor), var(--tile-r) - var(--tile-gap)) * var(--corner-scale)
-    );
+    border-radius: calc(var(--radius-tile-sm) * var(--corner-scale));
     corner-shape: var(--corner);
-    mask: var(--squircle);
     object-fit: cover;
+  }
+  .tile--lg img {
+    border-radius: inherit;
+    corner-shape: inherit;
   }
   .dot {
     position: absolute;
-    right: calc(var(--space-1) * -1);
-    bottom: calc(var(--space-1) * -1);
+    right: calc(var(--space-1) * -0.75);
+    bottom: calc(var(--space-1) * -0.75);
     display: flex;
+    padding: calc(var(--space-1) / 2);
     border-radius: 50%;
     background: var(--bg-surface);
   }

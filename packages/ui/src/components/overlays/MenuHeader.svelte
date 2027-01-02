@@ -20,9 +20,9 @@
   .header {
     display: flex;
     align-items: center;
-    gap: var(--gap-row);
+    gap: var(--float-item-gap);
     min-width: 0;
-    padding: var(--space-2) var(--float-item-px);
+    padding: var(--space-2) var(--float-item-px) calc(var(--space-1) * 2.5);
   }
   .media {
     display: inline-flex;
@@ -52,11 +52,11 @@
     font-size: var(--text-body);
     line-height: var(--lh-body);
     font-weight: var(--weight-medium);
-    color: inherit;
+    color: var(--text-default);
   }
   .subtitle {
     font-size: var(--text-caption);
     line-height: var(--lh-caption);
-    color: var(--material-text-muted, var(--text-muted));
+    color: var(--material-regular-text-muted);
   }
 </style>

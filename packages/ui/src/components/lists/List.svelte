@@ -26,7 +26,6 @@
 <style>
   .list {
     --list-r: var(--section-r, var(--radius-card));
-    --list-gap: var(--space-1);
     position: relative;
     isolation: isolate;
     display: flex;
@@ -38,6 +37,19 @@
     corner-shape: var(--corner);
     background: var(--bg-surface);
     box-shadow: var(--shadow-raised);
+    overflow: clip;
+  }
+  .list--inset > :global(:nth-child(1 of [role='listitem'])) {
+    --row-top: calc(var(--list-r) * var(--corner-scale));
+  }
+  .list--inset > :global(:nth-last-child(1 of [role='listitem'])) {
+    --row-bottom: calc(var(--list-r) * var(--corner-scale));
+  }
+  .list > :global([data-group-plate]) {
+    background: var(--bg-hover);
+  }
+  .list > :global([data-group-plate][data-on]) {
+    opacity: 1;
   }
   .list:not(:has(> :global([role='listitem'] ~ [role='listitem']))) {
     --list-r: var(--section-r, var(--radius-strip));
@@ -47,7 +59,7 @@
     top: 0;
     left: 0;
     z-index: -1;
-    corner-shape: var(--corner-capsule);
+    corner-shape: var(--corner);
     background: var(--bg-active);
     box-shadow: var(--mark-edge);
     opacity: 0;

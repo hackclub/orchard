@@ -16,7 +16,7 @@
     open = $bindable(false),
     chosen,
     multiple = false,
-    size = 'md',
+    size = 'sm',
     label = undefined,
     placeholder,
     loading,

@@ -78,7 +78,6 @@
     <SearchList
       bind:open
       bind:query
-      {size}
       {options}
       {label}
       {loading}

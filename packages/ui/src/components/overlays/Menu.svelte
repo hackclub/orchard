@@ -164,6 +164,7 @@
   {@attach lock.attach}
   {@attach landing}
   {style}
+  data-material="regular"
   class="ui-menu ui-grow ui-menu--{size}{sameWidth && !width ? ' ui-popover--match' : ''}{className
     ? ` ${className}`
     : ''}"
@@ -175,7 +176,6 @@
   {onfocusin}
   {onpointermove}
   {onpointerleave}
-  data-material="regular"
   {@attach floatMotion(() => open, { kind: 'menu', trigger: () => popover.triggerEl })}
 >
   <div class="ui-float-body" role="none">

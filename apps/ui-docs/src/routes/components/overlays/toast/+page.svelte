@@ -101,6 +101,22 @@
     <State label="With an action">
       <Shown {look} color="info" title="Member removed" action="Undo" />
     </State>
+    <State label="Two lines and an action">
+      <Shown
+        {look}
+        color="error"
+        title="Build failed"
+        description="Out of memory at step 4"
+        action="View logs"
+      />
+    </State>
+    <State label="A long title">
+      <Shown
+        {look}
+        color="warning"
+        title="The certificate for billing.internal.storefront.example.com expires in three days"
+      />
+    </State>
     <State label="Several, newest at the bottom">
       <div class="grid w-full grid-cols-1 gap-3">
         <Shown {look} color="success" title="Web restarted" />
@@ -147,6 +163,28 @@
             title: 'A new version is ready',
             action: { label: 'Reload page', onClick: () => {} }
           })}>Show info</Button
+      >
+    </State>
+    <State label="Two lines and an action">
+      <Button
+        onclick={() =>
+          toasts.add({
+            color: 'error',
+            title: 'Build failed',
+            description: 'Out of memory at step 4',
+            action: { label: 'View logs', onClick: () => {} }
+          })}>Show build failure</Button
+      >
+    </State>
+    <State label="A long description wraps">
+      <Button
+        onclick={() =>
+          toasts.add({
+            color: 'info',
+            title: 'Backup moved',
+            description:
+              'Tonight’s backup of the storefront database starts at 02:00 instead of midnight, after the nightly import has finished'
+          })}>Show wrapped text</Button
       >
     </State>
     <State label="Loading, then done">

@@ -45,7 +45,7 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: var(--widget-title-gap);
+    gap: var(--widget-pad);
     min-width: 0;
     padding: var(--widget-pad);
     border-radius: calc(var(--widget-r) * var(--corner-scale));
@@ -71,6 +71,7 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--gap-row);
+    margin-bottom: calc(var(--widget-title-gap) - var(--widget-pad));
   }
   .head:not(:has(:global(.button))) {
     align-items: baseline;
@@ -80,8 +81,9 @@
     min-width: 0;
     font-size: var(--text-headline);
     line-height: var(--lh-headline);
-    font-weight: var(--weight-semibold);
+    font-weight: var(--weight-medium);
     overflow-wrap: anywhere;
+    text-box: trim-both cap alphabetic;
   }
   .meta {
     display: flex;

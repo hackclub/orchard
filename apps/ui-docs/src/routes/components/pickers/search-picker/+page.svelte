@@ -105,7 +105,7 @@
 >
   <StateGrid>
     <State label="Nothing chosen">
-      <SearchPicker options={repos} label="Source" placeholder="Choose a repository" />
+      <SearchPicker options={repos} label="Source" placeholder="Pick a repository" />
     </State>
     <State label="Descriptions and badges">
       <SearchPicker bind:value={person} options={people} label="Owner" trailing={tag} />

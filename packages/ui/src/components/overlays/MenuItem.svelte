@@ -111,6 +111,7 @@
     flex-shrink: 0;
     width: 1.5rem;
     height: 1.5rem;
+    margin-left: calc(var(--space-1) / -2);
     overflow: hidden;
     border-radius: calc(
       max(var(--radius-floor), var(--radius-panel) - var(--float-pad) * 2) * var(--corner-scale)
@@ -148,7 +149,7 @@
     color: currentColor;
   }
   .icon {
-    color: var(--material-text-muted, var(--text-muted));
+    color: var(--material-regular-text-muted);
   }
   :global(.ui-menu-item--danger) .icon {
     color: currentColor;
@@ -167,7 +168,7 @@
   .label--stack {
     display: flex;
     flex-direction: column;
-    gap: var(--gap-hint);
+    gap: 0;
     text-box: normal;
     padding-block: 0;
     margin-block: 0;
@@ -177,8 +178,9 @@
     text-overflow: ellipsis;
   }
   .desc {
+    margin-top: calc(var(--space-1) / 2);
     overflow: hidden;
-    color: var(--material-text-muted, var(--text-muted));
+    color: var(--material-regular-text-muted);
     font-size: var(--text-caption);
     line-height: var(--lh-caption);
     text-overflow: ellipsis;
@@ -186,7 +188,7 @@
   .ui-menu-item--reason:disabled .icon,
   .ui-menu-item--reason:disabled .leading,
   .ui-menu-item--reason:disabled .label-main {
-    color: var(--text-faint);
+    color: var(--material-regular-text-muted);
   }
   .desc--wrap {
     white-space: normal;
@@ -204,5 +206,23 @@
     flex-shrink: 0;
     margin-left: auto;
     padding-left: var(--space-6);
+  }
+  .keys :global(.ui-kbds) {
+    gap: var(--space-1);
+  }
+  .keys :global(.ui-kbd) {
+    min-width: 0;
+    height: auto;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--material-regular-text-muted);
+    font-size: var(--text-callout);
+    font-weight: var(--weight-regular);
+    font-variant-numeric: tabular-nums;
+    --rond: var(--rond-data);
+  }
+  :global(.ui-menu-item--danger) .keys :global(.ui-kbd) {
+    color: color-mix(in oklab, currentColor 60%, transparent);
   }
 </style>

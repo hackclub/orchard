@@ -96,8 +96,84 @@ describe('toast stack', () => {
     expect(style).toContain(
       'translate calc(var(--spring-bounce-exit-duration) * var(--motion-move)) var(--spring-bounce-exit)'
     );
-    expect(source).toContain('class="plate ui-plate"');
-    expect(source).toContain('data-material="regular"');
+    expect(source).toContain('class="plate"');
+    expect(source).not.toContain('data-material');
+  });
+
+  it('draws a toast with the solid fill, shadow, mark and type main has', () => {
+    const source = readFileSync(
+      new URL('../src/components/overlays/ToastItem.svelte', import.meta.url),
+      'utf8'
+    );
+    const style = source.slice(source.indexOf('<style>')).replace(/\s+/g, ' ');
+    const rule = (selector: string) => {
+      const from = style.indexOf(`${selector} {`);
+      expect(from, selector).toBeGreaterThan(-1);
+      return style.slice(from, style.indexOf('}', from));
+    };
+    expect(TOAST_HEIGHT).toBe(40);
+    expect(TOAST_GAP).toBe(12);
+    expect(rule(' .plate')).toContain('background: var(--toast-fill);');
+    expect(rule(' .shape')).toContain('fill: var(--toast-fill);');
+    expect(rule(' .plate, .canvas')).toContain(
+      'filter: drop-shadow(0 0 0.5px color-mix(in oklab, var(--neutral-10) 30%, transparent)) drop-shadow(0 8px 20px rgb(0 0 0 / 0.16));'
+    );
+    expect(rule(' .plate')).not.toContain('box-shadow');
+    expect(style).not.toContain('backdrop-filter');
+    expect(rule(' .glyph')).toContain('border-radius: var(--radius-pill);');
+    expect(rule(' .glyph')).toContain('color: var(--tone-on);');
+    expect(rule(' .glyph')).toContain('background: var(--tone);');
+    expect(source).toContain(
+      '<Glyph name={ICONS[layer.color]} text="footnote" weight="semibold" />'
+    );
+    for (const tone of ['success', 'error', 'warning', 'info', 'loading']) {
+      expect(rule(`[data-tone='${tone}']`)).toContain(`--tone: var(--toast-${tone});`);
+      expect(rule(`[data-tone='${tone}']`)).toContain(`--tone-on: var(--toast-${tone}-on);`);
+    }
+    expect(rule(' .label')).toContain('font-size: var(--text-callout);');
+    expect(rule(' .label')).toContain('line-height: var(--lh-caption);');
+    expect(rule(' .label')).toContain('font-weight: var(--weight-medium);');
+    expect(rule(' .content--single .description')).toContain(
+      'padding: 0 var(--text-end) var(--space-3) var(--text-x);'
+    );
+    expect(rule(' .content--single .description')).toContain('line-height: var(--lh-callout);');
+    expect(rule(' .action')).toContain('height: var(--control-sm);');
+    expect(rule(' .action')).toContain('padding: 0 var(--control-pad-sm);');
+    expect(rule(' .action')).toContain(
+      'background: color-mix(in oklab, var(--tone) 28%, transparent);'
+    );
+    expect(rule(' .action:hover')).toContain(
+      'background: color-mix(in oklab, var(--tone) 40%, transparent);'
+    );
+    expect(rule(' .close:hover')).toContain(
+      'background: color-mix(in oklab, var(--toast-ink) 14%, transparent);'
+    );
+    expect(style).not.toContain('.action:first-child');
+    expect(source).not.toContain('OPEN_SHIFT');
+  });
+
+  it('draws a tooltip dark on light, with the floating shadow and no material', () => {
+    for (const file of ['Tooltip', 'TipBubble']) {
+      const source = readFileSync(
+        new URL(`../src/components/overlays/${file}.svelte`, import.meta.url),
+        'utf8'
+      );
+      const style = source.slice(source.indexOf('<style>')).replace(/\s+/g, ' ');
+      const from = style.indexOf(' .tip {');
+      const tip = style.slice(from, style.indexOf('}', from));
+      expect(source, file).not.toContain('data-material');
+      if (file === 'Tooltip') expect(source).toContain('material: false');
+      expect(tip, file).toContain('padding: calc(var(--space-1) * 1.25) var(--space-2);');
+      expect(tip, file).toContain('background: var(--ink);');
+      expect(tip, file).toContain('color: var(--bg-app);');
+      expect(tip, file).toContain('border: 0;');
+      expect(tip, file).toContain('font-size: var(--text-caption);');
+      expect(tip, file).toContain('line-height: var(--lh-caption);');
+      expect(tip, file).toContain('font-weight: var(--weight-medium);');
+      expect(tip, file).toContain('box-shadow: var(--shadow-floating);');
+      expect(style, file).not.toContain('backdrop-filter');
+      expect(style, file).not.toContain('--bg-raised');
+    }
   });
 
   it('brings a tucked toast back when its text changes', () => {

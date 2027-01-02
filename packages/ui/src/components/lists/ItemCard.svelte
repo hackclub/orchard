@@ -95,8 +95,9 @@
     container-type: inline-size;
     display: flex;
     flex-direction: column;
-    gap: var(--gap-row);
+    gap: calc(var(--space-1) * 3.5);
     min-width: 0;
+    --lift-shadow: var(--shadow-floating);
     --tile-r-max: max(var(--radius-control), var(--item-r, var(--radius-card)) - var(--card-pad));
     padding: var(--card-pad);
     border-radius: calc(var(--item-r, var(--radius-card)) * var(--corner-scale));
@@ -151,7 +152,10 @@
     display: flex;
     flex: 1;
     flex-direction: column;
+    gap: var(--space-2);
     min-width: 0;
+    padding-block: 0.3em;
+    margin-block: -0.3em;
   }
   @property --item-clear {
     syntax: '<length>';
@@ -176,23 +180,25 @@
     overflow-x: clip;
     text-overflow: ellipsis;
     white-space: nowrap;
+    text-box: trim-both cap alphabetic;
+    padding-block: 0.3em;
+    margin-block: -0.3em;
   }
   .name {
     color: var(--text-default);
     font-size: var(--text-headline);
     line-height: var(--lh-headline);
-    font-weight: var(--weight-semibold);
+    font-weight: var(--weight-medium);
     letter-spacing: var(--track-headline);
   }
   .detail {
-    color: var(--text-muted);
+    color: var(--text-faint);
     font-size: var(--text-callout);
     line-height: var(--lh-callout);
   }
   .bottom {
-    gap: var(--gap-row);
-    margin-inline: calc(var(--card-pad) * -1);
-    padding: var(--space-3) var(--card-pad) 0;
+    gap: var(--gap-related);
+    padding-top: calc(var(--space-1) * 3.5);
     box-shadow: inset 0 1px 0 var(--border-default);
     color: var(--text-muted);
     font-size: var(--text-caption);
@@ -204,7 +210,7 @@
   .status {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-1);
+    gap: var(--gap-related);
     margin-right: auto;
   }
   .status > :global(.dot) {
@@ -219,6 +225,10 @@
   .status--error {
     color: var(--status-error);
     font-weight: var(--weight-semibold);
+  }
+  .reading,
+  .meta {
+    color: var(--text-faint);
   }
   .reading {
     display: inline-flex;

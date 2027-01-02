@@ -67,9 +67,9 @@
   }
 </script>
 
-<div class="command" data-material="regular">
+<div class="command ui-command">
   <div class="search">
-    <span class="search-icon" aria-hidden="true"><Icon icon={Search} box={40} /></span>
+    <span class="search-icon" aria-hidden="true"><Icon icon={Search} size={16} /></span>
     <input
       class="field"
       type="text"
@@ -116,7 +116,9 @@
               {@const Glyph = item.icon}
               <span class="item-icon" aria-hidden="true"><Icon icon={Glyph} text="body" /></span>
             {/if}
-            <span class="item-label">{item.label}</span>
+            <span class="item-label" data-label={item.label}
+              ><span class="item-name">{item.label}</span></span
+            >
             {#if item.hint}<span class="item-hint">{item.hint}</span>{/if}
             {#if item.shortcut}<span class="item-keys"><Kbd keys={item.shortcut} /></span>{/if}
           </div>
@@ -150,7 +152,10 @@
     border: 0;
     border-radius: calc(var(--radius-panel) * var(--corner-scale));
     corner-shape: var(--corner);
-    box-shadow: var(--elev-4);
+    background: var(--material-glass-bg);
+    backdrop-filter: var(--material-glass-filter);
+    box-shadow: var(--shadow-overlay);
+    color: var(--text-default);
     overflow: hidden;
   }
   .search {
@@ -158,14 +163,14 @@
     align-items: center;
     gap: var(--space-3);
     flex-shrink: 0;
-    height: var(--space-12);
+    height: calc(var(--space-12) + var(--space-1));
     padding: 0 var(--space-4);
-    border-bottom: 1px solid var(--border-default);
+    border-bottom: 1px solid var(--rule);
   }
   .search-icon {
     display: flex;
     flex-shrink: 0;
-    color: var(--material-text-muted, var(--text-muted));
+    color: var(--material-regular-text-muted);
   }
   .field {
     flex: 1;
@@ -184,7 +189,7 @@
     outline-offset: -2px;
   }
   .field::placeholder {
-    color: var(--material-text-muted, var(--text-muted));
+    color: var(--material-regular-text-muted);
   }
   .list {
     max-height: 22rem;
@@ -196,8 +201,8 @@
     margin-top: var(--space-2);
   }
   .group-label {
-    padding: var(--space-2) calc(var(--space-4) - var(--float-pad));
-    color: var(--material-text-muted, var(--text-muted));
+    padding: var(--space-2) var(--space-2) var(--control-pad-sm);
+    color: var(--material-regular-text-muted);
     font-size: var(--text-caption);
     line-height: var(--lh-caption);
     font-weight: var(--weight-medium);
@@ -208,7 +213,7 @@
     align-items: center;
     gap: var(--space-3);
     min-height: var(--control-lg);
-    padding: 0 calc(var(--space-4) - var(--float-pad));
+    padding: 0 var(--space-3);
     border-radius: var(--float-item-r);
     corner-shape: var(--corner-capsule);
     cursor: pointer;
@@ -230,12 +235,15 @@
   .item-icon {
     display: flex;
     flex-shrink: 0;
-    color: var(--material-text-muted, var(--text-muted));
+    color: var(--material-regular-text-muted);
   }
   .item--active .item-icon {
     color: var(--text-default);
   }
-  .item-label,
+  .item--active .item-label {
+    font-weight: var(--weight-semibold);
+  }
+  .item-name,
   .item-hint {
     display: block;
     min-width: 0;
@@ -247,16 +255,28 @@
     margin-block: -0.3em;
   }
   .item-label {
+    display: grid;
+    grid-template-columns: minmax(0, auto);
     flex-shrink: 0;
+    min-width: 0;
     max-width: 60%;
     font-size: var(--text-body);
   }
-  .item--active .item-label {
+  .item-name,
+  .item-label::after {
+    grid-area: 1 / 1;
+  }
+  .item-label::after {
+    content: attr(data-label);
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
     font-weight: var(--weight-semibold);
+    white-space: nowrap;
   }
   .item-hint {
     flex: 1;
-    color: var(--material-text-muted, var(--text-muted));
+    color: var(--material-regular-text-muted);
     font-size: var(--text-callout);
   }
   .item-keys {
@@ -268,7 +288,7 @@
     display: grid;
     justify-items: center;
     padding: var(--space-8) var(--space-4);
-    color: var(--material-text-muted, var(--text-muted));
+    color: var(--material-regular-text-muted);
     font-size: var(--text-callout);
     text-align: center;
     overflow-wrap: anywhere;
@@ -281,8 +301,8 @@
     align-items: center;
     gap: var(--space-4);
     flex-shrink: 0;
-    padding: var(--space-3) var(--space-4);
-    border-top: 1px solid var(--border-default);
+    padding: var(--control-pad-sm) var(--space-4);
+    border-top: 1px solid var(--rule);
   }
   .hint {
     display: inline-flex;
@@ -299,7 +319,7 @@
     }
   }
   .hint-text {
-    color: var(--material-text-muted, var(--text-muted));
+    color: var(--material-regular-text-muted);
     font-size: var(--text-caption);
     text-box: trim-both cap alphabetic;
   }

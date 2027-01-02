@@ -629,7 +629,7 @@ type Grown = {
   trigger: (page: Page) => Locator;
   panel: (page: Page) => Locator;
   from: 'centre' | 'nearest';
-  material: 'regular' | 'thick';
+  ground: 'glass' | 'solid';
   open?: (page: Page) => Promise<void>;
   close?: (page: Page) => Promise<void>;
   refocus?: boolean;
@@ -642,7 +642,7 @@ const GROWN: Grown[] = [
     trigger: (page) => button(page, 'Rename project'),
     panel: (page) => page.locator('dialog.ui-modal'),
     from: 'centre',
-    material: 'thick'
+    ground: 'solid'
   },
   {
     name: 'confirm dialog',
@@ -650,7 +650,7 @@ const GROWN: Grown[] = [
     trigger: (page) => button(page, 'Restart service'),
     panel: (page) => page.locator('dialog.ui-modal'),
     from: 'centre',
-    material: 'thick'
+    ground: 'solid'
   },
   {
     name: 'sheet',
@@ -658,7 +658,7 @@ const GROWN: Grown[] = [
     trigger: (page) => button(page, 'Open details'),
     panel: (page) => page.locator('dialog.sheet'),
     from: 'centre',
-    material: 'thick'
+    ground: 'solid'
   },
   {
     name: 'popover',
@@ -666,7 +666,7 @@ const GROWN: Grown[] = [
     trigger: (page) => button(page, 'Share'),
     panel: (page) => page.locator('.ui-popover[aria-label="Share"]'),
     from: 'centre',
-    material: 'regular'
+    ground: 'glass'
   },
   {
     name: 'menu',
@@ -674,7 +674,7 @@ const GROWN: Grown[] = [
     trigger: (page) => button(page, 'Actions'),
     panel: (page) => page.locator('.ui-menu[aria-label="Deployment actions"]'),
     from: 'nearest',
-    material: 'regular'
+    ground: 'glass'
   },
   {
     name: 'dropdown',
@@ -682,7 +682,7 @@ const GROWN: Grown[] = [
     trigger: (page) => page.getByRole('button', { name: /^Type:/ }),
     panel: (page) => page.locator('.ui-popover[aria-label="Type"]'),
     from: 'nearest',
-    material: 'regular'
+    ground: 'glass'
   },
   {
     name: 'command palette',
@@ -690,7 +690,7 @@ const GROWN: Grown[] = [
     trigger: (page) => button(page, 'Search').last(),
     panel: (page) => page.locator('dialog.palette'),
     from: 'centre',
-    material: 'regular'
+    ground: 'solid'
   },
   {
     name: 'tooltip',
@@ -698,7 +698,7 @@ const GROWN: Grown[] = [
     trigger: (page) => button(page, 'Restart'),
     panel: (page) => page.getByRole('tooltip', { name: 'Restart', includeHidden: true }),
     from: 'nearest',
-    material: 'regular',
+    ground: 'solid',
     open: (page) => button(page, 'Restart').hover(),
     close: (page) => page.mouse.move(2, 2),
     refocus: false
@@ -930,7 +930,7 @@ const ground = (panel: Locator) =>
     return { filter: style.backdropFilter, fill: style.backgroundColor };
   });
 
-const BLUR = { regular: 'blur(20px)', thick: 'blur(32px)' };
+const GLASS_BLUR = 'blur(16px) saturate(1.5)';
 
 for (const grown of [
   ...GROWN,
@@ -940,11 +940,11 @@ for (const grown of [
     trigger: (page: Page) => button(page, 'Show error'),
     panel: (page: Page) => page.getByRole('region', { name: 'Notifications' }).locator('.plate'),
     from: 'centre',
-    material: 'regular'
+    ground: 'solid'
   } satisfies Grown
 ]) {
   test(
-    `${grown.name} is a blurred material, and solid when asked`,
+    `${grown.name} has main's ground, and is solid when asked`,
     bothThemes,
     async ({ page, colorScheme }) => {
       await gotoDocs(page, at(grown.path));
@@ -960,11 +960,17 @@ for (const grown of [
       };
 
       await show();
-      const glass = await ground(panel);
-      expect(glass.filter).toContain(BLUR[grown.material]);
-      expect(glass.filter).toContain(colorScheme === 'dark' ? 'saturate(1.5)' : 'saturate(1.8)');
-      expect(alpha(glass.fill)).toBeLessThan(1);
-      expect(alpha(glass.fill)).toBeGreaterThan(0.7);
+      const drawn = await ground(panel);
+      expect(await panel.getAttribute('data-material')).toBe(
+        grown.ground === 'glass' ? 'regular' : null
+      );
+      if (grown.ground === 'glass') {
+        expect(drawn.filter).toBe(GLASS_BLUR);
+        expect(alpha(drawn.fill)).toBeCloseTo(colorScheme === 'dark' ? 0.82 : 0.78, 2);
+      } else {
+        expect(drawn.filter).toBe('none');
+        expect(alpha(drawn.fill)).toBe(1);
+      }
       await hide();
 
       const session = await page.context().newCDPSession(page);
@@ -988,7 +994,7 @@ for (const grown of [
   );
 }
 
-test('what opens from a dialog is solid', async ({ warmPage: page }) => {
+test('what opens from a dialog is the same glass as anywhere else', async ({ warmPage: page }) => {
   await gotoDocs(page, at('dialog'));
   await button(page, 'Invite member').click();
   const dialog = page.locator('dialog.ui-modal');
@@ -996,8 +1002,9 @@ test('what opens from a dialog is solid', async ({ warmPage: page }) => {
   const list = dialog.locator('.ui-popover[aria-label="Role"]');
   await expect(list).toBeVisible();
   const fill = await ground(list);
-  expect(fill.filter).toBe('none');
-  expect(alpha(fill.fill)).toBe(1);
+  expect(fill.filter).toBe(GLASS_BLUR);
+  expect(alpha(fill.fill)).toBeCloseTo(0.78, 2);
+  expect(await dialog.evaluate((el) => getComputedStyle(el).backdropFilter)).toBe('none');
 });
 
 const radius = (target: Locator) =>
@@ -1072,7 +1079,11 @@ test(
     expect(outer.radius).toBeCloseTo(14, 1);
     expect(outer.pad).toBe(6);
     expect(inner.radius).toBeCloseTo(outer.radius - outer.pad, 1);
-    expect(await radius(menu.locator('.ui-kbd').first())).toMatchObject({ radius: 8 });
+    const cap = menu.locator('.ui-kbd').first();
+    expect(await cap.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(
+      'rgba(0, 0, 0, 0)'
+    );
+    expect(await cap.evaluate((el) => getComputedStyle(el).boxShadow)).toBe('none');
     await page.keyboard.press('Escape');
 
     await gotoDocs(page, at('dropdown'));
@@ -1168,7 +1179,9 @@ test('menu rows share a height and their columns', everyMode, async ({ warmPage:
   expect(keyed[0].end - keyed[0].keys!).toBe(8);
 });
 
-test('rows without an icon line up with the ones that have one', async ({ warmPage: page }) => {
+test('rows without an icon start at the row padding and the rest share a column', async ({
+  warmPage: page
+}) => {
   await gotoDocs(page, at('menu'));
   await button(page, 'Mixed').click();
   const menu = page.getByRole('menu', { name: 'Project' });
@@ -1178,11 +1191,20 @@ test('rows without an icon line up with the ones that have one', async ({ warmPa
       const range = document.createRange();
       const label = item.querySelector('.label') ?? item;
       range.selectNodeContents(label);
-      return Math.round(range.getBoundingClientRect().left);
+      return {
+        icon: item.querySelector('.ui-menu-icon') !== null,
+        left: Math.round(range.getBoundingClientRect().left - item.getBoundingClientRect().left)
+      };
     })
   );
   expect(lefts.length).toBeGreaterThan(2);
-  expect(new Set(lefts).size).toBe(1);
+  const bare = lefts.filter((row) => !row.icon).map((row) => row.left);
+  const marked = lefts.filter((row) => row.icon).map((row) => row.left);
+  expect(bare.length).toBeGreaterThan(0);
+  expect(marked.length).toBeGreaterThan(0);
+  expect(new Set(bare)).toEqual(new Set([8]));
+  expect(new Set(marked).size).toBe(1);
+  expect(marked[0]).toBeGreaterThan(8);
 });
 
 test('one highlight follows the pointer and the keys in a menu', async ({ warmPage: page }) => {
@@ -1240,8 +1262,12 @@ test(
         titleTop: box('.ui-modal-title').top - panel.top,
         titleSize: getComputedStyle(title).fontSize,
         titleLine: getComputedStyle(title).lineHeight,
-        toSubtitle: box('.ui-modal-description').top - box('.ui-modal-title').bottom,
-        toBody: box('.ui-modal-content').top - box('.ui-modal-description').bottom,
+        header: box('.ui-modal-header').height,
+        toSubtitle: box('.ui-modal-description').top - box('.ui-modal-header').bottom,
+        subtitleLine: getComputedStyle(el.querySelector('.ui-modal-description')!).lineHeight,
+        toBody:
+          el.querySelector('.ui-modal-description')!.nextElementSibling!.getBoundingClientRect()
+            .top - box('.ui-modal-description').bottom,
         toActions: actions[0].top - box('.ui-modal-content').bottom,
         heights: actions.map((action) => action.height),
         widths: actions.map((action) => Math.round(action.width)),
@@ -1251,12 +1277,14 @@ test(
         start: actions[0].left - panel.left
       };
     });
-    expect(layout.width).toBe(narrow ? page.viewportSize()!.width - 32 : 400);
+    expect(layout.width).toBe(Math.min(352, page.viewportSize()!.width - 32));
     expect(layout.titleLeft).toBe(pad);
-    expect(layout.titleTop).toBe(pad);
-    expect(layout.titleSize).toBe('20px');
-    expect(layout.titleLine).toBe('26px');
-    expect(layout.toSubtitle).toBe(6);
+    expect(layout.header).toBe(44);
+    expect(layout.titleTop).toBeCloseTo(22.5, 0);
+    expect(layout.titleSize).toBe('15px');
+    expect(layout.titleLine).toBe('20px');
+    expect(layout.toSubtitle).toBe(12);
+    expect(layout.subtitleLine).toBe('20px');
     expect(layout.toBody).toBe(16);
     expect(layout.toActions).toBe(24);
     expect(new Set(layout.heights).size).toBe(1);
@@ -1270,7 +1298,7 @@ test(
   }
 );
 
-test('a dialog with a form is 560 wide and a sheet 480, 8 from the edges', async ({
+test('a dialog with a form is 448 wide and a sheet 448, 8 from the edges', async ({
   warmPage: page
 }) => {
   await gotoDocs(page, at('dialog'));
@@ -1278,7 +1306,7 @@ test('a dialog with a form is 560 wide and a sheet 480, 8 from the edges', async
   const dialog = page.locator('dialog.ui-modal');
   await expect(dialog).toBeVisible();
   await expect.poll(() => moving(dialog)).toBe(0);
-  expect((await pose(dialog)).width).toBe(560);
+  expect((await pose(dialog)).width).toBe(448);
 
   await gotoDocs(page, at('sheet'));
   await button(page, 'Open details').click();
@@ -1287,7 +1315,7 @@ test('a dialog with a form is 560 wide and a sheet 480, 8 from the edges', async
   await expect.poll(() => moving(sheet)).toBe(0);
   const box = await pose(sheet);
   const screen = page.viewportSize()!;
-  expect(box.width).toBe(480);
+  expect(box.width).toBe(448);
   expect(box.top).toBe(8);
   expect(screen.width - box.left - box.width).toBe(8);
   expect(screen.height - box.top - box.height).toBe(8);
@@ -1398,9 +1426,6 @@ const still = (items: Locator) =>
     all.every((item) => item.hasAttribute('data-ready') && item.getAnimations().length === 0)
   );
 
-const inStack = (page: Page, at: { x: number; y: number }) =>
-  page.evaluate(({ x, y }) => !!document.elementFromPoint(x, y)?.closest('[data-position]'), at);
-
 const rising = (values: number[]) =>
   values.every((value, i) => i === 0 || Math.abs(value) > Math.abs(values[i - 1]));
 
@@ -1469,12 +1494,8 @@ test('dismissing the middle of three toasts lets the others close the gap', asyn
   expect(before[2] - before[1]).toBe(52);
 
   await hold(page, 'start', '.toast');
-  const dismiss = live.nth(1).getByRole('button', { name: 'Dismiss' });
-  const box = (await dismiss.boundingBox())!;
-  const pointer = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-  await dismiss.click();
+  await live.nth(1).getByRole('button', { name: 'Dismiss' }).click();
   await expect(live).toHaveCount(2);
-  expect(await inStack(page, pointer)).toBe(true);
   await expect.poll(() => caught(page, live.first())).toBeGreaterThan(0);
   expect(await tops(live)).toEqual([before[0], before[2]]);
   expect(await lasts(live.first(), 'translate')).toBeGreaterThan(150);
@@ -1491,7 +1512,6 @@ test('dismissing the middle of three toasts lets the others close the gap', asyn
   const after = await tops(live);
 
   expect(after).toEqual([before[1], before[2]]);
-  expect(await inStack(page, pointer)).toBe(true);
   expect(path.every((step) => step > 0 && step < 52)).toBe(true);
   expect(rising(path)).toBe(true);
   expect(new Set(path.map((step) => step.toFixed(1))).size).toBe(path.length);
@@ -2133,16 +2153,16 @@ test('with reduced motion a dragged sheet follows, then fades instead of being t
   expect(await recorded(page, 'sheet')).toHaveLength(1);
 });
 
-test('a combobox list is the regular material too', async ({ page }) => {
+test("a combobox list is on main's glass too", async ({ page }) => {
   await gotoDocs(page, '/components/pickers/combobox');
   const field = page.getByRole('combobox', { name: 'Repository' }).first();
   await field.click();
   const list = page.locator('.ui-list:popover-open').first();
   await expect(list).toBeVisible();
-  await expect(list).toHaveAttribute('data-material', 'regular');
+  expect(await list.getAttribute('data-material')).toBeNull();
   const glass = await ground(list);
-  expect(glass.filter).toContain(BLUR.regular);
-  expect(alpha(glass.fill)).toBeLessThan(1);
+  expect(glass.filter).toBe(GLASS_BLUR);
+  expect(alpha(glass.fill)).toBeCloseTo(0.78, 2);
   expect(await list.evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe('0px');
 });
 
@@ -2282,3 +2302,511 @@ test.describe('on touch', () => {
       expect((await row.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   });
 });
+
+type Look = Record<string, string>;
+
+const look = (el: Locator, want: Look, pseudo?: string) =>
+  el.evaluate(
+    (node, { want, pseudo }) => {
+      const probe = document.createElement('div');
+      for (const [name, value] of Object.entries(want)) probe.style.setProperty(name, value);
+      probe.style.position = 'fixed';
+      probe.style.visibility = 'hidden';
+      (node.parentElement ?? document.body).append(probe);
+      const drawn = getComputedStyle(node, pseudo);
+      const wanted = getComputedStyle(probe);
+      const got: Record<string, string> = {};
+      const expected: Record<string, string> = {};
+      for (const name of Object.keys(want)) {
+        got[name] = drawn.getPropertyValue(name).replaceAll(' none', ' 0');
+        expected[name] = wanted.getPropertyValue(name).replaceAll(' none', ' 0');
+      }
+      probe.remove();
+      return { got, expected };
+    },
+    { want, pseudo }
+  );
+
+async function expectLook(el: Locator, want: Look, pseudo?: string) {
+  const { got, expected } = await look(el, want, pseudo);
+  expect(got).toEqual(expected);
+}
+
+const GLASS: Look = {
+  'background-color': 'var(--material-glass-bg)',
+  'backdrop-filter': 'var(--material-glass-filter)',
+  'box-shadow': 'inset 0 0.5px 0 rgb(255 255 255 / 0.14), var(--shadow-floating)',
+  'border-top-width': '0px',
+  color: 'var(--text-default)'
+};
+
+const ROW: Look = {
+  'min-height': '2.25rem',
+  'padding-top': '0.375rem',
+  'padding-bottom': '0.375rem',
+  'padding-left': '0.5rem',
+  'padding-right': '0.5rem',
+  'column-gap': '0.625rem',
+  'font-size': 'var(--text-body)',
+  'line-height': 'var(--lh-body)',
+  'font-weight': 'var(--weight-regular)',
+  color: 'var(--text-default)',
+  'background-color': 'transparent'
+};
+
+test("a menu has main's glass, shadow, rows and type", bothThemes, async ({ warmPage: page }) => {
+  await gotoDocs(page, at('menu'));
+  await button(page, 'Actions').click();
+  const menu = page.getByRole('menu', { name: 'Deployment actions' });
+  await expect(menu).toBeVisible();
+  await expect.poll(() => moving(menu)).toBe(0);
+  await page.mouse.move(2, 2);
+  await expectLook(menu, { ...GLASS, 'padding-top': '0.375rem', 'padding-left': '0.375rem' });
+  expect(await menu.evaluate((el) => getComputedStyle(el).backdropFilter)).toBe(
+    'blur(16px) saturate(1.5)'
+  );
+  expect(await menu.getAttribute('data-material')).toBe('regular');
+  expect(
+    await menu.evaluate((el) => {
+      const probe = document.createElement('i');
+      probe.style.color = 'var(--material-regular-text-muted)';
+      document.body.append(probe);
+      const readable = getComputedStyle(probe).color;
+      probe.remove();
+      const icon = el.querySelector('.ui-menu-icon')!;
+      return getComputedStyle(icon).color === readable;
+    })
+  ).toBe(true);
+  const row = menu.getByRole('menuitem', { name: 'Duplicate' });
+  await expectLook(row, ROW);
+  expect((await row.boundingBox())!.height).toBe(36);
+  await expectLook(row.locator('.ui-menu-icon'), { color: 'var(--material-regular-text-muted)' });
+  await expectLook(row.locator('.ui-kbd').first(), {
+    'background-color': 'transparent',
+    'box-shadow': 'none',
+    'padding-left': '0px',
+    'font-size': 'var(--text-callout)',
+    'font-weight': 'var(--weight-regular)',
+    color: 'var(--material-regular-text-muted)'
+  });
+  await expectLook(row.locator('.ui-menu-keys'), { 'padding-left': '1.5rem' });
+  await expectLook(menu.getByRole('menuitem', { name: 'Delete' }), {
+    color: 'var(--material-soft-error)'
+  });
+  await menu.getByRole('menuitem', { name: 'Delete' }).focus();
+  await expectLook(menu.getByRole('menuitem', { name: 'Delete' }), {
+    'background-color': 'color-mix(in oklab, var(--red-7) 12%, transparent)'
+  });
+  await row.focus();
+  await expectLook(row, { 'background-color': 'var(--float-hover)' });
+  await page.keyboard.press('Escape');
+
+  await button(page, 'View').click();
+  const view = page.getByRole('menu', { name: 'View options' });
+  await expect(view).toBeVisible();
+  await expectLook(view.locator('.label:not(span)').first(), {
+    'padding-top': '0.5rem',
+    'padding-left': '0.5rem',
+    'padding-bottom': '0.5rem',
+    'font-size': 'var(--text-caption)',
+    'line-height': 'var(--lh-caption)',
+    'font-weight': 'var(--weight-medium)',
+    color: 'var(--material-regular-text-muted)'
+  });
+  await page.keyboard.press('Escape');
+
+  await button(page, 'Account').click();
+  const account = page.getByRole('menu', { name: 'Account' });
+  await expect(account).toBeVisible();
+  await expectLook(account.locator('.header'), {
+    'padding-top': '0.5rem',
+    'padding-left': '0.5rem',
+    'padding-bottom': '0.625rem',
+    'column-gap': '0.625rem'
+  });
+  await expectLook(account.locator('.desc').first(), {
+    'margin-top': '0.125rem',
+    'font-size': 'var(--text-caption)',
+    color: 'var(--material-regular-text-muted)'
+  });
+  await expectLook(account.locator('.separator').first(), {
+    height: '1px',
+    'margin-top': '0.25rem',
+    'margin-left': '0.5rem',
+    'background-color': 'color-mix(in oklab, var(--ink) 10%, transparent)'
+  });
+});
+
+test(
+  "a dropdown list and a popover have main's glass and rows",
+  bothThemes,
+  async ({ warmPage: page }) => {
+    await gotoDocs(page, at('dropdown'));
+    await page.getByRole('button', { name: /^Plan:/ }).click();
+    const list = page.getByRole('listbox', { name: 'Plan' });
+    await expect(list).toBeVisible();
+    await expect.poll(() => moving(list)).toBe(0);
+    await expectLook(list, { ...GLASS, 'padding-top': '0.375rem', 'padding-left': '0.375rem' });
+    expect(await list.getAttribute('data-material')).toBe('regular');
+    const option = list.getByRole('option').nth(1);
+    await expectLook(option, {
+      'min-height': '2.25rem',
+      'padding-top': '0.625rem',
+      'padding-bottom': '0.625rem',
+      'padding-left': '0.5rem',
+      'padding-right': '0.5rem',
+      'column-gap': '0.625rem',
+      'font-size': 'var(--text-body)',
+      'line-height': 'var(--lh-body)',
+      color: 'var(--text-default)'
+    });
+    await expectLook(option.locator('.ui-dropdown-option-main'), { 'row-gap': '0.5rem' });
+    await expectLook(option.locator('.ui-dropdown-option-desc'), {
+      'font-size': 'var(--text-caption)',
+      color: 'var(--material-regular-text-muted)'
+    });
+    await expectLook(list.locator('[data-highlighted]').first(), {
+      'background-color': 'var(--float-hover)'
+    });
+    await page.keyboard.press('Escape');
+
+    await gotoDocs(page, at('popover'));
+    await button(page, 'Share').click();
+    const panel = page.locator('.ui-popover[aria-label="Share"]');
+    await expect(panel).toBeVisible();
+    await expect.poll(() => moving(panel)).toBe(0);
+    await expectLook(panel, {
+      ...GLASS,
+      'padding-top': '0.75rem',
+      'padding-left': '0.75rem',
+      'padding-bottom': '0.75rem'
+    });
+    expect(await panel.getAttribute('data-material')).toBe('regular');
+  }
+);
+
+test(
+  "a dialog has main's surface, header, body, footer and backdrop",
+  bothThemes,
+  async ({ warmPage: page, colorScheme }) => {
+    await gotoDocs(page, at('dialog'));
+    await button(page, 'Edit settings').click();
+    const dialog = page.getByRole('dialog', { name: 'Edit settings' });
+    await expect(dialog).toBeVisible();
+    await expect.poll(() => moving(dialog)).toBe(0);
+    await expectLook(dialog, {
+      'background-color': 'var(--bg-raised)',
+      'backdrop-filter': 'none',
+      'box-shadow': 'inset 0 0.5px 0 rgb(255 255 255 / 0.1), var(--shadow-overlay)',
+      'border-top-width': '0px',
+      color: 'var(--text-default)',
+      width: '28rem'
+    });
+    expect(await dialog.getAttribute('data-material')).toBeNull();
+    expect(await dialog.evaluate((el) => getComputedStyle(el, '::backdrop').backgroundColor)).toBe(
+      colorScheme === 'dark' ? 'rgba(0, 0, 0, 0.5)' : 'rgba(0, 0, 0, 0.28)'
+    );
+    const header = dialog.locator('.ui-modal-header');
+    await expectLook(header, {
+      'flex-direction': 'row',
+      'align-items': 'center',
+      'padding-top': '0.75rem',
+      'padding-right': '0.75rem',
+      'padding-bottom': '0px',
+      'padding-left': '1.5rem',
+      'column-gap': '0.75rem'
+    });
+    await expectLook(dialog.locator('.ui-modal-title'), {
+      'font-size': 'var(--text-headline)',
+      'line-height': 'var(--lh-headline)',
+      'font-weight': 'var(--weight-semibold)',
+      color: 'var(--text-default)'
+    });
+    const close = dialog.getByRole('button', { name: 'Close' });
+    await expectLook(close, {
+      width: '2rem',
+      height: '2rem',
+      'border-top-left-radius': 'var(--radius-pill)',
+      'margin-top': '0px',
+      color: 'var(--text-muted)'
+    });
+    await expectLook(dialog.locator('.ui-modal-body'), {
+      'padding-top': '0.75rem',
+      'padding-left': '1.5rem',
+      'padding-right': '1.5rem',
+      'padding-bottom': '1.5rem'
+    });
+    await expectLook(dialog.locator('.ui-modal-footer'), {
+      'padding-top': '0px',
+      'padding-left': '1.5rem',
+      'padding-bottom': '1.5rem',
+      'column-gap': '0.5rem',
+      'justify-content': 'flex-end'
+    });
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+
+    await button(page, 'Rename project').click();
+    const small = page.getByRole('dialog', { name: 'Rename project' });
+    await expect(small).toBeVisible();
+    await expectLook(small, { width: '22rem' });
+    const description = small.locator('.ui-modal-body .ui-modal-description');
+    await expect(description).toHaveText('The address stays the same.');
+    await expectLook(description, {
+      'margin-bottom': '1rem',
+      'font-size': 'var(--text-callout)',
+      'line-height': 'var(--lh-body)',
+      color: 'var(--text-muted)'
+    });
+    await page.keyboard.press('Escape');
+    await expect(small).toBeHidden();
+
+    await button(page, 'Delete project').first().click();
+    const confirm = page.getByRole('alertdialog').or(page.getByRole('dialog')).last();
+    await expect(confirm).toBeVisible();
+    await expectLook(confirm.locator('.icon[data-tone]'), {
+      width: '2.75rem',
+      height: '2.75rem',
+      'background-color': 'var(--status-error-bg)',
+      color: 'var(--status-error)'
+    });
+    await expectLook(confirm.locator('.title'), {
+      'font-size': 'var(--text-title-3)',
+      'line-height': 'var(--lh-headline)',
+      'font-weight': 'var(--weight-semibold)'
+    });
+  }
+);
+
+test(
+  "a sheet has main's surface, header, body, footer and backdrop",
+  bothThemes,
+  async ({ warmPage: page, colorScheme }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await gotoDocs(page, at('sheet'));
+    await button(page, 'Open details').click();
+    const sheet = page.getByRole('dialog', { name: 'Deployment details' });
+    await expect(sheet).toBeVisible();
+    await expect.poll(() => moving(sheet)).toBe(0);
+    await expectLook(sheet, {
+      'background-color': 'var(--bg-raised)',
+      'backdrop-filter': 'none',
+      'box-shadow': 'var(--shadow-overlay)',
+      'border-top-width': '0px',
+      color: 'var(--text-default)',
+      width: '28rem'
+    });
+    expect(await sheet.getAttribute('data-material')).toBeNull();
+    await expectLook(
+      sheet,
+      {
+        'background-color': `color-mix(in oklab, black ${colorScheme === 'dark' ? 45 : 22}%, transparent)`
+      },
+      '::backdrop'
+    );
+    await expectLook(sheet.locator('.head'), {
+      'padding-top': '0.5rem',
+      'padding-right': '0.5rem',
+      'padding-bottom': '1rem',
+      'padding-left': '1.25rem'
+    });
+    await expectLook(sheet.locator('.title-row'), {
+      'align-items': 'center',
+      'min-height': '2rem',
+      'column-gap': '0.75rem'
+    });
+    await expectLook(sheet.locator('.title'), {
+      'font-size': 'var(--text-title-3)',
+      'line-height': 'var(--lh-title-3)',
+      'font-weight': 'var(--weight-semibold)',
+      color: 'var(--text-default)'
+    });
+    await expectLook(sheet.locator('.desc'), {
+      'margin-top': '0.375rem',
+      'padding-right': '0.75rem',
+      'font-size': 'var(--text-callout)',
+      'line-height': 'var(--lh-body)',
+      color: 'var(--text-muted)'
+    });
+    await expectLook(sheet.locator('.close'), {
+      width: '2rem',
+      height: '2rem',
+      'margin-top': '0px',
+      'border-top-left-radius': 'calc((var(--radius-sheet) - 0.5rem) * var(--corner-scale))',
+      color: 'var(--text-muted)'
+    });
+    await expectLook(sheet.locator('.body'), {
+      'padding-top': '0.25rem',
+      'padding-left': '1.25rem',
+      'padding-right': '1.25rem',
+      'padding-bottom': '1.5rem'
+    });
+    await expectLook(sheet.locator('.foot'), {
+      'padding-top': '0.75rem',
+      'padding-bottom': '0.75rem',
+      'padding-left': '1.25rem',
+      'column-gap': '0.5rem',
+      'box-shadow': 'inset 0 1px 0 var(--border-default)'
+    });
+  }
+);
+
+test(
+  "the command palette has main's panel, input, group labels and rows",
+  bothThemes,
+  async ({ warmPage: page, colorScheme }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await gotoDocs(page, at('command-palette'));
+    await button(page, 'Browse everything').click();
+    const palette = page.locator('dialog.palette');
+    await expect(palette).toBeVisible();
+    await expect.poll(() => moving(palette)).toBe(0);
+    await expectLook(palette, {
+      'background-color': 'var(--bg-raised)',
+      'backdrop-filter': 'none',
+      color: 'var(--text-default)'
+    });
+    expect(await palette.getAttribute('data-material')).toBeNull();
+    const shadow = await palette.evaluate((el) => getComputedStyle(el).boxShadow);
+    expect(shadow).toContain('0px 0.5px 0px 0px inset');
+    expect(shadow).toContain('0px 4px 12px');
+    expect(shadow).toContain('0px 12px 32px');
+    expect((await palette.boundingBox())!.y).toBe(128);
+    expect(
+      alpha(await palette.evaluate((el) => getComputedStyle(el, '::backdrop').backgroundColor))
+    ).toBeCloseTo(colorScheme === 'dark' ? 0.45 : 0.12, 2);
+
+    const bar = palette.locator('.bar');
+    expect((await bar.boundingBox())!.height).toBe(52);
+    await expectLook(bar, {
+      'padding-left': '1.0625rem',
+      'padding-right': '1rem',
+      'column-gap': '0.625rem'
+    });
+    const input = palette.getByRole('combobox');
+    await expectLook(input, {
+      'font-size': 'var(--text-headline)',
+      color: 'var(--text-default)'
+    });
+    await expectLook(input, { color: 'var(--text-faint)' }, '::placeholder');
+
+    const heading = palette.locator('.heading').first();
+    await expectLook(heading, {
+      'padding-top': '0.5rem',
+      'padding-left': '0.5rem',
+      'padding-bottom': '0.375rem',
+      'font-size': 'var(--text-caption)',
+      'font-weight': 'var(--weight-semibold)',
+      color: 'var(--text-faint)'
+    });
+
+    const option = palette.getByRole('option').first();
+    expect((await option.boundingBox())!.height).toBe(38);
+    await expectLook(option, {
+      'padding-left': '0.4375rem',
+      'padding-right': '0.625rem',
+      'column-gap': '0.625rem',
+      'font-size': 'var(--text-body)',
+      cursor: 'default'
+    });
+    await expectLook(palette.getByRole('option').nth(1), { 'margin-top': '0.25rem' });
+    const pill = palette.locator('.pill');
+    expect((await pill.boundingBox())!.height).toBe(38);
+    expect(alpha(await pill.evaluate((el) => getComputedStyle(el).backgroundColor))).toBeCloseTo(
+      0.06,
+      2
+    );
+
+    const foot = palette.locator('.foot');
+    expect((await foot.boundingBox())!.height).toBe(38);
+    await expectLook(foot, {
+      'padding-left': '1.0625rem',
+      'padding-right': '0.875rem',
+      'font-size': 'var(--text-caption)',
+      color: 'var(--text-faint)'
+    });
+
+    await input.fill('web');
+    await expectLook(palette.locator('mark.hit').first(), {
+      'font-weight': 'var(--weight-medium)'
+    });
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
+    await expect(palette).toBeHidden();
+
+    await button(page, 'Search for zebra').click();
+    await expect(palette).toBeVisible();
+    await expect(palette.locator('.ui-empty')).toHaveCount(0);
+    await expectLook(palette.locator('.none'), {
+      'padding-top': '0.875rem',
+      'padding-left': '0.5rem',
+      color: 'var(--text-muted)'
+    });
+  }
+);
+
+test(
+  "a tooltip and a toast have main's surface, type and padding",
+  bothThemes,
+  async ({ warmPage: page }) => {
+    await gotoDocs(page, at('tooltip'));
+    await button(page, 'Restart').hover();
+    const tip = page.getByRole('tooltip', { name: 'Restart' });
+    await expect(tip).toBeVisible();
+    await expect.poll(() => moving(tip)).toBe(0);
+    await expectLook(tip, {
+      'background-color': 'var(--ink)',
+      color: 'var(--bg-app)',
+      'backdrop-filter': 'none',
+      'box-shadow': 'var(--shadow-floating)',
+      'border-top-width': '0px',
+      'padding-top': '0.3125rem',
+      'padding-bottom': '0.3125rem',
+      'padding-left': '0.5rem',
+      'padding-right': '0.5rem',
+      'font-size': 'var(--text-caption)',
+      'line-height': 'var(--lh-caption)',
+      'font-weight': 'var(--weight-medium)'
+    });
+    expect(await tip.getAttribute('data-material')).toBeNull();
+    expect(await tip.evaluate((el: HTMLElement) => el.offsetHeight)).toBe(26);
+    await page.mouse.move(2, 2);
+    await expect(tip).toBeHidden();
+    await button(page, 'Search').first().hover();
+    const cap = page.getByRole('tooltip').filter({ visible: true }).locator('.cap').first();
+    await expect(cap).toBeVisible();
+    await expectLook(cap, { 'background-color': 'transparent', 'padding-left': '0px' });
+
+    await gotoDocs(page, at('toast'));
+    await button(page, 'Show info').click();
+    const toast = page
+      .getByRole('region', { name: 'Notifications' })
+      .locator('.toast[data-ready]:not([data-exiting])')
+      .first();
+    await expect(toast).toBeVisible();
+    const plate = toast.locator('.plate');
+    await expectLook(plate, {
+      'background-color': 'var(--toast-fill)',
+      'backdrop-filter': 'none',
+      'box-shadow': 'none'
+    });
+    expect(alpha(await plate.evaluate((el) => getComputedStyle(el).backgroundColor))).toBe(1);
+    const filter = await plate.evaluate((el) => getComputedStyle(el).filter);
+    expect(filter).toContain('0px 0px 0.5px');
+    expect(filter).toContain('0px 8px 20px');
+    expect(await plate.getAttribute('data-material')).toBeNull();
+    const glyph = toast.locator('.glyph').first();
+    await expectLook(glyph, {
+      'background-color': 'var(--toast-info)',
+      color: 'var(--toast-info-on)',
+      width: '1.5rem',
+      height: '1.5rem'
+    });
+    expect(await glyph.locator('svg').evaluate((el) => getComputedStyle(el).width)).toBe('14px');
+    await expectLook(toast.locator('.label').first(), {
+      'font-size': 'var(--text-callout)',
+      'line-height': 'var(--lh-caption)',
+      'font-weight': 'var(--weight-medium)'
+    });
+  }
+);

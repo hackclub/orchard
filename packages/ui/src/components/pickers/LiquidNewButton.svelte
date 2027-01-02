@@ -470,9 +470,6 @@
 
 <style>
   .new-menu {
-    --float-pad: var(--space-1);
-    --float-r: calc(var(--radius-float) * var(--corner-scale));
-    --float-item-r: max(var(--radius-floor), var(--radius-float) - var(--float-pad));
     position: relative;
     display: inline-flex;
     flex-shrink: 0;
@@ -490,7 +487,7 @@
     place-items: center;
     max-width: 100%;
     height: var(--ctl-h);
-    padding: 0 var(--ctl-pad) 0 var(--ctl-pad-icon);
+    padding: 0 var(--ctl-pad);
     border: none;
     border-radius: var(--ctl-r);
     corner-shape: var(--corner-capsule);
@@ -533,7 +530,11 @@
   }
   .skin--accent {
     background: var(--accent-solid);
+    box-shadow: 0 1px 2px color-mix(in oklab, var(--neutral-10) 14%, transparent);
     transition: background-color var(--fade-color) var(--curve-out);
+  }
+  .new-menu[data-drawn] .skin--accent {
+    box-shadow: none;
   }
   @media (hover: hover) and (pointer: fine) {
     .trigger[aria-expanded='false']:hover .skin--accent {
@@ -547,7 +548,7 @@
     grid-area: 1 / 1;
     display: inline-flex;
     align-items: center;
-    gap: var(--ctl-gap);
+    gap: var(--gap-control-sm);
     min-width: 0;
     max-width: 100%;
   }
@@ -613,7 +614,7 @@
     left: 0;
     display: flex;
     flex-direction: column;
-    gap: 0;
+    gap: calc(var(--space-1) / 2);
     width: 100%;
     padding: var(--float-pad);
     border-radius: var(--float-r);

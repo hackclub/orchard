@@ -111,34 +111,18 @@
 </div>
 
 <style>
-  @property --row-outer {
-    syntax: '<length>';
-    inherits: true;
-    initial-value: 0px;
-  }
   .row {
-    --row-pad: var(--card-pad);
-    --row-inset: var(--list-gap, var(--space-1));
-    --row-outer: var(--list-r, var(--section-r, var(--radius-card)));
     position: relative;
     display: flex;
     flex-shrink: 0;
     min-height: var(--row-list);
-    padding: var(--space-1) var(--row-inset);
   }
-  .row--tall,
-  .row:has(.trailing :global(:is(button, input, select))) {
-    min-height: var(--row-list-lg);
-  }
-  .row--flush {
-    --row-pad: 0rem;
-    --row-inset: calc(var(--space-2) * -1);
-    --row-outer: calc(var(--radius-row) + var(--space-1));
-    padding-inline: 0;
-    margin-inline: var(--row-inset);
-  }
-  .row--flush:last-child {
-    margin-bottom: calc(var(--space-1) * -1);
+  .row:not(
+    :first-child,
+    :global([data-group-plate]) + :global(*),
+    :global([data-selection]) + :global(*)
+  ) {
+    box-shadow: inset 0 1px 0 var(--border-default);
   }
   .face {
     position: relative;
@@ -148,17 +132,28 @@
     align-items: center;
     gap: var(--gap-row);
     min-width: 0;
-    padding-inline: calc(var(--row-pad) - var(--row-inset));
-    border-radius: max(var(--radius-floor), var(--row-outer) - var(--space-1));
-    corner-shape: var(--corner-capsule);
+    padding: calc(var(--space-1) * 2.5) var(--space-4);
+    border-radius: var(--row-top, var(--row-r, 0)) var(--row-top, var(--row-r, 0))
+      var(--row-bottom, var(--row-r, 0)) var(--row-bottom, var(--row-r, 0));
+    corner-shape: var(--corner);
+  }
+  .row--flush > .face {
+    margin-inline: calc(var(--space-2) * -1);
+    padding: var(--space-3) var(--space-2);
+    border-radius: var(--radius-row);
+  }
+  .row--interactive > .face {
+    --lift-wash: var(--wash-press);
+  }
+  .row--interactive > .face::before {
+    background: var(--bg-hover);
   }
   .row--interactive > .face::after {
-    inset: calc(var(--space-1) * -1);
     opacity: 0;
     pointer-events: auto;
   }
   .face:has(> .hit:focus-visible) {
-    --_wash: calc(var(--lift-wash) / var(--wash-press));
+    --_wash: 1;
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: calc(var(--focus-ring-width) * -1);
   }
@@ -169,9 +164,10 @@
     --_time: var(--spring-press-duration);
     --_curve: var(--spring-press);
   }
-  :global([data-group='plate']) .face {
+  :global([data-group='plate']) .row--interactive > .face {
     --lift-wash: 0;
   }
+  :global([data-group='plate']) .face:has(> .hit:focus-visible),
   :global([data-group='plate']) .row--clickable > .face:active:not(:has(.end :active)),
   :global([data-group='plate']) .face:has(> .hit:active) {
     --_wash: 0;
@@ -184,6 +180,9 @@
     background: none;
     box-shadow: none;
   }
+  .row--selected .title {
+    font-weight: var(--weight-semibold);
+  }
   .content {
     position: relative;
     display: flex;
@@ -193,23 +192,9 @@
     gap: var(--gap-row);
     min-width: 0;
   }
-  .row:not(
-      :first-child,
-      :global([data-group-plate]) + :global(*),
-      :global([data-selection]) + :global(*)
-    )
-    .content::before {
-    content: '';
-    position: absolute;
-    top: calc(var(--space-1) * -1);
-    inset-inline: 0;
-    height: 1px;
-    background: var(--border-default);
-    pointer-events: none;
-  }
   .hit {
     position: absolute;
-    inset: calc(var(--space-1) * -1);
+    inset: 0;
     z-index: 0;
     padding: 0;
     border: none;
@@ -244,6 +229,7 @@
     display: flex;
     flex: 1;
     flex-direction: column;
+    gap: calc(var(--space-1) / 2);
   }
   .title-line {
     display: flex;
@@ -269,13 +255,10 @@
     line-height: var(--lh-body);
     font-weight: var(--weight-medium);
   }
-  .row--selected .title {
-    font-weight: var(--weight-semibold);
-  }
   .subtitle {
     display: flex;
     align-items: center;
-    gap: var(--gap-hint);
+    gap: var(--gap-control-sm);
     min-width: 0;
     overflow-x: clip;
     color: var(--text-muted);
@@ -319,12 +302,8 @@
   }
   .actions {
     z-index: 1;
-    margin-right: calc((var(--row-pad) - var(--space-3)) * -1);
     opacity: 0;
     transition: opacity var(--fade-out) var(--curve-in);
-  }
-  .row--flush .actions {
-    margin-right: 0;
   }
   .actions:has(:global([data-hover-actions])) {
     opacity: 1;

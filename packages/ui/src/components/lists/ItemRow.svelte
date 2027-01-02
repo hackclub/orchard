@@ -124,14 +124,14 @@
     gap: var(--gap-hint);
     flex: none;
     max-width: 10rem;
-    height: 1.25rem;
-    padding: 0 0.375rem;
+    height: calc(var(--space-1) * 4.5);
+    padding: 0 var(--gap-control-sm);
     border-radius: var(--radius-mark);
     corner-shape: var(--corner-capsule);
-    background: color-mix(in oklab, var(--neutral-10) 7%, transparent);
+    background: var(--bg-active);
     color: var(--text-muted);
-    font-size: var(--text-micro);
-    line-height: var(--lh-micro);
+    font-size: var(--text-caption);
+    line-height: var(--lh-caption);
     font-weight: var(--weight-medium);
     white-space: nowrap;
   }

@@ -115,7 +115,7 @@
   {#if icon}
     {@const Lead = icon}
     <span class="lead" aria-hidden="true" data-disabled={disabled || undefined}
-      ><Icon icon={Lead} box={size === 'lg' ? 40 : 32} /></span
+      ><Icon icon={Lead} size={size === 'lg' ? 16 : 14} /></span
     >
   {/if}
   <input
@@ -151,7 +151,7 @@
         data-lift="control"
         {@attach lift('control')}
       >
-        <Icon icon={X} text="micro" />
+        <Icon icon={X} size={14} />
       </button>
     </span>
   {:else}
@@ -166,7 +166,7 @@
         data-lift="control"
         {@attach lift('control')}
       >
-        <Icon icon={ChevronsUpDown} text="micro" />
+        <Icon icon={ChevronsUpDown} size={14} />
       </button>
     </span>
   {/if}
@@ -174,8 +174,7 @@
 
 <div
   {...combo.content}
-  class="ui-surface ui-list ui-list--match ui-control ui-control--{size}"
-  data-material="regular"
+  class="ui-surface ui-list ui-list--match ui-combo ui-control ui-control--{size}"
   data-many={view.rows.length >= MANY || undefined}
   aria-label={label}
   aria-labelledby={ariaLabelledby}
@@ -261,7 +260,9 @@
     left: var(--ctl-pad-icon);
     z-index: 1;
     display: flex;
-    color: var(--text-muted);
+    justify-content: center;
+    width: var(--ctl-icon);
+    color: var(--text-faint);
     transform: translateY(-50%);
     pointer-events: none;
   }
@@ -278,11 +279,15 @@
     line-height: var(--ctl-lh);
     text-overflow: ellipsis;
   }
+  .field--lg .control {
+    font-size: var(--text-body);
+    line-height: var(--lh-body);
+  }
   .control--bare {
     padding-left: var(--ctl-pad);
   }
   .control::placeholder {
-    color: var(--text-muted);
+    color: var(--text-faint);
   }
   .end {
     position: absolute;
@@ -290,20 +295,32 @@
     right: var(--space-1);
     display: flex;
   }
+  .end .ui-inset {
+    border-radius: calc(
+      max(var(--radius-floor), var(--radius-field) - var(--space-1)) * var(--corner-scale)
+    );
+    corner-shape: var(--corner);
+    color: var(--text-faint);
+  }
+  .end .ui-inset > :global(.ui-icon) {
+    width: calc(var(--space-4) - var(--space-1) / 2);
+    height: calc(var(--space-4) - var(--space-1) / 2);
+  }
+  .field--open .end .ui-inset {
+    background: var(--float-hover);
+    color: var(--text-default);
+  }
   .end--static {
     align-items: center;
     justify-content: center;
     width: calc(var(--ctl-h) - var(--space-2));
     height: calc(var(--ctl-h) - var(--space-2));
-    color: var(--text-muted);
+    color: var(--text-faint);
     pointer-events: none;
   }
   .field--disabled .control,
   .field--disabled .ui-inset {
     cursor: not-allowed;
-  }
-  .field--disabled :is(.lead, .end) {
-    color: var(--text-faint);
   }
   .empty-text {
     display: block;
