@@ -153,7 +153,8 @@
     flex: 1 1 auto;
   }
   .wrap--block > .trigger {
-    border-radius: calc(var(--radius-field) * var(--corner-scale));
+    --ctl-radius: var(--radius-field);
+    border-radius: calc(var(--ctl-r) * var(--corner-scale));
     corner-shape: var(--corner);
   }
   .trigger {

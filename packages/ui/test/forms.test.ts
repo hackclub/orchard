@@ -554,6 +554,12 @@ describe("main's look", () => {
       'background-color: var(--switch-track, var(--neutral-5));'
     );
     expect(rule(css, '.switch')).toContain('box-shadow: var(--switch-well, none);');
+    expect(rule(css, ".switch[aria-checked='true']")).toContain(
+      'background-color: var(--green-7);'
+    );
+    expect(rule(css, ".switch[aria-checked='true']").replace(/\s+/g, ' ')).toContain(
+      'box-shadow: var( --switch-well, inset 0 0 0 1px color-mix(in oklab, var(--green-10) 30%, transparent) );'
+    );
     const strong = css.slice(css.indexOf('html.contrast-high'));
     expect(strong).toContain('--switch-track: var(--control-well);');
     expect(css.slice(css.indexOf('prefers-contrast: more'))).toContain(
@@ -634,9 +640,13 @@ describe("main's look", () => {
   it("the selected segment has main's weight and thumb, icons too", () => {
     const css = source('SegmentedControl.svelte');
     expect(rule(css, '.opt')).toContain('font-weight: var(--weight-medium);');
-    expect(css).not.toContain('--weight-semibold');
-    expect(css).not.toContain('--neutral-solid');
-    expect(css).not.toContain('--on-solid');
+    const strong = css.indexOf('html.contrast-high');
+    const rest = css.slice(0, strong);
+    expect(rest).not.toContain('--weight-semibold');
+    expect(rest).not.toContain('--neutral-solid');
+    expect(rest).not.toContain('--on-solid');
+    expect(css.slice(strong)).toContain('font-weight: var(--weight-semibold);');
+    expect(css.slice(strong)).toContain('background: var(--neutral-solid);');
     expect(rule(css, '.thumb')).toContain('background: var(--bg-raised);');
   });
 
@@ -648,8 +658,10 @@ describe("main's look", () => {
     const squircle =
       'border-radius: calc(var(--radius-field) * var(--corner-scale)); corner-shape: var(--corner);';
     expect(rule(source('Textarea.svelte'), '.area')).toContain(squircle);
-    expect(rule(source('SelectTrigger.svelte'), '.wrap--block > .trigger')).toContain(squircle);
-    expect(rule(source('internal/NativeSelect.svelte'), '.select')).toContain(squircle);
+    const field =
+      'border-radius: calc(var(--ctl-r) * var(--corner-scale)); corner-shape: var(--corner);';
+    expect(rule(source('SelectTrigger.svelte'), '.wrap--block > .trigger')).toContain(field);
+    expect(rule(source('internal/NativeSelect.svelte'), '.select')).toContain(field);
     expect(rule(source('SelectTrigger.svelte'), '.trigger')).toContain(
       'corner-shape: var(--corner-capsule);'
     );
