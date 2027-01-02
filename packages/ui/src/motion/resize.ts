@@ -44,6 +44,41 @@ export function resizePlan(cause: ReflowCause, change?: Change): ReturnType<type
   return reflowPlan(cause);
 }
 
+type Face = { status: string; loaded: Promise<unknown> };
+
+const followed = new WeakSet<Face>();
+const landings = new Set<() => void>();
+
+export function facesLoaded(faces: Iterable<{ status: string }>) {
+  let count = 0;
+  for (const face of faces) if (face.status === 'loaded') count++;
+  return count;
+}
+
+export function fontLanded(inked: number, faces: number, moving: boolean) {
+  return faces !== inked && !moving;
+}
+
+export function followFaces(faces: Iterable<Face>) {
+  for (const face of faces) {
+    if (followed.has(face) || face.status === 'loaded' || face.status === 'error') continue;
+    followed.add(face);
+    face.loaded.then(
+      () => {
+        for (const tell of [...landings]) tell();
+      },
+      () => {}
+    );
+  }
+}
+
+export function onFaceLanded(tell: () => void) {
+  landings.add(tell);
+  return () => {
+    landings.delete(tell);
+  };
+}
+
 export function resize(options: ResizeOptions = {}) {
   return (el: HTMLElement) => {
     const axis = options.axis ?? 'height';
@@ -69,7 +104,26 @@ export function resize(options: ResizeOptions = {}) {
 
     let last = read();
 
+    const fonts = document.fonts;
+    const follow = () => {
+      if (fonts) followFaces(fonts);
+    };
+    const loaded = () => (fonts ? facesLoaded(fonts) : 0);
+    let inked = loaded();
+    const landed = () => {
+      inked = loaded();
+      if (!running) last = natural() ?? last;
+    };
+    follow();
+    const forget = onFaceLanded(landed);
+    fonts?.addEventListener('loading', follow);
+    fonts?.addEventListener('loadingdone', landed);
+
     const check = () => {
+      follow();
+      const faces = loaded();
+      const swapped = fontLanded(inked, faces, !!running);
+      inked = faces;
       const shown = read();
       const next = natural();
       const plan = resizePlan(cause, options.change);
@@ -82,6 +136,10 @@ export function resize(options: ResizeOptions = {}) {
         Math.abs(next.height - last.height) < 0.5
       )
         return;
+      if (swapped) {
+        last = next;
+        return;
+      }
       const from = running ? shown : (last ?? next);
       last = next;
       const speed = (side: 'width' | 'height') =>
@@ -172,6 +230,9 @@ export function resize(options: ResizeOptions = {}) {
     return () => {
       sized.disconnect();
       changed.disconnect();
+      forget();
+      fonts?.removeEventListener('loading', follow);
+      fonts?.removeEventListener('loadingdone', landed);
       window.removeEventListener('resize', onresize);
       cancelAnimationFrame(clear);
       running?.cancel();
