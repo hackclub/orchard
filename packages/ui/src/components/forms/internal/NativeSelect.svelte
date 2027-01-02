@@ -184,12 +184,13 @@
     min-width: 0;
   }
   .select {
+    --ctl-radius: var(--radius-field);
     display: block;
     width: 100%;
     height: var(--ctl-field-h);
     padding: 0 var(--space-8) 0 calc(var(--space-1) * 2.5);
     border: none;
-    border-radius: calc(var(--radius-field) * var(--corner-scale));
+    border-radius: calc(var(--ctl-r) * var(--corner-scale));
     corner-shape: var(--corner);
     background-color: var(--bg-raised);
     box-shadow: var(--shadow-raised);

@@ -299,6 +299,15 @@
       background-color: color-mix(in oklab, var(--neutral-10) 11%, transparent);
     }
   }
+  :global(html.contrast-high) .opt--active {
+    font-weight: var(--weight-semibold);
+  }
+  :global(html.contrast-high) .seg--icons:not(.seg--disabled) .thumb {
+    background: var(--neutral-solid);
+  }
+  :global(html.contrast-high) .seg--icons:not(.seg--disabled) .opt--active {
+    color: var(--on-solid);
+  }
   :global(html.contrast-high) .seg--disabled {
     opacity: 1;
   }
@@ -311,6 +320,15 @@
     box-shadow: none;
   }
   @media (prefers-contrast: more) {
+    :global(html:root) .opt--active {
+      font-weight: var(--weight-semibold);
+    }
+    :global(html:root) .seg--icons:not(.seg--disabled) .thumb {
+      background: var(--neutral-solid);
+    }
+    :global(html:root) .seg--icons:not(.seg--disabled) .opt--active {
+      color: var(--on-solid);
+    }
     :global(html:root) .seg--disabled {
       opacity: 1;
     }
