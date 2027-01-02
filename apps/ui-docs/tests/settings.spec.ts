@@ -999,7 +999,7 @@ test('Settings rail keeps the sizes and type of main', async ({ page }) => {
   const type = ['font-size', 'font-weight', 'line-height'];
   expect(await look(link, [...type, 'min-height', 'padding-top', 'padding-left'])).toEqual({
     'font-size': '13px',
-    'font-weight': '650',
+    'font-weight': '600',
     'line-height': '18px',
     'min-height': '32px',
     'padding-top': '0px',
@@ -1010,7 +1010,7 @@ test('Settings rail keeps the sizes and type of main', async ({ page }) => {
   expect(await look(current, type)).toEqual(await look(link, type));
   expect(await look(rail.locator('.title'), [...type, 'margin-bottom', 'padding-left'])).toEqual({
     'font-size': '13px',
-    'font-weight': '650',
+    'font-weight': '600',
     'line-height': '18px',
     'margin-bottom': '4px',
     'padding-left': '8px'

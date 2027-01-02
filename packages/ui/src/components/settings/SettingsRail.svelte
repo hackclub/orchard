@@ -108,7 +108,7 @@
     padding-left: var(--space-2);
     font-size: var(--text-footnote);
     line-height: var(--lh-footnote);
-    font-weight: var(--weight-semibold);
+    font-weight: calc((var(--weight-medium) + var(--weight-semibold)) / 2);
     letter-spacing: var(--track-body);
     color: var(--text-faint);
   }
@@ -121,7 +121,7 @@
     corner-shape: var(--corner-capsule);
     font-size: var(--text-callout);
     line-height: var(--lh-callout);
-    font-weight: var(--weight-semibold);
+    font-weight: calc((var(--weight-medium) + var(--weight-semibold)) / 2);
     letter-spacing: var(--track-body);
     color: var(--text-muted);
     text-decoration: none;
