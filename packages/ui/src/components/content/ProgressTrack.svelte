@@ -46,6 +46,7 @@
   <svg
     class="dial {className}"
     class:dial--turning={ratio === null}
+    class:dial--neutral={tone === 'neutral'}
     style:--tone="var(--progress-{tone})"
     width={size}
     height={size}
@@ -91,8 +92,31 @@
 {/if}
 
 <style>
+  .track--neutral,
+  .dial--neutral {
+    --progress-neutral: var(--neutral-8);
+  }
+  :global(
+      :is(
+        [data-material='thin'],
+        [data-material='regular'],
+        [data-material='chrome'],
+        .island,
+        .art--media .bar
+      )
+    )
+    :is(.track--neutral, .dial--neutral) {
+    --progress-neutral: inherit;
+  }
+  @media (forced-colors: active) {
+    .track--neutral,
+    .dial--neutral {
+      --progress-neutral: inherit;
+    }
+  }
   .track {
     --sheen: white;
+    --progress-track: color-mix(in oklab, var(--bg-active) 90%, var(--bg-hover));
     position: relative;
     display: block;
     height: var(--track-height, var(--progress-height));
@@ -106,10 +130,7 @@
     inset: 0;
     overflow: hidden;
     border-radius: var(--radius-pill);
-    background: var(
-      --progress-well,
-      color-mix(in oklab, var(--tone) var(--progress-tint), transparent)
-    );
+    background: var(--progress-well, var(--progress-track));
     isolation: isolate;
   }
   @media (forced-colors: active) {
@@ -181,6 +202,7 @@
     background: var(--progress-mark);
   }
   .dial {
+    --progress-track: color-mix(in oklab, var(--bg-active) 90%, var(--bg-hover));
     display: block;
     flex-shrink: 0;
     forced-color-adjust: none;
@@ -190,10 +212,7 @@
     fill: none;
   }
   .groove {
-    stroke: var(
-      --progress-well,
-      color-mix(in oklab, var(--tone) var(--progress-tint), transparent)
-    );
+    stroke: var(--progress-well, var(--progress-track));
   }
   .arc {
     stroke: var(--tone);

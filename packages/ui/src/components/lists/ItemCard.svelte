@@ -207,11 +207,11 @@
     gap: var(--space-1);
     margin-right: auto;
   }
-  .status > :global(.dot:not(.dot--live)) {
-    transform: translate(-0.125rem, calc((1cap - 1ex) / 2));
+  .status > :global(.dot) {
+    transform: translateY(calc((1cap - 1ex) / 2));
   }
   .status > :global(.dot--live) {
-    transform: translateY(calc((1cap - 1ex) / 2));
+    margin-inline: calc(var(--dot-size) * 0.625);
   }
   .reading,
   .meta,

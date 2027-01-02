@@ -71,7 +71,8 @@ const RULES = {
   calm: 'nothing moves with reduced motion',
   ring: 'keyboard focus shows a ring',
   lift: 'keyboard focus lifts or highlights',
-  hover: 'a hovered card lifts and its shadow changes',
+  hover:
+    'a hovered card lifts, or floats without growing as a plain card does, and its shadow changes',
   parts: 'a component page has every part'
 };
 type Rule = keyof typeof RULES;
@@ -129,7 +130,8 @@ async function hovered(page: Page, calm: boolean) {
     await page.mouse.move(box.x + box.width / 2, box.y + Math.min(box.height / 2, 24));
     await quiet(page);
     const on = await page.evaluate((one) => window.acceptance.card(one), i);
-    if (calm ? on.transform !== off.transform : on.transform === off.transform)
+    const still = calm || /^\w+\.(panel|section)\./.test(card);
+    if (still ? on.transform !== off.transform : on.transform === off.transform)
       wrong.push(`${card} goes from ${off.transform} to ${on.transform}`);
     if (on.shadow === off.shadow) wrong.push(`${card} keeps its shadow`);
   }
