@@ -670,11 +670,18 @@ test.describe('content components', () => {
               roll.querySelector('.slots')!.getBoundingClientRect().width -
                 text.getBoundingClientRect().width
             ),
-            beside: beside ? Math.abs(baseline(beside) - baseline(text)) : null
+            beside:
+              beside &&
+              beside.getBoundingClientRect().bottom > roll.getBoundingClientRect().top &&
+              beside.getBoundingClientRect().top < roll.getBoundingClientRect().bottom
+                ? Math.abs(baseline(beside) - baseline(text))
+                : null
           };
         });
       }, group);
       expect(rolls.length, path).toBeGreaterThan(0);
+      if (group === '.item')
+        expect(rolls.filter(({ beside }) => beside !== null).length, path).toBeGreaterThan(0);
       for (const { read, shown, off, wide, beside } of rolls) {
         expect(shown, path).toBe(read);
         expect(off, path).toBeLessThan(0.1);

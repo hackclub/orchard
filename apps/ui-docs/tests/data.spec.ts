@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
-import { everyMode, expectNoOverflow, gotoDocs, slowly, test } from '../e2e/helpers';
+import { bothThemes, everyMode, expectNoOverflow, gotoDocs, slowly, test } from '../e2e/helpers';
 
 const at = '/components/data/console';
 const live = (page: Page) =>
@@ -420,12 +420,16 @@ test('corners in the console bar follow the console', async ({ page }) => {
           corner: getComputedStyle(el).borderTopLeftRadius,
           at: radius(el)
         })),
-        tabs: [...bar.querySelectorAll('.session')].map(radius),
-        close: [...bar.querySelectorAll('.close')].map(radius)
+        tabs: [...bar.querySelectorAll('.session')].map(
+          (el) => parseFloat(getComputedStyle(el).borderTopLeftRadius) - el.clientHeight / 2
+        ),
+        close: [...bar.querySelectorAll('.close')].map(
+          (el) => getComputedStyle(el).borderTopLeftRadius
+        )
       };
     });
   const corners = await read();
-  expect(corners.gap).toBe(12);
+  expect(corners.gap).toBe(8);
   expect(corners.buttons.length).toBeGreaterThan(1);
   expect(corners.tabs).toHaveLength(2);
   expect(corners.outer).toBeCloseTo(12, 1);
@@ -433,12 +437,14 @@ test('corners in the console bar follow the console', async ({ page }) => {
   const wordy = (found: typeof corners) =>
     found.buttons.filter(({ icon }) => !icon).map(({ at }) => at);
   for (const { icon, corner } of corners.buttons) if (icon) expect(corner).toBe('50%');
-  for (const inner of [...wordy(corners), ...corners.tabs]) expect(inner).toBeCloseTo(most, 1);
-  for (const inner of corners.close) expect(inner).toBeCloseTo(Math.max(6, most - 4), 1);
+  for (const inner of wordy(corners)) expect(inner).toBeCloseTo(most, 1);
+  for (const pill of corners.tabs) expect(pill).toBeGreaterThanOrEqual(0);
+  for (const round of corners.close) expect(round).toBe('50%');
   await live(page).evaluate((el) => el.style.setProperty('--radius-card', '10px'));
   const small = await read();
-  for (const inner of [...wordy(small), ...small.tabs, ...small.close])
-    expect(inner).toBeCloseTo(6, 1);
+  for (const inner of wordy(small)) expect(inner).toBeCloseTo(6, 1);
+  for (const pill of small.tabs) expect(pill).toBeGreaterThanOrEqual(0);
+  for (const round of small.close) expect(round).toBe('50%');
 });
 
 test('a picked point goes when its value does', async ({ page }) => {
@@ -749,4 +755,269 @@ test('the paused notice keeps its button corner inside its own', async ({ page }
     return [radius(el), radius(notice) - parseFloat(getComputedStyle(notice).paddingRight)];
   });
   expect(corners[0]).toBeCloseTo(Math.max(6, corners[1]), 1);
+});
+
+const inkOf = (page: Page, value: string) =>
+  page.evaluate((color) => {
+    const probe = document.body.appendChild(document.createElement('span'));
+    probe.style.backgroundColor = color;
+    const ink = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return ink;
+  }, value);
+
+const cssOf = (target: Locator, names: string[]) =>
+  target.evaluate(
+    (el, props) => props.map((name) => getComputedStyle(el).getPropertyValue(name)),
+    names
+  );
+
+test('a time chart reads its values on the right in plain small type', async ({ page }) => {
+  await gotoDocs(page, '/components/metrics/time-chart');
+  const chart = example(page, /^Lines$/);
+  const plot = chart.locator('[data-plot]');
+  const value = plot.locator('text.axis:not(.axis--time)').first();
+  const time = plot.locator('text.axis--time').first();
+  const [family, weight] = await cssOf(chart.locator('figure.chart'), [
+    'font-family',
+    'font-weight'
+  ]);
+  const faint = await inkOf(page, 'var(--text-faint)');
+  for (const label of [value, time]) {
+    expect(await cssOf(label, ['font-family', 'font-size', 'font-weight', 'fill'])).toEqual([
+      family,
+      '11px',
+      weight,
+      faint
+    ]);
+  }
+  expect(Number(weight)).toBeLessThan(500);
+  await expect(value).toHaveAttribute('text-anchor', 'end');
+  const wide = await plot.evaluate((el) => el.clientWidth);
+  expect(Number(await value.getAttribute('x'))).toBe(wide);
+  const box = await plot.boundingBox();
+  const label = await value.boundingBox();
+  expect(label!.x + label!.width).toBeCloseTo(box!.x + box!.width, 0);
+  expect(label!.x).toBeGreaterThan(box!.x + box!.width / 2);
+});
+
+test('a time chart rules its grid with one solid hairline from the left edge', async ({ page }) => {
+  await gotoDocs(page, '/components/metrics/time-chart');
+  const plot = example(page, /^Lines$/).locator('[data-plot]');
+  const rule = plot.locator('line.rule').first();
+  expect(await cssOf(rule, ['stroke', 'stroke-width', 'stroke-dasharray'])).toEqual([
+    await inkOf(page, 'var(--border-default)'),
+    '1px',
+    'none'
+  ]);
+  await expect(rule).toHaveAttribute('x1', '0');
+  const end = Number(await rule.getAttribute('x2'));
+  const label = plot.locator('text.axis:not(.axis--time)').first();
+  const room = await label.evaluate((el) => (el as SVGTextElement).getBBox().x);
+  expect(end).toBeLessThan(room);
+  expect(room - end).toBeGreaterThanOrEqual(8);
+});
+
+test('time chart lines are thin and take the three first series colours', async ({ page }) => {
+  await gotoDocs(page, '/components/metrics/time-chart');
+  const chart = example(page, /^Lines$/);
+  const names = ['web', 'worker', 'cron'];
+  const colors = ['var(--blue-7)', 'var(--neutral-10)', 'var(--hue-pink)'];
+  for (const [i, name] of names.entries()) {
+    const line = chart.locator(`g[data-series="${name}"] path.line`);
+    await expect(line).toHaveCSS('stroke-width', '1.5px');
+    await expect(line).toHaveCSS('stroke-dasharray', 'none');
+    const swatch = chart.getByRole('button', { name, exact: true }).locator('.swatch');
+    await expect(swatch).toHaveCSS('background-color', await inkOf(page, colors[i]));
+    await expect(swatch).toHaveCSS('height', '2px');
+    await expect(swatch).toHaveCSS('width', '12px');
+  }
+  const key = chart.getByRole('button', { name: 'web', exact: true });
+  expect(await cssOf(key, ['font-size', 'line-height', 'color'])).toEqual([
+    '12px',
+    '16px',
+    await inkOf(page, 'var(--text-default)')
+  ]);
+  await key.hover();
+  await expect(chart.locator('g[data-series="web"] path.line')).toHaveCSS('stroke-width', '2.25px');
+  await expect.poll(() => opacityOf(chart.locator('g[data-series="worker"]'))).toBeCloseTo(0.22, 2);
+  await page.mouse.move(0, 0);
+  const dashed = example(page, 'Dashed and tones').locator('g[data-series="worker"] path.line');
+  await expect(dashed).toHaveCSS('stroke-dasharray', '3px, 3px');
+  await expect(dashed).toHaveCSS('stroke-width', '1.5px');
+});
+
+test('areas fade down, stacked areas are flat and bars are square', async ({ page }) => {
+  await gotoDocs(page, '/components/metrics/time-chart');
+  const area = example(page, /^Areas$/)
+    .locator('g[data-series] path.area')
+    .first();
+  expect((await cssOf(area, ['fill']))[0]).toMatch(/^url\(/);
+  await expect(area).toHaveCSS('opacity', '1');
+  const stops = await example(page, /^Areas$/)
+    .locator('linearGradient')
+    .first()
+    .evaluate((el) =>
+      [...el.querySelectorAll('stop')].map((stop) => getComputedStyle(stop).stopOpacity)
+    );
+  expect(stops).toEqual(['0.24', '0.02']);
+  const layer = example(page, /^Stacked areas$/)
+    .locator('g[data-series] path.area')
+    .first();
+  await expect(layer).toHaveCSS('opacity', '0.3');
+  await expect(layer).toHaveCSS('fill', await inkOf(page, 'var(--blue-7)'));
+  const bar = example(page, /^Bars$/)
+    .locator('g[data-series] path.bar')
+    .first();
+  await expect(bar).toHaveCSS('opacity', '0.85');
+  const turns = [...(await bar.getAttribute('d'))!.matchAll(/Q(\S+) (\S+?)(?=[A-Z])/g)];
+  expect(turns.length).toBeGreaterThan(0);
+  for (const [, bend, corner] of turns) expect(bend).toBe(corner);
+  const limits = example(page, /^Limits$/);
+  const limit = limits.locator('line.limit').first();
+  expect(await cssOf(limit, ['stroke-width', 'stroke-dasharray'])).toEqual(['1px', '4px, 3px']);
+  await expect(limits.locator('text.limit-name').first()).toHaveCSS('font-size', '11px');
+  const mark = example(page, 'Events, outage and finding');
+  await expect(mark.locator('line.event').first()).toHaveCSS('opacity', '0.8');
+  await expect(mark.locator('rect.event-head').first()).toHaveAttribute('width', '6');
+  await expect(mark.locator('circle.ring').first()).toHaveAttribute('r', '7');
+});
+
+test('a time chart tip is a small raised card and the time is a pill', async ({ page }) => {
+  await gotoDocs(page, '/components/metrics/time-chart');
+  const chart = example(page, /^Lines$/);
+  const plot = chart.locator('[data-plot]');
+  await plot.scrollIntoViewIfNeeded();
+  const box = (await plot.boundingBox())!;
+  await page.mouse.move(box.x + box.width * 0.4, box.y + box.height * 0.4);
+  await page.mouse.move(box.x + box.width * 0.45, box.y + box.height * 0.4, { steps: 3 });
+  const tip = plot.locator('.tip');
+  await expect(tip).toBeVisible();
+  expect(
+    await cssOf(tip, [
+      'padding',
+      'font-size',
+      'line-height',
+      'background-color',
+      'border-top-width'
+    ])
+  ).toEqual(['6px 8px', '12px', '16px', await inkOf(page, 'var(--bg-raised)'), '0px']);
+  expect((await cssOf(tip, ['box-shadow']))[0]).not.toBe('none');
+  expect(await cssOf(tip.locator('.swatch').first(), ['width', 'height', 'border-radius'])).toEqual(
+    ['8px', '8px', '2px']
+  );
+  const weights = await cssOf(tip.locator('.value').first(), ['font-weight']);
+  expect(Number(weights[0])).toBeGreaterThan(Number((await cssOf(tip, ['font-weight']))[0]));
+  const now = plot.locator('.now');
+  expect(await cssOf(now, ['height', 'font-size', 'background-color'])).toEqual([
+    '17px',
+    '11px',
+    await inkOf(page, 'var(--text-default)')
+  ]);
+  const pill = await now.evaluate((el) => parseFloat(getComputedStyle(el).borderTopLeftRadius));
+  expect(pill).toBeGreaterThanOrEqual(8.5);
+  await expect(plot.locator('circle.knob').first()).toHaveAttribute('r', '3.5');
+});
+
+test('a sparkline draws one line weight and fades its fill', async ({ page }) => {
+  await gotoDocs(page, '/components/metrics/sparkline');
+  for (const name of [/^Neutral$/, /^Taller$/, /^Tiny$/]) {
+    await expect(example(page, name).locator('path.line')).toHaveCSS('stroke-width', '1.75px');
+  }
+  const spark = example(page, /^Neutral$/);
+  const mixed = (color: string) =>
+    inkOf(page, `color-mix(in oklab, ${color} var(--line-strength), var(--text-default))`);
+  await expect(spark.locator('path.line')).toHaveCSS('stroke', await mixed('var(--neutral-8)'));
+  const fill = spark.locator('svg > path:not(.line)').first();
+  expect((await cssOf(fill, ['fill']))[0]).toMatch(/^url\(/);
+  const stops = await spark
+    .locator('linearGradient stop')
+    .evaluateAll((all) => all.map((stop) => getComputedStyle(stop).stopOpacity));
+  expect(stops).toEqual(['0.18', '0']);
+  await expect(example(page, /^Accent$/).locator('path.line')).toHaveCSS(
+    'stroke',
+    await mixed('var(--accent-7)')
+  );
+});
+
+test('a heatmap reads its values on the right in the chart type', async ({ page }) => {
+  await gotoDocs(page, '/components/metrics/heatmap-chart');
+  const plot = example(page, 'With deploys').locator('[data-plot]');
+  const value = plot.locator('text.axis:not(.axis--time)').first();
+  await expect(value).toHaveAttribute('text-anchor', 'end');
+  expect(await cssOf(value, ['font-size', 'fill'])).toEqual([
+    '11px',
+    await inkOf(page, 'var(--text-faint)')
+  ]);
+  const weight = await cssOf(plot, ['font-weight']);
+  expect(await cssOf(value, ['font-weight'])).toEqual(weight);
+  const box = (await plot.boundingBox())!;
+  const label = (await value.boundingBox())!;
+  expect(label.x + label.width).toBeCloseTo(box.x + box.width, 0);
+  await expect(plot.locator('rect.event-head').first()).toHaveAttribute('width', '6');
+  await expect(plot.locator('path.line--dashed')).toHaveCSS('stroke-dasharray', '3px, 3px');
+});
+
+test(
+  'the selected console tab is a filled pill with a soft shadow and no edge',
+  bothThemes,
+  async ({ page }) => {
+    await gotoDocs(page, at);
+    await button(page, 'Shell').click();
+    const thumb = live(page).locator('.sessions .thumb');
+    await expect(thumb).toHaveCount(1);
+    const seen = await thumb.evaluate((el) => {
+      const { boxShadow, backgroundColor, borderTopLeftRadius, borderTopWidth, outlineStyle } =
+        getComputedStyle(el);
+      const ground = getComputedStyle(el.closest('.bar')!.parentElement!).backgroundColor;
+      return {
+        inset: boxShadow.includes('inset'),
+        layers: boxShadow.split(/,(?![^(]*\))/).length,
+        drop: boxShadow.endsWith('0px 1px 2px 0px'),
+        filled: backgroundColor !== ground && backgroundColor !== 'rgba(0, 0, 0, 0)',
+        radius: borderTopLeftRadius,
+        border: borderTopWidth,
+        outline: outlineStyle
+      };
+    });
+    expect(seen).toEqual({
+      inset: false,
+      layers: 1,
+      drop: true,
+      filled: true,
+      radius: '999px',
+      border: '0px',
+      outline: 'none'
+    });
+    const weight = await live(page)
+      .locator('.session--active')
+      .evaluate((el) => {
+        const probe = el.appendChild(document.createElement('span'));
+        probe.style.fontWeight = 'var(--weight-semibold)';
+        const medium = getComputedStyle(probe).fontWeight;
+        probe.remove();
+        return getComputedStyle(el).fontWeight === medium;
+      });
+    expect(weight).toBe(true);
+  }
+);
+
+test('console tabs keep their widths and places when another is selected', async ({ page }) => {
+  await gotoDocs(page, at);
+  await button(page, 'Shell').click();
+  await expect(tab(page, 'Shell 1')).toHaveAttribute('aria-selected', 'true');
+  const places = () =>
+    live(page)
+      .locator('.session:not([data-leaving])')
+      .evaluateAll((tabs) =>
+        tabs.map((el) => [(el as HTMLElement).offsetLeft, (el as HTMLElement).offsetWidth])
+      );
+  const before = await places();
+  expect(before.length).toBeGreaterThan(1);
+  await tab(page, 'Logs').click();
+  await expect(tab(page, 'Logs')).toHaveAttribute('aria-selected', 'true');
+  expect(await places()).toEqual(before);
+  await tab(page, 'Shell 1').click();
+  await expect(tab(page, 'Shell 1')).toHaveAttribute('aria-selected', 'true');
+  expect(await places()).toEqual(before);
 });

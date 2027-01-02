@@ -1,7 +1,7 @@
 <script lang="ts">
   import { SERIES_COLORS, SeriesTable } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
-  import { bytes } from '../samples';
+  import { bytes, LONG_NAME } from '../samples';
 
   const props = [
     {
@@ -15,13 +15,13 @@
     {
       name: 'valueLabel',
       type: 'string',
-      default: "'Latest'",
+      default: "'Now'",
       description: 'Over the last value.'
     },
     {
       name: 'avgLabel',
       type: 'string',
-      default: "'Average'",
+      default: "'Avg'",
       description: 'Over the first value.'
     },
     {
@@ -137,6 +137,20 @@
         label="Memory by process"
       />
     </State>
+    <State align="fill" label="Long names and missing values">
+      <SeriesTable
+        rows={rows.map((row, i) =>
+          i
+            ? { ...row, dashed: i === 2, avg: null, min: null, max: null, value: null }
+            : { ...row, label: LONG_NAME }
+        )}
+        format={bytes}
+        label="Memory by process"
+      />
+    </State>
+    <State align="fill" label="One series">
+      <SeriesTable rows={rows.slice(0, 1)} format={bytes} label="Memory by process" />
+    </State>
     <State align="fill" label="Only names">
       <SeriesTable
         {rows}
@@ -144,6 +158,16 @@
         label="Memory by process"
         hideable={false}
         pickable={false}
+      />
+    </State>
+  </StateGrid>
+  <StateGrid columns={1}>
+    <State align="fill" label="Wide, with a finding">
+      <SeriesTable
+        rows={rows.map((row, i) => (i ? row : { ...row, finding: 'Growing for 40 minutes' }))}
+        format={bytes}
+        label="Memory by process"
+        sortable
       />
     </State>
   </StateGrid>

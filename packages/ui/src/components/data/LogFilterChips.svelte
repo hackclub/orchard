@@ -1,61 +1,75 @@
-<script lang="ts">
-  import Icon from '../icons/Icon.svelte';
-  import { X } from '@lucide/svelte';
-  import { arrive, depart, lift, press, reflow, reveal } from '../../motion/index';
+<script lang="ts" module>
   import { isFiltering, NO_FILTERS, rangeLabel } from './log';
-  import type { LogPanel } from './log-host.svelte';
-  import { tip } from '../overlays/tip.svelte';
+  import type { LogFilters } from './types';
 
-  let { panel }: { panel: LogPanel } = $props();
-
-  const chips = $derived(
+  const chipsOf = (filters: LogFilters) =>
     [
-      panel.filters.level !== 'all' && {
+      filters.level !== 'all' && {
         id: 'level',
-        label: panel.filters.level === 'error' ? 'Errors' : 'Warnings and errors',
+        label: filters.level === 'error' ? 'Errors' : 'Warnings and errors',
         clear: { level: 'all' as const }
       },
       isFiltering({
         ...NO_FILTERS,
-        range: panel.filters.range,
-        from: panel.filters.from,
-        to: panel.filters.to
+        range: filters.range,
+        from: filters.from,
+        to: filters.to
       }) && {
         id: 'time',
-        label: rangeLabel(panel.filters),
+        label: rangeLabel(filters),
         clear: { range: 'all' as const, from: null, to: null }
       },
-      panel.filters.source !== null && {
+      filters.source !== null && {
         id: 'source',
-        label: panel.filters.source,
+        label: filters.source,
         clear: { source: null }
       }
-    ].filter((chip) => !!chip)
-  );
+    ].filter((chip) => !!chip);
+
+  export const chipCount = (filters: LogFilters) => chipsOf(filters).length;
 </script>
 
-{#if chips.length}
-  <div class="chips" transition:reveal {@attach reflow()}>
-    {#each chips as chip (chip.id)}
-      <button
-        type="button"
-        class="chip"
-        aria-label="Remove filter {chip.label}"
-        {@attach tip(() => `Remove filter ${chip.label}`)}
-        in:arrive
-        out:depart
-        {@attach lift('control')}
-        {@attach press('control')}
-        onclick={() => {
-          panel.change(chip.clear);
-          panel.field?.focus();
-        }}
-      >
-        <span class="chip-label">{chip.label}</span>
-        <Icon icon={X} text="micro" />
-      </button>
-    {/each}
+<script lang="ts">
+  import Icon from '../icons/Icon.svelte';
+  import { X } from '@lucide/svelte';
+  import { arrive, depart, lift, press, reflow, reveal } from '../../motion/index';
+  import type { LogPanel } from './log-host.svelte';
+  import { tip } from '../overlays/tip.svelte';
+
+  let { panel, inside = false }: { panel: LogPanel; inside?: boolean } = $props();
+
+  const chips = $derived(chipsOf(panel.filters));
+</script>
+
+{#snippet list()}
+  {#each chips as chip (chip.id)}
+    <button
+      type="button"
+      class="chip"
+      style:--least={Math.min(chip.label.length, 6)}
+      aria-label="Remove filter {chip.label}"
+      {@attach tip(() => `Remove filter ${chip.label}`)}
+      in:arrive
+      out:depart
+      {@attach lift('control')}
+      {@attach press('control')}
+      onclick={() => {
+        panel.change(chip.clear);
+        panel.field?.focus();
+      }}
+    >
+      <span class="chip-label" data-allow-clip>{chip.label}</span>
+      <Icon icon={X} text="micro" />
+    </button>
+  {/each}
+{/snippet}
+
+{#if inside}
+  <div class="chips chips--inside" class:chips--none={!chips.length} {@attach reflow()}>
+    {@render list()}
   </div>
+{:else if chips.length}
+  <div class="chips" transition:reveal {@attach reflow()}>{@render list()}</div>
 {/if}
 
 <style>
@@ -67,20 +81,35 @@
     min-width: 0;
     padding-top: var(--space-2);
   }
+  .chips--inside {
+    flex: 0 1 auto;
+    flex-wrap: nowrap;
+    gap: var(--gap-control-sm);
+    padding-top: 0;
+  }
+  .chips--none {
+    display: none;
+  }
+  .chips--inside .chip {
+    flex: 0 1 auto;
+    min-width: calc(var(--least) * 1ch + 1.75rem);
+    max-width: 12rem;
+  }
   .chip {
     position: relative;
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
     max-width: 100%;
-    height: 1.5rem;
+    height: 1.375rem;
     padding: 0 0.375rem 0 var(--space-2);
     border: none;
-    border-radius: var(--radius-control-sm);
+    border-radius: var(--radius-pill);
     corner-shape: var(--corner-capsule);
-    background: color-mix(in oklab, var(--ink) 9%, transparent);
-    color: var(--text-default);
+    background: color-mix(in oklab, var(--accent) 14%, transparent);
+    color: var(--console-text);
     font-size: var(--text-caption);
+    font-weight: var(--weight-medium);
     cursor: pointer;
     --motion-also: background-color var(--fade-color) var(--curve-out);
   }
@@ -92,7 +121,7 @@
   }
   @media (hover: hover) and (pointer: fine) {
     .chip:hover {
-      background: color-mix(in oklab, var(--ink) 14%, transparent);
+      background: color-mix(in oklab, var(--accent) 22%, transparent);
     }
   }
   .chip:focus-visible {

@@ -90,6 +90,7 @@
 
 <ComponentDoc
   title="Code block"
+  truncates
   {props}
   guide={['Name the file, so people know where it goes.', 'Use a block for one command.']}
 >
@@ -122,6 +123,27 @@
       <CodeBlock code={words} title="messages.json" syntax="json" wrap />
     </State>
     <State align="fill" label="No title"><CodeBlock code={env} syntax="dotenv" /></State>
+    <State align="fill" label="Language only">
+      <CodeBlock code={env} language="dotenv" syntax="dotenv" />
+    </State>
+    <State align="fill" label="Fills a column">
+      <div class="flex h-48 w-full flex-col">
+        <CodeBlock code={handler} title="orders.ts" syntax="typescript" lineNumbers fill />
+      </div>
+    </State>
+    <State align="fill" label="No copy button">
+      <CodeBlock code={env} syntax="dotenv" copyable={false} label="Environment" />
+    </State>
+    <State align="fill" label="Long title">
+      <CodeBlock
+        code={env}
+        title="apps/storefront/src/routes/api/orders/[order]/refunds/+server.ts"
+        language="TypeScript"
+        syntax="dotenv"
+        wrapToggle
+      />
+    </State>
+    <State align="fill" label="Empty"><CodeBlock code="" title="notes.txt" /></State>
   </StateGrid>
 
   {#snippet good()}

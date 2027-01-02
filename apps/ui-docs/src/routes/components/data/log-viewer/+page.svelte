@@ -202,6 +202,8 @@
     { id: 4, time: NOW - 1000, level: 'debug', source: 'web', text: 'مرحبا من المتجر' }
   ];
   const plain = few.slice(0, 6).map(({ id, text }) => ({ id, text }));
+  const utc = (time: number) =>
+    `${new Date(time).toISOString().slice(0, 19).replace('T', ' ')} UTC`;
 
   const range = { range: 'custom' as const, from: NOW - 12_000, to: NOW };
 </script>
@@ -222,6 +224,29 @@
     </State>
     <State align="fill" label="Very long line, wrapped">
       <LogViewer lines={packed} toolbar={false} following={false} height="14rem" />
+    </State>
+    <State align="fill" label="Very long line, not wrapped">
+      <LogViewer lines={packed} wrap={false} following={false} height="10rem" />
+    </State>
+    <State align="fill" label="Milliseconds, a caption and exports">
+      <LogViewer
+        lines={few}
+        precise
+        caption="Searching stored logs"
+        onexport={() => {}}
+        height="12rem"
+      />
+    </State>
+    <State align="fill" label="Times in UTC">
+      <LogViewer lines={few} formatTime={utc} expandable={false} height="12rem" />
+    </State>
+    <State align="fill" label="No frame">
+      <LogViewer lines={few} framed={false} height="12rem" />
+    </State>
+    <State align="fill" label="Paused">
+      <LogViewer lines={few} height="12rem">
+        {#snippet notice()}Paused <Button size="sm" variant="ghost">Resume</Button>{/snippet}
+      </LogViewer>
     </State>
     <State align="fill" label="Other alphabets, and a line without a level">
       <LogViewer lines={wide} height="12rem" />
@@ -267,6 +292,17 @@
     <State align="fill" label="Empty"><LogViewer lines={[]} height="14rem" /></State>
     <State align="fill" label="Loading">
       <LogViewer lines={[]} loading toolbar={false} height="8rem" />
+    </State>
+    <State align="fill" label="Loading earlier lines">
+      <LogViewer lines={few} toolbar={false} loadingEarlier following={false} height="10rem" />
+    </State>
+    <State align="fill" label="Failed to load">
+      <LogViewer
+        lines={[]}
+        error="The log store did not answer."
+        onretry={() => {}}
+        height="14rem"
+      />
     </State>
   </StateGrid>
 

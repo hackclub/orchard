@@ -6,7 +6,7 @@
   import type { LogHost } from './log-host.svelte';
   import LogActionButton from './LogActionButton.svelte';
   import LogField from './LogField.svelte';
-  import LogFilterChips from './LogFilterChips.svelte';
+  import LogFilterChips, { chipCount } from './LogFilterChips.svelte';
   import LogFilterMenu from './LogFilterMenu.svelte';
   import LogMoreMenu from './LogMoreMenu.svelte';
   import type { LogAction } from './types';
@@ -33,10 +33,13 @@
   } = $props();
 
   const TIGHT = 440;
+  const FIELD = 200;
+  const CHIP = 96;
 
   let width = $state(0);
   let leadWidth = $state(0);
   let toolsWidth = $state(0);
+  let fieldWidth = $state(0);
   let ready = $state(false);
 
   $effect(() => {
@@ -55,14 +58,16 @@
     })
   );
   const caption = $derived(panel?.caption);
+  const tight = $derived(width > 0 && width < TIGHT);
+  const inside = $derived(
+    !tight && (!fieldWidth || !panel || fieldWidth >= FIELD + chipCount(panel.filters) * CHIP)
+  );
 </script>
 
 <div
   class="bar toolbar"
   class:bar--over={over}
   class:bar--tools={tools}
-  class:bar--scrolled={host.scrolled}
-  data-material={over ? 'regular' : undefined}
   bind:offsetHeight={host.bar}
   bind:clientWidth={width}
 >
@@ -74,8 +79,9 @@
     {/if}
     {#if panel}
       <div class="search">
-        <LogField {panel} tight={width > 0 && width < TIGHT} />
-        <LogFilterMenu {panel} />
+        <LogField {panel} {tight} chips={inside} bind:width={fieldWidth}
+          ><LogFilterMenu {panel} /></LogField
+        >
         {#if caption}<span class="caption caption--beside" {@attach tip(() => caption)}
             >{caption}</span
           >{/if}
@@ -95,12 +101,13 @@
       {/if}
     </div>
   </div>
-  {#if panel}<LogFilterChips {panel} />{/if}
+  {#if panel && !inside}<LogFilterChips {panel} />{/if}
   {#if caption}<p class="caption caption--under">{caption}</p>{/if}
 </div>
 
 <style>
   .bar {
+    position: relative;
     flex-shrink: 0;
     box-sizing: border-box;
     min-width: 0;
@@ -111,42 +118,19 @@
     padding-bottom: var(--space-2);
   }
   .bar--over {
-    position: absolute;
-    inset: 0 0 auto;
     z-index: 2;
-    border-width: 0;
-    border-radius: var(--log-r) var(--log-r) 0 0;
-    corner-shape: var(--corner);
     --radius-control-sm: clamp(
       var(--radius-floor),
       var(--radius-card) - var(--log-inset),
       var(--radius-control)
     );
-    --text-default: var(--material-text);
-    --text-muted: var(--material-text-muted);
-    --console-dim: var(--material-text-muted);
-  }
-  .bar--over::after {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    height: 1px;
-    background: var(--console-edge);
-    content: '';
-    opacity: 0;
-    transition: opacity var(--fade-color) var(--curve-out);
-    pointer-events: none;
-  }
-  .bar--scrolled::after {
-    opacity: 1;
   }
   .row {
     display: flex;
     align-items: center;
     gap: var(--space-2);
     min-width: 0;
-    min-height: var(--control-sm);
+    min-height: var(--control-md);
   }
   .lead {
     display: flex;
@@ -166,7 +150,7 @@
     display: flex;
     flex: 1 1 0;
     align-items: center;
-    gap: var(--space-1);
+    gap: var(--space-2);
     min-width: 0;
   }
   .tools,
@@ -194,16 +178,16 @@
   .caption {
     min-width: 0;
     margin: 0;
-    padding-left: var(--space-2);
     overflow-x: clip;
-    color: var(--text-muted);
-    font-size: var(--text-caption);
-    line-height: var(--lh-caption);
+    color: var(--text-faint);
+    font-size: var(--text-footnote);
+    line-height: var(--lh-footnote);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
   .caption--under {
     padding-top: var(--space-2);
+    padding-left: var(--space-3);
   }
   .caption--beside {
     display: none;

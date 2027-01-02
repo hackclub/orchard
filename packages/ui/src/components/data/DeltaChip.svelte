@@ -42,7 +42,7 @@
       previous === null ? null : label ? `${format(previous)}, ${label}` : format(previous)
     )}
   >
-    <Icon icon={Mark} text={size === 'sm' ? 'micro' : 'footnote'} />
+    <Icon icon={Mark} text={size === 'sm' ? 'micro' : 'caption'} />
     <span aria-hidden="true" {@attach swap(() => text)}>{text}</span>
     <span class="spoken">{spoken}</span>
   </span>
@@ -50,38 +50,46 @@
 
 <style>
   .delta {
-    --tone: var(--text-muted);
     position: relative;
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;
-    gap: 0.125rem;
+    gap: var(--gap-hint);
     height: 1.25rem;
-    padding: 0 0.375rem 0 0.25rem;
-    border-radius: var(--radius-mark);
-    corner-shape: var(--corner-capsule);
-    background: color-mix(in oklab, var(--tone) 12%, transparent);
-    color: var(--tone);
-    font-size: var(--text-footnote);
+    padding: 0 var(--gap-control-sm);
+    border-radius: calc(var(--radius-row) * var(--corner-scale));
+    corner-shape: var(--corner);
+    background: var(--bg-active);
+    color: var(--text-muted);
+    font-size: var(--text-caption);
     font-variant-numeric: tabular-nums;
     font-weight: var(--weight-medium);
-    line-height: var(--lh-callout);
+    line-height: 1;
     white-space: nowrap;
-    transition: color var(--fade-color) var(--curve-out);
+    transition:
+      background-color var(--fade-color) var(--curve-out),
+      color var(--fade-color) var(--curve-out);
     --rond: var(--rond-data);
+  }
+  .delta--success {
+    background: var(--green-3);
+    color: var(--green-9);
+  }
+  .delta--error {
+    background: var(--red-3);
+    color: var(--red-9);
   }
   .delta--sm {
     height: 1rem;
     padding: 0;
     background: none;
-    font-size: var(--text-caption);
     line-height: var(--lh-caption);
   }
-  .delta--success {
-    --tone: var(--status-success);
+  .delta--sm.delta--success {
+    color: var(--status-success);
   }
-  .delta--error {
-    --tone: var(--status-error);
+  .delta--sm.delta--error {
+    color: var(--status-error);
   }
   .spoken {
     position: absolute;
