@@ -335,6 +335,13 @@ const narrow: { what: string; check: Check; bad: string; good: string; run: Run 
     run: still
   },
   {
+    what: 'a focus ring beside the edge of its card',
+    check: 'double-edge',
+    bad: '<style>button { border: none } button:focus-visible { outline: 2px solid #06c; box-shadow: 0 0 0 1px #c33 }</style><div style="width:200px; padding:4px; box-shadow:0 0 0 1px var(--border-default)"><button>Press it</button></div>',
+    good: '<style>button { border: none } button:focus-visible { outline: 2px solid #06c }</style><div style="width:200px; padding:4px; box-shadow:0 0 0 1px var(--border-default)"><button>Press it</button></div>',
+    run: (page) => presses(page, where(page), [])
+  },
+  {
     what: 'a card stretched by its neighbour',
     check: 'dead-space',
     bad: '<div style="display:grid; grid-template-columns:300px 300px; gap:16px"><div class="card" style="height:300px">Short</div><div class="card" style="height:80px; align-self:start">Short</div></div>',
