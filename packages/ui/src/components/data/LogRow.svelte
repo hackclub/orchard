@@ -139,6 +139,8 @@
     background: color-mix(in oklab, var(--accent) 10%, transparent);
   }
   @media (hover: hover) and (pointer: fine) {
+    .line.line--selected:hover,
+    .line.line--selected[data-level]:hover,
     .line.line--current.line--selected:hover {
       background: color-mix(in oklab, var(--accent) 10%, transparent);
     }

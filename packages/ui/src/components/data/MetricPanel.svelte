@@ -150,7 +150,6 @@
     { value: 'data', label: 'Table', icon: Table2 }
   ];
   const SPLIT_MOST = 5;
-  const ROOM = { head: 20, row: 24 };
   const SPARKS = 48;
 
   let emphasis = $state<string | null>(null);
@@ -694,13 +693,9 @@
         <div in:swapIn out:swapOut>{@render list(`${title} by series`)}</div>
       {/if}
       {#if table && !series.length && seriesCount && status !== 'error' && mode !== 'top' && mode !== 'data'}
-        <div
-          class="waiting"
-          style:height="{ROOM.head + seriesCount * ROOM.row}px"
-          aria-hidden="true"
-        >
+        <div class="waiting" style:--rows={seriesCount} aria-hidden="true">
           {#each { length: seriesCount } as _, row (row)}
-            <span class="waiting-row" style:height="{ROOM.row}px"
+            <span class="waiting-row"
               ><Skeleton
                 width="{36 + ((row * 17) % 28)}%"
                 height="0.75rem"
@@ -853,12 +848,22 @@
     overscroll-behavior: contain;
   }
   .waiting {
+    --room-head: 1.25rem;
+    --room-row: 1.5rem;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
+    height: calc(var(--room-head) + var(--rows) * var(--room-row));
+  }
+  @media (pointer: coarse) {
+    .waiting {
+      --room-head: 2.75rem;
+      --room-row: 2.75rem;
+    }
   }
   .waiting-row {
     display: flex;
+    height: var(--room-row);
     align-items: center;
     justify-content: space-between;
   }
@@ -866,8 +871,8 @@
     display: grid;
     flex-shrink: 0;
     place-items: center;
-    width: 1.25rem;
-    height: 1.25rem;
+    width: 1.75rem;
+    height: 1.75rem;
     padding: 0;
     border: 0;
     border-radius: 50%;
@@ -895,7 +900,7 @@
     .info {
       width: 2.75rem;
       height: 2.75rem;
-      margin: -0.75rem -0.5rem;
+      margin: -0.5rem;
     }
   }
   .about {
