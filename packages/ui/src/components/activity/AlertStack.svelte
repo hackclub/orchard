@@ -275,7 +275,7 @@
     border-radius: calc(var(--radius-strip) * var(--corner-scale));
     corner-shape: var(--corner);
     background: linear-gradient(var(--tint), var(--tint)), var(--bg-surface);
-    box-shadow: 0 1px 2px color-mix(in oklab, var(--neutral-10) 6%, transparent);
+    box-shadow: 0 1px 2px color-mix(in oklab, var(--scrim) 15%, transparent);
     transform-origin: 50% 0;
     touch-action: pan-y;
     transition:
@@ -308,7 +308,7 @@
   }
   .note--back {
     background: linear-gradient(var(--tint), var(--tint)), var(--bg-sunken);
-    box-shadow: 0 1px 2px color-mix(in oklab, var(--neutral-10) 8%, transparent);
+    box-shadow: 0 1px 2px color-mix(in oklab, var(--scrim) 20%, transparent);
   }
   .note--gone {
     opacity: 0;

@@ -164,7 +164,7 @@
   .shade {
     display: grid;
     filter: drop-shadow(
-      0 var(--space-1) var(--space-1) color-mix(in oklab, var(--neutral-10) 22%, transparent)
+      0 var(--space-1) var(--space-1) color-mix(in oklab, var(--scrim) 55%, transparent)
     );
   }
   .shown {

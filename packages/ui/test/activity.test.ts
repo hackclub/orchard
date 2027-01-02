@@ -268,13 +268,11 @@ describe("main's look for the feed and the notifier", () => {
 
   it('gives an alert one small shadow and tints its count by tone', () => {
     const note = rule('AlertStack', '.note');
-    expect(note['box-shadow']).toBe(
-      '0 1px 2px color-mix(in oklab, var(--neutral-10) 6%, transparent)'
-    );
+    expect(note['box-shadow']).toBe('0 1px 2px color-mix(in oklab, var(--scrim) 15%, transparent)');
     expect(note['padding']).toBe('0 var(--space-2) 0 var(--inset-strip)');
     expect(note['gap']).toBe('var(--gap-row)');
     expect(rule('AlertStack', '.note--back')['box-shadow']).toBe(
-      '0 1px 2px color-mix(in oklab, var(--neutral-10) 8%, transparent)'
+      '0 1px 2px color-mix(in oklab, var(--scrim) 20%, transparent)'
     );
     expect(rule('AlertStack', '.alerts--open .note')['box-shadow']).toBe('var(--shadow-floating)');
     expect(rule('AlertStack', '.alerts--many')['margin-bottom']).toBe('var(--gap-control-sm)');
@@ -300,7 +298,7 @@ describe("main's look for the feed and the notifier", () => {
     expect(rule('FeatureHero', '.dot')['height']).toBe('0.4375rem');
     expect(rule('FeatureHero', '.dots')['gap']).toBe('var(--gap-label)');
     expect(rule('FeatureHero', '.poster-tile')['box-shadow']).toBe(
-      '0 1px 2px color-mix(in oklab, var(--neutral-10) 6%, transparent), 0 18px 40px -18px color-mix(in oklab, var(--neutral-10) 28%, transparent)'
+      '0 1px 2px color-mix(in oklab, var(--scrim) 15%, transparent), 0 18px 40px -18px color-mix(in oklab, var(--scrim) 70%, transparent)'
     );
   });
 

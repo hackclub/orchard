@@ -287,7 +287,7 @@ describe("main's look", () => {
       '0 1px 2px color-mix(in oklab, black 14%, transparent), 0 3px 8px color-mix(in oklab, black 10%, transparent)'
     );
     expect(decls('Slider', '.groove')['box-shadow']).toBe(
-      'inset 0 0.5px 1px color-mix(in oklab, var(--neutral-10) 10%, transparent)'
+      'inset 0 0.5px 1px color-mix(in oklab, var(--scrim) 25%, transparent)'
     );
     expect(decls('Slider', '.slider--disabled .hit').opacity).toBe('0.45');
     for (const name of ['Stepper', 'Slider', 'AmountSlider', 'ParamField'])

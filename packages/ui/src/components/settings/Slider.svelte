@@ -246,7 +246,7 @@
     margin-top: -0.125rem;
     border-radius: var(--radius-pill);
     background: var(--bg-active);
-    box-shadow: inset 0 0.5px 1px color-mix(in oklab, var(--neutral-10) 10%, transparent);
+    box-shadow: inset 0 0.5px 1px color-mix(in oklab, var(--scrim) 25%, transparent);
     overflow: hidden;
   }
   .travel {

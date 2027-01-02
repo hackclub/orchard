@@ -27,7 +27,7 @@
     display: block;
     width: 2px;
     height: var(--space-4);
-    margin-left: calc(var(--space-4) + 9px);
+    margin-left: calc(var(--space-4) + var(--space-2) + var(--space-1) / 4);
     background: linear-gradient(var(--border-default) 50%, transparent 0) 0 0 / 100% var(--space-2);
   }
   .tag {

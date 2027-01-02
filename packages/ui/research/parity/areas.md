@@ -60,7 +60,7 @@ Main is Orchard's look on `origin/main`; for a library component that is its por
 - ScheduleBadge: no tinted 1px border, keep 2; a capsule, keep 1
 - RunHistoryStrip: bars have squircle corners, keep 1
 - RunHistoryStrip: a linked bar's target with a mouse is 10px wide and 24px tall, tiling edge to edge, so main's 6px bars and 4px gap stay and all 10 runs show; on a touch screen linked bars sit 44px apart, fix: each bar is a target of 24px tall with a mouse and 44px with a finger
-- RunHistoryStrip: on a touch screen a linked strip shows 5 runs when its container is under 60rem and 3 under 44rem, and an unlinked strip shows 3 when its container is under 28rem, keep 9
+- RunHistoryStrip: on a touch screen a linked strip shows 5 runs when its container is under 60rem and 3 under 44rem, and an unlinked strip shows 3 when its container is under 28rem, keep 9; the older runs are left out there, not scrolled to, because ten 44px targets are 434px wide, wider than a phone's card, and a sideways scroll inside a card that is itself a link is easy to trigger by mistake
 - RunHistoryStrip: a muted bar is `--border-strong` and an empty slot `--fill-medium`, keep 8: main's colors can't be seen in dark
 - StepRing: no 1px outline, and a pending step is a filled disc, keep 2
 - StepDots: a pending dot is filled where main's was outlined, keep 2
@@ -100,6 +100,7 @@ Main is Orchard's look on `origin/main`; for a library component that is its por
 - ActivityMark: squircle tiles, keep 1
 - ActivityMark: the 36px mark's corner is 22.5% of its side (8px) where main's was 6px, keep 1
 - ActivityMeter, Notifier, LoadingBar: the ring and bar are the shared progress track, which the progress task restores
+- AlertStack, FeatureHero, Dock, Slider, AmountSlider: shadows are mixed from `--scrim`, which stays black in dark, where main mixed them from ink (`--neutral-10`), which turned them into a light glow in dark, keep 8
 - AlertStack: no 0.5px tinted line round each alert, keep 2
 - AlertStack: the count uses the vivid status colors, keep 3
 - AvatarStack: the "+N" count has 8px of padding each side, so "+4" is wider than main's 24px circle and a long count grows, kept fix for content touching a rounded edge

@@ -182,8 +182,8 @@
     border-radius: calc(var(--col) * 0.618 * 0.225 * var(--corner-scale));
     corner-shape: var(--corner);
     box-shadow:
-      0 1px 2px color-mix(in oklab, var(--neutral-10) 6%, transparent),
-      0 18px 40px -18px color-mix(in oklab, var(--neutral-10) 28%, transparent);
+      0 1px 2px color-mix(in oklab, var(--scrim) 15%, transparent),
+      0 18px 40px -18px color-mix(in oklab, var(--scrim) 70%, transparent);
   }
   .poster-letter {
     font-size: calc(var(--col) * 0.25);

@@ -492,16 +492,16 @@
     height: 1.125rem;
     border-radius: 50%;
     background: var(--bg-raised);
-    box-shadow: 0 1px 3px color-mix(in oklab, var(--neutral-10) 22%, transparent);
+    box-shadow: 0 1px 3px color-mix(in oklab, var(--scrim) 55%, transparent);
     transform: translate(-50%, -50%);
     transition: scale calc(var(--spring-lift-duration) * var(--motion-move)) var(--spring-lift);
     pointer-events: none;
   }
   .thumb--default {
-    box-shadow: 0 1px 2px color-mix(in oklab, var(--neutral-10) 14%, transparent);
+    box-shadow: 0 1px 2px color-mix(in oklab, var(--scrim) 35%, transparent);
   }
   .thumb--over {
-    box-shadow: 0 1px 3px color-mix(in oklab, var(--neutral-10) 22%, transparent);
+    box-shadow: 0 1px 3px color-mix(in oklab, var(--scrim) 55%, transparent);
   }
   .track--dragging .thumb {
     scale: calc(1 + 0.12 * var(--motion-move));
@@ -521,7 +521,7 @@
   .track:has(.range:focus-visible) .thumb {
     box-shadow:
       0 0 0 var(--focus-ring-width) var(--focus-ring-color),
-      0 1px 3px color-mix(in oklab, var(--neutral-10) 22%, transparent);
+      0 1px 3px color-mix(in oklab, var(--scrim) 55%, transparent);
   }
   .marks {
     position: relative;

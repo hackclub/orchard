@@ -102,7 +102,7 @@
     display: block;
     width: 2px;
     height: var(--wire);
-    margin-left: calc(var(--space-4) + 10px);
+    margin-left: calc(var(--space-4) + var(--space-2) + var(--space-1) / 2);
     overflow: clip;
     background: linear-gradient(var(--border-default) 50%, transparent 0) 0 0 / 100% var(--space-2);
   }
