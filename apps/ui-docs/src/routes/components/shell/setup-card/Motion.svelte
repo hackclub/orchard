@@ -9,7 +9,7 @@
 </script>
 
 <Stage width={480} height={252}
-  ><div class="grid justify-items-center p-8">
+  ><div class="grid grid-cols-[minmax(0,1fr)] justify-items-center p-8">
     {#key index}
       <SetupCard total={3} {index}
         ><div class="grid gap-4">
