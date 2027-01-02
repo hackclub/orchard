@@ -1,4 +1,5 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page, type Request, type Route } from '@playwright/test';
 import type { Scheme, Storage } from './preferences';
@@ -12,6 +13,10 @@ export const ORIGIN = 'http://look.localhost';
 export const WIDTHS = [1440, 390];
 const LIMITS = { threshold: 0.02, maxDiffPixels: 80 };
 const PIXELS = fileURLToPath(new URL('pixels.json', import.meta.url));
+const REPORT = 'parity-report.md';
+const REPORTS = ['parity', '../../../../packages/ui/research'].map((folder) =>
+	fileURLToPath(new URL(folder, import.meta.url))
+);
 const NOW = new Date(Date.UTC(2026, 11, 1, 12));
 const TALLEST = 6000;
 const STILL = 500;
@@ -219,6 +224,15 @@ async function layerDialogs(page: Page) {
 export function pixelsCompared(file = PIXELS) {
 	if (!existsSync(file)) return true;
 	return JSON.parse(readFileSync(file, 'utf8')).compare !== false;
+}
+
+export function pauseOverdue(file = PIXELS, folders = REPORTS) {
+	if (pixelsCompared(file)) return false;
+	return folders.some(
+		(folder) =>
+			existsSync(folder) &&
+			readdirSync(folder, { recursive: true }).some((one) => basename(String(one)) === REPORT)
+	);
 }
 
 type Picture = { compare?: boolean; soft?: boolean; timeout?: number };
