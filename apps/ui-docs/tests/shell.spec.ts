@@ -1397,7 +1397,7 @@ test(
   async ({ warmPage: page }) => {
     await gotoDocs(page, '/components/shell/product-header');
     const poster = specimenHeader(page, 'No picture').locator('.poster-img');
-    const grounds = await poster.evaluate((el) => {
+    const grounds = await page.locator('main').evaluate((main) => {
       const pen = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
       const paint = (color: string) => {
         pen.clearRect(0, 0, 1, 1);
@@ -1405,16 +1405,30 @@ test(
         pen.fillRect(0, 0, 1, 1);
         return [...pen.getImageData(0, 0, 1, 1).data];
       };
-      let under: Element | null = el.parentElement;
-      while (under && paint(getComputedStyle(under).backgroundColor)[3] === 0)
-        under = under.parentElement;
-      return {
-        poster: paint(getComputedStyle(el).backgroundColor),
-        page: paint(getComputedStyle(under ?? document.body).backgroundColor)
-      };
+      return [...main.querySelectorAll('.poster-img')]
+        .filter((el) => el.localName !== 'img' && !el.querySelector('img'))
+        .map((el) => {
+          let under: Element | null = el.parentElement;
+          while (under && paint(getComputedStyle(under).backgroundColor)[3] === 0)
+            under = under.parentElement;
+          return {
+            poster: paint(getComputedStyle(el).backgroundColor),
+            under: paint(getComputedStyle(under ?? document.body).backgroundColor)
+          };
+        });
     });
-    expect(grounds.poster[3]).toBe(255);
-    expect(grounds.poster.slice(0, 3)).not.toEqual(grounds.page.slice(0, 3));
+    expect(grounds.length).toBeGreaterThanOrEqual(3);
+    expect(new Set(grounds.map((one) => one.under.join())).size).toBeGreaterThan(1);
+    const dark = test.info().project.name.includes('dark');
+    for (const one of grounds) {
+      expect(one.poster[3]).toBe(255);
+      if (dark) expect(one.poster.slice(0, 3)).not.toEqual(one.under.slice(0, 3));
+    }
+    expect(grounds[0].poster.slice(0, 3)).not.toEqual(grounds[0].under.slice(0, 3));
+    for (const tile of await page.locator('main .product--poster .poster-img').all())
+      expect(await lookHeader(tile, 'box-shadow')).toEqual([
+        await tokenShadowHeader(page, '--shadow-glass')
+      ]);
     expect(await lookHeader(poster, 'box-shadow')).toEqual([
       await tokenShadowHeader(page, '--shadow-glass')
     ]);
@@ -1427,7 +1441,8 @@ test('see all ends on the edge of a shelf with nothing to page', async ({ warmPa
   await shelf.hover();
   const link = shelf.getByRole('link', { name: 'See all' });
   const [edge, end] = await Promise.all([shelf.boundingBox(), link.boundingBox()]);
-  expect(await shelf.locator('.pager').evaluate((el) => getComputedStyle(el).display)).toBe('none');
+  await expect(shelf.locator('.pager')).toBeHidden();
+  expect((await shelf.locator('.pager').boundingBox())?.width ?? 0).toBe(0);
   expect(Math.abs(edge!.x + edge!.width - (end!.x + end!.width))).toBeLessThanOrEqual(1);
   const paged = specimenProject(page, 'Several pages').locator('.shelf');
   await paged.hover();
@@ -1478,3 +1493,35 @@ test(
     }
   }
 );
+
+test('a loading setup checklist has a placeholder for every part of its three rows', async ({
+  warmPage: page
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await gotoDocs(page, '/components/shell/setup-checklist');
+  const loading = page.locator('main figure', { hasText: 'Loading' }).first();
+  await loading.scrollIntoViewIfNeeded();
+  const bones = loading.locator('[data-bone]');
+  await expect(bones).toHaveCount(10);
+  for (const bone of await bones.all()) {
+    await expect(bone).toBeVisible();
+    await expect(bone).toHaveCSS('opacity', '1');
+  }
+  const rows = await bones.evaluateAll((all) => {
+    const tops = all.map((bone) => bone.getBoundingClientRect());
+    const card = all[0].closest('[data-shape]')!.getBoundingClientRect();
+    return {
+      inside: tops.every(
+        (box) =>
+          box.width >= 8 && box.height >= 4 && box.top >= card.top && box.bottom <= card.bottom
+      ),
+      parts: [1, 4, 7].map((from) => {
+        const [dot, title, subtitle] = tops.slice(from, from + 3);
+        return (
+          dot.right <= title.left && subtitle.top >= title.bottom && subtitle.width > dot.width
+        );
+      })
+    };
+  });
+  expect(rows).toEqual({ inside: true, parts: [true, true, true] });
+});

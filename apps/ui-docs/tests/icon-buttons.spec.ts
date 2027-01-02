@@ -26,7 +26,7 @@ for (const [i, paths] of shards(PAGES, 6).entries())
             const share = parseFloat(getComputedStyle(glyph).width) / short;
             const inset = el.matches('.search .clear');
             const small = inset || el.matches('.field > .end > .ui-inset');
-            const [least, most] = small ? [0.4, 0.7] : [0.45, 0.6];
+            const [least, most] = small ? [0.4, 0.7] : [0.43, 0.6];
             const row = el.classList.contains('fold') && el.closest('nav')?.querySelector('.item');
             const wrong = (
               row

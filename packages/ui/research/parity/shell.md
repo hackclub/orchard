@@ -33,7 +33,7 @@ Weights are tokens, so a raw 600 or 700 on main is `--weight-semibold` (650) her
 - ResourceHeader: without an icon the 24px left and 20px bottom inset sits on the inner block (main on the surface; same positions), fix: the alignment sweep wants even padding on a surface
 - ProductHeader: poster radius (main 22.37%, 28.6px; now `--radius-widget` × `--corner-scale`, 31.6px, and 22px on a phone), keep 1
 - ProductHeader: poster shadow (main a 0.5px `--rule` ring over two drop shadows, now `--shadow-glass` with no ring), keep 2
-- ProductHeader: the poster has a `--bg-surface` ground (main none), fix: without the ring a poster with no picture has no edge in dark
+- ProductHeader: the poster has a `--bg-raised` ground (main none), fix: without the ring a poster with no picture has no edge in dark, on the page or on a card
 - ProductHeader: title tracking (main -0.011em, now `--track-title` -0.012em), fix: no token carries main's one-off value
 - ProductHeader hero: avatar has no 0.5px `--border-strong` ring, keep 2
 - ProductHeader hero: name tracking (main -0.018em, now `--track-title`), fix: no token carries main's one-off value
@@ -80,6 +80,7 @@ Weights are tokens, so a raw 600 or 700 on main is `--weight-semibold` (650) her
 - ProjectSpotlight: focus ring (main a 3px shadow, now an outline on keyboard focus), keep 2
 - ProjectSpotlight: narrow layouts by container query (none on main), keep 9
 - Shelf: pager and See all are library buttons (main its own 28px circles and a pill link), fix: one button component, as the library's rules ask
+- Shelf: the pager takes no room when nothing pages, and a shelf with columns works that out from its layout before any script runs (main adds the pager after measuring, so See all moves), fix: nothing shifts while the page loads. At rest with something to page, the hidden pager keeps its room after See all, as on main
 - Shelf: a pager button that turns off while focused hands focus to the other one (main loses it), fix: keyboard focus is never lost
 - Shelf: no card hairline (main 0.5px) and the focus ring is an outline (main a shadow), keep 2
 - Shelf: hover grows from the centre (main from 50% 60%), fix: the library's shared lift grows from the centre
@@ -115,3 +116,5 @@ Weights are tokens, so a raw 600 or 700 on main is `--weight-semibold` (650) her
 - `apps/ui-docs/tests/bars.spec.ts`, three top bar tests: they pinned the redesign's floating round bar with 32px circles. They now expect main's square strip from edge to edge, stuck to the top, with 44px buttons and a 20px avatar.
 - `apps/frontend/tests/look/acceptance.spec.ts`, "top bar at 390" material tests: the page is scrolled first, because main's bar has no ground until then.
 - `apps/ui-docs/tests/shell.spec.ts`, "project spotlight sets the name in main display type": tracking is the type token's, not main's one-off number.
+- `apps/ui-docs/tests/icon-buttons.spec.ts`, "every icon button is a circle around a glyph half its size": the smallest glyph share goes from 45% to 43%, because main's top bar buttons are 44px around a 19px glyph.
+- `apps/frontend/tests/look/spacing.spec.ts`, "the space around the phone top bar lets touches through": it pinned the redesign's floating bar with a gap on three sides. Main's bar runs from edge to edge at the top, so it now expects the slot to be exactly the bar's size and touches just under it to reach the page.

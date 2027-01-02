@@ -58,7 +58,7 @@
     height: 100%;
     border-radius: calc(var(--radius-widget) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--bg-surface);
+    background: var(--bg-raised);
     box-shadow: var(--shadow-glass);
   }
   .letter {

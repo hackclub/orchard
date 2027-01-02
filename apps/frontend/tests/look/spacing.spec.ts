@@ -594,12 +594,18 @@ test('the space around the phone top bar lets touches through', async ({ page })
 		};
 		return {
 			around: [
-				hit((outer.left + inner.left) / 2, middle),
-				hit((outer.right + inner.right) / 2, middle),
-				hit(outer.width / 2, (outer.top + inner.top) / 2)
+				hit(outer.left + 1, outer.bottom + 2),
+				hit(outer.right - 1, outer.bottom + 2),
+				hit(outer.width / 2, outer.bottom + 2)
 			],
-			bar: hit(outer.width / 2, middle)
+			bar: hit(outer.width / 2, middle),
+			spare: [
+				Math.round(inner.left - outer.left),
+				Math.round(outer.right - inner.right),
+				Math.round(inner.top - outer.top),
+				Math.round(outer.bottom - inner.bottom)
+			]
 		};
 	});
-	expect(hits).toEqual({ around: ['page', 'page', 'page'], bar: 'bar' });
+	expect(hits).toEqual({ around: ['page', 'page', 'page'], bar: 'bar', spare: [0, 0, 0, 0] });
 });

@@ -63,6 +63,7 @@
   let scroller = $state<HTMLElement>();
   let track = $state<HTMLElement>();
   let pager = $state<HTMLElement>();
+  let measured = $state(false);
   let canPrev = $state(false);
   let canNext = $state(false);
   let hovered = false;
@@ -73,6 +74,7 @@
     if (!el) return;
     const max = el.scrollWidth - el.clientWidth;
     const held = pager?.contains(document.activeElement) ? document.activeElement : null;
+    measured = true;
     canPrev = el.scrollLeft > 2;
     canNext = el.scrollLeft < max - 2;
     if (held) tick().then(() => keepFocus(held));
@@ -142,6 +144,7 @@
   class:shelf--auto={autoScroll}
   class:shelf--compact={compact}
   style:--cols={columns}
+  style:--n={items.length}
   aria-label={title}
   onmouseenter={() => (hovered = true)}
   onmouseleave={() => (hovered = false)}
@@ -156,7 +159,12 @@
         >
       {/if}
       {#if !autoScroll}
-        <span class="pager" class:pager--idle={!canPrev && !canNext} bind:this={pager}>
+        <span
+          class="pager"
+          data-allow-clip
+          class:pager--idle={measured && !canPrev && !canNext}
+          bind:this={pager}
+        >
           <Button
             variant="ghost"
             size="sm"
@@ -279,8 +287,29 @@
       opacity: 1;
     }
   }
-  .shelf .pager--idle {
+  .pager:not(:has(:enabled)) {
+    visibility: hidden;
+  }
+  .shelf:not(.shelf--grid) .pager--idle {
     display: none;
+  }
+  .shelf--grid {
+    container-type: inline-size;
+  }
+  .shelf--grid .pager {
+    --slot-min: 10rem;
+    --slot: max(var(--slot-min), (100cqi - (var(--cols) - 1) * var(--gap-card)) / var(--cols));
+    --over: calc(
+      (var(--n) * var(--slot) + (var(--n) - 1) * var(--gap-card) - 100cqi - var(--space-1) / 2) *
+        9999
+    );
+    max-width: clamp(0rem, var(--over), 10rem);
+    margin-inline-start: clamp(var(--gap-related) * -1, var(--over), 0rem);
+    overflow: clip;
+    overflow-clip-margin: var(--space-2);
+  }
+  .shelf--compact.shelf--grid .pager {
+    --slot-min: 15rem;
   }
   .scroller {
     --fade-start: 0rem;
