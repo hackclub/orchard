@@ -1050,7 +1050,7 @@ test('a panel description is an info icon with a tooltip, not a line under the t
   await expect(panel.locator('.desc')).toHaveCount(0);
   const info = panel.getByRole('button', { name: 'Limit is 512 MB' });
   await expect(info).toBeVisible();
-  expect(await look(info, ['width', 'height'])).toEqual({ width: '20px', height: '20px' });
+  expect(await look(info, ['width', 'height'])).toEqual({ width: '28px', height: '28px' });
   expect(await info.locator('svg').evaluate((el) => el.getBoundingClientRect().width)).toBe(14);
   const [icon, title, plot] = await panel.evaluate((el) => {
     const range = document.createRange();
@@ -1230,5 +1230,45 @@ test('the reconnecting chip covers no axis or limit label', bothWidths, async ({
       });
     });
     expect(covered, path).toEqual([]);
+  }
+});
+
+test('a waiting panel holds the height its series table takes, with a mouse and on touch', async ({
+  browser,
+  baseURL
+}) => {
+  for (const touch of [false, true]) {
+    const context = await browser.newContext({
+      baseURL,
+      viewport: touch ? { width: 390, height: 844 } : { width: 1440, height: 900 },
+      hasTouch: touch,
+      isMobile: touch
+    });
+    const page = await context.newPage();
+    await gotoDocs(page, '/components/metrics/metric-panel');
+    await expect(page.locator('.panel .waiting').first()).toBeAttached();
+    const sizes = await page.evaluate(() => {
+      const waiting = [...document.querySelectorAll<HTMLElement>('.panel .waiting')].map((el) => ({
+        rows: el.querySelectorAll('.waiting-row').length,
+        tall: el.getBoundingClientRect().height
+      }));
+      const loaded = [...document.querySelectorAll<HTMLElement>('.panel .series')]
+        .filter((el) => !el.querySelector('.finding--under') && !el.querySelector('input'))
+        .map((el) => ({
+          rows: el.querySelectorAll('tbody tr').length,
+          tall: el.getBoundingClientRect().height
+        }));
+      return waiting.map((wait) => ({
+        wait: wait.tall,
+        table: loaded.find((table) => table.rows === wait.rows)?.tall ?? null
+      }));
+    });
+    expect(sizes.length, String(touch)).toBeGreaterThan(0);
+    for (const { wait, table } of sizes) {
+      expect(table, String(touch)).not.toBeNull();
+      expect(Math.abs(wait - table!), String(touch)).toBeLessThanOrEqual(1);
+    }
+    if (touch) expect(sizes[0].wait).toBeGreaterThanOrEqual(3 * 44);
+    await context.close();
   }
 });
