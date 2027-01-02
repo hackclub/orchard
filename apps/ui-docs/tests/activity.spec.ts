@@ -582,21 +582,19 @@ test('corners inside an alert follow its own', async ({ page }) => {
         padding: parseFloat(getComputedStyle(note).paddingRight),
         counts: radius(counts),
         actions: [...box.querySelectorAll('.acts .button')].map(radius),
-        dismiss: [...box.querySelectorAll('.end .button')].map(
-          (el) => getComputedStyle(el).borderTopLeftRadius
-        )
+        dismiss: [...box.querySelectorAll('.end .button')].map(radius)
       };
     });
   const corners = await read();
   expect(corners.gap).toBeCloseTo(corners.padding, 0);
   expect(corners.actions).toHaveLength(4);
   expect(corners.dismiss).toHaveLength(2);
-  expect(corners.dismiss).toEqual(['50%', '50%']);
+  for (const corner of corners.dismiss) expect(corner).toBeCloseTo(8, 1);
   for (const inner of [corners.counts, ...corners.actions])
     expect(inner).toBeCloseTo(Math.max(6, corners.outer - corners.padding), 1);
   await stack.evaluate((el) => el.style.setProperty('--radius-strip', '10px'));
   const small = await read();
-  expect(small.dismiss).toEqual(['50%', '50%']);
+  for (const corner of small.dismiss) expect(corner).toBeCloseTo(8, 1);
   for (const inner of [small.counts, ...small.actions]) expect(inner).toBeCloseTo(6, 1);
 });
 

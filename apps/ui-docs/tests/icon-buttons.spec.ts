@@ -40,7 +40,8 @@ for (const [i, paths] of shards(PAGES, 6).entries())
               library && !capsule && !squircle && `radius ${radius} ${cornerShape}`,
               library && capsule && !circle && `capsule radius ${radius} ${cornerShape}`,
               !library && !circle && `no known shape, radius ${radius} ${cornerShape}`,
-              (share < 0.45 || share > 0.66) && `glyph ${Math.round(share * 100)}%`
+              (share < 0.45 || share > (el.classList.contains('clear') ? 0.66 : 0.6)) &&
+                `glyph ${Math.round(share * 100)}%`
             ].filter(Boolean);
             return [{ name: `${el.classList[0]} "${el.ariaLabel}"`, wrong: wrong.join(', ') }];
           }

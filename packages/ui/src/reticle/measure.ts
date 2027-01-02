@@ -286,7 +286,8 @@ function fitsRole(el: Element, radius: number) {
   const near = (value: number) => Math.abs(radius - value) <= EASE;
   if ([FLOOR, ...SURFACES].some((value) => near(value * scale))) return true;
   const box = el.getBoundingClientRect();
-  if (Math.abs(box.width - box.height) < 1 && near(MARK * scale)) return true;
+  if (el.matches('.button--icon') && Math.abs(box.width - box.height) < 1 && near(MARK * scale))
+    return true;
   const parent = roundedParent(el);
   if (!parent) return false;
   const outer = parent.getBoundingClientRect();
