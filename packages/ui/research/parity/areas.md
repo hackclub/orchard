@@ -1,0 +1,114 @@
+# Components that still differ from main
+
+Main is Orchard's look on `origin/main`; for a library component that is its port at commit eb0f16e93, before the redesign. Each line is one visible difference left in place: the component, what differs, and why. Token differences are in [tokens.md](tokens.md) and are not repeated here: corner radii and shape (keep 1), the neutral focus ring (keep 2), status colors (keep 3) and Classic Light as the default theme apply to every component.
+
+`keep N` is a point of the redesign that stays:
+
+1. Squircle corners, rounded by role and nested concentrically
+2. No off-color outlines or double borders, and a neutral focus ring
+3. Vivid status colors
+4. Motion
+5. One shimmer and shape-exact skeletons
+6. Dark mode in every theme
+7. Layouts from 768 to 1180 and on a phone
+
+`fix: reason` is main's value changed by the least that passes a check.
+
+## Settings
+
+- SettingRow: the gap between a wrapped label and its control is 8px where main's was 16px; seen only when the row wraps, below 1280, keep 9
+- SettingRow: code in a hint is 0.92em (`--text-code-inline`) where main's was 0.95em, fix: no token carries 0.95em
+- Stepper: capsule with round step buttons, and `shape` draws the same for both values, keep 1
+- Stepper: disabled is faint text where main faded it to 0.45, and a step that can't go further isn't faded to 0.6, fix: the contrast sweep (R-COLOR-10) measured main's fade at 1.47:1 and 2.59:1 of 3:1
+- Slider: the knob has no 0.5px ring, keep 2
+- Slider: the pressed knob grows to 1.12 where main's grew to 1.18, and it follows the pointer on a spring, keep 5
+- AmountSlider: no 0.5px rings on the track and thumbs, and no 1.5px inset ring on the resting thumb, keep 2
+- AmountSlider: off is faint text on a grey fill where main faded it to 0.55, fix: R-COLOR-10 measured main's fade at 3.67:1 of 4.5:1
+- AmountSlider: a value over its limit has a 1px error edge, fix: R-COLOR-10 measured the field's edge at 1.08:1 of 3:1
+- SecretString: the edge is `--control-edge` where main's was `--console-edge`, keep 2
+- CodeEditor: the edge is `--control-edge` where main's was `--console-edge`, keep 2
+- CodeInput: cells have no 0.5px ring, keep 2
+- CodeInput: no blinking caret and no pop when a digit lands, keep 5
+- ColorField: the swatch has no inset 1px ring, keep 2
+- ColorField: disabled is faint text and a grey swatch where main faded it to 0.5, fix: R-COLOR-10 measured main's fade at 3.18:1 of 4.5:1
+- ColorField: opens the library's color picker where main opened the browser's, behavior added since
+- SwatchPicker: the chosen swatch has a grey halo that glides where main drew a 2px accent ring, and swatches have no inset ring, keep 2 and keep 5
+- ImageField: the well has no 0.5px ring, keep 2
+- AvatarEdit: no 1px ring, keep 2; the veil over the picture is 60% black where main's was 45% of `--neutral-10`, keep 8
+- DnsRecord: no 0.5px outer ring, keep 2; stacks its cells in a narrow box, keep 9; has a TTL column, behavior added since
+- EnvVarEditor: no 1px ring round the sheet, keep 2; the hovered row is a plate that glides where main filled the row, keep 5; rows are 44px tall on a touch screen, keep 9
+- StepRail: the hover plate is inset from the text by 4px where main's was flush, kept fix for content touching a rounded edge
+- CheckList: long text gives way by priority, keep 9
+- CheckList: the meter is the shared progress ring, which the progress task restores
+- SettingsRail: the chosen and hovered fills glide between rows where main's switched, keep 5
+- SettingsRail, SettingsShell, SettingsColumns: the rail becomes a row of pills when its container is under 44rem, where main switched on the window's width, keep 9
+- SettingsShell: padding is 16px on a phone, keep 9
+- SettingsShell: its docs page can only show the narrow layout, because the docs stage is 640px wide; the two-column layout is on `/screens/org-settings`
+- ThemePicker: the wheel has no inset 1px ring, keep 2; its nodes glide, keep 5
+
+## Jobs
+
+- JobCard: lifts on hover with the shared motion where main moved it up under a hover shadow, keep 5
+- JobCard: folds to two rows when its container is under 40rem, where main folded under 33rem or an 860px window, keep 9
+- JobCard: Run and the menu button are the library's 28px buttons where main's were 30px; the buttons task restores them
+- ScheduleBadge: no tinted 1px border, keep 2; a capsule, keep 1
+- RunHistoryStrip: bars have squircle corners, keep 1
+- RunHistoryStrip: a strip of links spaces its bars 24px apart, 44px on a touch screen, and shows 5 runs under 60rem and 3 under 44rem, fix: each bar is a target of at least 24px with a mouse and 44px with a finger; keep 9
+- RunHistoryStrip: a muted bar is `--border-strong` and an empty slot `--fill-medium`, keep 8: main's colors can't be seen in dark
+- StepRing: no 1px outline, and a pending step is a filled disc, keep 2
+- StepDots: a pending dot is filled where main's was outlined, keep 2
+- StepPipeline: the tab and the cards have no 1px border, keep 2
+- StepPipeline: the wire is drawn as a 2px dashed gradient where main's was a border, keep 2
+- StepPipeline: a waiting or skipped step loses its shadow and mutes its name where main faded it to 0.55, fix: the contrast audit measured main's fade at 3.5:1 and 2.4:1 of 4.5:1
+- StepPipeline: the summary hides under 16rem and the output loses its indent under 26rem, keep 9
+- StepList: cards, the code chip and the kind tiles have no 1px border, and "Add step" is a ghost button where main's was a dashed box, keep 2
+- StepList: move and delete are the library's 28px icon buttons where main's were 26px; the buttons task restores them
+- StepList: the summary hides under 26rem, the number, kind and code under 18rem, and the toggle is 44px on a touch screen, keep 9
+- StepLogs: the library's log surface with its filter and toolbar, titled "Output", where main drew a bordered box, behavior added since
+- EnvRows: the field edge is `--control-edge`, with no hover fill, and "Add variable" is a ghost button, keep 2
+- ScriptEditor: the field edge is `--control-edge`, keep 2
+- PipelineArt: shapes are filled where main outlined them with a 1px border, keep 2
+- Every label in dark: weights are 20 lighter than in light (600 shows as 580), from the dark weight tokens, keep 8
+
+## Activity
+
+- ActivityRow: a chosen row's title is weight 650, where main marked it with the row tint alone, fix: the contrast audit measured main's tint at 1.14:1 of 3:1 against its neighbors
+- ActivityRow: the chosen row has an edge in high contrast only, keep 2
+- ActivityRow: the status dot is the shared 12px dot, which the content task restores
+- ActivityRow, NeedsAttention, RecentBuilds: rows are padded 8px with a matching negative margin, so the hover tint has a rounded inset, keep 1
+- ActivityMark: squircle tiles, keep 1
+- ActivityMeter, Notifier, LoadingBar: the ring and bar are the shared progress track, which the progress task restores
+- AlertStack: no 0.5px tinted line round each alert, keep 2
+- AlertStack: the count uses the vivid status colors, keep 3
+- AvatarStack: the "+N" count is a pill that grows with a long count, keep 1
+- Dock: the art card has the 1px card edge where main drew a 0.5px inset line, keep 2
+- Dock: the glyph's shadow is a drop shadow under the squircle, softer than main's, keep 1
+- Dock: a tile lifts to 1.015 on hover and presses to 0.98, keep 5
+- Dock: a tile that has to wait is grey where main faded it to 0.5, fix: R-COLOR-10 measured main's fade at 3.18:1 and 2.1:1 of 4.5:1
+- FeatureHero: no 0.5px ring on the poster, keep 2
+- FeatureHero: the title's line height is 38px and its tracking -0.012em where main's were 40px and -0.014em; they come from `--lh-display` and `--track-display`, which the tokens task owns
+- RecentBuilds: messages in the short list share one column and the time column is at least 56px, where main sized each row alone, keep 9
+- Notifier: row corners nest in the panel's, keep 1
+- Notifier: the row's action buttons are circles; the icon button sweep pins them and isn't this task's to change
+- Notifier: in a box under 330px with two more activities beside it, the phase gives way to the name and the clock, keep 9
+
+## Live island
+
+- LiveIsland: the open card's corners are 12px where main's were 22px, and Open, Cancel and Dismiss are capsules where main's had 8px corners, keep 1
+- LiveIsland: the focus ring on the card's buttons is `--island-muted`, fix: the contrast audit measured the ring at 1.73:1 of 3:1 on the island in light high contrast
+- LiveIsland: grows to 1.02 on hover where main's grew to 1.04, keep 5
+- LiveIsland: a change of phase or outcome cross-fades part by part where main faded the whole row, and the sign in the open card glides beside its word, keep 5
+- LiveIsland: under 320px the open card puts its state under the name, keep 9
+- LiveIsland: a long name and a long phase share the pill by priority, where main let the phase shrink to nothing, keep 9
+- LiveIsland: more than two activities show a "+N" count and fan out as cards under the open one, behavior added since
+- PhaseBar: while running it fills as far as the progress over a faint track, where main filled the whole width, behavior added since
+- PhaseBar: the running part has a moving sheen where main's pulsed, keep 5
+- IslandPill: a capsule where main's was an 18px squircle, keep 1; no 0.5px inset line, keep 2
+- IslandSheet: 12px corners where main's were 20px, keep 1; no 0.5px inset line, keep 2
+
+## Test expectations changed to main's
+
+- `apps/ui-docs/tests/island.spec.ts`, "the open island never shows two states at once": the phase bar's first part starts at the track's edge and rests level with it (0, was the redesign's 2px inset)
+- `apps/ui-docs/tests/activity.spec.ts`, "activity rows share one height" is now "an activity row is 56 tall with a second line and 44 without"
+- `apps/ui-docs/tests/settings.spec.ts`, "Rows in a settings card share columns and nest their corners" and "Lines in a settings card start with the text and stay on hover": rows are flush with the list and the line is main's inset shadow
+- `apps/ui-docs/tests/cards.spec.ts`, "job cards say their status by the name": the badge sits 4px above the time in the right column, as on main (was 8px right of the name)
