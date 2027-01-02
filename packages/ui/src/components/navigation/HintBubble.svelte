@@ -41,7 +41,7 @@
   }
 </script>
 
-<div bind:this={el} class="hint" data-material="regular" popover="manual" role="tooltip"></div>
+<div bind:this={el} class="hint" popover="manual" role="tooltip"></div>
 
 <style>
   .hint {
@@ -50,9 +50,12 @@
     width: max-content;
     max-width: min(20rem, calc(100vw - 1rem));
     margin: 0;
-    padding: var(--space-1) var(--space-2);
+    padding: 0.3125rem var(--space-2);
+    border: none;
     border-radius: var(--radius-control-sm);
     corner-shape: var(--corner-capsule);
+    background: var(--neutral-10);
+    color: var(--neutral-app);
     font-family: var(--font-sans);
     font-size: var(--text-caption);
     font-weight: var(--weight-medium);

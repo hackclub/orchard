@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Button, PageHeader, type StatusMeta } from '@orchardlabs/ui';
+  import { Badge, Button, PageHeader, type StatusMeta } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
   import { Box, CircleCheck, CircleX } from 'lucide-svelte';
 
@@ -107,6 +107,23 @@
             <span>us-east</span>
           {/snippet}
         </PageHeader>
+      </div>
+    </State>
+    <State label="Identifier, your own badge and a back button">
+      <div class="w-full min-w-0" data-testid="mono">
+        <PageHeader
+          back={{ label: 'Deployments', onclick: () => (last = 'Back') }}
+          title="dpl_8f3a2c71"
+          mono
+          description="Built from main 4 minutes ago"
+        >
+          {#snippet badge()}<Badge>Preview</Badge>{/snippet}
+        </PageHeader>
+      </div>
+    </State>
+    <State label="Actions kept in the row">
+      <div class="w-full min-w-0" data-testid="kept">
+        <PageHeader title="flavortown" collapse={false} {actions} />
       </div>
     </State>
     <State label="Long title and line">

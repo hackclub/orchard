@@ -46,6 +46,7 @@
   .docs-nav {
     --sidebar-w: 100%;
     --sidebar-line: 1;
+    --sidebar-top: var(--space-1);
     --nav-row-h: var(--row-menu);
     position: relative;
     height: 100%;

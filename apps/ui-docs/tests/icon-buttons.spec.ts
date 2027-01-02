@@ -3,7 +3,7 @@ import { test } from '../e2e/helpers';
 import { open, PAGES, shards } from './pages';
 
 for (const [i, paths] of shards(PAGES, 6).entries())
-  test(`every icon button is a circle around a glyph half its size, ${i + 1} of 6`, async ({
+  test(`every icon button is a circle around a glyph half its size, the sidebar fold a nav row's shape, ${i + 1} of 6`, async ({
     page
   }) => {
     test.setTimeout(120_000);
@@ -27,11 +27,22 @@ for (const [i, paths] of shards(PAGES, 6).entries())
             const inset = el.matches('.search .clear');
             const small = inset || el.matches('.field > .end > .ui-inset');
             const [least, most] = small ? [0.4, 0.7] : [0.45, 0.6];
-            const wrong = [
-              Math.abs(width - height) > 1 && `${width} by ${height}`,
-              !inset && radius < short / 2 - 0.5 && `radius ${radius}`,
-              (share < least || share > most) && `glyph ${Math.round(share * 100)}%`
-            ].filter(Boolean);
+            const row = el.classList.contains('fold') && el.closest('nav')?.querySelector('.item');
+            const wrong = (
+              row
+                ? [
+                    Math.abs(width - height) > 1 && `${width} by ${height}`,
+                    borderTopLeftRadius !== getComputedStyle(row).borderTopLeftRadius &&
+                      `radius ${radius}`,
+                    getComputedStyle(glyph).width !== '16px' &&
+                      `glyph ${getComputedStyle(glyph).width}`
+                  ]
+                : [
+                    Math.abs(width - height) > 1 && `${width} by ${height}`,
+                    !inset && radius < short / 2 - 0.5 && `radius ${radius}`,
+                    (share < least || share > most) && `glyph ${Math.round(share * 100)}%`
+                  ]
+            ).filter(Boolean);
             return [{ name: `${el.classList[0]} "${el.ariaLabel}"`, wrong: wrong.join(', ') }];
           }
         )

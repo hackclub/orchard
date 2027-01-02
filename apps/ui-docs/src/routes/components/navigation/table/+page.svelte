@@ -46,8 +46,8 @@
   ];
 
   const columns: TableColumn<Service>[] = [
-    { id: 'name', label: 'Name', width: 'minmax(11rem, 1.5fr)', sortable: true },
-    { id: 'image', label: 'Image', width: 'minmax(12rem, 1.5fr)' },
+    { id: 'name', label: 'Name', width: 'minmax(9rem, 1.5fr)', sortable: true },
+    { id: 'image', label: 'Image', width: 'minmax(9rem, 1.5fr)' },
     { id: 'region', label: 'Region', sortable: true },
     { id: 'updated', label: 'Updated' },
     { id: 'memory', label: 'Memory (MB)', numeric: true, sortable: true }
@@ -290,6 +290,23 @@
             </Table>
           </div>
         {/each}
+      </div>
+    </State>
+    <State label="Compact">
+      <div class="w-full min-w-0" data-testid="compact">
+        <Table columns={short} rows={services} compact dense label="Services, compact" />
+      </div>
+    </State>
+    <State label="Without its own surface">
+      <div class="w-full min-w-0" data-testid="flush">
+        <Table
+          columns={short}
+          rows={services}
+          rowKey={(service) => service.name}
+          rowHref={(service) => `#${service.name}`}
+          inset={false}
+          label="Services, flush"
+        />
       </div>
     </State>
     <State label="Loading for the first time">

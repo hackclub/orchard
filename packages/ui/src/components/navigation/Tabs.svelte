@@ -20,7 +20,8 @@
   }: TabsProps<T> = $props();
 
   const REVEAL = 80;
-  const variant = $derived(given === 'accent' ? 'underline' : given === 'card' ? 'toolbar' : given);
+  const variant = $derived(given);
+  const switcher = $derived(variant === 'pill' || variant === 'toolbar');
   const els: Record<string, HTMLElement | undefined> = $state({});
   let track: HTMLElement;
   let revealed = false;
@@ -91,7 +92,7 @@
 
 <div
   class={['tabs', `tabs--${variant}`, className]}
-  data-switcher={variant === 'underline' ? undefined : ''}
+  data-switcher={switcher ? '' : undefined}
   role="tablist"
   aria-label={label}
   tabindex="-1"
@@ -107,7 +108,7 @@
       class="ink ink--{variant}"
       aria-hidden="true"
       {@attach indicator(() => (value === undefined ? undefined : els[value]), {
-        stretch: variant === 'toolbar' ? 0.2 : 0.36
+        stretch: switcher || variant === 'card' ? 0.2 : 0.36
       })}
     ></span>
     {#each tabs as item (item.id)}
@@ -135,27 +136,36 @@
         {:else}
           {#if icons && item.icon}
             {@const Mark = item.icon}
-            <Icon icon={Mark} text="body" />
+            {#if variant === 'pill'}
+              <Icon icon={Mark} size={15} strokeWidth={1.75} />
+            {:else}
+              <Icon icon={Mark} size={14} strokeWidth={2} />
+            {/if}
           {/if}
-          <span class="ui-held" data-label={item.label}><span>{item.label}</span></span>
-          {#if item.count !== undefined}<span class="count">{item.count}</span>{/if}
-          {#if item.badge !== undefined}<span class="badge">{item.badge}</span>{/if}
+          <span>{item.label}</span>
+          {#if item.count !== undefined}<span class="count count--{variant}">{item.count}</span
+            >{/if}
+          {#if item.badge !== undefined}<span class="count count--{variant}">{item.badge}</span
+            >{/if}
         {/if}
       </svelte:element>
     {/each}
   </div>
-  {@render nudge('start', 'Earlier tabs')}
-  {@render nudge('end', 'More tabs')}
+  {#if tabs.length}
+    {@render nudge('start', 'Earlier tabs')}
+    {@render nudge('end', 'More tabs')}
+  {/if}
 </div>
 
 <style>
   .tabs {
-    --tab-h: var(--control-sm);
-    --tabs-pad: 0.125rem;
+    --tab-h: 2.25rem;
+    --nudge: var(--control-sm);
+    --tabs-pad: 0px;
     --tabs-radius: var(--radius-switch);
     --radius-inner: calc(var(--tabs-radius) - var(--tabs-pad));
-    --fade-from: calc(var(--tab-h) + var(--space-2));
-    --fade-to: calc(var(--tab-h) + var(--space-10));
+    --fade-from: calc(var(--nudge) + var(--space-2));
+    --fade-to: calc(var(--nudge) + var(--space-10));
     position: relative;
     isolation: isolate;
     min-width: 0;
@@ -164,21 +174,51 @@
     outline: none;
   }
   .tabs--pill {
-    --tab-h: var(--control-md);
+    --tab-h: 2rem;
+    --nudge: var(--control-md);
     --tabs-pad: var(--space-1);
     --tabs-radius: calc(var(--tab-h) / 2 + var(--tabs-pad));
     display: inline-flex;
     border-radius: var(--tabs-radius);
     corner-shape: var(--corner-capsule);
-    background: var(--bg-active);
-    box-shadow: var(--depth-recessed);
+    background: var(--material-glass-bg);
+    backdrop-filter: var(--material-glass-filter);
+    box-shadow: var(--shadow-glass);
+  }
+  .tabs--pill::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    padding: 1.25px;
+    border-radius: inherit;
+    corner-shape: inherit;
+    background: var(--rim-glass);
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    pointer-events: none;
   }
   .tabs--toolbar {
+    --tabs-pad: var(--space-1);
+    --tabs-radius: calc(var(--tab-h) / 2 + var(--tabs-pad));
     display: inline-flex;
     border-radius: var(--tabs-radius);
     corner-shape: var(--corner-capsule);
-    background: var(--fill-soft);
-    box-shadow: var(--depth-recessed);
+    background: var(--bg-surface);
+  }
+  .tabs--underline {
+    --tab-h: 2.5rem;
+  }
+  .tabs--card {
+    --tab-h: 2.125rem;
+    --tabs-pad: var(--space-2);
+    --tabs-radius: calc(var(--tab-h) / 2 + var(--tabs-pad));
+    padding: var(--tabs-pad);
+    border-radius: var(--tabs-radius);
+    corner-shape: var(--corner-capsule);
+    background: var(--bg-raised);
+    box-shadow: var(--elev-1);
   }
   .track {
     position: relative;
@@ -198,14 +238,24 @@
     border-radius: inherit;
   }
   .track--toolbar {
-    gap: 0.125rem;
+    gap: var(--space-1);
     padding: var(--tabs-pad);
     border-radius: inherit;
   }
   .track--underline {
+    align-items: stretch;
     gap: var(--space-1);
-    padding-bottom: var(--tabs-foot, var(--space-1));
+    padding-bottom: var(--tabs-foot, 0px);
     box-shadow: inset 0 -1px 0 var(--border-default);
+  }
+  .track--accent {
+    gap: var(--space-1);
+    padding-block: 2px;
+    border-bottom: 1px solid var(--border-default);
+  }
+  .track--card {
+    gap: var(--space-1);
+    padding-block: 2px;
   }
   .track:global([data-more-end]) {
     mask-image: linear-gradient(
@@ -230,6 +280,26 @@
       transparent calc(100% - var(--fade-from))
     );
   }
+  .track > :global([data-group-plate]) {
+    background: none;
+  }
+  .track > :global([data-group-plate][data-on]) {
+    opacity: 1;
+  }
+  .track--underline > :global([data-group-plate])::before {
+    content: '';
+    position: absolute;
+    inset: 0.375rem 0;
+    border-radius: calc(var(--radius-sm) * var(--corner-scale));
+    corner-shape: var(--corner);
+    background: var(--bg-hover);
+  }
+  .track--toolbar > :global([data-group-plate]) {
+    background: var(--bg-hover);
+  }
+  .track--card > :global([data-group-plate]) {
+    background: var(--fill-quiet);
+  }
   .nudge {
     position: absolute;
     inset-block: 0;
@@ -237,8 +307,8 @@
     z-index: 3;
     display: grid;
     place-items: center;
-    width: var(--tab-h);
-    height: var(--tab-h);
+    width: var(--nudge);
+    height: var(--nudge);
     padding: 0;
     border: none;
     border-radius: 50%;
@@ -259,17 +329,14 @@
       color: var(--text-default);
     }
   }
-  .tabs--underline {
-    --tabs-pad: var(--space-1);
-  }
   .tabs--underline > .nudge {
-    bottom: var(--tabs-foot, var(--space-1));
+    bottom: var(--tabs-foot, 0px);
   }
   .nudge--start {
-    left: var(--tabs-pad);
+    left: max(var(--tabs-pad), var(--space-1));
   }
   .nudge--end {
-    right: var(--tabs-pad);
+    right: max(var(--tabs-pad), var(--space-1));
   }
   .track:global([data-more-start]) ~ .nudge--start,
   .track:global([data-more-end]) ~ .nudge--end {
@@ -283,17 +350,12 @@
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;
-    justify-content: center;
-    gap: var(--gap-control-sm);
     margin: 0;
     border: none;
     background: none;
     color: var(--text-muted);
     font: inherit;
     font-variation-settings: 'ROND' var(--rond);
-    font-size: var(--text-body);
-    font-weight: var(--weight-medium);
-    line-height: var(--lh-body);
     white-space: nowrap;
     text-decoration: none;
     cursor: pointer;
@@ -307,7 +369,6 @@
   }
   .tab--active {
     color: var(--text-default);
-    font-weight: var(--weight-semibold);
   }
   .tab--disabled {
     color: var(--text-faint);
@@ -334,41 +395,70 @@
     padding: 0 0.875rem;
     border-radius: var(--radius-inner);
     corner-shape: var(--corner-capsule);
-  }
-  .tab--toolbar {
-    height: var(--tab-h);
-    padding: 0 var(--control-pad);
-    border-radius: var(--radius-inner);
-    corner-shape: var(--corner-capsule);
-    font-size: var(--text-callout);
+    font-size: var(--text-body);
+    font-weight: var(--weight-medium);
   }
   .tab--underline {
-    min-height: 2.25rem;
-    padding: 0 var(--control-pad);
-    border-radius: var(--radius-control);
+    gap: var(--gap-control-sm);
+    height: var(--tab-h);
+    padding: 0 0.625rem;
+    border-radius: calc(var(--radius-sm) * var(--corner-scale));
+    corner-shape: var(--corner);
+    font-size: var(--text-body);
+    font-weight: var(--weight-medium);
+  }
+  .tab--toolbar,
+  .tab--accent,
+  .tab--card {
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--text-footnote);
+    font-weight: var(--weight-semibold);
+    line-height: var(--lh-footnote);
+  }
+  .tab--toolbar {
+    border: 1px solid transparent;
+    border-radius: var(--radius-inner);
+    corner-shape: var(--corner-capsule);
+  }
+  .tab--accent {
+    margin-bottom: -1px;
+    border-bottom: 2px solid transparent;
+    border-radius: calc(var(--radius-sm) * var(--corner-scale));
+    corner-shape: var(--corner);
+  }
+  .tab--card {
+    border-radius: var(--radius-inner);
     corner-shape: var(--corner-capsule);
   }
   @media (pointer: coarse) {
     .tabs {
       --tab-h: var(--control-lg);
+      --nudge: var(--control-lg);
       --tabs-radius: var(--radius-switch-lg);
     }
-    .tabs--pill {
+    .tabs--pill,
+    .tabs--toolbar {
       --tabs-radius: calc(var(--tab-h) / 2 + var(--tabs-pad));
     }
-    .tab--pill,
-    .tab--toolbar,
-    .tab--underline {
-      min-width: 2.75rem;
-      height: var(--tab-h);
+    .tabs--underline,
+    .tabs--accent {
+      --tab-h: var(--bar-height);
     }
-    .tab::before {
+    .tab {
+      min-width: var(--bar-height);
+      min-height: var(--tab-h);
+      justify-content: center;
+    }
+    .tab--pill::before,
+    .tab--toolbar::before,
+    .tab--card::before {
       content: '';
       position: absolute;
       inset: -0.125rem 0;
     }
-    .tab--underline::before {
-      inset: 0 0 calc(var(--space-1) * -1);
+    .tab--toolbar::before {
+      inset: -0.1875rem -1px;
     }
   }
   @media not ((hover: hover) and (pointer: fine)) {
@@ -386,50 +476,71 @@
   .ink--pill {
     border-radius: var(--radius-inner);
     corner-shape: var(--corner-capsule);
+    background: color-mix(in oklab, var(--bg-raised), var(--on-solid) 8%);
+    box-shadow:
+      var(--mark-edge),
+      0 1px 2px rgb(0 0 0 / 0.1),
+      0 3px 8px rgb(0 0 0 / 0.06);
   }
   .ink--toolbar {
     border-radius: var(--radius-inner);
     corner-shape: var(--corner-capsule);
+    background: var(--bg-surface);
+    box-shadow: var(--elev-2);
   }
-  .ink--pill,
-  .ink--toolbar {
-    background: var(--depth-sheen), color-mix(in oklab, var(--bg-raised), var(--on-solid) 16%);
-    box-shadow: var(--depth-raised);
+  .ink--card {
+    border-radius: var(--radius-inner);
+    corner-shape: var(--corner-capsule);
+    background: var(--fill-soft);
+    box-shadow: var(--mark-edge);
   }
-  .ink--underline::after {
+  .ink--underline::after,
+  .ink--accent::after {
     content: '';
     position: absolute;
-    right: var(--control-pad);
-    bottom: calc(var(--space-1) * -1);
-    left: var(--control-pad);
+    bottom: 0;
     height: 2px;
+  }
+  .ink--underline::after {
+    right: var(--space-2);
+    bottom: calc(var(--tabs-foot, 0px) * -1);
+    left: var(--space-2);
     border-radius: 2px 2px 0 0;
+    background: var(--text-default);
+  }
+  .ink--accent::after {
+    right: 0;
+    left: 0;
     background: var(--accent);
   }
 
   .count {
-    font-weight: var(--weight-medium);
-    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    --rond: var(--rond-data);
+  }
+  .count--pill {
+    color: var(--text-faint);
     font-size: var(--text-callout);
-    font-variant-numeric: tabular-nums;
-    --rond: var(--rond-data);
   }
-  .tab--active .count {
-    color: color-mix(in oklab, var(--text-muted) 40%, var(--text-default));
+  .tab--active .count--pill {
+    color: var(--text-muted);
   }
-  .badge {
-    display: grid;
-    place-items: center;
-    min-width: 1.25rem;
-    height: 1.25rem;
-    padding: 0 0.375rem;
-    border-radius: var(--radius-mark);
-    corner-shape: var(--corner-capsule);
-    background: var(--fill-medium);
-    color: var(--text-default);
+  .count--underline {
+    padding: 0 0.3125rem;
+    border-radius: var(--radius-pill);
+    background: var(--bg-active);
+    color: var(--text-muted);
     font-size: var(--text-caption);
-    font-variant-numeric: tabular-nums;
+  }
+  .count--toolbar,
+  .count--accent,
+  .count--card {
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--text-default) 8%, transparent);
+    color: var(--text-muted);
+    font-size: var(--text-micro);
+    font-weight: var(--weight-semibold);
     line-height: 1;
-    --rond: var(--rond-data);
   }
 </style>

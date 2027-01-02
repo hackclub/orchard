@@ -31,7 +31,7 @@
     gap: var(--gap-control-sm);
   }
   .mark--badge {
-    height: 1.25rem;
+    height: 1.375rem;
     padding: 0 var(--space-2);
     border-radius: var(--radius-mark);
     corner-shape: var(--corner-capsule);
@@ -89,8 +89,8 @@
     color: var(--status-progress);
   }
   .dot {
-    width: 0.5rem;
-    height: 0.5rem;
+    width: 0.4375rem;
+    height: 0.4375rem;
     border-radius: 50%;
     background: var(--mark-solid);
     transition: background-color var(--fade-color) var(--curve-out);

@@ -146,6 +146,7 @@
   .lead {
     display: flex;
     flex-direction: column;
+    gap: var(--gap-hint);
     min-width: 0;
   }
   .label {
@@ -166,10 +167,10 @@
   }
   .value {
     color: var(--text-default);
-    font-size: var(--text-title-2);
-    line-height: var(--lh-title-2);
-    font-weight: var(--weight-semibold);
-    letter-spacing: var(--track-title);
+    font-size: var(--text-metric);
+    line-height: var(--lh-metric);
+    font-weight: var(--wt-metric);
+    letter-spacing: var(--track-metric);
     font-variant-numeric: tabular-nums;
     --rond: var(--rond-data);
     min-width: 0;
@@ -203,8 +204,8 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     color: var(--text-muted);
-    font-size: var(--text-footnote);
-    line-height: var(--lh-footnote);
+    font-size: var(--text-caption);
+    line-height: var(--lh-caption);
     font-variant-numeric: tabular-nums;
     --rond: var(--rond-data);
   }

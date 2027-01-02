@@ -11,7 +11,7 @@
       description: 'Heading level, to match the outline of the page.'
     },
     { name: 'count', type: 'number', description: 'How many things are below.' },
-    { name: 'detail', type: 'string', description: 'One muted fact beside the title.' },
+    { name: 'detail', type: 'string', description: 'One faint fact at the end of the title row.' },
     { name: 'actions', type: 'Snippet', description: 'Small buttons at the end of the title row.' },
     { name: 'children', type: 'Snippet', description: 'Content, 12 under the title.' },
     { name: 'class', type: 'string', description: 'Extra classes on the section.' }
@@ -38,6 +38,17 @@
       <Section level={3} title="Variables" count={12}>
         {#snippet actions()}<Button size="sm">Add variable</Button>{/snippet}
         <List label="Variables"><ListRow title="DATABASE_URL" trailing="Secret" /></List>
+      </Section>
+    </State>
+    <State label="Detail and actions" align="fill">
+      <Section level={3} title="Restore points" count={14} detail="Kept for 30 days">
+        {#snippet actions()}<Button size="sm">Back up now</Button>{/snippet}
+        <List label="Restore points"><ListRow title="Today at 02:00" trailing="1.2 GB" /></List>
+      </Section>
+    </State>
+    <State label="Nothing inside" align="fill">
+      <Section level={3} title="Invitations" count={0}>
+        <Card>No one is invited.</Card>
       </Section>
     </State>
     <State label="Long text" align="fill">

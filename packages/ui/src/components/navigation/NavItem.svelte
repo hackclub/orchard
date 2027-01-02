@@ -53,7 +53,7 @@
     <span class="lead">{@render leading()}</span>
   {:else if icon}
     {@const Mark = icon}
-    <span class="tile tile--{tone}"><Icon icon={Mark} text="body" /></span>
+    <span class="tile tile--{tone}"><Icon icon={Mark} size={17} strokeWidth={1.75} /></span>
   {/if}
   <span class="label" data-allow-clip bind:this={text}>{label}</span>
   {#if count !== undefined}<span class="count count--{countTone ?? tone}" in:come out:go
@@ -68,7 +68,7 @@
     display: flex;
     flex-shrink: 0;
     align-items: center;
-    gap: var(--gap-label);
+    gap: var(--float-item-gap);
     box-sizing: border-box;
     width: 100%;
     height: var(--nav-row-h, var(--row-menu));
@@ -90,7 +90,11 @@
     scroll-margin-block: var(--space-10);
     transition:
       background-color var(--fade-color) var(--curve-out),
-      color var(--fade-color) var(--curve-out);
+      color var(--fade-color) var(--curve-out),
+      scale calc(var(--spring-press-duration) * var(--motion-move)) var(--spring-press);
+  }
+  .item:active {
+    scale: calc(1 - 0.02 * var(--motion-move));
   }
   .item:is(:focus-visible, :active) {
     --mark-mix: 50%;
@@ -125,9 +129,6 @@
       box-shadow: var(--nav-mark-shadow, var(--nav-active-shadow));
     }
   }
-  .item:active {
-    background: var(--nav-wash, var(--float-press));
-  }
   .item--liquid,
   .item--liquid:is(:focus-visible, :active) {
     background: none;
@@ -147,7 +148,7 @@
       background: var(--nav-mark, var(--nav-active-bg));
     }
     .item:active {
-      background: var(--float-press);
+      background: var(--float-hover);
     }
   }
   .tile,
@@ -167,9 +168,6 @@
   }
   .tile--danger {
     color: var(--status-error);
-  }
-  .item--active .label {
-    font-weight: var(--weight-semibold);
   }
   .item--active .tile {
     color: var(--nav-active-icon);
@@ -201,12 +199,12 @@
     font-variant-numeric: tabular-nums;
     --rond: var(--rond-data);
   }
-  .item:active .count:not(.count--danger) {
-    color: var(--material-text, var(--text-default));
+  .item:not(.item--active):active .count:not(.count--danger) {
+    color: inherit;
   }
   @media (hover: hover) and (pointer: fine) {
-    .item:hover .count:not(.count--danger) {
-      color: var(--material-text, var(--text-default));
+    .item:not(.item--active):hover .count:not(.count--danger) {
+      color: inherit;
     }
   }
   .count--danger {
@@ -241,8 +239,5 @@
       overflow 0s calc(var(--fade-out) * var(--motion-move)) allow-discrete,
       min-width 0s calc(var(--fade-out) * var(--motion-move)) allow-discrete,
       padding 0s calc(var(--fade-out) * var(--motion-move)) allow-discrete;
-  }
-  .item--danger:not(.item--active) {
-    color: var(--status-error);
   }
 </style>

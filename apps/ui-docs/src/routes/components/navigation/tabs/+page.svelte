@@ -48,6 +48,22 @@
   let manyPill = $state('overview');
   let manyLine = $state('persistent-volumes');
   let restricted = $state('general');
+  let accent = $state('logs');
+  let card = $state('members');
+  let manyToolbar = $state('overview');
+  let manyAccent = $state('overview');
+  let manyCard = $state('overview');
+  let lockedPill = $state('general');
+  let lockedToolbar = $state('general');
+  let single = $state('overview');
+  let links = $state('overview');
+  const routes = sections.map((item) => ({ ...item, href: `#${item.id}` }));
+  const badged = [
+    { id: 'all', label: 'All', badge: 'New' },
+    { id: 'failed', label: 'Failed', count: 3 },
+    { id: 'queued', label: 'Queued' }
+  ];
+  let badge = $state('all');
 
   const props = [
     {
@@ -58,9 +74,10 @@
     { name: 'value', type: 'string', description: 'The id of the open tab. Bindable.' },
     {
       name: 'variant',
-      type: "'pill' | 'underline' | 'toolbar'",
+      type: "'pill' | 'underline' | 'toolbar' | 'accent' | 'card'",
       default: "'pill'",
-      description: 'Pill for a page, underline inside a page, toolbar for a segmented choice.'
+      description:
+        'Pill for a page, underline inside a page, toolbar for a segmented choice, accent for views inside a panel, card for a group that stands alone.'
     },
     {
       name: 'label',
@@ -102,6 +119,42 @@
         <Tabs tabs={ranges} bind:value={toolbar} variant="toolbar" label="Time range" />
       </div>
     </State>
+    <State label="Accent, with icons and a count">
+      <div class="w-full min-w-0">
+        <Tabs tabs={sections} bind:value={accent} variant="accent" label="Workload" />
+      </div>
+    </State>
+    <State label="Card">
+      <div class="w-full min-w-0">
+        <Tabs tabs={plain} bind:value={card} variant="card" label="Access" />
+      </div>
+    </State>
+    <State label="Toolbar, with a badge and a count">
+      <div class="w-full min-w-0">
+        <Tabs tabs={badged} bind:value={badge} variant="toolbar" label="Runs" />
+      </div>
+    </State>
+    <State label="Links, without icons">
+      <div class="w-full min-w-0">
+        <Tabs
+          tabs={routes}
+          bind:value={links}
+          variant="underline"
+          icons={false}
+          label="Sections as links"
+        />
+      </div>
+    </State>
+    <State label="One tab">
+      <div class="w-full min-w-0">
+        <Tabs tabs={sections.slice(0, 1)} bind:value={single} label="Only section" />
+      </div>
+    </State>
+    <State label="No tabs">
+      <div class="w-full min-w-0">
+        <Tabs tabs={[]} variant="underline" label="Nothing yet" />
+      </div>
+    </State>
     <State label="Many tabs, pill">
       <div class="w-full min-w-0">
         <Tabs tabs={many} bind:value={manyPill} label="Project, pill" />
@@ -110,6 +163,31 @@
     <State label="Many tabs, underline, opened part way along">
       <div class="w-full min-w-0">
         <Tabs tabs={many} bind:value={manyLine} variant="underline" label="Project, underline" />
+      </div>
+    </State>
+    <State label="Many tabs, toolbar">
+      <div class="w-full min-w-0">
+        <Tabs tabs={many} bind:value={manyToolbar} variant="toolbar" label="Project, toolbar" />
+      </div>
+    </State>
+    <State label="Many tabs, accent">
+      <div class="w-full min-w-0">
+        <Tabs tabs={many} bind:value={manyAccent} variant="accent" label="Project, accent" />
+      </div>
+    </State>
+    <State label="Many tabs, card">
+      <div class="w-full min-w-0">
+        <Tabs tabs={many} bind:value={manyCard} variant="card" label="Project, card" />
+      </div>
+    </State>
+    <State label="One tab disabled, pill">
+      <div class="w-full min-w-0">
+        <Tabs tabs={gated} bind:value={lockedPill} label="Locked, pill" />
+      </div>
+    </State>
+    <State label="One tab disabled, toolbar">
+      <div class="w-full min-w-0">
+        <Tabs tabs={gated} bind:value={lockedToolbar} variant="toolbar" label="Locked, toolbar" />
       </div>
     </State>
     <State label="One tab disabled, with the reason on hover">

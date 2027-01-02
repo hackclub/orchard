@@ -272,7 +272,7 @@
     </State>
     <State label="Drawer, for phones">
       <div
-        class="flex h-[34rem] w-full min-w-0 overflow-hidden rounded-card bg-app [--sidebar-radius:calc(var(--radius-card)*var(--corner-scale))]"
+        class="flex h-[36rem] w-full min-w-0 overflow-hidden rounded-card bg-app [--sidebar-radius:calc(var(--radius-card)*var(--corner-scale))]"
         data-testid="drawer"
         {@attach catching((label) => (drawer = label))}
       >

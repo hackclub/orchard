@@ -1,6 +1,6 @@
 <script lang="ts" generics="T">
   import Icon from '../icons/Icon.svelte';
-  import { ChevronUp, ChevronsUpDown } from '@lucide/svelte';
+  import { ChevronUp } from '@lucide/svelte';
   import { untrack } from 'svelte';
   import { arrive, depart, group, motionLevel, reflow, shared } from '../../motion/index';
   import { EASE, FADE, tempo } from '../../tokens/springs';
@@ -8,7 +8,6 @@
   import '../content/shape.css';
   import Bone from '../content/Bone.svelte';
   import Bones from '../content/Bones.svelte';
-  import EmptyState from '../content/EmptyState.svelte';
   import { tracing, type Trace } from '../content/trace';
   import { hideHint, isTruncated, showHint } from './hint';
   import { partKey } from './part';
@@ -338,7 +337,6 @@
   class:frame--inset={inset}
   data-surface={inset ? 'card' : undefined}
   class:frame--dense={dense}
-  data-density={dense ? 'compact' : undefined}
   class:frame--compact={compact}
   class:frame--scroll={!!maxHeight}
   class:frame--stepped={stepped}
@@ -361,11 +359,7 @@
   >
     {#if hasLabels}
       <thead class="thead">
-        <tr
-          class="tr tr--head"
-          data-material={maxHeight ? 'chrome' : undefined}
-          data-material-edge={maxHeight ? 'bottom' : undefined}
-        >
+        <tr class="tr tr--head">
           {#each columns as col (col.id)}
             <th
               class="th"
@@ -388,12 +382,7 @@
                     class:chev--desc={on && sort?.dir === 'desc'}
                     aria-hidden="true"
                   >
-                    <span class="way" class:way--on={!on}
-                      ><Icon icon={ChevronsUpDown} text="micro" weight="semibold" /></span
-                    >
-                    <span class="way" class:way--on={on}
-                      ><Icon icon={ChevronUp} text="micro" weight="semibold" /></span
-                    >
+                    <Icon icon={ChevronUp} size={12} strokeWidth={2.5} />
                   </span>
                 </button>
               {:else}
@@ -474,7 +463,7 @@
         {:else}
           <tr class="tr tr--empty">
             <td class="td td--empty" colspan={columns.length + (actions ? 1 : 0)}>
-              {#if empty}{@render empty()}{:else}<EmptyState size="sm" title={emptyText} />{/if}
+              {#if empty}{@render empty()}{:else}<span class="empty-text">{emptyText}</span>{/if}
             </td>
           </tr>
         {/each}
@@ -529,7 +518,14 @@
     letter-spacing: var(--track-table);
   }
   .tbl > :global([data-group-plate]) {
+    background: var(--bg-hover);
     clip-path: inset(0.125rem var(--hover-inset) round var(--radius-row));
+  }
+  .tbl > :global([data-group-plate][data-on]:not([data-quiet])) {
+    opacity: 1;
+  }
+  .tbl:has(.tr--interactive:active) > :global([data-group-plate][data-on]) {
+    background: var(--bg-active);
   }
   .space {
     display: block;
@@ -582,6 +578,19 @@
     z-index: 2;
     min-height: var(--row-menu);
     border: 0;
+    background: color-mix(in oklab, var(--bg-surface) 92%, transparent);
+    backdrop-filter: blur(12px) saturate(1.4);
+  }
+  .frame--inset .tr--head {
+    min-height: calc(var(--pad-x) * 2 + 1cap);
+    font-size: var(--text-table-head);
+  }
+  .frame:not(.frame--inset) .tr--head {
+    background: var(--bg-sheet);
+    backdrop-filter: none;
+  }
+  :global(html.reduce-transparency) .tr--head {
+    background: var(--bg-surface);
   }
   .tbody .tr:not(:first-child)::before {
     content: '';
@@ -591,7 +600,20 @@
     right: var(--pad-x);
     height: 1px;
     background: var(--border-default);
+    transition: opacity var(--fade-color) var(--curve-out);
     pointer-events: none;
+  }
+  .tr--selected::before,
+  .tr--selected + .tr::before,
+  .tr--interactive:has(.hit:focus-visible)::before,
+  .tr--interactive:has(.hit:focus-visible) + .tr::before {
+    opacity: 0;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .tr--interactive:hover::before,
+    .tr--interactive:hover + .tr::before {
+      opacity: 0;
+    }
   }
   .tbody--stale .td {
     color: var(--text-muted);
@@ -604,7 +626,7 @@
     z-index: -1;
     border-radius: var(--radius-row);
     corner-shape: var(--corner);
-    background: var(--nav-active-bg);
+    background: var(--bg-active);
     opacity: 0;
     transition: opacity var(--fade-color) var(--curve-out);
     pointer-events: none;
@@ -614,10 +636,10 @@
     border-radius: 0;
     background: var(--border-default);
     height: 1px;
-    inset: auto 0 0;
+    inset: auto var(--pad-x) 0;
     opacity: 1;
   }
-  .frame--inset.frame--scroll .tr--head {
+  .frame--inset .tr--head {
     --_r: calc(var(--section-r, var(--radius-data)) * var(--corner-scale));
     border-radius: var(--_r) var(--_r) 0 0;
     corner-shape: var(--corner);
@@ -625,9 +647,6 @@
   .tr--selected::after {
     box-shadow: var(--mark-edge);
     opacity: 1;
-  }
-  .tr--selected > .td:first-child {
-    font-weight: var(--weight-semibold);
   }
   .th,
   .td {
@@ -725,6 +744,9 @@
     .tr--head {
       min-height: 2.75rem;
     }
+    .th {
+      min-height: 2.75rem;
+    }
     .sorter {
       position: relative;
       min-width: 2.75rem;
@@ -737,27 +759,19 @@
   }
   @media (hover: hover) and (pointer: fine) {
     .sorter:hover {
-      background: var(--float-hover);
+      background: var(--bg-hover);
       color: var(--text-default);
     }
   }
   .sorter--on {
     color: var(--text-default);
   }
-  .way {
-    display: flex;
-    grid-area: 1 / 1;
-    opacity: 0;
-    transition: opacity var(--fade-out) var(--curve-in);
-  }
-  .way--on {
-    opacity: 1;
-    transition: opacity var(--fade-in) var(--curve-out);
-  }
   .chev {
-    display: grid;
+    display: flex;
     color: var(--text-faint);
+    opacity: 0;
     transition:
+      opacity var(--fade-color) var(--curve-out),
       color var(--fade-color) var(--curve-out),
       transform calc(var(--spring-glide-duration) * var(--motion-move)) var(--spring-glide);
   }
@@ -799,7 +813,10 @@
   }
   @media not ((hover: hover) and (pointer: fine)) {
     .tr--interactive:has(> .td > .hit:active)::after {
-      background: var(--float-press);
+      background: var(--bg-active);
+      opacity: 1;
+    }
+    .chev {
       opacity: 1;
     }
   }
@@ -812,6 +829,10 @@
     left: 0;
     position: sticky;
     width: var(--frame-w, 100%);
+  }
+  .empty-text {
+    font-size: var(--text-callout);
+    color: var(--text-muted);
   }
   .sr {
     position: absolute;
@@ -829,16 +850,20 @@
     transition: opacity var(--fade-color) var(--curve-out);
   }
   .sorter:focus-visible {
-    background: var(--float-hover);
+    background: var(--bg-hover);
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: 0;
   }
-  :is(.sorter--on) .chev {
-    color: var(--text-default);
+  .sorter--on .chev,
+  .sorter:focus-visible .chev {
+    opacity: 1;
+  }
+  .sorter--on .chev {
+    color: var(--text-muted);
   }
   @media (hover: hover) and (pointer: fine) {
-    :is(.sorter:hover) .chev {
-      color: var(--text-default);
+    .sorter:hover .chev {
+      opacity: 1;
     }
   }
   .text:focus-visible {
