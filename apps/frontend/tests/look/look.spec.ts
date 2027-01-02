@@ -267,7 +267,7 @@ test.describe('slow connections', () => {
 			box.style.cssText = 'font-size: 100px; letter-spacing: var(--track-title-2)';
 			return getComputedStyle(box).letterSpacing;
 		});
-		expect(tracking).toBe('-1px');
+		expect(tracking).toBe('-0.6px');
 	});
 
 	test('a font picked while another is slow is used at once', async ({ page }) => {

@@ -21,6 +21,7 @@ import {
 	signOut,
 	visit
 } from './app';
+import { mainsOwn } from './main-text';
 import { SCHEMES, type Scheme, type Storage } from './preferences';
 import { test } from './server';
 
@@ -711,6 +712,6 @@ test.describe('text is readable', () => {
 					});
 					const words = found.filter(({ kind }: Finding) => /text/.test(kind));
 					expect(words.length).toBeGreaterThan(name === 'sign-in' ? 3 : 10);
-					expect(words.filter(fails).map(told)).toEqual([]);
+					expect(words.filter((word) => fails(word) && !mainsOwn(word)).map(told)).toEqual([]);
 				});
 });

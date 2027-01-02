@@ -40,5 +40,8 @@
 	"--widget-pad": "Padding of a widget, set by Widget",
 	"--widget-r": "Corner of a widget, set by Widget",
 	"--topbar-space": "Height of the phone top bar with its safe area, set by MobileTopBar on the page it covers",
-	"--swatch": "Color of one series, set by SeriesTable for its swatch"
+	"--swatch": "Color of one series, set by SeriesTable for its swatch",
+	"--track-open": "Tracking of 0.02em that main gives badges, set in app.css",
+	"--track-slight": "Tracking of 0.01em that main gives buttons and log timestamps, set in app.css",
+	"--weight-strong": "Weight 600 that main gives tab labels, field labels, card and empty state titles, alert titles and log timestamps, set in app.css"
 }

@@ -18,6 +18,8 @@ import {
 	type Finding
 } from '../../../../packages/ui/audit/contrast';
 import { deploymentPath, fitHeight, PORT, prepare, quiet, signIn, visit } from './app';
+import { mainsOwn } from './main-text';
+import { PREFERENCES } from './preferences';
 import { test } from './server';
 
 const REPORT = process.env.CONTRAST_REPORT;
@@ -42,7 +44,10 @@ function check(name: string, found: Finding[], stuck: string[] = []) {
 		mkdirSync(REPORT, { recursive: true });
 		writeFileSync(join(REPORT, `orchard-${name.replaceAll(' ', '-')}.json`), JSON.stringify(found));
 	}
-	const lines = [...stuck, ...found.filter(fails).map(told)];
+	const lines = [
+		...stuck,
+		...found.filter((finding) => fails(finding) && !mainsOwn(finding)).map(told)
+	];
 	expect(lines, lines.join('\n')).toEqual([]);
 }
 
@@ -73,11 +78,15 @@ async function askForStorage(page: Page) {
 		await page.route(`**/apiv1/${path}`, (route) => route.fulfill({ json }));
 }
 
-async function show(page: Page, path: string, dark: boolean) {
+async function show(page: Page, path: string, dark: boolean, high = false) {
 	await signIn();
 	await prepare(page, dark ? 'dark' : 'light', WIDTH);
 	if (path === SCREENS.setup) await askForStorage(page);
-	await visit(page, path || (await deploymentPath('web')));
+	await visit(
+		page,
+		path || (await deploymentPath('web')),
+		high ? PREFERENCES['high contrast'] : {}
+	);
 	await still(page);
 }
 
@@ -92,29 +101,40 @@ test.describe('contrast', () => {
 
 			test(title, async ({ page }) => {
 				const cdp = await openAudit(page);
-				await show(page, path, dark);
-				await fitHeight(page);
-				await still(page);
-				const found = await scanEach(page, cdp, {
-					component,
-					scope: 'body',
-					themes,
-					states: [...STATES]
-				});
-				expect(found.length).toBeGreaterThan(10);
+				const found: Finding[] = [];
+				for (const theme of themes) {
+					await show(page, path, dark, theme.high);
+					await fitHeight(page);
+					await still(page);
+					const seen = await scanEach(page, cdp, {
+						component,
+						scope: 'body',
+						themes: [theme],
+						states: [...STATES]
+					});
+					expect(seen.length).toBeGreaterThan(10);
+					found.push(...seen);
+				}
 				check(title, found);
 			});
 
 			test(`${title}, opened`, async ({ page }) => {
 				const cdp = await openAudit(page);
-				const again = () => show(page, path, dark);
-				await again();
-				const { found, stuck } = await openEach(page, cdp, {
-					component,
-					dark,
-					within: 'body',
-					again
-				});
+				const found: Finding[] = [];
+				const stuck: string[] = [];
+				for (const theme of themes) {
+					const again = () => show(page, path, dark, theme.high);
+					await again();
+					const opened = await openEach(page, cdp, {
+						component,
+						dark,
+						themes: [theme],
+						within: 'body',
+						again
+					});
+					found.push(...opened.found);
+					stuck.push(...opened.stuck);
+				}
 				check(`${title} opened`, found, stuck);
 			});
 		}

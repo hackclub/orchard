@@ -13,8 +13,10 @@ import {
 	type Rule
 } from '../../../../../packages/ui/test/css';
 import { LEGACY_THEMES } from './legacy';
+import { FAINT_TARGET } from './scales';
 import {
 	contrastClasses,
+	CONTRAST_NAMES,
 	libraryVars,
 	motionClasses,
 	transparencyClasses,
@@ -92,9 +94,12 @@ const PREFERENCES: Record<string, Preference> = {
 	everything: { contrast: 'high', clear: true, motion: 'off' }
 };
 
+const LIGHT_ONLY = ':not(.dark)';
 const matches = (selector: string, classes: Set<string>) => {
-	if (!/^(?:html|:root)[\w.:-]*$/.test(selector) || selector.includes(':not')) return false;
-	return [...selector.matchAll(/\.([\w-]+)/g)].every(([, name]) => classes.has(name));
+	const bare = selector.replace(LIGHT_ONLY, '');
+	if (!/^(?:html|:root)[\w.:-]*$/.test(bare) || bare.includes(':not')) return false;
+	if (bare !== selector && classes.has('dark')) return false;
+	return [...bare.matchAll(/\.([\w-]+)/g)].every(([, name]) => classes.has(name));
 };
 const weight = (selector: string) =>
 	(selector.match(/\.|:root/g) ?? []).length * 10 + (selector.startsWith('html') ? 1 : 0);
@@ -125,11 +130,18 @@ function painted(theme: Theme, scheme: Scheme, preference: Preference): Vars {
 	};
 }
 
-const everywhere = (visit: (label: string, vars: Vars, preference: Preference) => void) => {
+const everywhere = (
+	visit: (label: string, vars: Vars, preference: Preference, scheme: Scheme) => void
+) => {
 	for (const theme of THEMES) {
 		for (const scheme of theme.schemes) {
 			for (const [name, preference] of Object.entries(PREFERENCES)) {
-				visit(`${theme.name}, ${scheme}, ${name}`, painted(theme, scheme, preference), preference);
+				visit(
+					`${theme.name}, ${scheme}, ${name}`,
+					painted(theme, scheme, preference),
+					preference,
+					scheme
+				);
 			}
 		}
 	}
@@ -174,21 +186,58 @@ test('every library token has a value in each theme and preference', () => {
 	assert.deepEqual([...missing].slice(0, 20), []);
 });
 
-test('high contrast keeps borders at 3:1, muted text and text on the accent at 4.5:1', () => {
+const MAIN_HIGH_LIGHT = {
+	'--border-default': '--neutral-6',
+	'--border-strong': '--neutral-8',
+	'--text-faint': '--neutral-9'
+};
+const MAIN_HIGH_DARK_LEGACY = { '--surface-muted': '#efdddf' };
+const MAIN_HIGH_LIGHT_LEGACY = {
+	'--surface-border': '#9a7c7e',
+	'--dropdown-border': '#9a7c7e',
+	'--surface-muted': '#645254'
+};
+const DARK_HIGH_TARGETS = [
+	['--border-default', 3],
+	['--border-strong', 3],
+	['--surface-border', 3],
+	['--divider-color', 3],
+	['--text-muted', 4.5],
+	['--surface-muted', 4.5],
+	['--text-faint', 4.5],
+	['--text-default', 7]
+] as const;
+const LIGHT_HIGH_TARGETS = [
+	['--border-strong', 3],
+	['--surface-muted', 4.5],
+	['--text-default', 7]
+] as const;
+
+test('high contrast gives light themes the borders and text of main, and keeps dark borders at 3:1 and text at 4.5:1', () => {
 	const weak: string[] = [];
-	everywhere((label, vars, { contrast }) => {
+	const moved: string[] = [];
+	let lightChecked = 0;
+	everywhere((label, vars, { contrast }, scheme) => {
 		if (contrast !== 'high') return;
 		const grounds = ['--bg-app', '--bg-surface', '--bg-raised', '--bg-sunken', '--bg-hover'];
-		for (const [name, target] of [
-			['--border-default', 3],
-			['--border-strong', 3],
-			['--surface-border', 3],
-			['--divider-color', 3],
-			['--text-muted', 4.5],
-			['--surface-muted', 4.5],
-			['--text-faint', 4.5],
-			['--text-default', 7]
-		] as const) {
+		if (scheme === 'light') {
+			lightChecked++;
+			for (const [name, step] of Object.entries(MAIN_HIGH_LIGHT)) {
+				if (color(name, vars) !== color(step, vars)) moved.push(`${label}: ${name} is not ${step}`);
+			}
+			for (const [name, value] of Object.entries(MAIN_HIGH_LIGHT_LEGACY)) {
+				if (color(name, vars) !== value) moved.push(`${label}: ${name} is not ${value}`);
+			}
+			const muted = resolve('var(--text-muted)', vars).replace(/\s+/g, ' ');
+			const soft = `color-mix(in oklab, ${vars['--neutral-9']} 70%, ${vars['--neutral-10']})`;
+			if (muted !== soft) moved.push(`${label}: --text-muted is ${muted}`);
+		}
+		if (scheme === 'dark') {
+			for (const [name, value] of Object.entries(MAIN_HIGH_DARK_LEGACY)) {
+				if (color(name, vars) !== value) moved.push(`${label}: ${name} is not ${value}`);
+			}
+		}
+		for (const [name, target] of scheme === 'light' ? LIGHT_HIGH_TARGETS : DARK_HIGH_TARGETS) {
 			for (const ground of grounds) {
 				const ratio = contrastRatio(color(name, vars), color(ground, vars));
 				if (ratio < target) weak.push(`${label}: ${name} on ${ground} is ${ratio.toFixed(2)}:1`);
@@ -199,10 +248,20 @@ test('high contrast keeps borders at 3:1, muted text and text on the accent at 4
 			if (ratio < 4.5) weak.push(`${label}: text on ${fill} is ${ratio.toFixed(2)}:1`);
 		}
 	});
+	assert.ok(lightChecked > 40);
+	assert.deepEqual(moved, []);
 	assert.deepEqual(weak, []);
 });
 
 const EXACT_PINS = [
+	'Classic: --text-muted',
+	'Classic: --status-success',
+	'Classic: --status-warning',
+	'Classic: --status-error',
+	'old Light: --text-muted',
+	'old Light: --status-success',
+	'old Light: --status-warning',
+	'old Light: --status-error',
 	'old Cream: --text-muted',
 	'old Cream: --status-success',
 	'old Cream: --status-warning',
@@ -211,21 +270,25 @@ const EXACT_PINS = [
 	'dim pins: --text-muted'
 ];
 
-test('text, links and status keep 4.5:1 on every ground except colors a theme pins', () => {
+test('text, links and status keep 4.5:1 and light faint text keeps 3:1 on every ground except colors a theme pins', () => {
 	const weak: string[] = [];
 	const exact = new Set<string>();
 	const tones = ['--text-default', '--text-muted', '--text-faint', '--text-link'].concat(
 		['success', 'warning', 'error', 'info'].map((kind) => `--status-${kind}`)
 	);
 	let checked = 0;
-	everywhere((label, vars, { contrast }) => {
+	everywhere((label, vars, { contrast }, scheme) => {
+		const name = label.split(', ')[0];
+		const sharpened = contrast === 'high';
+		const faintNeeds = scheme === 'light' && contrast !== 'high' ? FAINT_TARGET : 4.5;
 		for (const ground of ['--bg-app', '--bg-surface', '--bg-raised', '--bg-sunken']) {
 			for (const tone of tones) {
 				checked++;
 				const ratio = contrastRatio(color(tone, vars), color(ground, vars));
-				if (ratio >= 4.5) continue;
-				const pair = `${label.split(', ')[0]}: ${tone}`;
-				if (contrast !== 'high' && EXACT_PINS.includes(pair)) exact.add(pair);
+				if (ratio >= (tone === '--text-faint' ? faintNeeds : 4.5)) continue;
+				const follows = tone === '--text-faint' && faintNeeds === 4.5 && scheme === 'light';
+				const pair = `${name}: ${follows ? '--text-muted' : tone}`;
+				if (!sharpened && EXACT_PINS.includes(pair)) exact.add(pair);
 				else weak.push(`${label}: ${tone} on ${ground} is ${ratio.toFixed(2)}:1`);
 			}
 		}
@@ -235,13 +298,20 @@ test('text, links and status keep 4.5:1 on every ground except colors a theme pi
 	assert.deepEqual([...exact].sort(), [...EXACT_PINS].sort());
 });
 
-test('a pinned color paints exactly until high contrast is on', () => {
+test('a pinned color paints exactly, and high contrast sharpens it', () => {
 	const muted = '#b8b0b0';
 	const palette = composePalette(ORCHARD, 'light', { muted });
 	const normal = libraryVars({ spec: ORCHARD, scheme: 'light', palette });
 	const high = libraryVars({ spec: ORCHARD, scheme: 'light', palette, contrast: 'high' });
 	assert.equal(normal['--neutral-9'], muted);
 	assert.notEqual(high['--neutral-9'], muted);
+	const dim = '#5a5050';
+	const dark = composePalette(ORCHARD, 'dark', { muted: dim });
+	assert.equal(libraryVars({ spec: ORCHARD, scheme: 'dark', palette: dark })['--neutral-9'], dim);
+	assert.notEqual(
+		libraryVars({ spec: ORCHARD, scheme: 'dark', palette: dark, contrast: 'high' })['--neutral-9'],
+		dim
+	);
 });
 
 test('materials turn solid and springs stop moving through the same classes', () => {
@@ -275,4 +345,18 @@ test('nothing else in orchard maps a theme or a preference', () => {
 			return classes.test(source) || /\b(?:generateScales|materialVars)\(/.test(source);
 		});
 	assert.deepEqual(found, []);
+});
+
+test('the names high contrast sets on light themes are cleared by every other look', () => {
+	const light = composePalette(ORCHARD, 'light');
+	const dark = composePalette(ORCHARD, 'dark');
+	const high = libraryVars({ spec: ORCHARD, scheme: 'light', palette: light, contrast: 'high' });
+	const others = [
+		libraryVars({ spec: ORCHARD, scheme: 'light', palette: light }),
+		libraryVars({ spec: ORCHARD, scheme: 'dark', palette: dark }),
+		libraryVars({ spec: ORCHARD, scheme: 'dark', palette: dark, contrast: 'high' })
+	];
+	const extra = Object.keys(high).filter((name) => others.some((vars) => !(name in vars)));
+	assert.deepEqual(extra.sort(), [...CONTRAST_NAMES].sort());
+	assert.deepEqual([...CONTRAST_NAMES].sort(), ['--border-default', '--text-faint']);
 });

@@ -28,7 +28,9 @@
 	{#if mark}
 		<ToneTile {tone} size={44}>{@render mark()}</ToneTile>
 	{:else if Glyph}
-		<ToneTile {tone} {solid} size={44}><Icon icon={Glyph} /></ToneTile>
+		<ToneTile {tone} {solid} size={44}>
+			<Icon icon={Glyph} size={20} weight={solid ? 'medium' : 'regular'} />
+		</ToneTile>
 	{/if}
 {/snippet}
 
