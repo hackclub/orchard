@@ -6,6 +6,7 @@ export type PaintedLayer = {
   bars: string;
   lone: readonly (readonly [number, number])[];
   dots: readonly number[];
+  solid: boolean;
   shown: number;
 };
 
@@ -60,7 +61,7 @@ function pathsOf(layer: PaintedLayer) {
 
 export function paintLayers(
   pen: CanvasRenderingContext2D,
-  { layers, weight }: Painting,
+  { layers, weight, height }: Painting,
   ink: (value: string) => string
 ) {
   pen.lineJoin = 'round';
@@ -75,12 +76,21 @@ export function paintLayers(
       pen.strokeStyle = ink(
         `color-mix(in oklab, ${layer.color} var(--line-strength), var(--text-default))`
       );
-    if (layer.area) {
-      pen.globalAlpha = alpha * 0.1;
+    if (layer.area && layer.solid) {
+      pen.globalAlpha = alpha * 0.3;
       pen.fill(area);
+    } else if (layer.area) {
+      const fade = pen.createLinearGradient(0, 0, 0, height);
+      fade.addColorStop(0, ink(`color-mix(in srgb, ${layer.color} 24%, transparent)`));
+      fade.addColorStop(1, ink(`color-mix(in srgb, ${layer.color} 2%, transparent)`));
+      pen.globalAlpha = alpha;
+      pen.fillStyle = fade;
+      pen.fill(area);
+      pen.fillStyle = color;
     }
-    pen.globalAlpha = alpha;
+    pen.globalAlpha = alpha * 0.85;
     if (layer.bars) pen.fill(bars);
+    pen.globalAlpha = alpha;
     if (layer.line) {
       pen.lineWidth = weight;
       pen.setLineDash([...layer.dots]);
@@ -89,7 +99,7 @@ export function paintLayers(
     }
     for (const [x, y] of layer.lone) {
       pen.beginPath();
-      pen.arc(x, y, 4, 0, Math.PI * 2);
+      pen.arc(x, y, 2, 0, Math.PI * 2);
       pen.fill();
     }
   }

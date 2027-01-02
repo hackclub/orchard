@@ -29,6 +29,7 @@
   }: SparklineProps = $props();
 
   const W = 100;
+  const uid = $props.id();
 
   let index = $state<number | null>(null);
   let width = $state(0);
@@ -284,7 +285,15 @@
     {/if}
     <svg viewBox="0 0 {W} 100" preserveAspectRatio="none" aria-hidden="true">
       {#if ghost && !barred}<path class="ghost" d={ghost} />{/if}
-      {#if area}<path class="area" d={area} />{/if}
+      {#if area}
+        <defs>
+          <linearGradient id="fill-{uid}" x1="0" y1="0" x2="0" y2="1">
+            <stop class="fade" offset="0%" stop-opacity="0.18" />
+            <stop class="fade" offset="100%" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+        <path d={area} fill="url(#fill-{uid})" />
+      {/if}
       {#if barred}
         {#each bars as bar (bar.i)}
           <rect
@@ -428,7 +437,7 @@
     min-width: 0;
   }
   :where(.spark) {
-    --spark: var(--accent-fill);
+    --spark: var(--accent-7);
   }
   :where(.spark--neutral) {
     --spark: var(--neutral-8);
@@ -463,9 +472,8 @@
     height: 100%;
     overflow: visible;
   }
-  .area {
-    fill: var(--spark);
-    opacity: 0.1;
+  .fade {
+    stop-color: var(--spark);
   }
   .line,
   .ghost {
@@ -488,7 +496,7 @@
     fill: var(--red-7);
   }
   .bar--even {
-    fill: var(--neutral-7);
+    fill: var(--neutral-8);
   }
   svg:has(.bar--on) .bar:not(.bar--on) {
     opacity: 0.35;
@@ -547,7 +555,7 @@
     top: 0;
     bottom: 0;
     width: 1px;
-    background: color-mix(in oklab, var(--spark) 50%, transparent);
+    background: color-mix(in oklab, var(--spark) 45%, transparent);
     translate: -50% 0;
   }
   .knob {

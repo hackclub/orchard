@@ -102,8 +102,10 @@
         {@attach tip(() => item.title ?? item.label)}
         onclick={() => select(item.id)}
       >
-        {#if Mark}<Icon icon={Mark} text="footnote" />{/if}
-        <span class="ui-held" data-label={item.label}><span class="title">{item.label}</span></span>
+        {#if Mark}<Icon icon={Mark} size={13} />{/if}
+        <span class="ui-held held" data-label={item.label}
+          ><span class="title">{item.label}</span></span
+        >
       </button>
       {#if item.closable && onclose}
         <button
@@ -114,7 +116,7 @@
           onclick={() => onclose?.(item.id)}
           {@attach press('control')}
         >
-          <Icon icon={X} text="micro" />
+          <Icon icon={X} size={12} />
         </button>
       {/if}
     </span>
@@ -127,10 +129,10 @@
     align-items: center;
     position: relative;
     isolation: isolate;
-    gap: var(--space-1);
+    gap: 0.25rem;
     min-width: 0;
-    margin: calc(var(--space-1) * -1);
-    padding: var(--space-1);
+    margin: -0.25rem;
+    padding: 0.25rem;
     overflow-x: auto;
     scrollbar-width: none;
   }
@@ -153,14 +155,13 @@
     align-items: center;
     flex-shrink: 0;
     height: 1.75rem;
-    border-radius: var(--radius-control-sm);
-    corner-shape: var(--corner-capsule);
+    border-radius: var(--radius-pill);
     color: var(--console-dim, var(--text-muted));
     font-size: var(--text-footnote);
     font-weight: var(--weight-medium);
     transition:
-      background-color var(--fade-color) var(--curve-out),
-      color var(--fade-color) var(--curve-out);
+      background-color var(--dur-fast) ease,
+      color var(--dur-fast) ease;
   }
   .thumb {
     position: absolute;
@@ -169,10 +170,9 @@
     z-index: -1;
     pointer-events: none;
     will-change: transform;
-    border-radius: var(--radius-control-sm);
-    corner-shape: var(--corner-capsule);
+    border-radius: var(--radius-pill);
     background: var(--bg-surface);
-    box-shadow: var(--shadow-raised);
+    box-shadow: 0 1px 2px color-mix(in oklab, var(--neutral-10) 8%, transparent);
   }
   @media (hover: hover) and (pointer: fine) {
     .session:not(.session--active):has(.hit:hover) {
@@ -185,8 +185,8 @@
     color: var(--console-text, var(--text-default));
   }
   .session--active {
-    font-weight: var(--weight-semibold);
     color: var(--console-text, var(--text-default));
+    font-weight: var(--weight-semibold);
   }
   .session--bell {
     color: var(--status-warning);
@@ -194,10 +194,10 @@
   .hit {
     display: inline-flex;
     align-items: center;
-    gap: var(--gap-control-sm);
+    gap: 0.375rem;
     max-width: 12rem;
     height: 100%;
-    padding: 0 var(--space-3);
+    padding: 0 0.75rem;
     border-radius: inherit;
     color: inherit;
     cursor: pointer;
@@ -213,6 +213,9 @@
   .close:focus-visible {
     outline-offset: calc(var(--focus-ring-width) * -1);
   }
+  .held {
+    flex: 0 1 auto;
+  }
   .title {
     overflow: hidden;
     text-overflow: ellipsis;
@@ -223,13 +226,11 @@
     place-items: center;
     width: 1.25rem;
     height: 1.25rem;
-    margin-right: var(--space-1);
-    border-radius: calc(max(var(--radius-floor), var(--radius-control-sm) - var(--space-1)));
-    corner-shape: var(--corner-capsule);
+    margin-right: 0.25rem;
+    border-radius: 50%;
     color: var(--console-faint, var(--text-faint));
     cursor: pointer;
-    --motion-also:
-      background-color var(--fade-color) var(--curve-out), color var(--fade-color) var(--curve-out);
+    --motion-also: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
   }
   @media (hover: hover) and (pointer: fine) {
     .close:hover {

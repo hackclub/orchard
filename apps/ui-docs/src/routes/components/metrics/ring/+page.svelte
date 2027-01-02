@@ -61,6 +61,33 @@
         <Button size="sm" onclick={() => (used = used >= 90 ? 10 : used + 25)}>Add 25%</Button>
       </div>
     </State>
+    <State label="Warning"
+      ><Ring value={70} tone="warning" label="Quota" detail="7 of 10 seats" /></State
+    >
+    <State label="Error"><Ring value={45} tone="error" label="Failed" detail="9 of 20" /></State>
+    <State label="Long label">
+      <div class="w-48">
+        <Ring
+          value={62}
+          label="Persistent volume claim for the orders database"
+          detail="31.4 of 50 GB, 18.6 GB left"
+        />
+      </div>
+    </State>
+    <State label="Own content">
+      <Ring value={3} max={5} size={64} tone="accent" label="Steps" labelHidden>3/5</Ring>
+    </State>
+    <State label="Without a value"><Ring value={62} showValue={false} label="Memory" /></State>
+    <State label="Sizes">
+      <div class="flex flex-wrap items-center gap-4">
+        {#each [24, 32, 48, 64, 80] as size (size)}
+          <Ring value={42} {size} tone="accent" label="Memory" labelHidden />
+        {/each}
+      </div>
+    </State>
+    <State label="Thick">
+      <Ring value={62} size={64} thickness={10} label="Memory" labelHidden />
+    </State>
     <State label="Small"><Ring value={62} size={20} label="Memory" /></State>
     <State label="Large"><Ring value={62} size={96} label="Memory" labelHidden /></State>
   </StateGrid>

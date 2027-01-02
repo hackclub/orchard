@@ -118,15 +118,15 @@ export async function chartImage(picture: Picture): Promise<Blob | null> {
     pen.save();
     pen.translate(PAD, HEAD);
     pen.textBaseline = 'middle';
+    pen.textAlign = 'right';
     for (const tick of scale.ticks) {
-      pen.fillStyle = ink('var(--text-muted)');
-      pen.fillText(tick.text, 0, sy(tick.value));
+      pen.fillStyle = ink('var(--text-faint)');
+      pen.fillText(tick.text, plot + gutter, sy(tick.value));
       pen.fillStyle = ink('var(--border-default)');
-      pen.fillRect(gutter, sy(tick.value), plot, 1);
+      pen.fillRect(0, sy(tick.value), plot, 1);
     }
-    pen.translate(gutter, 0);
     pen.textAlign = 'center';
-    pen.fillStyle = ink('var(--text-muted)');
+    pen.fillStyle = ink('var(--text-faint)');
     for (const tick of timeTicks(from, to, plot)) pen.fillText(tick.text, sx(tick.t), PLOT + 20);
     pen.textAlign = 'left';
 
@@ -143,14 +143,26 @@ export async function chartImage(picture: Picture): Promise<Blob | null> {
         for (const p of points) {
           if (!p.y) continue;
           const left = sx(p.x) - barWidth / 2 + (stacked ? 0 : wide * i);
-          pen.fill(new Path2D(barPath(left, sy(p.high), wide, sy(p.low) - sy(p.high), 3)));
+          pen.globalAlpha = 0.85;
+          pen.fill(new Path2D(barPath(left, sy(p.high), wide, sy(p.low) - sy(p.high), 0)));
+          pen.globalAlpha = 1;
         }
         return;
       }
       for (const run of runsOf(points, dense ? Infinity : widest)) {
         const top = run.map((p): Spot => [sx(p.x), sy(p.high)]);
         if (display !== 'lines') {
-          pen.globalAlpha = 0.12;
+          const fade = pen.createLinearGradient(0, 0, 0, PLOT);
+          fade.addColorStop(
+            0,
+            ink(`color-mix(in srgb, ${seriesColor(series[i], i)} 24%, transparent)`)
+          );
+          fade.addColorStop(
+            1,
+            ink(`color-mix(in srgb, ${seriesColor(series[i], i)} 2%, transparent)`)
+          );
+          if (stacked) pen.globalAlpha = 0.3;
+          else pen.fillStyle = fade;
           pen.fill(
             new Path2D(
               area(
@@ -160,8 +172,9 @@ export async function chartImage(picture: Picture): Promise<Blob | null> {
             )
           );
           pen.globalAlpha = 1;
+          pen.fillStyle = color;
         }
-        pen.lineWidth = series.length > 10 ? 1 : 2;
+        pen.lineWidth = 2;
         pen.setLineDash(series[i].dashed ? [4, 4] : []);
         pen.stroke(new Path2D(line(top)));
         pen.setLineDash([]);
@@ -169,10 +182,10 @@ export async function chartImage(picture: Picture): Promise<Blob | null> {
     });
     for (const limit of thresholds) {
       if (limit.value < scale.min || limit.value > scale.max) continue;
-      const tone = ink(`var(--status-${limit.tone}-solid)`);
+      const tone = ink(`color-mix(in srgb, var(--status-${limit.tone}-solid) 55%, transparent)`);
       pen.strokeStyle = tone;
       pen.lineWidth = 1.5;
-      pen.setLineDash([4, 4]);
+      pen.setLineDash([5, 4]);
       pen.stroke(new Path2D(`M0,${sy(limit.value)}H${plot}`));
       pen.setLineDash([]);
       pen.fillStyle = ink('var(--text-default)');

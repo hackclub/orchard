@@ -39,7 +39,19 @@
       <State label={severity}><SeverityMeter {severity} /></State>
     {/each}
     <State label="Quiet"><SeverityMeter severity="high" quiet /></State>
-    <State label="Bars only"><SeverityMeter severity="high" label={false} /></State>
+    <State label="Quiet, critical"><SeverityMeter severity="critical" quiet /></State>
+    <State label="Bars only">
+      <div class="flex items-center gap-4">
+        {#each ['critical', 'high', 'medium', 'low', 'unknown'] as severity (severity)}
+          <SeverityMeter {severity} label={false} />
+        {/each}
+      </div>
+    </State>
+    <State label="Quiet, bars only"><SeverityMeter severity="high" label={false} quiet /></State>
+    <State label="Any case"><SeverityMeter severity="CRITICAL" /></State>
+    <State label="No room">
+      <div class="flex w-16" data-truncates><SeverityMeter severity="critical" /></div>
+    </State>
   </StateGrid>
 
   {#snippet good()}{@render list(true)}{/snippet}

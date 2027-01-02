@@ -22,7 +22,9 @@
 <span class="mark" style:width="{size}px" style:height="{size}px" aria-hidden="true">
   {#each FACES as face (face.id)}
     {@const Mark = face.icon}
-    <span class="face" class:face--on={status() === face.id}><Icon icon={Mark} {size} /></span>
+    <span class="face face--{face.id}" class:face--on={status() === face.id}
+      ><Icon icon={Mark} {size} /></span
+    >
   {/each}
 </span>
 
@@ -35,10 +37,13 @@
     display: grid;
     grid-area: 1 / 1;
     opacity: 0;
-    transform: scale(calc(1 - 0.2 * var(--motion-move)));
+    transform: scale(calc(1 - 0.5 * var(--motion-move)));
     transition:
       opacity var(--fade-in) var(--curve-out),
       transform calc(var(--spring-pop-duration) * var(--motion-move)) var(--spring-pop);
+  }
+  .face--copied {
+    color: var(--status-success);
   }
   .face--on {
     opacity: 1;

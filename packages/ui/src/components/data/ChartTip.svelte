@@ -29,7 +29,7 @@
     top?: number;
   } = $props();
 
-  const GAP = 12;
+  const GAP = 10;
   const EDGE = 8;
   let el = $state<HTMLElement | null>(null);
   let width = $state(0);
@@ -127,9 +127,9 @@
     display: grid;
     gap: var(--space-1);
     width: max-content;
-    padding: var(--space-2) var(--space-3);
-    border-radius: var(--radius-control-sm);
-    corner-shape: var(--corner-capsule);
+    padding: 0.375rem var(--space-2);
+    border-radius: calc(var(--radius-mark-sm) * var(--corner-scale));
+    corner-shape: var(--corner);
     border: 0;
     background: var(--bg-raised);
     box-shadow: var(--shadow-floating);
@@ -155,7 +155,7 @@
   .row {
     display: flex;
     align-items: baseline;
-    gap: var(--gap-control);
+    gap: 0.375rem;
     min-width: 0;
   }
   .row--strong {
@@ -195,30 +195,26 @@
     width: 0.5rem;
     height: 0.5rem;
     margin-top: 0.25rem;
-    border-radius: 1px;
+    border-radius: 2px;
     background: var(--series);
   }
-  .swatch--series,
-  .swatch--before,
-  .swatch--total {
-    width: 0.75rem;
+  .swatch--before {
     height: 2px;
     margin-top: 0.4375rem;
   }
   .swatch--before {
-    background: repeating-linear-gradient(90deg, var(--series) 0 2px, transparent 2px 5px);
+    background: repeating-linear-gradient(90deg, var(--series) 0 2px, transparent 2px 4px);
   }
   .swatch--limit {
-    width: 0.75rem;
     height: 2px;
     margin-top: 0.4375rem;
-    background: repeating-linear-gradient(90deg, var(--series) 0 5px, transparent 5px 7px);
+    background: repeating-linear-gradient(90deg, var(--series) 0 3px, transparent 3px 5px);
   }
   .swatch--total {
     background: none;
   }
   .swatch--event {
-    scale: 0.75;
+    border-radius: 1px;
     rotate: 45deg;
   }
   .swatch--note {
@@ -226,5 +222,10 @@
   }
   .swatch--finding {
     border-radius: 50%;
+    background: radial-gradient(
+      closest-side,
+      transparent calc(100% - 1.5px),
+      var(--series) calc(100% - 1.5px)
+    );
   }
 </style>

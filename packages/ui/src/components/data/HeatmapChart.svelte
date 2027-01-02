@@ -42,9 +42,9 @@
   }: HeatmapChartProps = $props();
 
   const uid = $props.id();
-  const TOP = 12;
+  const TOP = 10;
   const AXIS = 24;
-  const GAP = 12;
+  const GAP = 10;
   const STEPS = 12;
   const LEAST = 6;
   const MOST_LABELS = 5;
@@ -486,15 +486,17 @@
       <canvas
         bind:this={canvas}
         aria-hidden="true"
-        style:left="{gutter}px"
+        style:left="0px"
         style:width="{plot}px"
         style:height="{bottom + EDGE}px"
       ></canvas>
       <svg {width} {height} aria-hidden="true" in:appear>
         {#each labels as item (item.value)}
-          <text class="axis" x="0" y={rowY(item.i)} dominant-baseline="middle">{item.text}</text>
+          <text class="axis" x={width} y={rowY(item.i)} text-anchor="end" dominant-baseline="middle"
+            >{item.text}</text
+          >
         {/each}
-        <g transform="translate({gutter} 0)">
+        <g>
           {#each lines as line (line.name)}
             <path class="halo" d={line.d} />
             <path class="line" class:line--dashed={line.name === 'p50'} d={line.d} />
@@ -504,11 +506,11 @@
               <line class="event" x1={sx(mark.t)} x2={sx(mark.t)} y1={TOP - 4} y2={bottom} />
               <rect
                 class="event-head"
-                x={sx(mark.t) - 4}
-                y={TOP - 8}
-                width="8"
-                height="8"
-                rx="1"
+                x={sx(mark.t) - 3}
+                y={TOP - 7}
+                width="6"
+                height="6"
+                rx="1.5"
                 transform="rotate(45 {sx(mark.t)} {TOP - 4})"
               />
             </g>
@@ -553,14 +555,14 @@
           {/each}
         </g>
       </svg>
-      <div class="field" style:left="{gutter}px" style:width="{plot}px">
+      <div class="field" style:width="{plot}px">
         {#if cross !== null}
           <span
             class="now"
             style:width="{nowWidth}px"
             style:transform="translateX({Math.min(
               Math.max(cross - nowWidth / 2, 0),
-              Math.max(-gutter, plot - nowWidth)
+              Math.max(0, plot - nowWidth)
             )}px)"
             in:appear
             out:vanish>{now}</span
@@ -623,12 +625,12 @@
 
 <style>
   .chart {
-    --heat: light-dark(#1f6fd0, #3e8dec);
+    --heat: var(--blue-7);
     --heat-ground: var(--chart-ground, var(--bg-surface));
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: var(--gap-control);
+    gap: var(--space-3);
     width: 100%;
     min-width: 0;
     margin: 0;
@@ -656,14 +658,12 @@
   .probe {
     position: absolute;
     visibility: hidden;
-    font-weight: var(--weight-medium);
   }
   .sample {
     display: none;
   }
   .axis {
     fill: var(--text-faint);
-    font-weight: var(--weight-medium);
   }
   .axis--time {
     transition: opacity var(--fade-in) var(--curve-out);
@@ -684,11 +684,12 @@
     opacity: 0.7;
   }
   .line--dashed {
-    stroke-dasharray: 4 3;
+    stroke-dasharray: 3 3;
   }
   .event {
     stroke: var(--mark);
     stroke-dasharray: 2 3;
+    opacity: 0.8;
   }
   .event-head {
     fill: var(--mark);
@@ -699,8 +700,8 @@
     stroke-width: 1.5;
   }
   .picked {
-    fill: color-mix(in oklab, var(--text-default) 10%, transparent);
-    stroke: var(--text-default);
+    fill: color-mix(in oklab, var(--text-default) 8%, transparent);
+    stroke: color-mix(in oklab, var(--text-default) 22%, transparent);
     stroke-width: 1;
     shape-rendering: crispEdges;
   }
@@ -715,15 +716,14 @@
   }
   .now {
     position: absolute;
-    bottom: 0;
+    bottom: 2px;
     left: 0;
-    height: 1.25rem;
-    border-radius: var(--radius-mark-sm);
-    corner-shape: var(--corner-capsule);
+    height: 1.0625rem;
+    border-radius: var(--radius-pill);
     background: var(--text-default);
     color: var(--bg-surface);
     font-weight: var(--weight-medium);
-    line-height: var(--lh-callout);
+    line-height: 1.0625rem;
     text-align: center;
     white-space: nowrap;
     pointer-events: none;
@@ -760,9 +760,9 @@
     flex-wrap: wrap;
     gap: var(--space-1) var(--gap-card);
     min-height: 1.5rem;
-    color: var(--text-muted);
-    font-size: var(--text-footnote);
-    line-height: var(--lh-footnote);
+    color: var(--text-default);
+    font-size: var(--text-caption);
+    line-height: var(--lh-caption);
   }
   .key--none {
     visibility: hidden;

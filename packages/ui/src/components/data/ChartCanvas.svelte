@@ -33,7 +33,7 @@
   $effect(() => {
     if (!one || !ink || !lifted.length) return;
     const pen = fitCanvas(one, painting.width, painting.height);
-    paintLayers(pen, { ...painting, layers: lifted, weight: painting.weight + 0.5 }, ink);
+    paintLayers(pen, { ...painting, layers: lifted, weight: painting.weight + 0.75 }, ink);
   });
 </script>
 
@@ -67,7 +67,7 @@
     transition: opacity var(--fade-color) var(--curve-out);
   }
   .dim {
-    opacity: var(--dim, 0.3);
+    opacity: var(--dim, 0.22);
   }
   .away {
     opacity: 0;

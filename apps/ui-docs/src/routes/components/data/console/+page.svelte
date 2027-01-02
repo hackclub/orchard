@@ -81,6 +81,15 @@
   let shells = $state<SessionTab[]>([]);
   let opened = 0;
   let rang = $state('logs');
+  let many = $state<SessionTab[]>(
+    Array.from({ length: 12 }, (_, i) => ({
+      id: `shell-${i + 1}`,
+      label: i === 3 ? 'psql storefront_production on db-primary-eu-west-1' : `Shell ${i + 1}`,
+      icon: SquareTerminal,
+      closable: true
+    }))
+  );
+  let picked = $state('shell-1');
 
   const reading = $derived<LogAction[]>([
     {
@@ -114,6 +123,12 @@
     tab = id;
   }
 
+  function drop(id: string) {
+    const at = many.findIndex((shell) => shell.id === id);
+    many = many.filter((shell) => shell.id !== id);
+    if (picked === id) picked = (many[at] ?? many[at - 1])?.id ?? 'logs';
+  }
+
   function close(id: string) {
     shells = shells.filter((shell) => shell.id !== id);
     if (tab === id) tab = 'logs';
@@ -122,6 +137,7 @@
 
 <ComponentDoc
   title="Console"
+  truncates
   {props}
   keys={[
     { keys: ['←', '→'], action: 'Opens the previous or next tab' },
@@ -167,6 +183,21 @@
         {:else}
           <p class="font-mono text-caption">storefront=#</p>
         {/if}
+      </Console>
+    </State>
+    <State align="fill" label="Many tabs">
+      <Console
+        height="9rem"
+        tabs={[{ id: 'logs', label: 'Logs' }, ...many]}
+        bind:value={picked}
+        onclose={drop}
+      >
+        <p class="font-mono text-caption">$ {picked}</p>
+      </Console>
+    </State>
+    <State align="fill" label="Nothing printed">
+      <Console height="9rem" tabs={[{ id: 'logs', label: 'Logs' }]}>
+        <LogViewer lines={[]} framed={false} height="100%" />
       </Console>
     </State>
   </StateGrid>

@@ -4,7 +4,7 @@ import type { LogAction, LogFilters } from './types';
 
 const KEY = Symbol('log-host');
 
-export const BAR_HEIGHT = 52;
+export const BAR_HEIGHT = 48;
 
 export interface LogPanel {
   readonly toolbar: boolean;

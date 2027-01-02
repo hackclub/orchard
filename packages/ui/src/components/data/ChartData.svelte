@@ -111,6 +111,7 @@
     color: var(--text-muted);
   }
   thead th {
+    color: var(--text-faint);
     position: sticky;
     top: 0;
     z-index: 1;

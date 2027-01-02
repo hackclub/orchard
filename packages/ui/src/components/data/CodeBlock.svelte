@@ -2,11 +2,8 @@
   import Icon from '../icons/Icon.svelte';
   import { WrapText } from '@lucide/svelte';
   import { resize } from '../../motion/index';
-  import { codeIcon } from './code-icon';
   import CopyButton from './CopyButton.svelte';
   import { parseDiff, tokenizeDiff, type DiffKind } from './diff';
-  import EdgeFade from './EdgeFade.svelte';
-  import { Edges } from './edges.svelte';
   import { focusable } from './focusable';
   import { tokenize } from './syntax';
   import ToggleButton from './ToggleButton.svelte';
@@ -33,7 +30,6 @@
   const SIGNS: Record<DiffKind, string> = { added: '+', removed: '\u2212', same: '', meta: '' };
   const SPOKEN: Partial<Record<DiffKind, string>> = { added: 'Added: ', removed: 'Removed: ' };
 
-  const edges = new Edges();
   const changes = $derived(diff ? parseDiff(code) : null);
   const lines = $derived(
     changes ? tokenizeDiff(changes, syntax ?? null) : tokenize(code, syntax ?? null)
@@ -43,9 +39,8 @@
   );
   const marked = $derived(new Set(highlight));
   const heading = $derived(title ?? language);
-  const Mark = $derived(codeIcon(title, syntax, diff));
   const lead = $derived(
-    [lineNumbers && `${String(last).length}ch + var(--space-4)`, changes && '1ch + var(--space-3)']
+    [lineNumbers && `${String(last).length}ch + 1.25rem`, changes && '1ch + var(--space-3)']
       .filter(Boolean)
       .join(' + ')
   );
@@ -76,15 +71,12 @@
 >
   {#if heading}
     <figcaption class="head toolbar">
-      {#if title}<span class="icon"><Icon icon={Mark} text="footnote" /></span>{/if}
-      <span class="name" {@attach tip(() => heading)}>{heading}</span>
+      <span class="name" class:name--mono={!!title} {@attach tip(() => heading)}>{heading}</span>
       {#if title && language}<span class="language">{language}</span>{/if}
       <span class="actions">{@render actions()}</span>
     </figcaption>
   {:else if copyable || wrapToggle}
-    <span class="actions actions--float toolbar"
-      ><span class="veil" data-edge-fade="right" aria-hidden="true"></span>{@render actions()}</span
-    >
+    <span class="actions actions--float toolbar">{@render actions()}</span>
   {/if}
   <div class="view" {@attach wrapToggle && !fill ? resize() : undefined}>
     <div
@@ -93,7 +85,6 @@
       role="region"
       aria-label={label ?? heading ?? 'Code'}
       {@attach focusable}
-      {@attach edges.watch}
     >
       <pre class="pre"><code class="lines"
           >{#each lines as line, i (i)}{@const change = changes?.[i]}{@const number = change
@@ -118,21 +109,15 @@
             >{/each}</code
         ></pre>
     </div>
-    <EdgeFade
-      {edges}
-      vertical
-      left={lead ? 'calc(var(--card-pad) + var(--code-lead))' : undefined}
-    />
   </div>
 </svelte:element>
 
 <style>
   .code {
-    --code-gap: var(--space-1);
-    --code-end: calc(var(--inset-card) - 0.375rem);
+    --code-start: 0.875rem;
+    --code-end: 0.25rem;
     --code-outer: var(--radius-inner, var(--radius-data));
     --code-r: calc(var(--code-outer) * var(--corner-scale));
-    --radius-control-sm: max(var(--radius-floor), var(--code-outer) - var(--code-gap));
     position: relative;
     width: 100%;
     min-width: 0;
@@ -144,7 +129,6 @@
   }
   .code--line {
     --code-r: calc(var(--radius-data) * var(--corner-scale));
-    --code-end: calc(var(--inset-panel) - 0.375rem);
   }
   .code::after {
     position: absolute;
@@ -176,29 +160,37 @@
     align-items: center;
     gap: var(--space-2);
     box-sizing: border-box;
-    height: calc(var(--control-sm) + var(--code-gap) * 2);
-    padding: 0 var(--code-end) 0 var(--card-pad);
-    background: var(--console-quiet);
-    font-size: var(--text-callout);
-    line-height: var(--lh-callout);
-  }
-  .icon {
-    display: flex;
-    flex-shrink: 0;
-    margin-inline: -1px calc(var(--space-1) * -0.5);
-    color: var(--text-muted);
+    height: 2.25rem;
+    padding: 0 var(--code-end) 0 var(--code-start);
+    box-shadow: inset 0 -1px 0 var(--console-edge);
   }
   .name {
+    display: block;
     min-width: 0;
+    margin-block: -0.3em;
+    padding-block: 0.3em;
     overflow-x: clip;
-    color: var(--text-default);
+    color: var(--text-muted);
+    font-size: var(--text-caption);
     font-weight: var(--weight-medium);
+    line-height: var(--lh-caption);
     text-overflow: ellipsis;
     white-space: nowrap;
+    text-box: trim-both cap alphabetic;
+  }
+  .name--mono {
+    --rond: var(--rond-ident);
+    color: var(--text-default);
+    font-feature-settings: var(--font-features-ident);
+    font-weight: var(--weight-regular);
   }
   .language {
+    display: block;
     flex-shrink: 0;
-    color: var(--text-muted);
+    color: var(--text-faint);
+    font-size: var(--text-caption);
+    line-height: var(--lh-caption);
+    text-box: trim-both cap alphabetic;
   }
   .actions {
     position: relative;
@@ -208,18 +200,23 @@
     margin-left: auto;
   }
   .actions--float {
-    --radius-control-sm: max(var(--radius-floor), var(--code-outer) - var(--space-2));
     position: absolute;
-    top: var(--space-2);
+    top: var(--code-end);
     right: var(--code-end);
     z-index: 2;
+    border-radius: calc(var(--radius-sm) * var(--corner-scale));
+    corner-shape: var(--corner);
+    background: var(--console-bg);
   }
-  .veil {
-    position: absolute;
-    inset: 0 calc(min(var(--space-2), var(--code-end)) * -1) 0 calc(var(--space-3) * -1);
-    z-index: -1;
-    background: linear-gradient(to right, transparent, var(--console-bg) var(--space-3));
-    pointer-events: none;
+  @media (hover: hover) and (pointer: fine) {
+    .actions--float {
+      opacity: 0;
+      transition: opacity var(--dur-fast) ease;
+    }
+    .code:hover .actions--float,
+    .actions--float:focus-within {
+      opacity: 1;
+    }
   }
   .view {
     position: relative;
@@ -227,8 +224,7 @@
     border-radius: 0 0 var(--code-r) var(--code-r);
     corner-shape: var(--corner);
     font-family: var(--font-mono);
-    font-size: var(--code-size);
-    font-weight: var(--weight-regular);
+    font-size: var(--text-caption);
     font-variant-ligatures: none;
     line-height: var(--code-line);
   }
@@ -259,14 +255,14 @@
   }
   .actions--float + .view .source {
     padding-right: calc(
-      var(--code-end) + var(--space-2) + var(--code-tools) * (var(--control-sm) + var(--space-1))
+      1rem + var(--code-end) + var(--code-tools) * (var(--control-sm) + var(--space-1))
     );
   }
   .pre {
     width: max-content;
     min-width: 100%;
     margin: 0;
-    padding: var(--space-3) 0;
+    padding: 0.75rem 0;
     color: var(--console-text);
     font: inherit;
     font-variant-ligatures: inherit;
@@ -286,47 +282,38 @@
     background: var(--row);
   }
   .line--marked {
-    --row: var(--tint-marked);
-    --row-edge: var(--status-info-solid);
+    --row: color-mix(in oklab, var(--accent-7) 10%, transparent);
   }
   .line--added {
     --row: var(--tint-added);
-    --row-edge: var(--status-success-solid);
   }
   .line--removed {
     --row: var(--tint-removed);
-    --row-edge: var(--status-error-solid);
   }
   .line--meta {
     --row: var(--console-quiet);
     color: var(--console-dim);
   }
-  .line,
   .lead {
-    box-shadow: inset 2px 0 0 var(--row-edge, transparent);
-  }
-  .lead {
-    position: sticky;
-    left: 0;
     display: flex;
     flex-shrink: 0;
     box-sizing: border-box;
-    width: calc(var(--card-pad) + var(--code-lead));
-    padding-left: var(--card-pad);
+    width: calc(var(--code-start) + var(--code-lead));
+    padding-left: var(--code-start);
     background: linear-gradient(var(--row), var(--row)) var(--console-bg);
     user-select: none;
   }
   .number {
     flex-shrink: 0;
     width: var(--code-digits);
-    margin-right: var(--space-4);
-    color: var(--console-dim);
+    margin-right: 1.25rem;
+    color: var(--text-faint);
     font-variant-numeric: tabular-nums;
     text-align: right;
   }
   .sign {
     width: 1ch;
-    color: var(--console-dim);
+    color: var(--text-faint);
   }
   .line--added .sign {
     color: var(--status-success);
@@ -348,15 +335,15 @@
     user-select: none;
   }
   .line--marked .number {
-    color: var(--console-text);
+    color: var(--accent-9);
   }
   .source {
     flex: 1;
-    padding-right: var(--card-pad);
+    padding-right: 1rem;
     white-space: pre;
   }
   .line > .source:first-child {
-    padding-left: var(--card-pad);
+    padding-left: var(--code-start);
   }
   .code--wrap .source {
     min-width: 0;
@@ -365,7 +352,6 @@
   }
   .tk--keyword {
     color: var(--syntax-keyword);
-    font-weight: var(--weight-code);
   }
   .tk--string {
     color: var(--syntax-string);
@@ -384,7 +370,7 @@
   }
   .tk--heading {
     color: var(--syntax-heading);
-    font-weight: var(--weight-code);
+    font-weight: var(--weight-medium);
   }
   .tk--comment {
     color: var(--syntax-comment);
