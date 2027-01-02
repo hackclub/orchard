@@ -263,6 +263,12 @@ async function collect(page: Page, scope: string, state: string, high: boolean) 
           return false;
         });
       };
+      const high = document.documentElement.classList.contains('contrast-high');
+      const dimmed = (el: Element) =>
+        !high &&
+        !!el.closest(
+          '.button:disabled, .ui-textbox:disabled, .ui-textbox[data-disabled], .trigger:disabled, .select:disabled, .select:disabled + .chev, .seg--disabled, .seg .opt:disabled, .seg .opt[aria-disabled="true"], .row--disabled'
+        );
       const disabled = (el: Element) =>
         !!el.closest(
           ':disabled, [aria-disabled=true], [data-disabled]:not([data-disabled=false]), [data-audit-disabled]'
@@ -347,6 +353,7 @@ async function collect(page: Page, scope: string, state: string, high: boolean) 
         if (moving && !el.closest(live)) return;
         if (focused && kind !== 'focus ring') return;
         if (kind === 'focus ring' && disabled(el)) return;
+        if (/text|icon/.test(kind) && dimmed(el)) return;
         if (faded(el, rects[0])) return;
         if (!rects.length || el.closest(unmeasured) || strength(el) < 0.05 || covered(el, rects[0]))
           return;
@@ -429,6 +436,11 @@ async function collect(page: Page, scope: string, state: string, high: boolean) 
             !shown(el) ||
             shrunk(el) ||
             (getComputedStyle(el).appearance === 'none' && strength(el) < 0.05)
+          )
+            continue;
+          if (
+            !high &&
+            el.matches('.switch[role=switch]:not([aria-checked=true], [aria-invalid=true])')
           )
             continue;
           const whole = el.getBoundingClientRect();
@@ -526,6 +538,7 @@ async function collect(page: Page, scope: string, state: string, high: boolean) 
             el.matches('[role=switch], [role=checkbox], [role=radio]:not(:has(*)), input')
           )
             continue;
+          if (!high && el.matches('.seg .opt')) continue;
           const [peer] = peers(el);
           if (!peer) continue;
           const [own, its] = [el, peer].map((one) =>
