@@ -301,12 +301,12 @@ describe("main's look", () => {
       padding: '0 var(--space-2)',
       'font-size': 'var(--text-callout)',
       'line-height': 'var(--lh-callout)',
-      'font-weight': 'calc((var(--weight-medium) + var(--weight-semibold)) / 2)',
+      'font-weight': 'var(--weight-medium)',
       'letter-spacing': 'var(--track-body)'
     });
-    expect(decls('SettingsRail', '.link--active')['font-weight']).toBeUndefined();
+    expect(decls('SettingsRail', '.link--active')['font-weight']).toBe('var(--weight-semibold)');
     expect(decls('SettingsRail', '.title')).toMatchObject({
-      'font-weight': 'calc((var(--weight-medium) + var(--weight-semibold)) / 2)',
+      'font-weight': 'var(--weight-semibold)',
       color: 'var(--text-faint)'
     });
     const here = decls('SettingsRail', '.here');
@@ -365,7 +365,7 @@ describe("main's look", () => {
     });
     expect(decls('ColorField', '.label')).toMatchObject({
       'font-size': 'var(--text-callout)',
-      'font-weight': 'calc((var(--weight-medium) + var(--weight-semibold)) / 2)'
+      'font-weight': 'var(--weight-semibold)'
     });
     expect(decls('ColorField', '.root').padding).toBe('var(--control-pad-sm) var(--space-3)');
     expect(decls('ImageField', '.well').height).toBe('calc(var(--space-10) + var(--space-1))');

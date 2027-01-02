@@ -42,7 +42,7 @@
   .mark--md {
     width: 2.25rem;
     height: 2.25rem;
-    border-radius: calc(var(--radius-tile-md) * var(--corner-scale));
+    border-radius: calc(var(--radius-tile) * var(--corner-scale));
     mask: var(--squircle);
     font-size: var(--text-headline);
   }

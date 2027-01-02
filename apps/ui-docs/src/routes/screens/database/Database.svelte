@@ -1369,7 +1369,7 @@
       </Widget>
     </GridCell>
     <GridCell span={4} sm={6} fill>
-      <Widget title="Usage">
+      <Widget title="Usage" class="flex-none!">
         <StatGroup
           label="Disk"
           value="{Math.round((usedGi / storage) * 100)}%"
@@ -1398,7 +1398,7 @@
         </StatGroup>
       </Widget>
       {#if state === 'loading'}
-        <Skeleton>{@render checks()}</Skeleton>
+        <Skeleton class="flex flex-col">{@render checks()}</Skeleton>
       {:else}
         {@render checks()}
       {/if}
@@ -1407,7 +1407,7 @@
 {/snippet}
 
 {#snippet checks()}
-  <Widget title="Health">
+  <Widget title="Health" fill>
     {#snippet meta()}
       <span class="inline-flex items-center gap-2 text-callout text-muted">
         <StatusDot meta={verdict} label={verdict.label} />

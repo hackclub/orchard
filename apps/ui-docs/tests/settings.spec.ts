@@ -483,7 +483,7 @@ test('Removing a variable keeps the keyboard in the list', async ({ page }) => {
   await expect(editor.getByRole('button', { name: 'Remove variable' })).toBeFocused();
 });
 
-test('Rows in a settings card share columns and nest their corners', async ({ page }) => {
+test('Rows in a settings card share columns and sit flush in the card', async ({ page }) => {
   await open(page, 'settings-list');
   const list = state(page, 'Long labels').locator('[data-settings-list]');
   const rows = list.locator(':scope > :not([data-group-plate])');
@@ -999,7 +999,7 @@ test('Settings rail keeps the sizes and type of main', async ({ page }) => {
   const type = ['font-size', 'font-weight', 'line-height'];
   expect(await look(link, [...type, 'min-height', 'padding-top', 'padding-left'])).toEqual({
     'font-size': '13px',
-    'font-weight': '600',
+    'font-weight': '550',
     'line-height': '18px',
     'min-height': '32px',
     'padding-top': '0px',
@@ -1007,10 +1007,13 @@ test('Settings rail keeps the sizes and type of main', async ({ page }) => {
   });
   expect((await box(link)).height).toBe(32);
   const current = rail.locator('[aria-current="page"]');
-  expect(await look(current, type)).toEqual(await look(link, type));
+  expect(await look(current, type)).toEqual({
+    ...(await look(link, type)),
+    'font-weight': '650'
+  });
   expect(await look(rail.locator('.title'), [...type, 'margin-bottom', 'padding-left'])).toEqual({
     'font-size': '13px',
-    'font-weight': '600',
+    'font-weight': '650',
     'line-height': '18px',
     'margin-bottom': '4px',
     'padding-left': '8px'

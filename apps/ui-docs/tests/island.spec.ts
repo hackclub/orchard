@@ -36,7 +36,10 @@ async function watch(page: Page) {
       if (face && sheet && alpha(face) > 0.02 && alpha(sheet) > 0.02)
         seen.mixed.push('closed over open');
       for (const run of island.querySelectorAll('.run')) {
-        const well = run.closest('.well')!.getBoundingClientRect();
+        const track = run.closest('.well')!;
+        const well = track.getBoundingClientRect();
+        if (getComputedStyle(track).overflowX !== 'hidden')
+          seen.spilled.push('track does not clip');
         const flow = run.querySelector('.flow')!.getBoundingClientRect();
         const spans = [...run.querySelectorAll('.cap')].map((cap) => ({
           left: cap.querySelector('.ink')!.getBoundingClientRect().left,

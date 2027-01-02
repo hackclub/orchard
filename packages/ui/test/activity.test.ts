@@ -336,8 +336,8 @@ describe("main's look for the feed and the notifier", () => {
     expect(rule('Notifier', '.live-title')['font-weight']).toBe('var(--weight-medium)');
   });
 
-  it('keeps a short count of hidden people as wide as an avatar', () => {
-    expect(rule('AvatarStack', '.more')['padding-inline']).toBe('var(--space-1)');
+  it('keeps the count of hidden people clear of its round ends', () => {
+    expect(rule('AvatarStack', '.more')['padding-inline']).toBe('var(--space-2)');
     expect(rule('AvatarStack', '.more')['min-width']).toBe('var(--size)');
   });
 });

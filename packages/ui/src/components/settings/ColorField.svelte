@@ -134,7 +134,7 @@
   .label {
     font-size: var(--text-callout);
     line-height: var(--lh-callout);
-    font-weight: calc((var(--weight-medium) + var(--weight-semibold)) / 2);
+    font-weight: var(--weight-semibold);
     letter-spacing: var(--track-body);
     color: var(--text-default);
   }

@@ -501,9 +501,7 @@
     box-shadow: 0 1px 2px color-mix(in oklab, var(--neutral-10) 14%, transparent);
   }
   .thumb--over {
-    box-shadow:
-      inset 0 0 0 2px var(--status-error),
-      0 1px 3px color-mix(in oklab, var(--neutral-10) 22%, transparent);
+    box-shadow: 0 1px 3px color-mix(in oklab, var(--neutral-10) 22%, transparent);
   }
   .track--dragging .thumb {
     scale: calc(1 + 0.12 * var(--motion-move));

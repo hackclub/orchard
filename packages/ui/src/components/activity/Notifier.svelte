@@ -1505,4 +1505,12 @@
       inset: -0.25rem 0;
     }
   }
+  @media (max-width: 30rem) {
+    .notifier {
+      --nf-gap: var(--gap-related);
+    }
+    .sheet-in {
+      padding: var(--space-2);
+    }
+  }
 </style>

@@ -1103,7 +1103,7 @@
   .sheet-state {
     display: flex;
     flex: 1 0 auto;
-    max-width: 60%;
+    max-width: min(60%, calc(100% - 9.5rem));
     margin-left: auto;
     align-items: center;
     gap: 0.375rem;
@@ -1256,7 +1256,7 @@
     width: 100%;
     align-items: center;
     gap: var(--gap-row);
-    padding: 0 var(--island-pad);
+    padding: 0 var(--space-3);
     border: none;
     border-radius: var(--radius-card);
     corner-shape: var(--corner-capsule);

@@ -1122,7 +1122,10 @@ test("builds, problems, tiles and bars have main's measures", async ({ page }) =
   });
   await gotoDocs(page, at('avatar-stack'));
   const more = (await example(page, 'Over the limit').locator('.more').boundingBox())!;
-  expect(more.width).toBe(24);
+  const count = (await example(page, 'Over the limit').locator('.more-label').boundingBox())!;
+  expect(more.height).toBe(24);
+  expect(count.x - more.x).toBeGreaterThanOrEqual(6);
+  expect(more.x + more.width - count.x - count.width).toBeGreaterThanOrEqual(6);
   const crowd = (await example(page, 'Many people').locator('.more').boundingBox())!;
   expect(crowd.width).toBeGreaterThan(24);
 });
