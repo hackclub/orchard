@@ -167,7 +167,11 @@
     --rond: var(--rond-press);
   }
   .button:disabled {
+    opacity: 0.4;
     cursor: default;
+  }
+  .button--loading:disabled {
+    opacity: 0.75;
   }
   .button--icon {
     flex: none;
@@ -240,14 +244,6 @@
     outline-color: var(--on-media);
     box-shadow: 0 0 0 var(--focus-ring-offset) oklch(from var(--on-media-pill) l c h / 0.8);
   }
-  .button:disabled:not(.button--loading) {
-    background: var(--neutral-2);
-    color: var(--text-faint);
-    box-shadow: none;
-  }
-  .button--ghost:disabled:not(.button--loading) {
-    background-color: transparent;
-  }
   .button[aria-pressed='true'] {
     background: var(--neutral-solid);
     color: var(--on-solid);
@@ -297,6 +293,32 @@
       width: max(100%, 2.75rem);
       height: 2.75rem;
       translate: -50% -50%;
+    }
+  }
+  :global(html.contrast-high) .button:disabled:not(.button--loading) {
+    background: var(--neutral-2);
+    box-shadow: none;
+    color: var(--text-faint);
+    opacity: 1;
+  }
+  :global(html.contrast-high) .button--ghost:disabled:not(.button--loading) {
+    background: transparent;
+  }
+  :global(html.contrast-high) .button--loading:disabled {
+    opacity: 1;
+  }
+  @media (prefers-contrast: more) {
+    :global(html:root) .button:disabled:not(.button--loading) {
+      background: var(--neutral-2);
+      box-shadow: none;
+      color: var(--text-faint);
+      opacity: 1;
+    }
+    :global(html:root) .button--ghost:disabled:not(.button--loading) {
+      background: transparent;
+    }
+    :global(html:root) .button--loading:disabled {
+      opacity: 1;
     }
   }
 </style>

@@ -141,10 +141,11 @@
   }
   .native:checked,
   .native--mixed {
-    background: var(--accent-solid);
+    background: var(--accent);
     box-shadow:
-      var(--ring-open),
-      inset 0 1px 0 color-mix(in oklab, var(--accent-contrast) 18%, transparent);
+      inset 0 0 0 0.5px color-mix(in oklab, var(--accent-10) 30%, transparent),
+      inset 0 1px 0 color-mix(in oklab, var(--accent-contrast) 18%, transparent),
+      0 1px 2px color-mix(in oklab, var(--accent-10) 24%, transparent);
   }
   .choice .native[aria-invalid='true']:not(:checked, .native--mixed) {
     background-color: color-mix(in oklab, var(--red-solid) 7%, var(--bg-raised));
@@ -236,7 +237,7 @@
       box-shadow: var(--ring-open-hover);
     }
     .choice:hover:not(.choice--disabled) .native:is(:checked, .native--mixed) {
-      background-color: var(--accent-solid-hover);
+      background-color: var(--accent-hover);
     }
   }
   .choice:active:not(.choice--disabled) .control {
