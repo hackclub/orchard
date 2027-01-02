@@ -315,5 +315,8 @@
     .toggle :is(.index, .type, code) {
       display: none;
     }
+    .actions {
+      gap: var(--space-1);
+    }
   }
 </style>

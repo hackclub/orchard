@@ -531,7 +531,7 @@ const ringStep = (page: Stage, index: number, step: Step) =>
       if (step === 'rest' || step === 'blur') {
         window.hands.rest = new Set(now.keys());
         const still = [...now.values()];
-        for (let up = el.parentElement, n = 0; up && n < 6; up = up.parentElement, n++)
+        for (let up = el.parentElement, n = 0; up && n < 12; up = up.parentElement, n++)
           still.push(...rings(getComputedStyle(up)).map((ring) => ({ ...ring, at: up })));
         window.hands.still = still.map(({ kind, width, color }) => ({
           kind,
@@ -576,10 +576,10 @@ const ringStep = (page: Stage, index: number, step: Step) =>
         );
       const control = (outer?: Element) =>
         !!outer?.matches(
-          'input, textarea, select, button, a[href], label, [role], .ui-textbox, .ui-control, .trigger'
+          'input, textarea, select, button, .ui-textbox, .ui-control, .trigger, [role="button"], [role="combobox"], [role="textbox"], [role="switch"], [role="checkbox"], [role="radio"]'
         );
       const withFocus = (a: Edge, b: Edge, outer?: Element) =>
-        control(outer) || !((ringed(a) && resting(b)) || (ringed(b) && resting(a)));
+        (ringed(a) && control(outer)) || !((ringed(a) && resting(b)) || (ringed(b) && resting(a)));
       const found: Finding[] = doubled(new Set([el, ...around]), undefined, withFocus).map(
         (one) => ({
           ...one,
