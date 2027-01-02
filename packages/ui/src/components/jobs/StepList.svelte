@@ -18,10 +18,10 @@
     deployments = []
   }: { steps?: JobStepDraft[]; deployments?: JobFormProps['deployments'] } = $props();
 
-  const KINDS: { type: JobStepType; label: string; icon: IconComponent }[] = [
-    { type: 'script', label: 'Script', icon: FileCode },
-    { type: 'app', label: 'App command', icon: Container },
-    { type: 'image', label: 'Custom image', icon: Box }
+  const KINDS: { type: JobStepType; label: string; icon: IconComponent; size: number }[] = [
+    { type: 'script', label: 'Script', icon: FileCode, size: 22 },
+    { type: 'app', label: 'App command', icon: Container, size: 20 },
+    { type: 'image', label: 'Custom image', icon: Box, size: 20 }
   ];
   const ICONS = { script: FileCode, app: Container, image: Box } as const;
 
@@ -90,7 +90,7 @@
           {@attach lift('row')}
         >
           <span class="index">{i + 1}</span>
-          <span class="type"><Icon icon={TypeIcon} text="footnote" /></span>
+          <span class="type"><Icon icon={TypeIcon} size={14} /></span>
           <span class="name" {@attach tip(() => step.name.trim() || undefined)}
             >{title(step, i)}</span
           >
@@ -127,9 +127,15 @@
 
   {#if choosing || steps.length === 0}
     <div class="kinds" data-list-add in:appear {@attach group('dim')}>
-      {#each KINDS as { type, label, icon: KindIcon } (type)}
-        <button type="button" class="kind" onclick={() => add(type)} {@attach lift('tile')}>
-          <Icon icon={KindIcon} box={40} />
+      {#each KINDS as { type, label, icon: KindIcon, size } (type)}
+        <button
+          type="button"
+          class="kind"
+          class:kind--script={type === 'script'}
+          onclick={() => add(type)}
+          {@attach lift('tile')}
+        >
+          <Icon icon={KindIcon} {size} />
           <span class="kind-title">{label}</span>
           {#if type === 'script'}
             <span class="langs"><code>bash</code><code>python</code><code>node</code></span>
@@ -139,7 +145,7 @@
     </div>
   {:else}
     <div class="add" data-list-add in:appear>
-      <Button size="sm" icon={Plus} onclick={choose}>Add step</Button>
+      <Button variant="ghost" size="sm" icon={Plus} onclick={choose}>Add step</Button>
     </div>
   {/if}
 </div>
@@ -148,54 +154,71 @@
   .list {
     display: flex;
     flex-direction: column;
-    gap: var(--gap-control);
+    gap: var(--space-2);
   }
   .card {
-    --step-r: var(--radius-strip);
+    --step-r: calc(var(--radius-card) * var(--corner-scale));
+    overflow: clip;
     border-radius: var(--step-r);
-    corner-shape: var(--corner-capsule);
-    background: var(--fill-quiet);
-    transition: background-color var(--fade-color) var(--curve-out);
+    corner-shape: var(--corner);
+    background: var(--bg-surface);
+    box-shadow: var(--shadow-raised);
+    transition: box-shadow var(--spring-lift-duration) var(--spring-lift);
   }
   .card--open {
-    background: var(--bg-surface);
+    box-shadow: var(--shadow-lifted);
   }
   .head {
     display: flex;
     align-items: center;
-    gap: var(--gap-control);
-    padding: var(--space-1) var(--space-2) var(--space-1) var(--space-1);
+    gap: var(--space-2);
+    width: 100%;
+    padding-right: var(--space-3);
+    container-type: inline-size;
   }
   .toggle {
     display: flex;
     flex: 1;
+    flex-wrap: wrap;
+    align-content: flex-start;
     align-items: center;
-    gap: var(--gap-control);
+    gap: var(--space-6) var(--space-2);
     min-width: 0;
-    height: calc(var(--row-list) - var(--space-1) * 2);
-    padding: 0 var(--space-2);
+    max-height: calc(20px + var(--space-3) * 2);
+    padding: var(--space-3) 0 var(--space-3) var(--space-3);
+    overflow-y: clip;
     border: none;
-    border-radius: calc(var(--step-r) - var(--space-1));
-    corner-shape: var(--corner-capsule);
+    border-radius: var(--step-r) 0 0 var(--step-r);
+    corner-shape: var(--corner);
     background: none;
     text-align: left;
     cursor: pointer;
   }
+  .card--open .toggle {
+    border-bottom-left-radius: 0;
+  }
+  .toggle:focus-visible {
+    outline-offset: calc(-1 * var(--focus-ring-width));
+  }
   .index {
+    display: inline-flex;
     flex-shrink: 0;
-    min-width: 1rem;
-    color: var(--text-muted);
-    font-size: var(--text-footnote);
-    line-height: var(--lh-footnote);
-    font-weight: var(--weight-medium);
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--job-live) 12%, var(--bg-surface));
+    color: var(--text-default);
+    font-size: var(--text-micro);
+    line-height: var(--lh-caption);
+    font-weight: var(--weight-semibold);
     font-variant-numeric: tabular-nums;
     --rond: var(--rond-data);
-    text-align: center;
   }
   .type {
     display: inline-flex;
     flex-shrink: 0;
-    color: var(--text-muted);
   }
   .name,
   .summary {
@@ -205,58 +228,55 @@
     white-space: nowrap;
   }
   .name {
+    max-width: calc(100% - 34px - var(--space-1) * 4.8);
+    min-height: 20px;
+    align-content: center;
     color: var(--text-default);
-    font-size: var(--text-body);
-    line-height: var(--lh-body);
-    font-weight: var(--weight-medium);
-  }
-  .summary {
-    flex: 1;
-    color: var(--text-muted);
-    font-family: var(--font-mono);
     font-size: var(--text-footnote);
     line-height: var(--lh-footnote);
+    font-weight: var(--weight-semibold);
+  }
+  .summary {
+    flex: 1 0 12rem;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-caption);
+    line-height: var(--lh-caption);
   }
   .actions {
     display: flex;
     flex-shrink: 0;
     align-items: center;
-    gap: var(--gap-control);
+    gap: var(--space-1);
+    margin-left: auto;
   }
   .body {
-    padding: var(--card-pad);
+    padding: var(--space-4) var(--space-3) var(--space-4);
     background: linear-gradient(var(--border-default), var(--border-default)) no-repeat 0 0 / 100%
       1px;
   }
   code {
     flex-shrink: 0;
     padding: 0 var(--space-1);
+    border: 1px solid transparent;
     border-radius: calc(var(--radius-floor) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--fill-soft);
-    color: var(--text-muted);
-    font-family: var(--font-mono);
-    font-size: var(--text-footnote);
-    line-height: var(--lh-footnote);
-  }
-  .toggle:active code,
-  .kind:active code {
+    background: var(--bg-sunken);
     color: var(--text-default);
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .toggle:hover code {
-      color: var(--text-default);
-    }
+    font-family: inherit;
+    font-size: var(--text-caption);
+    line-height: var(--lh-caption);
+    font-feature-settings: var(--font-features-ident);
+    --rond: var(--rond-ident);
   }
   .kinds {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--gap-row);
+    gap: var(--space-2);
   }
   @media (max-width: 48rem) {
     .kinds {
       grid-template-columns: minmax(0, 1fr);
-      gap: var(--gap-control);
     }
     .toggle code,
     .summary {
@@ -267,42 +287,43 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: var(--gap-control);
-    padding: var(--card-pad-sm);
-    border: none;
+    gap: var(--space-1);
+    padding: var(--space-4);
+    border: 1px solid transparent;
     border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--bg-surface);
-    box-shadow: var(--shadow-raised);
+    background: var(--bg-sunken);
     color: var(--text-muted);
     text-align: left;
     cursor: pointer;
   }
+  .kind--script {
+    background: color-mix(in srgb, var(--job-live) 7%, var(--bg-surface));
+    color: var(--text-default);
+  }
   .kind-title {
     color: var(--text-default);
-    font-size: var(--text-body);
-    line-height: var(--lh-body);
-    font-weight: var(--weight-medium);
+    font-size: var(--text-footnote);
+    line-height: var(--lh-footnote);
+    font-weight: var(--weight-semibold);
   }
   .langs {
     display: inline-flex;
-    gap: var(--gap-hint);
+    gap: var(--space-1);
   }
   @media (pointer: coarse) {
     .head {
-      gap: var(--gap-row);
+      gap: var(--space-3);
     }
     .toggle {
-      height: 2.75rem;
+      max-height: 2.75rem;
+      padding-block: calc((2.75rem - 20px) / 2);
     }
     .actions {
       gap: var(--space-4);
     }
   }
-  .head {
-    container-type: inline-size;
-  }
-  @container (width < 42rem) {
+  @container (width < 26rem) {
     .summary {
       display: none;
     }
@@ -310,10 +331,13 @@
   @container (width < 18rem) {
     .toggle {
       gap: var(--space-1);
-      padding-inline: var(--space-1);
+      padding-left: var(--space-2);
     }
     .toggle :is(.index, .type, code) {
       display: none;
+    }
+    .name {
+      max-width: 100%;
     }
   }
 </style>

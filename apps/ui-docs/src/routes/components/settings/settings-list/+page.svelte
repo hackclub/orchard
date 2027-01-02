@@ -34,6 +34,21 @@
         ></Card
       ></State
     >
+    <State align="fill" label="With hints"
+      ><Card title="Scaling"
+        ><SettingsList label="Scaling, with hints"
+          ><SettingRow label="Replicas" hint="Copies that share the traffic"
+            ><Stepper label="Replicas" value={2} /></SettingRow
+          ><SettingRow label="Region" for="list-region" hint="Where new replicas start" wide
+            ><Input id="list-region" value="eu-west-1" /></SettingRow
+          ><ToggleRow
+            label="Sleep when idle"
+            hint="The first visit after a nap takes 5 seconds"
+            checked
+          /></SettingsList
+        ></Card
+      ></State
+    >
     <State align="fill" label="Disabled, while saving"
       ><Card title="Scaling"
         ><SettingsList label="Scaling, saving"

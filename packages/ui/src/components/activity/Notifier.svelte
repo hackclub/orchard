@@ -22,7 +22,17 @@
   import Announcer from './Announcer.svelte';
   import PhaseBar from './PhaseBar.svelte';
   import { islandRoom, leave, stay } from './motion.svelte';
-  import { LABELS, ago, announcements, timed, clock, elapsed, headline, stateOf } from './phase';
+  import {
+    LABELS,
+    ago,
+    announcements,
+    timed,
+    clock,
+    elapsed,
+    headline,
+    phaseColor,
+    stateOf
+  } from './phase';
   import type { LiveActivity, NotifierProps, RecentNote } from './types';
   import { tip } from '../overlays/tip.svelte';
 
@@ -786,15 +796,23 @@
 {/snippet}
 
 {#snippet glyph(live: LiveActivity)}
-  <span class="glyph"
-    ><ActivityMeter value={live.progress} tone={live.tone} status={live.status} /></span
+  <span
+    class="glyph"
+    data-tone={live.status === 'running' ? 'phase' : live.status}
+    style:--phase={live.status === 'running' && live.tone ? phaseColor(live.tone) : undefined}
+    ><ActivityMeter
+      value={live.progress}
+      tone={live.tone}
+      status={live.status}
+      unknown="spin"
+    /></span
   >
 {/snippet}
 
 {#snippet toneGlyph(tone: RecentNote['tone'], small = false)}
   {@const Mark = ICONS[tone]}
   <span class="glyph" class:glyph--small={small} data-tone={tone}>
-    <Icon icon={Mark} size={small ? 14 : 16} weight="medium" />
+    <Icon icon={Mark} size={small ? 12 : 14} weight="semibold" />
   </span>
 {/snippet}
 
@@ -1000,7 +1018,8 @@
 
 <style>
   .notifier {
-    --live-r: max(var(--radius-floor), var(--radius-panel) - var(--space-2));
+    --live-r: max(var(--radius-floor), var(--radius-panel) - var(--space-3));
+    --nf-gap: calc(var(--space-2) + var(--space-1) / 2);
     position: fixed;
     top: 1rem;
     z-index: var(--z-toast);
@@ -1128,7 +1147,14 @@
     flex-shrink: 0;
     width: 1.5rem;
     height: 1.5rem;
+    border-radius: 50%;
     color: var(--tone-ink);
+    background: color-mix(in oklab, var(--tone) 17%, transparent);
+    transition: background-color var(--fade-color) var(--curve-out);
+  }
+  .glyph[data-tone='phase'] {
+    --tone: var(--phase, var(--neutral-7));
+    --tone-ink: color-mix(in oklab, var(--tone) 72%, var(--text-default));
   }
   .glyph--small {
     width: 1.25rem;
@@ -1164,7 +1190,7 @@
     grid-area: 1 / 1;
     display: flex;
     align-items: center;
-    gap: var(--gap-related);
+    gap: var(--nf-gap);
     width: max-content;
     max-width: var(--head-max);
     height: 2.25rem;
@@ -1263,7 +1289,7 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
-    padding: var(--space-2);
+    padding: var(--space-3);
   }
   .lives,
   .notes {
@@ -1280,7 +1306,7 @@
   .live {
     display: flex;
     flex-direction: column;
-    gap: var(--gap-related);
+    gap: var(--nf-gap);
     padding: var(--space-2);
     touch-action: pan-y;
     border-radius: calc(var(--live-r) * var(--corner-scale));
@@ -1304,7 +1330,7 @@
     position: relative;
     display: flex;
     align-items: center;
-    gap: var(--gap-related);
+    gap: var(--nf-gap);
     min-height: 1.5rem;
   }
   .who {
@@ -1407,10 +1433,10 @@
     outline-offset: var(--focus-ring-offset);
   }
   .phases {
-    margin-inline-start: 2rem;
+    margin-inline-start: calc(1.5rem + var(--nf-gap));
   }
   .message {
-    margin: 0 0 0 2rem;
+    margin: 0 0 0 calc(1.5rem + var(--nf-gap));
     color: var(--text-default);
   }
   .detail {
@@ -1421,7 +1447,7 @@
     flex-direction: column;
     gap: var(--space-3);
     padding-inline: var(--space-2);
-    padding-block-end: var(--space-2);
+    padding-block-end: var(--space-1);
   }
   .caption {
     color: var(--text-faint);
@@ -1429,12 +1455,12 @@
     font-weight: var(--weight-medium);
   }
   .notes {
-    gap: var(--gap-related);
+    gap: var(--nf-gap);
   }
   .note {
     display: flex;
     align-items: center;
-    gap: var(--gap-related);
+    gap: var(--nf-gap);
     min-width: 0;
   }
   .note-title {
@@ -1477,6 +1503,14 @@
     }
     button.face::after {
       inset: -0.25rem 0;
+    }
+  }
+  @media (max-width: 30rem) {
+    .notifier {
+      --nf-gap: var(--gap-related);
+    }
+    .sheet-in {
+      padding: var(--space-2);
     }
   }
 </style>

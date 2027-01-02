@@ -359,6 +359,32 @@
     };
   }
 
+  function beside(state: HTMLElement) {
+    const sign = state.querySelector<HTMLElement>('.sheet-sign')!;
+    const cell = state.querySelector<HTMLElement>('.cell--end')!;
+    let placed = false;
+    const place = () => {
+      const word = [...cell.children].reverse().find((el) => !(el as HTMLElement).inert);
+      if (!word) return;
+      sign.style.translate = `${(word as HTMLElement).offsetLeft - cell.offsetLeft}px`;
+      if (!placed) requestAnimationFrame(() => (sign.dataset.placed = ''));
+      placed = true;
+    };
+    const sized = new ResizeObserver(place);
+    const watch = () => {
+      sized.disconnect();
+      sized.observe(cell);
+      for (const el of cell.children) sized.observe(el);
+    };
+    const swapped = new MutationObserver(watch);
+    swapped.observe(cell, { childList: true });
+    watch();
+    return () => {
+      sized.disconnect();
+      swapped.disconnect();
+    };
+  }
+
   function fan(node: HTMLElement, index: number, leaving: boolean): TransitionConfig {
     const level = motionLevel();
     if (level === 'off') return { duration: 0 };
@@ -456,11 +482,33 @@
   {/if}
 {/snippet}
 
-{#snippet meter(a: LiveActivity)}
+{#snippet meter(a: LiveActivity, value: number | undefined)}
   {#key `${a.id}:${a.status}`}
-    <span in:swapIn out:swapOut
-      ><ActivityMeter value={a.progress} tone={a.tone} status={a.status} /></span
-    >
+    <span in:swapIn out:swapOut><ActivityMeter {value} tone={a.tone} status={a.status} /></span>
+  {/key}
+{/snippet}
+
+{#snippet lead(a: LiveActivity)}
+  {#key `${a.id}:${a.status === 'running' || a.status}`}
+    <span in:swapIn out:swapOut>
+      {#if a.status === 'running'}
+        {@render face(a, 'sm')}
+      {:else}
+        <span class="glyph glyph--{a.status}"><ActivityMeter status={a.status} /></span>
+      {/if}
+    </span>
+  {/key}
+{/snippet}
+
+{#snippet trail(a: LiveActivity)}
+  {#key `${a.id}:${a.status}`}
+    <span class="end" class:end--mark={a.status !== 'running'} in:swapIn out:swapOut>
+      {#if a.status === 'running'}
+        <ActivityMeter value={a.progress} tone={a.tone} />
+      {:else}
+        {@render face(a, 'sm')}
+      {/if}
+    </span>
   {/key}
 {/snippet}
 
@@ -520,9 +568,7 @@
             style:opacity={geo.faceAlpha}
           >
             <div class="face-row" data-status={a.status} {@attach measure((w) => (faceW = w))}>
-              <span class="face-mark cell"
-                >{#key a.id}<span in:swapIn out:swapOut>{@render face(a, 'sm')}</span>{/key}</span
-              >
+              <span class="face-mark cell">{@render lead(a)}</span>
               <span class="cell face-cell"
                 >{#key `${a.id}:${a.status}:${headline(a, labels)}`}<span
                     class="face-text"
@@ -535,7 +581,7 @@
           <span
             class="face-meter cell"
             style:transform="translate({px(geo.faceR)}, {px(geo.cy - PILL_H / 2)})"
-            style:opacity={geo.faceAlpha}>{@render meter(a)}</span
+            style:opacity={geo.faceAlpha}>{@render trail(a)}</span
           >
         {/if}
 
@@ -575,7 +621,8 @@
                           >{/if}
                       </span>{/key}</span
                   >
-                  <span class="sheet-state">
+                  <span class="sheet-state" {@attach beside}>
+                    <span class="cell sheet-sign">{@render meter(f, undefined)}</span>
                     <span class="cell cell--end"
                       >{#key `${f.id}:${f.status}:${stateOf(f, labels)}`}<span
                           class="line sheet-word sheet-word--{f.status}"
@@ -586,7 +633,6 @@
                     {#if timed(f)}<span class="sheet-clock"
                         ><NumberRoll value={clock(elapsed(f, now))} /></span
                       >{/if}
-                    <span class="cell">{@render meter(f)}</span>
                   </span>
                 </div>
                 {#if f.phases?.length}
@@ -702,7 +748,7 @@
                         out:swapOut>{@render saying(other)}</span
                       >{/key}</span
                   >
-                  <span class="cell">{@render meter(other)}</span>
+                  <span class="cell">{@render meter(other, other.progress)}</span>
                 </button>
               </li>
             {/each}
@@ -751,7 +797,7 @@
     --island-muted: color-mix(in oklab, var(--island-fg) 62%, transparent);
     --island-ok: color-mix(in oklab, var(--green-7) 78%, var(--island-fg));
     --island-bad: color-mix(in oklab, var(--red-7) 72%, var(--island-fg));
-    --island-pad: var(--space-3);
+    --island-pad: calc(var(--space-1) * 3.5);
     --status-success: var(--island-ok);
     --status-error: var(--island-bad);
     --progress-ground: var(--island-fill);
@@ -901,18 +947,46 @@
     left: 0;
   }
   .face-meter {
-    margin: 0.625rem 0 0 -1.75rem;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin-left: -2.25rem;
+    place-items: center end;
+  }
+  .end {
+    display: grid;
+    margin-right: var(--space-3);
+  }
+  .end--mark {
+    margin-right: 0.375rem;
   }
   .face-row {
+    --face-gap: calc(var(--space-5) / 2);
     display: flex;
     box-sizing: border-box;
     align-items: center;
-    gap: var(--gap-related);
+    gap: var(--face-gap);
     width: max-content;
     min-width: var(--pill-min);
     max-width: var(--pill-max);
     height: 2.25rem;
-    padding-inline: 0.375rem calc(1.75rem + var(--gap-related));
+    padding-inline: 0.375rem calc(var(--space-3) + var(--space-4) + var(--face-gap));
+  }
+  .face-row[data-status='success'],
+  .face-row[data-status='error'] {
+    padding-inline-end: calc(0.375rem + var(--space-6) + var(--face-gap));
+  }
+  .glyph {
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+  }
+  .glyph--success {
+    background: color-mix(in oklab, var(--island-ok) 22%, transparent);
+  }
+  .glyph--error {
+    background: color-mix(in oklab, var(--island-bad) 22%, transparent);
   }
   .face-cell {
     flex: 1;
@@ -981,7 +1055,7 @@
     width: 100%;
     display: flex;
     flex-direction: column;
-    gap: var(--space-3);
+    gap: var(--island-pad);
     padding: var(--island-pad);
     pointer-events: none;
     outline: none;
@@ -1029,7 +1103,7 @@
   .sheet-state {
     display: flex;
     flex: 1 0 auto;
-    max-width: 60%;
+    max-width: min(60%, calc(100% - 9.5rem));
     margin-left: auto;
     align-items: center;
     gap: 0.375rem;
@@ -1038,6 +1112,13 @@
   }
   .sheet-state > .cell--end {
     flex: 1;
+  }
+  .sheet-sign {
+    flex-shrink: 0;
+  }
+  .sheet-sign[data-placed] {
+    transition: translate calc(var(--spring-glide-duration) * var(--motion-move))
+      var(--spring-glide);
   }
   @container island-sheet (max-width: 20rem) {
     .sheet-head {
@@ -1120,6 +1201,9 @@
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
   }
+  .act:focus-visible {
+    outline-color: var(--island-muted);
+  }
 
   .bud-face {
     display: grid;
@@ -1172,7 +1256,7 @@
     width: 100%;
     align-items: center;
     gap: var(--gap-row);
-    padding: 0 var(--island-pad);
+    padding: 0 var(--space-3);
     border: none;
     border-radius: var(--radius-card);
     corner-shape: var(--corner-capsule);

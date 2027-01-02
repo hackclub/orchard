@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import type { Component } from 'svelte';
 import { render } from 'svelte/server';
 import { describe, expect, it, vi } from 'vitest';
@@ -193,5 +195,179 @@ describe('row keys', () => {
     expect(keysOf([rows[2], rows[1]])).toEqual([c, b]);
     plan([b, c]);
     expect(keysOf([{ key: 'b' }, { key: 'c' }])).toEqual([b, c]);
+  });
+});
+
+describe("main's look", () => {
+  const source = (name: string) =>
+    readFileSync(join(import.meta.dirname, '../src/components/settings', `${name}.svelte`), 'utf8');
+  const styles = (name: string) =>
+    [
+      ...source(name)
+        .match(/<style>([\s\S]*)<\/style>/)![1]
+        .matchAll(/\n {2}([^\s@}][^{}]*?)\s*\{([^{}]*)\}/g)
+    ].map(([, head, body]) => ({
+      selectors: head.split(/,\s*(?![^()]*\))/).map((selector) => selector.trim()),
+      decls: Object.fromEntries(
+        body
+          .split(/;\s*(?:\n|$)/)
+          .map((line) => line.trim())
+          .filter(Boolean)
+          .map((line) => {
+            const at = line.indexOf(':');
+            return [
+              line.slice(0, at).trim(),
+              line
+                .slice(at + 1)
+                .replace(/\s+/g, ' ')
+                .trim()
+            ];
+          })
+      )
+    }));
+  const decls = (name: string, selector: string) => {
+    const found = styles(name).filter((rule) => rule.selectors.includes(selector));
+    expect(found.length, `${name} ${selector}`).toBeGreaterThan(0);
+    return Object.assign({}, ...found.map((rule) => rule.decls)) as Record<string, string>;
+  };
+
+  it('SettingsList draws rows without side padding, a hover plate or a line of their own', () => {
+    expect(decls('SettingsList', '.settings')['margin-block']).toBe('calc(var(--space-3) * -1)');
+    const row = decls('SettingsList', '.settings > :global(*)');
+    expect(row).toMatchObject({
+      'min-height': 'var(--row-list-lg)',
+      'padding-block': 'var(--space-3)'
+    });
+    expect(row.padding).toBeUndefined();
+    expect(decls('SettingsList', '.settings > :global(* + *)')['box-shadow']).toBe(
+      'inset 0 1px 0 var(--border-default)'
+    );
+    expect(source('SettingsList')).not.toMatch(/group\(|::after|border-radius/);
+  });
+
+  it('SettingRow sets its label, hint and gaps', () => {
+    expect(decls('SettingRow', '.setting').gap).toBe('var(--space-2) var(--space-4)');
+    expect(decls('SettingRow', '.info').gap).toBe('calc(var(--space-1) / 2)');
+    expect(decls('SettingRow', '.label')).toMatchObject({
+      'font-size': 'var(--text-body)',
+      'line-height': 'var(--lh-body)',
+      'font-weight': 'var(--weight-medium)'
+    });
+    expect(decls('SettingRow', '.hint')).toMatchObject({
+      'font-size': 'var(--text-callout)',
+      'line-height': 'var(--lh-callout)'
+    });
+    expect(decls('SettingRow', '.setting--stack').gap).toBe('var(--space-2)');
+    expect(decls('SettingRow', '.control').gap).toBe('var(--space-2)');
+  });
+
+  it('FieldGrid, FormActions and ParamField keep their gaps', () => {
+    expect(decls('FieldGrid', '.grid').gap).toBe('var(--space-4) var(--space-3)');
+    expect(decls('FormActions', '.actions')).toMatchObject({
+      gap: 'var(--space-2)',
+      'padding-top': 'var(--space-2)'
+    });
+    expect(decls('FormActions', '.hint').color).toBe('var(--text-faint)');
+    expect(decls('ParamField', '.suggest')['padding-top']).toBe('var(--space-2)');
+    expect(source('ParamField')).not.toMatch(/--(?:field|select)-(?:depth|fill|sheen)/);
+  });
+
+  it('Stepper and Slider are flat raised controls', () => {
+    expect(decls('Stepper', '.stepper')).toMatchObject({
+      height: 'var(--control-md)',
+      padding: 'var(--stepper-pad)',
+      '--stepper-pad': '0.125rem',
+      background: 'var(--bg-raised)',
+      'box-shadow': 'var(--shadow-raised)'
+    });
+    expect(decls('Stepper', '.field').padding).toBe('0 calc(var(--space-3) / 2)');
+    expect(decls('Stepper', '.stepper--disabled').opacity).toBeUndefined();
+    expect(decls('Slider', '.knob').background).toBe('white');
+    expect(decls('Slider', '.knob')['box-shadow']).toBe(
+      '0 1px 2px color-mix(in oklab, black 14%, transparent), 0 3px 8px color-mix(in oklab, black 10%, transparent)'
+    );
+    expect(decls('Slider', '.groove')['box-shadow']).toBe(
+      'inset 0 0.5px 1px color-mix(in oklab, var(--scrim) 25%, transparent)'
+    );
+    expect(decls('Slider', '.slider--disabled .hit').opacity).toBe('0.45');
+    for (const name of ['Stepper', 'Slider', 'AmountSlider', 'ParamField'])
+      expect(source(name), name).not.toMatch(/var\(--depth-/);
+  });
+
+  it('SettingsRail and SettingsShell keep their sizes', () => {
+    expect(decls('SettingsRail', '.rail').gap).toBe('var(--space-5)');
+    expect(decls('SettingsRail', '.link')).toMatchObject({
+      'min-height': 'var(--control-md)',
+      padding: '0 var(--space-2)',
+      'font-size': 'var(--text-callout)',
+      'line-height': 'var(--lh-callout)',
+      'font-weight': 'var(--weight-medium)',
+      'letter-spacing': 'var(--track-body)'
+    });
+    expect(decls('SettingsRail', '.link--active')['font-weight']).toBe('var(--weight-semibold)');
+    expect(decls('SettingsRail', '.title')).toMatchObject({
+      'font-weight': 'var(--weight-semibold)',
+      color: 'var(--text-faint)'
+    });
+    const here = decls('SettingsRail', '.here');
+    expect(here.background).toBe('var(--fill-medium)');
+    expect(here['box-shadow']).toBeUndefined();
+    expect(decls('SettingsShell', '.shell')).toMatchObject({
+      gap: 'var(--space-5)',
+      padding: 'min(var(--page-gutter), var(--space-6))'
+    });
+    expect(decls('SettingsShell', '.grid')).toMatchObject({
+      'grid-template-columns': '12rem minmax(0, 1fr)',
+      gap: 'var(--space-6)'
+    });
+    expect(decls('SettingsShell', '.stack').gap).toBe('var(--space-4)');
+    expect(decls('SettingsShell', '.sections').gap).toBe('var(--space-4)');
+    expect(decls('SettingsShell', '.foot')).toMatchObject({
+      'padding-top': 'var(--space-4)',
+      'font-size': 'var(--text-caption)'
+    });
+    expect(source('SettingsColumns')).toContain('grid-template-columns: 12rem minmax(0, 1fr)');
+  });
+
+  it('lists, records and editors keep their row sizes and type', () => {
+    expect(decls('CheckList', '.check + .check')['box-shadow']).toBe(
+      'inset 0 1px 0 var(--border-default)'
+    );
+    expect(decls('CheckList', '.row')).toMatchObject({
+      'min-height': 'var(--row-menu)',
+      'font-size': 'var(--text-callout)',
+      'column-gap': 'calc(var(--space-5) / 2)'
+    });
+    expect(decls('StepRail', '.step')).toMatchObject({
+      'min-height': 'var(--row-table)',
+      padding: 'var(--space-2) 0'
+    });
+    expect(decls('StepRail', '.label')['font-size']).toBe('var(--text-callout)');
+    expect(decls('DnsRecord', '.dns')).toMatchObject({ background: 'var(--bg-sunken)' });
+    expect(decls('DnsRecord', '.dns')['box-shadow']).toBeUndefined();
+    expect(decls('DnsRecord', '.row')).toMatchObject({
+      'min-height': 'var(--row-table)',
+      padding: '0 calc(var(--space-3) / 2) 0 var(--space-4)'
+    });
+    expect(decls('DnsRecord', '.head')).toMatchObject({
+      'min-height': 'var(--control-md)',
+      'font-size': 'var(--text-caption)'
+    });
+    expect(decls('EnvVarEditor', '.row')).toMatchObject({
+      'min-height': 'var(--control-lg)',
+      'padding-right': 'var(--space-1)'
+    });
+    expect(decls('EnvVarEditor', '.cell').height).toBe('var(--control-lg)');
+    expect(decls('CodeEditor', '.editor')['font-size']).toBe('var(--text-caption)');
+    expect(decls('SecretString', '.secret')).toMatchObject({
+      '--secret-pad': 'calc(var(--space-3) / 2)',
+      background: 'var(--console-bg)'
+    });
+    expect(decls('ColorField', '.label')).toMatchObject({
+      'font-size': 'var(--text-callout)',
+      'font-weight': 'var(--weight-semibold)'
+    });
+    expect(decls('ColorField', '.root').padding).toBe('var(--control-pad-sm) var(--space-3)');
+    expect(decls('ImageField', '.well').height).toBe('calc(var(--space-10) + var(--space-1))');
   });
 });

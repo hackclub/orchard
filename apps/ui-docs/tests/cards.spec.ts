@@ -133,36 +133,40 @@ test('delete waits in the actions menu', async ({ page }) => {
 });
 
 for (const path of ['/components/jobs/job-card'])
-  test(`job cards say their status by the name on ${path}`, everyMode, async ({ page }) => {
-    await gotoDocs(page, path);
-    await settled(page);
-    const cards = await page.getByRole('article').evaluateAll((all) =>
-      all.map((card) => {
-        const box = (el: Element) => el.getBoundingClientRect();
-        const at = box(card);
-        const name = box(card.querySelector('.name')!);
-        const badges = [...card.querySelectorAll('.sb')].map(box);
-        const shown = [...card.children].map(box);
-        return {
-          badges: badges.length,
-          toName: badges.map((badge) => badge.left - name.right),
-          left: Math.min(...shown.map(({ left }) => left)) - at.left,
-          right: at.right - Math.max(...shown.map(({ right }) => right)),
-          spill: shown.some(({ right, bottom }) => right > at.right || bottom > at.bottom),
-          bare: card.querySelectorAll('.lucide-trash-2, .lucide-trash2, .lucide-x').length
-        };
-      })
-    );
-    expect(cards.length).toBeGreaterThan(0);
-    for (const card of cards) {
-      expect(card.badges).toBeLessThanOrEqual(1);
-      for (const gap of card.toName) expect(gap).toBeCloseTo(8, 0);
-      expect(card.left).toBeCloseTo(16, 0);
-      expect(card.right).toBeCloseTo(16, 0);
-      expect(card.spill).toBe(false);
-      expect(card.bare).toBe(0);
+  test(
+    `job cards put one status badge over the time, inside the inset, on ${path}`,
+    everyMode,
+    async ({ page }) => {
+      await gotoDocs(page, path);
+      await settled(page);
+      const cards = await page.getByRole('article').evaluateAll((all) =>
+        all.map((card) => {
+          const box = (el: Element) => el.getBoundingClientRect();
+          const at = box(card);
+          const time = card.querySelector('.last > .status ~ *');
+          const badges = [...card.querySelectorAll('.sb')].map(box);
+          const shown = [...card.children].map(box);
+          return {
+            badges: badges.length,
+            overTime: time ? badges.map((badge) => box(time).top - badge.bottom) : [],
+            left: Math.min(...shown.map(({ left }) => left)) - at.left,
+            right: at.right - Math.max(...shown.map(({ right }) => right)),
+            spill: shown.some(({ right, bottom }) => right > at.right || bottom > at.bottom),
+            bare: card.querySelectorAll('.lucide-trash-2, .lucide-trash2, .lucide-x').length
+          };
+        })
+      );
+      expect(cards.length).toBeGreaterThan(0);
+      for (const card of cards) {
+        expect(card.badges).toBeLessThanOrEqual(1);
+        for (const gap of card.overTime) expect(gap).toBeCloseTo(4, 0);
+        expect(card.left).toBeCloseTo(16, 0);
+        expect(card.right).toBeCloseTo(16, 0);
+        expect(card.spill).toBe(false);
+        expect(card.bare).toBe(0);
+      }
     }
-  });
+  );
 
 test('job rows say their status by the name on /screens/jobs', everyMode, async ({ page }) => {
   await gotoDocs(page, '/screens/jobs');

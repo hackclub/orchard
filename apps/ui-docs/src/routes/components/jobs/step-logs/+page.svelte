@@ -105,6 +105,16 @@
     <State label="Times in UTC, 256 colors" align="fill"
       ><StepLogs text={COLORS} formatTime={utc} formatText={inline} /></State
     >
+    <State label="Running, no output yet" align="fill"><StepLogs text="" running /></State>
+    <State label="Fixed height" align="fill"
+      ><StepLogs height="8rem" text={Array(40).fill(LOGS).join('\n')} /></State
+    >
+    <State label="Own lines" align="fill"
+      ><StepLogs text={LOGS}
+        >{#each LOGS.split('\n') as line, i (i)}<span class:text-muted={i === 0}>{line}</span
+          >{'\n'}{/each}</StepLogs
+      ></State
+    >
   </StateGrid>
 
   {#snippet good()}<div class="w-full"><StepLogs text={LOGS} /></div>{/snippet}

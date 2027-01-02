@@ -1,5 +1,13 @@
 import { expect, type Locator, type Page } from '@playwright/test';
-import { everyMode, expectNoOverflow, gotoDocs, slowly, slowMotion, test } from '../e2e/helpers';
+import {
+  everyMode,
+  expectNoOverflow,
+  gotoDocs,
+  isNarrow,
+  slowly,
+  slowMotion,
+  test
+} from '../e2e/helpers';
 
 const PAGES = [
   'job-card',
@@ -316,33 +324,37 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const)
     await expect(ring.locator('.mark')).toHaveCSS('opacity', '1');
   });
 
-async function targets(page: Page, size: number) {
+async function targets(page: Page, size: number, across = size) {
   await gotoDocs(page, at('job-card'));
   return page
     .getByRole('list', { name: 'Recent runs' })
     .filter({ has: page.getByRole('link') })
     .first()
-    .evaluate((strip, wanted) => {
-      strip.scrollIntoView({ block: 'center' });
-      const links = [...strip.querySelectorAll('a')];
-      const last = links.at(-1)!.getBoundingClientRect();
-      const [x, y] = [last.left + last.width / 2, last.top + last.height / 2];
-      const reach = wanted / 2 - 1;
-      const edges = [
-        [x - reach, y],
-        [x + reach, y],
-        [x, y - reach],
-        [x, y + reach]
-      ].map(([left, top]) => document.elementFromPoint(left, top) === links.at(-1));
-      const before = links.at(-2)!.getBoundingClientRect();
-      return { edges, pitch: last.left - before.left };
-    }, size);
+    .evaluate(
+      (strip, [wanted, wide]) => {
+        strip.scrollIntoView({ block: 'center' });
+        const links = [...strip.querySelectorAll('a')];
+        const last = links.at(-1)!.getBoundingClientRect();
+        const [x, y] = [last.left + last.width / 2, last.top + last.height / 2];
+        const reach = wanted / 2 - 1;
+        const side = wide / 2 - 1;
+        const edges = [
+          [x - side, y],
+          [x + side, y],
+          [x, y - reach],
+          [x, y + reach]
+        ].map(([left, top]) => document.elementFromPoint(left, top) === links.at(-1));
+        const before = links.at(-2)!.getBoundingClientRect();
+        return { edges, pitch: last.left - before.left };
+      },
+      [size, across]
+    );
 }
 
 test('a linked run is easy to hit with a mouse', async ({ page }) => {
-  const { edges, pitch } = await targets(page, 24);
+  const { edges, pitch } = await targets(page, 24, 10);
   expect(edges).toEqual([true, true, true, true]);
-  expect(pitch).toBeGreaterThanOrEqual(24);
+  expect(pitch).toBe(10);
 });
 
 test('touch targets reach 44px and the job card fits a phone', async ({ browser, baseURL }) => {
@@ -398,4 +410,239 @@ test('run bars are rounded bars, not pills', async ({ page }) => {
   ]);
   expect(corner).toBeGreaterThan(0);
   expect(corner).toBeLessThan(width / 2);
+});
+
+const look = (target: Locator, props: string[]) =>
+  target.evaluate((el, names) => {
+    const style = getComputedStyle(el);
+    return Object.fromEntries(names.map((name) => [name, style.getPropertyValue(name)]));
+  }, props);
+
+const heft = (page: Page) =>
+  page.evaluate(() =>
+    getComputedStyle(document.documentElement).getPropertyValue('--weight-semibold').trim()
+  );
+
+const rounded = (value: string) =>
+  value
+    .split(' ')
+    .map((part) => `${Math.round(parseFloat(part) * 10) / 10}px`)
+    .join(' ');
+
+test("a step row has main's padding, mark and type", everyMode, async ({ page }) => {
+  await gotoDocs(page, at('job-form'));
+  const row = page.locator('main [data-step-row]:visible').first();
+  const toggle = await look(row.locator('.toggle'), ['padding-top', 'padding-bottom']);
+  expect(rounded(toggle['padding-top'])).toBe('12px');
+  expect(rounded(toggle['padding-bottom'])).toBe('12px');
+  expect(rounded((await look(row.locator('.head'), ['padding-right']))['padding-right'])).toBe(
+    '12px'
+  );
+  if (!isNarrow(page)) {
+    expect((await box(row)).height).toBe(44);
+    const mark = row.locator('.index');
+    await expect(mark).toHaveCSS('width', '20px');
+    await expect(mark).toHaveCSS('height', '20px');
+    await expect(mark).toHaveCSS('font-size', '11px');
+    await expect(mark).toHaveCSS('font-weight', await heft(page));
+  }
+  await expect(row.locator('.name')).toHaveCSS('font-size', '13px');
+  await expect(row.locator('.name')).toHaveCSS('font-weight', await heft(page));
+  await expect(row.locator('.name')).toHaveCSS('line-height', '18px');
+  expect((await look(row, ['box-shadow']))['box-shadow']).toMatch(
+    /0px 0px 0px 1px, rgba\(0, 0, 0, 0\.\d+\) 0px 1px 2px 0px$/
+  );
+});
+
+test("a pipeline step has main's tag, card, wire and type", everyMode, async ({ page }) => {
+  await gotoDocs(page, at('step-pipeline'));
+  const step = page.locator('main .pipeline:visible .step').first();
+  const card = step.locator('.card');
+  await expect(card).toHaveCSS('padding', '12px 16px');
+  await expect(card).toHaveCSS('min-height', /^(auto|0px)$/);
+  expect(rounded((await look(card, ['column-gap']))['column-gap'])).toBe('12px');
+  expect((await box(card)).height).toBe(46);
+  const tag = step.locator('.tag');
+  await expect(tag).toHaveCSS('font-size', '11px');
+  await expect(tag).toHaveCSS('font-weight', await heft(page));
+  await expect(tag).toHaveCSS('text-transform', 'uppercase');
+  expect(rounded((await look(tag, ['letter-spacing']))['letter-spacing'])).toBe('0.9px');
+  const lap = (await box(card)).top - (await box(tag)).bottom;
+  expect(lap).toBeLessThan(0);
+  expect(lap).toBeGreaterThanOrEqual(-1);
+  const wire = step.locator('.wire');
+  expect((await box(wire)).width).toBe(2);
+  expect((await box(wire)).height).toBe(20);
+  await expect(step.locator('.name')).toHaveCSS('font-size', '13px');
+  await expect(step.locator('.name')).toHaveCSS('font-weight', await heft(page));
+  const ring = step.locator('.state');
+  expect((await box(ring)).width).toBe(22);
+  expect((await box(ring)).height).toBe(22);
+  const spin = page.locator('main .state .spin').first();
+  await expect(spin).toHaveCSS('border-top-width', '1px');
+  await expect(page.locator('main .state .number').first()).toHaveCSS(
+    'font-weight',
+    await heft(page)
+  );
+  await expect(page.locator('main .state .number').first()).toHaveCSS('font-size', '11px');
+});
+
+test("a job card has main's padding, type and depth", everyMode, async ({ page }) => {
+  await gotoDocs(page, at('job-card'));
+  const card = page.getByRole('article', { name: 'weekly-digest' }).nth(1);
+  await expect(card).toHaveCSS('padding', '16px');
+  const name = card.locator('.name');
+  await expect(name).toHaveCSS('font-size', '14px');
+  await expect(name).toHaveCSS('line-height', '20px');
+  await expect(name).toHaveCSS('font-weight', await heft(page));
+  await expect(card.locator('.description')).toHaveCSS('font-size', '13px');
+  await expect(card.locator('.when')).toHaveCSS('font-size', '12px');
+  expect((await look(card, ['box-shadow']))['box-shadow']).toMatch(
+    /0px 0px 0px 1px, rgba\(0, 0, 0, 0\.\d+\) 0px 1px 2px 0px$/
+  );
+  if (isNarrow(page)) return;
+  await expect(card).toHaveCSS('column-gap', '24px');
+  const [main, last, badge, when] = await Promise.all(
+    ['.main', '.last', '.last .sb', '.last .when'].map((part) => box(card.locator(part)))
+  );
+  expect(last.left).toBeGreaterThan(main.right);
+  expect(Math.abs(last.top + last.height / 2 - (main.top + main.height / 2))).toBeLessThan(1);
+  expect(when.top - badge.bottom).toBeCloseTo(4, 0);
+  expect(Math.abs(when.right - badge.right)).toBeLessThan(1);
+});
+
+test("a schedule badge has main's height, padding and type", everyMode, async ({ page }) => {
+  await gotoDocs(page, at('schedule-badge'));
+  const badge = page.locator('main .schedule').first();
+  expect((await box(badge)).height).toBe(26);
+  const sides = await look(badge, [
+    'padding-top',
+    'padding-right',
+    'padding-bottom',
+    'padding-left'
+  ]);
+  expect(Object.values(sides)).toEqual(['4px', '8px', '4px', '8px']);
+  await expect(badge).toHaveCSS('font-size', '12px');
+  await expect(badge).toHaveCSS('line-height', '16px');
+  await expect(badge).toHaveCSS('font-weight', await heft(page));
+  expect((await look(badge, ['border-top-color']))['border-top-color']).toBe('rgba(0, 0, 0, 0)');
+});
+
+test("a run strip has main's bars, gap and empty slots", everyMode, async ({ page }) => {
+  await gotoDocs(page, at('run-history-strip'));
+  const strip = page.locator('main .strip:not(.strip--linked)').first();
+  const bars = strip.locator('.bar');
+  await expect(bars).toHaveCount(10);
+  await expect(strip.locator('.bar--empty')).toHaveCount(5);
+  const [first, second] = [await box(bars.nth(8)), await box(bars.nth(9))];
+  expect(first.width).toBe(6);
+  expect(first.height).toBe(18);
+  expect(second.left - first.right).toBe(4);
+  const [fill, empty] = await Promise.all(
+    ['.bar--ok', '.bar--empty'].map(
+      async (kind) =>
+        (await look(strip.locator(kind).first(), ['background-color']))['background-color']
+    )
+  );
+  expect(fill).not.toBe(empty);
+  expect(fill).not.toMatch(/color-mix|, 0\)$/);
+});
+
+const ringed = (card: Locator) =>
+  card.evaluate((el) => {
+    const probe = document.createElement('i');
+    probe.style.boxShadow = '0 0 0 1px var(--border-default)';
+    el.parentElement!.append(probe);
+    const ring = getComputedStyle(probe).boxShadow;
+    probe.remove();
+    return getComputedStyle(el).boxShadow.startsWith(ring) && ring.endsWith('0px 0px 0px 1px');
+  });
+
+test('a step card keeps its 1px edge in every state', everyMode, async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await gotoDocs(page, at('step-pipeline'));
+  for (const label of ['Running', 'Failed', 'Timed out', 'Canceled', 'Queued'])
+    await expect(page.locator('main').getByText(label, { exact: true }).first()).toBeVisible();
+  for (const phase of ['running', 'failed', 'pending', 'skipped', 'done']) {
+    const cards = page.locator(`main .step[data-phase='${phase}'] .card`);
+    expect(await cards.count()).toBeGreaterThan(0);
+    for (const card of await cards.all()) await expect.poll(() => ringed(card)).toBe(true);
+  }
+  await gotoDocs(page, at('job-form'));
+  const row = page.locator('main [data-step-row]:visible').first();
+  await expect.poll(() => ringed(row)).toBe(true);
+  await row.locator('.toggle').click();
+  await expect(row).toHaveClass(/card--open/);
+  await expect.poll(() => ringed(row)).toBe(true);
+  expect((await look(row, ['box-shadow']))['box-shadow'].split('px,').length).toBeGreaterThan(2);
+});
+
+const drawn = (strip: Locator) =>
+  strip.evaluate((el) => [...el.children].filter((bar) => bar.getClientRects().length > 0).length);
+
+test('a run strip shows every run where it fits and fewer on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await gotoDocs(page, at('run-history-strip'));
+  const alone = page.locator('main .strip:not(.strip--linked)').nth(1);
+  const room = await alone.evaluate((el) => {
+    let box = el.parentElement;
+    while (box && getComputedStyle(box).containerType === 'normal') box = box.parentElement;
+    return box!.getBoundingClientRect().width;
+  });
+  expect(room).toBeGreaterThan(600);
+  expect(room).toBeLessThan(800);
+  expect(await drawn(alone)).toBe(10);
+  await gotoDocs(page, at('job-card'));
+  const ten = page
+    .getByRole('article')
+    .filter({ has: page.locator('.strip--linked:not(:has(.bar--empty))') })
+    .first();
+  await ten.scrollIntoViewIfNeeded();
+  const strip = ten.getByRole('list', { name: 'Recent runs' });
+  await expect(strip.getByRole('link')).toHaveCount(10);
+  expect(await drawn(strip)).toBe(10);
+  expect(await strip.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  const [first, second] = await Promise.all([0, 1].map((i) => box(strip.getByRole('link').nth(i))));
+  expect(first.width).toBe(6);
+  expect(second.left - first.right).toBe(4);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const carded = page.getByRole('article').locator('.strip:not(.strip--linked)').first();
+  await expect(carded.locator('.bar')).toHaveCount(10);
+  await expect.poll(() => drawn(carded)).toBe(10);
+  await expect(page.locator('html')).toHaveJSProperty('scrollWidth', 390);
+  await gotoDocs(page, at('run-history-strip'));
+  await expect.poll(() => drawn(page.locator('main .strip:not(.strip--linked)').nth(1))).toBe(3);
+  await expect(page.locator('html')).toHaveJSProperty('scrollWidth', 390);
+});
+
+test('a cut project name still opens its tooltip over the card link', async ({ page }) => {
+  await gotoDocs(page, at('job-card'));
+  const project = page.locator('main article .project').first();
+  await expect(project).toHaveCSS('position', 'relative');
+  expect(
+    await project.evaluate((el) => {
+      const at = el.getBoundingClientRect();
+      return document.elementFromPoint(at.left + 4, at.top + at.height / 2) === el;
+    })
+  ).toBe(true);
+  await project.evaluate((el) => (el.style.cssText = 'flex: 0 0 2rem; min-width: 0'));
+  await project.hover();
+  await expect(page.getByRole('tooltip').filter({ hasText: 'Mercury' })).toBeVisible();
+});
+
+test('the script editor indents with Tab and lets go after Escape', async ({ page }) => {
+  await gotoDocs(page, at('job-form'));
+  const script = page
+    .locator('figure[data-specimen]')
+    .filter({ has: page.locator('figcaption', { hasText: /^Script step$/ }) })
+    .getByRole('textbox', { name: 'Script', exact: true });
+  await script.fill('');
+  await script.focus();
+  await page.keyboard.press('Tab');
+  await expect(script).toBeFocused();
+  await expect(script).toHaveValue('  ');
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Tab');
+  await expect(script).not.toBeFocused();
+  await expect(script).toHaveValue('  ');
 });

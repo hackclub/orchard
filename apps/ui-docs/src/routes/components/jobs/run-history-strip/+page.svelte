@@ -14,7 +14,7 @@
       name: 'slots',
       type: 'number',
       default: '10',
-      description: 'How many bars to show. Missing runs stay as outlines.'
+      description: 'How many bars to show. Missing runs stay as empty bars.'
     }
   ];
 
@@ -44,7 +44,7 @@
       /></State
     >
     <State label="Linked, more than fit" align="fill"
-      ><div class="grid w-full max-w-80 gap-3">
+      ><div class="grid w-full max-w-40 gap-3">
         <RunHistoryStrip runs={live} slots={30} href={(run) => `/screens/job?run=${run.number}`} />
         <div class="flex gap-2">
           <Button onclick={refresh}>Refresh</Button>
@@ -58,6 +58,22 @@
       </div></State
     >
     <State label="Empty" align="fill"><RunHistoryStrip runs={[]} /></State>
+    <State label="Every status" align="fill"
+      ><RunHistoryStrip
+        runs={marks([
+          'pending',
+          'running',
+          'succeeded',
+          'failed',
+          'timed_out',
+          'canceled',
+          'skipped'
+        ])}
+      /></State
+    >
+    <State label="Full" align="fill"
+      ><RunHistoryStrip runs={marks(Array(10).fill('succeeded'))} /></State
+    >
     <State label="Twenty slots" align="fill"
       ><RunHistoryStrip runs={marks(Array(20).fill('succeeded'), 60)} slots={20} /></State
     >

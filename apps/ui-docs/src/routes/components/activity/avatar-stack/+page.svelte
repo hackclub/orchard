@@ -4,6 +4,7 @@
   import { people } from '../demo';
 
   let count = $state(3);
+  const crowd = Array.from({ length: 132 }, (_, i) => people[i % people.length]);
 
   const props = [
     {
@@ -43,6 +44,7 @@
     <State label="Up to the limit"><AvatarStack people={people.slice(0, 4)} /></State>
     <State label="Over the limit"><AvatarStack {people} /></State>
     <State label="Limit of 6"><AvatarStack {people} max={6} /></State>
+    <State label="Many people"><AvatarStack people={crowd} /></State>
     {#each [20, 32, 40] as size (size)}
       <State label="{size} pixels"><AvatarStack {people} {size} /></State>
     {/each}

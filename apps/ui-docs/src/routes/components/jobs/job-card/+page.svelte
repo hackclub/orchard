@@ -121,6 +121,91 @@
         ondelete={noop}
       /></State
     >
+    <State label="Running" align="fill"
+      ><JobCard
+        job={job({
+          lastRun: { status: 'running', startedAt: at(0.4), finishedAt: null },
+          recentRuns: marks(['running', 'succeeded', 'succeeded', 'failed'])
+        })}
+        href="/screens/job"
+        {runHref}
+        onrun={noop}
+        ontogglepause={noop}
+        ondelete={noop}
+      /></State
+    >
+    <State label="Queued" align="fill"
+      ><JobCard
+        job={job({
+          lastRun: { status: 'pending', startedAt: null, finishedAt: null },
+          recentRuns: marks(['pending', 'succeeded'])
+        })}
+        href="/screens/job"
+        {runHref}
+        onrun={noop}
+        ontogglepause={noop}
+        ondelete={noop}
+      /></State
+    >
+    <State label="Timed out" align="fill"
+      ><JobCard
+        job={job({
+          lastRun: { status: 'timed_out', startedAt: at(70), finishedAt: at(10) },
+          recentRuns: marks(['timed_out', 'succeeded', 'succeeded'])
+        })}
+        href="/screens/job"
+        {runHref}
+        onrun={noop}
+        ontogglepause={noop}
+        ondelete={noop}
+      /></State
+    >
+    <State label="Canceled" align="fill"
+      ><JobCard
+        job={job({
+          lastRun: { status: 'canceled', startedAt: at(12), finishedAt: at(11) },
+          recentRuns: marks(['canceled', 'skipped', 'succeeded'])
+        })}
+        href="/screens/job"
+        {runHref}
+        onrun={noop}
+        ontogglepause={noop}
+        ondelete={noop}
+      /></State
+    >
+    <State label="Ten runs" align="fill"
+      ><JobCard
+        job={job({
+          recentRuns: marks([
+            'succeeded',
+            'succeeded',
+            'failed',
+            'succeeded',
+            'timed_out',
+            'succeeded',
+            'canceled',
+            'succeeded',
+            'succeeded',
+            'succeeded'
+          ])
+        })}
+        href="/screens/job"
+        {runHref}
+        onrun={noop}
+        ontogglepause={noop}
+        ondelete={noop}
+      /></State
+    >
+    <State label="Name only" align="fill"
+      ><JobCard
+        job={job({ projectName: undefined, description: undefined })}
+        href="/screens/job"
+        {runHref}
+        onrun={noop}
+        ontogglepause={noop}
+        ondelete={noop}
+      /></State
+    >
   </StateGrid>
 
   {#snippet good()}<div class="w-full">

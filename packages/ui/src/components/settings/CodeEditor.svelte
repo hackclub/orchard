@@ -108,7 +108,7 @@
     background: var(--console-bg);
     box-shadow: inset 0 0 0 1px var(--control-edge);
     font-family: var(--font-mono);
-    font-size: var(--text-footnote);
+    font-size: var(--text-caption);
     line-height: var(--lh-body);
     transition: box-shadow var(--fade-color) var(--curve-out);
   }
@@ -126,7 +126,7 @@
     box-sizing: content-box;
     width: var(--gutter);
     margin: 0;
-    padding: var(--pad-y) var(--space-4);
+    padding: var(--pad-y) var(--space-5) var(--pad-y) calc(var(--space-4) - var(--space-1) / 2);
     color: var(--text-faint);
     font: inherit;
     font-variation-settings: 'ROND' var(--rond);

@@ -129,7 +129,7 @@
     outline-offset: calc(var(--space-1) + var(--focus-ring-offset));
   }
   .swatch:disabled {
-    opacity: var(--opacity-disabled);
+    opacity: 0.4;
     cursor: not-allowed;
   }
   @media (pointer: coarse) {

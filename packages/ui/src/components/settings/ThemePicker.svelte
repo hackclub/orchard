@@ -195,7 +195,7 @@
           onchange={setCount}
         />
       </SettingRow>
-      <SettingRow wide label="Blend" hint="How much the colors tint surfaces">
+      <SettingRow label="Blend" hint="How much the colors tint surfaces">
         <div class="dial">
           <Slider
             label="Blend"
@@ -207,7 +207,7 @@
           />
         </div>
       </SettingRow>
-      <SettingRow wide label="Grain" hint="Noise texture over the background">
+      <SettingRow label="Grain" hint="Noise texture over the background">
         <div class="dial">
           <Slider
             label="Grain"
@@ -231,7 +231,7 @@
   .picker {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--gap-group);
+    gap: var(--space-6);
   }
 
   @container (min-width: 44rem) {
@@ -294,7 +294,7 @@
     background: var(--node-color);
     box-shadow:
       0 0 0 3px var(--bg-raised),
-      var(--shadow-lifted);
+      0 6px 16px rgb(0 0 0 / 0.18);
     transition:
       translate calc(var(--spring-glide-duration) * var(--motion-move)) var(--spring-glide),
       scale calc(var(--spring-lift-duration) * var(--motion-move)) var(--spring-lift),
@@ -308,7 +308,7 @@
     margin: -1.25rem 0 0 -1.25rem;
     box-shadow:
       0 0 0 4px var(--bg-raised),
-      var(--shadow-lifted);
+      0 10px 24px rgb(0 0 0 / 0.22);
   }
 
   .wheel--dragging .node {
@@ -319,6 +319,7 @@
   }
 
   .dial {
-    width: min(12rem, 100%);
+    width: 12rem;
+    max-width: 100%;
   }
 </style>

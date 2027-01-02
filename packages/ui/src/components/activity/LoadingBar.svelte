@@ -54,7 +54,7 @@
   .ui-loadbar {
     display: flex;
     flex-direction: column;
-    gap: var(--gap-label);
+    gap: var(--space-2);
     width: 100%;
     min-width: 0;
     opacity: 0;
@@ -76,20 +76,17 @@
   .label,
   .detail {
     overflow-x: clip;
-    padding-block: 0.3em;
-    margin-block: -0.3em;
     text-overflow: ellipsis;
     white-space: nowrap;
-    text-box: trim-both cap alphabetic;
   }
   .label {
     min-width: 0;
-    color: var(--text-default);
+    color: var(--text-muted);
   }
   .detail {
     flex-shrink: 0;
     margin-left: auto;
-    color: var(--text-muted);
+    color: var(--text-faint);
     font-variant-numeric: tabular-nums;
     --rond: var(--rond-data);
   }

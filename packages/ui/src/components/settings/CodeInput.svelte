@@ -124,7 +124,7 @@
   }
   .cells {
     display: flex;
-    gap: var(--gap-control);
+    gap: var(--gap-control-sm);
   }
   .cell {
     position: relative;
@@ -136,7 +136,6 @@
     border-radius: var(--radius-field);
     corner-shape: var(--corner-capsule);
     background: color-mix(in oklab, var(--neutral-10) 6%, transparent);
-    box-shadow: inset 0 0 0 1px var(--control-edge);
     font-feature-settings: var(--font-features-ident);
     --rond: var(--rond-ident);
     font-size: var(--text-title-3);
@@ -152,7 +151,7 @@
     margin-right: var(--gap-control);
   }
   @media (hover: hover) and (pointer: fine) {
-    .code:hover .cell {
+    .code:hover .cell:not([data-disabled]) {
       background: color-mix(in oklab, var(--neutral-10) 8%, transparent);
     }
   }
@@ -179,7 +178,8 @@
     background: color-mix(in oklab, var(--red-solid) 7%, transparent);
     box-shadow: none;
   }
-  .native:disabled + .cells {
+  .cell[data-disabled] {
+    background: var(--neutral-2);
     color: var(--text-faint);
   }
 </style>

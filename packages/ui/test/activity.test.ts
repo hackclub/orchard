@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { createRawSnippet, type Component } from 'svelte';
 import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
@@ -209,6 +211,135 @@ describe('phase bar', () => {
   });
 });
 
+describe("main's look for the feed and the notifier", () => {
+  const FOLDER = join(import.meta.dirname, '..', 'src', 'components', 'activity');
+  const style = (name: string) =>
+    readFileSync(join(FOLDER, `${name}.svelte`), 'utf8').split('<style>')[1];
+  const rule = (name: string, selector: string): Record<string, string> => {
+    const found: Record<string, string> = {};
+    for (const [, head, body] of style(name).matchAll(
+      /\n {2}(\S[^{}]*?) \{\n([\s\S]*?)\n {2}\}/g
+    )) {
+      if (!head.split(/,\s*/).includes(selector)) continue;
+      for (const line of body.split(';')) {
+        const text = line.replace(/\s+/g, ' ').trim();
+        if (text) found[text.slice(0, text.indexOf(':'))] = text.slice(text.indexOf(':') + 2);
+      }
+    }
+    return found;
+  };
+  const half = 'calc(var(--space-2) + var(--space-1) / 2)';
+
+  it('pads an activity row by 8 all round and lets a one-line row be short', () => {
+    const row = rule('ActivityRow', '.ui-arow');
+    expect(row['padding']).toBe('var(--arow-inset)');
+    expect(row['--arow-inset']).toBe('var(--space-2)');
+    expect(row['min-height']).toBeUndefined();
+    expect(row['column-gap']).toBe('var(--gap-row)');
+    expect(rule('ActivityRow', '.ui-arow-title')['font-weight']).toBe('var(--weight-medium)');
+    expect(rule('ActivityRow', '.ui-arow-title')['font-size']).toBe('var(--text-body)');
+    expect(rule('ActivityRow', '.ui-arow-meta')['font-size']).toBe('var(--text-callout)');
+    expect(rule('ActivityRow', '.ui-arow--selected .ui-arow-title')['font-weight']).toBe(
+      'var(--weight-semibold)'
+    );
+    expect(rule('ActivityGroup', '.ui-agroup')['gap']).toBe('var(--space-2)');
+  });
+
+  it('draws marks at 24 and 36', () => {
+    expect(rule('ActivityMark', '.mark')['width']).toBe('1.5rem');
+    expect(rule('ActivityMark', '.mark')['height']).toBe('1.5rem');
+    expect(rule('ActivityMark', '.mark--md')['width']).toBe('2.25rem');
+    expect(rule('ActivityMark', '.mark--md')['height']).toBe('2.25rem');
+  });
+
+  it('keeps the loading bar label quiet, 8 above the track', () => {
+    expect(rule('LoadingBar', '.ui-loadbar')['gap']).toBe('var(--space-2)');
+    expect(rule('LoadingBar', '.label')['color']).toBe('var(--text-muted)');
+    expect(rule('LoadingBar', '.detail')['color']).toBe('var(--text-faint)');
+    expect(style('LoadingBar')).not.toContain('text-box');
+  });
+
+  it('writes a problem in regular weight, 6 above its reason', () => {
+    expect(rule('NeedsAttention', '.text')['gap']).toBe('var(--gap-label)');
+    expect(rule('NeedsAttention', '.name')['font-weight']).toBeUndefined();
+    expect(rule('NeedsAttention', '.name')['font-size']).toBe('var(--text-body)');
+    expect(rule('NeedsAttention', '.reason')['font-size']).toBe('var(--text-caption)');
+  });
+
+  it('gives an alert one small shadow and tints its count by tone', () => {
+    const note = rule('AlertStack', '.note');
+    expect(note['box-shadow']).toBe('0 1px 2px color-mix(in oklab, var(--scrim) 15%, transparent)');
+    expect(note['padding']).toBe('0 var(--space-2) 0 var(--inset-strip)');
+    expect(note['gap']).toBe('var(--gap-row)');
+    expect(rule('AlertStack', '.note--back')['box-shadow']).toBe(
+      '0 1px 2px color-mix(in oklab, var(--scrim) 20%, transparent)'
+    );
+    expect(rule('AlertStack', '.alerts--open .note')['box-shadow']).toBe('var(--shadow-floating)');
+    expect(rule('AlertStack', '.alerts--many')['margin-bottom']).toBe('var(--gap-control-sm)');
+    const counts = rule('AlertStack', '.counts');
+    expect(counts['padding']).toBe(`0 ${half}`);
+    expect(counts['gap']).toBe(half);
+    expect(counts['background']).toBe('color-mix(in oklab, var(--tone) 10%, transparent)');
+    expect(rule('AlertStack', '.title')['font-weight']).toBe('var(--weight-semibold)');
+    expect(rule('AlertStack', '.text')['font-size']).toBe('var(--text-callout)');
+  });
+
+  it('greys a dock tile that has to wait and sets its text 14 under the art', () => {
+    const waiting = rule('Dock', ".tile[aria-disabled='true']");
+    expect(waiting['opacity']).toBeUndefined();
+    expect(rule('Dock', ".tile[aria-disabled='true'] .glyph")['color']).toBe('var(--text-faint)');
+    expect(rule('Dock', '.tile')['gap']).toBe('calc(var(--space-3) + var(--space-1) / 2)');
+    expect(rule('Dock', '.glyph')['box-shadow']).toBeUndefined();
+    expect(rule('Dock', '.shade')['filter']).toContain('drop-shadow(');
+  });
+
+  it('draws 7px dots 6 apart under a poster with a long soft shadow', () => {
+    expect(rule('FeatureHero', '.dot')['width']).toBe('0.4375rem');
+    expect(rule('FeatureHero', '.dot')['height']).toBe('0.4375rem');
+    expect(rule('FeatureHero', '.dots')['gap']).toBe('var(--gap-label)');
+    expect(rule('FeatureHero', '.poster-tile')['box-shadow']).toBe(
+      '0 1px 2px color-mix(in oklab, var(--scrim) 15%, transparent), 0 18px 40px -18px color-mix(in oklab, var(--scrim) 70%, transparent)'
+    );
+  });
+
+  it('lists builds in 32px rows, 8 between a 36px mark, the name and the message', () => {
+    const row = rule('RecentBuilds', '.row');
+    const list = rule('RecentBuilds', '.list');
+    expect(row['height']).toBe('2rem');
+    expect(list['grid-template-columns']).toMatch(/^calc\(2\.25rem \+ var\(--space-2\)\) /);
+    expect(list['column-gap']).toBe('var(--space-2)');
+    expect(rule('RecentBuilds', '.row-app')['margin-left']).toBe('var(--space-1)');
+    expect(row['font-size']).toBe('var(--text-callout)');
+    expect(rule('RecentBuilds', '.list')['padding-top']).toBe(half);
+    expect(rule('RecentBuilds', '.live')['gap']).toBe('calc(var(--space-3) + var(--space-1) / 2)');
+    expect(rule('RecentBuilds', '.live-app')['letter-spacing']).toBe('var(--track-at-24)');
+    expect(rule('RecentBuilds', '.row-when')['color']).toBe('var(--text-faint)');
+  });
+
+  it('pads the open notifier by 12, spaces its rows by 10 and tints each status disc', () => {
+    expect(rule('Notifier', '.notifier')['--nf-gap']).toBe(half);
+    expect(rule('Notifier', '.sheet-in')['padding']).toBe('var(--space-3)');
+    expect(rule('Notifier', '.sheet-in')['gap']).toBe('var(--space-4)');
+    for (const part of ['.head-row', '.live', '.live-top', '.notes', '.note'])
+      expect(rule('Notifier', part)['gap']).toBe('var(--nf-gap)');
+    expect(rule('Notifier', '.live')['padding']).toBe('var(--space-2)');
+    expect(rule('Notifier', '.head-row')['height']).toBe('2.25rem');
+    expect(rule('Notifier', '.recent')['padding-block-end']).toBe('var(--space-1)');
+    expect(rule('Notifier', '.phases')['margin-inline-start']).toBe('calc(1.5rem + var(--nf-gap))');
+    const disc = rule('Notifier', '.glyph');
+    expect(disc['background']).toBe('color-mix(in oklab, var(--tone) 17%, transparent)');
+    expect(disc['border-radius']).toBe('50%');
+    expect(rule('Notifier', '.notifier')['font-size']).toBe('var(--text-callout)');
+    expect(rule('Notifier', '.head-title')['font-weight']).toBe('var(--weight-medium)');
+    expect(rule('Notifier', '.live-title')['font-weight']).toBe('var(--weight-medium)');
+  });
+
+  it('keeps the count of hidden people clear of its round ends', () => {
+    expect(rule('AvatarStack', '.more')['padding-inline']).toBe('var(--space-2)');
+    expect(rule('AvatarStack', '.more')['min-width']).toBe('var(--size)');
+  });
+});
+
 describe('shapes', () => {
   const alerts: StackAlert[] = Array.from({ length: 20 }, (_, i) => ({
     id: `${i}`,
@@ -227,5 +358,66 @@ describe('shapes', () => {
     const out = html(IslandSheet, { label: 'web-1', onclose: () => {}, children });
     expect(out).toMatch(/class="shell[^"]*"[^>]*inset:\s*0\.00px 0\.00px 0\.00px 0\.00px/);
     expect(out).toContain('Details');
+  });
+});
+
+describe("main's look for the island", () => {
+  const block = (name: string, selector: string) => {
+    const file = join(import.meta.dirname, '..', 'src', 'components', 'activity', name);
+    const style = readFileSync(file, 'utf8').split('<style>')[1];
+    const at = style.indexOf(`\n  ${selector} {\n`);
+    expect(at, `${name} ${selector}`).toBeGreaterThan(-1);
+    return style.slice(at, style.indexOf('\n  }', at)).replace(/\s+/g, ' ');
+  };
+
+  it('draws phases 6 tall, edge to edge, 2 apart', async () => {
+    const { PHASE_BAR } = await import('../src/components/activity/phase');
+    expect(PHASE_BAR).toEqual({ height: 6, inset: 0, gap: 2 });
+  });
+
+  it('spaces the closed island by 10 and the open one by 14', () => {
+    const row = block('LiveIsland.svelte', '.face-row');
+    expect(row).toContain('--face-gap: calc(var(--space-5) / 2);');
+    expect(row).toContain('gap: var(--face-gap);');
+    expect(row).toContain('height: 2.25rem;');
+    expect(row).toContain(
+      'padding-inline: 0.375rem calc(var(--space-3) + var(--space-4) + var(--face-gap));'
+    );
+    expect(block('LiveIsland.svelte', '.island')).toContain(
+      '--island-pad: calc(var(--space-1) * 3.5);'
+    );
+    const sheet = block('LiveIsland.svelte', '.sheet');
+    expect(sheet).toContain('gap: var(--island-pad);');
+    expect(sheet).toContain('padding: var(--island-pad);');
+    expect(block('LiveIsland.svelte', '.canvas')).toContain(
+      'filter: drop-shadow(0 0 0.6px var(--island-edge)) drop-shadow(0 8px 18px var(--island-shadow));'
+    );
+  });
+
+  it('puts the outcome on a tinted disc before the words, the mark after', () => {
+    const out = html(LiveIsland, {
+      inline: true,
+      activities: [activity({ status: 'success', result: 'Storefront deployed' })]
+    });
+    const lead = out.indexOf('glyph glyph--success');
+    expect(lead).toBeGreaterThan(-1);
+    expect(lead).toBeLessThan(out.indexOf('Storefront deployed'));
+    expect(out.indexOf('end--mark')).toBeGreaterThan(out.indexOf('Storefront deployed'));
+    expect(block('LiveIsland.svelte', '.glyph--success')).toContain(
+      'background: color-mix(in oklab, var(--island-ok) 22%, transparent);'
+    );
+    expect(block('LiveIsland.svelte', '.glyph')).toContain('width: 1.5rem;');
+    const running = html(LiveIsland, { inline: true, activities: [activity()] });
+    expect(running).not.toContain('glyph');
+  });
+
+  it('pads the pill 12 and 14 and the sheet 16, both on the raised shadow', () => {
+    const pill = block('IslandPill.svelte', '.pill');
+    expect(pill).toContain('padding: 0 calc(var(--space-1) * 3.5) 0 var(--space-3);');
+    expect(pill).toContain('gap: calc(var(--space-5) / 2);');
+    expect(pill).toContain('height: 2.25rem;');
+    expect(pill).toContain('box-shadow: var(--elev-1);');
+    expect(block('IslandSheet.svelte', '.content')).toContain('padding: var(--space-4);');
+    expect(block('IslandSheet.svelte', '.shell')).toContain('box-shadow: var(--elev-1);');
   });
 });

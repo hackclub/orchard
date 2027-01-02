@@ -102,7 +102,7 @@
 </script>
 
 <div
-  class="stepper stepper--{size} "
+  class="stepper stepper--{size} stepper--{_shape}"
   class:stepper--disabled={disabled}
   data-disabled={disabled || undefined}
   role="group"
@@ -169,8 +169,8 @@
     padding: var(--stepper-pad);
     border-radius: var(--stepper-r);
     corner-shape: var(--corner-capsule);
-    background: var(--depth-sheen), var(--bg-raised);
-    box-shadow: var(--depth-raised);
+    background: var(--bg-raised);
+    box-shadow: var(--shadow-raised);
   }
   .stepper--sm {
     --stepper-r: var(--radius-control-sm);
@@ -225,7 +225,7 @@
     justify-content: center;
     gap: var(--gap-hint);
     min-width: 2.25rem;
-    padding: 0 var(--space-1);
+    padding: 0 calc(var(--space-3) / 2);
     cursor: text;
   }
   .num {

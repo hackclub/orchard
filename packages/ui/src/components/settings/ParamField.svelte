@@ -115,14 +115,10 @@
 
 <style>
   .param {
-    --field-depth: var(--depth-recessed);
-    --select-fill: var(--bg-raised);
-    --select-sheen: var(--depth-sheen);
-    --select-depth: var(--depth-raised);
     display: contents;
   }
   .suggest {
     display: block;
-    padding-top: var(--gap-label);
+    padding-top: var(--space-2);
   }
 </style>

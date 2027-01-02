@@ -147,7 +147,7 @@
     border-radius: inherit;
     corner-shape: inherit;
     background: var(--bg-surface);
-    box-shadow: var(--shadow-floating);
+    box-shadow: var(--elev-1);
     pointer-events: none;
   }
   .sheet:focus-visible .shell {
@@ -166,7 +166,7 @@
     flex: 1 1 auto;
     flex-direction: column;
     min-height: 0;
-    padding: var(--card-pad);
+    padding: var(--space-4);
     overflow-y: auto;
   }
 </style>

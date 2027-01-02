@@ -2,7 +2,7 @@
   import { onDestroy } from 'svelte';
   import { Button, LiveIsland } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
-  import { building, deployed, failed, long, pushing, queued, untimed } from '../demo';
+  import { building, deployed, failed, long, pushing, queued, steps, untimed } from '../demo';
   import { Play } from '../play.svelte';
 
   const play = new Play();
@@ -65,6 +65,27 @@
     { keys: ['Esc'], action: 'Closes the details' }
   ];
   const labels = { success: 'Deployed' };
+  const cloning = {
+    ...building,
+    id: 'cloning',
+    phase: 'Cloning',
+    tone: 'violet' as const,
+    progress: 0.12,
+    phases: steps(2)
+  };
+  const rolling = {
+    ...building,
+    id: 'rolling',
+    phase: 'Rolling out',
+    tone: 'green-soft' as const,
+    progress: 0.94,
+    phases: steps()
+  };
+  const waiting = {
+    ...queued,
+    id: 'waiting',
+    phase: 'Waiting for the west region builder to have room'
+  };
 </script>
 
 <ComponentDoc
@@ -77,12 +98,30 @@
   <StateGrid columns={2}>
     <State label="Working"><LiveIsland inline activities={[building]} /></State>
     <State label="Progress unknown"><LiveIsland inline activities={[queued]} /></State>
+    <State label="Cloning"><LiveIsland inline announce={false} activities={[cloning]} /></State>
+    <State label="Pushing"><LiveIsland inline announce={false} activities={[pushing]} /></State>
+    <State label="Rolling out"><LiveIsland inline announce={false} activities={[rolling]} /></State>
+    <State label="Long phase"><LiveIsland inline announce={false} activities={[waiting]} /></State>
+    <State label="Loading"><LiveIsland inline loading announce={false} activities={[]} /></State>
     <State label="Several"><LiveIsland inline activities={[building, queued, pushing]} /></State>
     <State label="Done"><LiveIsland inline {labels} activities={[deployed]} /></State>
     <State label="Failed"><LiveIsland inline activities={[failed]} /></State>
     <State label="Long text"><LiveIsland inline activities={[long]} /></State>
     <State label="Open"><LiveIsland inline open activities={[building]} /></State>
     <State label="Open, failed"><LiveIsland inline open activities={[failed]} /></State>
+    <State label="Open, done"
+      ><LiveIsland inline open announce={false} {labels} activities={[deployed]} /></State
+    >
+    <State label="Open, with actions"
+      ><LiveIsland
+        inline
+        open
+        announce={false}
+        activities={[building]}
+        onopen={() => {}}
+        ondismiss={() => {}}
+      /></State
+    >
     <State label="Open, no clock"><LiveIsland inline open activities={[untimed]} /></State>
     <State label="Open, several"
       ><LiveIsland inline open activities={[building, queued, pushing]} /></State

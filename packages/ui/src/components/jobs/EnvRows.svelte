@@ -64,7 +64,7 @@
     </div>
   {/each}
   <div class="add" data-list-add>
-    <Button size="sm" icon={Plus} onclick={add}>Add variable</Button>
+    <Button variant="ghost" size="sm" icon={Plus} onclick={add}>Add variable</Button>
   </div>
 </div>
 
@@ -72,7 +72,7 @@
   .rows {
     display: flex;
     flex-direction: column;
-    gap: var(--gap-control);
+    gap: var(--space-2);
   }
   .rows:global([data-resizing]) {
     margin: calc(var(--space-1) * -1);
@@ -82,35 +82,25 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto;
     align-items: center;
-    gap: var(--gap-control);
+    gap: var(--space-2);
   }
   input {
     width: 100%;
     min-width: 0;
     text-overflow: ellipsis;
-    height: var(--control-md);
-    padding: 0 var(--control-pad);
-    border: none;
-    border-radius: var(--radius-field);
-    corner-shape: var(--corner-capsule);
-    background: var(--fill-soft);
-    box-shadow: inset 0 0 0 1px var(--control-edge);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--control-edge);
+    border-radius: calc(var(--radius-field) * var(--corner-scale));
+    corner-shape: var(--corner);
+    background: var(--bg-surface);
     color: var(--text-default);
     font-family: var(--font-mono);
-    font-size: var(--text-callout);
-    line-height: var(--lh-callout);
-    transition: background-color var(--fade-color) var(--curve-out);
-  }
-  @media (hover: hover) and (pointer: fine) {
-    input:hover {
-      background: var(--fill-medium);
-    }
+    font-size: var(--text-footnote);
+    line-height: var(--lh-footnote);
   }
   input:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: 0;
-    background: var(--bg-surface);
-    box-shadow: none;
   }
   input::placeholder {
     color: var(--text-faint);

@@ -4,6 +4,7 @@
   import { swap } from '../settings/motion.svelte';
   import { describeCron } from './cron';
   import type { ScheduleBadgeProps } from './types';
+  import { tip } from '../overlays/tip.svelte';
 
   let { scheduleCron, timeZone = null, enabled = true }: ScheduleBadgeProps = $props();
 
@@ -20,7 +21,9 @@
     {:else}
       <Icon icon={Pause} text="micro" />
     {/if}
-    {label}{#if paused}&nbsp;· paused{/if}
+    <span class="text" data-truncates {@attach tip(() => (paused ? `${label} · paused` : label))}
+      >{label}{#if paused}&nbsp;· paused{/if}</span
+    >
   </span>
 </span>
 
@@ -28,15 +31,15 @@
   .schedule {
     display: inline-flex;
     min-width: 0;
-    min-height: 1.5rem;
-    padding: 0 var(--space-2);
+    padding: var(--space-1) var(--space-2);
+    border: 1px solid transparent;
     border-radius: var(--radius-control);
     corner-shape: var(--corner-capsule);
     background: color-mix(in srgb, var(--job-live) 9%, var(--bg-surface));
     color: var(--text-default);
-    font-size: var(--text-footnote);
-    line-height: var(--lh-footnote);
-    font-weight: var(--weight-medium);
+    font-size: var(--text-caption);
+    line-height: var(--lh-caption);
+    font-weight: var(--weight-semibold);
     transition:
       background-color var(--fade-color) var(--curve-out),
       color var(--fade-color) var(--curve-out);
@@ -44,11 +47,17 @@
   .words {
     display: inline-flex;
     align-items: center;
-    gap: var(--gap-hint);
+    gap: var(--space-1);
     min-width: 0;
   }
   .words > :global(svg) {
     flex-shrink: 0;
+  }
+  .text {
+    min-width: 0;
+    overflow-x: clip;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .schedule--paused {
     background: var(--bg-sunken);

@@ -20,22 +20,22 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: flex-end;
-    gap: var(--gap-control);
-    padding-top: var(--gap-field);
+    gap: var(--space-2);
+    padding-top: var(--space-2);
   }
   .buttons {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: flex-end;
-    gap: var(--gap-control);
+    gap: var(--space-2);
     margin-left: auto;
   }
   .hint {
     overflow-wrap: anywhere;
     flex: 1 1 auto;
     min-width: 0;
-    color: var(--text-muted);
+    color: var(--text-faint);
     font-size: var(--text-footnote);
     line-height: var(--lh-footnote);
   }

@@ -31,8 +31,8 @@
 
 <style>
   .duration {
-    font-size: var(--text-footnote);
-    line-height: var(--lh-footnote);
+    font-size: var(--text-caption);
+    line-height: var(--lh-caption);
     color: var(--text-muted);
     transition: color var(--fade-color) var(--curve-out);
     font-variant-numeric: tabular-nums;
@@ -41,6 +41,6 @@
   }
   .duration--live {
     color: var(--job-live);
-    font-weight: var(--weight-medium);
+    font-weight: var(--weight-semibold);
   }
 </style>

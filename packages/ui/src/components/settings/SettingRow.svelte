@@ -34,14 +34,14 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: var(--gap-control) var(--gap-field);
+    gap: var(--space-2) var(--space-4);
     min-width: 0;
   }
   .info {
     display: flex;
     flex: 1 1 6rem;
     flex-direction: column;
-    gap: var(--gap-hint);
+    gap: calc(var(--space-1) / 2);
     min-width: 0;
     overflow-wrap: anywhere;
   }
@@ -53,8 +53,8 @@
     color: var(--text-default);
   }
   .hint {
-    font-size: var(--text-footnote);
-    line-height: var(--lh-footnote);
+    font-size: var(--text-callout);
+    line-height: var(--lh-callout);
     color: var(--text-muted);
   }
   .hint :global(code) {
@@ -70,7 +70,7 @@
     justify-content: flex-end;
     --swatch-align: end;
     --swatch-wrap: balance;
-    gap: var(--gap-control);
+    gap: var(--space-2);
     min-width: 0;
     max-width: 61.8%;
     margin-left: auto;
@@ -86,7 +86,7 @@
     flex-wrap: nowrap;
     flex-direction: column;
     align-items: stretch;
-    gap: var(--gap-label);
+    gap: var(--space-2);
   }
   .setting--stack .info {
     flex-basis: auto;
@@ -114,7 +114,7 @@
       flex-wrap: nowrap;
       flex-direction: column;
       align-items: stretch;
-      gap: var(--gap-label);
+      gap: var(--space-2);
     }
     .setting--wide .info {
       flex-basis: auto;

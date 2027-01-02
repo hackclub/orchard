@@ -59,31 +59,22 @@
     padding: 0;
     list-style: none;
   }
-  .check {
-    position: relative;
-  }
-  .check + .check::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    inset-inline: calc(var(--section-pad, var(--panel-pad, 0px)) * -1);
-    height: 1px;
-    background: var(--border-default);
-    pointer-events: none;
+  .check + .check {
+    box-shadow: inset 0 1px 0 var(--border-default);
   }
   .row {
     display: grid;
     grid-template-columns: 1rem minmax(0, 1fr) auto;
     align-items: center;
-    column-gap: var(--gap-row);
-    min-height: calc(var(--row-list) - var(--space-1) * 2);
-    margin: var(--space-1) calc(var(--space-2) * -1);
+    column-gap: calc(var(--space-5) / 2);
+    min-height: var(--row-menu);
+    margin-inline: calc(var(--space-2) * -1);
     padding-inline: var(--space-2);
     border-radius: var(--radius-row);
     corner-shape: var(--corner-capsule);
     color: var(--text-default);
-    font-size: var(--text-body);
-    line-height: var(--lh-body);
+    font-size: var(--text-callout);
+    line-height: var(--lh-callout);
     text-decoration: none;
   }
   .checks--metered .row {
@@ -102,7 +93,7 @@
     align-items: baseline;
     gap: var(--gap-control);
     min-width: 0;
-    max-height: var(--lh-body);
+    max-height: var(--lh-callout);
     overflow-y: clip;
   }
   .label {
@@ -121,7 +112,7 @@
     white-space: nowrap;
     text-overflow: ellipsis;
     font-size: var(--text-footnote);
-    color: var(--text-muted);
+    color: var(--text-faint);
   }
   .value {
     justify-self: end;

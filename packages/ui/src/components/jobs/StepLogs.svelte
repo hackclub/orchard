@@ -70,12 +70,16 @@
   .title {
     display: flex;
     align-items: center;
-    gap: var(--gap-control-sm);
+    gap: var(--space-2);
     padding-left: var(--space-2);
-    color: var(--text-default);
-    font-size: var(--text-callout);
-    font-weight: var(--weight-medium);
-    line-height: var(--lh-callout);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    line-height: var(--lh-caption);
+    letter-spacing: calc(var(--track-caps) * 2);
+    text-transform: uppercase;
+    font-feature-settings: var(--font-features-caps);
+    --rond: var(--rond-caps);
     white-space: nowrap;
   }
   .live {

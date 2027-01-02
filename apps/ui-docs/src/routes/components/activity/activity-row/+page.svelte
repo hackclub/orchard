@@ -1,13 +1,21 @@
 <script lang="ts">
   import { ActivityGroup, ActivityRow, Button, StatusDot, lift } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
-  import { Check, CircleX, Loader, RotateCcw } from 'lucide-svelte';
+  import { Check, CircleX, Info, Loader, RotateCcw, TriangleAlert } from 'lucide-svelte';
   import { LONG } from '../demo';
 
   const live = { kind: 'success', label: 'Live', icon: Check } as const;
   const failed = { kind: 'error', label: 'Failed', icon: CircleX } as const;
   const busy = { kind: 'progress', label: 'Building', icon: Loader } as const;
   const old = { kind: 'neutral', label: 'Replaced', icon: Check } as const;
+  const statuses = [
+    { kind: 'success', label: 'Live', icon: Check },
+    { kind: 'error', label: 'Failed', icon: CircleX },
+    { kind: 'warning', label: 'Slow', icon: TriangleAlert },
+    { kind: 'info', label: 'Queued', icon: Info },
+    { kind: 'progress', label: 'Building', icon: Loader },
+    { kind: 'neutral', label: 'Replaced', icon: Check }
+  ] as const;
 
   let selected = $state('42');
 
@@ -111,6 +119,20 @@
           meta="Rolled back"
           time="Mon"
         />
+      </ActivityGroup>
+    </State>
+    <State label="Selected" align="fill">
+      <ActivityGroup>
+        <ActivityRow selected tile={liveTile} title="Release 42" meta="main" time="1h ago" />
+      </ActivityGroup>
+    </State>
+    <State label="Every status" align="fill">
+      <ActivityGroup>
+        {#each statuses as meta (meta.kind)}
+          <ActivityRow tone={meta.kind} title={meta.label} meta="main" time="4m ago">
+            {#snippet tile()}<StatusDot {meta} />{/snippet}
+          </ActivityRow>
+        {/each}
       </ActivityGroup>
     </State>
     <State label="Click a row to select it" align="fill">

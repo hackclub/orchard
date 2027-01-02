@@ -14,7 +14,7 @@
   .ui-agroup {
     display: flex;
     flex-direction: column;
-    gap: var(--gap-label);
+    gap: var(--space-2);
   }
   .ui-agroup-label {
     font-size: var(--text-callout);

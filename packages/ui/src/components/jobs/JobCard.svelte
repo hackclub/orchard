@@ -37,23 +37,17 @@
     aria-label={job.name}
     {@attach lift('card')}
   >
-    <div class="title">
-      <a class="name" {href} {@attach tip(() => job.name)}
-        ><span class="words" {@attach shared(`job:${href}`)}>{job.name}</span></a
-      >
-      {#if job.lastRun}
-        <span class="status" {@attach shared(`job-status:${href}`)}>
-          <StatusBadge meta={runStatus(job.lastRun.status)} />
-        </span>
-      {/if}
-    </div>
-
-    <div class="about">
-      {#if job.description}<p class="description">{job.description}</p>{/if}
-      <div class="meta">
+    <div class="main">
+      <div class="title">
+        <a class="name" {href} {@attach tip(() => job.name)}
+          ><span class="words" {@attach shared(`job:${href}`)}>{job.name}</span></a
+        >
         {#if job.projectName}
           <span class="project" {@attach tip(() => job.projectName)}>{job.projectName}</span>
         {/if}
+      </div>
+      {#if job.description}<p class="description">{job.description}</p>{/if}
+      <div class="meta">
         <ScheduleBadge
           scheduleCron={job.scheduleCron}
           timeZone={job.timeZone}
@@ -72,10 +66,15 @@
     {/if}
 
     <div class="last">
-      {#if job.lastRun && active}
-        <LiveDuration startedAt={job.lastRun.startedAt} />
-      {:else if job.lastRun}
-        <span class="when">{timeAgo(job.lastRun.finishedAt ?? job.lastRun.createdAt)}</span>
+      {#if job.lastRun}
+        <span class="status" {@attach shared(`job-status:${href}`)}>
+          <StatusBadge meta={runStatus(job.lastRun.status)} />
+        </span>
+        {#if active}
+          <LiveDuration startedAt={job.lastRun.startedAt} />
+        {:else}
+          <span class="when">{timeAgo(job.lastRun.finishedAt ?? job.lastRun.createdAt)}</span>
+        {/if}
       {:else}
         <span class="when">Never run</span>
       {/if}
@@ -112,14 +111,13 @@
     min-width: 0;
   }
   .card {
+    position: relative;
     display: grid;
-    grid-template-areas:
-      'title history last actions'
-      'about history last actions';
-    grid-template-columns: minmax(0, 1fr) auto minmax(5rem, auto) auto;
+    grid-template-areas: 'main history last actions';
+    grid-template-columns: minmax(0, 1fr) auto minmax(9.5rem, auto) auto;
     align-items: center;
-    gap: var(--gap-hint) var(--gap-group);
-    padding: var(--card-pad);
+    gap: var(--space-6);
+    padding: var(--space-4);
     border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-surface);
@@ -137,19 +135,21 @@
     --_time: var(--spring-press-duration);
     --_curve: var(--spring-press);
   }
-  .title {
-    display: flex;
-    grid-area: title;
-    align-items: center;
-    gap: var(--gap-related);
-    min-width: 0;
-  }
-  .about {
+  .main {
     display: flex;
     flex-direction: column;
-    grid-area: about;
-    gap: var(--gap-related);
+    grid-area: main;
+    gap: var(--space-1);
     min-width: 0;
+  }
+  .title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-6) var(--space-2);
+    min-width: 0;
+    height: var(--lh-body);
+    overflow-y: clip;
   }
   .words,
   .project,
@@ -163,9 +163,10 @@
   }
   .name {
     min-width: 0;
+    max-width: 100%;
     color: var(--text-default);
-    font-size: var(--text-headline);
-    line-height: var(--lh-headline);
+    font-size: var(--text-body);
+    line-height: var(--lh-body);
     font-weight: var(--weight-semibold);
     text-decoration: none;
   }
@@ -180,32 +181,34 @@
     outline: none;
   }
   .project {
-    max-width: 100%;
+    flex: 1 0 6rem;
     color: var(--text-muted);
-    font-size: var(--text-footnote);
-    line-height: var(--lh-footnote);
+    font-size: var(--text-caption);
+    line-height: var(--lh-caption);
   }
   .description {
     max-width: 34rem;
     margin: 0;
     color: var(--text-muted);
-    font-size: var(--text-callout);
-    line-height: var(--lh-callout);
+    font-size: var(--text-footnote);
+    line-height: var(--lh-footnote);
   }
   .meta {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--gap-hint) var(--gap-row);
+    gap: var(--space-3);
   }
   .next {
     display: inline-flex;
     align-items: center;
-    gap: var(--gap-hint);
+    gap: var(--space-1);
     color: var(--text-muted);
-    font-size: var(--text-footnote);
-    line-height: var(--lh-footnote);
+    font-size: var(--text-caption);
+    line-height: var(--lh-caption);
   }
+  .project,
+  .meta > :global(.schedule),
   .history,
   .actions {
     position: relative;
@@ -218,8 +221,10 @@
   }
   .last {
     display: flex;
+    flex-direction: column;
     grid-area: last;
-    justify-content: flex-end;
+    align-items: flex-end;
+    gap: var(--space-1);
     font-variant-numeric: tabular-nums;
   }
   .status {
@@ -228,30 +233,33 @@
   }
   .when {
     color: var(--text-muted);
-    font-size: var(--text-footnote);
-    line-height: var(--lh-footnote);
+    font-size: var(--text-caption);
+    line-height: var(--lh-caption);
     white-space: nowrap;
   }
   .actions {
     display: flex;
     grid-area: actions;
     align-items: center;
-    gap: var(--gap-hint);
+    gap: var(--space-1);
   }
   .card--linked .history {
     max-width: 15rem;
   }
-  @container (max-width: 53rem) {
+  .history :global(.strip--brief:not(.strip--linked) li:nth-last-child(n + 4)) {
+    display: block;
+  }
+  @container (max-width: 40rem) {
     .card {
       grid-template-areas:
-        'title actions'
-        'about about'
+        'main actions'
         'history last';
       grid-template-columns: minmax(0, 1fr) auto;
-      gap: var(--gap-row);
+      gap: var(--space-3);
     }
     .actions {
-      margin-block: calc((var(--lh-headline) - var(--control-sm)) / 2);
+      align-self: start;
+      margin-block: calc((var(--lh-body) - var(--control-sm)) / 2);
     }
     .history {
       justify-self: start;
@@ -259,31 +267,29 @@
     }
     .card:not(:has(.history)) {
       grid-template-areas:
-        'title actions'
-        'about about'
+        'main actions'
         'last last';
     }
     .card:not(:has(.history)) .last {
-      justify-content: flex-start;
+      align-items: flex-start;
     }
     @container (max-width: 24rem) {
       .card {
         grid-template-areas:
-          'title title'
-          'about about'
+          'main main'
           'history history'
           'last actions';
       }
       .card:not(:has(.history)) {
         grid-template-areas:
-          'title title'
-          'about about'
+          'main main'
           'last actions';
       }
       .last {
-        justify-content: flex-start;
+        align-items: flex-start;
       }
       .actions {
+        align-self: center;
         margin-block: 0;
       }
     }
