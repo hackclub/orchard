@@ -1110,7 +1110,7 @@ const MAIN: [string, string | null, string, Partial<ReturnType<typeof drawn>>][]
   ['checkbox', 'Default', '.native', { height: 16, width: 16, radius: 5 }],
   ['checkbox', 'Checked', '.native', { height: 16, width: 16, shadow: MARK }],
   ['radio', 'Default', '.opt--on .dot', { height: 16, width: 16, shadow: MARK }],
-  ['switch', 'Off', '.switch', { height: 22, width: 36 }],
+  ['switch', 'Off', '.switch', { height: 22, width: 36, shadow: 'none', image: 'none' }],
   ['switch', 'Off', '.switch .thumb', { height: 18, width: 18, shadow: KNOB, image: 'none' }],
   ['toggle-row', 'On', '.switch', { height: 22, width: 36 }],
   ['toggle-row', 'On', '.switch .thumb', { height: 18, width: 18, shadow: KNOB, image: 'none' }],

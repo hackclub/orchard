@@ -70,8 +70,8 @@
     padding: 0;
     border: none;
     border-radius: var(--radius-pill);
-    background-color: var(--control-well);
-    box-shadow: var(--depth-well);
+    background-color: var(--switch-track, var(--neutral-5));
+    box-shadow: var(--switch-well, none);
     cursor: pointer;
     vertical-align: middle;
   }
@@ -83,9 +83,27 @@
     background-color: var(--green-7);
   }
   .switch[aria-invalid='true'] {
+    box-shadow: 0 0 0 1.5px var(--status-error);
+  }
+  :global(html.contrast-high) .switch {
+    --switch-track: var(--control-well);
+    --switch-well: var(--depth-well);
+  }
+  :global(html.contrast-high) .switch[aria-invalid='true'] {
     box-shadow:
       var(--depth-well),
       0 0 0 1.5px var(--status-error);
+  }
+  @media (prefers-contrast: more) {
+    .switch {
+      --switch-track: var(--control-well);
+      --switch-well: var(--depth-well);
+    }
+    .switch[aria-invalid='true'] {
+      box-shadow:
+        var(--depth-well),
+        0 0 0 1.5px var(--status-error);
+    }
   }
   .switch:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
