@@ -2,15 +2,17 @@
 
 Main is Orchard's look on `origin/main`; for a library component that is its port at commit eb0f16e93, before the redesign. Each line is one visible difference left in place: the component, what differs, and why. Token differences are in [tokens.md](tokens.md) and are not repeated here: corner radii and shape (keep 1), the neutral focus ring (keep 2), status colors (keep 3) and Classic Light as the default theme apply to every component.
 
-`keep N` is a point of the redesign that stays:
+`keep N` is a point of the redesign that stays, numbered as in the task:
 
 1. Squircle corners, rounded by role and nested concentrically
 2. No off-color outlines or double borders, and a neutral focus ring
-3. Vivid status colors
-4. Motion
-5. One shimmer and shape-exact skeletons
-6. Dark mode in every theme
-7. Layouts from 768 to 1180 and on a phone
+3. Vivid status colors and the latency bands
+4. Charts that fill their card
+5. Motion, with no menu over 200ms
+6. Metric panels
+7. One shimmer and shape-exact skeletons
+8. Dark mode in every theme
+9. Layouts from 768 to 1180 and on a phone
 
 `fix: reason` is main's value changed by the least that passes a check.
 

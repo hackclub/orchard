@@ -14,7 +14,7 @@
       name: 'slots',
       type: 'number',
       default: '10',
-      description: 'How many bars to show. Missing runs stay as outlines.'
+      description: 'How many bars to show. Missing runs stay as empty bars.'
     }
   ];
 

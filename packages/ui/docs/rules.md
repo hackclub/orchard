@@ -71,7 +71,7 @@ Terms used below:
 ## Hit targets and size
 
 - **R-SIZE-1** [tested] Controls are 28, 32 or 40px high: `--control-sm`, `--control-md`, `--control-lg`. The default is 32. Side padding is 8, 12 or 16: `--control-pad-sm`, `--control-pad`, `--control-pad-lg`. ([R-MEASURE-1](../DESIGN.md), [R-MEASURE-2](../DESIGN.md), [Primer](research/github-primer.md), [Carbon](research/ibm-carbon.md))
-- **R-SIZE-2** The hit area is at least 24 by 24px with a mouse and 44 by 44px on touch. Pad smaller controls out invisibly. ([Vercel](research/vercel-web-interface-guidelines.md), [Primer](research/github-primer.md))
+- **R-SIZE-2** The hit area is at least 24 by 24px with a mouse and 44 by 44px on touch. Pad smaller controls out invisibly. One exception: with a mouse, the linked bars of a run history strip are 10 by 24px, edge to edge with no dead gap, because main's 6px bars and 4px gap are the reference; on touch they stay 44px. ([Vercel](research/vercel-web-interface-guidelines.md), [Primer](research/github-primer.md))
 - **R-SIZE-3** Buttons in one group have the same height. Mark the main one by style, not size. ([Carbon](research/ibm-carbon.md), [Apple](research/apple-hig.md))
 - **R-SIZE-4** Field text is at least 16px on phones, so iOS doesn't zoom. ([Vercel](research/vercel-web-interface-guidelines.md))
 - **R-SIZE-5** A control keeps its width when its state changes. Example: "Save" and its spinner take the same space. ([Bencho](research/bencho.md))
