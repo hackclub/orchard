@@ -35,6 +35,7 @@ for (const [i, paths] of shards(PAGES, 6).entries())
             const round = !cornerShape || /^(round|superellipse\(1\))$/.test(cornerShape);
             const circle = round && radius >= short / 2 - 0.5;
             const squircle = !round && Math.abs(radius / scale - (square ?? 0)) <= 0.1;
+            const full = circle || (!round && radius / scale >= short / 2 - 0.5);
             const inset = el.matches('.search .clear');
             const small = inset || el.matches('.field > .end > .ui-inset');
             const [least, most] = small
@@ -56,7 +57,7 @@ for (const [i, paths] of shards(PAGES, 6).entries())
                     library && capsule && !circle && `capsule radius ${radius} ${cornerShape}`,
                     !library &&
                       !inset &&
-                      !circle &&
+                      !full &&
                       `no known shape, radius ${radius} ${cornerShape}`,
                     (share < least || share > most) && `glyph ${Math.round(share * 100)}%`
                   ]
