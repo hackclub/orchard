@@ -10,7 +10,7 @@
 
   const GLYPH = { deployment: Box, database: Database, job: Timer, project: Sprout };
   const Glyph = $derived(GLYPH[kind]);
-  const BOX = { xs: 20, sm: 24, md: 28, lg: 44 };
+  const GLYPH_PX = { xs: 11, sm: 13, md: 17, lg: 21 };
   const hue = $derived(hueOf(name, APP_HUES));
   let failed = $state<string | null>(null);
 </script>
@@ -24,7 +24,7 @@
     <span
       class="glyph"
       style:--tile={hue === 'neutral' ? 'var(--neutral-solid)' : `var(--${hue}-solid)`}
-      ><Icon icon={Glyph} box={BOX[size]} /></span
+      ><Icon icon={Glyph} size={GLYPH_PX[size]} /></span
     >
   {/if}
 </span>
@@ -48,14 +48,17 @@
     corner-shape: var(--corner);
     background: var(--bg-surface);
   }
-  .icon--xs,
-  .icon--sm {
+  .icon--xs {
     --_size: var(--tile-sm);
     --_r: var(--radius-tile-sm);
   }
-  .icon--md {
-    --_size: var(--tile-md);
+  .icon--sm {
+    --_size: var(--space-6);
     --_r: var(--radius-tile-md);
+  }
+  .icon--md {
+    --_size: calc(var(--space-8) + var(--space-1));
+    --_r: var(--radius-tile);
   }
   .icon--lg {
     --_size: var(--tile-lg);

@@ -113,7 +113,7 @@
 
 <style>
   .auth {
-    --sheet-pad: var(--space-6);
+    --sheet-pad: calc(var(--space-6) + var(--space-1));
     --sheet-inner-r: var(--radius-floor);
     --sheet-base: var(--radius-sheet);
     --sheet-r: calc(var(--sheet-base) * var(--corner-scale));
@@ -156,7 +156,7 @@
     position: sticky;
     top: 0;
     height: var(--screen-h, 100dvh);
-    padding: var(--space-8) var(--space-12);
+    padding: calc(var(--space-8) + var(--space-1)) var(--space-12);
     overflow: hidden;
     isolation: isolate;
     background: var(--brand-field);
@@ -170,7 +170,7 @@
   .wordmark {
     display: flex;
     align-items: center;
-    gap: var(--gap-label);
+    gap: calc(var(--gap-label) + var(--space-1));
     min-width: 0;
     height: 2rem;
   }
@@ -242,7 +242,7 @@
   }
   .sheet {
     --radius-control-lg: max(var(--radius-control), calc(var(--sheet-base) - var(--sheet-pad)));
-    width: min(100%, 25rem);
+    width: min(100%, 23.5rem);
     padding: var(--sheet-pad);
     border-radius: var(--sheet-r);
     corner-shape: var(--corner);
@@ -258,13 +258,13 @@
   }
   .morph:global([data-morphing]) {
     overflow: clip;
-    overflow-clip-margin: var(--space-2);
+    overflow-clip-margin: var(--gap-control-sm);
   }
   .body {
     display: flow-root;
   }
   .foot {
-    max-width: 25rem;
+    max-width: 23.5rem;
     text-align: center;
     font-size: var(--text-caption);
     line-height: var(--lh-caption);
@@ -305,10 +305,10 @@
       --sheet-base: var(--radius-card);
     }
     .auth:not(.auth--hero) .stage {
-      padding: var(--space-16) var(--space-2) 10rem;
+      padding: calc(var(--space-16) + var(--space-2)) var(--space-2) 10rem;
     }
     .sheet:not(.sheet--landed) {
-      --sheet-pad: var(--inset-card);
+      --sheet-pad: max(var(--space-5), var(--inset-card));
     }
     .auth:not(.auth--hero) .sheet {
       background: transparent;

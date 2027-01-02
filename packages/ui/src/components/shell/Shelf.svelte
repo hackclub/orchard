@@ -140,6 +140,10 @@
 >
   <SectionTitle {title} size="md">
     {#snippet actions()}
+      {#if seeAllHref}
+        <Button variant="ghost" size="sm" href={seeAllHref} iconRight={ChevronRight}>See all</Button
+        >
+      {/if}
       {#if !autoScroll}
         <span class="pager" class:pager--idle={!canPrev && !canNext}>
           <Button
@@ -159,10 +163,6 @@
             onclick={() => page(1)}
           />
         </span>
-      {/if}
-      {#if seeAllHref}
-        <Button variant="ghost" size="sm" href={seeAllHref} iconRight={ChevronRight}>See all</Button
-        >
       {/if}
     {/snippet}
   </SectionTitle>
@@ -189,12 +189,7 @@
                 ></span>
                 <span class="art-veil"></span>
                 <span class="art-icon" data-tile {@attach shared(partKey('icon', item.title))}
-                  ><AppIcon
-                    name={item.title}
-                    kind={item.kind}
-                    icon={item.icon}
-                    size={compact ? 'md' : 'lg'}
-                  /></span
+                  ><AppIcon name={item.title} kind={item.kind} icon={item.icon} size="lg" /></span
                 >
                 {#if live}
                   <span class="bar" aria-hidden="true"
@@ -250,7 +245,7 @@
   .shelf {
     display: flex;
     flex-direction: column;
-    gap: var(--space-3);
+    gap: var(--space-4);
     min-width: 0;
   }
 
@@ -339,7 +334,7 @@
   .tile {
     display: flex;
     flex-direction: column;
-    gap: var(--space-3);
+    gap: calc(var(--space-1) * 3.5);
     color: inherit;
     text-decoration: none;
     -webkit-tap-highlight-color: transparent;
@@ -358,11 +353,11 @@
     border-radius: calc(var(--radius-tile) * var(--corner-scale));
   }
   .shelf--compact .art-icon {
-    border-radius: calc(var(--radius-tile-md) * var(--corner-scale));
+    zoom: 0.7;
   }
   .shelf--compact .caption {
     flex: 1;
-    padding-block: var(--space-1);
+    gap: var(--space-1);
   }
 
   .art {
@@ -371,22 +366,27 @@
     aspect-ratio: 16 / 9;
     border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
+    --lift-scale: 1.03;
+    --press-scale: 1.01;
+    --lift-shadow:
+      0 18px 32px -14px var(--on-media-pill),
+      0 6px 12px -6px color-mix(in oklab, var(--on-media-pill) 53%, transparent);
   }
   .tile:focus-visible .art {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
-    --_scale: min(var(--lift-scale), var(--lift-cap, 2));
+    --_scale: var(--lift-scale);
     --_shadow: 1;
   }
   @media (hover: hover) and (pointer: fine) {
     .tile:hover .art {
-      --_scale: min(var(--lift-scale), var(--lift-cap, 2));
+      --_scale: var(--lift-scale);
       --_shadow: 1;
     }
   }
   .tile:active .art {
     --_scale: var(--press-scale);
-    --_shadow: 0;
+    --_shadow: 1;
     --_time: var(--spring-press-duration);
     --_curve: var(--spring-press);
   }
@@ -426,6 +426,7 @@
   .art-icon {
     position: relative;
     display: flex;
+    zoom: 1.2727;
     border-radius: calc(var(--radius-tile-lg) * var(--corner-scale));
     corner-shape: var(--corner);
     box-shadow:

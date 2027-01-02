@@ -1,6 +1,7 @@
 import { readdirSync } from 'node:fs';
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import {
+  bothThemes,
   bothWidths,
   everyMode,
   expectAllFocusable,
@@ -111,26 +112,50 @@ function ground(el: Element) {
   };
 }
 
-test('the sidebar and top bar let the page through', everyMode, async ({ warmPage: page }) => {
+const frameOfFrame = (page: Page, label: string) =>
+  page.locator(`.frame:has(> .side nav[aria-label="${label}"])`).last();
+
+async function scrolledBars(page: Page) {
   await open(page, 'app-frame');
-  for (const part of ['.bar', '.topbar']) {
-    const { blurred, alpha } = await bars(page).locator(part).evaluate(ground);
-    expect(blurred).toBe(true);
-    expect(alpha).toBeLessThan(1);
-    expect(alpha).toBeGreaterThan(0.5);
+  const frame = frameOfFrame(page, 'Bar frame example');
+  expect(await frame.locator('.topbar').evaluate(ground)).toEqual({ blurred: false, alpha: 0 });
+  await frame.locator(':scope > .content').evaluate((el) => el.scrollTo(0, 40));
+  await expect(frame.locator('.topbar')).toHaveClass(/topbar--raised/);
+  await expect
+    .poll(async () => (await frame.locator('.topbar').evaluate(ground)).alpha)
+    .toBeGreaterThan(0.5);
+  return frame;
+}
+
+test(
+  'the sidebar and a scrolled top bar let the page through',
+  everyMode,
+  async ({ warmPage: page }) => {
+    const frame = await scrolledBars(page);
+    for (const part of ['.bar', '.topbar']) {
+      const { blurred, alpha } = await frame.locator(part).evaluate(ground);
+      expect(blurred).toBe(true);
+      expect(alpha).toBeLessThan(1);
+      expect(alpha).toBeGreaterThan(0.5);
+    }
   }
-});
+);
 
 for (const [name, value] of [
   ['prefers-reduced-transparency', 'reduce'],
   ['prefers-contrast', 'more']
 ]) {
-  test(`the sidebar and top bar are solid with ${name}`, async ({ page }) => {
+  test(`the sidebar and a scrolled top bar are solid with ${name}`, async ({ page }) => {
     const session = await page.context().newCDPSession(page);
     await session.send('Emulation.setEmulatedMedia', { features: [{ name, value }] });
-    await open(page, 'app-frame');
-    for (const part of ['.bar', '.topbar'])
-      expect(await bars(page).locator(part).evaluate(ground)).toEqual({ blurred: false, alpha: 1 });
+    const frame = await scrolledBars(page);
+    await expect
+      .poll(() => frame.locator('.topbar').evaluate(ground))
+      .toEqual({
+        blurred: false,
+        alpha: 1
+      });
+    expect(await frame.locator('.bar').evaluate(ground)).toEqual({ blurred: false, alpha: 1 });
   });
 }
 
@@ -517,4 +542,847 @@ test('the open page sits on one line with the links before it', async ({ warmPag
     expect(off.length).toBeGreaterThan(0);
     expect(Math.max(...off)).toBeLessThan(0.1);
   }
+});
+
+const lookFrame = (part: Locator, props: string[]) =>
+  part.evaluate((el, names) => {
+    const style = getComputedStyle(el);
+    return Object.fromEntries(names.map((name) => [name, style.getPropertyValue(name)]));
+  }, props);
+
+const alphaFrame = (part: Locator) =>
+  part.evaluate((el) => {
+    const canvas = document.createElement('canvas').getContext('2d')!;
+    canvas.fillStyle = getComputedStyle(el).backgroundColor;
+    canvas.fillRect(0, 0, 1, 1);
+    return canvas.getImageData(0, 0, 1, 1).data[3] / 255;
+  });
+
+test('the frame floats its sidebar and runs the page to the edge', async ({ warmPage: page }) => {
+  await open(page, 'app-frame');
+  const frame = frameOfFrame(page, 'Frame example');
+  expect(await lookFrame(frame, ['padding', 'column-gap'])).toEqual({
+    padding: '10px',
+    'column-gap': '12px'
+  });
+  const at = await frame.evaluate((el) => {
+    const frame = el as HTMLElement;
+    const side = frame.querySelector<HTMLElement>(':scope > .side')!;
+    const content = frame.querySelector<HTMLElement>(':scope > .content')!;
+    return {
+      side: [side.offsetLeft, side.offsetTop, side.offsetWidth],
+      bottom: frame.clientHeight - side.offsetTop - side.offsetHeight,
+      content: [content.offsetLeft, content.offsetTop],
+      end: frame.clientWidth - content.offsetLeft - content.offsetWidth,
+      tall: frame.clientHeight - content.offsetHeight,
+      radius: getComputedStyle(content).borderRadius
+    };
+  });
+  expect(at.side).toEqual([10, 10, 256]);
+  expect(at.bottom).toBe(10);
+  expect(at.content).toEqual([278, 0]);
+  expect(at.end).toBe(0);
+  expect(at.tall).toBe(0);
+  expect(at.radius).toBe('0px');
+});
+
+test('a collapsed frame keeps the same edge around its rail', async ({ warmPage: page }) => {
+  await open(page, 'app-frame');
+  const at = await frameOfFrame(page, 'Collapsed frame example').evaluate((frame) => {
+    const side = frame.querySelector<HTMLElement>(':scope > .side')!;
+    const content = frame.querySelector<HTMLElement>(':scope > .content')!;
+    return [side.offsetLeft, side.offsetWidth, content.offsetLeft];
+  });
+  expect(at).toEqual([10, 52, 74]);
+});
+
+test(
+  'the top bar is a square 44px strip with no ground at rest',
+  bothThemes,
+  async ({ warmPage: page }) => {
+    await open(page, 'top-bar');
+    const bar = page.locator('.topbar:not(.topbar--raised)').first();
+    expect(
+      await lookFrame(bar, [
+        'height',
+        'padding',
+        'margin',
+        'border-radius',
+        'box-shadow',
+        'backdrop-filter',
+        'column-gap'
+      ])
+    ).toEqual({
+      height: '44px',
+      padding: '0px 4px',
+      margin: '0px',
+      'border-radius': '0px',
+      'box-shadow': 'none',
+      'backdrop-filter': 'none',
+      'column-gap': '4px'
+    });
+    expect(await alphaFrame(bar)).toBe(0);
+  }
+);
+
+test(
+  'a scrolled top bar turns to glass over a hairline',
+  bothThemes,
+  async ({ warmPage: page }) => {
+    await open(page, 'top-bar');
+    const bar = page.locator('.topbar.topbar--raised').first();
+    const style = await lookFrame(bar, [
+      'backdrop-filter',
+      'box-shadow',
+      'border-radius',
+      'height'
+    ]);
+    expect(style['backdrop-filter']).toContain('blur(');
+    expect(style['box-shadow']).toMatch(/ 0px (0\.5|1)px 0px 0px$/);
+    expect(style['border-radius']).toBe('0px');
+    expect(style.height).toBe('44px');
+    const ground = await alphaFrame(bar);
+    expect(ground).toBeGreaterThan(0.5);
+    expect(ground).toBeLessThan(1);
+  }
+);
+
+test(
+  'top bar buttons are bare 44px marks in the accent',
+  bothThemes,
+  async ({ warmPage: page }) => {
+    await open(page, 'top-bar');
+    const bar = page.locator('.topbar').first();
+    const accent = await bar.evaluate((el) => {
+      const probe = el.appendChild(document.createElement('i'));
+      probe.style.color = 'var(--accent)';
+      const color = getComputedStyle(probe).color;
+      probe.remove();
+      return color;
+    });
+    for (const button of await bar.locator('.topbar-btn').all()) {
+      expect(await lookFrame(button, ['width', 'height', 'color', 'box-shadow'])).toEqual({
+        width: '44px',
+        height: '44px',
+        color: accent,
+        'box-shadow': 'none'
+      });
+      expect(await alphaFrame(button)).toBe(0);
+      expect(await button.locator('svg').evaluate((svg) => svg.getBoundingClientRect().width)).toBe(
+        19
+      );
+    }
+  }
+);
+
+test('the top bar names the organization in the middle once scrolled', async ({
+  warmPage: page
+}) => {
+  await open(page, 'top-bar');
+  const rest = page.locator('.topbar:not(.topbar--raised)').first();
+  const raised = page.locator('.topbar.topbar--raised').first();
+  expect(await lookFrame(rest.locator('.topbar-title'), ['opacity'])).toEqual({ opacity: '0' });
+  await expect(rest.locator('.topbar-title')).toHaveAttribute('aria-hidden', 'true');
+  const title = raised.locator('.topbar-title');
+  await expect(title).toHaveCSS('opacity', '1');
+  await expect(title).toHaveAttribute('aria-hidden', 'false');
+  const [box, frame] = [await title.boundingBox(), await raised.boundingBox()];
+  expect(box!.x + box!.width / 2).toBeCloseTo(frame!.x + frame!.width / 2, 0);
+  expect(await lookFrame(raised.locator('.topbar-org-avatar'), ['width', 'height'])).toEqual({
+    width: '20px',
+    height: '20px'
+  });
+  expect(
+    await lookFrame(raised.locator('.topbar-org-name'), ['font-size', 'line-height', 'font-weight'])
+  ).toEqual({ 'font-size': '15px', 'line-height': '20px', 'font-weight': '650' });
+});
+
+test('breadcrumbs keep 6px of room and a 14px arrow', async ({ warmPage: page }) => {
+  await open(page, 'breadcrumbs');
+  const trail = page.getByRole('navigation', { name: 'Breadcrumb' }).first();
+  const link = trail.locator('.crumb--link').first();
+  expect(
+    await lookFrame(link, [
+      'height',
+      'padding',
+      'margin-left',
+      'column-gap',
+      'font-size',
+      'font-weight'
+    ])
+  ).toEqual({
+    height: '28px',
+    padding: '0px 6px',
+    'margin-left': '-6px',
+    'column-gap': '6px',
+    'font-size': '14px',
+    'font-weight': '450'
+  });
+  const sep = trail.locator('.sep').first();
+  expect(await lookFrame(sep, ['margin', 'opacity'])).toEqual({
+    margin: '0px 2px',
+    opacity: '0.8'
+  });
+  expect(await sep.locator('svg').evaluate((svg) => getComputedStyle(svg).width)).toBe('14px');
+  expect(await lookFrame(trail.locator('.crumb--current'), ['font-weight', 'padding'])).toEqual({
+    'font-weight': '550',
+    padding: '0px 6px'
+  });
+  const glyph = page.locator('nav .crumb > svg').first();
+  expect(await glyph.evaluate((svg) => getComputedStyle(svg).width)).toBe('14px');
+});
+
+test('a page keeps 32px gutters, a 24px gap under its title and a centred measure', async ({
+  warmPage: page
+}) => {
+  await open(page, 'page');
+  const frame = page.locator('[data-stage] .frame').first();
+  expect(await lookFrame(frame, ['padding', 'max-width'])).toEqual({
+    padding: '32px 32px 64px',
+    'max-width': '1088px'
+  });
+  expect(await lookFrame(frame.locator('.head'), ['margin-bottom', 'column-gap'])).toEqual({
+    'margin-bottom': '24px',
+    'column-gap': '16px'
+  });
+  expect(
+    await lookFrame(frame.locator('.title'), ['font-size', 'line-height', 'font-weight'])
+  ).toEqual({
+    'font-size': '32px',
+    'line-height': '38px',
+    'font-weight': '650'
+  });
+  expect(await lookFrame(frame.locator('.desc'), ['font-size', 'line-height'])).toEqual({
+    'font-size': '15px',
+    'line-height': '22px'
+  });
+  const narrow = page.locator('[data-stage] .frame--narrow').first();
+  const sides = await narrow.evaluate((el) => {
+    const style = getComputedStyle(el);
+    return [style.marginLeft, style.marginRight, style.maxWidth];
+  });
+  expect(sides[0]).toBe(sides[1]);
+  expect(sides[2]).toBe('768px');
+});
+
+test('a page aside sticks 32px under the top', async ({ warmPage: page }) => {
+  await open(page, 'page');
+  const aside = page.locator('[data-stage] .aside').first();
+  expect(await lookFrame(aside, ['position', 'top', 'row-gap'])).toEqual({
+    position: 'sticky',
+    top: '32px',
+    'row-gap': '24px'
+  });
+});
+
+const specimenHeader = (page: Page, label: string) =>
+  page.locator('figure[data-specimen]').filter({
+    has: page.locator('figcaption', { hasText: new RegExp(`^${label}$`, 'i') })
+  });
+const lookHeader = (at: Locator, ...names: string[]) =>
+  at.first().evaluate((el, props) => {
+    const style = getComputedStyle(el);
+    return props.map((name) => style.getPropertyValue(name));
+  }, names);
+const tokenShadowHeader = (page: Page, token: string) =>
+  page.evaluate((name) => {
+    const probe = document.body.appendChild(document.createElement('div'));
+    probe.style.boxShadow = `var(${name})`;
+    const shadow = getComputedStyle(probe).boxShadow;
+    probe.remove();
+    return shadow;
+  }, token);
+
+test('a resource header with an icon has an even 12px inset and a 20px gap', async ({
+  warmPage: page
+}) => {
+  await gotoDocs(page, '/components/shell/resource-header');
+  const header = specimenHeader(page, 'Everything').locator('.rh');
+  expect(await lookHeader(header, 'padding', 'column-gap')).toEqual(['12px', '20px']);
+  expect(
+    await lookHeader(header.locator('.rh-facts'), 'padding-top', 'row-gap', 'column-gap')
+  ).toEqual(['6px', '8px', '24px']);
+  expect(await lookHeader(header, 'box-shadow')).toEqual([
+    await tokenShadowHeader(page, '--shadow-raised')
+  ]);
+});
+
+test('a resource header without an icon insets its name 24px and its facts 12px', async ({
+  warmPage: page
+}) => {
+  await gotoDocs(page, '/components/shell/resource-header');
+  const header = specimenHeader(page, 'No icon').locator('.rh');
+  expect(await lookHeader(header, 'padding')).toEqual(['12px']);
+  expect(await lookHeader(header.locator('.rh-main'), 'padding')).toEqual(['0px 0px 8px 12px']);
+  const box = (await header.boundingBox())!;
+  const name = (await header.locator('.rh-name').boundingBox())!;
+  const facts = (await header.locator('.rh-facts').boundingBox())!;
+  expect(name.x - box.x).toBeCloseTo(24, 0);
+  expect(box.y + box.height - (facts.y + facts.height)).toBeCloseTo(20, 0);
+  expect(
+    await lookHeader(header.locator('.rh-facts'), 'padding-top', 'font-size', 'line-height')
+  ).toEqual(['12px', '13px', '18px']);
+});
+
+test('a resource header sets its name in the first title size, semibold', async ({
+  warmPage: page
+}) => {
+  await gotoDocs(page, '/components/shell/resource-header');
+  const header = specimenHeader(page, 'Everything').locator('.rh');
+  expect(
+    await lookHeader(header.locator('.rh-name'), 'font-size', 'line-height', 'font-weight')
+  ).toEqual(['24px', '30px', '650']);
+  expect(await lookHeader(header.locator('.rh-identity'), 'flex-basis', 'column-gap')).toEqual([
+    '256px',
+    '12px'
+  ]);
+  const name = (await header.locator('.rh-name').boundingBox())!;
+  const badge = (await header.locator('.rh-identity > :nth-child(2)').boundingBox())!;
+  const actions = (await header.locator('.rh-actions').boundingBox())!;
+  const box = (await header.boundingBox())!;
+  expect(badge.x - (name.x + name.width)).toBeCloseTo(12, 0);
+  expect(box.x + box.width - (actions.x + actions.width)).toBeCloseTo(12, 0);
+  expect(await lookHeader(header.locator('.rh-actions'), 'column-gap')).toEqual(['8px']);
+});
+
+test('a product poster is 128px with a 28px gap and a soft deep shadow', async ({
+  warmPage: page
+}) => {
+  await gotoDocs(page, '/components/shell/product-header');
+  const header = specimenHeader(page, 'Poster').locator('.product');
+  expect(await lookHeader(header, 'column-gap')).toEqual(['28px']);
+  expect(await lookHeader(header.locator('.poster'), 'width', 'height')).toEqual([
+    '128px',
+    '128px'
+  ]);
+  expect(await lookHeader(header.locator('.poster-img'), 'box-shadow')).toEqual([
+    await tokenShadowHeader(page, '--shadow-glass')
+  ]);
+  const letter = specimenHeader(page, 'No picture').locator('.letter');
+  expect(await lookHeader(letter, 'font-size', 'font-weight')).toEqual(['48px', '650']);
+});
+
+test('a product header stacks its text 6px apart with buttons 14px below', async ({
+  warmPage: page
+}) => {
+  await gotoDocs(page, '/components/shell/product-header');
+  const header = specimenHeader(page, 'Poster').locator('.product');
+  expect(await lookHeader(header.locator('.copy'), 'row-gap')).toEqual(['6px']);
+  expect(
+    await lookHeader(header.locator('.title'), 'font-size', 'line-height', 'font-weight')
+  ).toEqual(['24px', '30px', '650']);
+  expect(
+    await lookHeader(header.locator('.description'), 'max-width', 'font-size', 'line-height')
+  ).toEqual(['640px', '15px', '20px']);
+  expect(await lookHeader(header.locator('.meta'), 'margin-top', 'column-gap')).toEqual([
+    '4px',
+    '8px'
+  ]);
+  expect(await lookHeader(header.locator('.actions'), 'margin-top', 'column-gap')).toEqual([
+    '14px',
+    '8px'
+  ]);
+});
+
+const specimenProject = (page: Page, label: string) =>
+  page.locator('figure[data-specimen]').filter({
+    has: page.locator('figcaption', { hasText: new RegExp(`^${label}$`, 'i') })
+  });
+const lookProject = (at: Locator, ...names: string[]) =>
+  at.first().evaluate((el, props) => {
+    const style = getComputedStyle(el);
+    return props.map((name) => style.getPropertyValue(name));
+  }, names);
+const resolvedProject = (page: Page, property: string, value: string) =>
+  page.evaluate(
+    ([name, text]) => {
+      const probe = document.body.appendChild(document.createElement('div'));
+      probe.style.setProperty(name, text);
+      const found = getComputedStyle(probe).getPropertyValue(name);
+      probe.remove();
+      return found;
+    },
+    [property, value]
+  );
+const boxProject = async (at: Locator) => (await at.first().boundingBox())!;
+const pxProject = (value: string) => Math.round(parseFloat(value) * 100) / 100;
+
+test('project spotlight has the height, glass shadow and rim it has on main', async ({
+  warmPage: page
+}) => {
+  await gotoDocs(page, '/components/shell/project-spotlight');
+  const large = specimenProject(page, 'Several projects').getByRole('region');
+  const medium = specimenProject(page, 'One project, medium').getByRole('region');
+  const banner = specimenProject(page, 'Banner').getByRole('region');
+  expect((await boxProject(large)).height).toBe(352);
+  expect((await boxProject(medium)).height).toBe(248);
+  expect((await boxProject(banner)).height).toBe(144);
+  const glass = await resolvedProject(page, 'box-shadow', 'var(--shadow-glass)');
+  for (const shelf of [large, medium, banner])
+    expect(await lookProject(shelf, 'box-shadow')).toEqual([glass]);
+  const rim = await large.evaluate((el) => {
+    const { padding, backgroundImage } = getComputedStyle(el, '::after');
+    return { padding, drawn: backgroundImage.includes('gradient') };
+  });
+  expect(rim).toEqual({ padding: '1.25px', drawn: true });
+});
+
+test('project spotlight sets the name in main display type', async ({ warmPage: page }) => {
+  await gotoDocs(page, '/components/shell/project-spotlight');
+  const name = (label: string) =>
+    specimenProject(page, label).locator('.slide--on .copy--on .name');
+  const type = async (label: string) => {
+    const [size, weight, height, track] = await lookProject(
+      name(label),
+      'font-size',
+      'font-weight',
+      'line-height',
+      'letter-spacing'
+    );
+    return { size: pxProject(size), weight, height: pxProject(height), track: pxProject(track) };
+  };
+  expect(await type('Several projects')).toEqual({
+    size: 48,
+    weight: '650',
+    height: 48,
+    track: -0.82
+  });
+  expect(await type('One project, medium')).toEqual({
+    size: 36.8,
+    weight: '650',
+    height: 37,
+    track: -0.63
+  });
+  expect(await type('Banner')).toEqual({ size: 24, weight: '650', height: 24, track: -0.43 });
+});
+
+test('project spotlight spaces its copy as on main', async ({ warmPage: page }) => {
+  await gotoDocs(page, '/components/shell/project-spotlight');
+  const shelf = specimenProject(page, 'Several projects').getByRole('region');
+  const copy = shelf.locator('.slide--on .copy--spotlight');
+  expect(await lookProject(copy.locator('.byline'), 'column-gap')).toEqual(['10px']);
+  expect(await lookProject(copy.locator('.text'), 'row-gap')).toEqual(['24px']);
+  expect(await lookProject(copy.locator('.heading'), 'row-gap')).toEqual(['12px']);
+  expect(await lookProject(copy.locator('.actions'), 'column-gap', 'margin-top')).toEqual([
+    '8px',
+    '4px'
+  ]);
+  const plain = specimenProject(page, 'With a picture').getByRole('region');
+  expect(await lookProject(plain.locator('.slide--on .copy--spotlight .text'), 'row-gap')).toEqual([
+    '18px'
+  ]);
+  const outer = await boxProject(shelf);
+  const byline = await boxProject(copy.locator('.byline-icon'));
+  const actions = await boxProject(copy.locator('.actions'));
+  expect(byline.x - outer.x).toBe(32);
+  expect(byline.y - outer.y).toBe(32);
+  expect(outer.y + outer.height - (actions.y + actions.height)).toBe(32);
+  const lone = await boxProject(specimenProject(page, 'One project, medium').getByRole('region'));
+  const inset = await boxProject(
+    specimenProject(page, 'One project, medium').locator('.slide--on .copy--spotlight .byline-icon')
+  );
+  expect(inset.x - lone.x).toBe(28);
+});
+
+test('project spotlight buttons are the size they are on main', async ({ warmPage: page }) => {
+  await gotoDocs(page, '/components/shell/project-spotlight');
+  const shelf = specimenProject(page, 'Several projects').getByRole('region');
+  const open = shelf.locator('.slide--on .copy--spotlight .open');
+  expect(
+    await lookProject(open, 'height', 'padding', 'column-gap', 'font-size', 'font-weight')
+  ).toEqual(['36px', '0px 14px 0px 16px', '6px', '14px', '650']);
+  expect(await lookProject(open, 'box-shadow')).toEqual([
+    await resolvedProject(page, 'box-shadow', 'var(--on-media-shadow)')
+  ]);
+  expect(
+    await lookProject(shelf.locator('.slide--on .copy--spotlight .actions .button'), 'height')
+  ).toEqual(['36px']);
+  const side = specimenProject(page, 'Banner').locator('.side .open');
+  expect(await lookProject(side, 'height', 'padding', 'column-gap', 'font-size')).toEqual([
+    '28px',
+    '0px 10px 0px 12px',
+    '5px',
+    '13px'
+  ]);
+  const tools = specimenProject(page, 'Own button and tools');
+  const outer = await boxProject(tools.getByRole('region'));
+  const placed = await boxProject(tools.locator('.tools'));
+  expect(placed.y - outer.y).toBe(24);
+  expect(outer.x + outer.width - (placed.x + placed.width)).toBe(24);
+});
+
+test('a banner with several projects stays 9rem tall with its buttons in the middle', async ({
+  warmPage: page
+}) => {
+  await gotoDocs(page, '/components/shell/project-spotlight');
+  const shelf = specimenProject(page, 'Long names in a banner').getByRole('region');
+  const outer = await boxProject(shelf);
+  const side = await boxProject(shelf.locator('.side'));
+  const lead = await boxProject(shelf.locator('.slide--on .copy--banner .lead'));
+  const dots = await boxProject(shelf.locator('.dots'));
+  expect(outer.height).toBe(144);
+  expect(side.y + side.height / 2 - outer.y).toBeCloseTo(72, 0);
+  expect(lead.y + lead.height / 2 - outer.y).toBeCloseTo(72, 0);
+  expect(outer.x + outer.width - (dots.x + dots.width)).toBe(24);
+  expect(outer.y + outer.height - (dots.y + dots.height / 2)).toBeCloseTo(18, 0);
+});
+
+test('shelf spaces its cards and sizes its icons as on main', async ({ warmPage: page }) => {
+  await gotoDocs(page, '/components/shell/shelf');
+  const wide = specimenProject(page, 'Templates').locator('.shelf');
+  expect(await lookProject(wide, 'row-gap')).toEqual(['16px']);
+  expect(await lookProject(wide.locator('.tile'), 'row-gap')).toEqual(['14px']);
+  expect(await lookProject(wide.locator('.track'), 'column-gap')).toEqual(['16px']);
+  expect((await boxProject(wide.locator('.art-icon'))).width).toBeCloseTo(56, 0);
+  const compact = specimenProject(page, 'Compact, with status').locator('.shelf');
+  expect(await lookProject(compact.locator('.tile'), 'column-gap')).toEqual(['12px']);
+  expect(await lookProject(compact.locator('.caption'), 'row-gap', 'padding-block')).toEqual([
+    '4px',
+    '0px'
+  ]);
+  expect((await boxProject(compact.locator('.art'))).width).toBe(56);
+  expect((await boxProject(compact.locator('.art-icon'))).width).toBeCloseTo(30.8, 0);
+});
+
+test('shelf lifts a hovered card by 3% over a deep shadow', async ({ warmPage: page }) => {
+  await gotoDocs(page, '/components/shell/shelf');
+  const tile = specimenProject(page, 'Templates').locator('.tile').first();
+  const art = tile.locator('.art');
+  const before = await boxProject(art);
+  await tile.hover();
+  await expect
+    .poll(async () => (await boxProject(art)).width / before.width, { timeout: 5000 })
+    .toBeCloseTo(1.03, 2);
+  const shadow = await art.evaluate((el) => {
+    const { boxShadow, opacity } = getComputedStyle(el, '::after');
+    return { deep: boxShadow.includes('18px 32px -14px'), opacity };
+  });
+  expect(shadow).toEqual({ deep: true, opacity: '1' });
+});
+
+test('spotlight search rests on the quiet fill it has on main', async ({ warmPage: page }) => {
+  await gotoDocs(page, '/components/shell/spotlight-search');
+  const slot = specimenProject(page, 'Search a home page').locator('.slot');
+  expect(await lookProject(slot, 'height')).toEqual(['32px']);
+  expect(await lookProject(slot.locator('.plate'), 'background-color')).toEqual([
+    await resolvedProject(
+      page,
+      'background-color',
+      'color-mix(in oklab, var(--neutral-10) 6%, transparent)'
+    )
+  ]);
+  expect(await lookProject(slot.locator('.slash'), 'font-size')).toEqual(['11px']);
+});
+
+test('spotlight search opens rows 40px tall under a soft shadow', async ({ warmPage: page }) => {
+  await gotoDocs(page, '/components/shell/spotlight-search');
+  await specimenProject(page, 'Search a home page').locator('.slot').click();
+  await page.locator('input:focus').fill('a');
+  const option = page.getByRole('option').first();
+  await expect(option).toBeVisible();
+  expect(await lookProject(option, 'height', 'column-gap')).toEqual(['40px', '10px']);
+  expect(await lookProject(page.locator('[data-floating] .hl'), 'height')).toEqual(['40px']);
+  const halo = await lookProject(page.locator('[data-floating] .halo--cap'), 'box-shadow');
+  expect(halo[0]).toContain('20px 40px');
+  expect(halo[0].match(/\dpx \d+px \d+px/g)).toHaveLength(2);
+  const [scrim] = await lookProject(page.locator('[data-floating] .scrim'), 'background-color');
+  expect(Number(scrim.match(/[\d.]+(?=\)$)/)?.[0])).toBeCloseTo(0.14, 3);
+});
+
+const openSetup = (page: Page, name: string) => gotoDocs(page, `/components/shell/${name}`);
+const setupStyle = (target: Locator, ...names: string[]) =>
+  target.evaluate(
+    (el, wanted) => wanted.map((name) => getComputedStyle(el).getPropertyValue(name)),
+    names
+  );
+
+test('the setup card has its paper depth and padding', async ({ warmPage: page }) => {
+  await openSetup(page, 'setup-card');
+  const card = page.locator('main .setup-card').first();
+  await expect(card).toBeVisible();
+  const [top, side, bottom, shadow] = await setupStyle(
+    card,
+    'padding-top',
+    'padding-left',
+    'padding-bottom',
+    'box-shadow'
+  );
+  expect([top, side, bottom]).toEqual(['40px', '36px', '32px']);
+  expect(shadow).toBe(
+    'rgba(255, 255, 255, 0.9) 0px 1px 0px 0px inset, rgba(84, 30, 38, 0.26) 0px 24px 56px -30px'
+  );
+  const dots = page.locator('main .setup-dots').first();
+  expect(await setupStyle(dots, 'column-gap', 'margin-bottom')).toEqual(['8px', '32px']);
+});
+
+test('a setup step spaces its text, fields and buttons', async ({ warmPage: page }) => {
+  await openSetup(page, 'setup-step');
+  const step = page.locator('main .step').filter({ hasText: 'Organization name' }).first();
+  await expect(step).toBeVisible();
+  expect(await setupStyle(step.locator('h2'), 'font-size', 'font-weight', 'line-height')).toEqual([
+    '20px',
+    '650',
+    '26px'
+  ]);
+  const line = step.locator('p.line').first();
+  expect(await setupStyle(line, 'font-size', 'margin-top')).toEqual(['14px', '8px']);
+  const measure = await line.evaluate((el) => {
+    const probe = document.createElement('span');
+    probe.style.cssText = 'position:absolute;visibility:hidden;width:29ch';
+    el.append(probe);
+    const width = probe.getBoundingClientRect().width;
+    probe.remove();
+    return [parseFloat(getComputedStyle(el).maxWidth), width];
+  });
+  expect(measure[0]).toBeCloseTo(measure[1], 1);
+  expect(await setupStyle(step.locator('.body.fields'), 'row-gap', 'margin-top')).toEqual([
+    '12px',
+    '28px'
+  ]);
+  expect(await setupStyle(step.locator('.acts'), 'row-gap', 'margin-top')).toEqual(['4px', '32px']);
+});
+
+test('a setup address sits in a soft box', async ({ warmPage: page }) => {
+  await openSetup(page, 'setup-step');
+  const address = page.locator('main .step .address').first();
+  await expect(address).toBeVisible();
+  expect(
+    await setupStyle(address, 'padding-top', 'padding-left', 'font-size', 'background-color')
+  ).toEqual(['12px', '12px', '13px', 'rgba(255, 255, 255, 0.55)']);
+});
+
+test('the setup checklist marks each line with a status dot', async ({ warmPage: page }) => {
+  await openSetup(page, 'setup-checklist');
+  const list = page.locator('main [role="list"]').first();
+  await expect(list).toBeVisible();
+  const rows = list.locator('.row');
+  await expect(rows).toHaveCount(3);
+  for (const [index, name] of ['Done', 'Needs attention', 'To do'].entries()) {
+    const dot = rows.nth(index).locator('.leading .dot');
+    await expect(dot).toHaveAttribute('aria-label', name);
+    const core = (await dot.locator('.core').boundingBox())!;
+    expect([core.width, core.height]).toEqual([8, 8]);
+  }
+  await expect(list.locator('.mark')).toHaveCount(0);
+  const [done, todo] = await Promise.all(
+    [0, 2].map((index) => setupStyle(rows.nth(index).locator('.face'), 'box-shadow'))
+  );
+  expect(done).toEqual(todo);
+});
+
+const lookAuth = (el: Locator, names: string[]) =>
+  el.evaluate((node, wanted) => {
+    const style = getComputedStyle(node);
+    return Object.fromEntries(wanted.map((name) => [name, style.getPropertyValue(name)]));
+  }, names);
+
+const tokenAuth = (el: Locator, property: string, value: string) =>
+  el.evaluate(
+    (node, [name, wanted]) => {
+      const probe = document.createElement('span');
+      probe.style.setProperty(name, wanted);
+      node.appendChild(probe);
+      const resolved = getComputedStyle(probe).getPropertyValue(name);
+      probe.remove();
+      return resolved;
+    },
+    [property, value]
+  );
+
+const signInStates = [
+  'With a headline',
+  'Card alone',
+  'Brand colour, tagline and flowers',
+  'Signed in'
+];
+const signInAuth = (page: Page, label: string) =>
+  page.locator('main figure[data-specimen] .auth').nth(signInStates.indexOf(label));
+
+test(
+  'the sign in card has the size, padding and depth it has in the app',
+  bothThemes,
+  async ({ warmPage: page }) => {
+    await open(page, 'auth-shell');
+    for (const label of ['With a headline', 'Card alone']) {
+      const sheet = signInAuth(page, label).locator('.sheet');
+      expect(await lookAuth(sheet, ['width', 'padding', 'background-color', 'box-shadow'])).toEqual(
+        {
+          width: '376px',
+          padding: '28px',
+          'background-color': await tokenAuth(sheet, 'background-color', 'var(--bg-surface)'),
+          'box-shadow': await tokenAuth(sheet, 'box-shadow', 'var(--shadow-floating)')
+        }
+      );
+      expect(
+        await lookAuth(signInAuth(page, label).locator('.foot'), ['max-width', 'font-size'])
+      ).toEqual({
+        'max-width': '376px',
+        'font-size': '12px'
+      });
+    }
+  }
+);
+
+test('the coloured side of sign in keeps its padding and type', async ({ warmPage: page }) => {
+  await open(page, 'auth-shell');
+  const hero = signInAuth(page, 'With a headline').locator('.hero');
+  expect(await lookAuth(hero, ['padding'])).toEqual({ padding: '36px 48px' });
+  expect(await lookAuth(hero.locator('.wordmark'), ['column-gap', 'height'])).toEqual({
+    'column-gap': '10px',
+    height: '32px'
+  });
+  const headline = hero.locator('.headline');
+  const size = (page.viewportSize()!.width * 2.7) / 100;
+  const type = await lookAuth(headline, ['font-size', 'font-weight', 'line-height']);
+  expect(parseFloat(type['font-size'])).toBeCloseTo(Math.min(42, Math.max(28, size)), 1);
+  expect(type['font-weight']).toBe(
+    await tokenAuth(headline, 'font-weight', 'var(--weight-medium)')
+  );
+  expect(parseFloat(type['line-height']) / parseFloat(type['font-size'])).toBeCloseTo(1.18, 2);
+  expect(await lookAuth(headline.locator('em'), ['font-style', 'font-weight'])).toEqual({
+    'font-style': 'italic',
+    'font-weight': await tokenAuth(headline, 'font-weight', 'var(--weight-display)')
+  });
+  const tagline = signInAuth(page, 'Brand colour, tagline and flowers').locator('.tagline');
+  expect(await lookAuth(tagline, ['font-size', 'line-height'])).toEqual({
+    'font-size': '15px',
+    'line-height': '20px'
+  });
+});
+
+test('signed in, the card shrinks to its greeting', async ({ warmPage: page }) => {
+  await open(page, 'auth-shell');
+  const sheet = signInAuth(page, 'Signed in').locator('.sheet');
+  expect(await lookAuth(sheet, ['width', 'padding'])).toEqual({ width: '376px', padding: '28px' });
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(sheet).toHaveClass(/sheet--landed/);
+  await expect
+    .poll(() => lookAuth(sheet, ['width', 'padding']))
+    .toEqual({
+      width: '256px',
+      padding: '24px'
+    });
+});
+
+test('on a phone the sign in card drops its surface and keeps its padding', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, 'auth-shell');
+  const alone = signInAuth(page, 'Card alone');
+  expect(await lookAuth(alone.locator('.stage'), ['padding'])).toEqual({
+    padding: '72px 8px 160px'
+  });
+  expect(await lookAuth(alone.locator('.sheet'), ['padding', 'box-shadow'])).toEqual({
+    padding: '20px',
+    'box-shadow': 'none'
+  });
+});
+
+const specimenTile = (page: Page, label: string) =>
+  page.locator('main figure[data-specimen]').filter({
+    has: page.locator('figcaption', { hasText: new RegExp(`^${label}$`, 'i') })
+  });
+
+const squaresTile = (page: Page, label: string, tile: string) =>
+  specimenTile(page, label)
+    .locator(tile)
+    .evaluateAll((all) =>
+      all.map((el) => {
+        const { width, height } = el.getBoundingClientRect();
+        return [width, height];
+      })
+    );
+
+test('an app icon is 20, 24, 36 or 44px with a glyph to match', async ({ warmPage: page }) => {
+  await open(page, 'app-icon');
+  expect(await squaresTile(page, 'Sizes', '[data-tile]')).toEqual([
+    [20, 20],
+    [24, 24],
+    [36, 36],
+    [44, 44]
+  ]);
+  const glyphs = await specimenTile(page, 'Sizes')
+    .locator('[data-tile] svg')
+    .evaluateAll((all) =>
+      all.map((svg) => [
+        svg.getBoundingClientRect().width,
+        parseFloat(getComputedStyle(svg).strokeWidth)
+      ])
+    );
+  expect(glyphs).toEqual([
+    [11, 2],
+    [13, 2],
+    [17, 2],
+    [21, 2]
+  ]);
+  const cut = await specimenTile(page, 'Sizes')
+    .locator('[data-tile]')
+    .evaluateAll((all) => all.every((el) => getComputedStyle(el).maskImage.includes('svg')));
+  expect(cut).toBe(true);
+});
+
+test('a monogram is 18, 24 or 32px', async ({ warmPage: page }) => {
+  await open(page, 'monogram');
+  expect(await squaresTile(page, 'Sizes', '[data-tile]')).toEqual([
+    [18, 18],
+    [24, 24],
+    [32, 32]
+  ]);
+  const type = await specimenTile(page, 'Sizes')
+    .locator('[data-tile]')
+    .evaluateAll((all) => all.map((el) => getComputedStyle(el).fontSize));
+  expect(type.slice(1)).toEqual(['12px', '14px']);
+});
+
+test('a tone tile is as big as it is asked to be', async ({ warmPage: page }) => {
+  await open(page, 'tone-tile');
+  expect(await squaresTile(page, 'Sizes', '.ui-tone-tile')).toEqual([
+    [24, 24],
+    [32, 32],
+    [44, 44]
+  ]);
+  expect(await squaresTile(page, 'Named for screen readers', '.ui-tone-tile')).toEqual([[36, 36]]);
+});
+
+test('a solid tone tile is lit from above over a soft shadow', async ({ warmPage: page }) => {
+  await open(page, 'tone-tile');
+  const tiles = specimenTile(page, 'Solid').locator('.ui-tone-tile');
+  const looks = await tiles.evaluateAll((all) =>
+    all.map((el) => {
+      const style = getComputedStyle(el);
+      const probe = document.createElement('i');
+      el.append(probe);
+      const paint = (value: string) => {
+        probe.style.color = value;
+        return getComputedStyle(probe).color;
+      };
+      const found = {
+        shadow: style.boxShadow,
+        ink: style.color,
+        ground: style.backgroundColor,
+        onAccent: paint('var(--text-on-accent)'),
+        warning: paint('var(--status-warning-solid)')
+      };
+      probe.remove();
+      return found;
+    })
+  );
+  expect(looks).toHaveLength(6);
+  for (const look of looks) {
+    expect(look.shadow).toMatch(/inset/);
+    expect(look.shadow.split(/,(?![^(]*\))/)).toHaveLength(2);
+    expect(look.shadow).toMatch(/0px 1px 2px 0px/);
+  }
+  expect(looks[1].ink).toBe(looks[1].onAccent);
+  expect(looks[4].ground).toBe(looks[4].warning);
+});
+
+test('relative time counts in short units', async ({ warmPage: page }) => {
+  await open(page, 'relative-time');
+  const said = (label: string) => specimenTile(page, label).locator('time');
+  await expect(said('Minutes')).toHaveText('12m ago');
+  await expect(said('Hours')).toHaveText('5h ago');
+  await expect(said('Days')).toHaveText('4d ago');
+  await expect(said('Weeks')).toHaveText('20d ago');
+  await expect(said('Months')).toHaveText(/\d{1,2}/);
+  await expect(said('Months')).not.toHaveText(/\d{4}|ago/);
 });

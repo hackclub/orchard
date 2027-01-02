@@ -31,6 +31,9 @@
     <State label="Days">
       <RelativeTime date={now - 4 * 86_400_000} />
     </State>
+    <State label="Weeks">
+      <RelativeTime date={now - 20 * 86_400_000} />
+    </State>
     <State label="Months">
       <RelativeTime date={now - 80 * 86_400_000} />
     </State>

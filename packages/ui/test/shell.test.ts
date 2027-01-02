@@ -29,13 +29,14 @@ describe('relative time', () => {
   const minute = 60_000;
   const day = 24 * 60 * minute;
 
-  it('counts up to a week, then gives the date', () => {
+  it('counts up to a month, then gives the date', () => {
     expect(ago(20_000)).toBe('just now');
-    expect(ago(5 * minute)).toBe('5 min ago');
-    expect(ago(3 * 60 * minute)).toBe('3 h ago');
-    expect(ago(day)).toBe('1 day ago');
-    expect(ago(7 * day)).toBe('7 days ago');
-    expect(ago(8 * day)).toBe('20 Dec 2026');
+    expect(ago(5 * minute)).toBe('5m ago');
+    expect(ago(3 * 60 * minute)).toBe('3h ago');
+    expect(ago(day)).toBe('1d ago');
+    expect(ago(7 * day)).toBe('7d ago');
+    expect(ago(29 * day)).toBe('29d ago');
+    expect(ago(30 * day)).toBe('Nov 28');
   });
 
   it('says nothing for a date it cannot read', () => {

@@ -104,7 +104,7 @@
   }
   .line {
     margin: var(--space-2) auto 0;
-    max-width: 32ch;
+    max-width: 29ch;
     font-size: var(--text-body);
     line-height: var(--lh-body);
     text-wrap: pretty;
@@ -118,11 +118,11 @@
     line-height: var(--lh-caption);
   }
   .body {
-    margin-top: var(--gap-group);
+    margin-top: calc(var(--space-6) + var(--space-1));
   }
   .fields {
     display: grid;
-    gap: var(--gap-field);
+    gap: var(--space-3);
     text-align: left;
   }
   .busy {
@@ -138,7 +138,7 @@
     display: none;
   }
   .address {
-    padding: var(--space-3) var(--control-pad-lg);
+    padding: var(--space-3);
     overflow: hidden;
     border: 0;
     border-radius: var(--radius-field);
@@ -160,18 +160,18 @@
   .acts {
     display: flex;
     flex-direction: column;
-    gap: var(--gap-control);
-    margin-top: var(--gap-group);
+    gap: var(--space-1);
+    margin-top: var(--space-8);
   }
   .acts > :global(*) {
     width: 100%;
   }
   @media (max-height: 47.5rem) {
     .body {
-      margin-top: var(--space-4);
+      margin-top: var(--space-5);
     }
     .acts {
-      margin-top: var(--space-5);
+      margin-top: var(--space-6);
     }
   }
 </style>

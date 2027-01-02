@@ -21,9 +21,9 @@
     display: grid;
     place-items: center;
     flex-shrink: 0;
-    width: var(--tile-sm);
-    height: var(--tile-sm);
-    border-radius: calc(var(--radius-tile-sm) * var(--corner-scale));
+    width: var(--_size);
+    height: var(--_size);
+    border-radius: calc(var(--radius-tile) * var(--corner-scale));
     mask: var(--squircle);
     corner-shape: var(--corner);
     background: var(--tone-bg);
@@ -32,16 +32,15 @@
     line-height: 1;
   }
   .mono--sm {
+    --_size: calc(var(--space-4) + var(--space-1) / 2);
     font-size: var(--text-micro);
   }
   .mono--lg {
-    width: var(--tile-md);
-    height: var(--tile-md);
+    --_size: var(--space-8);
     font-size: var(--text-body);
-    border-radius: calc(var(--radius-tile-md) * var(--corner-scale));
-    mask: var(--squircle);
   }
   .mono--md {
+    --_size: var(--space-6);
     font-size: var(--text-caption);
   }
 </style>
