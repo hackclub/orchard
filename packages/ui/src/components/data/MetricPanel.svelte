@@ -13,6 +13,7 @@
     FileSpreadsheet,
     ImageDown,
     Images,
+    Info,
     Layers,
     Link,
     Maximize2,
@@ -21,6 +22,7 @@
     Table2,
     TriangleAlert
   } from '@lucide/svelte';
+  import { tip } from '../overlays/tip.svelte';
   import Card from '../content/Card.svelte';
   import Skeleton from '../content/Skeleton.svelte';
   import { swap } from '../content/swap.svelte';
@@ -106,7 +108,7 @@
     most = undefined,
     share = $bindable(false),
     hover = $bindable(null),
-    height = 160,
+    height = 168,
     table = true,
     sum = false,
     zeroIsData = false,
@@ -147,7 +149,7 @@
     { value: 'data', label: 'Table', icon: Table2 }
   ];
   const SPLIT_MOST = 5;
-  const ROOM = { head: 32, row: 33 };
+  const ROOM = { head: 20, row: 24 };
   const SPARKS = 48;
 
   let emphasis = $state<string | null>(null);
@@ -374,9 +376,9 @@
     }));
   });
   const valueLabel = $derived(
-    at === null ? 'Latest' : chartTime(at, to - from, false, isDaily(series))
+    at === null ? 'Now' : chartTime(at, to - from, false, isDaily(series))
   );
-  const avgLabel = $derived(aggregateLabel(each));
+  const avgLabel = $derived(each === 'avg' ? 'Avg' : aggregateLabel(each));
   const written = $derived(
     draft ? [...notes, { id: 'draft', t: draft.t, text: draft.text || 'New note' }] : notes
   );
@@ -573,7 +575,7 @@
   {#if aggregate}
     <div class="figure">
       {#if status === 'loading'}
-        <Skeleton height="1.75rem" width="6rem" rounded="var(--radius-control)" />
+        <Skeleton height="1.75rem" width="6rem" rounded="var(--radius-row)" />
       {:else}
         <span class="amount" {@attach swap(() => (main === null ? '–' : write(main)))}
           >{main === null ? '–' : write(main)}</span
@@ -616,7 +618,7 @@
 {/snippet}
 
 <div class="panel {className}" bind:this={anchor}>
-  <Card {title} {description}>
+  <Card {title}>
     {#snippet actions()}
       {#if headline}
         <span class="headline headline--{headline.tone ?? 'neutral'}"
@@ -625,6 +627,11 @@
               text="footnote"
               aria-label={headline.tone === 'error' ? 'Too high' : 'High'}
             />{/if}{headline.value}</span
+        >
+      {/if}
+      {#if description}
+        <span class="info" role="img" aria-label={description} {@attach tip(() => description)}
+          ><Icon icon={Info} size={14} /></span
         >
       {/if}
       {@render modeSwitch()}
@@ -644,7 +651,7 @@
         {#if mode === 'top'}
           <div class="ranked" style:height="{height}px" in:swapIn out:swapOut>
             <TopList
-              label="{title}, {avgLabel.toLowerCase()}"
+              label="{title}, {aggregateLabel(each).toLowerCase()}"
               items={rows.map((row) => ({
                 id: row.id,
                 label: row.label,
@@ -672,8 +679,22 @@
       {#if listed}
         <div in:swapIn out:swapOut>{@render list(`${title} by series`)}</div>
       {/if}
-      {#if table && !series.length && seriesCount && mode !== 'top' && mode !== 'data'}
-        <div style:height="{ROOM.head + seriesCount * ROOM.row}px"></div>
+      {#if table && !series.length && seriesCount && status !== 'error' && mode !== 'top' && mode !== 'data'}
+        <div
+          class="waiting"
+          style:height="{ROOM.head + seriesCount * ROOM.row}px"
+          aria-hidden="true"
+        >
+          {#each { length: seriesCount } as _, row (row)}
+            <span class="waiting-row" style:height="{ROOM.row}px"
+              ><Skeleton
+                width="{36 + ((row * 17) % 28)}%"
+                height="0.75rem"
+                rounded="var(--radius-row)"
+              /><Skeleton width="2.5rem" height="0.75rem" rounded="var(--radius-row)" /></span
+            >
+          {/each}
+        </div>
       {/if}
       {#if note}<div class="note" {@attach settleDown}>{@render note()}</div>{/if}
     </div>
@@ -709,7 +730,7 @@
     {#if mode === 'top'}
       {@render writing()}
       <TopList
-        label="{title}, {avgLabel.toLowerCase()}"
+        label="{title}, {aggregateLabel(each).toLowerCase()}"
         items={rows.map((row) => ({
           id: row.id,
           label: row.label,
@@ -777,6 +798,7 @@
     font-variant-numeric: tabular-nums;
     font-weight: var(--weight-semibold);
     line-height: var(--lh-title-2);
+    letter-spacing: var(--track-at-32);
     white-space: nowrap;
     --rond: var(--rond-data);
   }
@@ -816,6 +838,24 @@
     overflow-y: auto;
     overscroll-behavior: contain;
   }
+  .waiting {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+  .waiting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .info {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    color: var(--text-faint);
+  }
   .headline {
     display: inline-flex;
     align-items: center;
@@ -823,6 +863,7 @@
     color: var(--text-default);
     transition: color var(--fade-color) var(--curve-out);
     font-size: var(--text-callout);
+    font-weight: var(--weight-medium);
     font-variant-numeric: tabular-nums;
     --rond: var(--rond-data);
     white-space: nowrap;

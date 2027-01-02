@@ -1,8 +1,9 @@
 <script lang="ts">
   import { setContext } from 'svelte';
   import type { Size } from '../../contracts';
+  import { press } from '../../motion/index';
   import Button from '../forms/Button.svelte';
-  import IconButton from '../forms/IconButton.svelte';
+  import { tip } from '../overlays/tip.svelte';
   import { copyText } from './clipboard';
   import CopyMark, { COPY_STATUS, type CopyStatus } from './CopyMark.svelte';
 
@@ -24,6 +25,7 @@
   let timer: ReturnType<typeof setTimeout> | undefined;
 
   const result = $derived(status === 'copied' ? 'Copied' : 'Copy failed');
+  const name = $derived(status === 'idle' ? label : result);
 
   const faces = $derived([
     { id: 'idle', text: caption },
@@ -53,17 +55,73 @@
     ></Button
   >
 {:else}
-  <IconButton
-    icon={CopyMark}
-    {size}
+  <button
+    type="button"
+    class="copy copy--{size}"
     {disabled}
-    label={status === 'idle' ? label : result}
+    aria-label={name}
     onclick={copy}
-  />
+    {@attach tip(() => name)}
+    {@attach press('control')}
+  >
+    <span class="hit" aria-hidden="true"></span>
+    <CopyMark size={size === 'sm' ? 14 : 16} />
+  </button>
 {/if}
 <span class="said" role="status">{status === 'idle' ? '' : result}</span>
 
 <style>
+  .copy {
+    --motion-also: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
+    position: relative;
+    display: inline-grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: var(--control-sm);
+    height: var(--control-sm);
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: none;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+  .copy--md {
+    width: var(--control-md);
+    height: var(--control-md);
+  }
+  .copy--lg {
+    width: var(--control-lg);
+    height: var(--control-lg);
+  }
+  .copy:disabled {
+    color: var(--text-faint);
+    cursor: default;
+  }
+  .copy:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: calc(var(--focus-ring-width) * -1);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .copy:hover:not(:disabled) {
+      background: var(--bg-hover);
+      color: var(--text-default);
+    }
+  }
+  .hit {
+    display: none;
+  }
+  @media (pointer: coarse) {
+    .hit {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      display: block;
+      width: 2.75rem;
+      height: 2.75rem;
+      translate: -50% -50%;
+    }
+  }
   .faces {
     display: inline-grid;
   }

@@ -27,7 +27,7 @@
           <span class="name" data-allow-clip {@attach tip(() => row.label)}>{row.label}</span>
           <span class="values">
             {#each LATENCY_BANDS as { id } (id)}
-              <span class="value"><span class="key">{id}</span> {format(row[id])}</span>
+              <span class="value">{id} <b>{format(row[id])}</b></span>
             {/each}
           </span>
         </div>
@@ -120,7 +120,7 @@
   .row {
     display: flex;
     flex-direction: column;
-    gap: var(--space-1);
+    gap: var(--space-2);
     min-width: 0;
   }
   .head {
@@ -136,31 +136,33 @@
     min-width: 0;
     overflow-x: clip;
     color: var(--text-default);
-    font-weight: var(--weight-medium);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
   .values {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 var(--space-3);
-    color: var(--text-default);
-    font-size: var(--text-caption);
-    line-height: var(--lh-caption);
+    gap: 0 var(--space-4);
+    color: var(--text-muted);
+    font-size: var(--text-micro);
+    line-height: var(--lh-micro);
   }
   .value {
     white-space: nowrap;
   }
-  .key,
+  .value b {
+    color: var(--text-default);
+    font-weight: var(--weight-semibold);
+  }
   .tick {
     color: var(--text-muted);
   }
   .track {
     position: relative;
-    height: 10px;
+    height: 0.375rem;
     overflow: hidden;
-    border-radius: var(--radius-mark-sm);
-    background: var(--fill-soft);
+    border-radius: var(--radius-pill);
+    background: var(--bg-active);
   }
   .band {
     position: absolute;

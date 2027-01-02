@@ -9,6 +9,7 @@
     match,
     selected,
     current,
+    levels,
     times,
     precise,
     formatTime,
@@ -22,6 +23,7 @@
     match: RegExp | null;
     selected: boolean;
     current: boolean;
+    levels: boolean;
     times: boolean;
     precise: boolean;
     formatTime: ((time: number) => string) | undefined;
@@ -52,6 +54,7 @@
   {#if numbers}
     <span class="number" data-gutter style:width="{numbers}ch">{line.number ?? ''}</span>
   {/if}
+  {#if levels}<span class="level" data-gutter>{level ? LEVEL_WORD[level] : ''}</span>{/if}
   {#if times}
     <span
       class="time"
@@ -67,9 +70,6 @@
           : clock(line.time, precise)}</span
     >
   {/if}
-  <span class="level" data-gutter
-    >{#if level}<span class="badge">{LEVEL_WORD[level]}</span>{/if}</span
-  >
   {#if sources}
     <span class="source" style:width="{sources}ch" {@attach tip(() => line.source)}
       >{line.source ?? ''}</span
@@ -100,7 +100,7 @@
     align-items: baseline;
     gap: var(--space-3);
     min-height: var(--log-row);
-    padding: 0 var(--space-6) 0 var(--inset-card);
+    padding: 0 0.875rem;
   }
   :global(.surface:not(.surface--framed)) .line {
     padding-left: 0;
@@ -111,81 +111,61 @@
     }
   }
   .line[data-level='warn'] {
-    background: var(--tint-warn);
+    background: color-mix(in oklab, var(--amber-7) 6%, transparent);
   }
   .line[data-level='error'] {
-    background: var(--tint-error);
+    background: color-mix(in oklab, var(--red-7) 7%, transparent);
   }
   @media (hover: hover) and (pointer: fine) {
     .line[data-level='warn']:hover {
-      background: var(--tint-warn-hover);
+      background: color-mix(in oklab, var(--amber-7) 10%, transparent);
     }
-  }
-  @media (hover: hover) and (pointer: fine) {
     .line[data-level='error']:hover {
-      background: var(--tint-error-hover);
+      background: color-mix(in oklab, var(--red-7) 11%, transparent);
     }
-  }
-  .line--current {
-    box-shadow: inset 2px 0 0 var(--red-7);
-  }
-  .line[data-level='warn'].line--current {
-    box-shadow: inset 2px 0 0 var(--amber-7);
   }
   .line.line--selected {
-    background: var(--tint-selected);
+    background: color-mix(in oklab, var(--accent) 10%, transparent);
+  }
+  .line.line--current {
+    background: color-mix(in oklab, var(--red-7) 16%, transparent);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .line.line--current:hover {
+      background: color-mix(in oklab, var(--red-7) 16%, transparent);
+    }
   }
   .number,
   .time,
   .level,
   .source {
     flex-shrink: 0;
-    color: var(--console-dim);
+    color: var(--console-faint);
     user-select: none;
-  }
-  .line:is([data-level='warn'], [data-level='error']) :is(.number, .time) {
-    color: var(--console-dim);
-  }
-  .line--selected :is(.number, .time, .source) {
-    color: var(--console-text);
   }
   .number {
     text-align: right;
   }
   .time {
-    font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
+  @media (hover: hover) and (pointer: fine) {
+    .line:hover .time {
+      color: var(--console-dim);
+    }
+  }
   .level {
-    width: 2rem;
+    width: 3ch;
+    font-weight: var(--weight-medium);
   }
-  .badge {
-    display: inline-block;
-    box-sizing: border-box;
-    width: 2rem;
-    border-radius: var(--radius-mark);
-    corner-shape: var(--corner-capsule);
-    background: var(--level-debug);
-    color: var(--console-dim);
-    font-size: var(--text-micro);
-    font-weight: var(--weight-code);
-    line-height: var(--space-4);
-    text-align: center;
+  .line[data-level='info'] .level {
+    color: var(--status-info);
   }
-  .line[data-level='info'] .badge {
-    background: var(--level-info);
-    color: var(--on-level-info);
+  .line[data-level='warn'] .level {
+    color: var(--amber-9);
   }
-  .line[data-level='warn'] .badge {
-    background: var(--level-warn);
-    color: var(--on-level-warn);
-  }
-  .line[data-level='error'] .badge {
-    background: var(--level-error);
-    color: var(--on-level-error);
-  }
-  .line--selected .level {
-    color: var(--console-strong);
+  .line[data-level='error'] .level {
+    color: var(--red-9);
   }
   .source {
     overflow: clip;
@@ -206,17 +186,14 @@
   }
   .text::selection,
   .text :global(::selection) {
-    background: color-mix(in oklab, var(--console-strong) 24%, transparent);
+    background: color-mix(in oklab, var(--accent) 24%, transparent);
   }
   .whole {
     white-space: nowrap;
   }
   .mark {
-    margin-inline: calc(var(--space-1) * -1);
-    padding-inline: var(--space-1);
-    box-decoration-break: clone;
     border-radius: var(--radius-mark);
-    corner-shape: var(--corner-capsule);
+    corner-shape: var(--corner);
     background: color-mix(in oklab, var(--amber-7) 45%, transparent);
     color: inherit;
   }
@@ -265,6 +242,7 @@
     }
     .time--long {
       flex-basis: 100%;
+      order: -1;
     }
   }
 </style>

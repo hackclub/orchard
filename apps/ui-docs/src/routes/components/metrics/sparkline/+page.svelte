@@ -167,6 +167,17 @@
     <State align="fill" label="Below zero">
       <Sparkline values={[-40, 25, -10, 60, -80, 35, -80]} variant="bar" />
     </State>
+    <State align="fill" label="No values"><Sparkline values={[]} /></State>
+    <State align="fill" label="Many values">
+      <Sparkline
+        values={Array.from({ length: 240 }, (_, i) => 50 + 30 * Math.sin(i / 9) + (i % 7) * 3)}
+        interactive
+        label="Requests by minute"
+      />
+    </State>
+    <State align="fill" label="Own colour">
+      <Sparkline {values} color="var(--hue-pink)" height={32} />
+    </State>
   </StateGrid>
 
   {#snippet good()}

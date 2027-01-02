@@ -37,6 +37,7 @@
   ];
   let short = $state<string | null>('1h');
   let all = $state<string | null>('24h');
+  let own = $state<string | null>(null);
 </script>
 
 <ComponentDoc
@@ -50,6 +51,12 @@
     </State>
     <State align="center" label="With a custom range">
       <RangePicker bind:value={all} from={NOW - DAY} to={NOW} />
+    </State>
+    <State align="center" label="Custom range picked">
+      <RangePicker bind:value={own} from={NOW - 3 * HOUR} to={NOW} />
+    </State>
+    <State align="center" label="Two presets">
+      <RangePicker options={CHART_RANGES.slice(0, 2)} value="1h" />
     </State>
   </StateGrid>
   {#snippet good()}

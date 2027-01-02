@@ -38,10 +38,21 @@
     return [...slots].map(([slot, mark]) => ({ ...mark, y: slot * SLOT }));
   });
 
-  function pick(event: MouseEvent) {
+  let near = $state<number | null>(null);
+
+  function nearest(event: MouseEvent) {
     const y = event.clientY - (event.currentTarget as HTMLElement).getBoundingClientRect().top;
-    const nearest = marks.reduce((a, b) => (Math.abs(b.y - y) < Math.abs(a.y - y) ? b : a));
-    go(nearest.index);
+    return marks.reduce((a, b) =>
+      Math.abs(b.y + TICK / 2 - y) < Math.abs(a.y + TICK / 2 - y) ? b : a
+    );
+  }
+
+  function pick(event: MouseEvent) {
+    go(nearest(event).index);
+  }
+
+  function point(event: PointerEvent) {
+    near = event.pointerType === 'mouse' ? nearest(event).y : null;
   }
 </script>
 
@@ -53,11 +64,14 @@
     tabindex="-1"
     aria-hidden="true"
     onclick={pick}
+    onpointermove={point}
+    onpointerleave={() => (near = null)}
   >
     {#each marks as mark (mark.y)}
       <span
         class="tick"
         class:tick--error={mark.error}
+        class:tick--near={mark.y === near}
         data-line={mark.index}
         style:top="{mark.y}px"
       ></span>
@@ -71,7 +85,7 @@
     z-index: 1;
     top: var(--log-bar, 0px);
     bottom: var(--space-3);
-    width: 0.875rem;
+    width: 0.75rem;
     padding: 0;
     border: none;
     background: none;
@@ -82,21 +96,19 @@
   }
   .tick {
     position: absolute;
-    right: 3px;
-    width: 0.375rem;
+    right: 0.125rem;
+    width: 0.5rem;
     height: 3px;
-    border-radius: 1px;
+    border-radius: 2px;
     background: var(--status-warning-solid);
-    transform-origin: right;
+    opacity: 0.85;
     transition: transform calc(var(--hover-out) * var(--motion-move)) var(--curve-out);
   }
-  @media (hover: hover) and (pointer: fine) {
-    .rail:hover .tick {
-      transform: scaleX(calc(1 + 0.25 * var(--motion-move)));
-    }
+  .tick--near {
+    transform: scaleY(calc(1 + 0.6 * var(--motion-move)));
+    opacity: 1;
   }
   .tick--error {
-    width: 0.5rem;
     background: var(--status-error-solid);
   }
 </style>

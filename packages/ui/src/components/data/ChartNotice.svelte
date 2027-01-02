@@ -32,18 +32,18 @@
     <Bone width="100%" height="100%" radius="0" shape="round" mask={CHART_MASKS[shape]} />
   </div>
 {:else if status === 'error'}
-  <div class="cover middle" style:--foot="{foot}px" in:appear out:vanish>
+  <div class="cover middle" data-overlap-ok style:--foot="{foot}px" in:appear out:vanish>
     <EmptyState size="sm" kind="error" title="Couldn't load this chart" {onretry} />
   </div>
 {:else if empty}
-  <div class="cover middle empty" style:--foot="{foot}px" in:appear out:vanish>
+  <div class="cover middle empty" data-overlap-ok style:--foot="{foot}px" in:appear out:vanish>
     <EmptyState size="sm" title={empty}>
       {#snippet icon()}<Icon icon={ChartLine} />{/snippet}
     </EmptyState>
   </div>
 {/if}
 {#if status === 'reconnecting'}
-  <span class="chip" data-material="regular" role="status" in:appear out:vanish
+  <span class="chip" data-overlap-ok role="status" in:appear out:vanish
     ><Spinner size={12} />Reconnecting</span
   >
 {/if}
@@ -106,7 +106,9 @@
     padding: var(--space-1) var(--space-2);
     border-radius: var(--radius-control-sm);
     corner-shape: var(--corner-capsule);
-    color: var(--material-text);
+    background: var(--bg-raised);
+    box-shadow: var(--shadow-floating);
+    color: var(--text-muted);
     font-size: var(--text-caption);
     line-height: var(--lh-caption);
   }

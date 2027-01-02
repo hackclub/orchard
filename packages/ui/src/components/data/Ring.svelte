@@ -25,7 +25,8 @@
   const percent = $derived(share === null ? null : Math.round(share * 100));
   const shown = $derived(tone === 'auto' ? capacityTone(share ?? 0) : tone);
   const stroke = $derived(thickness ?? Math.max(3, Math.round(size / 11)));
-  const step = $derived(size < 56 ? 'sm' : size < 80 ? 'md' : 'lg');
+  const type = $derived(Math.max(10, Math.round(size * 0.27)));
+  const unit = $derived(Math.round(type * 62) / 100);
 </script>
 
 <div class="gauge {className}">
@@ -46,9 +47,13 @@
     {#if children}
       <span class="center">{@render children()}</span>
     {:else if showValue && size >= 40}
-      <span class="center center--{step}" aria-hidden="true"
-        >{#if percent === null}–{:else}<Figure text={String(percent)} /><span class="unit">%</span
-          >{/if}</span
+      <span class="center" style:font-size="{type}px" aria-hidden="true"
+        ><span class="num"
+          >{#if percent === null}–{:else}<Figure text={String(percent)} /><span
+              class="unit"
+              style:font-size="{unit}px">%</span
+            >{/if}</span
+        ></span
       >
     {/if}
   </div>
@@ -69,6 +74,8 @@
     max-width: 100%;
   }
   .dial {
+    --progress-well: var(--bg-active);
+    --progress-neutral: var(--neutral-8);
     display: grid;
     flex-shrink: 0;
     place-items: center;
@@ -78,45 +85,46 @@
   }
   .center {
     display: flex;
-    align-items: baseline;
+    align-items: center;
+    justify-content: center;
     color: var(--text-default);
     font-weight: var(--weight-semibold);
     font-variant-numeric: tabular-nums;
     --rond: var(--rond-data);
+    letter-spacing: var(--track-at-24);
+  }
+  .num {
+    display: block;
     line-height: 1;
-  }
-  .center--sm {
-    font-size: var(--text-micro);
-  }
-  .center--md {
-    font-size: var(--text-headline);
-  }
-  .center--lg {
-    font-size: var(--text-title-2);
+    text-box: trim-both cap alphabetic;
   }
   .unit {
+    margin-left: 0.04em;
     color: var(--text-muted);
-    font-size: var(--text-micro);
     font-weight: var(--weight-medium);
   }
   .caption {
     display: flex;
     flex-direction: column;
-    gap: 0;
+    gap: 0.375rem;
     min-width: 0;
     overflow-wrap: anywhere;
   }
   .label {
+    display: block;
     color: var(--text-default);
     font-size: var(--text-body);
     font-weight: var(--weight-medium);
     line-height: var(--lh-body);
+    text-box: trim-both cap alphabetic;
   }
   .detail {
+    display: block;
     color: var(--text-muted);
     font-size: var(--text-callout);
     font-variant-numeric: tabular-nums;
     --rond: var(--rond-data);
     line-height: var(--lh-callout);
+    text-box: trim-both cap alphabetic;
   }
 </style>

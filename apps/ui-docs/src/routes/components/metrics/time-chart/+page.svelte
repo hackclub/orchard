@@ -377,6 +377,59 @@
     <State align="fill" label="No points">
       <TimeChart series={[]} {...range} label="Memory" format={bytes} />
     </State>
+    <State align="fill" label="Dashed and tones">
+      <TimeChart
+        series={[
+          { ...memory[0], tone: 'accent' },
+          { ...memory[1], tone: 'neutral', dashed: true },
+          { ...memory[2], tone: 'warning' }
+        ]}
+        {...range}
+        label="Memory"
+        format={bytes}
+      />
+    </State>
+    <State align="fill" label="Notes">
+      <TimeChart
+        series={memory.slice(0, 1)}
+        {...range}
+        label="Memory"
+        format={bytes}
+        notes={[
+          {
+            id: 'rollback',
+            t: range.from + (range.to - range.from) * 0.4,
+            text: 'Rolled back to the last release after the memory alarm',
+            author: 'mira'
+          }
+        ]}
+      />
+    </State>
+    <State align="fill" label="Loading">
+      <TimeChart
+        series={[]}
+        {...range}
+        label="Memory"
+        format={bytes}
+        status="loading"
+        seriesCount={3}
+      />
+    </State>
+    <State align="fill" label="Failed">
+      <TimeChart series={[]} {...range} label="Memory" format={bytes} status="error" />
+    </State>
+    <State align="fill" label="Empty">
+      <TimeChart
+        series={[]}
+        {...range}
+        label="Memory"
+        format={bytes}
+        empty="No memory readings in this range"
+      />
+    </State>
+    <State align="fill" label="Reconnecting">
+      <TimeChart series={memory} {...range} label="Memory" format={bytes} status="reconnecting" />
+    </State>
   </StateGrid>
 
   {#snippet good()}

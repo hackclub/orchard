@@ -15,6 +15,7 @@
 
 <span
   class="severity severity--{quiet ? 'quiet' : meta.tone} {className}"
+  class:severity--top={meta.level === 4 && !quiet}
   role={label ? undefined : 'img'}
   aria-label={label ? undefined : `${meta.label} severity`}
   {@attach tip(() => (label ? undefined : `${meta.label} severity`))}
@@ -45,19 +46,23 @@
   }
   .severity--warning {
     --on: var(--status-warning-solid);
-    color: var(--text-default);
+  }
+  .severity--quiet {
+    --on: var(--border-strong);
+    color: var(--text-faint);
   }
   .bars {
     display: inline-flex;
     flex-shrink: 0;
     align-items: flex-end;
-    gap: 2px;
-    height: 0.75rem;
+    gap: 0.125rem;
+    height: 0.625rem;
   }
   .bar {
     position: relative;
-    width: 3px;
+    width: 0.1875rem;
     border-radius: 1px;
+    corner-shape: var(--corner);
     background: var(--border-strong);
   }
   .bar::after {
@@ -96,5 +101,9 @@
     overflow-x: clip;
     text-overflow: ellipsis;
     white-space: nowrap;
+    text-box: trim-both cap alphabetic;
+  }
+  .severity--top .label {
+    font-weight: var(--weight-medium);
   }
 </style>
