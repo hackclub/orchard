@@ -81,6 +81,10 @@
   }
   .switch[aria-checked='true'] {
     background-color: var(--green-7);
+    box-shadow: var(
+      --switch-well,
+      inset 0 0 0 1px color-mix(in oklab, var(--green-10) 30%, transparent)
+    );
   }
   .switch[aria-invalid='true'] {
     box-shadow: 0 0 0 1.5px var(--status-error);
