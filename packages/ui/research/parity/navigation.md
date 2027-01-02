@@ -60,15 +60,16 @@ Every row is a visible difference left in place. `keep N` names the decision tha
 
 ## PageHeader
 
-| What differs                                                               | Why                                                  |
-| -------------------------------------------------------------------------- | ---------------------------------------------------- |
-| Title is 650 with -0.006em tracking, main's was 700 with -0.01em           | fix: the title-3 tokens carry these, no token is 700 |
-| A long title is cut in the middle with the full text on hover              | keep 9                                               |
-| Actions fold behind one button when they do not fit, or wrap               | keep 9                                               |
-| The folded menu opens and closes with motion                               | keep 5                                               |
-| The folded menu is a flat raised panel, Menu and Popover are on a material | fix: overlays owns which one wins                    |
-| Back link has a 6px radius for its focus ring                              | keep 1, keep 2                                       |
-| No bottom margin of its own, the app adds main's 24px                      | fix: spacing between blocks is the host's            |
+| What differs                                                               | Why                                                                                    |
+| -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Title is 650 with -0.006em tracking, main's was 700 with -0.01em           | fix: the title-3 tokens carry these, no token is 700                                   |
+| In the app the dashboard title is 17px, main's was 32px                    | fix: main drew it with Page, the dashboard now uses PageHeader, that is the shell task |
+| A long title is cut in the middle with the full text on hover              | keep 9                                                                                 |
+| Actions fold behind one button when they do not fit, or wrap               | keep 9                                                                                 |
+| The folded menu opens and closes with motion                               | keep 5                                                                                 |
+| The folded menu is a flat raised panel, Menu and Popover are on a material | fix: overlays owns which one wins                                                      |
+| Back link has a 6px radius for its focus ring                              | keep 1, keep 2                                                                         |
+| No bottom margin of its own, the app adds main's 24px                      | fix: spacing between blocks is the host's                                              |
 
 ## Table and CellFacts
 
@@ -120,3 +121,4 @@ Every row is a visible difference left in place. `keep N` names the decision tha
 
 - `apps/ui-docs/e2e/acceptance.ts`, the text rule: main's dimmed sidebar label and plan line, and the labels on main's glass pill, are measured at 4.5:1 on the page really under them. They are no longer also measured as if a black or a white page were under the translucent bar, where main's colours give 3.6:1. All other text on a material keeps that check.
 - `apps/ui-docs/src/lib/DocsNav.svelte`: the docs sidebar's heading pads 20px over and 4px under its 18px line, so it still sits 24px under the group above and 8px over its rows. `e2e/alignment.spec.ts` is unchanged.
+- `apps/frontend/tests/look/typing.spec.ts`: the dashboard heading's not-yet-main size is 17px on a 22px line, not 24 on 30. The dashboard now draws its title with PageHeader, which is back at main's 17px; main drew that title with Page at 32px, so reaching 32 is the dashboard page's change, in the shell task.
