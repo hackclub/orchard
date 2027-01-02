@@ -498,4 +498,26 @@
       display: none;
     }
   }
+  @media (pointer: coarse) {
+    th,
+    td,
+    thead th {
+      line-height: 2.75rem;
+    }
+    .sort,
+    .who,
+    .eye {
+      height: 2.75rem;
+    }
+    .sort,
+    .who {
+      min-width: 2.75rem;
+    }
+    .num .sort {
+      justify-content: flex-end;
+    }
+    .eye {
+      width: 2.75rem;
+    }
+  }
 </style>

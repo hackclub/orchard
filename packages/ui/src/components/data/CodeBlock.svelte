@@ -1,5 +1,4 @@
 <script lang="ts">
-  import Icon from '../icons/Icon.svelte';
   import { WrapText } from '@lucide/svelte';
   import { resize } from '../../motion/index';
   import CopyButton from './CopyButton.svelte';

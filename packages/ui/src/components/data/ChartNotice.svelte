@@ -98,8 +98,10 @@
   .chip {
     position: absolute;
     top: var(--space-1);
-    right: 0;
+    left: 50%;
     z-index: 2;
+    translate: -50% 0;
+    white-space: nowrap;
     display: flex;
     align-items: center;
     gap: var(--gap-hint);

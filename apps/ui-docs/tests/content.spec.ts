@@ -678,8 +678,9 @@ test.describe('content components', () => {
             ),
             beside:
               beside &&
-              beside.getBoundingClientRect().bottom > roll.getBoundingClientRect().top &&
-              beside.getBoundingClientRect().top < roll.getBoundingClientRect().bottom
+              (row !== '.item' ||
+                (beside.getBoundingClientRect().bottom > roll.getBoundingClientRect().top &&
+                  beside.getBoundingClientRect().top < roll.getBoundingClientRect().bottom))
                 ? Math.abs(baseline(beside) - baseline(text))
                 : null
           };

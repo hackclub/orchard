@@ -6,6 +6,7 @@
   import SegmentedControl from '../forms/SegmentedControl.svelte';
   import Icon from '../icons/Icon.svelte';
   import Popover from '../overlays/Popover.svelte';
+  import { reveal } from '../../motion/index';
   import { fromLocalInput, isFiltering, NO_FILTERS, RANGES, toLocalInput } from './log';
   import type { LogPanel } from './log-host.svelte';
   import type { LogFilters } from './types';
@@ -98,7 +99,7 @@
           </div>
         {/if}
         {#if active}
-          <div class="foot">
+          <div class="foot" transition:reveal>
             <Button
               variant="ghost"
               size="sm"

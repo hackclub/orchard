@@ -137,7 +137,6 @@
 
 <ComponentDoc
   title="Console"
-  truncates
   {props}
   keys={[
     { keys: ['←', '→'], action: 'Opens the previous or next tab' },
@@ -186,14 +185,16 @@
       </Console>
     </State>
     <State align="fill" label="Many tabs">
-      <Console
-        height="9rem"
-        tabs={[{ id: 'logs', label: 'Logs' }, ...many]}
-        bind:value={picked}
-        onclose={drop}
-      >
-        <p class="font-mono text-caption">$ {picked}</p>
-      </Console>
+      <div class="contents" data-truncates>
+        <Console
+          height="9rem"
+          tabs={[{ id: 'logs', label: 'Logs' }, ...many]}
+          bind:value={picked}
+          onclose={drop}
+        >
+          <p class="font-mono text-caption">$ {picked}</p>
+        </Console>
+      </div>
     </State>
     <State align="fill" label="Nothing printed">
       <Console height="9rem" tabs={[{ id: 'logs', label: 'Logs' }]}>
