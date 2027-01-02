@@ -67,40 +67,45 @@
   .editor {
     display: flex;
     flex-direction: column;
-    gap: var(--gap-field);
+    gap: calc(var(--space-1) * 2.4);
   }
   .toolbar {
     display: flex;
     flex-wrap: wrap;
     align-items: end;
-    gap: var(--gap-control) var(--gap-row);
+    gap: var(--space-2) var(--space-3);
   }
   code {
-    height: var(--control-md);
-    color: var(--text-muted);
-    font-family: var(--font-mono);
-    font-size: var(--text-footnote);
-    line-height: var(--control-md);
+    margin-bottom: calc(var(--space-1) * 2.8);
+    padding: calc(var(--space-1) * 0.4) calc(var(--space-1) * 1.4);
+    border: 1px solid transparent;
+    border-radius: calc(var(--radius-floor) * var(--corner-scale));
+    corner-shape: var(--corner);
+    background: var(--bg-sunken);
+    color: var(--text-default);
+    font-family: inherit;
+    font-size: var(--text-caption);
+    line-height: var(--lh-caption);
+    font-feature-settings: var(--font-features-ident);
+    --rond: var(--rond-ident);
   }
   textarea {
     display: block;
     width: 100%;
-    min-height: 17.5rem;
-    padding: var(--space-3) var(--space-4);
+    min-height: 280px;
+    padding: calc(var(--space-1) * 3.4) var(--space-4);
     resize: vertical;
-    border: none;
-    border-radius: var(--radius-field);
-    corner-shape: var(--corner-capsule);
+    border: 1px solid var(--control-edge);
+    border-radius: calc(var(--radius-field) * var(--corner-scale));
+    corner-shape: var(--corner);
     background: var(--console-bg);
-    box-shadow: inset 0 0 0 1px var(--control-edge);
     color: var(--console-text);
     font-family: var(--font-mono);
     font-size: var(--text-footnote);
-    line-height: var(--lh-body);
+    line-height: 1.55;
     tab-size: 2;
   }
   textarea:focus-visible {
-    box-shadow: none;
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: 0;
   }

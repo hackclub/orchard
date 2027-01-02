@@ -1,6 +1,6 @@
 <script lang="ts">
   import Icon from '../icons/Icon.svelte';
-  import { ChevronRight } from '@lucide/svelte';
+  import { ChevronDown } from '@lucide/svelte';
   import Dropdown from '../overlays/Dropdown.svelte';
   import Field from '../forms/Field.svelte';
   import Input from '../forms/Input.svelte';
@@ -83,8 +83,7 @@
     onclick={() => (advanced = !advanced)}
     {@attach press('tint')}
   >
-    <span class="chevron" class:chevron--open={advanced}
-      ><Icon icon={ChevronRight} text="footnote" /></span
+    <span class="chevron" class:chevron--open={advanced}><Icon icon={ChevronDown} size={13} /></span
     >
     Advanced
   </button>
@@ -113,11 +112,11 @@
   .editor {
     display: flex;
     flex-direction: column;
-    gap: var(--gap-field);
+    gap: calc(var(--space-1) * 3.6);
   }
   .fields {
     display: grid;
-    gap: var(--gap-field);
+    gap: var(--space-3);
   }
   @media (min-width: 48rem) {
     .fields {
@@ -132,6 +131,8 @@
   }
   .mono :global(input) {
     font-family: var(--font-mono);
+    font-size: var(--text-body);
+    line-height: var(--lh-body);
   }
   .ident {
     display: contents;
@@ -141,29 +142,28 @@
     --rond: var(--rond-ident);
   }
   .label {
-    margin: 0 0 var(--gap-label);
+    margin: 0 0 calc(var(--space-1) * 1.8);
     color: var(--text-default);
-    font-size: var(--text-body);
-    line-height: var(--lh-body);
-    font-weight: var(--weight-medium);
+    font-size: var(--text-caption);
+    line-height: var(--lh-caption);
+    font-weight: calc((var(--weight-medium) + var(--weight-semibold)) / 2);
   }
   .more {
     --motion-also: color var(--fade-color) var(--curve-out);
     display: inline-flex;
     align-items: center;
     align-self: flex-start;
-    gap: var(--gap-hint);
-    height: var(--control-sm);
-    margin-left: calc(var(--space-1) * -1);
-    padding: 0 var(--space-2) 0 var(--space-1);
+    gap: var(--space-1);
+    margin-inline: calc(var(--space-1) * -1);
+    padding: 0 var(--space-1);
     border: none;
     border-radius: var(--radius-control-sm);
     corner-shape: var(--corner-capsule);
     background: none;
     color: var(--text-muted);
-    font-size: var(--text-callout);
-    line-height: var(--lh-callout);
-    font-weight: var(--weight-medium);
+    font-size: var(--text-caption);
+    line-height: var(--lh-caption);
+    font-weight: calc((var(--weight-medium) + var(--weight-semibold)) / 2);
     cursor: pointer;
   }
   @media (pointer: coarse) {
@@ -173,7 +173,7 @@
     .more::after {
       content: '';
       position: absolute;
-      inset: calc((var(--control-sm) - 2.75rem) / 2) 0;
+      inset: calc((var(--lh-caption) - 2.75rem) / 2) 0;
     }
   }
   @media (hover: hover) and (pointer: fine) {
@@ -186,6 +186,6 @@
     transition: rotate calc(var(--spring-snap-duration) * var(--motion-move)) var(--spring-snap);
   }
   .chevron--open {
-    rotate: 90deg;
+    rotate: 180deg;
   }
 </style>

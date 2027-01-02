@@ -32,8 +32,6 @@
 </script>
 
 {#snippet face(step: T, number: number)}
-  {@const type = TYPES[step.type]}
-  {@const Mark = type.icon}
   <span class="trail" aria-hidden="true" {@attach trail(() => step.runStep?.status)}></span>
   <StepRing status={step.runStep?.status ?? null} {number} />
   <span class="name" {@attach tip(() => step.name)}
@@ -45,7 +43,6 @@
       >{step.summary}</span
     >{/if}
   <span class="end">
-    <span class="type"><Icon icon={Mark} text="footnote" /><span>{type.label}</span></span>
     {#if step.runStep}
       <LiveDuration startedAt={step.runStep.startedAt} finishedAt={step.runStep.finishedAt} />
     {/if}
@@ -56,7 +53,11 @@
   {#each steps as step, i (step.stepOrder)}
     {@const phase = phaseOf(step)}
     {@const open = expandable && expanded === step.stepOrder}
+    {@const type = TYPES[step.type]}
     <div class="step" data-phase={phase} in:arrive out:depart>
+      <span class="tag" {@attach tip(() => type.label)}
+        ><Icon icon={type.icon} size={11} />{step.type}</span
+      >
       {#if expandable}
         <button
           type="button"
@@ -85,28 +86,30 @@
 
 <style>
   .pipeline {
-    --wire: var(--space-4);
+    --wire: calc(var(--space-1) * 4.6);
     display: flex;
     flex-direction: column;
     min-width: 0;
+    padding: var(--space-1) 0;
   }
   .step {
     position: relative;
     width: 100%;
     min-width: 0;
+    container-type: inline-size;
   }
   .wire {
     display: block;
     width: 2px;
     height: var(--wire);
-    margin-left: calc(var(--card-pad) + 10px);
+    margin-left: calc(var(--space-1) * 3.6 + 10px);
     overflow: clip;
-    background: var(--border-default);
+    background: linear-gradient(var(--border-default) 50%, transparent 0) 0 0 / 100% var(--space-2);
   }
   .flow {
     display: block;
     height: 100%;
-    background: var(--job-done);
+    background: color-mix(in srgb, var(--job-done) 60%, var(--border-default));
     transform: translateY(-101%);
     transition: transform calc(var(--spring-glide-duration) * var(--motion-move))
       var(--spring-glide);
@@ -114,18 +117,41 @@
   .step[data-phase='done'] .flow {
     transform: none;
   }
+  .tag {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    margin-bottom: -1px;
+    margin-left: calc(var(--space-1) * 3.6);
+    padding: calc(var(--space-1) * 0.88) calc(var(--space-1) * 2.4) calc(var(--space-1) * 1.12);
+    border: 1px solid transparent;
+    border-bottom: none;
+    border-radius: calc(var(--radius-floor) * var(--corner-scale))
+      calc(var(--radius-floor) * var(--corner-scale)) 0 0;
+    corner-shape: var(--corner);
+    background: var(--fill-soft);
+    color: var(--text-muted);
+    font-size: var(--text-micro);
+    line-height: var(--lh-caption);
+    font-weight: calc((var(--weight-medium) + var(--weight-semibold)) / 2);
+    letter-spacing: calc(var(--track-caps) * 2);
+    text-transform: uppercase;
+    font-feature-settings: var(--font-features-caps);
+    --rond: var(--rond-caps);
+  }
   .card {
     --motion-also:
       background-color var(--fade-color) var(--curve-out),
       box-shadow var(--spring-lift-duration) var(--spring-lift),
-      scale calc(var(--spring-lift-duration) * var(--motion-move)) var(--spring-lift);
+      opacity var(--fade-color) var(--curve-out);
     position: relative;
     display: flex;
     align-items: center;
-    gap: var(--gap-row);
+    gap: calc(var(--space-1) * 2.6);
     width: 100%;
-    min-height: var(--row-list-lg);
-    padding: var(--space-2) var(--card-pad);
+    padding: var(--space-3) var(--space-4);
     border: none;
     border-radius: calc(var(--radius-inner, var(--radius-card)) * var(--corner-scale));
     corner-shape: var(--corner);
@@ -139,19 +165,23 @@
   button.card {
     cursor: pointer;
   }
-  button.card:active :is(.name, .summary, .type) {
-    color: var(--text-default);
-  }
   .step:is([data-phase='pending'], [data-phase='skipped']) .card {
-    background: var(--bg-sunken);
+    box-shadow: none;
   }
-  .step[data-phase='running'] .card {
-    background: color-mix(in srgb, var(--job-live) 4%, var(--bg-surface));
-    box-shadow: var(--shadow-lifted);
-    scale: calc(1 + 0.01 * var(--motion-move));
+  .step:is([data-phase='pending'], [data-phase='skipped']) .name {
+    color: var(--text-muted);
   }
   .step[data-phase='failed'] .card {
-    background: color-mix(in srgb, var(--status-error) 5%, var(--bg-surface));
+    background: color-mix(in srgb, var(--status-error) 4%, var(--bg-surface));
+    box-shadow:
+      0 1px 2px color-mix(in srgb, var(--status-error) 6%, transparent),
+      0 6px 18px color-mix(in srgb, var(--status-error) 8%, transparent);
+  }
+  .step[data-phase='running'] .card {
+    background: color-mix(in srgb, var(--job-live) 3%, var(--bg-surface));
+    box-shadow:
+      0 1px 2px color-mix(in srgb, var(--job-live) 8%, transparent),
+      0 6px 20px color-mix(in srgb, var(--job-live) 12%, transparent);
   }
   .trail {
     position: absolute;
@@ -182,58 +212,36 @@
   }
   .name {
     color: var(--text-default);
-    font-size: var(--text-body);
-    line-height: var(--lh-body);
-    font-weight: var(--weight-medium);
-  }
-  .step:is([data-phase='pending'], [data-phase='skipped']) .name {
-    color: var(--text-muted);
+    font-size: var(--text-footnote);
+    line-height: var(--lh-footnote);
+    font-weight: calc((var(--weight-medium) + var(--weight-semibold)) / 2);
   }
   .summary {
     flex: 1;
     color: var(--text-muted);
     font-family: var(--font-mono);
-    font-size: var(--text-footnote);
-    line-height: var(--lh-footnote);
+    font-size: var(--text-caption);
+    line-height: var(--lh-caption);
   }
-  .end,
-  .type {
+  .end {
     display: flex;
     flex-shrink: 0;
     align-items: center;
-  }
-  .end {
-    gap: var(--gap-row);
+    gap: calc(var(--space-1) * 2.4);
     margin-left: auto;
   }
-  .type {
-    gap: var(--gap-hint);
-    color: var(--text-muted);
-    font-size: var(--text-footnote);
-    line-height: var(--lh-footnote);
-  }
-  @media (max-width: 48rem) {
-    .summary,
-    .type > span {
-      display: none;
-    }
-  }
   .detail {
-    margin: var(--gap-related) 0 0;
     min-width: 0;
-  }
-  .step:has(.detail) .wire {
-    margin-top: var(--gap-related);
-  }
-  .step {
-    container-type: inline-size;
+    margin: calc(var(--space-1) * 1.8) 0 var(--space-1) calc(var(--space-1) * 9.6);
   }
   @container (width < 26rem) {
+    .detail {
+      margin-left: 0;
+    }
+  }
+  @container (width < 16rem) {
     .summary {
       display: none;
-    }
-    .end {
-      margin-left: auto;
     }
   }
 </style>

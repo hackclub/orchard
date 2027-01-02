@@ -66,37 +66,38 @@
 
 <style>
   section {
-    padding: var(--card-pad-lg);
+    padding: var(--space-6) calc(var(--space-1) * 6.4);
   }
   section + section {
-    background: linear-gradient(var(--border-default), var(--border-default)) no-repeat
-      var(--card-pad-lg) 0 / 100% 1px;
+    background: linear-gradient(var(--border-default), var(--border-default)) no-repeat 0 0 / 100%
+      1px;
   }
   .head {
     display: flex;
     flex-direction: column;
-    gap: var(--gap-hint);
-    margin-bottom: var(--gap-field);
+    gap: calc(var(--space-1) * 0.6);
+    margin-bottom: calc(var(--space-1) * 4.4);
   }
   h3 {
     margin: 0;
     color: var(--text-default);
-    font-size: var(--text-headline);
-    line-height: var(--lh-headline);
-    font-weight: var(--weight-semibold);
+    font-size: var(--text-callout);
+    line-height: var(--lh-callout);
+    font-weight: calc((var(--weight-medium) + var(--weight-semibold)) / 2);
+    letter-spacing: var(--track-at-24);
   }
   .head p {
     margin: 0;
     color: var(--text-muted);
-    font-size: var(--text-footnote);
-    line-height: var(--lh-footnote);
+    font-size: var(--text-caption);
+    line-height: var(--lh-caption);
   }
   .fields {
     display: grid;
-    gap: var(--gap-field);
+    gap: var(--space-3);
   }
   .fields--below {
-    margin-top: var(--gap-field);
+    margin-top: var(--space-3);
   }
   @media (min-width: 48rem) {
     .fields {

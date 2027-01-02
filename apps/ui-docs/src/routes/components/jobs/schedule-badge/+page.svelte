@@ -30,6 +30,7 @@
     >
     <State label="Manual only"><ScheduleBadge scheduleCron={null} /></State>
     <State label="Every 30 minutes"><ScheduleBadge scheduleCron="*/30 * * * *" /></State>
+    <State label="Daily, paused"><ScheduleBadge scheduleCron="0 0 * * *" enabled={false} /></State>
     <State label="Long text"
       ><ScheduleBadge scheduleCron="15 2 1 1 *" timeZone="America/Argentina/Buenos_Aires" /></State
     >

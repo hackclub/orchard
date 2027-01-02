@@ -58,6 +58,22 @@
       </div></State
     >
     <State label="Empty" align="fill"><RunHistoryStrip runs={[]} /></State>
+    <State label="Every status" align="fill"
+      ><RunHistoryStrip
+        runs={marks([
+          'pending',
+          'running',
+          'succeeded',
+          'failed',
+          'timed_out',
+          'canceled',
+          'skipped'
+        ])}
+      /></State
+    >
+    <State label="Full" align="fill"
+      ><RunHistoryStrip runs={marks(Array(10).fill('succeeded'))} /></State
+    >
     <State label="Twenty slots" align="fill"
       ><RunHistoryStrip runs={marks(Array(20).fill('succeeded'), 60)} slots={20} /></State
     >

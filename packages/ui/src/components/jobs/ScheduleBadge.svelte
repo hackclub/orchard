@@ -28,15 +28,15 @@
   .schedule {
     display: inline-flex;
     min-width: 0;
-    min-height: 1.5rem;
-    padding: 0 var(--space-2);
+    padding: var(--space-1) var(--space-2);
+    border: 1px solid transparent;
     border-radius: var(--radius-control);
     corner-shape: var(--corner-capsule);
     background: color-mix(in srgb, var(--job-live) 9%, var(--bg-surface));
     color: var(--text-default);
-    font-size: var(--text-footnote);
-    line-height: var(--lh-footnote);
-    font-weight: var(--weight-medium);
+    font-size: var(--text-caption);
+    line-height: var(--lh-caption);
+    font-weight: calc((var(--weight-medium) + var(--weight-semibold)) / 2);
     transition:
       background-color var(--fade-color) var(--curve-out),
       color var(--fade-color) var(--curve-out);
@@ -44,7 +44,7 @@
   .words {
     display: inline-flex;
     align-items: center;
-    gap: var(--gap-hint);
+    gap: calc(var(--space-1) * 1.4);
     min-width: 0;
   }
   .words > :global(svg) {

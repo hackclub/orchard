@@ -60,6 +60,18 @@
         </div>
       </div></State
     >
+    <State label="Timed out" align="fill"
+      ><StepPipeline steps={ran(['succeeded', 'timed_out', 'skipped'])} /></State
+    >
+    <State label="Canceled" align="fill"
+      ><StepPipeline steps={ran(['succeeded', 'canceled', 'canceled'])} /></State
+    >
+    <State label="Queued" align="fill"
+      ><StepPipeline steps={ran(['pending', 'pending', 'pending'])} /></State
+    >
+    <State label="No summary" align="fill"
+      ><StepPipeline steps={plan().map(({ summary: _, ...step }) => step)} /></State
+    >
     <State label="Long text" align="fill"
       ><StepPipeline
         steps={[

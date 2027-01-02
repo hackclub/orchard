@@ -7,6 +7,7 @@
   let { runs, href = undefined, slots = 10 }: RunHistoryStripProps = $props();
 
   const ordered = $derived(runs.slice(0, slots).reverse());
+  const empty = $derived(Math.max(0, slots - ordered.length));
   const latest = $derived(ordered.at(-1)?.id);
 
   function toneOf({ status }: JobRunMark) {
@@ -44,6 +45,9 @@
   {@attach reflow()}
   {@attach newest}
 >
+  {#each { length: empty } as _, i (i)}
+    <li aria-hidden="true" in:arrive out:depart><span class="bar bar--empty"></span></li>
+  {/each}
   {#each ordered as run (run.id)}
     <li in:arrive out:depart>
       {#if href}
@@ -81,8 +85,8 @@
     --bleed: calc((var(--target) - 6px) / 2);
     gap: calc(var(--target) - 6px);
     max-width: calc(100% + var(--bleed) * 2);
-    margin: -0.75rem calc(var(--bleed) * -1);
-    padding: 0.75rem var(--bleed);
+    margin: calc(-0.75rem - 1px) calc(var(--bleed) * -1);
+    padding: calc(0.75rem + 1px) var(--bleed);
     overflow-x: auto;
     scrollbar-width: none;
   }
@@ -96,12 +100,12 @@
     flex-shrink: 0;
   }
   @container (width < 60rem) {
-    .strip--brief li:nth-last-child(n + 6) {
+    .strip--linked.strip--brief li:nth-last-child(n + 6) {
       display: none;
     }
   }
   @container (width < 44rem) {
-    .strip--brief li:nth-last-child(n + 4) {
+    .strip--linked.strip--brief li:nth-last-child(n + 4) {
       display: none;
     }
   }
@@ -109,7 +113,7 @@
     position: relative;
     display: block;
     width: 6px;
-    height: 20px;
+    height: 18px;
     border-radius: calc(var(--radius-floor) / 4 * var(--corner-scale));
     corner-shape: var(--corner);
     transition:
@@ -119,7 +123,7 @@
   a.bar::after {
     content: '';
     position: absolute;
-    inset: calc((20px - max(var(--target), 1.5rem)) / 2) calc(var(--bleed) * -1);
+    inset: calc((18px - max(var(--target), 1.5rem)) / 2) calc(var(--bleed) * -1);
   }
   @media (hover: hover) and (pointer: fine) {
     a.bar:hover {
@@ -130,6 +134,9 @@
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
     transform: scaleY(calc(1 + 0.2 * var(--motion-move)));
+  }
+  .bar--empty {
+    background: var(--fill-medium);
   }
   .bar--ok {
     background: var(--green-fill);

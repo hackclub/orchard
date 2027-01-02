@@ -65,6 +65,7 @@
 </div>
 {#if scheduleCron && !error}
   <p class="preview" transition:unfold>
+    <span class="dot"></span>
     {describeCron(scheduleCron, null)}
     {#if preset === 'custom'}<code>{scheduleCron}</code>{/if}
   </p>
@@ -74,7 +75,7 @@
   .fields {
     display: flex;
     flex-direction: column;
-    gap: var(--gap-field);
+    gap: var(--space-3);
   }
   @media (min-width: 48rem) {
     .fields {
@@ -88,23 +89,35 @@
   }
   .mono :global(input) {
     font-family: var(--font-mono);
+    font-size: var(--text-body);
+    line-height: var(--lh-body);
   }
   .preview {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--gap-hint) var(--gap-control);
-    margin: var(--gap-label) 0 0;
-    color: var(--text-muted);
-    font-size: var(--text-footnote);
-    line-height: var(--lh-footnote);
+    gap: var(--space-1) calc(var(--space-1) * 1.8);
+    margin: calc(var(--space-1) * 2.6) 0 0;
+    color: var(--text-default);
+    font-size: var(--text-caption);
+    line-height: var(--lh-caption);
+  }
+  .dot {
+    flex-shrink: 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--hue-violet);
   }
   code {
-    padding: 0 var(--space-1);
+    padding: calc(var(--space-1) * 0.4) calc(var(--space-1) * 1.4);
+    border: 1px solid transparent;
     border-radius: calc(var(--radius-floor) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--fill-soft);
-    font-family: var(--font-mono);
+    background: var(--bg-sunken);
+    font-family: inherit;
+    font-feature-settings: var(--font-features-ident);
+    --rond: var(--rond-ident);
     overflow-wrap: anywhere;
   }
 </style>

@@ -1,5 +1,13 @@
 <script lang="ts">
-  import { Alert, Button, draftError, toasts, ToastViewport, JobForm } from '@orchardlabs/ui';
+  import {
+    Alert,
+    Button,
+    draftError,
+    emptyStepDraft,
+    toasts,
+    ToastViewport,
+    JobForm
+  } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
   import { DEPLOYMENTS, LONG, drafts } from '../demo';
 
@@ -72,6 +80,38 @@
         name="reconcile-orders"
         description="Match orders to the ledger"
         steps={drafts().map((step) => ({ ...step, name: LONG }))}
+        deployments={DEPLOYMENTS}
+      /></State
+    >
+    <State label="Script step" align="fill"
+      ><JobForm
+        name="send-digest"
+        steps={[
+          {
+            ...emptyStepDraft('script'),
+            name: 'send',
+            script: 'curl -fsS https://example.com/send',
+            envVars: [
+              { key: 'API_URL', value: 'https://example.com' },
+              { key: 'API_TOKEN', value: '', secret: true }
+            ]
+          }
+        ]}
+        deployments={DEPLOYMENTS}
+      /></State
+    >
+    <State label="App command step" align="fill"
+      ><JobForm
+        name="render-digest"
+        steps={drafts().slice(0, 1)}
+        deployments={DEPLOYMENTS}
+      /></State
+    >
+    <State label="Custom image step" align="fill"
+      ><JobForm
+        name="resize-images"
+        scheduleCron="*/30 * * * *"
+        steps={[{ ...emptyStepDraft('image'), name: 'resize', image: 'ghcr.io/acme/resize:2' }]}
         deployments={DEPLOYMENTS}
       /></State
     >

@@ -1,5 +1,13 @@
 import { expect, type Locator, type Page } from '@playwright/test';
-import { everyMode, expectNoOverflow, gotoDocs, slowly, slowMotion, test } from '../e2e/helpers';
+import {
+  everyMode,
+  expectNoOverflow,
+  gotoDocs,
+  isNarrow,
+  slowly,
+  slowMotion,
+  test
+} from '../e2e/helpers';
 
 const PAGES = [
   'job-card',
@@ -398,4 +406,139 @@ test('run bars are rounded bars, not pills', async ({ page }) => {
   ]);
   expect(corner).toBeGreaterThan(0);
   expect(corner).toBeLessThan(width / 2);
+});
+
+const look = (target: Locator, props: string[]) =>
+  target.evaluate((el, names) => {
+    const style = getComputedStyle(el);
+    return Object.fromEntries(names.map((name) => [name, style.getPropertyValue(name)]));
+  }, props);
+
+const heft = async (page: Page, light: number) =>
+  String(
+    light -
+      ((await page.evaluate(() => document.documentElement.classList.contains('dark'))) ? 20 : 0)
+  );
+
+const rounded = (value: string) =>
+  value
+    .split(' ')
+    .map((part) => `${Math.round(parseFloat(part) * 10) / 10}px`)
+    .join(' ');
+
+test("a step row has main's padding, mark and type", everyMode, async ({ page }) => {
+  await gotoDocs(page, at('job-form'));
+  const row = page.locator('main [data-step-row]:visible').first();
+  const toggle = await look(row.locator('.toggle'), ['padding-top', 'padding-bottom']);
+  expect(rounded(toggle['padding-top'])).toBe('10.4px');
+  expect(rounded(toggle['padding-bottom'])).toBe('10.4px');
+  expect(rounded((await look(row.locator('.head'), ['padding-right']))['padding-right'])).toBe(
+    '13.6px'
+  );
+  if (!isNarrow(page)) {
+    expect((await box(row)).height).toBeCloseTo(40.8, 1);
+    const mark = row.locator('.index');
+    await expect(mark).toHaveCSS('width', '20px');
+    await expect(mark).toHaveCSS('height', '20px');
+    await expect(mark).toHaveCSS('font-size', '11px');
+    await expect(mark).toHaveCSS('font-weight', await heft(page, 700));
+  }
+  await expect(row.locator('.name')).toHaveCSS('font-size', '13px');
+  await expect(row.locator('.name')).toHaveCSS('font-weight', await heft(page, 600));
+  await expect(row.locator('.name')).toHaveCSS('line-height', '18px');
+  expect((await look(row, ['box-shadow']))['box-shadow']).toMatch(
+    /0px 0px 0px 1px, rgba\(0, 0, 0, 0\.\d+\) 0px 1px 2px 0px$/
+  );
+});
+
+test("a pipeline step has main's tag, card, wire and type", everyMode, async ({ page }) => {
+  await gotoDocs(page, at('step-pipeline'));
+  const step = page.locator('main .pipeline:visible .step').first();
+  const card = step.locator('.card');
+  await expect(card).toHaveCSS('padding', '12px 16px');
+  await expect(card).toHaveCSS('min-height', /^(auto|0px)$/);
+  expect(rounded((await look(card, ['column-gap']))['column-gap'])).toBe('10.4px');
+  expect((await box(card)).height).toBe(46);
+  const tag = step.locator('.tag');
+  await expect(tag).toHaveCSS('font-size', '11px');
+  await expect(tag).toHaveCSS('font-weight', await heft(page, 600));
+  await expect(tag).toHaveCSS('text-transform', 'uppercase');
+  expect(rounded((await look(tag, ['letter-spacing']))['letter-spacing'])).toBe('0.9px');
+  expect((await box(card)).top - (await box(tag)).bottom).toBeCloseTo(-1, 0);
+  const wire = step.locator('.wire');
+  expect((await box(wire)).width).toBe(2);
+  expect((await box(wire)).height).toBeCloseTo(18.4, 1);
+  await expect(step.locator('.name')).toHaveCSS('font-size', '13px');
+  await expect(step.locator('.name')).toHaveCSS('font-weight', await heft(page, 600));
+  const ring = step.locator('.state');
+  expect((await box(ring)).width).toBe(22);
+  expect((await box(ring)).height).toBe(22);
+  const spin = page.locator('main .state .spin').first();
+  await expect(spin).toHaveCSS('border-top-width', '1px');
+  await expect(page.locator('main .state .number').first()).toHaveCSS(
+    'font-weight',
+    await heft(page, 700)
+  );
+  await expect(page.locator('main .state .number').first()).toHaveCSS('font-size', '11px');
+});
+
+test("a job card has main's padding, type and depth", everyMode, async ({ page }) => {
+  await gotoDocs(page, at('job-card'));
+  const card = page.getByRole('article', { name: 'weekly-digest' }).nth(1);
+  await expect(card).toHaveCSS('padding', '16px');
+  const name = card.locator('.name');
+  await expect(name).toHaveCSS('font-size', '14px');
+  await expect(name).toHaveCSS('line-height', '20px');
+  await expect(name).toHaveCSS('font-weight', await heft(page, 600));
+  await expect(card.locator('.description')).toHaveCSS('font-size', '13px');
+  await expect(card.locator('.when')).toHaveCSS('font-size', '12px');
+  expect((await look(card, ['box-shadow']))['box-shadow']).toMatch(
+    /0px 0px 0px 1px, rgba\(0, 0, 0, 0\.\d+\) 0px 1px 2px 0px$/
+  );
+  if (isNarrow(page)) return;
+  await expect(card).toHaveCSS('column-gap', '24px');
+  const [main, last, badge, when] = await Promise.all(
+    ['.main', '.last', '.last .sb', '.last .when'].map((part) => box(card.locator(part)))
+  );
+  expect(last.left).toBeGreaterThan(main.right);
+  expect(Math.abs(last.top + last.height / 2 - (main.top + main.height / 2))).toBeLessThan(1);
+  expect(when.top - badge.bottom).toBeCloseTo(4, 0);
+  expect(Math.abs(when.right - badge.right)).toBeLessThan(1);
+});
+
+test("a schedule badge has main's height, padding and type", everyMode, async ({ page }) => {
+  await gotoDocs(page, at('schedule-badge'));
+  const badge = page.locator('main .schedule').first();
+  expect((await box(badge)).height).toBe(26);
+  const sides = await look(badge, [
+    'padding-top',
+    'padding-right',
+    'padding-bottom',
+    'padding-left'
+  ]);
+  expect(Object.values(sides)).toEqual(['4px', '8px', '4px', '8px']);
+  await expect(badge).toHaveCSS('font-size', '12px');
+  await expect(badge).toHaveCSS('line-height', '16px');
+  await expect(badge).toHaveCSS('font-weight', await heft(page, 600));
+  expect((await look(badge, ['border-top-color']))['border-top-color']).toBe('rgba(0, 0, 0, 0)');
+});
+
+test("a run strip has main's bars, gap and empty slots", everyMode, async ({ page }) => {
+  await gotoDocs(page, at('run-history-strip'));
+  const strip = page.locator('main .strip:not(.strip--linked)').first();
+  const bars = strip.locator('.bar');
+  await expect(bars).toHaveCount(10);
+  await expect(strip.locator('.bar--empty')).toHaveCount(5);
+  const [first, second] = [await box(bars.nth(8)), await box(bars.nth(9))];
+  expect(first.width).toBe(6);
+  expect(first.height).toBe(18);
+  expect(second.left - first.right).toBe(4);
+  const [fill, empty] = await Promise.all(
+    ['.bar--ok', '.bar--empty'].map(
+      async (kind) =>
+        (await look(strip.locator(kind).first(), ['background-color']))['background-color']
+    )
+  );
+  expect(fill).not.toBe(empty);
+  expect(fill).not.toMatch(/color-mix|, 0\)$/);
 });

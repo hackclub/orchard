@@ -140,12 +140,12 @@ for (const path of ['/components/jobs/job-card'])
       all.map((card) => {
         const box = (el: Element) => el.getBoundingClientRect();
         const at = box(card);
-        const name = box(card.querySelector('.name')!);
+        const time = card.querySelector('.last > .status ~ *');
         const badges = [...card.querySelectorAll('.sb')].map(box);
         const shown = [...card.children].map(box);
         return {
           badges: badges.length,
-          toName: badges.map((badge) => badge.left - name.right),
+          overTime: time ? badges.map((badge) => box(time).top - badge.bottom) : [],
           left: Math.min(...shown.map(({ left }) => left)) - at.left,
           right: at.right - Math.max(...shown.map(({ right }) => right)),
           spill: shown.some(({ right, bottom }) => right > at.right || bottom > at.bottom),
@@ -156,7 +156,7 @@ for (const path of ['/components/jobs/job-card'])
     expect(cards.length).toBeGreaterThan(0);
     for (const card of cards) {
       expect(card.badges).toBeLessThanOrEqual(1);
-      for (const gap of card.toName) expect(gap).toBeCloseTo(8, 0);
+      for (const gap of card.overTime) expect(gap).toBeCloseTo(4, 0);
       expect(card.left).toBeCloseTo(16, 0);
       expect(card.right).toBeCloseTo(16, 0);
       expect(card.spill).toBe(false);
