@@ -153,7 +153,8 @@
     flex: 1 1 auto;
   }
   .wrap--block > .trigger {
-    --ctl-radius: var(--radius-field);
+    border-radius: calc(var(--radius-field) * var(--corner-scale));
+    corner-shape: var(--corner);
   }
   .trigger {
     --motion-also:
@@ -214,10 +215,8 @@
     outline-offset: var(--focus-ring-offset);
     box-shadow: none;
   }
-  .trigger:disabled,
-  .trigger:disabled :is(.value, .prefix, .chev) {
-    background: var(--neutral-2);
-    color: var(--text-faint);
+  .trigger:disabled {
+    opacity: 0.5;
     cursor: not-allowed;
   }
   .leading {
@@ -303,6 +302,26 @@
       content: '';
       position: absolute;
       inset: calc(var(--space-1) * -3) calc(var(--space-1) * -2);
+    }
+  }
+  :global(html.contrast-high) .trigger:disabled {
+    background: var(--neutral-2);
+    box-shadow: none;
+    color: var(--text-faint);
+    opacity: 1;
+  }
+  :global(html.contrast-high) .trigger:disabled :is(.value, .prefix, .chev) {
+    color: var(--text-faint);
+  }
+  @media (prefers-contrast: more) {
+    :global(html:root) .trigger:disabled {
+      background: var(--neutral-2);
+      box-shadow: none;
+      color: var(--text-faint);
+      opacity: 1;
+    }
+    :global(html:root) .trigger:disabled :is(.value, .prefix, .chev) {
+      color: var(--text-faint);
     }
   }
 </style>

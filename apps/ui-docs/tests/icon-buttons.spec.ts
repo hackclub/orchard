@@ -20,7 +20,11 @@ for (const [i, paths] of shards(PAGES, 6).entries())
             const short = Math.min(width, height);
             if (!glyph || !short || Math.max(width, height) > 60) return [];
             if (el.innerText.trim() || el.querySelector('img') || !el.checkVisibility()) return [];
-            const { borderTopLeftRadius } = getComputedStyle(el);
+            const { borderTopLeftRadius, cornerShape } = getComputedStyle(
+              el
+            ) as CSSStyleDeclaration & {
+              cornerShape?: string;
+            };
             const corner = parseFloat(borderTopLeftRadius);
             const radius = borderTopLeftRadius.endsWith('%') ? (corner / 100) * short : corner;
             const share = parseFloat(getComputedStyle(glyph).width) / short;
@@ -28,6 +32,9 @@ for (const [i, paths] of shards(PAGES, 6).entries())
             const library = el.classList.contains('button--icon');
             const capsule = el.classList.contains('button--capsule');
             const square = { 28: 8, 32: 10, 40: 12 }[height];
+            const round = !cornerShape || /^(round|superellipse\(1\))$/.test(cornerShape);
+            const circle = round && radius >= short / 2 - 0.5;
+            const squircle = !round && Math.abs(radius / scale - (square ?? 0)) <= 0.1;
             const inset = el.matches('.search .clear');
             const small = inset || el.matches('.field > .end > .ui-inset');
             const [least, most] = small ? [0.4, 0.7] : [0.45, 0.66];
@@ -43,11 +50,12 @@ for (const [i, paths] of shards(PAGES, 6).entries())
                   ]
                 : [
                     el.role !== 'radio' && Math.abs(width - height) > 1 && `${width} by ${height}`,
-                    library &&
-                      !capsule &&
-                      Math.abs(radius / scale - (square ?? 0)) > 0.1 &&
-                      `radius ${radius}`,
-                    library && capsule && radius < short / 2 - 0.5 && `capsule radius ${radius}`,
+                    library && !capsule && !squircle && `radius ${radius} ${cornerShape}`,
+                    library && capsule && !circle && `capsule radius ${radius} ${cornerShape}`,
+                    !library &&
+                      !inset &&
+                      !circle &&
+                      `no known shape, radius ${radius} ${cornerShape}`,
                     (share < least || share > most) && `glyph ${Math.round(share * 100)}%`
                   ]
             ).filter(Boolean);

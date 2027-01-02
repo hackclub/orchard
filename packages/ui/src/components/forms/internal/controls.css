@@ -54,8 +54,8 @@
 .ui-textbox {
   --ctl-radius: var(--radius-field);
   border: none;
-  border-radius: var(--ctl-r);
-  corner-shape: var(--corner-capsule);
+  border-radius: calc(var(--ctl-r) * var(--ctl-corner-scale, var(--corner-scale)));
+  corner-shape: var(--ctl-corner, var(--corner));
   background-color: var(--control-fill);
   box-shadow:
     inset 0 0 0 1px var(--ctl-edge),
@@ -112,8 +112,7 @@
 
 .ui-textbox:disabled,
 .ui-textbox[data-disabled] {
-  background-color: var(--neutral-2);
-  color: var(--text-faint);
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
@@ -195,4 +194,18 @@
 
 .ui-field:has([data-text-edge$='-lead']) > .ui-field-hint--text {
   --field-edge: calc(var(--space-1) * 8.5);
+}
+
+html.contrast-high .ui-textbox:is(:disabled, [data-disabled]) {
+  background-color: var(--neutral-2);
+  color: var(--text-faint);
+  opacity: 1;
+}
+
+@media (prefers-contrast: more) {
+  html:root .ui-textbox:is(:disabled, [data-disabled]) {
+    background-color: var(--neutral-2);
+    color: var(--text-faint);
+    opacity: 1;
+  }
 }

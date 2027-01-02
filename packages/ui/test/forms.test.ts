@@ -564,9 +564,6 @@ describe("main's look", () => {
   it('a keycap inside a button or a field is a flat tint with no edge', () => {
     const css = source('Kbd.svelte');
     expect(rule(css, '.kbd')).toContain('box-shadow: var(--shadow-raised);');
-    expect(rule(css, ':global(.ui-control:disabled) .kbd')).toContain(
-      'background: color-mix(in oklab, currentColor 6%, transparent);'
-    );
     for (const around of ['.ui-control', '.ui-textbox']) {
       const flat = rule(css, `:global(${around}) .kbd`);
       expect(flat).toContain('box-shadow: none;');
@@ -580,11 +577,82 @@ describe("main's look", () => {
     expect(rule(source('SegmentedControl.svelte'), '.seg')).not.toContain('--depth-recessed');
     for (const file of ['Checkbox.svelte', 'Radio.svelte']) {
       const css = source(file).replace(/\s+/g, ' ');
-      expect(css, file).toContain(
-        'var(--ring-open), inset 0 1px 0 color-mix(in oklab, var(--accent-contrast) 18%, transparent);'
+      const on = css.slice(
+        css.indexOf(file === 'Radio.svelte' ? '.opt--on .dot {' : '.native--mixed {')
       );
+      const mark = on.slice(0, on.indexOf('}'));
+      expect(mark, file).toContain('background: var(--accent);');
+      expect(mark, file).toContain(
+        'box-shadow: inset 0 0 0 0.5px color-mix(in oklab, var(--accent-10) 30%, transparent), inset 0 1px 0 color-mix(in oklab, var(--accent-contrast) 18%, transparent), 0 1px 2px color-mix(in oklab, var(--accent-10) 24%, transparent);'
+      );
+      expect(mark, file).not.toContain('--ring-open');
     }
     expect(rule(source('Checkbox.svelte'), '.native')).toContain('width: var(--space-4);');
+  });
+
+  it("disabled and loading controls dim the way main's did", () => {
+    const flat = (file: string) => source(file).replace(/\s+/g, ' ');
+    const button = source('Button.svelte');
+    expect(rule(button, '.button:disabled')).toContain('opacity: 0.4;');
+    expect(rule(button, '.button--loading:disabled')).toContain('opacity: 0.75;');
+    expect(flat('internal/controls.css')).toContain(
+      '.ui-textbox:disabled, .ui-textbox[data-disabled] { opacity: 0.5;'
+    );
+    expect(rule(source('SelectTrigger.svelte'), '.trigger:disabled')).toContain('opacity: 0.5;');
+    expect(rule(source('internal/NativeSelect.svelte'), '.select:disabled')).toContain(
+      'opacity: 0.5;'
+    );
+    const seg = source('SegmentedControl.svelte');
+    expect(rule(seg, '.seg--disabled')).toContain('opacity: 0.5;');
+    expect(flat('SegmentedControl.svelte')).toContain(
+      ".seg:not(.seg--disabled) .opt:disabled, .opt[aria-disabled='true'] { opacity: 0.4; }"
+    );
+    expect(rule(source('ToggleRow.svelte'), '.row--disabled')).toContain(
+      'opacity: var(--opacity-disabled);'
+    );
+    for (const file of [
+      'Button.svelte',
+      'internal/controls.css',
+      'SelectTrigger.svelte',
+      'internal/NativeSelect.svelte',
+      'SegmentedControl.svelte',
+      'ToggleRow.svelte'
+    ]) {
+      const all = flat(file);
+      const strong = all.indexOf('html.contrast-high');
+      expect(strong, file).toBeGreaterThan(0);
+      expect(all.slice(strong), file).toContain('var(--text-faint)');
+      const css = all.slice(0, strong);
+      for (const rest of css.split('disabled').slice(1)) {
+        const block = rest.slice(0, rest.indexOf('}'));
+        expect(block, file).not.toContain('var(--neutral-2)');
+        expect(block, file).not.toContain('var(--text-faint)');
+      }
+    }
+  });
+
+  it("the selected segment has main's weight and thumb, icons too", () => {
+    const css = source('SegmentedControl.svelte');
+    expect(rule(css, '.opt')).toContain('font-weight: var(--weight-medium);');
+    expect(css).not.toContain('--weight-semibold');
+    expect(css).not.toContain('--neutral-solid');
+    expect(css).not.toContain('--on-solid');
+    expect(rule(css, '.thumb')).toContain('background: var(--bg-raised);');
+  });
+
+  it('fields and full-width selects are squircles, and only pills stay round', () => {
+    const flat = (file: string) => source(file).replace(/\s+/g, ' ');
+    expect(flat('internal/controls.css')).toContain(
+      'border-radius: calc(var(--ctl-r) * var(--ctl-corner-scale, var(--corner-scale))); corner-shape: var(--ctl-corner, var(--corner));'
+    );
+    const squircle =
+      'border-radius: calc(var(--radius-field) * var(--corner-scale)); corner-shape: var(--corner);';
+    expect(rule(source('Textarea.svelte'), '.area')).toContain(squircle);
+    expect(rule(source('SelectTrigger.svelte'), '.wrap--block > .trigger')).toContain(squircle);
+    expect(rule(source('internal/NativeSelect.svelte'), '.select')).toContain(squircle);
+    expect(rule(source('SelectTrigger.svelte'), '.trigger')).toContain(
+      'corner-shape: var(--corner-capsule);'
+    );
   });
 });
 

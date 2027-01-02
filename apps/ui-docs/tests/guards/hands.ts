@@ -574,8 +574,12 @@ const ringStep = (page: Stage, index: number, step: Step) =>
         (window.hands.still ?? []).some(
           (one) => one.kind === edge.kind && one.width === edge.width && near(one.color, edge.color)
         );
-      const withFocus = (a: Edge, b: Edge) =>
-        !((ringed(a) && resting(b)) || (ringed(b) && resting(a)));
+      const control = (outer?: Element) =>
+        !!outer?.matches(
+          'input, textarea, select, button, a[href], label, [role], .ui-textbox, .ui-control, .trigger'
+        );
+      const withFocus = (a: Edge, b: Edge, outer?: Element) =>
+        control(outer) || !((ringed(a) && resting(b)) || (ringed(b) && resting(a)));
       const found: Finding[] = doubled(new Set([el, ...around]), undefined, withFocus).map(
         (one) => ({
           ...one,

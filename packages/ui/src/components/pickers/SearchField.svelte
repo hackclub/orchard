@@ -78,6 +78,8 @@
 <style>
   .search {
     --ctl-radius: var(--radius-pill);
+    --ctl-corner: var(--corner-capsule);
+    --ctl-corner-scale: 1;
     position: relative;
     display: flex;
     align-items: center;

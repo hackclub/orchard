@@ -27,14 +27,20 @@ const walk = (coarse: boolean) => {
 		const short = Math.min(width, height);
 		if (!el.querySelector('svg') || !short || Math.max(width, height) > 60) return [];
 		if (el.innerText.trim() || el.querySelector('img, .photo') || !el.checkVisibility()) return [];
-		const { borderTopLeftRadius } = getComputedStyle(el);
+		const { borderTopLeftRadius, cornerShape } = getComputedStyle(el) as CSSStyleDeclaration & {
+			cornerShape?: string;
+		};
 		const corner = parseFloat(borderTopLeftRadius);
 		const radius = borderTopLeftRadius.endsWith('%') ? (corner / 100) * short : corner;
 		const scale = parseFloat(getComputedStyle(el).getPropertyValue('--corner-scale')) || 1;
-		const library = el.classList.contains('button--icon') && !el.closest('.ui-control-group');
+		const grouped = !!el.closest('.ui-control-group');
+		const library = el.classList.contains('button--icon') && !grouped;
 		const capsule = el.classList.contains('button--capsule');
 		const main = ['copy', 'tool'].includes(el.classList[0]);
 		const square = { 28: 8, 32: 10, 40: 12 }[height];
+		const round = !cornerShape || /^(round|superellipse\(1\))$/.test(cornerShape);
+		const circle = round && radius >= short / 2 - 0.5;
+		const squircle = !round && Math.abs(radius / scale - (square ?? 0)) <= 0.1;
 		const row = el.classList.contains('fold') && el.closest('nav')?.querySelector('.item');
 		const wrong = (
 			row
@@ -44,12 +50,15 @@ const walk = (coarse: boolean) => {
 					]
 				: [
 						el.role !== 'radio' && Math.abs(width - height) > 1 && `${width} by ${height}`,
-						library &&
-							!capsule &&
-							Math.abs(radius / scale - (square ?? 0)) > 0.1 &&
-							`radius ${radius}`,
-						library && capsule && radius < short / 2 - 0.5 && `capsule radius ${radius}`,
-						main && radius >= short / 2 - 0.5 && `a circle where main has a rounded square`
+						library && !capsule && !squircle && `radius ${radius} ${cornerShape}`,
+						library && capsule && !circle && `capsule radius ${radius} ${cornerShape}`,
+						grouped && !circle && `grouped radius ${radius} ${cornerShape}`,
+						!library &&
+							!grouped &&
+							!main &&
+							!circle &&
+							`no known shape, radius ${radius} ${cornerShape}`,
+						main && circle && `a circle where main has a rounded square`
 					]
 		).filter(Boolean);
 		if (coarse && el.classList.contains('fold')) {
