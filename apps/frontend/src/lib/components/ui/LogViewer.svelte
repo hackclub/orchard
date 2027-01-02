@@ -1301,7 +1301,7 @@
 		flex-shrink: 0;
 		place-items: center;
 		width: 1rem;
-		color: var(--accent);
+		color: var(--tinted-text);
 	}
 	.lv-preset-text {
 		overflow: hidden;
