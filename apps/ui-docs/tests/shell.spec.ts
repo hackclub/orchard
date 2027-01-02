@@ -697,6 +697,24 @@ test('the top bar names the organization in the middle once scrolled', async ({
   ).toEqual({ 'font-size': '15px', 'line-height': '20px', 'font-weight': '650' });
 });
 
+test('a top bar too narrow for the trail shows only where you are', async ({ warmPage: page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await open(page, 'top-bar');
+  const trail = page.getByRole('navigation', { name: 'Top bar example' });
+  const place = page.locator('.topbar-place').filter({ has: trail });
+  expect((await place.boundingBox())!.width).toBeLessThan(112);
+  await expect(trail.locator('.crumb--link')).toBeHidden();
+  await expect(trail.locator('.sep')).toBeHidden();
+  const head = trail.locator('.crumb--current .head');
+  await expect(head).toHaveText('storefront');
+  expect(await head.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  await page.setViewportSize({ width: 390, height: 800 });
+  await expect(trail.locator('.crumb--link')).toBeVisible();
+  expect(
+    await trail.locator('.crumb--link .text').evaluate((el) => el.clientWidth)
+  ).toBeGreaterThanOrEqual(20);
+});
+
 test('breadcrumbs keep 6px of room and a 14px arrow', async ({ warmPage: page }) => {
   await open(page, 'breadcrumbs');
   const trail = page.getByRole('navigation', { name: 'Breadcrumb' }).first();
@@ -822,6 +840,22 @@ test('a resource header without an icon insets its name 24px and its facts 12px'
   expect(
     await lookHeader(header.locator('.rh-facts'), 'padding-top', 'font-size', 'line-height')
   ).toEqual(['12px', '13px', '18px']);
+});
+
+test('a resource header with buttons and no icon says its uneven inset is meant', async ({
+  warmPage: page
+}) => {
+  await gotoDocs(page, '/components/shell/resource-header');
+  const header = specimenHeader(page, 'No icon, with buttons').locator('.rh');
+  await expect(header).toHaveAttribute('data-asymmetric', '');
+  const box = (await header.boundingBox())!;
+  const actions = (await header.locator('.rh-actions').boundingBox())!;
+  const facts = (await header.locator('.rh-facts').boundingBox())!;
+  expect(actions.y - box.y).toBeCloseTo(12, 0);
+  expect(box.x + box.width - (actions.x + actions.width)).toBeCloseTo(12, 0);
+  expect(box.y + box.height - (facts.y + facts.height)).toBeCloseTo(20, 0);
+  for (const label of ['Everything', 'No icon'])
+    await expect(specimenHeader(page, label).locator('.rh')).not.toHaveAttribute('data-asymmetric');
 });
 
 test('a resource header sets its name in the first title size, semibold', async ({
@@ -1009,6 +1043,8 @@ test('project spotlight buttons are the size they are on main', async ({ warmPag
   const placed = await boxProject(tools.locator('.tools'));
   expect(placed.y - outer.y).toBe(24);
   expect(outer.x + outer.width - (placed.x + placed.width)).toBe(24);
+  await expect(tools.getByRole('region')).toHaveAttribute('data-asymmetric', '');
+  await expect(shelf).not.toHaveAttribute('data-asymmetric');
 });
 
 test('a banner with several projects stays 9rem tall with its buttons in the middle', async ({
@@ -1025,6 +1061,10 @@ test('a banner with several projects stays 9rem tall with its buttons in the mid
   expect(lead.y + lead.height / 2 - outer.y).toBeCloseTo(72, 0);
   expect(outer.x + outer.width - (dots.x + dots.width)).toBe(24);
   expect(outer.y + outer.height - (dots.y + dots.height / 2)).toBeCloseTo(18, 0);
+  await expect(shelf).toHaveAttribute('data-asymmetric', '');
+  await expect(specimenProject(page, 'Banner').getByRole('region')).not.toHaveAttribute(
+    'data-asymmetric'
+  );
 });
 
 test('shelf spaces its cards and sizes its icons as on main', async ({ warmPage: page }) => {
@@ -1108,7 +1148,7 @@ test('the setup card has its paper depth and padding', async ({ warmPage: page }
     'padding-bottom',
     'box-shadow'
   );
-  expect([top, side, bottom]).toEqual(['40px', '36px', '32px']);
+  expect([top, side, bottom]).toEqual(['40px', '36px', '36px']);
   expect(shadow).toBe(
     'rgba(255, 255, 255, 0.9) 0px 1px 0px 0px inset, rgba(84, 30, 38, 0.26) 0px 24px 56px -30px'
   );
@@ -1171,6 +1211,18 @@ test('the setup checklist marks each line with a status dot', async ({ warmPage:
   expect(done).toEqual(todo);
 });
 
+test('the setup checklist seats its rows evenly in the card', async ({ warmPage: page }) => {
+  await openSetup(page, 'setup-checklist');
+  const card = page.locator('main section.section:has([role="list"] a.hit)').first();
+  const gaps = await card.evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    const hit = [...el.querySelectorAll('.row a.hit')].at(-1)!.getBoundingClientRect();
+    return [hit.left - box.left, box.right - hit.right, box.bottom - hit.bottom];
+  });
+  expect(Math.max(...gaps) - Math.min(...gaps)).toBeLessThanOrEqual(2);
+  expect(Math.min(...gaps)).toBeGreaterThanOrEqual(4);
+});
+
 const lookAuth = (el: Locator, names: string[]) =>
   el.evaluate((node, wanted) => {
     const style = getComputedStyle(node);
@@ -1211,7 +1263,7 @@ test(
           width: '376px',
           padding: '28px',
           'background-color': await tokenAuth(sheet, 'background-color', 'var(--bg-surface)'),
-          'box-shadow': await tokenAuth(sheet, 'box-shadow', 'var(--shadow-floating)')
+          'box-shadow': await tokenAuth(sheet, 'box-shadow', 'var(--shadow-glass)')
         }
       );
       expect(

@@ -39,21 +39,23 @@
 
 {#snippet card(items: readonly SetupChecklistItem[], title: string, description?: string)}
   <Card size="md" {title} {description}>
-    <List inset={false}>
-      {#each items as item (item.id)}
-        {@const meta = metaOf(item)}
-        <ListRow
-          flush
-          title={item.title}
-          subtitle={item.detail}
-          href={item.done ? undefined : item.href}
-        >
-          {#snippet leading()}
-            <StatusDot {meta} label={meta.label} />
-          {/snippet}
-        </ListRow>
-      {/each}
-    </List>
+    <div class="tasks">
+      <List inset={false}>
+        {#each items as item (item.id)}
+          {@const meta = metaOf(item)}
+          <ListRow
+            flush
+            title={item.title}
+            subtitle={item.detail}
+            href={item.done ? undefined : item.href}
+          >
+            {#snippet leading()}
+              <StatusDot {meta} label={meta.label} />
+            {/snippet}
+          </ListRow>
+        {/each}
+      </List>
+    </div>
   </Card>
 {/snippet}
 
@@ -64,3 +66,9 @@
     {@render card(items, title, left === 0 ? undefined : description)}
   {/if}
 </Swap>
+
+<style>
+  .tasks {
+    margin-bottom: calc(var(--space-2) * -1);
+  }
+</style>

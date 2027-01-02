@@ -95,14 +95,14 @@
 >
   <StateGrid columns={1}>
     <State label="With a sidebar" align="fill">
-      <Stage
+      <Stage ring={false}
         ><AppFrame {collapsed} {path}
           >{#snippet sidebar()}{@render nav('Frame example')}{/snippet}{@render body()}</AppFrame
         ></Stage
       >
     </State>
     <State label="Collapsed" align="fill">
-      <Stage
+      <Stage ring={false}
         ><AppFrame collapsed
           >{#snippet sidebar()}<Sidebar
               {org}
@@ -115,7 +115,7 @@
       >
     </State>
     <State label="With a bar at every width" align="fill">
-      <Stage
+      <Stage ring={false}
         ><AppFrame collapsed={barCollapsed} wideBar bind:open={barOpen}
           >{#snippet sidebar()}<Sidebar
               {org}
@@ -141,7 +141,7 @@
       >
     </State>
     <State label="With a backdrop" align="fill">
-      <Stage
+      <Stage ring={false}
         ><AppFrame
           >{#snippet sidebar()}<Sidebar
               {org}

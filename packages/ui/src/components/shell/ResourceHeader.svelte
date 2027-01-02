@@ -13,7 +13,12 @@
   }: ResourceHeaderProps = $props();
 </script>
 
-<section class="rh" data-surface="card" class:rh--lead={!!leading}>
+<section
+  class="rh"
+  data-surface="card"
+  data-asymmetric={actions && !leading ? '' : undefined}
+  class:rh--lead={!!leading}
+>
   {#if leading}<div class="rh-lead" {@attach shared(partKey('icon', title))}>
       {@render leading()}
     </div>{/if}
@@ -114,6 +119,10 @@
   }
   .rh-facts > :global(*) {
     max-width: 100%;
+  }
+  .rh-actions:empty,
+  .rh-facts:empty {
+    display: none;
   }
   @media (max-width: 640px) {
     .rh {

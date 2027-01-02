@@ -66,6 +66,16 @@
           />{/snippet}{#snippet facts()}<span>Postgres 17</span>{/snippet}</ResourceHeader
       >
     </State>
+    <State label="No icon, with buttons" align="fill">
+      <ResourceHeader title="orders-primary"
+        >{#snippet badges()}<StatusBadge
+            meta={resourceStatus('running')}
+          />{/snippet}{#snippet actions()}<Button>Connect</Button><Button variant="primary"
+            >Back up</Button
+          >{/snippet}{#snippet facts()}<span>Postgres 17</span><span>2 replicas</span
+          >{/snippet}</ResourceHeader
+      >
+    </State>
     <State label="Long name" align="fill">
       <ResourceHeader title="customer-invoices-export-with-timezones-production-eu-west-1"
         >{#snippet leading()}<AppIcon

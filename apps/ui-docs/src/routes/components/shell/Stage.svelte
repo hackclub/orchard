@@ -5,12 +5,19 @@
     width = 1200,
     height = 720,
     tall = height,
+    ring = true,
     children
-  }: { width?: number; height?: number; tall?: number; children: Snippet } = $props();
+  }: {
+    width?: number;
+    height?: number;
+    tall?: number;
+    ring?: boolean;
+    children: Snippet;
+  } = $props();
 </script>
 
 <div class="room" style:--w="{width}px" style:--wide-h="{height}px" style:--tall-h="{tall}px">
-  <div class="stage rounded-card shadow-(--elev-1)" data-stage data-allow-clip>
+  <div class={['stage rounded-card', ring && 'shadow-(--elev-1)']} data-stage data-allow-clip>
     <div class="screen bg-app">
       {@render children()}
     </div>
@@ -33,6 +40,7 @@
   }
   .screen {
     --screen-h: var(--stage-h);
+    --screen-radius: calc(var(--radius-card) / var(--zoom));
     position: absolute;
     top: 0;
     left: 0;

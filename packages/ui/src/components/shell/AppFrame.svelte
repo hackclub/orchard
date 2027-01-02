@@ -128,7 +128,10 @@
     --frame-pad: calc(var(--space-2) + var(--space-1) / 2);
     --sidebar-w: 100%;
     --sidebar-rail-w: 100%;
-    --sidebar-radius: calc(var(--radius-lg) * var(--corner-scale));
+    --sidebar-radius: calc(
+      max(0px, var(--screen-radius, calc(var(--radius-lg) + var(--frame-pad))) - var(--frame-pad)) *
+        var(--corner-scale)
+    );
     --bar-menu: none;
     --bar-clear: 0px;
     position: relative;
@@ -190,6 +193,7 @@
     display: none;
   }
   .frame--wide-bar {
+    --sidebar-top: 0px;
     --sidebar-bar: var(--bar-height);
   }
   .frame--wide-bar .top {

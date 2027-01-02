@@ -146,6 +146,7 @@
     align-items: center;
     min-width: 0;
     padding-left: var(--space-2);
+    container-type: inline-size;
   }
   .topbar-actions {
     display: flex;

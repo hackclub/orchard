@@ -65,7 +65,7 @@
   .item {
     display: flex;
     align-items: center;
-    --least: var(--control-sm);
+    --least: calc(var(--control-sm) + (var(--gap-control-sm) - var(--space-1)) * 2);
     flex-shrink: 99999;
     min-width: calc(var(--least) + 14px + var(--space-1));
   }
@@ -75,6 +75,15 @@
   .item--last {
     flex-shrink: 1;
     min-width: 0;
+  }
+  @container (width < 7rem) {
+    .item:not(.item--last),
+    .item--last > .sep {
+      display: none;
+    }
+    .item--last .crumb {
+      margin-left: calc(var(--gap-control-sm) * -1);
+    }
   }
   .sep {
     display: flex;

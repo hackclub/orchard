@@ -8,7 +8,8 @@ Weights are tokens, so a raw 600 or 700 on main is `--weight-semibold` (650) her
 
 ## Frame
 
-- AppFrame: sidebar corner inside the frame (main `--radius-panel` × scale, now `--radius-lg` × scale, equal to the edge), keep 1
+- AppFrame: sidebar corner inside the frame (main `--radius-panel` × scale, now `--radius-lg` × scale, equal to the edge); when the frame sits in a rounded box that sets `--screen-radius`, the corner is that radius minus the frame edge, × scale, keep 1
+- AppFrame in the docs: the state stages on the app-frame page draw no ring of their own, so the sidebar's ring is the only edge there (it ran 6px from the stage's), keep 2
 - AppFrame: `wideBar` mode with an edge-to-edge sidebar and a 3rem bar (none on main), added since R and kept as behaviour
 - AppFrame: under 900px the sidebar opens as a sheet (main hides it), keep 9
 - TopBar: scrolled ground (main 72% `--bg-app` with a 20px blur; now the bar is a chrome material only once scrolled: 78% `--bg-raised`, 24px blur, and solid at once, with no fade, with reduced transparency or more contrast). At rest it is no material and has no ground, as on main, keep 8
@@ -20,6 +21,9 @@ Weights are tokens, so a raw 600 or 700 on main is `--weight-semibold` (650) her
 - Breadcrumbs: the chevron between crumbs is `--text-faint` at full strength (main at 80%), fix: at 80% it is 2.68:1 on the light page, under the 3:1 an icon needs
 - Breadcrumbs: hover ground glides between links (main appears in place), keep 5
 - Breadcrumbs: the last crumb is cut in the middle and earlier ones shrink first (main cuts the end), keep 9
+- Breadcrumbs: an earlier link is at least 32px (main 28px), so 20px of its name shows beside main's 6px padding, keep 9
+- Breadcrumbs: in a container under 7rem only the current crumb shows (main squeezed every crumb), keep 9
+- TopBar: the place slot is a size container so a trail in it can collapse (none on main), keep 9
 - Page: gutter 1.5rem from 768 to 1279px (main 2rem), keep 9
 - Page: title tracking (main -0.013em, now `--track-display` -0.012em), fix: no token carries main's one-off value
 - Page: the head wraps at 640px and under (main stacks it), keep 9
@@ -32,6 +36,8 @@ Weights are tokens, so a raw 600 or 700 on main is `--weight-semibold` (650) her
 - ResourceHeader: a long name is cut in the middle (main cuts the end), keep 9
 - ResourceHeader: actions wrap when they don't fit (main never wraps), keep 9
 - ResourceHeader: without an icon the 24px left and 20px bottom inset sits on the inner block (main on the surface; same positions), fix: the alignment sweep wants even padding on a surface
+- ResourceHeader: with buttons and no icon the surface carries `data-asymmetric` (main's buttons sit 12px from the top and right, concentric with the corner, while the name starts 24px in and the facts end 20px up), fix: the guard reads main's placement as uneven padding unless the surface says it is meant
+- ResourceHeader: an actions or facts block that renders nothing takes no space (main leaves its 12px gap), fix: the guard found 12px of stray space under the name
 - ProductHeader: poster radius (main 22.37%, 28.6px; now `--radius-widget` × `--corner-scale`, 31.6px, and 22px on a phone), keep 1
 - ProductHeader: poster shadow (main a 0.5px `--rule` ring over two drop shadows, now `--shadow-glass` with no ring), keep 2
 - ProductHeader: the poster has a `--bg-raised` ground (main none), fix: without the ring a poster with no picture has no edge in dark, on the page or on a card
@@ -44,7 +50,7 @@ Weights are tokens, so a raw 600 or 700 on main is `--weight-semibold` (650) her
 
 - SetupCard: corner radius (main 24px, now `--radius-card` × `--corner-scale`, about 19px), keep 1
 - SetupCard: no 1px ink ring in the shadow (main `0 0 0 1px rgba(42,35,32,.045)`), keep 2
-- SetupCard: padding (main 38.4/35.2/32px, now 40/36/32px), fix: nearest spacing tokens
+- SetupCard: padding (main 38.4/35.2/32px, now 40/36/36px), fix: nearest spacing tokens, and the padding guard wants the bottom inset within 2px of the sides under a taller top
 - SetupStep: title (main 21px at 600, now `--text-title-2` 20px at 650), fix: no type token at 21px or weight token at 600
 - SetupStep: text (main 13.5px on 20.9px, now 14px on 20px) and status line (main 11.5px, now 12px), fix: nearest type tokens
 - SetupStep: margins (main 8.8, 27.2 and 30.4px; now 8, 28 and 32px), fix: nearest spacing tokens
@@ -52,6 +58,7 @@ Weights are tokens, so a raw 600 or 700 on main is `--weight-semibold` (650) her
 - SetupStep: focus ring (main crimson at 28%, 3px; now ink at 60%), keep 2
 - SetupStep: a long address is cut in the middle with the whole of it in a tooltip (main cuts the end), keep 9
 - SetupChecklist: loading (main one 176px block, now a skeleton shaped like the card), fix: the library's skeletons take the shape of what loads
+- SetupChecklist: the rows sit 8px from the bottom of the card, as from its sides (main 16px under the last row), fix: the padding guard reads a row 8px from the sides and 16px from the bottom as uneven
 - SetupScene: lockup gap (main 11.2px, now 12px), fix: nearest spacing token
 - SetupScene: the wordmark waits for its font before it shows (main swaps it in), fix: the swap moved the lockup after it was drawn
 
@@ -59,7 +66,7 @@ Weights are tokens, so a raw 600 or 700 on main is `--weight-semibold` (650) her
 
 - AuthShell: card corner radius (main `(0.75rem + 1.75rem)` × scale, now `--radius-sheet` × `--corner-scale`, and `--radius-card` on a phone), keep 1
 - AuthShell: large controls in the card take a radius concentric with it, keep 1
-- AuthShell: no hairline around the card (main `0 0 0 0.5px var(--rule-strong)` over `--shadow-floating`, now `--shadow-floating` alone), keep 2
+- AuthShell: depth of the card (main a 0.5px `--rule-strong` hairline over `--shadow-floating`, whose first layer is a 1px ring in the glass edge colour; now `--shadow-glass`, the depth token with no ring), keep 2
 - AuthShell: headline tracking (main -0.014em, now `--track-display`), fix: no token carries main's one-off value
 - AuthShell: the footer link underlines only where a pointer can hover (main on any press), fix: a touch left the underline stuck
 - AuthShell: the card morphs on the library's `bounce` spring (main `morph`), keep 5
@@ -80,6 +87,7 @@ Weights are tokens, so a raw 600 or 700 on main is `--weight-semibold` (650) her
 - ProjectSpotlight: no hairlines on the byline and app icons (main 0.5px), apps divider (main 0.5px, now 1px), keep 2
 - ProjectSpotlight: focus ring (main a 3px shadow, now an outline on keyboard focus), keep 2
 - ProjectSpotlight: narrow layouts by container query (none on main), keep 9
+- ProjectSpotlight: a spotlight with tools and a banner with several projects carry `data-asymmetric` (main's tools sit 24px from the top and right of a 32px inset, and its banner dots sit 14px from the bottom under centred content), fix: the guard reads main's placement as uneven padding unless the surface says it is meant
 - Shelf: pager and See all are library buttons (main its own 28px circles and a pill link), fix: one button component, as the library's rules ask
 - Shelf: the pager takes no room when nothing pages, and a shelf with columns works that out from its layout before any script runs (main adds the pager after measuring, so See all moves), fix: nothing shifts while the page loads. At rest with something to page, the hidden pager keeps its room after See all, as on main
 - Shelf: a pager button that turns off while focused hands focus to the other one (main loses it), fix: keyboard focus is never lost
@@ -121,3 +129,5 @@ Weights are tokens, so a raw 600 or 700 on main is `--weight-semibold` (650) her
 - `apps/frontend/tests/look/spacing.spec.ts`, "the space around the phone top bar lets touches through": it pinned the redesign's floating bar with a gap on three sides. Main's bar runs from edge to edge at the top, so it now expects the slot to be exactly the bar's size and touches just under it to reach the page.
 - `apps/ui-docs/tests/shell.spec.ts`, the breadcrumbs look test: the chevron's opacity is 1, not main's 0.8, which fails the icon contrast check on the light page.
 - `packages/ui/test/shell.test.ts`, the top bar test: it pinned a bar that is always chrome. On main the bar has no ground at rest, so it now expects no material at rest and chrome once scrolled.
+- `apps/ui-docs/tests/shell.spec.ts`, the setup card padding expectation: the bottom is 36px, not 32px, so the sides and bottom agree for the padding guard.
+- `apps/ui-docs/tests/shell.spec.ts`, "the sign in card has the size, padding and depth it has in the app": the depth is `--shadow-glass`, not `--shadow-floating`, whose ring is outside the border token and fails the outline guard.

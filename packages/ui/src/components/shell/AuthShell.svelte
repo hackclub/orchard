@@ -247,7 +247,7 @@
     border-radius: var(--sheet-r);
     corner-shape: var(--corner);
     background: var(--bg-surface);
-    box-shadow: var(--shadow-floating);
+    box-shadow: var(--shadow-glass);
   }
   .sheet--landed {
     --sheet-pad: var(--space-6);

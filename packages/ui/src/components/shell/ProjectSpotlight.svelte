@@ -192,6 +192,7 @@
       class="shelf shelf--{variant} shelf--{size}"
       data-surface="card"
       data-allow-clip
+      data-asymmetric={(variant === 'banner' ? items.length > 1 : tools) ? '' : undefined}
       aria-roledescription="carousel"
       aria-label={label}
       onpointerenter={() => (hovered = true)}

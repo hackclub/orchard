@@ -193,6 +193,7 @@
     .page:not(.page--full) > :is(.stage, .code) {
       margin: 0 var(--page-gutter) var(--page-gutter);
       border-radius: calc(var(--radius-card) * var(--corner-scale));
+      --screen-radius: var(--radius-card);
       corner-shape: var(--corner);
       box-shadow: var(--elev-1);
     }
