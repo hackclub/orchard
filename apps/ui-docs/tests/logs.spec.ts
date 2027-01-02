@@ -630,7 +630,17 @@ test('active filters sit inside the filter field and the bar stays one row', asy
   await log.scrollIntoViewIfNeeded();
   const field = log.locator('.field');
   const chips = field.getByRole('button', { name: /^Remove filter / });
-  await expect(chips).toHaveCount(3);
+  const below = log.locator('.bar > .chips').getByRole('button', { name: /^Remove filter / });
+  await expect(below).toHaveCount(3);
+  await expect(chips).toHaveCount(0);
+  expect(
+    await log
+      .locator('.bar > .chips .chip-label')
+      .evaluateAll((all) => all.every((el) => el.scrollWidth <= el.clientWidth))
+  ).toBe(true);
+  await below.filter({ hasText: ' to ' }).click();
+  await expect(chips).toHaveCount(2);
+  await expect(below).toHaveCount(0);
   const bar = log.locator('.bar');
   const tall = () => bar.evaluate((el) => el.getBoundingClientRect().height);
   expect(await tall()).toBe(48);
@@ -649,10 +659,10 @@ test('active filters sit inside the filter field and the bar stays one row', asy
       );
     });
   });
-  expect(inside).toEqual([true, true, true]);
+  expect(inside).toEqual([true, true]);
   await expect(field.locator('input.query')).toHaveAttribute('placeholder', 'Filter');
   await chips.last().click();
-  await expect(chips).toHaveCount(2);
+  await expect(chips).toHaveCount(1);
   await expect(field.locator('input.query')).toBeFocused();
   expect(await tall()).toBe(48);
 });
@@ -761,4 +771,51 @@ test('only the mark nearest the pointer grows', async ({ page }) => {
   );
   await page.mouse.move(0, 0);
   await expect.poll(grown).toBe(0);
+});
+
+test('filters that do not fit the field whole move to a row below it', async ({ page }) => {
+  await gotoDocs(page, '/components/data/log-viewer');
+  const log = example(page, 'Milliseconds, a caption and exports').locator('.surface');
+  await log.scrollIntoViewIfNeeded();
+  const field = log.locator('.field');
+  await log.getByRole('button', { name: 'Filters' }).click();
+  const panel = page.getByRole('dialog', { name: 'Filters' });
+  await panel.getByLabel('From').fill('2020-01-01T00:00');
+  await panel.getByLabel('To').fill('2040-01-01T00:00');
+  await page.keyboard.press('Escape');
+  const chips = log.getByRole('button', { name: /^Remove filter / });
+  await expect(chips).toHaveCount(1);
+  await expect(field.getByRole('button', { name: /^Remove filter / })).toHaveCount(0);
+  const whole = () =>
+    log
+      .locator('.chips .chip-label')
+      .evaluateAll((all) => all.every((el) => el.scrollWidth <= el.clientWidth));
+  expect(await whole()).toBe(true);
+  const [chip, box] = [(await chips.first().boundingBox())!, (await field.boundingBox())!];
+  expect(chip.y).toBeGreaterThanOrEqual(box.y + box.height);
+});
+
+test('the clear filters row eases in and out of the open panel', async ({ page }) => {
+  await gotoDocs(page, '/components/data/log-viewer');
+  const log = example(page, 'Milliseconds, a caption and exports').locator('.surface');
+  await log.scrollIntoViewIfNeeded();
+  await log.getByRole('button', { name: 'Filters' }).click();
+  const panel = page.getByRole('dialog', { name: 'Filters' });
+  await expect(panel).toBeVisible();
+  const rest = await panel.evaluate((el) => (el as HTMLElement).offsetHeight);
+  await panel.getByRole('button', { name: 'Last hour' }).click();
+  const foot = panel.locator('.foot');
+  const first = await foot.evaluate((el) => ({
+    moving: el.getAnimations().length,
+    tall: (el as HTMLElement).getBoundingClientRect().height
+  }));
+  expect(first.moving).toBeGreaterThan(0);
+  await expect.poll(() => foot.evaluate((el) => el.getAnimations().length)).toBe(0);
+  const full = await foot.evaluate((el) => el.getBoundingClientRect().height);
+  expect(first.tall).toBeLessThan(full);
+  await panel.getByRole('button', { name: 'Any time' }).click();
+  await expect(foot).toHaveCount(0);
+  const after = await panel.evaluate((el) => (el as HTMLElement).offsetHeight);
+  expect(Math.abs(after - rest)).toBeLessThanOrEqual(2);
+  expect(after).toBeLessThan(rest + full);
 });

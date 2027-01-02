@@ -32,12 +32,12 @@ Also kept: content never touching a rounded edge, cited as `keep edge`.
 - `LogToolbar`: below 760px the caption drops under the bar (main: always beside), keep 9
 - `LogToolbar`, `CodeBlock`: a pressed wrap toggle is the library's solid fill (main `--console-quiet` with default text), fix: contrast, main's fill is 1.08:1 against the bar where a selected control needs 3:1
 - `LogField`: focus ring is the soft neutral ring on `:focus-visible` (main: a 1px inset ring on any focus), keep 2
-- `LogFilterChips`: chips sit inside the field as on main, each at most 12rem and never shorter than six characters of its label; they move to a row below the bar when the bar is under 440px wide or the field cannot hold 200px of typing room plus 96px a chip (main: inside at every width), keep 9
-- `LogFilterChips`: a shortened chip label carries `data-allow-clip`, its tooltip and accessible name hold the whole text (main shortens the same way), keep edge
+- `LogFilterChips`: chips sit inside the field as on main, each whole and at most 12rem; a hidden ruler measures their real widths, and they move to a row below the bar when the bar is under 440px wide, when the field cannot hold them beside 240px for the glyph, typing room, count and filter button, or when one label needs more than 12rem (main: inside at every width, shortened), keep 9, a shortened chip cannot be read on touch, where a tap removes it
 - `MetricPanel`: while a panel with a table waits, skeleton rows hold the table's height (main: the card grows when data lands), keep 7
 - `LogFilterChips`: a chip arrives and leaves with motion and hands focus back to the input (main: instant), keep 5
 - `LogFilterMenu`: the trigger with filters on is `--accent-9` (main `--accent`), fix: contrast, main's value is 2.7:1 on the pressed fill where an icon needs 3:1
-- `LogFilterMenu`: the panel is main's 18rem arrangement; its padding is the library popover's `--float-pad` (main 0.75rem) and its rows take the squircle row corner, keep 1
+- `LogFilterMenu`: the panel is main's 18rem arrangement; its padding is the library popover's `--inset-panel` (main 0.75rem) and its rows take the squircle row corner, keep 1
+- `LogFilterMenu`: the Clear filters row eases in and out with `reveal` when the first filter is set or the last cleared (main: instant), keep 5
 - `LogFilterMenu`: a preset row shows a focus ring from the keyboard (main: none), keep 2
 - `LogView`: selection island has `--shadow-raised` only (main adds a 0.5px `--border-strong` inset ring), keep 2
 - `LogView`: the selected-lines bar sits under the end of the selection as on main; it also follows gutter and keyboard selections, pins under the bar or above the paused pill when the selection scrolls away (main: text selections only), fix: props stay, those selections exist in this list and the bar must stay reachable
@@ -47,6 +47,7 @@ Also kept: content never touching a rounded edge, cited as `keep edge`.
 - `LogMarks`: the tick nearest the pointer grows taller as on main, eased (main: instant), keep 5
 - `Console`: its surface, bar and action buttons are the log surface's, so it has no edge ring and the same bar differences as above, keep 2
 - `LogRow`: the line reached with E or a mark click is filled with main's `--red-7` at 16% but has no ring (main adds a 1px inset red ring), keep 2
+- `LogRow`: a selected line shows the selection tint even when it is the line reached with E (main: the red fill wins and the line looks unselected), keep edge
 
 ## Code block, snippet, copy and session tabs
 
@@ -70,6 +71,8 @@ Also kept: content never touching a rounded edge, cited as `keep edge`.
 - `SessionTabs`: focus ring (main 3px `--focus-ring` box-shadow, now 2px outline on `:focus-visible`), keep 2
 - `SessionTabs`: tabs arrive and leave with motion (main: instant), keep 5
 - `SessionTabs`: tooltips instead of `title`, hover only on fine pointers, keep 9, a phone has no hover
+- `SessionTabs`: on a coarse pointer a tab is 44px tall and its close button 44px square, so the row grows (main 28px and 20px at every pointer; a mouse keeps those), keep 9
+- `SessionTabs`: closing a tab that holds focus moves focus to the next tab, else the previous (main: focus is lost with the button), keep 9, keyboard use
 - `CodeBlock`: no edge ring around the block (main `inset 0 0 0 1px var(--console-edge)`; the header's divider line is main's), keep 2
 - `Snippet`: corner is the field's capsule radius (main 0.5rem), keep 1
 - `Snippet`: no edge ring (main `inset 0 0 0 1px var(--console-edge)`), keep 2
@@ -95,7 +98,7 @@ Also kept: content never touching a rounded edge, cited as `keep edge`.
 - `Sparkline`: under 16px tall there is no fill and the knob is 3px; 16 to 23px has a 4px knob (main: one size), keep 4
 - `Sparkline`: default tone is neutral (main: accent), fix: the default is part of the props screens compile against
 - `Sparkline`: the neutral line is `--neutral-8` (main `--neutral-7`), fix: contrast, main's value is 2.5:1 to 2.9:1 where a line needs 3:1
-- `ChartNotice`: the Reconnecting chip is a capsule on the tip's surface (main has no chip), keep 1
+- `ChartNotice`: the Reconnecting chip is a capsule on the tip's surface, centred at the top of the chart so it covers no axis or limit label (main has no chip), keep 1
 - `HeatmapChart`, `ChartBar`, `ChartData`, `ChartNotice`, `ChartReset`: main never had them; they take the chart's axis type, tip surface and icon button, keep 6
 - `ChartData`: main never had it; rows have hairline dividers and a fitted row height (main's series table: 24px rows, no dividers), keep 6, it is the panel's table view and follows the library table
 - `chart-image`: the exported picture keeps its own scale (14px text, 2px lines), keep 6
@@ -106,11 +109,13 @@ Also kept: content never touching a rounded edge, cited as `keep edge`.
 - `MetricPanel`: sits on the library Card where main uses its Widget, so title weight (main 550, now 650), radius (main 20px role, now the card role) and padding (main 16 all round, now head 16/16/0 and body 12/16/16) are Card's, fix: Card belongs to the cards task and the panel follows whatever it draws
 - `MetricPanel`: explore, more and mode buttons and the figure, aggregate and split pickers in the header (main none), keep 6
 - `MetricPanel`: action icon buttons are 28px circles from the library Button (main's Widget header buttons are round too), keep 1
+- `MetricPanel`: the description is main's faint 14px info icon in a 20px round button; hover or keyboard focus shows it as a tooltip, and a tap, click or Enter opens it in a popover that Escape closes, with a 44px target on a coarse pointer (main: a hover-only tooltip), keep 9, a phone has no hover
 - `SeriesTable`: row and hover corner (main 0.375rem × 1.25, now × `--corner-scale` 1.58), keep 1
 - `SeriesTable`: findings are main's Findings column; under 32rem they drop to a sub-line with an icon (main: the column at every width), keep 9
 - `SeriesTable`: eye, pin, sort headers, filter field and share column (main: the filter field only), keep 6
 - `SeriesTable`: the swatch is a 2px filled bar (main: a 2px top border, same picture), keep 2, the outline guard reads a coloured border as a stray outline
 - `SeriesTable`: other rows dim while one is in front (main: only the hovered row is filled), keep 6, linked cursors
+- `SeriesTable`: on a coarse pointer rows and the header are 44px tall and the name, eye and sort buttons 44px targets that do not overlap (main 24px rows at every pointer; a mouse keeps 24px and 20px), keep 9
 - `TopList`: line height (main 19.5px, now `--lh-callout` 18px), fix: main's raw value has no token
 - `TopList`: bar corner (main 0.375rem × 1.25, now × `--corner-scale` 1.58), keep 1
 - `TopList`: other rows dim while one is in front (main none), keep 6, linked cursors
@@ -139,6 +144,7 @@ Also kept: content never touching a rounded edge, cited as `keep edge`.
 - `SeverityMeter`: bar corners are squircle (main 1px round, now 1px squircle), keep 1
 - `SeverityMeter`: lit bars grow in with a stagger (main: no motion), keep 5
 - `SeverityMeter`: `label` defaults to true (main false), fix: the default is part of the props screens compile against
+- `SeverityMeter`: a severity word shortened by a narrow container gets the tooltip the icon-only meter has (main: no label to shorten), keep edge
 - `LatencyBars`: four colour bands with a legend and p50/p95 ticks under the bar (main has no such component; the row follows main's Progress and the figures main's percentile line), keep 3
 - `LatencyBars`: figure weight (main 600, now `--weight-semibold` 650), fix: the type rule test forbids raw weights
 - `LatencyBars`: values stack under their key below a 20rem container, keep 9
@@ -151,7 +157,11 @@ Also kept: content never touching a rounded edge, cited as `keep edge`.
 - `apps/ui-docs/tests/logs.spec.ts`, every log on the overview: row 18px (was 20), bar 48px in flow with 8px padding (was a 52px glass bar over the lines), level word before the time with no fill (was a badge after it).
 - `packages/ui/test/sparkline.test.ts`: line weight 1.75px at every height (was 1 to 2 by height).
 - `apps/ui-docs/tests/jobs.spec.ts` "step output nests its corners in its frame": the expand button sat 12px from the frame on the redesign's 12px toolbar padding. It now expects 10px, which is main's 8px toolbar padding around a 28px button in a 32px row.
-- `apps/ui-docs/tests/content.spec.ts` "a rolling number reads, copies and lines up like plain text": the capacity list's percentage still rolls. Its baseline is compared with the name only where the two share a line, because under 26rem the amount sits below main's bar, and the test now requires at least one such pair on the page.
+- `apps/ui-docs/tests/content.spec.ts` "a rolling number reads, copies and lines up like plain text": the capacity list's percentage still rolls. On that page only, its baseline is compared with the name where the two share a line, because under 26rem the amount sits below main's bar, and the test requires at least one such pair. The metric, progress and live-island pages compare every pair as before.
 - `apps/ui-docs/tests/logs.spec.ts` "the bar draws no edge, with lines below it or not": it expected a hairline under the bar once lines were scrolled. Main's bar has none, so it now expects no edge in both positions.
 - `apps/ui-docs/tests/logs.spec.ts` "a code title starts on the same line as the code": it lined a file-type icon up with the code. Main's title has no icon, so the title text itself is measured and the header must hold no icon outside its buttons.
 - `apps/ui-docs/tests/metrics.spec.ts` series table: the column header is main's `Avg` (was `Average`), and the swatch is a 2px filled bar with no border.
+
+## Design rules rewritten to main's look
+
+`packages/ui/DESIGN.md` stated the redesign's values for these, so each row now says what main and the code do: R-CODE-4 (header is a plain row with a hairline), R-CODE-5 (no file icon), R-CODE-6 (no edge fade, the code scrolls), R-CODE-8 (with no title the copy button shows on hover or focus, always on touch), R-LOG-2 (48px bar, 32px field, 28px buttons), R-LOG-4 (transparent bar, no edge), R-LOG-6 (level is a 3 character word with no fill), R-LOG-8 (the selected lines bar sits under the selection). `packages/ui/AGENTS.md` says code past the edge scrolls with no fade.

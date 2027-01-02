@@ -25,8 +25,6 @@
         clear: { source: null }
       }
     ].filter((chip) => !!chip);
-
-  export const chipCount = (filters: LogFilters) => chipsOf(filters).length;
 </script>
 
 <script lang="ts">
@@ -36,9 +34,26 @@
   import type { LogPanel } from './log-host.svelte';
   import { tip } from '../overlays/tip.svelte';
 
-  let { panel, inside = false }: { panel: LogPanel; inside?: boolean } = $props();
+  let {
+    panel,
+    inside = false,
+    ruler = false,
+    need = $bindable(0)
+  }: { panel: LogPanel; inside?: boolean; ruler?: boolean; need?: number } = $props();
+
+  const CAP = 12;
 
   const chips = $derived(chipsOf(panel.filters));
+  let row = $state<HTMLElement>();
+  let total = $state(0);
+
+  $effect(() => {
+    void chips;
+    if (!ruler || !row) return;
+    const cap = CAP * parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const long = [...row.children].some((chip) => (chip as HTMLElement).offsetWidth > cap);
+    need = long ? Infinity : total;
+  });
 </script>
 
 {#snippet list()}
@@ -46,7 +61,6 @@
     <button
       type="button"
       class="chip"
-      style:--least={Math.min(chip.label.length, 6)}
       aria-label="Remove filter {chip.label}"
       {@attach tip(() => `Remove filter ${chip.label}`)}
       in:arrive
@@ -58,13 +72,23 @@
         panel.field?.focus();
       }}
     >
-      <span class="chip-label" data-allow-clip>{chip.label}</span>
+      <span class="chip-label">{chip.label}</span>
       <Icon icon={X} text="micro" />
     </button>
   {/each}
 {/snippet}
 
-{#if inside}
+{#if ruler}
+  <div class="ruler" aria-hidden="true" data-allow-clip>
+    <div class="ruler-row" bind:this={row} bind:offsetWidth={total}>
+      {#each chips as chip (chip.id)}
+        <span class="ghost"
+          ><span class="ghost-label">{chip.label}</span><Icon icon={X} text="micro" /></span
+        >
+      {/each}
+    </div>
+  </div>
+{:else if inside}
   <div class="chips chips--inside" class:chips--none={!chips.length} {@attach reflow()}>
     {@render list()}
   </div>
@@ -91,9 +115,33 @@
     display: none;
   }
   .chips--inside .chip {
-    flex: 0 1 auto;
-    min-width: calc(var(--least) * 1ch + 1.75rem);
+    flex: 0 0 auto;
     max-width: 12rem;
+  }
+  .ruler {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .ruler-row {
+    display: flex;
+    gap: var(--gap-control-sm);
+    width: max-content;
+  }
+  .ghost {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-1);
+    padding: 0 0.375rem 0 var(--space-2);
+    font-size: var(--text-caption);
+    font-weight: var(--weight-medium);
+  }
+  .ghost-label {
+    white-space: nowrap;
   }
   .chip {
     position: relative;

@@ -1046,9 +1046,9 @@ test('a panel description is an info icon with a tooltip, not a line under the t
 }) => {
   await gotoDocs(page, '/components/metrics/metric-panel');
   const panel = state(page, 'Headline, limit and finding').locator('.panel');
-  await expect(panel.getByText('Limit is 512 MB', { exact: true })).toHaveCount(0);
+  await expect(panel.getByText('Limit is 512 MB', { exact: true })).toBeHidden();
   await expect(panel.locator('.desc')).toHaveCount(0);
-  const info = panel.getByRole('img', { name: 'Limit is 512 MB' });
+  const info = panel.getByRole('button', { name: 'Limit is 512 MB' });
   await expect(info).toBeVisible();
   expect(await look(info, ['width', 'height'])).toEqual({ width: '20px', height: '20px' });
   expect(await info.locator('svg').evaluate((el) => el.getBoundingClientRect().width)).toBe(14);
@@ -1098,4 +1098,137 @@ test('a series table says Now, Avg and Filter series, with findings in a column'
   const filter = state(page, 'More than six').getByPlaceholder('Filter series');
   await expect(filter).toBeVisible();
   await expect(filter).toHaveAttribute('placeholder', 'Filter series');
+});
+
+test('a panel description opens from the keyboard and closes on Escape', async ({ page }) => {
+  await gotoDocs(page, '/components/metrics/metric-panel');
+  const panel = state(page, 'Headline, limit and finding').locator('.panel');
+  const info = panel.getByRole('button', { name: 'Limit is 512 MB' });
+  await info.scrollIntoViewIfNeeded();
+  await page.keyboard.press('Tab');
+  await info.focus();
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  await expect(info).toBeFocused();
+  await expect(page.getByRole('tooltip').filter({ hasText: 'Limit is 512 MB' })).toBeVisible();
+  await page.keyboard.press('Enter');
+  const about = page.getByRole('dialog', { name: 'About Memory' });
+  await expect(about).toBeVisible();
+  await expect(about).toHaveText('Limit is 512 MB');
+  await expect(info).toHaveAttribute('aria-expanded', 'true');
+  await page.keyboard.press('Escape');
+  await expect(about).toBeHidden();
+  await expect(info).toBeFocused();
+});
+
+test('on touch a panel description opens on tap and series controls are 44px', async ({
+  browser,
+  baseURL
+}) => {
+  const context = await browser.newContext({
+    baseURL,
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true
+  });
+  const page = await context.newPage();
+  await gotoDocs(page, '/components/metrics/metric-panel');
+  const panel = state(page, 'Headline, limit and finding').locator('.panel');
+  const info = panel.getByRole('button', { name: 'Limit is 512 MB' });
+  await info.scrollIntoViewIfNeeded();
+  const hit = (await info.boundingBox())!;
+  expect(hit.width).toBeGreaterThanOrEqual(44);
+  expect(hit.height).toBeGreaterThanOrEqual(44);
+  const beside = await panel.evaluate((el) => {
+    const own = el.querySelector('.info')!.getBoundingClientRect();
+    return [...el.querySelectorAll('header button, header [role="radio"]')]
+      .filter((other) => !other.classList.contains('info'))
+      .map((other) => other.getBoundingClientRect())
+      .filter((box) => box.width > 0)
+      .some(
+        (box) =>
+          box.left < own.right - 0.5 &&
+          box.right > own.left + 0.5 &&
+          box.top < own.bottom - 0.5 &&
+          box.bottom > own.top + 0.5
+      );
+  });
+  expect(beside).toBe(false);
+  await info.tap();
+  const about = page.getByRole('dialog', { name: 'About Memory' });
+  await expect(about).toBeVisible();
+  await expect(about).toHaveText('Limit is 512 MB');
+  await page.keyboard.press('Escape');
+  await expect(about).toBeHidden();
+
+  await gotoDocs(page, '/components/metrics/series-table');
+  const table = state(page, 'Sortable').locator('table').first();
+  await table.scrollIntoViewIfNeeded();
+  const boxes = await table.evaluate((el) =>
+    [...el.querySelectorAll('tr')].map((row) =>
+      [...row.querySelectorAll('button')]
+        .map((part) => part.getBoundingClientRect())
+        .filter((box) => box.width > 0)
+        .map((box) => ({ left: box.left, right: box.right, wide: box.width, tall: box.height }))
+    )
+  );
+  expect(boxes.flat().length).toBeGreaterThan(6);
+  for (const row of boxes)
+    for (const [i, box] of row.entries()) {
+      expect(box.tall).toBeGreaterThanOrEqual(44);
+      expect(box.wide).toBeGreaterThanOrEqual(44);
+      if (i) expect(box.left).toBeGreaterThanOrEqual(row[i - 1].right - 0.5);
+    }
+  await context.close();
+  const fine = await browser.newContext({ baseURL, viewport: { width: 1440, height: 900 } });
+  const desk = await fine.newPage();
+  await gotoDocs(desk, '/components/metrics/series-table');
+  const small = await state(desk, 'Sortable')
+    .locator('table')
+    .first()
+    .evaluate((el) => ({
+      who: el.querySelector<HTMLElement>('.who')!.offsetHeight,
+      eye: el.querySelector<HTMLElement>('.eye')!.offsetHeight,
+      sort: el.querySelector<HTMLElement>('.sort')!.offsetHeight
+    }));
+  expect(small).toEqual({ who: 24, eye: 24, sort: 20 });
+  await fine.close();
+});
+
+test('the reconnecting chip covers no axis or limit label', bothWidths, async ({ page }) => {
+  for (const path of ['/components/metrics/time-chart', '/components/metrics/metric-group']) {
+    await gotoDocs(page, path);
+    const chip = state(page, 'Reconnecting')
+      .getByRole('status')
+      .filter({ hasText: 'Reconnecting' });
+    await chip.first().scrollIntoViewIfNeeded();
+    await expect(chip.first()).toBeVisible();
+    const covered = await state(page, 'Reconnecting').evaluate((figure) => {
+      const chips = [...figure.querySelectorAll('[role="status"]')].filter((el) =>
+        el.textContent!.includes('Reconnecting')
+      );
+      const words = [...figure.querySelectorAll('*')].filter(
+        (el) =>
+          !chips.some((chip) => chip.contains(el)) &&
+          !el.closest('figcaption') &&
+          [...el.childNodes].some((node) => node.nodeType === 3 && node.textContent!.trim())
+      );
+      return chips.flatMap((chip) => {
+        const own = chip.getBoundingClientRect();
+        return words
+          .filter((el) => {
+            const at = el.getBoundingClientRect();
+            return (
+              at.width > 0 &&
+              at.left < own.right &&
+              at.right > own.left &&
+              at.top < own.bottom &&
+              at.bottom > own.top
+            );
+          })
+          .map((el) => el.textContent!.trim());
+      });
+    });
+    expect(covered, path).toEqual([]);
+  }
 });
