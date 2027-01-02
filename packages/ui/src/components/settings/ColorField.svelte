@@ -98,9 +98,8 @@
     position: relative;
     display: flex;
     align-items: center;
-    gap: var(--gap-row);
-    min-height: var(--row-list-lg);
-    padding: var(--space-2) var(--space-2);
+    gap: var(--space-3);
+    padding: var(--control-pad-sm) var(--space-3);
     border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
     transition: background-color var(--fade-color) var(--curve-out);
@@ -112,8 +111,8 @@
   }
   .swatch {
     position: relative;
-    width: var(--control-lg);
-    height: var(--control-lg);
+    width: calc(var(--space-8) + var(--space-1));
+    height: calc(var(--space-8) + var(--space-1));
     flex-shrink: 0;
     --motion-also: background-color var(--fade-color) var(--curve-out);
     border-radius: calc(
@@ -133,9 +132,10 @@
     flex-direction: column;
   }
   .label {
-    font-size: var(--text-body);
-    line-height: var(--lh-body);
-    font-weight: var(--weight-medium);
+    font-size: var(--text-callout);
+    line-height: var(--lh-callout);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--track-body);
     color: var(--text-default);
   }
   .desc {
@@ -146,13 +146,12 @@
   .value {
     display: flex;
     align-items: center;
-    gap: var(--gap-hint);
+    gap: calc(var(--space-1) / 2);
     flex-shrink: 0;
   }
   .hex {
     width: 5.5rem;
-    height: var(--control-sm);
-    padding: 0 var(--control-pad-sm);
+    padding: var(--space-1) var(--space-2);
     border-radius: var(--radius-control-sm);
     corner-shape: var(--corner-capsule);
     border: 1px solid transparent;

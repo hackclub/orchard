@@ -33,11 +33,11 @@
   }
   @container settings (width >= 44rem) {
     .columns {
-      grid-template-columns: 13rem minmax(0, 48rem);
-      gap: var(--gap-group);
+      grid-template-columns: 12rem minmax(0, 48rem);
+      gap: var(--space-6);
     }
     .columns--wide {
-      grid-template-columns: 13rem minmax(0, 1fr);
+      grid-template-columns: 12rem minmax(0, 1fr);
     }
     .aside {
       align-self: stretch;

@@ -89,15 +89,16 @@
 <style>
   .secret {
     position: relative;
-    --secret-pad: var(--space-2);
+    --secret-pad: calc(var(--space-3) / 2);
     display: flex;
     align-items: flex-start;
     gap: var(--gap-control);
     min-width: 0;
-    padding: var(--secret-pad) var(--control-pad-lg);
+    padding: var(--secret-pad) var(--secret-pad) var(--secret-pad) var(--space-3);
     border-radius: var(--radius-field);
     corner-shape: var(--corner-capsule);
-    background: var(--bg-sunken);
+    background: var(--console-bg);
+    box-shadow: inset 0 0 0 1px var(--control-edge);
   }
   .value {
     flex: 1 1 auto;
@@ -105,7 +106,7 @@
     padding-block: var(--space-1);
     font-family: var(--font-mono);
     font-size: var(--text-footnote);
-    line-height: var(--lh-callout);
+    line-height: var(--lh-body);
     color: var(--console-text);
     overflow-wrap: anywhere;
     white-space: pre-wrap;
@@ -114,7 +115,7 @@
   .tools {
     display: flex;
     flex-shrink: 0;
-    gap: var(--space-1);
+    gap: calc(var(--space-1) / 2);
   }
   .secret:has(:focus-visible) {
     z-index: 1;

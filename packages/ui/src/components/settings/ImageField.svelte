@@ -97,9 +97,8 @@
 
 <style>
   .off {
-    font-size: var(--text-footnote);
-    line-height: var(--lh-footnote);
-    color: var(--text-muted);
+    font-size: var(--text-caption);
+    color: var(--text-faint);
   }
   .field {
     position: relative;
@@ -113,7 +112,7 @@
     display: grid;
     flex-shrink: 0;
     place-items: center;
-    height: 2.5rem;
+    height: calc(var(--space-10) + var(--space-1));
     overflow: hidden;
     border-radius: var(--radius-field);
     corner-shape: var(--corner-capsule);
@@ -121,10 +120,10 @@
     color: var(--text-faint);
   }
   .well--square {
-    width: 2.5rem;
+    width: calc(var(--space-10) + var(--space-1));
   }
   .well--wide {
-    width: 5rem;
+    width: calc(var(--space-10) * 2 + var(--space-2));
   }
   .image {
     position: absolute;

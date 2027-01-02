@@ -69,11 +69,12 @@
     grid-template-areas:
       'dot label dur'
       '. detail detail';
-    column-gap: var(--rail-gap, var(--gap-row));
+    column-gap: var(--rail-gap, calc(var(--space-5) / 2));
+    row-gap: calc(var(--space-1) / 2);
     align-items: center;
     align-content: center;
     position: relative;
-    min-height: var(--row-list);
+    min-height: var(--row-table);
     padding: var(--space-2) 0;
   }
   .trail {
@@ -138,8 +139,8 @@
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
-    font-size: var(--text-body);
-    line-height: var(--lh-body);
+    font-size: var(--text-callout);
+    line-height: var(--lh-callout);
     color: var(--text-default);
     transition:
       color var(--fade-color) var(--curve-out),
@@ -156,7 +157,7 @@
   .dur {
     grid-area: dur;
     font-size: var(--text-footnote);
-    line-height: var(--lh-body);
+    line-height: var(--lh-callout);
     color: var(--text-muted);
     font-variant-numeric: tabular-nums;
     --rond: var(--rond-data);

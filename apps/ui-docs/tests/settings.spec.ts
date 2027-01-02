@@ -497,12 +497,14 @@ test('Rows in a settings card share columns and nest their corners', async ({ pa
   const switches = await Promise.all([0, 1].map((i) => box(list.getByRole('switch').nth(i))));
   expect(switches[0].right).toBeCloseTo(switches[1].right, 0);
   const card = list.locator('xpath=ancestor::section[1]');
-  const [outer, inner] = await Promise.all([box(card), box(rows.first())]);
-  const inset = Math.round(inner.left - outer.left);
-  expect(inset).toBeGreaterThan(0);
-  const corner = await radius(rows.first());
-  expect(corner).toBe(6);
-  expect(Math.abs((await radius(card)) - inset - corner)).toBeLessThanOrEqual(2);
+  const [outer, inner, around] = await Promise.all([box(card), box(rows.first()), box(list)]);
+  expect(Math.round(inner.left - outer.left)).toBeGreaterThan(0);
+  expect(inner.left).toBeCloseTo(around.left, 0);
+  expect(inner.left).toBeCloseTo(words[0].left, 0);
+  await expect(rows.first()).toHaveCSS('padding-left', '0px');
+  await expect(rows.first()).toHaveCSS('padding-right', '0px');
+  expect(await radius(rows.first())).toBe(0);
+  await expect(list.locator('[data-group-plate]')).toHaveCount(0);
 });
 
 test('Settings rail highlight glides to the section and can turn back', async ({ page }) => {
@@ -846,14 +848,14 @@ test('Lines in a settings card start with the text and stay on hover', async ({ 
   const row = list.locator(':scope > :not([data-group-plate])').nth(1);
   const line = () =>
     row.evaluate((el) => {
-      const style = getComputedStyle(el, '::after');
+      const style = getComputedStyle(el);
       const { left, right } = el.getBoundingClientRect();
       return {
-        left: left + parseFloat(style.left),
-        right: right - parseFloat(style.right),
-        height: style.height,
-        radius: style.borderTopLeftRadius,
-        opacity: style.opacity
+        left,
+        right,
+        shadow: style.boxShadow.replace(/^.*\)\s*/, ''),
+        fill: style.backgroundColor,
+        after: getComputedStyle(el, '::after').content
       };
     });
   const drawn = await line();
@@ -861,7 +863,12 @@ test('Lines in a settings card start with the text and stay on hover', async ({ 
   const words = await box(row.getByText('Comment with the address').first());
   expect(drawn.left).toBeCloseTo(words.left, 0);
   expect(card.right - drawn.right).toBeCloseTo(drawn.left - card.left, 0);
-  expect(drawn).toMatchObject({ height: '1px', radius: '0px', opacity: '1' });
+  expect(drawn).toMatchObject({
+    shadow: '0px 1px 0px 0px inset',
+    fill: 'rgba(0, 0, 0, 0)',
+    after: 'none'
+  });
+  await expect(list.locator(':scope > *').first()).toHaveCSS('box-shadow', 'none');
   await row.hover();
   await page.waitForTimeout(300);
   expect(await line()).toEqual(drawn);
@@ -903,4 +910,251 @@ test('A long save error wraps clear of the buttons on a phone', async ({ page })
   expect(text.right).toBeLessThanOrEqual(save.right + 1);
   expect(text.bottom).toBeLessThanOrEqual(discard.top);
   expect(discard.top).toBeCloseTo(save.top, 0);
+});
+
+const look = (target: Locator, props: string[]) =>
+  target.first().evaluate((el, names) => {
+    const style = getComputedStyle(el);
+    return Object.fromEntries(names.map((name) => [name, style.getPropertyValue(name)]));
+  }, props);
+
+const layers = (shadow: string) =>
+  shadow === 'none'
+    ? []
+    : shadow.split(/,(?![^(]*\))/).map((layer) => layer.replace(/^.*\)\s*/, ''));
+
+test('Setting rows keep the sizes and type of main', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page, 'setting-row');
+  const row = state(page, 'With hint').locator('.setting');
+  expect(await look(row, ['column-gap', 'padding-left', 'padding-right'])).toEqual({
+    'column-gap': '16px',
+    'padding-left': '0px',
+    'padding-right': '0px'
+  });
+  expect(await look(row.locator('.info'), ['row-gap'])).toEqual({ 'row-gap': '2px' });
+  expect(await look(row.locator('.label'), ['font-size', 'font-weight', 'line-height'])).toEqual({
+    'font-size': '14px',
+    'font-weight': '550',
+    'line-height': '20px'
+  });
+  expect(await look(row.locator('.hint'), ['font-size', 'font-weight', 'line-height'])).toEqual({
+    'font-size': '13px',
+    'font-weight': '450',
+    'line-height': '18px'
+  });
+  expect(await look(row.locator('.control'), ['column-gap'])).toEqual({ 'column-gap': '8px' });
+  const stacked = state(page, 'Stacked').locator('.setting');
+  expect(await look(stacked, ['row-gap'])).toEqual({ 'row-gap': '8px' });
+});
+
+test('Settings lists keep the rows and lines of main', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page, 'settings-list');
+  const list = state(page, 'Default').locator('[data-settings-list]');
+  expect(await look(list, ['margin-top', 'margin-bottom', 'margin-left'])).toEqual({
+    'margin-top': '-12px',
+    'margin-bottom': '-12px',
+    'margin-left': '0px'
+  });
+  const rows = list.locator(':scope > *');
+  for (const index of [0, 1]) {
+    expect(
+      await look(rows.nth(index), [
+        'min-height',
+        'padding-top',
+        'padding-bottom',
+        'padding-left',
+        'padding-right',
+        'border-top-left-radius'
+      ])
+    ).toEqual({
+      'min-height': '56px',
+      'padding-top': '12px',
+      'padding-bottom': '12px',
+      'padding-left': '0px',
+      'padding-right': '0px',
+      'border-top-left-radius': '0px'
+    });
+  }
+  expect(layers((await look(rows.nth(0), ['box-shadow']))['box-shadow'])).toEqual([]);
+  expect(layers((await look(rows.nth(1), ['box-shadow']))['box-shadow'])).toEqual([
+    '0px 1px 0px 0px inset'
+  ]);
+  await rows.nth(1).hover();
+  await page.waitForTimeout(300);
+  await expect(rows.nth(1)).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(list.locator('[data-group-plate]')).toHaveCount(0);
+});
+
+test('Settings rail keeps the sizes and type of main', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page, 'settings-rail');
+  const rail = state(page, 'Switches in the page').getByRole('navigation');
+  expect(await look(rail, ['row-gap', 'flex-direction'])).toEqual({
+    'row-gap': '20px',
+    'flex-direction': 'column'
+  });
+  const link = rail.getByRole('link', { name: 'Audit log' });
+  const type = ['font-size', 'font-weight', 'line-height'];
+  expect(await look(link, [...type, 'min-height', 'padding-top', 'padding-left'])).toEqual({
+    'font-size': '13px',
+    'font-weight': '650',
+    'line-height': '18px',
+    'min-height': '32px',
+    'padding-top': '0px',
+    'padding-left': '8px'
+  });
+  expect((await box(link)).height).toBe(32);
+  const current = rail.locator('[aria-current="page"]');
+  expect(await look(current, type)).toEqual(await look(link, type));
+  expect(await look(rail.locator('.title'), [...type, 'margin-bottom', 'padding-left'])).toEqual({
+    'font-size': '13px',
+    'font-weight': '650',
+    'line-height': '18px',
+    'margin-bottom': '4px',
+    'padding-left': '8px'
+  });
+  expect(await look(rail.locator('.group'), ['row-gap'])).toEqual({ 'row-gap': '4px' });
+  const here = rail.locator('[data-rail-here]');
+  const mark = await look(here, ['box-shadow', 'background-color']);
+  expect(mark['box-shadow']).toBe('none');
+  expect(mark['background-color']).not.toBe('rgba(0, 0, 0, 0)');
+  const [marked, chosen] = await Promise.all([box(here), box(current)]);
+  expect(marked.height).toBeCloseTo(chosen.height, 0);
+  expect(marked.width).toBeCloseTo(chosen.width, 0);
+});
+
+test('Settings shell keeps the spacing of main', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page, 'settings-shell');
+  const shell = state(page, 'Long page, with trail and footer').locator('.shell');
+  expect(await look(shell, ['row-gap', 'padding-top', 'padding-left', 'padding-bottom'])).toEqual({
+    'row-gap': '20px',
+    'padding-top': '24px',
+    'padding-left': '24px',
+    'padding-bottom': '24px'
+  });
+  expect(await look(shell.locator('.stack'), ['row-gap'])).toEqual({ 'row-gap': '16px' });
+  expect(await look(shell.locator('.sections'), ['row-gap'])).toEqual({ 'row-gap': '16px' });
+  expect(await look(shell.locator('.foot'), ['padding-top', 'font-size', 'line-height'])).toEqual({
+    'padding-top': '16px',
+    'font-size': '12px',
+    'line-height': '16px'
+  });
+});
+
+test('Settings columns are a 12rem rail and the page at 1440', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await gotoDocs(page, '/screens/org-settings');
+  const rail = page.getByRole('navigation', { name: /settings/i }).first();
+  const columns = rail.locator('xpath=ancestor::div[contains(@class, "columns")][1]');
+  const grid = await look(columns, ['grid-template-columns', 'column-gap']);
+  expect(grid['column-gap']).toBe('24px');
+  expect(grid['grid-template-columns'].split(' ')[0]).toBe('192px');
+  expect(await look(rail, ['flex-direction'])).toEqual({ 'flex-direction': 'column' });
+  expect((await box(rail)).width).toBe(192);
+  expect((await box(rail.getByRole('link').first())).height).toBe(32);
+});
+
+test('Stepper and slider keep the depth of main', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page, 'stepper');
+  const stepper = state(page, 'Default').locator('.stepper');
+  const drawn = await look(stepper, [
+    'height',
+    'padding-top',
+    'padding-left',
+    'background-image',
+    'box-shadow'
+  ]);
+  expect(drawn).toMatchObject({
+    height: '32px',
+    'padding-top': '2px',
+    'padding-left': '2px',
+    'background-image': 'none'
+  });
+  expect(layers(drawn['box-shadow'])).toEqual(['0px 0px 0px 1px', '0px 1px 2px 0px']);
+  expect(await look(stepper.locator('.field'), ['padding-left', 'padding-right'])).toEqual({
+    'padding-left': '6px',
+    'padding-right': '6px'
+  });
+  const step = stepper.getByRole('button').first();
+  expect(await box(step)).toMatchObject({ width: 28, height: 28 });
+  expect(await look(stepper.locator('.num'), ['font-size', 'font-weight', 'line-height'])).toEqual({
+    'font-size': '14px',
+    'font-weight': '550',
+    'line-height': '20px'
+  });
+  expect((await box(state(page, 'Small').locator('.stepper'))).height).toBe(28);
+  expect(
+    layers(
+      (await look(state(page, 'Disabled, while saving').locator('.stepper'), ['box-shadow']))[
+        'box-shadow'
+      ]
+    )
+  ).toEqual(['0px 0px 0px 1px', '0px 1px 2px 0px']);
+
+  await open(page, 'slider');
+  const slider = state(page, 'Default').getByRole('slider');
+  const knob = await look(slider.locator('.knob'), ['background-image', 'box-shadow']);
+  expect(knob['background-image']).toBe('none');
+  expect(layers(knob['box-shadow'])).toEqual(['0px 1px 2px 0px', '0px 3px 8px 0px']);
+  expect(layers((await look(slider.locator('.groove'), ['box-shadow']))['box-shadow'])).toEqual([
+    '0px 0.5px 1px 0px inset'
+  ]);
+  await expect(state(page, 'Disabled, while saving').getByRole('slider')).toHaveCSS(
+    'opacity',
+    '0.45'
+  );
+});
+
+test('Records, steps and checks keep the rows of main', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page, 'dns-record');
+  const dns = page.getByRole('table').first();
+  expect(await look(dns, ['box-shadow', 'padding-top'])).toEqual({
+    'box-shadow': 'none',
+    'padding-top': '0px'
+  });
+  const record = dns.getByRole('row').nth(1);
+  expect(await look(record, ['min-height', 'padding-left', 'column-gap'])).toEqual({
+    'min-height': '44px',
+    'padding-left': '16px',
+    'column-gap': '20px'
+  });
+  expect(layers((await look(record, ['box-shadow']))['box-shadow'])).toEqual([
+    '0px 1px 0px 0px inset'
+  ]);
+  expect(await look(dns.getByRole('row').first(), ['min-height', 'font-size'])).toEqual({
+    'min-height': '32px',
+    'font-size': '12px'
+  });
+
+  await open(page, 'check-list');
+  const check = page.getByRole('main').locator('.checks .row').first();
+  expect(await look(check, ['min-height', 'font-size', 'line-height', 'column-gap'])).toEqual({
+    'min-height': '36px',
+    'font-size': '13px',
+    'line-height': '18px',
+    'column-gap': '10px'
+  });
+  expect(
+    layers(
+      (await look(page.getByRole('main').locator('.check').nth(1), ['box-shadow']))['box-shadow']
+    )
+  ).toEqual(['0px 1px 0px 0px inset']);
+
+  await open(page, 'step-rail');
+  const step = page.getByRole('main').locator('.rail .step').first();
+  expect(await look(step, ['min-height', 'padding-top', 'column-gap', 'row-gap'])).toEqual({
+    'min-height': '44px',
+    'padding-top': '8px',
+    'column-gap': '10px',
+    'row-gap': '2px'
+  });
+  expect(await look(step.locator('.label'), ['font-size', 'line-height'])).toEqual({
+    'font-size': '13px',
+    'line-height': '18px'
+  });
 });

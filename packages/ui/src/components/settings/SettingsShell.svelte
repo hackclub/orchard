@@ -39,10 +39,10 @@
     --section-r: var(--radius-card);
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
+    gap: var(--space-5);
     max-width: 100rem;
     margin: 0 auto;
-    padding: var(--space-4) var(--page-gutter) var(--page-gutter);
+    padding: min(var(--page-gutter), var(--space-6));
   }
   .frame {
     container: settings / inline-size;
@@ -50,28 +50,29 @@
   }
   .grid {
     display: grid;
-    grid-template-columns: 13rem minmax(0, 1fr);
-    gap: var(--gap-group);
+    grid-template-columns: 12rem minmax(0, 1fr);
+    gap: var(--space-6);
     align-items: start;
   }
   .stack {
     display: flex;
     flex-direction: column;
-    gap: var(--gap-group);
+    gap: var(--space-4);
     min-width: 0;
   }
   .sections {
     display: flex;
     flex-direction: column;
-    gap: var(--gap-group);
+    gap: var(--space-4);
     min-width: 0;
   }
   .foot {
     display: flex;
     justify-content: center;
-    font-size: var(--text-footnote);
-    line-height: var(--lh-footnote);
-    color: var(--text-muted);
+    padding-top: var(--space-4);
+    font-size: var(--text-caption);
+    line-height: var(--lh-caption);
+    color: var(--text-faint);
     font-variant-numeric: tabular-nums;
     --rond: var(--rond-data);
   }

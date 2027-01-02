@@ -124,7 +124,7 @@
   }
   .cells {
     display: flex;
-    gap: var(--gap-control);
+    gap: var(--gap-control-sm);
   }
   .cell {
     position: relative;
@@ -136,7 +136,6 @@
     border-radius: var(--radius-field);
     corner-shape: var(--corner-capsule);
     background: color-mix(in oklab, var(--neutral-10) 6%, transparent);
-    box-shadow: inset 0 0 0 1px var(--control-edge);
     font-feature-settings: var(--font-features-ident);
     --rond: var(--rond-ident);
     font-size: var(--text-title-3);
@@ -180,6 +179,6 @@
     box-shadow: none;
   }
   .native:disabled + .cells {
-    color: var(--text-faint);
+    opacity: 0.5;
   }
 </style>

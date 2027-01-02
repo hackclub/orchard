@@ -80,7 +80,7 @@
     top: var(--space-2);
     display: flex;
     flex-direction: column;
-    gap: var(--gap-group);
+    gap: var(--space-5);
   }
   .here {
     position: absolute;
@@ -89,9 +89,14 @@
     z-index: -1;
     border-radius: var(--radius-row);
     corner-shape: var(--corner-capsule);
-    background: var(--nav-active-bg);
-    box-shadow: var(--nav-active-shadow);
+    background: var(--fill-medium);
     pointer-events: none;
+  }
+  .rail > :global([data-group-plate]) {
+    background: var(--fill-soft);
+  }
+  .rail > :global([data-group-plate][data-on]) {
+    opacity: 1;
   }
   .group {
     display: flex;
@@ -103,26 +108,27 @@
     padding-left: var(--space-2);
     font-size: var(--text-footnote);
     line-height: var(--lh-footnote);
-    font-weight: var(--weight-medium);
-    color: var(--text-muted);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--track-body);
+    color: var(--text-faint);
   }
   .link {
     display: flex;
     align-items: center;
-    min-height: var(--row-menu);
-    padding: var(--space-1) var(--space-2);
+    min-height: var(--control-md);
+    padding: 0 var(--space-2);
     border-radius: var(--radius-row);
     corner-shape: var(--corner-capsule);
-    font-size: var(--text-body);
-    line-height: var(--lh-body);
-    font-weight: var(--weight-medium);
+    font-size: var(--text-callout);
+    line-height: var(--lh-callout);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--track-body);
     color: var(--text-muted);
     text-decoration: none;
     transition: color var(--fade-color) var(--curve-out);
   }
   .link--active {
     color: var(--text-default);
-    font-weight: var(--weight-semibold);
   }
   @media (hover: hover) and (pointer: fine) {
     .link:hover {
@@ -174,6 +180,7 @@
       display: none;
     }
     .link {
+      min-height: var(--row-menu);
       padding: var(--space-1) var(--control-pad);
       border-radius: var(--radius-pill);
       white-space: nowrap;
