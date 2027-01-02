@@ -724,7 +724,7 @@ test('breadcrumbs keep 6px of room and a 14px arrow', async ({ warmPage: page })
   const sep = trail.locator('.sep').first();
   expect(await lookFrame(sep, ['margin', 'opacity'])).toEqual({
     margin: '0px 2px',
-    opacity: '0.8'
+    opacity: '1'
   });
   expect(await sep.locator('svg').evaluate((svg) => getComputedStyle(svg).width)).toBe('14px');
   expect(await lookFrame(trail.locator('.crumb--current'), ['font-weight', 'padding'])).toEqual({
