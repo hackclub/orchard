@@ -23,7 +23,7 @@
   class="topbar"
   class:topbar--raised={scrolled}
   class:topbar--attached={attached}
-  data-material="chrome"
+  data-material={scrolled ? 'chrome' : undefined}
 >
   <button
     type="button"
@@ -79,9 +79,14 @@
       background-color var(--fade-in) var(--curve-out),
       box-shadow var(--fade-in) var(--curve-out);
   }
-  .topbar:not(.topbar--raised) {
-    background-color: transparent;
-    backdrop-filter: none;
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+    .topbar {
+      transition: box-shadow var(--fade-in) var(--curve-out);
+    }
+  }
+  :global(html.reduce-transparency) .topbar,
+  :global(html.contrast-high) .topbar {
+    transition: box-shadow var(--fade-in) var(--curve-out);
   }
   .topbar--attached {
     --topbar-safe: env(safe-area-inset-top, 0px);
@@ -165,7 +170,7 @@
     border-radius: var(--radius-tile-sm);
     corner-shape: var(--corner-capsule);
     background: var(--fill-medium);
-    color: var(--material-text-muted);
+    color: var(--material-text-muted, var(--text-muted));
     font-size: var(--text-micro);
     font-weight: var(--weight-semibold);
     line-height: var(--lh-micro);
@@ -178,7 +183,7 @@
   .topbar-org-name {
     min-width: 0;
     overflow: hidden;
-    color: var(--material-text);
+    color: var(--material-text, var(--text-default));
     font-size: var(--text-headline);
     font-weight: var(--weight-semibold);
     letter-spacing: var(--track-headline);

@@ -119,11 +119,13 @@ async function scrolledBars(page: Page) {
   await open(page, 'app-frame');
   const frame = frameOfFrame(page, 'Bar frame example');
   expect(await frame.locator('.topbar').evaluate(ground)).toEqual({ blurred: false, alpha: 0 });
+  await expect(frame.locator('.topbar')).not.toHaveAttribute('data-material');
   await frame.locator(':scope > .content').evaluate((el) => {
     (el as HTMLElement).style.paddingBottom = '100vh';
     el.scrollTo(0, 40);
   });
   await expect(frame.locator('.topbar')).toHaveClass(/topbar--raised/);
+  await expect(frame.locator('.topbar')).toHaveAttribute('data-material', 'chrome');
   await expect
     .poll(async () => (await frame.locator('.topbar').evaluate(ground)).alpha)
     .toBeGreaterThan(0.5);
@@ -152,12 +154,7 @@ for (const [name, value] of [
     const session = await page.context().newCDPSession(page);
     await session.send('Emulation.setEmulatedMedia', { features: [{ name, value }] });
     const frame = await scrolledBars(page);
-    await expect
-      .poll(() => frame.locator('.topbar').evaluate(ground))
-      .toEqual({
-        blurred: false,
-        alpha: 1
-      });
+    expect(await frame.locator('.topbar').evaluate(ground)).toEqual({ blurred: false, alpha: 1 });
     expect(await frame.locator('.bar').evaluate(ground)).toEqual({ blurred: false, alpha: 1 });
   });
 }
