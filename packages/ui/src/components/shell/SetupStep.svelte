@@ -1,5 +1,6 @@
 <script lang="ts">
   import Spinner from '../content/Spinner.svelte';
+  import MiddleTruncate from './MiddleTruncate.svelte';
   import { fadeAdded } from './motion';
   import Swap from './Swap.svelte';
   import type { SetupStepProps } from './types';
@@ -35,7 +36,7 @@
       <div class="body busy"><Spinner size={20} /></div>
     {:else if address || children}
       <div class="body" class:fields>
-        {#if address}<div class="address">{address}</div>{/if}
+        {#if address}<div class="address"><MiddleTruncate text={address} /></div>{/if}
         {@render children?.()}
       </div>
     {/if}

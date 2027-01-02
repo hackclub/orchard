@@ -119,7 +119,10 @@ async function scrolledBars(page: Page) {
   await open(page, 'app-frame');
   const frame = frameOfFrame(page, 'Bar frame example');
   expect(await frame.locator('.topbar').evaluate(ground)).toEqual({ blurred: false, alpha: 0 });
-  await frame.locator(':scope > .content').evaluate((el) => el.scrollTo(0, 40));
+  await frame.locator(':scope > .content').evaluate((el) => {
+    (el as HTMLElement).style.paddingBottom = '100vh';
+    el.scrollTo(0, 40);
+  });
   await expect(frame.locator('.topbar')).toHaveClass(/topbar--raised/);
   await expect
     .poll(async () => (await frame.locator('.topbar').evaluate(ground)).alpha)
@@ -945,15 +948,15 @@ test('project spotlight sets the name in main display type', async ({ warmPage: 
     size: 48,
     weight: '650',
     height: 48,
-    track: -0.82
+    track: -0.58
   });
   expect(await type('One project, medium')).toEqual({
     size: 36.8,
     weight: '650',
     height: 37,
-    track: -0.63
+    track: -0.44
   });
-  expect(await type('Banner')).toEqual({ size: 24, weight: '650', height: 24, track: -0.43 });
+  expect(await type('Banner')).toEqual({ size: 24, weight: '650', height: 24, track: -0.24 });
 });
 
 test('project spotlight spaces its copy as on main', async ({ warmPage: page }) => {
@@ -1053,11 +1056,12 @@ test('shelf lifts a hovered card by 3% over a deep shadow', async ({ warmPage: p
   await expect
     .poll(async () => (await boxProject(art)).width / before.width, { timeout: 5000 })
     .toBeCloseTo(1.03, 2);
-  const shadow = await art.evaluate((el) => {
-    const { boxShadow, opacity } = getComputedStyle(el, '::after');
-    return { deep: boxShadow.includes('18px 32px -14px'), opacity };
-  });
-  expect(shadow).toEqual({ deep: true, opacity: '1' });
+  const shadow = () =>
+    art.evaluate((el) => {
+      const { boxShadow, opacity } = getComputedStyle(el, '::after');
+      return { deep: boxShadow.includes('18px 32px -14px'), opacity };
+    });
+  await expect.poll(shadow, { timeout: 5000 }).toEqual({ deep: true, opacity: '1' });
 });
 
 test('spotlight search rests on the quiet fill it has on main', async ({ warmPage: page }) => {
@@ -1386,3 +1390,91 @@ test('relative time counts in short units', async ({ warmPage: page }) => {
   await expect(said('Months')).toHaveText(/\d{1,2}/);
   await expect(said('Months')).not.toHaveText(/\d{4}|ago/);
 });
+
+test(
+  'a product poster without a picture stands on its own ground',
+  bothThemes,
+  async ({ warmPage: page }) => {
+    await gotoDocs(page, '/components/shell/product-header');
+    const poster = specimenHeader(page, 'No picture').locator('.poster-img');
+    const grounds = await poster.evaluate((el) => {
+      const pen = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+      const paint = (color: string) => {
+        pen.clearRect(0, 0, 1, 1);
+        pen.fillStyle = color;
+        pen.fillRect(0, 0, 1, 1);
+        return [...pen.getImageData(0, 0, 1, 1).data];
+      };
+      let under: Element | null = el.parentElement;
+      while (under && paint(getComputedStyle(under).backgroundColor)[3] === 0)
+        under = under.parentElement;
+      return {
+        poster: paint(getComputedStyle(el).backgroundColor),
+        page: paint(getComputedStyle(under ?? document.body).backgroundColor)
+      };
+    });
+    expect(grounds.poster[3]).toBe(255);
+    expect(grounds.poster.slice(0, 3)).not.toEqual(grounds.page.slice(0, 3));
+    expect(await lookHeader(poster, 'box-shadow')).toEqual([
+      await tokenShadowHeader(page, '--shadow-glass')
+    ]);
+  }
+);
+
+test('see all ends on the edge of a shelf with nothing to page', async ({ warmPage: page }) => {
+  await gotoDocs(page, '/components/shell/shelf');
+  const shelf = specimenProject(page, 'Everything fits').locator('.shelf');
+  await shelf.hover();
+  const link = shelf.getByRole('link', { name: 'See all' });
+  const [edge, end] = await Promise.all([shelf.boundingBox(), link.boundingBox()]);
+  expect(await shelf.locator('.pager').evaluate((el) => getComputedStyle(el).display)).toBe('none');
+  expect(Math.abs(edge!.x + edge!.width - (end!.x + end!.width))).toBeLessThanOrEqual(1);
+  const paged = specimenProject(page, 'Several pages').locator('.shelf');
+  await paged.hover();
+  await expect(paged.getByRole('button', { name: 'Next' })).toBeVisible();
+  const [wide, last] = await Promise.all([
+    paged.boundingBox(),
+    paged.locator('.pager').boundingBox()
+  ]);
+  expect(Math.abs(wide!.x + wide!.width - (last!.x + last!.width))).toBeLessThanOrEqual(1);
+});
+
+test('paging a shelf to its end by keyboard leaves focus on the other arrow', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await gotoDocs(page, '/components/shell/shelf');
+  const shelf = specimenProject(page, 'Several pages').locator('.shelf');
+  const next = shelf.getByRole('button', { name: 'Next' });
+  const previous = shelf.getByRole('button', { name: 'Previous' });
+  await next.focus();
+  for (let press = 0; press < 12 && (await next.isEnabled()); press++) {
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(120);
+  }
+  await expect(next).toBeDisabled();
+  await expect(previous).toBeFocused();
+  for (let press = 0; press < 12 && (await previous.isEnabled()); press++) {
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(120);
+  }
+  await expect(previous).toBeDisabled();
+  await expect(next).toBeFocused();
+});
+
+test(
+  'hero actions wrap inside the header when they do not fit',
+  bothWidths,
+  async ({ warmPage: page }) => {
+    await gotoDocs(page, '/components/shell/product-header');
+    const header = specimenHeader(page, 'Hero, many actions').locator('.product');
+    await header.scrollIntoViewIfNeeded();
+    const frame = (await header.boundingBox())!;
+    const buttons = header.locator('.actions button');
+    await expect(buttons).toHaveCount(4);
+    for (const button of await buttons.all()) {
+      const box = (await button.boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(frame.x - 0.5);
+      expect(box.x + box.width).toBeLessThanOrEqual(frame.x + frame.width + 0.5);
+      await expect(button).toBeInViewport({ ratio: 1 });
+    }
+  }
+);

@@ -14,7 +14,8 @@ Weights are tokens, so a raw 600 or 700 on main is `--weight-semibold` (650) her
 - TopBar: scrolled ground (main 72% `--bg-app` with a 20px blur, now the chrome material: 78% `--bg-raised`, 24px blur, solid with reduced transparency or more contrast), keep 8
 - TopBar: avatar corner (main `--radius-xs` squircle, now `--radius-tile-sm`), keep 1
 - TopBar: name weight (main 600, now 650) and avatar letter (main 700, now 650), fix: no weight token carries 600 or 700
-- TopBar: buttons show a focus ring on keyboard focus only, keep 2
+- TopBar: buttons show a focus ring and a soft fill on keyboard focus (main shows nothing), keep 2
+- TopBar: a pressed button takes a fill (main fades to 50%), fix: main's faded icon is 2.15:1 on the page
 - Breadcrumbs: crumb corner (main 0.375rem squircle, now `--radius-control-sm`), keep 1
 - Breadcrumbs: hover ground glides between links (main appears in place), keep 5
 - Breadcrumbs: the last crumb is cut in the middle and earlier ones shrink first (main cuts the end), keep 9
@@ -32,6 +33,7 @@ Weights are tokens, so a raw 600 or 700 on main is `--weight-semibold` (650) her
 - ResourceHeader: without an icon the 24px left and 20px bottom inset sits on the inner block (main on the surface; same positions), fix: the alignment sweep wants even padding on a surface
 - ProductHeader: poster radius (main 22.37%, 28.6px; now `--radius-widget` × `--corner-scale`, 31.6px, and 22px on a phone), keep 1
 - ProductHeader: poster shadow (main a 0.5px `--rule` ring over two drop shadows, now `--shadow-glass` with no ring), keep 2
+- ProductHeader: the poster has a `--bg-surface` ground (main none), fix: without the ring a poster with no picture has no edge in dark
 - ProductHeader: title tracking (main -0.011em, now `--track-title` -0.012em), fix: no token carries main's one-off value
 - ProductHeader hero: avatar has no 0.5px `--border-strong` ring, keep 2
 - ProductHeader hero: name tracking (main -0.018em, now `--track-title`), fix: no token carries main's one-off value
@@ -47,9 +49,10 @@ Weights are tokens, so a raw 600 or 700 on main is `--weight-semibold` (650) her
 - SetupStep: margins (main 8.8, 27.2 and 30.4px; now 8, 28 and 32px), fix: nearest spacing tokens
 - SetupStep: address box (main a 1px `--setup-line` border, 12.5px text, 12.8px side padding, 12px radius; now no border, 13px, 12px, `--radius-field`), keep 2 and keep 1
 - SetupStep: focus ring (main crimson at 28%, 3px; now ink at 60%), keep 2
-- SetupChecklist: loading (main one 176px block, now a skeleton shaped like the card), keep 7
+- SetupStep: a long address is cut in the middle with the whole of it in a tooltip (main cuts the end), keep 9
+- SetupChecklist: loading (main one 176px block, now a skeleton shaped like the card), fix: the library's skeletons take the shape of what loads
 - SetupScene: lockup gap (main 11.2px, now 12px), fix: nearest spacing token
-- SetupScene: the wordmark waits for its font before it shows (main swaps it in), keep 5
+- SetupScene: the wordmark waits for its font before it shows (main swaps it in), fix: the swap moved the lockup after it was drawn
 
 ## Sign in
 
@@ -57,7 +60,7 @@ Weights are tokens, so a raw 600 or 700 on main is `--weight-semibold` (650) her
 - AuthShell: large controls in the card take a radius concentric with it, keep 1
 - AuthShell: no hairline around the card (main `0 0 0 0.5px var(--rule-strong)` over `--shadow-floating`, now `--shadow-floating` alone), keep 2
 - AuthShell: headline tracking (main -0.014em, now `--track-display`), fix: no token carries main's one-off value
-- AuthShell: the footer link underlines only where a pointer can hover, keep 9
+- AuthShell: the footer link underlines only where a pointer can hover (main on any press), fix: a touch left the underline stuck
 - AuthShell: the card morphs on the library's `bounce` spring (main `morph`), keep 5
 - AuthShell: optional `title` heading on the card (none on main), added since R and kept as behaviour
 - Aura: dark themes lay `--aura-shade` over the gradient (none on main; transparent in light), keep 8
@@ -70,20 +73,23 @@ Weights are tokens, so a raw 600 or 700 on main is `--weight-semibold` (650) her
 - ProjectSpotlight: dots sit on the action row's centre (main 3.5px below it), fix: the alignment sweep
 - ProjectSpotlight: ground before the picture loads (main `--bg-active`, now `oklch(0.28 0 0)`), fix: white text is under 4.5:1 on main's ground
 - ProjectSpotlight: open and Visit buttons (main 12.5px squircle, now a pill), keep 1
-- ProjectSpotlight: panel radius (main 22.5px, now 22.1px), keep 1
+- ProjectSpotlight: panel radius (main `--radius-panel`, now `--radius-card` like every card), keep 1
+- ProjectSpotlight: name tracking (main -0.017em and -0.018em, now `--track-display` and `--track-title-1`), fix: tracking is a token
 - ProjectSpotlight: veils over pictures (main .5/.22/.32, now .56/.34/.38), fix: text over a picture is under 4.5:1 with main's
 - ProjectSpotlight: no hairlines on the byline and app icons (main 0.5px), apps divider (main 0.5px, now 1px), keep 2
 - ProjectSpotlight: focus ring (main a 3px shadow, now an outline on keyboard focus), keep 2
 - ProjectSpotlight: narrow layouts by container query (none on main), keep 9
-- Shelf: pager and See all are library buttons and the pager keeps its place when idle (main its own 28px circles and a pill link that vanish), keep 5
+- Shelf: pager and See all are library buttons (main its own 28px circles and a pill link), fix: one button component, as the library's rules ask
+- Shelf: a pager button that turns off while focused hands focus to the other one (main loses it), fix: keyboard focus is never lost
 - Shelf: no card hairline (main 0.5px) and the focus ring is an outline (main a shadow), keep 2
-- Shelf: hover grows from the centre (main from 50% 60%), keep 5
+- Shelf: hover grows from the centre (main from 50% 60%), fix: the library's shared lift grows from the centre
 - Shelf: compact art radius (main its own, now the tile token), keep 1
 - SpotlightSearch: plate radius (main its own, now the field token), keep 1
 - SpotlightSearch: no plate hairline (main 0.5px) and the key has a raised shadow (main a 0.5px inset edge), keep 2
 - SpotlightSearch: key padding (main 3px 6px, now 2px 6px), fix: the alignment sweep's 4px grid
 - SpotlightSearch: secondary text (main faint, now muted), fix: main's is under 4.5:1
 - SpotlightSearch: rows on touch (main 40px, now 44px), keep 9
+- SpotlightSearch: the open panel's shadow is main's two layers written out (`0 8px 16px` at 6% and `0 20px 40px` at 10%), fix: no depth token carries them
 - ProjectBackdrop: veil (main 0/30/86%, now the 80/86/92% token), fix: text over the picture is under 4.5:1 with main's
 - ProjectBackdrop: fade (main 700ms, now 220ms), keep 5
 
@@ -97,7 +103,7 @@ Weights are tokens, so a raw 600 or 700 on main is `--weight-semibold` (650) her
 - Monogram: small letter (main 10px, now `--text-micro` 11px), fix: no type token carries 10px
 - ToneTile: squircle mask at 22.5% of its size (main `--radius-md`), keep 1
 - ToneTile: a tone change fades (main instant), keep 5
-- RelativeTime: the full time shows in the library tooltip (main the browser's `title`), keep 2
+- RelativeTime: the full time shows in the library tooltip (main the browser's `title`), fix: the browser's tooltip never shows on keyboard focus or touch
 - RemoteImg: the fade uses `--fade-color` and stops with reduced motion (main `--dur-fast ease-out`), keep 5
 - Swap: content morphs in place and leaves with a fade (main one enter transition); clip margin `--space-2` (main 0.375rem), keep 5
 - GitHostMark, FrameworkIcon, IconTile: none
@@ -106,3 +112,6 @@ Weights are tokens, so a raw 600 or 700 on main is `--weight-semibold` (650) her
 
 - `apps/ui-docs/tests/shell.spec.ts`, "the sidebar and top bar let the page through" and the two "are solid" tests: they pinned the redesign's always-glass top bar. On main the bar has no ground at rest and turns to glass once the page scrolls, so they now scroll first and also check the rest state.
 - `packages/ui/test/shell.test.ts`, "counts up to a week, then gives the date": now main's wording (`5m ago`, `3h ago`, `4d ago` up to 29 days, then `Nov 28`).
+- `apps/ui-docs/tests/bars.spec.ts`, three top bar tests: they pinned the redesign's floating round bar with 32px circles. They now expect main's square strip from edge to edge, stuck to the top, with 44px buttons and a 20px avatar.
+- `apps/frontend/tests/look/acceptance.spec.ts`, "top bar at 390" material tests: the page is scrolled first, because main's bar has no ground until then.
+- `apps/ui-docs/tests/shell.spec.ts`, "project spotlight sets the name in main display type": tracking is the type token's, not main's one-off number.

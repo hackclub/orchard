@@ -58,6 +58,13 @@
           >{/snippet}</ProductHeader
       >
     </State>
+    <State label="Hero, many actions" align="fill">
+      <ProductHeader layout="hero" title="North Pier" icon={logo} meta="12 apps · 4 members"
+        >{#snippet actions()}<Button>Invite people</Button><Button>Settings</Button><Button
+            >New app</Button
+          ><Button variant="primary">Visit the site</Button>{/snippet}</ProductHeader
+      >
+    </State>
     <State label="Name only" align="fill">
       <ProductHeader title="Plausible" icon={logo} />
     </State>
