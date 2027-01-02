@@ -42,12 +42,14 @@
 :where(html.contrast-high .ui-control) {
   --ctl-edge: var(--border-strong);
   --ctl-edge-strong: var(--text-default);
+  --ctl-edge-hover: var(--ctl-edge-strong);
 }
 
 @media (prefers-contrast: more) {
   :where(.ui-control) {
     --ctl-edge: var(--border-strong);
     --ctl-edge-strong: var(--text-default);
+    --ctl-edge-hover: var(--ctl-edge-strong);
   }
 }
 
@@ -71,7 +73,7 @@
   .ui-textbox:hover:not(:disabled, [data-disabled]) {
     background-color: color-mix(in oklab, var(--ink) 8%, transparent);
     box-shadow:
-      inset 0 0 0 1px var(--ctl-edge-strong),
+      inset 0 0 0 1px var(--ctl-edge-hover, var(--ctl-edge)),
       var(--field-depth);
   }
 }

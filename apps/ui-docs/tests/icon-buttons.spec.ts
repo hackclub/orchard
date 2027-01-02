@@ -37,7 +37,9 @@ for (const [i, paths] of shards(PAGES, 6).entries())
             const squircle = !round && Math.abs(radius / scale - (square ?? 0)) <= 0.1;
             const inset = el.matches('.search .clear');
             const small = inset || el.matches('.field > .end > .ui-inset');
-            const [least, most] = small ? [0.4, 0.7] : [0.45, 0.66];
+            const [least, most] = small
+              ? [0.4, 0.7]
+              : [0.45, el.classList.contains('clear') ? 0.66 : 0.6];
             const row = el.classList.contains('fold') && el.closest('nav')?.querySelector('.item');
             const wrong = (
               row

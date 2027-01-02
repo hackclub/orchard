@@ -176,6 +176,9 @@
     <State label="Loading"><SelectTrigger value="Helsinki" loading /></State>
     <State label="Disabled"><SelectTrigger value="Helsinki" disabled /></State>
     <State label="Block"><Picker name="Region" options={regions} value="hel" block /></State>
+    <State label="Small, block"
+      ><Picker name="Region" options={regions} value="hel" size="sm" block /></State
+    >
     <State label="Identifier"
       ><Picker name="Branch" options={branches} value="feature/invoices" mono /></State
     >

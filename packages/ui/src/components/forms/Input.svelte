@@ -144,6 +144,9 @@
     font-size: var(--ctl-text);
     line-height: var(--ctl-lh);
   }
+  .control--sm {
+    --ctl-radius: var(--radius-mark-sm);
+  }
   .wrap--short,
   .control--short {
     max-width: calc(var(--space-16) * 3);

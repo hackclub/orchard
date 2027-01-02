@@ -274,10 +274,11 @@
       background-color: var(--on-media-fill-hover);
     }
   }
-  .button--ghost:active:not(:disabled) {
+  .button--ghost:active:not(:disabled, [aria-pressed='true']) {
     background-color: transparent;
   }
-  :is(.button--tinted, .button--danger, .button--ghost):active:not(:disabled),
+  :is(.button--tinted, .button--danger):active:not(:disabled),
+  .button--ghost:active:not(:disabled, [aria-pressed='true']),
   .button:not(.button--primary):active:not(:disabled) :global(:is(.kbd, .text-muted)) {
     color: var(--text-default);
   }

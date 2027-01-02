@@ -177,7 +177,7 @@ test('step output nests its corners in its frame', async ({ page }) => {
   expect(inset).toBe(12);
   const frame = await radius(outer);
   expect(frame).toBeCloseTo(12, 1);
-  await expect(inner).toHaveCSS('border-top-left-radius', '50%');
+  expect(await radius(inner)).toBeCloseTo(8, 1);
   expect((await box(inner)).width).toBe((await box(inner)).height);
 });
 
