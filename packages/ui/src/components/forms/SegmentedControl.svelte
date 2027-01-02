@@ -178,12 +178,8 @@
   .seg--grow.seg .opt {
     width: 100%;
   }
-  .seg--disabled .opt {
-    color: var(--text-faint);
-  }
-  .seg--disabled .thumb {
-    background: transparent;
-    box-shadow: none;
+  .seg--disabled {
+    opacity: 0.5;
   }
   .thumb {
     position: absolute;
@@ -197,9 +193,6 @@
       0 2px 6px rgb(0 0 0 / 0.04);
     pointer-events: none;
     will-change: transform;
-  }
-  .seg--icons:not(.seg--disabled) .thumb {
-    background: var(--neutral-solid);
   }
   .opt {
     --opt-gap: var(--gap-control-sm);
@@ -255,18 +248,15 @@
   }
   .opt:disabled,
   .opt[aria-disabled='true'] {
-    color: var(--text-faint);
     cursor: not-allowed;
+  }
+  .seg:not(.seg--disabled) .opt:disabled,
+  .opt[aria-disabled='true'] {
+    opacity: 0.4;
   }
   .opt--active,
   .opt:active:not(:disabled, [aria-disabled='true']) {
     color: var(--text-default);
-  }
-  .opt--active {
-    font-weight: var(--weight-semibold);
-  }
-  .seg--icons:not(.seg--disabled) .opt--active {
-    color: var(--on-solid);
   }
   .opt:focus-visible {
     outline: var(--focus-ring-width) solid transparent;
@@ -307,6 +297,30 @@
   @media not ((hover: hover) and (pointer: fine)) {
     .opt:active:not(:disabled, [aria-disabled='true']) {
       background-color: color-mix(in oklab, var(--neutral-10) 11%, transparent);
+    }
+  }
+  :global(html.contrast-high) .seg--disabled {
+    opacity: 1;
+  }
+  :global(html.contrast-high) .seg .opt:is(:disabled, [aria-disabled='true']) {
+    color: var(--text-faint);
+    opacity: 1;
+  }
+  :global(html.contrast-high) .seg--disabled .thumb {
+    background: transparent;
+    box-shadow: none;
+  }
+  @media (prefers-contrast: more) {
+    :global(html:root) .seg--disabled {
+      opacity: 1;
+    }
+    :global(html:root) .seg .opt:is(:disabled, [aria-disabled='true']) {
+      color: var(--text-faint);
+      opacity: 1;
+    }
+    :global(html:root) .seg--disabled .thumb {
+      background: transparent;
+      box-shadow: none;
     }
   }
 </style>

@@ -184,14 +184,13 @@
     min-width: 0;
   }
   .select {
-    --ctl-radius: var(--radius-field);
     display: block;
     width: 100%;
     height: var(--ctl-field-h);
     padding: 0 var(--space-8) 0 calc(var(--space-1) * 2.5);
     border: none;
-    border-radius: var(--ctl-r);
-    corner-shape: var(--corner-capsule);
+    border-radius: calc(var(--radius-field) * var(--corner-scale));
+    corner-shape: var(--corner);
     background-color: var(--bg-raised);
     box-shadow: var(--shadow-raised);
     color: var(--text-default);
@@ -228,8 +227,7 @@
     box-shadow: none;
   }
   .select:disabled {
-    background-color: var(--neutral-2);
-    color: var(--text-faint);
+    opacity: 0.5;
     cursor: not-allowed;
   }
   .chev {
@@ -243,11 +241,33 @@
     transition: opacity var(--fade-color) var(--curve-out);
   }
   .select:disabled + .chev {
-    color: var(--text-faint);
+    opacity: 0.5;
   }
   @media (pointer: coarse) {
     .select {
       font-size: var(--text-touch);
+    }
+  }
+  :global(html.contrast-high) .select:disabled {
+    background: var(--neutral-2);
+    box-shadow: none;
+    color: var(--text-faint);
+    opacity: 1;
+  }
+  :global(html.contrast-high) .select:disabled + .chev {
+    color: var(--text-faint);
+    opacity: 1;
+  }
+  @media (prefers-contrast: more) {
+    :global(html:root) .select:disabled {
+      background: var(--neutral-2);
+      box-shadow: none;
+      color: var(--text-faint);
+      opacity: 1;
+    }
+    :global(html:root) .select:disabled + .chev {
+      color: var(--text-faint);
+      opacity: 1;
     }
   }
 </style>

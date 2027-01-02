@@ -335,10 +335,24 @@ const narrow: { what: string; check: Check; bad: string; good: string; run: Run 
     run: still
   },
   {
-    what: 'a focus ring beside the edge of its card',
+    what: 'a focus ring beside the raised edge of its card',
     check: 'double-edge',
-    bad: '<style>button { border: none } button:focus-visible { outline: 2px solid #06c; box-shadow: 0 0 0 1px #c33 }</style><div style="width:200px; padding:4px; box-shadow:0 0 0 1px var(--border-default)"><button>Press it</button></div>',
-    good: '<style>button { border: none } button:focus-visible { outline: 2px solid #06c }</style><div style="width:200px; padding:4px; box-shadow:0 0 0 1px var(--border-default)"><button>Press it</button></div>',
+    bad: '<style>button { border: none } button:focus-visible { outline: 2px solid #06c; box-shadow: 0 0 0 1px #c33 }</style><div style="width:200px; padding:4px; box-shadow:0 0 0 1px var(--border-default), 0 1px 2px rgb(0 0 0 / 0.04)"><button>Press it</button></div>',
+    good: '<style>button { border: none } button:focus-visible { outline: 2px solid #06c }</style><div style="width:200px; padding:4px; box-shadow:0 0 0 1px var(--border-default), 0 1px 2px rgb(0 0 0 / 0.04)"><button>Press it</button></div>',
+    run: (page) => presses(page, where(page), [])
+  },
+  {
+    what: 'a focused button away from the edge of its bordered field',
+    check: 'double-edge',
+    bad: '<style>button { border: none } button:focus-visible { outline: 2px solid #06c }</style><label class="ui-textbox" style="display:flex; width:200px; padding:4px; box-shadow:0 0 0 1px var(--border-default), 0 1px 2px rgb(0 0 0 / 0.04)"><button>Clear</button></label>',
+    good: '<style>button { border: none } button:focus-visible { outline: 2px solid #06c }</style><label class="ui-textbox" style="display:flex; width:200px; padding:12px; box-shadow:0 0 0 1px var(--border-default), 0 1px 2px rgb(0 0 0 / 0.04)"><button>Clear</button></label>',
+    run: (page) => presses(page, where(page), [])
+  },
+  {
+    what: 'a focus ring beside a card edge that comes with focus',
+    check: 'double-edge',
+    bad: '<style>button { border: none } button:focus-visible { outline: 2px solid #06c } .card:focus-within { box-shadow: 0 0 0 1px #c33 }</style><div class="card" style="width:200px; padding:4px"><button>Press it</button></div>',
+    good: '<style>button { border: none } button:focus-visible { outline: 2px solid #06c }</style><div style="width:200px; padding:4px; box-shadow:0 0 0 1px #c33"><button>Press it</button></div>',
     run: (page) => presses(page, where(page), [])
   },
   {

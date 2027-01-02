@@ -49,6 +49,7 @@
     width: 100%;
   }
   .row--disabled {
+    opacity: var(--opacity-disabled);
     cursor: not-allowed;
   }
   .info {
@@ -78,7 +79,18 @@
   .row--disabled .info {
     cursor: not-allowed;
   }
-  .row--disabled :is(.label, .hint) {
+  :global(html.contrast-high) .row--disabled {
+    opacity: 1;
+  }
+  :global(html.contrast-high) .row--disabled :is(.label, .hint) {
     color: var(--text-faint);
+  }
+  @media (prefers-contrast: more) {
+    :global(html:root) .row--disabled {
+      opacity: 1;
+    }
+    :global(html:root) .row--disabled :is(.label, .hint) {
+      color: var(--text-faint);
+    }
   }
 </style>
