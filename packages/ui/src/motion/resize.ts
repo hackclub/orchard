@@ -44,6 +44,16 @@ export function resizePlan(cause: ReflowCause, change?: Change): ReturnType<type
   return reflowPlan(cause);
 }
 
+export function facesLoaded(faces: Iterable<{ status: string }> = document.fonts ?? []) {
+  let count = 0;
+  for (const face of faces) if (face.status === 'loaded') count++;
+  return count;
+}
+
+export function fontOnly(inked: number, faces: number, mutated: boolean, moving: boolean) {
+  return faces !== inked && !mutated && !moving;
+}
+
 export function resize(options: ResizeOptions = {}) {
   return (el: HTMLElement) => {
     const axis = options.axis ?? 'height';
@@ -68,8 +78,12 @@ export function resize(options: ResizeOptions = {}) {
     };
 
     let last = read();
+    let inked = facesLoaded();
 
-    const check = () => {
+    const check = (mutated: boolean) => {
+      const faces = facesLoaded();
+      const swapped = fontOnly(inked, faces, mutated, !!running);
+      inked = faces;
       const shown = read();
       const next = natural();
       const plan = resizePlan(cause, options.change);
@@ -82,6 +96,10 @@ export function resize(options: ResizeOptions = {}) {
         Math.abs(next.height - last.height) < 0.5
       )
         return;
+      if (swapped) {
+        last = next;
+        return;
+      }
       const from = running ? shown : (last ?? next);
       last = next;
       const speed = (side: 'width' | 'height') =>
@@ -129,7 +147,7 @@ export function resize(options: ResizeOptions = {}) {
         .catch(() => {});
     };
 
-    const sized = new ResizeObserver(check);
+    const sized = new ResizeObserver(() => check(false));
     const watch = () => {
       sized.disconnect();
       sized.observe(el);
@@ -147,7 +165,7 @@ export function resize(options: ResizeOptions = {}) {
         if ('leaving' in record.target.dataset) cause.leaving = true;
         else cause.added = true;
       }
-      check();
+      check(true);
     });
     changed.observe(el, {
       childList: true,

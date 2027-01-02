@@ -19,7 +19,7 @@ import {
 import { flight } from '../src/motion/flight';
 import { parseMove, project, rubberBand } from '../src/motion/momentum';
 import { swipe, swipeOffset, swipeSide } from '../src/motion/swipe';
-import { resizeFrames } from '../src/motion/resize';
+import { facesLoaded, fontOnly, resizeFrames } from '../src/motion/resize';
 import { carryShared, shared, sharedStart } from '../src/motion/shared';
 import { atRest, stepSpring } from '../src/motion/spring';
 import {
@@ -475,6 +475,17 @@ describe('resize', () => {
       { width: '400px', height: '200px' }
     ]);
     expect(resizeFrames(from, from, 'both', 'full')).toBeNull();
+  });
+
+  it('takes a size that only a font changed without animating', () => {
+    const faces = [{ status: 'loaded' }, { status: 'loading' }, { status: 'unloaded' }];
+    expect(facesLoaded(faces)).toBe(1);
+    faces[1].status = 'loaded';
+    expect(facesLoaded(faces)).toBe(2);
+    expect(fontOnly(1, 2, false, false)).toBe(true);
+    expect(fontOnly(1, 2, true, false)).toBe(false);
+    expect(fontOnly(1, 2, false, true)).toBe(false);
+    expect(fontOnly(2, 2, false, false)).toBe(false);
   });
 });
 

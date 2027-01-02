@@ -448,6 +448,44 @@ for (const path of [
     expect(await shiftsOf(page)).toEqual([]);
   });
 
+test('a font that lands after the page is live never replays a number (R-LAYOUT-11)', async ({
+  page
+}) => {
+  let release = () => {};
+  const held = new Promise<void>((done) => (release = done));
+  await page.route('**/*.woff2', async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.addInitScript(() => {
+    const replays: string[] = [];
+    Object.assign(window, { replays });
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (frames, timing) {
+      if (this.classList.contains('roll')) replays.push(JSON.stringify(frames));
+      return animate.call(this, frames, timing);
+    };
+  });
+  await page.goto('/components/activity/notifier', { waitUntil: 'commit' });
+  await expect(page.locator('html[data-ready]')).toBeAttached();
+  const figures = page.locator('main .roll:not(.roll--plain) .text');
+  await expect(figures.first()).toBeVisible();
+  const widths = () =>
+    figures.evaluateAll((all) => all.map((el) => el.getBoundingClientRect().width.toFixed(1)));
+  const early = await widths();
+  expect(early.length).toBeGreaterThan(0);
+  release();
+  await expect.poll(widths).not.toEqual(early);
+  const replays = await page.evaluate(async () => {
+    const frame = () => new Promise((done) => requestAnimationFrame(done));
+    await document.fonts.ready;
+    await frame();
+    await frame();
+    return (window as unknown as { replays: string[] }).replays;
+  });
+  expect(replays).toEqual([]);
+});
+
 for (const path of ['/components/metrics/overview', '/components/metrics/stat'])
   test(`a browser hours ahead of the server never moves ${path} (R-LAYOUT-11)`, async ({
     page
