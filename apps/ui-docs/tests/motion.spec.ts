@@ -581,19 +581,75 @@ test('closing a popover while it opens does not jump', async ({ slowPage: page }
   const trigger = page.getByRole('button', { name: 'Preview link' });
   const panel = page.locator('#grow [data-grow="popover"]');
   await trigger.scrollIntoViewIfNeeded();
-  await record(panel, 'scale');
-  await trigger.click();
-  await expect
-    .poll(() => panel.evaluate((el) => parseFloat(getComputedStyle(el).scale)), { intervals: [10] })
-    .toBeGreaterThan(0.93);
-  await trigger.click();
+  const turn = await panel.evaluate(
+    async (el, button) => {
+      const tall = () => {
+        const [wide = 1, high = wide] = getComputedStyle(el).scale.split(' ').map(Number);
+        return Number.isFinite(high) ? high : 1;
+      };
+      const scaling = () =>
+        el
+          .getAnimations()
+          .filter(
+            (animation): animation is CSSTransition =>
+              animation instanceof CSSTransition && animation.transitionProperty === 'scale'
+          );
+      const until = async (done: () => boolean) => {
+        for (let hop = 0; hop < 200 && !done(); hop++) await Promise.resolve();
+        return done();
+      };
+      const rest = tall();
+      (button as HTMLElement).click();
+      const opened = await until(() => el.hasAttribute('data-open'));
+      void tall();
+      const opening = scaling();
+      for (const animation of el.getAnimations()) {
+        animation.pause();
+        animation.currentTime = 40;
+      }
+      const before = tall();
+      (button as HTMLElement).click();
+      const closed = await until(() => !el.hasAttribute('data-open'));
+      const after = tall();
+      const closing = scaling().filter((animation) => !opening.includes(animation));
+      const path: { at: number; value: number }[] = [];
+      for (const animation of closing) {
+        const length = Number(animation.effect?.getComputedTiming().endTime);
+        animation.pause();
+        for (let at = 0; at < 48; at++) {
+          animation.currentTime = (length * at) / 48;
+          path.push({ at: (length * at) / 48, value: tall() });
+        }
+        animation.finish();
+        path.push({ at: length, value: tall() });
+      }
+      for (const animation of el.getAnimations()) animation.finish();
+      return {
+        rest,
+        opened,
+        closed,
+        before,
+        after,
+        path,
+        opening: opening.length,
+        closing: closing.length
+      };
+    },
+    await trigger.elementHandle()
+  );
+  expect(turn.opened).toBe(true);
+  expect(turn.closed).toBe(true);
+  expect(turn.opening).toBe(1);
+  expect(turn.closing).toBe(1);
+  expect(turn.rest).toBeLessThan(0.93);
+  expect(turn.before).toBeGreaterThan(0.93);
+  expect(turn.before).toBeLessThan(1);
+  expect(Math.abs(turn.after - turn.before)).toBeLessThan(0.005);
+  expect(Math.abs(turn.path[0].value - turn.before)).toBeLessThan(0.005);
+  expect(Math.max(...steps(turn.path))).toBeLessThan(0.06);
+  expect(distinct(turn.path, turn.rest, turn.before)).toBeGreaterThanOrEqual(2);
+  expect(turn.path.at(-1)!.value).toBeCloseTo(turn.rest, 3);
   await expect(popover(page)).toBeHidden();
-  const samples = await recorded(page);
-  const peak = Math.max(...samples.map(({ value }) => value));
-  expect(peak).toBeGreaterThan(0.93);
-  expect(Math.max(...steps(samples))).toBeLessThan(0.06);
-  const after = samples.slice(samples.findIndex(({ value }) => value === peak));
-  expect(distinct(after, 0.9, peak)).toBeGreaterThanOrEqual(2);
 });
 
 for (const tier of ['media', 'motion-reduce', 'motion-off'] as const) {
