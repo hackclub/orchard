@@ -57,7 +57,7 @@ Terms used below:
 - **R-COLOR-9** [tested] With high contrast on, faint text has at least 4.5:1 on every ground and is never weaker than with it off, in themes with pinned colors too. Muted text has 7:1 in the default theme. ([R-TONE-2](../DESIGN.md), [R-TONE-3](../DESIGN.md), [Apple](research/apple-hig.md))
 - **R-COLOR-10** Text has at least 4.5:1, and icons, status dots, focus rings and field edges 3:1, on what is drawn around them, in every variant and state, light and dark. Disabled text is `--text-faint`, never `opacity`, except in a form control: a disabled button dims to 0.4 and a loading one to 0.75, a disabled field, select or segmented control to 0.5, one disabled segment to 0.4 and a disabled toggle row to 0.6. In high contrast these are flat with `--text-faint` too. `contrast.spec.ts` in the docs app measures it. ([R-TONE-14](../DESIGN.md))
 - **R-COLOR-11** An area with its own theme sets `data-scheme` and nothing else, and an overlay takes the theme of the place it opened in. ([R-TONE-21](../DESIGN.md), [R-TONE-15](../DESIGN.md))
-- **R-COLOR-12** [tested] An unchecked box, radio or switch and the focus ring have at least 3:1 on every ground. A selected row has a fill and a heavier title, and a ring only in high contrast. A field or button at rest has a fill and no dark stroke. ([R-TONE-5](../DESIGN.md))
+- **R-COLOR-12** [tested] An unchecked box or radio and the focus ring have at least 3:1 on every ground. A switch has a flat track, and has that 3:1 edge in high contrast. A selected row has a fill and a heavier title, and a ring only in high contrast. A field or button at rest has a fill and no dark stroke. ([R-TONE-5](../DESIGN.md))
 
 ## Focus
 
