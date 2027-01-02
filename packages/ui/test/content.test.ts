@@ -1,5 +1,7 @@
 import { createRawSnippet, type Component } from 'svelte';
 import { render } from 'svelte/server';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import Ring from '../src/components/data/Ring.svelte';
 import { movementAllowed } from '../src/components/content/motion';
@@ -8,8 +10,11 @@ import {
   Avatar,
   Badge,
   Card,
+  Divider,
   EmptyState,
+  Metric,
   Progress,
+  ProgressTrack,
   Skeleton,
   Spinner,
   StatusBadge,
@@ -321,6 +326,261 @@ describe('Card, Alert, EmptyState, Badge and Spinner', () => {
     const out = html(Badge, { children: text('main'), tooltip: 'refs/heads/main' });
     expect(out).toContain('<span>main</span>');
     expect(out).not.toMatch(/\stitle=/);
+  });
+});
+
+describe("main's look", () => {
+  const CONTENT = join(import.meta.dirname, '..', 'src', 'components', 'content');
+  const styleOf = (name: string) =>
+    readFileSync(join(CONTENT, `${name}.svelte`), 'utf8').split('<style>')[1];
+  const rule = (name: string, selector: string) => {
+    const css = styleOf(name);
+    const at = css.indexOf(`\n  ${selector} {\n`);
+    expect(at, `${name} ${selector}`).toBeGreaterThanOrEqual(0);
+    const body = css.slice(css.indexOf('{', at) + 1, css.indexOf('\n  }', at));
+    return Object.fromEntries(
+      body
+        .split(';')
+        .map((decl) => decl.trim())
+        .filter(Boolean)
+        .map((decl) => {
+          const colon = decl.indexOf(':');
+          return [
+            decl.slice(0, colon).trim(),
+            decl
+              .slice(colon + 1)
+              .replace(/\s+/g, ' ')
+              .trim()
+          ];
+        })
+    );
+  };
+  const semantic = readToken('semantic.css');
+
+  it('gives a card the raised surface with one edge', () => {
+    const surface = rule('Card', '.panel,\n  .section');
+    expect(surface['box-shadow']).toBe('var(--shadow-raised)');
+    expect(surface.background).toBe('var(--bg-surface)');
+    expect(surface.border).toBeUndefined();
+    expect(semantic).toContain(
+      '--shadow-raised: 0 0 0 1px var(--border-default), 0 1px 2px rgb(0 0 0 / 0.04);'
+    );
+    expect(rule('Card', '.panel').padding).toBe('var(--panel-pad)');
+    expect(rule('Card', '.panel')['--panel-pad']).toBe('var(--card-pad)');
+    expect(rule('Card', '.panel--pad-sm')['--panel-pad']).toBe('var(--card-pad-sm)');
+    expect(rule('Card', '.panel--pad-lg')['--panel-pad']).toBe('var(--card-pad-lg)');
+  });
+
+  it('sets a card header the way main does', () => {
+    expect(rule('Card', '.heading').gap).toBe('var(--gap-related)');
+    const title = rule('Card', '.title');
+    expect(title['text-box']).toBe('trim-both cap alphabetic');
+    expect(title['font-weight']).toBe('var(--weight-semibold)');
+    expect(title['font-size']).toBe('var(--text-headline)');
+    expect(title['letter-spacing']).toBeUndefined();
+    const actions = rule('Card', '.actions');
+    expect(actions['--section-control-shift']).toBe('calc(0.5cap - var(--section-control-h) / 2)');
+    expect(actions['margin-top']).toBe('var(--section-control-shift)');
+    expect(actions['margin-right']).toBe('var(--section-control-shift)');
+    expect(actions['min-height']).toBe('var(--section-control-h)');
+    const mark = rule('Card', '.actions > :global(:is(.sb, .pill, .ui-badge))');
+    expect(mark['min-height']).toBe('var(--section-control-h)');
+    expect(mark['padding-inline']).toBe('var(--space-3)');
+  });
+
+  it('pads a card body and footer the way main does', () => {
+    expect(rule('Card', '.body').padding).toBe(
+      'var(--section-title-gap) var(--section-pad) var(--section-pad)'
+    );
+    expect(rule('Card', '.body--flush,\n  .head + .body--flush').padding).toBe(
+      'var(--section-title-gap) 0 0'
+    );
+    const foot = rule('Card', '.foot');
+    expect(foot.padding).toBe('var(--space-3) var(--space-5)');
+    expect(foot['border-top']).toBe('1px solid var(--border-default)');
+    expect(foot.background).toBe('var(--bg-sunken)');
+  });
+
+  it('gives the danger card the same edge and shadow as the rest', () => {
+    const danger = rule('Card', '.section--danger');
+    expect(danger['box-shadow']).toBeUndefined();
+    expect(danger.background).toBe(
+      'color-mix(in oklab, var(--status-error) 5%, var(--bg-surface))'
+    );
+    expect(rule('Card', '.section--danger .title').color).toBe('var(--status-error)');
+  });
+
+  it('lets a long card title wrap by the word before it breaks one', () => {
+    expect(rule('Card', '.heading')['overflow-wrap']).toBe('break-word');
+    expect(rule('Card', '.heading').flex).toBe('1 1 min-content');
+    expect(rule('Card', '.actions > :global(.button)')['border-radius']).toBe('var(--radius-pill)');
+  });
+
+  it('floats a card under the pointer without growing it', () => {
+    const hover = rule('Card', '.panel--interactive,\n  .section--interactive');
+    expect(hover['--lift-shadow']).toBe('var(--shadow-floating)');
+    expect(hover['--lift-scale']).toBe('1');
+  });
+
+  it('lays an alert out the way main does, without a ring', () => {
+    const notice = rule('Alert', '.notice');
+    expect(notice.padding).toBe('var(--inset-strip)');
+    expect(notice['--notice-gap']).toBe('calc(var(--space-2) + var(--space-1) / 2)');
+    expect(notice['box-shadow']).toBeUndefined();
+    expect(notice.background).toBe('var(--tone-bg)');
+    expect(rule('Alert', '.main').gap).toBe('var(--notice-gap)');
+    expect(rule('Alert', '.main')['align-self']).toBe('flex-start');
+    expect(rule('Alert', '.icon')['margin-top']).toBe('calc(0.5cap - var(--space-2))');
+    expect(rule('Alert', '.content').gap).toBe('var(--gap-related)');
+    expect(rule('Alert', '.title,\n  .body')['text-box']).toBe('trim-both cap alphabetic');
+    expect(rule('Alert', '.title')['font-weight']).toBe('var(--weight-semibold)');
+    expect(rule('Alert', '.dismiss').margin).toBe('calc(var(--space-2) * -1)');
+  });
+
+  it.each(['accent', 'green', 'amber', 'red', 'blue'])('tints a %s badge with step 3', (scale) => {
+    const name = { green: 'success', amber: 'warning', red: 'error', blue: 'info' }[scale] ?? scale;
+    const tone = rule('Badge', `.ui-badge--${name}`);
+    expect(tone.background).toBe(`var(--${scale}-3)`);
+    expect(tone.color).toBe(`var(--${scale}-9)`);
+  });
+
+  it('sizes badges and status marks the way main does', () => {
+    const badge = rule('Badge', '.ui-badge');
+    expect(badge.height).toBe('1.25rem');
+    expect(badge.padding).toBe('0 var(--gap-control-sm)');
+    expect(badge['font-size']).toBe('var(--text-badge)');
+    expect(badge['font-weight']).toBe('var(--wt-badge)');
+    expect(semantic).toContain('--text-badge: var(--text-caption);');
+    expect(semantic).toContain('--wt-badge: var(--weight-medium);');
+    const status = rule('StatusBadge', '.sb');
+    expect(status.height).toBe('calc(var(--space-5) + var(--space-1) / 2)');
+    expect(status.gap).toBe('var(--gap-control-sm)');
+    expect(status['font-weight']).toBe('var(--wt-badge)');
+    expect(rule('StatusBadge', '.sb--subtle,\n  .sb--solid').padding).toBe('0 var(--space-2)');
+    expect(rule('StatusBadge', '.sb--plain')['min-height']).toBe('1em');
+    expect(rule('StatusBadge', '.sb--subtle,\n  .sb--solid')['--ring-scale']).toBe('2');
+    expect(rule('Card', '.actions:has(> :global(.seg))')['margin-right']).toBe('0');
+    expect(styleOf('Card')).not.toContain('--seg-radius');
+    expect(html(Card, { title: 'Domains', actions: text('2 live') })).toContain('data-asymmetric');
+    expect(html(Card, { title: 'Domains' })).not.toContain('data-asymmetric');
+    expect(rule('StatusBadge', '.sb--solid.sb--success').background).toBe('var(--green-solid)');
+    expect(rule('StatusBadge', '.sb--solid.sb--error').background).toBe('var(--red-solid)');
+  });
+
+  it('keeps a dot its own size with the ring around it', () => {
+    const dot = rule('StatusDot', '.dot');
+    expect(dot.width).toBe('var(--dot-size)');
+    expect(dot.height).toBe('var(--dot-size)');
+    expect(rule('StatusDot', '.gauge').width).toBe(
+      'var(--ring-size, calc(var(--dot-size) * var(--ring-scale, 2.25)))'
+    );
+    expect(styleOf('StatusDot')).not.toContain('scale(0.5)');
+    expect(rule('StatusDot', '.dot--success')['--dot-color']).toBe('var(--status-success-solid)');
+    const live = html(StatusDot, { meta: resourceStatus('deploying') });
+    expect(live).toContain('class="track');
+    expect(live).toMatch(/stroke-dasharray="13\.8\d+ /);
+    expect(live).toContain('--dot-size: 8px');
+  });
+
+  it('sets a metric figure and its lines the way main does', () => {
+    const value = rule('Metric', '.value');
+    expect(value['font-size']).toBe('var(--text-metric)');
+    expect(value['font-weight']).toBe('var(--wt-metric)');
+    expect(value['letter-spacing']).toBe('var(--track-metric)');
+    expect(semantic).toContain('--text-metric: var(--text-title-2);');
+    expect(semantic).toContain('--wt-metric: var(--weight-semibold);');
+    expect(semantic).toContain('--track-metric: -0.014em;');
+    expect(rule('Metric', '.metric--sm .value')['letter-spacing']).toBeUndefined();
+    const detail = rule('Metric', '.detail');
+    expect(detail['font-size']).toBe('var(--text-caption)');
+    expect(detail['line-height']).toBe('var(--lh-caption)');
+    expect(rule('Metric', '.label')['font-size']).toBe('var(--text-callout)');
+    expect(rule('Metric', '.metric').gap).toBe('var(--gap-hint)');
+    const out = html(Metric, { label: 'Requests', value: '1,284', detail: 'Last hour' });
+    expect(out).toContain('Last hour');
+  });
+
+  it('draws progress at the thickness and on the track main has', () => {
+    expect(rule('Progress', '.progress').gap).toBe('var(--space-2)');
+    expect(rule('Progress', '.progress--sm')['--track-height']).toBe(
+      'calc(var(--progress-height) / 2)'
+    );
+    expect(rule('Progress', '.progress--lg')['--track-height']).toBe(
+      'calc(var(--progress-height) * 1.5)'
+    );
+    expect(semantic).toContain('--progress-height: 0.25rem;');
+    expect(rule('ProgressTrack', '.well').background).toBe(
+      'var(--progress-well, var(--progress-track))'
+    );
+    expect(rule('ProgressTrack', '.groove').stroke).toBe(
+      'var(--progress-well, var(--progress-track))'
+    );
+    expect(rule('ProgressTrack', '.track')['--progress-track']).toBe(
+      'color-mix(in oklab, var(--bg-active) 90%, var(--bg-hover))'
+    );
+    expect(rule('ProgressTrack', '.fill').background).toBe('var(--tone)');
+    expect(html(Progress, { value: 40 })).toContain('--tone: var(--progress-accent)');
+    expect(html(Progress, { value: 40, tone: 'error' })).toContain('--tone: var(--progress-error)');
+    expect(html(ProgressTrack, { value: 0.4 })).toContain('--tone: var(--progress-neutral)');
+    expect(html(ProgressTrack, { value: 0.4 })).toContain('track--neutral');
+    expect(html(ProgressTrack, { value: 0.4, shape: 'ring' })).toContain('dial--neutral');
+    expect(html(ProgressTrack, { value: 0.4, tone: 'success' })).not.toContain('--neutral');
+    expect(rule('ProgressTrack', '.track--neutral,\n  .dial--neutral')['--progress-neutral']).toBe(
+      'var(--neutral-8)'
+    );
+    expect(rule('ProgressTrack', '.arc').stroke).toBe('var(--tone)');
+  });
+
+  it('lets each place that sets its own neutral fill keep it', () => {
+    const css = styleOf('ProgressTrack');
+    const passed = css.slice(css.indexOf(':global('), css.indexOf('\n  .track {'));
+    expect(passed.match(/--progress-neutral: inherit;/g)).toHaveLength(2);
+    expect(passed).toContain('@media (forced-colors: active)');
+    const root = join(import.meta.dirname, '..', 'src');
+    const setters = (readdirSync(root, { recursive: true }) as string[])
+      .filter((file) => /\.(svelte|css)$/.test(file))
+      .filter((file) => !file.endsWith('ProgressTrack.svelte'))
+      .filter((file) => /--progress-neutral:/.test(readFileSync(join(root, file), 'utf8')))
+      .map((file) => file.replaceAll('\\', '/'))
+      .sort();
+    expect(setters).toEqual([
+      'components/activity/LiveIsland.svelte',
+      'components/shell/Shelf.svelte',
+      'tokens/materials.css',
+      'tokens/semantic.css'
+    ]);
+    const island = readFileSync(join(root, setters[0]), 'utf8');
+    expect(island).toMatch(/\n  \.island \{[^}]*--progress-neutral:/);
+    expect(passed).toContain('.island,');
+    const shelf = readFileSync(join(root, setters[1]), 'utf8');
+    expect(shelf).toMatch(/\n  \.art--media \.bar \{[^}]*--progress-neutral:/);
+    expect(passed).toContain('.art--media .bar');
+    const materials = readFileSync(join(root, setters[2]), 'utf8');
+    const scopes = [
+      ...materials.matchAll(/\[data-material='(\w+)'\][^{}]*\{[^}]*--progress-neutral:/g)
+    ];
+    expect(scopes.length).toBeGreaterThan(0);
+    for (const name of ['thin', 'regular', 'chrome'])
+      expect(passed).toContain(`[data-material='${name}']`);
+    expect(materials).not.toMatch(/\[data-material='thick'\][^{}]*\{[^}]*--progress-neutral:/);
+  });
+
+  it('rules a divider with the hairline main draws', () => {
+    const line = rule('Divider', '.divider');
+    expect(line.height).toBe('var(--hairline)');
+    expect(line.background).toBe('var(--rule-strong)');
+    const labelled = rule('Divider', '.divider--label');
+    expect(labelled['font-size']).toBe('var(--text-caption)');
+    expect(labelled['line-height']).toBe('var(--lh-caption)');
+    expect(labelled.gap).toBe('var(--gap-row)');
+    expect(html(Divider, { label: 'or' })).toContain('role="separator"');
+  });
+
+  it('keeps an avatar at two rem without an outline', () => {
+    const css = styleOf('Avatar');
+    expect(css).toMatch(/width: 2rem;\s+height: 2rem;/);
+    expect(css).not.toContain('outline');
+    expect(css).toContain('font-weight: var(--weight-semibold)');
   });
 });
 

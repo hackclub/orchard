@@ -383,7 +383,7 @@ test.describe('content components', () => {
     const shadow = () => cards.nth(1).evaluate((card) => getComputedStyle(card, '::after').opacity);
     expect(await shadow()).toBe('0');
     await cards.nth(1).hover();
-    await expect(cards.nth(1)).toHaveCSS('transform', 'matrix(1.015, 0, 0, 1.015, 0, 0)');
+    await expect(cards.nth(1)).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
     await expect.poll(shadow).toBe('1');
     for (const at of [0, 2]) {
       await expect(cards.nth(at)).toHaveCSS('opacity', '0.92');
@@ -411,8 +411,14 @@ test.describe('content components', () => {
       await expect(card).toHaveCSS('outline-style', 'solid');
       await expect(card).toHaveCSS('outline-width', '2px');
       await expect
-        .poll(() => card.evaluate((node) => new DOMMatrix(getComputedStyle(node).transform).a))
-        .toBeGreaterThan(1);
+        .poll(() => card.evaluate((node) => getComputedStyle(node, '::after').opacity))
+        .toBe('1');
+      expect(await card.evaluate((node) => getComputedStyle(node, '::after').boxShadow)).not.toBe(
+        'none'
+      );
+      expect(await card.evaluate((node) => new DOMMatrix(getComputedStyle(node).transform).a)).toBe(
+        1
+      );
       const { e, f } = await card.evaluate((node) => {
         const { e, f } = new DOMMatrix(getComputedStyle(node).transform);
         return { e, f };

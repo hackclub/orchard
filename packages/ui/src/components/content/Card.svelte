@@ -39,6 +39,7 @@
   <section
     class="section section--{tone} section--{size ?? 'md'} {className}"
     data-surface="card"
+    data-asymmetric={actions ? '' : undefined}
     class:section--fill={fill}
     class:section--interactive={interactive}
     class:section--scrolls={interactive && fill && !(title || description || actions)}
@@ -116,6 +117,11 @@
     inherits: true;
     initial-value: 0px;
   }
+  @property --section-control-inset {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 0px;
+  }
   .panel,
   .section {
     --card-outer: var(--section-r, var(--radius-card));
@@ -149,11 +155,18 @@
     font: inherit;
     cursor: pointer;
   }
+  .panel--interactive,
+  .section--interactive {
+    --lift-scale: 1;
+    --lift-shadow: var(--shadow-floating);
+  }
   button.panel--interactive {
     width: 100%;
   }
   .section {
     --section-pad: var(--card-pad);
+    --section-control-h: var(--control-sm);
+    --section-title-gap: var(--gap-row);
     --radius-inner: max(var(--radius-floor), var(--card-outer) - var(--section-pad));
   }
   .section:not(.section--interactive) {
@@ -176,7 +189,6 @@
   }
   .section--danger {
     background: color-mix(in oklab, var(--status-error) 5%, var(--bg-surface));
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
   }
   .section--danger .title {
     color: var(--status-error);
@@ -195,23 +207,22 @@
   .head:is(:last-child, :has(+ .body:empty:last-child)):has(.desc) {
     align-items: center;
   }
+  .head:is(:last-child, :has(+ .body:empty:last-child)):has(.desc) .actions {
+    --section-control-inset: var(--section-pad);
+    margin: 0 0 0 auto;
+  }
   .heading {
     display: flex;
     flex: 1 1 min-content;
     flex-direction: column;
-    gap: var(--gap-hint);
+    gap: var(--gap-related);
     min-width: 0;
     overflow-wrap: break-word;
   }
   .title {
-    display: -webkit-box;
-    overflow: hidden;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
     font-size: var(--text-headline);
     line-height: var(--lh-headline);
-    letter-spacing: var(--track-headline);
+    text-box: trim-both cap alphabetic;
     font-weight: var(--weight-semibold);
     color: var(--text-default);
   }
@@ -220,24 +231,53 @@
     line-height: var(--lh-callout);
     color: var(--text-muted);
   }
+  .head:is(:last-child, :has(+ .body:empty:last-child)) .heading > :last-child:not(.title) {
+    text-box: trim-end text alphabetic;
+  }
   .heading:has(.desc) {
     flex-basis: 11rem;
   }
   .actions {
+    --section-control-shift: calc(0.5cap - var(--section-control-h) / 2);
+    --section-control-inset: calc(var(--section-pad) + var(--section-control-shift));
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: flex-end;
-    max-width: 100%;
-    min-height: var(--control-sm);
+    max-width: calc(100% - var(--section-control-shift));
+    min-height: var(--section-control-h);
     gap: var(--gap-related);
     flex-shrink: 0;
+    margin-top: var(--section-control-shift);
+    margin-right: var(--section-control-shift);
     margin-left: auto;
-    margin-block: calc((var(--lh-headline) - var(--control-sm)) / 2);
+    font-size: var(--text-headline);
   }
-  .actions > :global(.button--ghost:not(.button--icon):last-child) {
-    margin-inline-end: calc(-1 * var(--ctl-pad));
-    max-width: calc(100% + var(--ctl-pad));
+  .head:is(:last-child, :has(+ .body:empty:last-child)) .actions {
+    margin-bottom: var(--section-control-shift);
+  }
+  .actions:not(:has(:global(button, a, input, .sb, .pill, .ui-badge))) {
+    max-width: 100%;
+    margin-right: 0;
+  }
+  .actions > :global(:is(.sb, .pill, .ui-badge)) {
+    box-sizing: border-box;
+    min-height: var(--section-control-h);
+    padding-inline: var(--space-3);
+    border-radius: var(--radius-pill);
+    corner-shape: round;
+  }
+  .actions > :global(.button) {
+    border-radius: var(--radius-pill);
+    corner-shape: round;
+  }
+  .actions:has(> :global(.seg)) {
+    --section-control-inset: var(--section-pad);
+    max-width: 100%;
+    margin-right: 0;
+  }
+  .actions > :global(.seg) {
+    --radius-control: calc(var(--card-outer) - var(--section-control-inset));
   }
   .actions:has(> :global(:is(.ui-badge, .sb):only-child)) {
     flex-shrink: 1;
@@ -245,24 +285,22 @@
     max-width: 50%;
   }
   .body {
-    padding: var(--section-pad);
-  }
-  .head + .body {
-    padding-top: var(--gap-row);
+    padding: var(--section-title-gap) var(--section-pad) var(--section-pad);
   }
   .body:empty {
     display: none;
   }
   .body--flush,
   .head + .body--flush {
-    padding: 0;
+    padding: var(--section-title-gap) 0 0;
   }
-  .head + .body--flush {
-    padding-top: var(--space-2);
-  }
-  .section--sm .title {
+  .section--sm .title,
+  .section--sm .actions {
     font-size: var(--text-callout);
     line-height: var(--lh-callout);
+  }
+  .section--sm .head + .body--flush {
+    padding-top: var(--space-1);
   }
   .section:has(> .foot) {
     display: flex;
@@ -277,7 +315,7 @@
     justify-content: flex-end;
     gap: var(--gap-related);
     margin-top: auto;
-    padding: var(--space-3) var(--section-pad);
+    padding: var(--space-3) var(--space-5);
     border-top: 1px solid var(--border-default);
     background: var(--bg-sunken);
   }
@@ -346,11 +384,11 @@
     display: none;
   }
   .section--scrolls:is(:has(> .hit:focus-visible)):not(:has(> .hit:active)) {
-    box-shadow: var(--shadow-lifted);
+    box-shadow: var(--shadow-floating);
   }
   @media (hover: hover) and (pointer: fine) {
     .section--scrolls:is(:hover):not(:has(> .hit:active)) {
-      box-shadow: var(--shadow-lifted);
+      box-shadow: var(--shadow-floating);
     }
   }
   .section--scrolls > .hit {

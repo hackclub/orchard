@@ -83,7 +83,6 @@
   .metric--sm .value {
     font-size: var(--text-title-3);
     line-height: var(--lh-title-3);
-    letter-spacing: var(--track-title-3);
   }
   .metric--sm .detail {
     overflow: hidden;
@@ -95,8 +94,8 @@
     color: var(--text-muted);
   }
   .detail {
-    font-size: var(--text-footnote);
-    line-height: var(--lh-footnote);
+    font-size: var(--text-caption);
+    line-height: var(--lh-caption);
     color: var(--text-muted);
     font-variant-numeric: tabular-nums;
     --rond: var(--rond-data);

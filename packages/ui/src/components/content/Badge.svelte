@@ -57,23 +57,23 @@
     color: var(--text-muted);
   }
   .ui-badge--accent {
-    background: var(--accent-2);
+    background: var(--accent-3);
     color: var(--accent-9);
   }
   .ui-badge--success {
-    background: var(--green-2);
+    background: var(--green-3);
     color: var(--green-9);
   }
   .ui-badge--warning {
-    background: var(--amber-2);
+    background: var(--amber-3);
     color: var(--amber-9);
   }
   .ui-badge--error {
-    background: var(--red-2);
+    background: var(--red-3);
     color: var(--red-9);
   }
   .ui-badge--info {
-    background: var(--blue-2);
+    background: var(--blue-3);
     color: var(--blue-9);
   }
 </style>

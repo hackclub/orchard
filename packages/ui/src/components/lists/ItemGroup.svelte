@@ -306,10 +306,8 @@
     --rond: var(--rond-data);
     white-space: nowrap;
   }
-  .status > :global(.dot:not(.dot--live)) {
-    transform: translate(-0.125rem, calc((1cap - 1ex) / 2));
-  }
-  .status > :global(.dot--live) {
+  .status > :global(.dot) {
+    margin-inline-end: calc(var(--dot-size) / 2);
     transform: translateY(calc((1cap - 1ex) / 2));
   }
   .status-label {

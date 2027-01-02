@@ -11,7 +11,7 @@
     working = false,
     marker = undefined,
     size = 'md',
-    tone = 'neutral',
+    tone = 'accent',
     label = undefined,
     labelHidden = false,
     showValue = false,
@@ -64,7 +64,7 @@
   .progress {
     display: flex;
     flex-direction: column;
-    gap: var(--gap-label);
+    gap: var(--space-2);
     min-width: 0;
   }
   .progress--delayed {
@@ -72,10 +72,10 @@
     animation-delay: var(--delay) !important;
   }
   .progress--sm {
-    --track-height: var(--space-1);
+    --track-height: calc(var(--progress-height) / 2);
   }
   .progress--lg {
-    --track-height: var(--space-2);
+    --track-height: calc(var(--progress-height) * 1.5);
   }
   .head {
     display: flex;

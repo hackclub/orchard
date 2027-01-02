@@ -17,10 +17,10 @@
   .divider {
     width: 100%;
     min-width: 0;
-    height: 1px;
+    height: var(--hairline);
     margin: 0;
     border: 0;
-    background: var(--border-default);
+    background: var(--rule-strong);
   }
   .divider--label {
     display: flex;
@@ -28,8 +28,8 @@
     gap: var(--gap-row);
     height: auto;
     background: none;
-    font-size: var(--text-footnote);
-    line-height: var(--lh-footnote);
+    font-size: var(--text-caption);
+    line-height: var(--lh-caption);
     color: var(--text-muted);
     white-space: nowrap;
   }
@@ -42,7 +42,7 @@
   .divider--label::after {
     content: '';
     flex: 1 0 var(--space-6);
-    height: 1px;
-    background: var(--border-default);
+    height: var(--hairline);
+    background: var(--rule-strong);
   }
 </style>
