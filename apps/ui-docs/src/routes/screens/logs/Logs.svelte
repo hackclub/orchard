@@ -471,7 +471,7 @@
 
 {#snippet actions()}
   {#if setup.length}
-    <div class="@max-[30rem]:order-1 @max-[30rem]:-ml-2.5 @max-[30rem]:basis-full">
+    <div class="@max-[30rem]:order-1 @max-[30rem]:-ml-(--control-pad) @max-[30rem]:basis-full">
       <Popover placement="bottom-end" label="Finish setting up" class="w-88">
         {#snippet trigger(attrs)}
           <Button {...attrs} variant="ghost" aria-label="Set up, {setup.length} left">

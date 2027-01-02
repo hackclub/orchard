@@ -157,6 +157,9 @@
     border-radius: calc(var(--ctl-r) * var(--corner-scale));
     corner-shape: var(--corner);
   }
+  .wrap--block > .trigger--sm {
+    --ctl-radius: var(--radius-mark-sm);
+  }
   .trigger {
     --motion-also:
       background-color var(--fade-color) var(--curve-out),

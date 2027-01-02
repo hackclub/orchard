@@ -417,7 +417,6 @@ test('corners in the console bar follow the console', async ({ page }) => {
         gap: parseFloat(getComputedStyle(bar).paddingTop),
         buttons: [...bar.querySelectorAll('.tools :is(.button, .trigger)')].map((el) => ({
           icon: !el.textContent!.trim(),
-          corner: getComputedStyle(el).borderTopLeftRadius,
           at: radius(el)
         })),
         tabs: [...bar.querySelectorAll('.session')].map(radius),
@@ -432,7 +431,7 @@ test('corners in the console bar follow the console', async ({ page }) => {
   const most = Math.max(6, corners.outer - corners.gap);
   const wordy = (found: typeof corners) =>
     found.buttons.filter(({ icon }) => !icon).map(({ at }) => at);
-  for (const { icon, corner } of corners.buttons) if (icon) expect(corner).toBe('50%');
+  for (const { icon, at } of corners.buttons) if (icon) expect(at).toBeCloseTo(8, 1);
   for (const inner of [...wordy(corners), ...corners.tabs]) expect(inner).toBeCloseTo(most, 1);
   for (const inner of corners.close) expect(inner).toBeCloseTo(Math.max(6, most - 4), 1);
   await live(page).evaluate((el) => el.style.setProperty('--radius-card', '10px'));

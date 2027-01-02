@@ -557,9 +557,10 @@ describe("main's look", () => {
     expect(rule(css, ".switch[aria-checked='true']")).toContain(
       'background-color: var(--green-7);'
     );
-    expect(rule(css, ".switch[aria-checked='true']").replace(/\s+/g, ' ')).toContain(
-      'box-shadow: var( --switch-well, inset 0 0 0 1px color-mix(in oklab, var(--green-10) 30%, transparent) );'
+    expect(rule(css, ".switch[aria-checked='true']")).toContain(
+      'box-shadow: var(--switch-well, none);'
     );
+    expect(css).not.toContain('--green-10');
     const strong = css.slice(css.indexOf('html.contrast-high'));
     expect(strong).toContain('--switch-track: var(--control-well);');
     expect(css.slice(css.indexOf('prefers-contrast: more'))).toContain(
@@ -648,6 +649,27 @@ describe("main's look", () => {
     expect(css.slice(strong)).toContain('font-weight: var(--weight-semibold);');
     expect(css.slice(strong)).toContain('background: var(--neutral-solid);');
     expect(rule(css, '.thumb')).toContain('background: var(--bg-raised);');
+  });
+
+  it('a hovered field keeps its resting edge outside high contrast', () => {
+    const css = source('internal/controls.css');
+    const hover = css.slice(
+      css.indexOf('.ui-textbox:hover'),
+      css.indexOf('.ui-textbox:focus-visible')
+    );
+    expect(hover).toContain('inset 0 0 0 1px var(--ctl-edge-hover, var(--ctl-edge))');
+    expect(hover).not.toContain('--ctl-edge-strong');
+    expect(css.match(/--ctl-edge-hover: var\(--ctl-edge-strong\);/g)).toHaveLength(2);
+  });
+
+  it('small inputs and small full-width selects have an 8px corner', () => {
+    expect(rule(source('Input.svelte'), '.control--sm')).toContain(
+      '--ctl-radius: var(--radius-mark-sm);'
+    );
+    expect(rule(source('SelectTrigger.svelte'), '.wrap--block > .trigger--sm')).toContain(
+      '--ctl-radius: var(--radius-mark-sm);'
+    );
+    expect(source('internal/NativeSelect.svelte')).not.toContain('--radius-mark-sm');
   });
 
   it('fields and full-width selects are squircles, and only pills stay round', () => {
