@@ -176,6 +176,7 @@
     border-radius: var(--radius-mark);
     corner-shape: var(--corner-capsule);
     background: var(--bg-surface);
+    box-shadow: var(--shadow-raised);
     color: var(--text-muted);
     font-family: inherit;
     font-size: var(--text-micro);

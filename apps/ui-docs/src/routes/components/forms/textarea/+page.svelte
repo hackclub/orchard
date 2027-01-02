@@ -77,6 +77,7 @@
     <State label="Monospace">
       <Textarea label="Environment" value={'NODE_ENV=production\nPORT=8080'} mono class="w-full" />
     </State>
+    <State label="Small"><Textarea size="sm" label="Notes" value={note} class="w-full" /></State>
     <State label="Large"><Textarea size="lg" label="Notes" value={note} class="w-full" /></State>
     <State label="Long label">
       <Field

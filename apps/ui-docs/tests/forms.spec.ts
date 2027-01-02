@@ -1115,6 +1115,7 @@ const MAIN: [string, string | null, string, Partial<ReturnType<typeof drawn>>][]
     { padding: '6px 11px', weight: '450', radius: 10, corner: SQUIRCLE }
   ],
   ['textarea', 'Disabled', '.area', { opacity: '0.5', corner: SQUIRCLE }],
+  ['textarea', 'Small', '.area', { radius: 8, corner: SQUIRCLE }],
   ['field', 'Label', 'label', { height: 18, weight: '550' }],
   ['kbd', 'One key', '.kbd', { height: 20, padding: '0px 6px', weight: '550', shadow: RAISED }],
   [

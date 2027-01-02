@@ -680,11 +680,9 @@ describe("main's look", () => {
     expect(flat('internal/controls.css')).toContain(
       'border-radius: calc(var(--ctl-r) * var(--ctl-corner-scale, var(--corner-scale))); corner-shape: var(--ctl-corner, var(--corner));'
     );
-    const squircle =
-      'border-radius: calc(var(--radius-field) * var(--corner-scale)); corner-shape: var(--corner);';
-    expect(rule(source('Textarea.svelte'), '.area')).toContain(squircle);
     const field =
       'border-radius: calc(var(--ctl-r) * var(--corner-scale)); corner-shape: var(--corner);';
+    expect(rule(source('Textarea.svelte'), '.area')).toContain(field);
     expect(rule(source('SelectTrigger.svelte'), '.wrap--block > .trigger')).toContain(field);
     expect(rule(source('internal/NativeSelect.svelte'), '.select')).toContain(field);
     expect(rule(source('SelectTrigger.svelte'), '.trigger')).toContain(
