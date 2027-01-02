@@ -1,4 +1,5 @@
 import type { CDPSession, Page } from '@playwright/test';
+import { DIMMED } from '../tests/contrast';
 
 export type Focus = {
   stops: number;
@@ -19,7 +20,7 @@ export async function media(page: Page, wanted: Record<string, string>) {
 }
 
 export const install = (page: Page) =>
-  page.addInitScript(() => {
+  page.addInitScript((dimmed: string) => {
     const MOVES = /^(all|transform|scale|translate|rotate)$/;
     const WORKING =
       '[role=progressbar], [role=status], [aria-busy=true], [data-motion=progress]:not(.beat, .mark--live)';
@@ -365,6 +366,7 @@ export const install = (page: Page) =>
         if (!box || box.width < 2 || box.height < 2) return done.add(node);
         const [x, y] = [box.left + Math.min(box.width / 2, 40), box.top + box.height / 2];
         const el = node.parentElement!;
+        if (!high && el.closest(dimmed)) return done.add(node);
         const hide = () => {
           covered.add(name(el));
           done.add(node);
@@ -616,7 +618,7 @@ export const install = (page: Page) =>
         }
       }
     });
-  });
+  }, DIMMED);
 
 type Kit = {
   moving: () => string[];
