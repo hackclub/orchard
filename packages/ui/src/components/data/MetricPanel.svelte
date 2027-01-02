@@ -893,6 +893,8 @@
     color: var(--text-default);
   }
   .info:focus-visible {
+    background: var(--bg-hover);
+    color: var(--text-default);
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
   }

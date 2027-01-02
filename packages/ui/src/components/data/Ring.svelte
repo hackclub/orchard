@@ -75,7 +75,6 @@
   }
   .dial {
     --progress-well: var(--bg-active);
-    --progress-neutral: var(--neutral-8);
     display: grid;
     flex-shrink: 0;
     place-items: center;
