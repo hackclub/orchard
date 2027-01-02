@@ -1,12 +1,12 @@
 <script lang="ts">
   import { ToneTile } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
-  import { Box, CircleX } from 'lucide-svelte';
+  import { Box, Check, CircleX } from 'lucide-svelte';
 
   const props = [
     { name: 'tone', type: "StatusKind | 'accent'", default: 'neutral', description: 'Its colour.' },
     { name: 'children', type: 'Snippet', description: 'An icon.' },
-    { name: 'size', type: 'number', description: 'Width and height in pixels.' },
+    { name: 'size', type: 'number', default: '36', description: 'Width and height in pixels.' },
     { name: 'solid', type: 'boolean', default: 'false', description: 'Filled in the full colour.' },
     {
       name: 'label',
@@ -37,9 +37,18 @@
     </State>
     <State label="Sizes">
       <div class="flex flex-wrap items-center gap-3">
-        <ToneTile size={24}><Box size={14} /></ToneTile><ToneTile size={32}
+        <ToneTile size={24}><Box size={13} /></ToneTile><ToneTile size={32}
           ><Box size={16} /></ToneTile
         ><ToneTile size={44}><Box size={20} /></ToneTile>
+      </div>
+    </State>
+    <State label="Solid sizes">
+      <div class="flex flex-wrap items-center gap-3">
+        <ToneTile tone="info" solid size={32}><Box size={15} /></ToneTile><ToneTile
+          tone="success"
+          solid
+          size={40}><Check size={18} /></ToneTile
+        ><ToneTile tone="success" solid size={44}><Check size={20} /></ToneTile>
       </div>
     </State>
     <State label="Named for screen readers">

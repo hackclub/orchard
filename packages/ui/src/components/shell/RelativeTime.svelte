@@ -7,20 +7,17 @@
 
   const at = $derived(date == null ? null : new Date(date));
 
-  const dated = (day: Date) =>
-    `${day.getDate()} ${day.toLocaleDateString('en', { month: 'short' })} ${day.getFullYear()}`;
-
   const label = $derived.by(() => {
     if (!at || Number.isNaN(at.getTime())) return '';
     const s = Math.floor(elapsedSince(at.getTime()) / 1000);
     if (s < 60) return 'just now';
     const m = Math.floor(s / 60);
-    if (m < 60) return `${m} min ago`;
+    if (m < 60) return `${m}m ago`;
     const h = Math.floor(m / 60);
-    if (h < 24) return `${h} h ago`;
+    if (h < 24) return `${h}h ago`;
     const d = Math.floor(h / 24);
-    if (d <= 7) return d === 1 ? '1 day ago' : `${d} days ago`;
-    return dated(at);
+    if (d < 30) return `${d}d ago`;
+    return at.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
   });
 
   const full = $derived(

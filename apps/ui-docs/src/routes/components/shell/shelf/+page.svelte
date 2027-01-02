@@ -60,6 +60,12 @@
         </div>
       </div>
     </State>
+    <State label="Moves by itself" align="fill">
+      <Shelf title="New this week" items={templates} columns={2} autoScroll />
+    </State>
+    <State label="Sized by the cards" align="fill">
+      <Shelf title="Picked for you" items={templates} />
+    </State>
     <State label="Long text" align="fill">
       <Shelf
         title="Reports"

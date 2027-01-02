@@ -12,7 +12,7 @@
     if (level === 'off') return;
     const from =
       level === 'full'
-        ? { opacity: 0, transform: 'translateY(24px)', filter: 'blur(12px)' }
+        ? { opacity: 0, transform: 'translateY(44px)', filter: 'blur(12px)' }
         : { opacity: 0 };
     const to =
       level === 'full' ? { opacity: 1, transform: 'none', filter: 'blur(0px)' } : { opacity: 1 };
@@ -81,11 +81,13 @@
     color: var(--text-default);
     overflow: hidden;
     text-align: center;
-    padding: calc(var(--space-8) + var(--space-1)) var(--space-8) var(--space-8);
+    padding: var(--space-10) calc(var(--space-8) + var(--space-1)) var(--space-8);
     border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
     background: linear-gradient(168deg, var(--setup-paper) 0%, var(--setup-paper-deep) 100%);
-    box-shadow: 0 24px 56px -30px rgba(84, 30, 38, 0.26);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.9) inset,
+      0 24px 56px -30px rgba(84, 30, 38, 0.26);
   }
 
   .setup-card::after {
@@ -128,7 +130,7 @@
 
   @media (max-height: 47.5rem) {
     .setup-card {
-      padding: var(--space-8) var(--space-8) var(--space-6);
+      padding: calc(var(--space-6) + var(--space-1)) var(--space-8) var(--space-6);
     }
 
     .setup-dots {

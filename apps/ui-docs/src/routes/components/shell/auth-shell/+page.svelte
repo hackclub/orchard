@@ -98,6 +98,16 @@
         </div>
       </div>
     </State>
+    <State label="Page colour" align="fill">
+      <Stage
+        ><AuthShell title="Sign in" ground="var(--bg-sunken)"
+          >{#snippet footer()}{@render links()}{/snippet}{@render form()}</AuthShell
+        ></Stage
+      >
+    </State>
+    <State label="No heading" align="fill">
+      <Stage><AuthShell>{@render form()}</AuthShell></Stage>
+    </State>
   </StateGrid>
 
   {#snippet good()}<div class="grid w-full max-w-64 gap-2">

@@ -125,22 +125,20 @@
 
 <style>
   .frame {
+    --frame-pad: calc(var(--space-2) + var(--space-1) / 2);
     --sidebar-w: 100%;
     --sidebar-rail-w: 100%;
-    --sidebar-radius: 0;
-    --sidebar-edge: -1px 0 0 0;
-    --sidebar-shadow: 0 0 #0000;
+    --sidebar-radius: calc(var(--radius-lg) * var(--corner-scale));
     --bar-menu: none;
-    --bar-inset: var(--page-gutter);
-    --bar-top: var(--space-2);
+    --bar-clear: 0px;
     position: relative;
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-3);
+    box-sizing: border-box;
     height: var(--screen-h, 100dvh);
+    padding: var(--frame-pad);
     overflow: hidden;
-  }
-  .frame--scrolled {
-    --sidebar-line: 1;
   }
   .frame:has(> .backdrop) {
     --page-desc: var(--text-default);
@@ -162,6 +160,21 @@
     .side {
       transition: width calc(var(--spring-glide-duration) * var(--motion-move)) var(--spring-glide);
     }
+    .frame--wide-bar {
+      --sidebar-radius: 0;
+      --sidebar-edge: -1px 0 0 0;
+      --sidebar-shadow: 0 0 #0000;
+      --topbar-h: var(--bar-height);
+      --bar-clear: var(--bar-height);
+      gap: 0;
+      padding: 0;
+    }
+    .frame--wide-bar.frame--scrolled {
+      --sidebar-line: 1;
+    }
+    .frame--wide-bar .content {
+      margin: 0;
+    }
   }
   .frame--collapsed .side {
     width: var(--nav-width-collapsed);
@@ -169,14 +182,14 @@
   .content {
     position: relative;
     min-width: 0;
+    margin: calc(var(--frame-pad) * -1) calc(var(--frame-pad) * -1) calc(var(--frame-pad) * -1) 0;
     overflow-y: auto;
-    scroll-padding-top: calc(var(--bar-height) + var(--bar-top));
+    scroll-padding-top: var(--bar-clear);
   }
   .top {
     display: none;
   }
   .frame--wide-bar {
-    --sidebar-top: var(--bar-top);
     --sidebar-bar: var(--bar-height);
   }
   .frame--wide-bar .top {
@@ -202,10 +215,18 @@
   @media (width < 900px) {
     .frame {
       --bar-menu: inline-flex;
+      --bar-clear: calc(var(--space-10) + var(--space-1));
       --sidebar-radius: 0 calc(var(--radius-sheet) * var(--corner-scale))
         calc(var(--radius-sheet) * var(--corner-scale)) 0;
+      --sidebar-edge: -1px 0 0 0;
+      --sidebar-shadow: 0 0 #0000;
       --sidebar-line: 0;
       grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+      padding: 0;
+    }
+    .content {
+      margin: 0;
     }
     .top {
       display: contents;

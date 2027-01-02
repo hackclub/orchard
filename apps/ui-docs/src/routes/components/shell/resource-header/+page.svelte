@@ -31,6 +31,31 @@
           >{/snippet}</ResourceHeader
       >
     </State>
+    <State label="Icon and status" align="fill">
+      <ResourceHeader title="checkout-api"
+        >{#snippet leading()}<AppIcon
+            name="checkout-api"
+            size="lg"
+          />{/snippet}{#snippet badges()}<StatusBadge
+            meta={resourceStatus('building')}
+          />{/snippet}</ResourceHeader
+      >
+    </State>
+    <State label="Several buttons" align="fill">
+      <ResourceHeader title="orders-primary"
+        >{#snippet leading()}<AppIcon
+            name="orders-primary"
+            kind="database"
+            size="lg"
+          />{/snippet}{#snippet badges()}<StatusBadge
+            meta={resourceStatus('running')}
+          />{/snippet}{#snippet actions()}<Button>Connect</Button><Button>Back up</Button><Button
+            >Restart</Button
+          >{/snippet}{#snippet facts()}<span>Postgres 17</span><span>2 replicas</span><span
+            >Backed up 1 hour ago</span
+          >{/snippet}</ResourceHeader
+      >
+    </State>
     <State label="Name only" align="fill">
       <ResourceHeader title="Settings" />
     </State>

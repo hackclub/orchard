@@ -4,7 +4,7 @@
 
   const props = [
     { name: 'name', type: 'string', description: 'Gives the letter and the colour.' },
-    { name: 'size', type: "'sm' | 'md' | 'lg'", default: 'md', description: 'How big the tile is.' }
+    { name: 'size', type: "'sm' | 'md' | 'lg'", default: 'md', description: '18, 24 or 32px.' }
   ];
 </script>
 

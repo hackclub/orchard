@@ -56,6 +56,9 @@
         </div>
       </div>
     </State>
+    <State label="Another name" align="fill">
+      <Stage height={680}><SetupScene instant word="northpier" /></Stage>
+    </State>
   </StateGrid>
 
   {#snippet good()}<Button variant="primary">Set up Orchard</Button>{/snippet}

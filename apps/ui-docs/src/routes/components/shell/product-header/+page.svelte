@@ -51,6 +51,16 @@
           >{/snippet}</ProductHeader
       >
     </State>
+    <State label="Hero, no picture" align="fill">
+      <ProductHeader layout="hero" title="North Pier" meta="12 apps · 4 members"
+        >{#snippet eyebrow()}<Badge>Team</Badge>{/snippet}{#snippet actions()}<Button
+            >Settings</Button
+          >{/snippet}</ProductHeader
+      >
+    </State>
+    <State label="Name only" align="fill">
+      <ProductHeader title="Plausible" icon={logo} />
+    </State>
     <State label="No picture" align="fill">
       <ProductHeader
         title="Umami"

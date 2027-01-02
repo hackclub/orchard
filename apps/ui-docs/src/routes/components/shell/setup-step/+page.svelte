@@ -30,7 +30,7 @@
   ];
 
   let name = $state('North Pier');
-  let tested = $state(false);
+  let tested = $state(true);
   let issuing = $state(true);
 </script>
 
@@ -74,6 +74,24 @@
               <Button variant="primary" size="lg" shape="capsule" onclick={() => (tested = !tested)}
                 >Test address</Button
               >
+            {/snippet}
+          </SetupStep>
+        </SetupCard>
+      </div>
+    </State>
+    <State label="Failed" align="fill">
+      <div
+        class="grid justify-items-center overflow-hidden rounded-card bg-app p-6"
+        data-allow-clip
+      >
+        <SetupCard total={4} index={2}>
+          <SetupStep title="Send email" status="smtp.northpier.example">
+            {#snippet result()}
+              <Alert tone="error">The server refused the password.</Alert>
+            {/snippet}
+            {#snippet actions()}
+              <Button variant="primary" size="lg" shape="capsule">Send a test again</Button>
+              <Button variant="ghost" size="lg" shape="capsule">Skip for now</Button>
             {/snippet}
           </SetupStep>
         </SetupCard>

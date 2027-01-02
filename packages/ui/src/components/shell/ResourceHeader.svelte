@@ -33,8 +33,8 @@
 
 <style>
   .rh {
-    --rh-inset: var(--inset-card);
-    padding: var(--space-4) var(--rh-inset);
+    --rh-inset: var(--space-3);
+    padding: var(--rh-inset);
     border-radius: calc(var(--section-r, var(--radius-card)) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-surface);
@@ -43,7 +43,7 @@
   .rh--lead {
     display: flex;
     align-items: center;
-    gap: var(--space-4);
+    gap: var(--space-5);
     padding: var(--rh-inset);
     --rh-lead-r: max(
       var(--radius-floor),
@@ -60,6 +60,12 @@
     flex: 1 1 auto;
     min-width: 0;
   }
+  .rh:not(.rh--lead) .rh-main {
+    padding: 0 0 calc(var(--space-5) - var(--rh-inset)) calc(var(--space-6) - var(--rh-inset));
+  }
+  .rh--lead .rh-facts {
+    padding-top: var(--gap-label);
+  }
   .rh-top {
     display: flex;
     align-items: center;
@@ -73,7 +79,7 @@
     align-items: center;
     gap: var(--space-3);
     flex-wrap: wrap;
-    flex: 1 1 auto;
+    flex: 1 1 16rem;
     min-width: 0;
   }
   .rh-name {
@@ -99,9 +105,9 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: var(--space-1) var(--space-5);
+    gap: var(--space-2) var(--space-6);
     min-width: 0;
-    padding-top: var(--space-2);
+    padding-top: var(--space-3);
     font-size: var(--text-callout);
     line-height: var(--lh-callout);
     color: var(--text-muted);
@@ -110,8 +116,18 @@
     max-width: 100%;
   }
   @media (max-width: 640px) {
+    .rh {
+      padding: var(--space-4);
+    }
+    .rh:not(.rh--lead) .rh-main {
+      padding: 0;
+    }
     .rh--lead {
       align-items: flex-start;
+    }
+    .rh-actions {
+      width: 100%;
+      justify-content: flex-start;
     }
   }
 </style>

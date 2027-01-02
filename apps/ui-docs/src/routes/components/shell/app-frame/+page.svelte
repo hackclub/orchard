@@ -62,6 +62,18 @@
   const path = $derived(browser ? page.url.hash : '');
   const org = { name: 'North Pier', plan: 'Team' };
   const user = { handle: 'marlowe' };
+  const projects = [
+    'web',
+    'api',
+    'mail-worker',
+    'orders-primary',
+    'docs',
+    'nightly-report',
+    'billing',
+    'search-index',
+    'status-page',
+    'image-resizer'
+  ];
   const sections: SidebarSection[] = [
     {
       items: [
@@ -80,7 +92,7 @@
   <Page title="Projects" description="Everything North Pier runs.">
     {#snippet actions()}<Button variant="primary">New project</Button>{/snippet}
     <div class="grid grid-cols-2 gap-4">
-      {#each ['web', 'api', 'mail-worker', 'orders-primary', 'docs', 'nightly-report'] as name (name)}
+      {#each projects as name (name)}
         <div class="h-32 rounded-card shadow-(--elev-1) bg-surface p-4 text-body">{name}</div>
       {/each}
     </div>

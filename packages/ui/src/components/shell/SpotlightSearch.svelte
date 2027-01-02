@@ -680,18 +680,19 @@
   .plate {
     position: absolute;
     inset: 0;
-    border-radius: var(--radius-row);
-    corner-shape: var(--corner-capsule);
-    background: var(--float-hover);
+    border-radius: calc(var(--radius-field) * var(--corner-scale));
+    corner-shape: var(--corner);
+    background: color-mix(in oklab, var(--neutral-10) 6%, transparent);
     transition: background-color var(--fade-color) var(--curve-out);
   }
   @media (hover: hover) and (pointer: fine) {
     .slot:not([data-away]):hover .plate {
-      background: var(--float-press);
+      background: color-mix(in oklab, var(--neutral-10) 8%, transparent);
     }
   }
   .slot[data-away] .plate {
     background: color-mix(in oklab, var(--neutral-10) 4%, transparent);
+    box-shadow: inset 0 1px 2px color-mix(in oklab, var(--neutral-10) 7%, transparent);
   }
   .ghost,
   .bar {
@@ -723,7 +724,7 @@
   .slash,
   .esc {
     position: absolute;
-    padding: 0.125rem 0.375rem;
+    padding: calc(var(--space-1) / 2) var(--gap-label);
     border-radius: var(--radius-mark-sm);
     corner-shape: var(--corner-capsule);
     background: var(--bg-surface);
@@ -779,7 +780,7 @@
     --B: 28px;
     --gap: 0.75rem;
     --R: calc(var(--radius-panel) * var(--corner-scale));
-    --r0: calc(var(--h0) / 2);
+    --r0: calc(var(--radius-field) * var(--corner-scale));
     --w0: 16rem;
     --h0: 2rem;
     --dx: 0px;
@@ -788,11 +789,17 @@
     --sw0: 0.45;
     --sh0: 0.6;
     --bW: 0.05;
+    --spot-row: var(--control-lg);
     position: fixed;
     inset: 0;
     z-index: var(--z-modal);
     visibility: hidden;
     pointer-events: none;
+  }
+  @media (pointer: coarse) {
+    .layer {
+      --spot-row: var(--row-table);
+    }
   }
   .carry {
     --spot-t: inherit;
@@ -814,7 +821,7 @@
   .scrim {
     position: absolute;
     inset: 0;
-    background: var(--scrim);
+    background: rgb(from var(--scrim) r g b / calc(alpha * 1.1 - 0.3));
     opacity: var(--t);
   }
   .layer[data-floating] .scrim {
@@ -860,9 +867,8 @@
     width: var(--W);
     transform-origin: 0 0;
     box-shadow:
-      0 2px 4px rgb(0 0 0 / 0.04),
       0 8px 16px rgb(0 0 0 / 0.06),
-      0 16px 40px rgb(0 0 0 / 0.08);
+      0 20px 40px rgb(0 0 0 / 0.1);
     pointer-events: none;
   }
   .halo--cap {
@@ -945,9 +951,9 @@
     top: 0;
     right: 0.375rem;
     left: 0.375rem;
-    height: var(--row-table);
-    border-radius: var(--radius-row);
-    corner-shape: var(--corner-capsule);
+    height: var(--spot-row);
+    border-radius: calc((var(--radius-panel) - var(--gap-label)) * var(--corner-scale));
+    corner-shape: var(--corner);
     background: var(--float-hover);
     box-shadow: var(--mark-edge);
     opacity: 0;
@@ -968,8 +974,8 @@
     position: relative;
     display: flex;
     align-items: center;
-    gap: var(--gap-label);
-    height: var(--row-table);
+    gap: var(--float-item-gap);
+    height: var(--spot-row);
     padding: 0 0.625rem 0 0.5rem;
     cursor: pointer;
     user-select: none;
