@@ -11,12 +11,14 @@ svg:not([data-large]) { visibility: hidden !important; }
 .dot > .core { background: transparent !important; }`;
 
 const CHOICE = 'input[type="checkbox"], .opt > .dot, .card-head > .dot, [role="switch"]';
+const DIMMED =
+  '.button:disabled, .ui-textbox:disabled, .ui-textbox[data-disabled], .trigger:disabled, .select:disabled, .select:disabled + .chev, .seg--disabled, .seg .opt:disabled, .seg .opt[aria-disabled="true"], .row--disabled';
 const INVALID =
   '[aria-invalid="true"]:not([role="switch"], [role="radiogroup"], [type="checkbox"])';
 
 export async function lowContrast(page: Page): Promise<Low[]> {
   await page.evaluate(
-    async ([choice, invalid]) => {
+    async ([choice, invalid, dimmed]) => {
       const high =
         document.documentElement.classList.contains('contrast-high') ||
         matchMedia('(prefers-contrast: more)').matches;
@@ -115,6 +117,7 @@ export async function lowContrast(page: Page): Promise<Low[]> {
       const add = (el: Element, color: string, box: DOMRect, need: number) => {
         if (box.width < 2 || box.height < 2 || cut(el, box) || fading(el, box) || covered(el, box))
           return;
+        if (!high && el.closest(dimmed)) return;
         const [r, g, b, a] = read(color);
         marks.push({
           at: nameOf(el),
@@ -195,7 +198,7 @@ export async function lowContrast(page: Page): Promise<Low[]> {
       }
       (window as unknown as { marks: Mark[] }).marks = marks;
     },
-    [CHOICE, INVALID] as const
+    [CHOICE, INVALID, DIMMED] as const
   );
   const style = await page.addStyleTag({ content: BARE });
   const shot = await page.screenshot({ fullPage: true, scale: 'css' });

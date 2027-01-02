@@ -41,7 +41,7 @@ export type Kit = {
   doubled: (
     els: Iterable<Element>,
     styleOf?: (el: Element) => CSSStyleDeclaration,
-    counts?: (a: Edge, b: Edge) => boolean
+    counts?: (a: Edge, b: Edge, outer?: Element) => boolean
   ) => Finding[];
 };
 
@@ -139,7 +139,7 @@ export function installKit() {
   const doubled = (
     els: Iterable<Element>,
     styleOf: (el: Element) => CSSStyleDeclaration = getComputedStyle,
-    counts: (a: Edge, b: Edge) => boolean = () => true
+    counts: (a: Edge, b: Edge, outer?: Element) => boolean = () => true
   ) => {
     const found: Finding[] = [];
     const known = new Map<Element, ReturnType<typeof edgeOf>>();
@@ -181,7 +181,7 @@ export function installKit() {
         if (gaps.every((gap) => gap > NEAR)) break;
         const outer = read(up);
         if (!outer.length || !gaps.some((gap) => Math.abs(gap) <= NEAR)) continue;
-        if (!counts(own[0], outer[0])) break;
+        if (!counts(own[0], outer[0], up)) break;
         found.push({
           check: 'double-edge',
           at: selector(el),

@@ -208,9 +208,9 @@ for (const [label, height, at] of [
     const outer = await list.evaluate(look);
     expect(outer.pad).toBe(4);
     expect(outer.radius / outer.scale).toBeCloseTo(14, 1);
-    expect(outer.corner).not.toBe(trigger.corner);
+    expect(outer.corner).not.toBe(option.corner);
     expect(option.radius).toBeCloseTo(outer.radius / outer.scale - outer.pad, 1);
-    expect(option.corner).toBe(trigger.corner);
+    expect(trigger.corner).toBe(at === 'first' ? outer.corner : option.corner);
     expect(option.fontSize).toBe(trigger.fontSize);
     await expect(list.getByRole('option').first()).toHaveCSS('min-height', `${height}px`);
   });
@@ -1062,13 +1062,17 @@ const drawn = (el: Element) => {
     radius: Math.round((parseFloat(style.borderTopLeftRadius) / scale) * 10) / 10,
     shadow: style.boxShadow.replace(/(oklab|oklch|rgba?|color)\([^)]*\) /g, ''),
     image: style.backgroundImage,
+    opacity: style.opacity,
+    corner: (style as CSSStyleDeclaration & { cornerShape?: string }).cornerShape ?? '',
     outline: style.outlineStyle === 'none' ? 0 : parseFloat(style.outlineWidth)
   };
 };
 
 const RAISED = '0px 0px 0px 1px, 0px 1px 2px 0px';
 const KNOB = '0px 1px 2px 0px, 0px 2px 6px 0px';
-const MARK = '0px 0px 0px 1.5px inset, 0px 1px 0px 0px inset';
+const MARK = '0px 0px 0px 0.5px inset, 0px 1px 0px 0px inset, 0px 1px 2px 0px';
+const SQUIRCLE = 'superellipse(1.8)';
+const ROUND = 'superellipse(1)';
 
 const MAIN: [string, string | null, string, Partial<ReturnType<typeof drawn>>][] = [
   [
@@ -1093,10 +1097,24 @@ const MAIN: [string, string | null, string, Partial<ReturnType<typeof drawn>>][]
   ['icon-button', null, '.button--icon.ui-control--md', { height: 32, width: 32, radius: 10 }],
   ['icon-button', 'Large', '.button--icon', { height: 40, width: 40, radius: 12 }],
   ['icon-button', 'Capsule', '.button--capsule', { height: 32, width: 32 }],
-  ['input', 'Empty', '.control', { height: 32, padding: '0px 11px', weight: '450' }],
+  ['button', 'Disabled', '.button', { opacity: '0.4' }],
+  ['button', 'Loading', '.button', { opacity: '0.75' }],
+  [
+    'input',
+    'Empty',
+    '.control',
+    { height: 32, padding: '0px 11px', weight: '450', radius: 10, corner: SQUIRCLE, opacity: '1' }
+  ],
+  ['input', 'Disabled', '.control', { opacity: '0.5', corner: SQUIRCLE }],
   ['input', 'Small', '.control', { height: 28, padding: '0px 11px' }],
   ['input', 'Large', '.control', { height: 36, padding: '0px 12px' }],
-  ['textarea', 'Empty', '.area', { padding: '6px 11px', weight: '450' }],
+  [
+    'textarea',
+    'Empty',
+    '.area',
+    { padding: '6px 11px', weight: '450', radius: 10, corner: SQUIRCLE }
+  ],
+  ['textarea', 'Disabled', '.area', { opacity: '0.5', corner: SQUIRCLE }],
   ['field', 'Label', 'label', { height: 18, weight: '550' }],
   ['kbd', 'One key', '.kbd', { height: 20, padding: '0px 6px', weight: '550', shadow: RAISED }],
   [
@@ -1105,7 +1123,19 @@ const MAIN: [string, string | null, string, Partial<ReturnType<typeof drawn>>][]
     '.trigger',
     { height: 32, padding: '0px 8px 0px 10px', weight: '450', shadow: RAISED }
   ],
+  ['select', 'Disabled', '.trigger', { opacity: '0.5' }],
+  ['select', 'Block', '.trigger', { radius: 10, corner: SQUIRCLE }],
+  ['select', 'Empty', '.trigger', { corner: ROUND }],
   ['segmented-control', 'Default', '.seg', { height: 32, padding: '2px', shadow: 'none' }],
+  ['segmented-control', 'Default', '.opt--active', { weight: '550', opacity: '1' }],
+  ['segmented-control', 'Disabled', '.seg', { opacity: '0.5' }],
+  [
+    'segmented-control',
+    'Options disabled',
+    '.opt[aria-disabled="true"], .opt:disabled',
+    { opacity: '0.4' }
+  ],
+  ['segmented-control', 'Icons only', '.opt--active', { weight: '550' }],
   ['segmented-control', 'Default', '.seg .thumb', { height: 28, shadow: KNOB, image: 'none' }],
   ['checkbox', 'Default', '.native', { height: 16, width: 16, radius: 5 }],
   ['checkbox', 'Checked', '.native', { height: 16, width: 16, shadow: MARK }],
@@ -1113,6 +1143,7 @@ const MAIN: [string, string | null, string, Partial<ReturnType<typeof drawn>>][]
   ['switch', 'Off', '.switch', { height: 22, width: 36, shadow: 'none', image: 'none' }],
   ['switch', 'Off', '.switch .thumb', { height: 18, width: 18, shadow: KNOB, image: 'none' }],
   ['toggle-row', 'On', '.switch', { height: 22, width: 36 }],
+  ['toggle-row', 'Disabled', '.row', { opacity: '0.6' }],
   ['toggle-row', 'On', '.switch .thumb', { height: 18, width: 18, shadow: KNOB, image: 'none' }],
   ['file-picker', 'One file', '.button', { height: 32, weight: '550' }]
 ];
@@ -1125,6 +1156,41 @@ test("Every control has main's size, padding, weight and depth", async ({ warmPa
     const found = await root.locator(selector).first().evaluate(drawn);
     expect(found, `${slug}: ${label ?? ''} ${selector}`).toMatchObject(expected);
   }
+});
+
+test("An icons-only segmented control has main's raised thumb and text-coloured glyph", async ({
+  warmPage: page
+}) => {
+  await gotoDocs(page, '/components/forms/segmented-control');
+  const look = (label: string) =>
+    state(page, label)
+      .first()
+      .locator('.seg')
+      .first()
+      .evaluate((seg) => ({
+        thumb: getComputedStyle(seg.querySelector('.thumb')!).backgroundColor,
+        ink: getComputedStyle(seg.querySelector('.opt--active')!).color
+      }));
+  const [plain, icons] = [await look('Default'), await look('Icons only')];
+  expect(icons.thumb).toBe(plain.thumb);
+  expect(icons.ink).toBe(plain.ink);
+});
+
+test("A checked box and a picked radio share main's accent fill", async ({ warmPage: page }) => {
+  await gotoDocs(page, '/components/forms/checkbox');
+  const fill = (el: Element) => {
+    const probe = document.createElement('i');
+    probe.style.color = 'var(--accent)';
+    el.parentElement!.append(probe);
+    const accent = getComputedStyle(probe).color;
+    probe.remove();
+    return { fill: getComputedStyle(el).backgroundColor, accent };
+  };
+  const box = await state(page, 'Checked').first().locator('.native').first().evaluate(fill);
+  expect(box.fill).toBe(box.accent);
+  await gotoDocs(page, '/components/forms/radio');
+  const dot = await state(page, 'Default').first().locator('.opt--on .dot').first().evaluate(fill);
+  expect(dot.fill).toBe(dot.accent);
 });
 
 test('A keycap inside a button is a flat tint, so a focused button shows one edge', async ({
