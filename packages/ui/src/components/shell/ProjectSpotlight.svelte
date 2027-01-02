@@ -40,12 +40,13 @@
   const COPY_LEAD = 0.08;
   const ART_HOLD = 1400;
 
-  const current = $derived(items[Math.min(index, items.length - 1)]);
+  const shown = $derived(Math.max(0, Math.min(index, items.length - 1)));
+  const current = $derived(items[shown]);
   let moving = $state(false);
   const auto = $derived(moving && items.length > 1);
   const paused = $derived(hovered || focused || hidden);
   const firstDot = (seen: number) =>
-    Math.max(0, Math.min(index - (seen >> 1), items.length - seen));
+    Math.max(0, Math.min(shown - (seen >> 1), items.length - seen));
   const fromWide = $derived(firstDot(DOTS));
   const fromNarrow = $derived(firstDot(DOTS_NARROW));
   const outside = (i: number, from: number, seen: number) => i < from || i >= from + seen;
@@ -72,9 +73,9 @@
 
   function go(next: number, direction?: number) {
     const target = (next + items.length) % items.length;
-    if (target === index) return;
-    dir = direction ?? (target > index ? 1 : -1);
-    prev = index;
+    if (target === shown) return;
+    dir = direction ?? (target > shown ? 1 : -1);
+    prev = shown;
     index = target;
     clearTimeout(settle);
     settle = setTimeout(() => (prev = null), ART_HOLD * tempo());
@@ -84,10 +85,10 @@
     if (items.length < 2) return;
     if (e.key === 'ArrowRight') {
       e.preventDefault();
-      go(index + 1, 1);
+      go(shown + 1, 1);
     } else if (e.key === 'ArrowLeft') {
       e.preventDefault();
-      go(index - 1, -1);
+      go(shown - 1, -1);
     }
   }
 
@@ -201,8 +202,8 @@
     >
       <div class="stage" aria-hidden="true">
         {#each items as item, i (item.id)}
-          {#if i === index || i === prev}
-            <div class="art" class:art--on={i === index} {@attach art(() => i === index)}>
+          {#if i === shown || i === prev}
+            <div class="art" class:art--on={i === shown} {@attach art(() => i === shown)}>
               {#if item.background && !broken.has(item.background)}
                 <RemoteImg
                   src={item.background}
@@ -225,10 +226,10 @@
         {#each items as item, i (item.id)}
           <div
             class="slide"
-            class:slide--on={i === index}
-            inert={i !== index}
-            aria-hidden={i !== index}
-            {@attach copy(() => i === index)}
+            class:slide--on={i === shown}
+            inert={i !== shown}
+            aria-hidden={i !== shown}
+            {@attach copy(() => i === shown)}
           >
             <div
               class="copy copy--spotlight"
@@ -347,21 +348,21 @@
             <button
               type="button"
               class="pip"
-              class:pip--on={i === index}
-              class:pip--after={i > index}
+              class:pip--on={i === shown}
+              class:pip--after={i > shown}
               class:pip--auto={auto}
               class:pip--out={outside(i, fromWide, DOTS)}
               class:pip--far={outside(i, fromNarrow, DOTS_NARROW)}
               aria-label="Show {item.name}"
-              aria-current={i === index ? 'true' : undefined}
+              aria-current={i === shown ? 'true' : undefined}
               onclick={() => go(i)}
             >
               <span class="shape">
-                {#if i === index && auto}
+                {#if i === shown && auto}
                   <span
                     class="fill"
                     class:fill--paused={paused}
-                    onanimationend={() => go(index + 1, 1)}
+                    onanimationend={() => go(shown + 1, 1)}
                   ></span>
                 {/if}
               </span>
@@ -382,7 +383,7 @@
   .shelf {
     --pad: var(--space-8);
     --name: calc(var(--text-display) * 1.5);
-    --name-track: -0.017em;
+    --name-track: var(--track-display);
     --open-h: calc(var(--space-1) * 9);
     --pip: var(--space-6);
     --stretch: var(--space-4);
@@ -395,7 +396,7 @@
     padding: var(--pad);
     overflow: clip;
     isolation: isolate;
-    border-radius: calc(var(--radius-panel) * var(--corner-scale));
+    border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
     background: oklch(0.28 0 0);
     box-shadow: var(--shadow-glass);
@@ -439,7 +440,7 @@
   .shelf--banner {
     --pad: var(--space-6);
     --name: var(--text-title-1);
-    --name-track: -0.018em;
+    --name-track: var(--track-title-1);
     min-height: 9rem;
   }
 
@@ -1042,14 +1043,14 @@
   }
   :global(html.vt-hero::view-transition-group(hero)) {
     overflow: clip;
-    border-radius: calc(var(--radius-panel) * var(--corner-scale));
+    border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
     box-shadow: var(--shadow-glass);
   }
   :global(html.vt-hero::view-transition-image-pair(hero-rim)) {
     box-sizing: border-box;
     padding: 1.25px;
-    border-radius: calc(var(--radius-panel) * var(--corner-scale));
+    border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--rim-glass);
     mask:

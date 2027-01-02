@@ -47,6 +47,12 @@
     <State label="Templates" align="fill">
       <Shelf title="Templates" items={templates} columns={3} seeAllHref="#all" />
     </State>
+    <State label="Everything fits" align="fill">
+      <Shelf title="Analytics" items={templates.slice(0, 3)} columns={3} seeAllHref="#all" />
+    </State>
+    <State label="Several pages" align="fill">
+      <Shelf title="Starters" items={templates} columns={2} seeAllHref="#all" />
+    </State>
     <State label="Compact, with status" align="fill">
       <Shelf title="Jump back in" items={recents} columns={3} compact />
     </State>

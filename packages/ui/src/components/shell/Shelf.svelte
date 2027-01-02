@@ -1,5 +1,6 @@
 <script lang="ts">
   import { ChevronLeft, ChevronRight } from '@lucide/svelte';
+  import { tick } from 'svelte';
   import { arrive, depart, group, lift, reflow, shared } from '../../motion/index';
   import { partKey } from '../navigation/part';
   import ProgressTrack from '../content/ProgressTrack.svelte';
@@ -61,6 +62,7 @@
 
   let scroller = $state<HTMLElement>();
   let track = $state<HTMLElement>();
+  let pager = $state<HTMLElement>();
   let canPrev = $state(false);
   let canNext = $state(false);
   let hovered = false;
@@ -70,8 +72,17 @@
     const el = scroller;
     if (!el) return;
     const max = el.scrollWidth - el.clientWidth;
+    const held = pager?.contains(document.activeElement) ? document.activeElement : null;
     canPrev = el.scrollLeft > 2;
     canNext = el.scrollLeft < max - 2;
+    if (held) tick().then(() => keepFocus(held));
+  }
+
+  function keepFocus(held: Element) {
+    if (!held.matches(':disabled') || document.activeElement !== held) return;
+    const next =
+      pager?.querySelector<HTMLElement>(':enabled') ?? track?.querySelector<HTMLElement>('a');
+    next?.focus();
   }
 
   function watch(el: HTMLElement) {
@@ -145,7 +156,7 @@
         >
       {/if}
       {#if !autoScroll}
-        <span class="pager" class:pager--idle={!canPrev && !canNext}>
+        <span class="pager" class:pager--idle={!canPrev && !canNext} bind:this={pager}>
           <Button
             variant="ghost"
             size="sm"
@@ -269,7 +280,7 @@
     }
   }
   .shelf .pager--idle {
-    visibility: hidden;
+    display: none;
   }
   .scroller {
     --fade-start: 0rem;
