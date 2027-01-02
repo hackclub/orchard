@@ -484,6 +484,15 @@ test('a font that lands after the page is live never replays a number (R-LAYOUT-
     return (window as unknown as { replays: string[] }).replays;
   });
   expect(replays).toEqual([]);
+  const changed = await page.evaluate(async () => {
+    const frame = () => new Promise((done) => requestAnimationFrame(done));
+    const figure = document.querySelector('main .roll:not(.roll--plain) .text')!;
+    figure.firstChild!.nodeValue = '1:23:45';
+    await frame();
+    await frame();
+    return (window as unknown as { replays: string[] }).replays.length;
+  });
+  expect(changed).toBeGreaterThan(0);
 });
 
 for (const path of ['/components/metrics/overview', '/components/metrics/stat'])
