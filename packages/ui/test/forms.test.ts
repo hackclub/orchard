@@ -666,6 +666,9 @@ describe("main's look", () => {
     expect(rule(source('Input.svelte'), '.control--sm')).toContain(
       '--ctl-radius: var(--radius-mark-sm);'
     );
+    expect(rule(source('Textarea.svelte'), '.area--sm')).toContain(
+      '--ctl-radius: var(--radius-mark-sm);'
+    );
     expect(rule(source('SelectTrigger.svelte'), '.wrap--block > .trigger--sm')).toContain(
       '--ctl-radius: var(--radius-mark-sm);'
     );

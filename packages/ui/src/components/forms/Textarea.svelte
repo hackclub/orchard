@@ -114,6 +114,7 @@
     resize: vertical;
   }
   .area--sm {
+    --ctl-radius: var(--radius-mark-sm);
     padding-block: calc((var(--ctl-field-h) - var(--ctl-lh)) / 2);
   }
   .area--lg {

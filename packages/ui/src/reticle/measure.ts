@@ -288,6 +288,7 @@ function fitsRole(el: Element, radius: number) {
   const box = el.getBoundingClientRect();
   if (el.matches('.button--icon') && Math.abs(box.width - box.height) < 1 && near(MARK * scale))
     return true;
+  if (el.matches('.ui-textbox, .wrap--block > .trigger') && near(MARK * scale)) return true;
   const parent = roundedParent(el);
   if (!parent) return false;
   const outer = parent.getBoundingClientRect();
