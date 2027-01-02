@@ -262,9 +262,7 @@ test(
             (el) => getComputedStyle(el).display !== 'none'
           );
           const box = head.getBoundingClientRect();
-          const dot = (
-            state?.querySelector('.dot .gauge') ?? state?.querySelector('.dot .core')
-          )?.getBoundingClientRect();
+          const dot = state?.querySelector('.dot .core')?.getBoundingClientRect();
           const first = title && textNodes(title).flatMap(linesOf)[0];
           const status = state && textNodes(state).flatMap(linesOf)[0];
           return {

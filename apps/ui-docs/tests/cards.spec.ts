@@ -560,6 +560,46 @@ test.describe("main's look", () => {
     for (const arc of arcs) expect(arc.stroke).toBe(plain);
   });
 
+  test(
+    'a status label stays put when its dot starts or stops pulsing',
+    everyMode,
+    async ({ page }) => {
+      for (const path of ['/components/lists/item-card', '/components/lists/item-group']) {
+        await gotoDocs(page, path);
+        await settled(page);
+        const moved = await page.locator('main .status:has(> .dot)').evaluateAll((all) =>
+          all
+            .filter((status) => status.getBoundingClientRect().width > 0)
+            .map((status) => {
+              const dot = status.querySelector(':scope > .dot')!;
+              const label = dot.nextElementSibling!;
+              const core = dot.querySelector('.core')!;
+              const at = () => ({
+                label: label.getBoundingClientRect().left,
+                core: core.getBoundingClientRect().left,
+                gap: label.getBoundingClientRect().left - core.getBoundingClientRect().right
+              });
+              const before = at();
+              dot.classList.toggle('dot--live');
+              const after = at();
+              dot.classList.toggle('dot--live');
+              return {
+                label: after.label - before.label,
+                core: after.core - before.core,
+                gap: before.gap
+              };
+            })
+        );
+        expect(moved.length, path).toBeGreaterThan(0);
+        for (const { label, core, gap } of moved) {
+          expect(label, path).toBe(0);
+          expect(core, path).toBe(0);
+          expect(gap, path).toBeGreaterThanOrEqual(8);
+        }
+      }
+    }
+  );
+
   test('avatars, dividers and spinners keep their sizes and lines', everyMode, async ({ page }) => {
     await gotoDocs(page, '/components/content/divider');
     await settled(page);

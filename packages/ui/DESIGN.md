@@ -520,7 +520,7 @@ The shadows are the ones on Orchard's main. A resting surface is ringed by one 1
 
 ### Depth
 
-Depth is main's. A card sits on `--shadow-raised` and lifts to `--shadow-lifted` (R-ELEV-3; main's card went to `--shadow-floating`, and the card itself is restored in a later task), glass has `--shadow-glass`, `--bevel-glass` and `--rim-glass`, a filled control may carry `--solid-sheen` and `--solid-edge`, and the chosen sidebar row has `--nav-active-bg` and `--nav-active-shadow`. A unit test checks that every depth, shadow and elevation token a component reads exists.
+Depth is main's. A card sits on `--shadow-raised` and lifts to `--shadow-lifted` (R-ELEV-3). The plain `Card` is main's: hovered or focused it keeps its size and goes to `--shadow-floating`, the one exception to R-LIFT-1 and R-ELEV-7, while item and job cards lift as those rules say, glass has `--shadow-glass`, `--bevel-glass` and `--rim-glass`, a filled control may carry `--solid-sheen` and `--solid-edge`, and the chosen sidebar row has `--nav-active-bg` and `--nav-active-shadow`. A unit test checks that every depth, shadow and elevation token a component reads exists.
 
 The small physical controls also have `--depth-*`:
 

@@ -307,10 +307,8 @@
     white-space: nowrap;
   }
   .status > :global(.dot) {
+    margin-inline-end: calc(var(--dot-size) / 2);
     transform: translateY(calc((1cap - 1ex) / 2));
-  }
-  .status > :global(.dot--live) {
-    margin-inline: calc(var(--dot-size) * 0.625);
   }
   .status-label {
     text-box: trim-both cap alphabetic;
