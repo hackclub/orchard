@@ -1100,7 +1100,7 @@ test("builds, problems, tiles and bars have main's measures", async ({ page }) =
   const waiting = example(page, 'One is working');
   expect(await look(waiting.locator('.tile'), ['row-gap'])).toEqual({ 'row-gap': '14px' });
   expect(await look(waiting.locator('.tile[aria-disabled="true"]'), ['opacity'])).toEqual({
-    opacity: '0.5'
+    opacity: '1'
   });
   expect(await look(waiting.locator('.shade'), ['filter'])).not.toEqual({ filter: 'none' });
   await gotoDocs(page, at('feature-hero'));

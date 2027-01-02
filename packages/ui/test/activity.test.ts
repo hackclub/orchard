@@ -286,10 +286,10 @@ describe("main's look for the feed and the notifier", () => {
     expect(rule('AlertStack', '.text')['font-size']).toBe('var(--text-callout)');
   });
 
-  it('fades a dock tile that has to wait and sets its text 14 under the art', () => {
+  it('greys a dock tile that has to wait and sets its text 14 under the art', () => {
     const waiting = rule('Dock', ".tile[aria-disabled='true']");
-    expect(waiting['opacity']).toBe('0.5');
-    expect(style('Dock')).not.toContain(".tile[aria-disabled='true'] .glyph");
+    expect(waiting['opacity']).toBeUndefined();
+    expect(rule('Dock', ".tile[aria-disabled='true'] .glyph")['color']).toBe('var(--text-faint)');
     expect(rule('Dock', '.tile')['gap']).toBe('calc(var(--space-3) + var(--space-1) / 2)');
     expect(rule('Dock', '.glyph')['box-shadow']).toBeUndefined();
     expect(rule('Dock', '.shade')['filter']).toContain('drop-shadow(');

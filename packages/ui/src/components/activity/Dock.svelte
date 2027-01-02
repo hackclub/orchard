@@ -95,7 +95,13 @@
   }
   .tile[aria-disabled='true'] {
     pointer-events: none;
-    opacity: 0.5;
+  }
+  .tile[aria-disabled='true'] :is(.label, .hint) {
+    color: var(--text-faint);
+  }
+  .tile[aria-disabled='true'] .glyph {
+    background: var(--neutral-2);
+    color: var(--text-faint);
   }
   .art {
     position: relative;
