@@ -10,6 +10,7 @@ Weights are tokens, so a raw 600 or 700 on main is `--weight-semibold` (650) her
 
 - AppFrame: sidebar corner inside the frame (main `--radius-panel` × scale, now `--radius-lg` × scale, equal to the edge); when the frame sits in a rounded box that sets `--screen-radius`, the corner is that radius minus the frame edge, × scale, keep 1
 - AppFrame in the docs: the state stages on the app-frame page draw no ring of their own, so the sidebar's ring is the only edge there (it ran 6px from the stage's), keep 2
+- AppFrame in the docs: the stage around a full screen and around a shell specimen has the `--radius-sheet` corner (it was `--radius-card`), so the sidebar's `--radius-lg` corner is concentric with it at the frame's 10px edge; the alignment sweep refuses the 2px corner a card-sized stage leaves, and the guard refuses a 10px one inside it. The app itself has no such box and is unchanged, keep 1
 - AppFrame: `wideBar` mode with an edge-to-edge sidebar and a 3rem bar (none on main), added since R and kept as behaviour
 - AppFrame: under 900px the sidebar opens as a sheet (main hides it), keep 9
 - TopBar: scrolled ground (main 72% `--bg-app` with a 20px blur; now the bar is a chrome material only once scrolled: 78% `--bg-raised`, 24px blur, and solid at once, with no fade, with reduced transparency or more contrast). At rest it is no material and has no ground, as on main, keep 8
@@ -35,6 +36,7 @@ Weights are tokens, so a raw 600 or 700 on main is `--weight-semibold` (650) her
 - ResourceHeader: title weight (main 600, now 650), fix: no weight token carries 600
 - ResourceHeader: a long name is cut in the middle (main cuts the end), keep 9
 - ResourceHeader: actions wrap when they don't fit (main never wraps), keep 9
+- ResourceHeader: at 640px and under a short action sits beside the name when both fit, and wraps under it when they don't (main always gives actions their own row there), keep 9
 - ResourceHeader: without an icon the 24px left and 20px bottom inset sits on the inner block (main on the surface; same positions), fix: the alignment sweep wants even padding on a surface
 - ResourceHeader: with buttons and no icon the surface carries `data-asymmetric` (main's buttons sit 12px from the top and right, concentric with the corner, while the name starts 24px in and the facts end 20px up), fix: the guard reads main's placement as uneven padding unless the surface says it is meant
 - ResourceHeader: an actions or facts block that renders nothing takes no space (main leaves its 12px gap), fix: the guard found 12px of stray space under the name

@@ -76,6 +76,13 @@
           >{/snippet}</ResourceHeader
       >
     </State>
+    <State label="One short button" align="fill">
+      <ResourceHeader title="web"
+        >{#snippet actions()}<Button>Edit</Button>{/snippet}{#snippet facts()}<span
+            >Deployed 4 minutes ago</span
+          >{/snippet}</ResourceHeader
+      >
+    </State>
     <State label="Long name" align="fill">
       <ResourceHeader title="customer-invoices-export-with-timezones-production-eu-west-1"
         >{#snippet leading()}<AppIcon

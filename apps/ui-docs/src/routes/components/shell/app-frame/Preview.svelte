@@ -14,7 +14,7 @@
   ];
 </script>
 
-<Stage width={760} height={560} tall={368}>
+<Stage framed width={760} height={560} tall={368}>
   <AppFrame>
     {#snippet sidebar()}<Sidebar
         org={{ name: 'North Pier', plan: 'Team' }}

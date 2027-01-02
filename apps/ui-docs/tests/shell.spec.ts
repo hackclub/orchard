@@ -879,6 +879,32 @@ test('a resource header sets its name in the first title size, semibold', async 
   expect(await lookHeader(header.locator('.rh-actions'), 'column-gap')).toEqual(['8px']);
 });
 
+test('on a phone a short button sits beside the name and a long row wraps under it', async ({
+  warmPage: page
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await gotoDocs(page, '/components/shell/resource-header');
+  const rows = async (label: string) => {
+    const header = specimenHeader(page, label).locator('.rh');
+    const name = (await header.locator('.rh-name').boundingBox())!;
+    const actions = (await header.locator('.rh-actions').boundingBox())!;
+    const box = (await header.boundingBox())!;
+    return { name, actions, box };
+  };
+  const short = await rows('One short button');
+  expect(short.actions.y).toBeLessThan(short.name.y + short.name.height);
+  expect(short.actions.x).toBeGreaterThan(short.name.x + short.name.width);
+  expect(
+    short.box.x + short.box.width - (short.actions.x + short.actions.width)
+  ).toBeGreaterThanOrEqual(12);
+  const long = await rows('Several buttons');
+  expect(long.actions.y).toBeGreaterThanOrEqual(long.name.y + long.name.height);
+  expect(long.actions.x + long.actions.width).toBeLessThanOrEqual(long.box.x + long.box.width);
+  expect(
+    await lookHeader(specimenHeader(page, 'Several buttons').locator('.rh-identity'), 'flex-basis')
+  ).toEqual(['auto']);
+});
+
 test('a product poster is 128px with a 28px gap and a soft deep shadow', async ({
   warmPage: page
 }) => {

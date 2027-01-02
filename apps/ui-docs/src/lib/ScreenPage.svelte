@@ -190,10 +190,12 @@
     padding: var(--space-1) calc(var(--inset-card) - 0.375rem);
   }
   @media (width >= 64rem) {
+    .page:not(.page--full) {
+      --screen-radius: var(--radius-sheet);
+    }
     .page:not(.page--full) > :is(.stage, .code) {
       margin: 0 var(--page-gutter) var(--page-gutter);
-      border-radius: calc(var(--radius-card) * var(--corner-scale));
-      --screen-radius: var(--radius-card);
+      border-radius: calc(var(--screen-radius) * var(--corner-scale));
       corner-shape: var(--corner);
       box-shadow: var(--elev-1);
     }

@@ -134,5 +134,8 @@
     .rh--lead {
       align-items: flex-start;
     }
+    .rh-identity {
+      flex-basis: auto;
+    }
   }
 </style>

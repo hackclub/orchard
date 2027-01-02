@@ -6,18 +6,25 @@
     height = 720,
     tall = height,
     ring = true,
+    framed = false,
     children
   }: {
     width?: number;
     height?: number;
     tall?: number;
     ring?: boolean;
+    framed?: boolean;
     children: Snippet;
   } = $props();
 </script>
 
 <div class="room" style:--w="{width}px" style:--wide-h="{height}px" style:--tall-h="{tall}px">
-  <div class={['stage rounded-card', ring && 'shadow-(--elev-1)']} data-stage data-allow-clip>
+  <div
+    class={['stage bg-app', framed ? 'rounded-sheet' : 'rounded-card', ring && 'shadow-(--elev-1)']}
+    data-framed={framed ? '' : undefined}
+    data-stage
+    data-allow-clip
+  >
     <div class="screen bg-app">
       {@render children()}
     </div>
@@ -51,6 +58,9 @@
     --focus-ring-width: round(up, calc(2px / var(--zoom)), 1px);
     --focus-ring-offset: calc(2px / var(--zoom));
     transform-origin: 0 0;
+  }
+  .stage[data-framed] .screen {
+    --screen-radius: calc(var(--radius-sheet) / var(--zoom));
   }
   @media (width < 40rem) {
     .room {
