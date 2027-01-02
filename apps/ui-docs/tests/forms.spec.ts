@@ -1106,7 +1106,7 @@ const MAIN: [string, string | null, string, Partial<ReturnType<typeof drawn>>][]
     { height: 32, padding: '0px 11px', weight: '450', radius: 10, corner: SQUIRCLE, opacity: '1' }
   ],
   ['input', 'Disabled', '.control', { opacity: '0.5', corner: SQUIRCLE }],
-  ['input', 'Small', '.control', { height: 28, padding: '0px 11px' }],
+  ['input', 'Small', '.control', { height: 28, padding: '0px 11px', radius: 8, corner: SQUIRCLE }],
   ['input', 'Large', '.control', { height: 36, padding: '0px 12px' }],
   [
     'textarea',
@@ -1125,6 +1125,7 @@ const MAIN: [string, string | null, string, Partial<ReturnType<typeof drawn>>][]
   ],
   ['select', 'Disabled', '.trigger', { opacity: '0.5' }],
   ['select', 'Block', '.trigger', { radius: 10, corner: SQUIRCLE }],
+  ['select', 'Small, block', '.trigger', { height: 28, radius: 8, corner: SQUIRCLE }],
   ['select', 'Empty', '.trigger', { corner: ROUND }],
   ['segmented-control', 'Default', '.seg', { height: 32, padding: '2px', shadow: 'none' }],
   ['segmented-control', 'Default', '.opt--active', { weight: '550', opacity: '1' }],
@@ -1142,12 +1143,7 @@ const MAIN: [string, string | null, string, Partial<ReturnType<typeof drawn>>][]
   ['radio', 'Default', '.opt--on .dot', { height: 16, width: 16, shadow: MARK }],
   ['switch', 'Off', '.switch', { height: 22, width: 36, shadow: 'none', image: 'none' }],
   ['switch', 'Off', '.switch .thumb', { height: 18, width: 18, shadow: KNOB, image: 'none' }],
-  [
-    'toggle-row',
-    'On',
-    '.switch',
-    { height: 22, width: 36, shadow: '0px 0px 0px 1px inset', image: 'none' }
-  ],
+  ['toggle-row', 'On', '.switch', { height: 22, width: 36, shadow: 'none', image: 'none' }],
   ['toggle-row', 'Disabled', '.row', { opacity: '0.6' }],
   ['toggle-row', 'On', '.switch .thumb', { height: 18, width: 18, shadow: KNOB, image: 'none' }],
   ['file-picker', 'One file', '.button', { height: 32, weight: '550' }]
@@ -1161,6 +1157,23 @@ test("Every control has main's size, padding, weight and depth", async ({ warmPa
     const found = await root.locator(selector).first().evaluate(drawn);
     expect(found, `${slug}: ${label ?? ''} ${selector}`).toMatchObject(expected);
   }
+});
+
+test('A hovered input keeps its edge and changes its fill', async ({ warmPage: page }) => {
+  await gotoDocs(page, '/components/forms/input');
+  const field = state(page, 'Empty').first().locator('.control').first();
+  const look = () =>
+    field.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return { edge: style.boxShadow, fill: style.backgroundColor };
+    });
+  const rest = await look();
+  await field.hover();
+  await expect.poll(async () => (await look()).fill).not.toBe(rest.fill);
+  await page.waitForTimeout(300);
+  const hovered = await look();
+  expect(hovered.edge).toBe(rest.edge);
+  expect(hovered.fill).not.toBe(rest.fill);
 });
 
 test("An icons-only segmented control has main's raised thumb and text-coloured glyph", async ({

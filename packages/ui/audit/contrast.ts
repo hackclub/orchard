@@ -438,11 +438,7 @@ async function collect(page: Page, scope: string, state: string, high: boolean) 
             (getComputedStyle(el).appearance === 'none' && strength(el) < 0.05)
           )
             continue;
-          if (
-            !high &&
-            el.matches('.switch[role=switch]:not([aria-checked=true], [aria-invalid=true])')
-          )
-            continue;
+          if (!high && el.matches('.switch[role=switch]:not([aria-invalid=true])')) continue;
           const whole = el.getBoundingClientRect();
           const box = clip(el, [whole]);
           if (!box.length || box[0][2] - box[0][0] < 10) continue;
